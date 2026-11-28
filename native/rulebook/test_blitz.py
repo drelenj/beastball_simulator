@@ -238,3 +238,18 @@ def test_arcade_motor_leads_moving_track_without_rereading_opponent():
     from math import hypot
     p=state.players[archer]
     assert aims[0][:2]==pytest.approx((50.,50.+3.*hypot(50.-p.x,50.-p.y)/port.config.arrow_speed))
+
+
+@pytest.mark.parametrize('sign',(-1,1))
+def test_stretch_requires_a_new_outward_crossing_from_the_current_hand(core_port,sign):
+    from native.paired_policy import stretch_available
+    _,view,_=scene(core_port)
+    goal=100. if sign>0 else 0.
+    v=replace(view,own_goal_x=100.-goal,attack_sign=sign,y=50.,holds_ball=True,
+              rb3_carrier_moves_enabled=True,paired_fixes=('carry_finish','stretch_range'))
+    offset=.35+.35*v.body.reach
+    beside=replace(v,x=goal-sign*.05)
+    assert stretch_available(beside,())
+    flagged=replace(beside,paired_fixes=(*beside.paired_fixes,'blitz_stretch_crossing'))
+    assert not stretch_available(flagged,())
+    assert stretch_available(replace(flagged,x=goal-sign*(offset+.02)),())

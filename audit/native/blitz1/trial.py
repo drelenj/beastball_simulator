@@ -1,5 +1,7 @@
 """Lean match runner for paired trials. Named ledgers and observer output use the normal driver."""
 import gzip
+import hashlib
+import subprocess
 import io
 import json
 import platform
@@ -17,7 +19,7 @@ from .parity import intervene
 from .witness import Witness, adjudicate_shots
 from .run import HERE
 
-CANDIDATES={'C1':'blitz_turn_radius','C2':'blitz_boundary_segments','C3':'blitz_release_course'}
+CANDIDATES={'C1':'blitz_turn_radius','C2':'blitz_boundary_segments','C3':'blitz_release_course','C4':'blitz_stretch_crossing'}
 
 
 def config(rosters, switches=()):
@@ -61,7 +63,6 @@ def main():
         game=dict(id=game_id,teams=['Garvian Guardians','Ala Apex'],seed=1)
     elif game_id.startswith('r0'):
         from .run import SCHEDULE
-        import subprocess
         game=next(g for g in json.loads(subprocess.check_output(['git','show',SCHEDULE])) if g['id']==game_id)
     else:
         game=next(g for g in schedule if g['id']==game_id)
@@ -69,6 +70,12 @@ def main():
     path=(Path('/tmp') if limit else HERE/'raw')/f'{arm}-{game_id}.json.gz'
     if path.exists() and not limit:
         return
+    from .schedule import BOOK_HASH
+    actual_hash=hashlib.sha256(Path(source).read_bytes()).hexdigest()
+    if actual_hash!=BOOK_HASH:
+        raise ValueError('ratings workbook does not match the frozen schedule')
+    revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+    engine_diff=subprocess.check_output(['git','diff','HEAD','--','native','core_src','b1'])
     switches=[]
     if arm.startswith('G'):
         source=intervene(source,game['teams']['AB'.index(game['stronger'])],arm)
@@ -82,6 +89,8 @@ def main():
     elif arm!='E1':
         raise ValueError(arm)
     row=play(game,source,arm,switches,limit)
+    row['provenance']={'workbook_sha256':actual_hash,'head_at_start':revision,
+                       'engine_diff_sha256':hashlib.sha256(engine_diff).hexdigest()}
     if not limit and (row['status']!='final' or row['invariants']!='passed' or row['restart_completion_ratio']!=1.):
         raise RuntimeError((arm,game_id,row['status'],row['invariants'],row['restart_completion_ratio']))
     tmp=path.with_suffix('.tmp')

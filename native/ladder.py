@@ -8,7 +8,7 @@ SWITCHES = frozenset(('frame_freshness','arrival_lane','movement_clock','mouth_b
     'abort_wrap','pass_signal','pass_speed','carry_seven','carry_value','stretch_range','planning_speed','fast_cadence',
     'projected_beliefs','sideline_held_ball','carrier_boundary','keeper_plant','takedown_gate','boundary_cross_y',
     'endline_held_ball','universal_set_speed','universal_unset','active_reflex_observers',
-    'edge_control','edge_brake','edge_turn','edge_aim','blitz_turn_radius','blitz_boundary_segments','blitz_release_course',*ARCHERY_TRIALS))
+    'edge_control','edge_brake','edge_turn','edge_aim','blitz_turn_radius','blitz_boundary_segments','blitz_release_course','blitz_stretch_crossing',*ARCHERY_TRIALS))
 
 
 def freeze_tuple(value):

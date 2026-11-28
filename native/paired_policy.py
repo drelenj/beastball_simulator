@@ -96,6 +96,14 @@ def stretch_available(view, defenders):
     if not view.body or view.role!='field' or not getattr(view,'rb3_carrier_moves_enabled',False):
         return False
     goal_x = 100.-view.own_goal_x
+    if enabled(view, 'blitz_stretch_crossing'):
+        # follow_carrier holds the ball forward even as the body moves laterally.
+        # Once the entire ball is beyond the plane, moving the hand farther
+        # forward cannot produce the outward crossing this scoring action needs.
+        resting_offset = .35 + .35 * view.body.reach
+        signed_depth = view.attack_sign * (view.x-goal_x) + resting_offset
+        if signed_depth >= .1075:  # ball radius, metres
+            return False
     # Physics controls extension. The option requires a plausible hand route
     # at the current height and an imminent contact in the perceived scene.
     handling = dict(view.own_skills).get('ball_handling',.7)
