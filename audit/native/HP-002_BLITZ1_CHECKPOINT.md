@@ -1,10 +1,10 @@
 # OWNER BRIEFING
 
-1. The fixed development and holdout draws are recorded. The Archer rebuild and five independently selectable candidates are implemented.
-2. The Archer can value a carrier and an off-ball opponent in separate menus, draw within a five-arrow possession allowance and pay for freezes from its period budget.
-3. The stretch and play-clock replays expose two distinct mechanics. The fixed DEV and HOLDOUT schedules are required to judge a match-level improvement.
-4. This is an interim measurement checkpoint. The simulator has two available processing lanes.
-5. Keep the existing baseline while the paired comparisons run. Review the decision log and the raw game records before changing a default.
+1. The branch contains 19 complete match records with named boxes. The Archer rebuild and five opt-in candidates are implemented. 0 of the 12 E1/C4 DEV pairs finished.
+2. The new Archer hierarchy and budget ran through regulation. A fixed-state recovery replay resolved a real clock stall in 526 ms. The stretch replay identified repeated extensions after the ball had already crossed wide.
+3. The current selection is Archer changes only. The protected DEV and HOLDOUT results, including empty cells, appear below. No league-wide improvement is established.
+4. Work stopped at the owner’s revised ten-minute deadline. REMAINING.md lists the outstanding trials and historical full-game gates.
+5. Keep the defaults off. Use the recorded decision rule and fixed remaining games before adopting a match-level change.
 
 # BLITZ-1 checkpoint
 
@@ -12,20 +12,20 @@ Branch `codex/blitz-1`. Base `939606cc4ad44326e3be5a5cf0e5c6d48ed5143c`. Engine 
 
 | Phase or candidate | Status | Match evidence and disposition |
 |---|---|---|
-| Phase 0 D1–D3 | TESTED in part | See the matched ladder and the two forced replays. Some historical observation fields were absent. |
+| Phase 0 D1–D3 | TESTED in part | B4/R3 diagnostic games completed: 7/8. The archival A6 and E1 analyses use 78 and 77 games respectively. |
 | Phase 0 D4 | IMPLEMENTED, TESTED in part | All 24 roster transformations verified. Match cells with no completed run are marked NOT RUN. |
 | Phase 1 Archery | IMPLEMENTED, TESTED | Menu labs, 22 targeted cases including the candidate scenarios, and one complete Archer integration match. The raw budget ledger is independently checked. |
-| C1 turn side | IMPLEMENTED, TESTED in scenario | Paired adoption NOT RUN. |
-| C2 boundary paths | IMPLEMENTED, TESTED in scenario | Paired adoption NOT RUN. |
-| C3 stale course | IMPLEMENTED, TESTED in scenario | Paired adoption NOT RUN. |
-| C4 stretch | IMPLEMENTED, TESTED in replay | DEV selection requires twelve complete pairs. |
-| C5 loose-ball clamp | IMPLEMENTED, TESTED in replay | At the fixed 305.975 s fork the ball was recovered 526 ms later. Paired adoption NOT RUN. |
+| C1 turn side | IMPLEMENTED, TESTED in scenario | 0/12 full pairs against E1. Decision NOT RUN. Isolated mechanics are tested separately. |
+| C2 boundary paths | IMPLEMENTED, TESTED in scenario | 0/12 full pairs against E1. Decision NOT RUN. Isolated mechanics are tested separately. |
+| C3 stale course | IMPLEMENTED, TESTED in scenario | 0/12 full pairs against E1. Decision NOT RUN. Isolated mechanics are tested separately. |
+| C4 stretch | IMPLEMENTED, TESTED in replay | 0/12 full pairs against E1. Decision NOT RUN. Isolated mechanics are tested separately. |
+| C5 loose-ball clamp | IMPLEMENTED, TESTED in replay | 0/12 full pairs against E1. Decision NOT RUN. Isolated mechanics are tested separately. |
 | C6 parity | NOT RUN | The partial parity intervention matrix cannot identify the dominant amplifier. |
-| Phase 3 | NOT RUN | The completed raw records determine the available DEV and HOLDOUT contrasts. |
+| Phase 3 | NOT RUN on fixed sets | 0 explicitly labeled FINAL records. First-DEV determinism NOT RUN. See the separate Garvian–Ala gate. |
 
 ## Diagnoses and owner questions
 
-- Both the ledger and event measures show a lower Keeper save rate in the E1 archive. The matched-build table isolates differences by rung. The shot count and the admissible reach envelope have different denominators.
+- Across the same 7 games, box saves per release were A6 31.06% → B4 27.83% → R3 24.88% → E1 21.11%. Event saves per release were 19.62% → 16.02% → 16.69% → 14.31%. The paired contrasts and shot-distance decomposition below distinguish changes by build from the overall archive difference.
 - The E1 count-zero expiry at 310.947 live seconds occurred with a stationary ground ball. A requested x = 1 m recovery was admitted at x = 2 m. A separate group of expiries followed second groundings. The experiment keeps the three tackles and the 30-second clock. At 306.501 s the Keeper secured it in the C5 fork, 526 ms after the switch. The earlier count-two expiry still occurred.
 - In the 40-second stretch replay, the held ball originally crossed outside the legal goal chord and then moved sideways behind the plane. The extension option kept reappearing there. The baseline produced 19 starts and zero goals in this window, and C4 produced one start and one goal.
 - The roster catch-security curve at 55 m/s ranges from 3.61% in the lowest authored Catching band to nearly 100% in the highest. The strong-side technical intervention reduced one wide-pair margin by 16; this is insufficient to assign that difference to Catching.
@@ -89,20 +89,20 @@ Historical evidence uses the pinned Git objects in `archive.py`. Rates pool coun
 
 | Build | Games | Box saves/faced | Box % | Event saves/faced | Event % | Shots faced <10 / 10–20 / 20+ | Reachable / projected on target | Above set threshold / observed releases | Clock turnovers/team |
 |---|---:|---|---:|---|---:|---|---|---|---:|
-| A6 | 6 | 196/628 | 31.21 | 125/628 | 19.90 | 47 / 335 / 246 | 101/452 | 262/628 | 1.42 |
-| B4 | 6 | 146/533 | 27.39 | 85/533 | 15.95 | 33 / 241 / 259 | 78/361 | 193/533 | 1.33 |
-| R3 | 6 | 139/548 | 25.36 | 93/548 | 16.97 | 22 / 265 / 261 | 91/391 | 34/548 | 3.50 |
-| E1 | 6 | 135/617 | 21.88 | 90/617 | 14.59 | 29 / 307 / 281 | 105/435 | 48/617 | 5.75 |
+| A6 | 7 | 228/734 | 31.06 | 144/734 | 19.62 | 55 / 394 / 285 | 118/529 | 299/734 | 1.50 |
+| B4 | 7 | 172/618 | 27.83 | 99/618 | 16.02 | 40 / 279 / 299 | 93/416 | 225/618 | 1.14 |
+| R3 | 7 | 158/635 | 24.88 | 106/635 | 16.69 | 27 / 313 / 295 | 104/455 | 42/635 | 3.50 |
+| E1 | 7 | 152/720 | 21.11 | 103/720 | 14.31 | 33 / 362 / 325 | 120/514 | 58/720 | 5.71 |
 
-Included game IDs: r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2.
+Included game IDs: r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2, r003-s1.
 Box saves use ledger credits; event saves use the shot-flight witness. The envelope denominator includes on-target flights with sufficient trajectory data. Set thresholds follow each build.
 
 ## Clock and stretch
 
 | Build | Games with event observers | Expiries by tackle count | Last snap to expiry, median s | Mean witnessed carrier speed in last 5 s, m/s | Edge intervention in last 5 s | Stretch starts | Outcomes | Median start distance / speed / defender distance |
 |---|---:|---|---:|---:|---:|---:|---|---|
-| B4 | 6 | {0: 6, 1: 10} | 23.87 | 1.98 | 0/16 | 5 | {'goal': 5} | 0.82 / 3.83 / 2.39 |
-| R3 | 7 | {0: 11, 1: 7, 2: 31} | 9.87 | 4.58 | 0/49 | 17 | {'goal': 15, 'lost_control_or_expired': 2} | 0.88 / 4.25 / 1.98 |
+| B4 | 7 | {0: 6, 1: 10} | 23.87 | 1.98 | 0/16 | 5 | {'goal': 5} | 0.82 / 3.83 / 2.39 |
+| R3 | 8 | {0: 14, 1: 8, 2: 33} | 9.87 | 4.40 | 0/55 | 20 | {'goal': 18, 'lost_control_or_expired': 2} | 0.89 / 4.31 / 1.70 |
 | E1 | 2 | {0: 7, 1: 3, 2: 12} | 15.23 | 3.52 | 3/22 | 63 | {'goal': 1, 'lost_control_or_expired': 10, 'replaced': 52} | 0.06 / 0.00 / 2.05 |
 | FINAL | 0 | {} | — | — | 0/0 | 0 | {} | — / — / — |
 
@@ -202,37 +202,37 @@ One-game integration comparison. Percentages are percentage points. There is no 
 
 | Build difference | Common games | Box save change, pp ± SE | Event save change, pp ± SE | Reachable change, pp ± SE | Clock turnovers/team Δ ± SE |
 |---|---:|---:|---:|---:|---:|
-| B4 − A6 | 6 | -3.76 ± 2.14 | -3.74 ± 3.46 | -0.66 ± 2.93 | -0.08 ± 0.40 |
-| R3 − B4 | 6 | -2.29 ± 2.20 | 0.69 ± 2.37 | 1.86 ± 3.61 | 2.17 ± 0.95 |
-| E1 − R3 | 6 | -3.31 ± 2.04 | -2.15 ± 1.00 | 1.00 ± 3.17 | 2.25 ± 0.70 |
-| E1 − A6 | 6 | -9.35 ± 0.63 | -5.19 ± 2.55 | 2.19 ± 2.68 | 4.33 ± 0.63 |
+| B4 − A6 | 7 | -3.16 ± 1.91 | -3.41 ± 2.95 | 0.17 ± 2.61 | -0.36 ± 0.43 |
+| R3 − B4 | 7 | -3.21 ± 2.08 | 0.38 ± 2.03 | 0.60 ± 3.30 | 2.36 ± 0.82 |
+| E1 − R3 | 7 | -3.60 ± 1.75 | -2.17 ± 0.84 | 0.66 ± 2.70 | 2.21 ± 0.60 |
+| E1 − A6 | 7 | -9.97 ± 0.81 | -5.21 ± 2.16 | 1.43 ± 2.38 | 4.21 ± 0.54 |
 
 ## Matched event saves by shot distance
 
 | Build | <10 m, saved / faced | 10–20 m | 20 m+ | Saved on projected target / on target |
 |---|---|---|---|---|
-| A6 | 13 / 47 | 63 / 335 | 49 / 246 | 125 / 456 |
-| B4 | 14 / 33 | 30 / 241 | 41 / 259 | 85 / 366 |
-| R3 | 5 / 22 | 31 / 265 | 57 / 261 | 93 / 392 |
-| E1 | 6 / 29 | 35 / 307 | 49 / 281 | 90 / 439 |
+| A6 | 16 / 55 | 75 / 394 | 53 / 285 | 144 / 534 |
+| B4 | 16 / 40 | 33 / 279 | 50 / 299 | 99 / 422 |
+| R3 | 7 / 27 | 36 / 313 | 63 / 295 | 106 / 457 |
+| E1 | 7 / 33 | 42 / 362 | 54 / 325 | 103 / 519 |
 
 The following split attributes each change in overall event saves per faced shot to distance mix and to conversion within distance bands. It uses the average of the two arms’ band weights and rates.
 
 | Build difference | Distance mix, pp | Within-band rates, pp | Total, pp |
 |---|---:|---:|---:|
-| B4 − A6 | -0.04 | -3.92 | -3.96 |
-| R3 − B4 | -0.51 | 1.53 | 1.02 |
-| E1 − R3 | -0.10 | -2.29 | -2.38 |
-| E1 − A6 | -0.02 | -5.29 | -5.32 |
+| B4 − A6 | 0.02 | -3.62 | -3.60 |
+| R3 − B4 | -0.61 | 1.29 | 0.67 |
+| E1 − R3 | -0.06 | -2.33 | -2.39 |
+| E1 − A6 | -0.14 | -5.17 | -5.31 |
 
 ## Keeper release state on matched games
 
 | Build | Moving-speed P10 / P50 / P90 m/s | Median start depth m | Median lateral offset m | Median required reach m | Median reaction s | Reachable shots by observed outcome |
 |---|---|---:|---:|---:|---:|---|
-| A6 | — / — / — | 3.85 | 1.54 | 5.08 | 0.19 | {'late_commit': 2, 'no_commit': 28, 'no_contact_after_commit': 3, 'save': 59, 'touch_without_save': 6, 'wrong_side': 3} |
-| B4 | 0.00 / 0.36 / 4.88 | 3.90 | 1.59 | 5.03 | 0.18 | {'late_commit': 3, 'no_commit': 19, 'no_contact_after_commit': 7, 'save': 43, 'touch_without_save': 6} |
-| R3 | 0.00 / 0.53 / 4.77 | 3.90 | 1.42 | 5.10 | 0.18 | {'late_commit': 7, 'no_commit': 22, 'no_contact_after_commit': 4, 'save': 52, 'touch_without_save': 6} |
-| E1 | 0.00 / 0.57 / 5.19 | 3.88 | 1.51 | 5.10 | 0.18 | {'late_commit': 2, 'no_commit': 30, 'no_contact_after_commit': 9, 'save': 54, 'touch_without_save': 8, 'wrong_side': 2} |
+| A6 | — / — / — | 3.87 | 1.58 | 5.08 | 0.19 | {'late_commit': 2, 'no_commit': 38, 'no_contact_after_commit': 3, 'save': 64, 'touch_without_save': 8, 'wrong_side': 3} |
+| B4 | 0.00 / 0.38 / 4.87 | 3.92 | 1.62 | 5.07 | 0.18 | {'late_commit': 3, 'no_commit': 25, 'no_contact_after_commit': 7, 'save': 51, 'touch_without_save': 7} |
+| R3 | 0.00 / 0.55 / 4.76 | 3.89 | 1.45 | 5.14 | 0.19 | {'late_commit': 7, 'no_commit': 28, 'no_contact_after_commit': 4, 'save': 58, 'touch_without_save': 7} |
+| E1 | 0.00 / 0.55 / 5.15 | 3.87 | 1.54 | 5.15 | 0.18 | {'late_commit': 3, 'no_commit': 36, 'no_contact_after_commit': 9, 'save': 60, 'touch_without_save': 10, 'wrong_side': 2} |
 
 Depth, offset and reaction are measured on on-target shots with reconstructed release geometry. A6 saved its above-threshold count but omitted individual release speeds.
 
@@ -243,7 +243,7 @@ Exact state at expiry is in the individual game JSON. The motion column below av
 | Arm | Expiries | Ball x<50 / x>50 / centre | Brake in last 5 s | Turn-away in last 5 s | Last 5 s mean carrier speed <1 m/s | Goals / stretch starts | Motor clamp at start / during |
 |---|---:|---|---|---|---|---|---|
 | B4 | 16 | 8 / 8 / 0 | 0/15 | 0/15 | 10/16 | 5/5 | 0/5 / 0/0 |
-| R3 | 49 | 21 / 28 / 0 | 0/40 | 0/40 | 10/49 | 15/17 | 0/17 / 0/7 |
+| R3 | 55 | 25 / 30 / 0 | 0/46 | 0/46 | 12/55 | 18/20 | 0/20 / 0/10 |
 | E1 | 22 | 13 / 9 / 0 | 2/22 | 2/22 | 5/19 | 1/63 | 3/63 / 0/63 |
 | FINAL | 0 | 0 / 0 / 0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 / 0/0 |
 
@@ -282,12 +282,14 @@ Exact state at expiry is in the individual game JSON. The motion column below av
 | legacy | PASS | 6 rows identical |
 | suite | PASS | 879 passed, 23 subtests passed in 654.59s (0:10:54) |
 
+The E1 identity was replayed in this build before the C4 and C5 opt-in changes. The Archer-only Garvian–Ala game ran before C5. Both later candidates are off in that config. The full suite, its compatibility game and the six bounded legacy guards ran on the final engine source. A fresh post-C5 E1 full-game replay remains outstanding.
+
 # Remaining work at the owner’s stop
 
 All game IDs below use seed 1 unless their ID includes another seed. Team names, orientation, strength and split are frozen in schedule.json. Reuse completed controls.
 
-- D1 B4 — r003-s1, r003-s2.
-- D1 R3 — r003-s2.
+- D1 B4 — r003-s2.
+- D1 R3 — complete on all eight games.
 - D2 and D3 — archived E1 games omit five-second motion or start geometry for most episodes. Complete event-level historical attribution requires instrumented replays of the affected games. Existing exact witnesses and archive coverage are recorded separately.
 
 ## D4 parity
@@ -322,6 +324,8 @@ Missing E1 control games: dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, de
 
 Recompute FINAL after any subsequent KEEP. Run the locked 12 DEV and six HOLDOUT games once on FINAL with paired E1 controls, repeat the first DEV seed in a fresh process, and record the Garvian–Ala identity for any new FINAL config.
 
+Repeat the E1 and Archer-only Garvian–Ala checks on the final engine source. Their earlier BLITZ-1 runs are preserved with their actual hashes.
+
 Historical full-match identity gates still to rerun on this branch: core, R1, PLANNED, RB332, A6, B4, T3, R3.
 
 The prior checks and full branch-specific results are listed in gates/summary.json. No trial is queued beyond this checkpoint.
@@ -331,14 +335,14 @@ The prior checks and full branch-specific results are listed in gates/summary.js
 | Arm | Games | IDs | CPU seconds, total |
 |---|---:|---|---:|
 | ARCHERY | 1 | ga-s01 | 282.5 |
-| B4 | 6 | r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2 | 1685.9 |
+| B4 | 7 | r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2, r003-s1 | 1973.0 |
 | E1 | 2 | dev-wide-1, ga-s01 | 573.6 |
 | G2 | 1 | dev-wide-1 | 285.9 |
-| R3 | 7 | r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2, r003-s1 | 2091.2 |
+| R3 | 8 | r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2, r003-s1, r003-s2 | 2393.3 |
 
 Each completed game includes named player and team ledgers as JSON and CSV. The pinned historical inputs, fixed team draw, raw events, paired estimators and reproduction commands are under `audit/native/blitz1/`. Run `offline.sh` with the ratings 0.4 workbook to check the frozen outputs.
 
-Evidence commit `3010bf6`.
+Evidence commit `ae05dceea8e81a94c668dfb88d80a45fa9d421c3`.
 FINAL config digest for Garvian–Ala `c6e44d3398409d3522d6aa90841bd5d7c93e41b76a74567010723c796cf43188`.
 FINAL uses E1 with these additional switches: `blitz_freeze_budget`, `blitz_release_budget`, `blitz_impact_cost`, `blitz_team_immunity`, `blitz_draw_limit`, `blitz_arrow_lead`, `blitz_shadow_price`, `blitz_archery_agents`, `blitz_period_refund`.
 Full rb333 switch order: frame_freshness, arrival_lane, movement_clock, mouth_boundary, braking, keeper_interrupt, keeper_deadline, keeper_menu, keeper_settle, cadence, field_interrupt, abort_wrap, pass_signal, pass_speed, carry_value, stretch_range, planning_speed, projected_beliefs, sideline_held_ball, carrier_boundary, takedown_gate, boundary_cross_y, endline_held_ball, active_reflex_observers, universal_set_speed, universal_unset, edge_control, blitz_freeze_budget, blitz_release_budget, blitz_impact_cost, blitz_team_immunity, blitz_draw_limit, blitz_arrow_lead, blitz_shadow_price, blitz_archery_agents, blitz_period_refund, edge_brake, edge_turn, edge_aim.

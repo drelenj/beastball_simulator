@@ -50,3 +50,12 @@ At 22:07 the same-state C5 fork began at 305.975 live seconds. The same Keeper s
 The Archer-only integration finished Garvian Guardians–Ala Apex seed 1 at 57–127, with invariants passing and every restart completed. Garvian used 17 of 20 regulation freeze points and Ala used 15. They made 18 and 30 releases, nine freezes each, zero illegal releases. Neither spent points in minutes one or two of any period. The 70-point margin from this one game has no standing in the KEEP rule.
 
 At the owner's revised ten-minute stop, both queued DEV lanes were cancelled. The final B4/R3 matched games were allowed to finish within the window. The R3 lane finished too late to start a complete C4 game before closeout; its remaining slot went to the shorter CORE identity check. No engine code or trial setting changed after the 879-test suite. Unfinished match cells never count toward a KEEP.
+
+## Timebox closeout
+
+- C4 against E1: 0/12 complete pairs, NOT RUN. The complete comparison required by the decision rule was unavailable. The switch stays off.
+- C1 against E1: 0/12 complete pairs, NOT RUN. The complete comparison required by the decision rule was unavailable. The switch stays off.
+- C2 against E1: 0/12 complete pairs, NOT RUN. The complete comparison required by the decision rule was unavailable. The switch stays off.
+- C3 against E1: 0/12 complete pairs, NOT RUN. The complete comparison required by the decision rule was unavailable. The switch stays off.
+- C5 against E1: 0/12 complete pairs, NOT RUN. The complete comparison required by the decision rule was unavailable. The switch stays off.
+- C6: NOT RUN. The rating-group match matrix could not establish which source amplified margin.

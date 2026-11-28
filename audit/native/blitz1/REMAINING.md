@@ -2,8 +2,8 @@
 
 All game IDs below use seed 1 unless their ID includes another seed. Team names, orientation, strength and split are frozen in schedule.json. Reuse completed controls.
 
-- D1 B4 — r003-s1, r003-s2.
-- D1 R3 — r003-s2.
+- D1 B4 — r003-s2.
+- D1 R3 — complete on all eight games.
 - D2 and D3 — archived E1 games omit five-second motion or start geometry for most episodes. Complete event-level historical attribution requires instrumented replays of the affected games. Existing exact witnesses and archive coverage are recorded separately.
 
 ## D4 parity
@@ -37,6 +37,8 @@ Missing E1 control games: dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, de
 ## Verification
 
 Recompute FINAL after any subsequent KEEP. Run the locked 12 DEV and six HOLDOUT games once on FINAL with paired E1 controls, repeat the first DEV seed in a fresh process, and record the Garvian–Ala identity for any new FINAL config.
+
+Repeat the E1 and Archer-only Garvian–Ala checks on the final engine source. Their earlier BLITZ-1 runs are preserved with their actual hashes.
 
 Historical full-match identity gates still to rerun on this branch: core, R1, PLANNED, RB332, A6, B4, T3, R3.
 
