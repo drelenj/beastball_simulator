@@ -3,6 +3,7 @@ Provenance: B1 cognition at 7741539/5c23fe8, Emergence-1 761dca5.
 Default parameters are unsearched; procedural choices are PLACEHOLDERs.
 Cognition receives only an immutable view and own belief. No quality claim.
 """
+from .blitz_archery import PublicBudget
 from dataclasses import dataclass, asdict, replace
 from math import hypot
 from .emergence.params import PolicyParams
@@ -89,6 +90,7 @@ class AthleteView:
     last_release_ms: int | None = None
     archer_cycle_ms: tuple[int,int] | None = None
     archer_budgets: tuple | None = None
+    archery_budget: PublicBudget | None = None
     posture: str = 'upright'
     policy: PolicyParams = PolicyParams()
     body: E.AthleteBody | None = None
@@ -315,7 +317,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
     elif ball is not None:
         best = min((t for t in mates + opps if t.role != 'archer'),
                    key=lambda t: (hypot(t.x - ball.x, t.y - ball.y), t.entity), default=None)
-        read_held = not view.registry_ratings or view.recognized_ball in (None, 'held')
+        read_held = (not view.registry_ratings and not (view.role=='archer' and 'blitz_archery_agents' in getattr(view,'paired_fixes',()))) or view.recognized_ball in (None,'held')
         if read_held and best is not None and hypot(best.x - ball.x, best.y - ball.y) < 1.8:
             carrier = (best.entity, best.team)
     bx, by = ((view.x, view.y) if view.holds_ball else (ball.x, ball.y) if ball
@@ -337,7 +339,8 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
         options.append(('archer_hold', None, None, 0.))
         # Ruleset 1.0.2 (D1 record R-17): any eligible player may be frozen; a Keeper inside
         # his own zone is protected; R-01: no target before the first passive possession.
-        ready = (view.arrows_loaded or 0) > 0 and (
+        arrow_count = (view.archery_budget.remaining(view.team)[0] if view.archery_budget else view.arrows_loaded)
+        ready = (arrow_count or 0) > 0 and (
             view.archer_cycle_ms or view.last_release_ms is None or now - view.last_release_ms >= 2600) and not getattr(view, 'snap_hold', False)   # RB-3.13: no arrow during the snap hold
         if (ready and sig.phase == 'live' and sig.passive_team is not None and banned != 'draw_release'
                 and (not view.registry_ratings or getattr(view, 'freezes_left', None) != 0)):
@@ -349,7 +352,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
                 # PRIMITIVE: carrier preferred; otherwise the opponent nearest the ball
                 near_ball = hypot(t.x - bx, t.y - by) if bx is not None else 40.
                 value = (3. if is_carrier else 1.6 - .04 * near_ball) - .02 * d
-                if view.registry_ratings:
+                if view.registry_ratings and 'blitz_archery_agents' not in getattr(view,'paired_fixes',()):
                     value += owned_effect(view, 'disruption',
                                           PRISM.DISRUPTION_CARRIER_WEIGHT if is_carrier else .5,
                                           agent='disruption')
@@ -569,7 +572,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
 
 def view_to_json(view, belief):
     result = {'view': asdict(view), 'belief': asdict(belief)}
-    for key in ('archer_cycle_ms', 'archer_budgets'):
+    for key in ('archer_cycle_ms', 'archer_budgets', 'archery_budget'):
         if result['view'].get(key) is None:
             result['view'].pop(key,None)
     if result['view'].get('typical_braking') is None:
@@ -578,6 +581,8 @@ def view_to_json(view, belief):
         result['view'].pop('own_radius',None)
     if not result['view'].get('visible_windups'):
         result['view'].pop('visible_windups',None)
+    if result['view'].get('release_cue_ms') is None:
+        result['view'].pop('release_cue_ms',None)
     if not result['view'].get('release_cue'):
         result['view'].pop('release_cue',None)
     if not result['view'].get('ladder_data'):
@@ -608,6 +613,10 @@ def view_from_json(d):
     v['tracks'] = tr(v['tracks'])
     if v.get('archer_cycle_ms'):
         v['archer_cycle_ms'] = tuple(v['archer_cycle_ms'])
+    if v.get('archery_budget'):
+        fields = dict(v['archery_budget'])
+        fields['balances'] = tuple(tuple(row) for row in fields['balances'])
+        v['archery_budget'] = PublicBudget(**fields)
     if v.get('archer_budgets'):
         mode, horizon, teams = v['archer_budgets']
         v['archer_budgets'] = (mode, horizon, tuple(tuple(t) for t in teams))
@@ -677,7 +686,7 @@ def archer_cycle_options(view, belief):
     pending = view.pending_kind == 'draw_release'
     target_visible = any(kind=='draw_release' and target==view.pending_target
                          for kind,target,_,_ in record['options'])
-    remaining_freezes = getattr(view,'freezes_left',None)
+    remaining_freezes = view.archery_budget.remaining(view.team)[1] if view.archery_budget else getattr(view,'freezes_left',None)
     hold_kind = ('continue_current' if target_visible and remaining_freezes != 0 else 'abort_draw') if pending else 'archer_hold'
     options = [(replace(base,kind=hold_kind,target=view.pending_target,aim=None,
                         related_command_id=view.pending_command_id),
@@ -691,7 +700,18 @@ def archer_cycle_options(view, belief):
     for kind, target, aim, value in record['options']:
         if kind != 'draw_release':
             continue
-        if view.archer_budgets and (not pending or ready):
+        if view.archery_budget and (not pending or ready):
+            from .blitz_archery import shadow_price
+            budget = view.archery_budget
+            arrows,points = budget.remaining(view.team)
+            if not min(arrows,points):
+                continue
+            if 'blitz_shadow_price' in view.paired_fixes:
+                holder = record['believed_carrier']
+                value -= (2 if holder and holder[0]==target else 1)*shadow_price(points,budget.remaining_ms,budget.mean_possession_ms)
+            else:
+                value -= opportunity_cost(arrows,points,budget.remaining_ms,sum(view.archer_cycle_ms),hypot(aim[0]-view.x,aim[1]-view.y))
+        elif view.archer_budgets and (not pending or ready):
             _, horizon, teams = view.archer_budgets
             _, arrows, freezes = next(row for row in teams if row[0]==view.team)
             if not min(arrows,freezes):

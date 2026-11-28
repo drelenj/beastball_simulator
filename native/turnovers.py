@@ -53,8 +53,9 @@ def boundary_risk(view, aim):
     if min(x, stop_x) <= radius or max(x, stop_x) >= 100.-radius:
         if 'boundary_cross_y' in flags or 'endline_held_ball' in flags:
             points = ((view.x,view.y),(x,y),(stop_x,stop_y))
+            segments = ((points[0],points[1]),(points[0],points[2])) if 'blitz_boundary_segments' in flags else tuple(zip(points,points[1:]))
             for line, body_plane in ((0.,radius),(100.,100.-radius)):
-                for (xa,ya),(xb,yb) in zip(points,points[1:]):
+                for (xa,ya),(xb,yb) in segments:
                     if not ((line==0. and xb<=body_plane<xa) or (line==100. and xa<body_plane<=xb)):
                         continue
                     # Read the actual end plane when the planned centre path
@@ -75,6 +76,12 @@ def gate_contact(view, belief, intent):
         return intent
     tracks = tuple(t for t in belief.tracks if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms)
     holder = fresh_ball_holder(view,belief,tracks)
+    if ('blitz_release_course' in view.paired_fixes and view.release_cue is not None and
+            holder == view.release_cue and view.release_cue_ms is not None and
+            belief.ball_course is not None and belief.ball_course.captured_ms < view.release_cue_ms):
+        if intent.target and intent.aim:
+            return replace(intent, kind='mark', contact=None, technique=None)
+        return replace(intent, kind='position', aim=(view.x,view.y), target=None, contact=None, technique=None)
     if holder == view.release_cue or view.recognized_ball not in ('held',None):
         holder = None
     if holder is not None and intent.target == holder:

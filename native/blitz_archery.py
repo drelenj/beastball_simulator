@@ -1,0 +1,119 @@
+"""BLITZ-1 experimental Archer decisions. Inputs are public budgets and athlete beliefs."""
+from dataclasses import dataclass, replace
+
+BUDGET = 'blitz_freeze_budget'
+LEGALITY = 'blitz_release_budget'
+IMPACT = 'blitz_impact_cost'
+TEAM_IMMUNITY = 'blitz_team_immunity'
+DRAW_LIMIT = 'blitz_draw_limit'
+LEAD = 'blitz_arrow_lead'
+PRICE = 'blitz_shadow_price'
+AGENTS = 'blitz_archery_agents'
+REFUND = 'blitz_period_refund'
+SWITCHES = (BUDGET, LEGALITY, IMPACT, TEAM_IMMUNITY, DRAW_LIMIT, LEAD, PRICE, AGENTS, REFUND)
+
+ARROWS_PER_POSSESSION = 5
+REGULATION_POINTS = 5
+OVERTIME_POINTS = 3
+CARRIER_COST = 2
+OPPORTUNITIES_PER_POSSESSION = .45
+PRIOR_POSSESSION_MS = 11000
+# The existing maximum carrier strike value is 3 for a two-point strike.
+REFERENCE_PER_POINT = 3. / CARRIER_COST
+
+
+@dataclass(frozen=True)
+class PublicBudget:
+    remaining_ms: int
+    balances: tuple[tuple[str, int, int], ...]
+    mean_possession_ms: float
+
+    def remaining(self, team):
+        return next((arrows, points) for side, arrows, points in self.balances if team == side)
+
+
+def shadow_price(points, remaining_ms, mean_possession_ms):
+    opportunities = OPPORTUNITIES_PER_POSSESSION * max(0, remaining_ms) / mean_possession_ms
+    return REFERENCE_PER_POINT * max(0., 1. - points / opportunities) if opportunities else 0.
+
+
+def bow_accuracy(attributes):
+    # Keep one backing value in the frozen physical substrate and fatigue model.
+    return attributes.archery_accuracy
+
+
+def release_pass_receiver(ball, pass_mode):
+    return ball.intended if ball.mode==pass_mode and ball.carrier is None else None
+
+
+def draw_limit_ms(strength):
+    return round(4500 * (1 + .6 * (strength - .70)))
+
+
+def choose_groups(menu, options, waits):
+    """A subordinate chooses a target. Only its nominal utility crosses to Archery."""
+    alternatives = []
+    if waits:
+        alternatives.append(menu.choose('archery_wait', waits))
+    for owner in ('disruption', 'suppression'):
+        subset = [o for o in options if o.owner == owner]
+        if subset:
+            alternatives.append(menu.choose(owner, subset))
+    return menu.choose('archery', [replace(o, owner='archery') for o in alternatives])
+
+
+def choose(view, belief, menu):
+    from . import cognition as C
+    from .prism_core import Option
+
+    flags = view.paired_fixes
+    base, record = C._base_decide(replace(view, pending_command_id=None), belief, compact=True)
+    pending = view.pending_kind == 'draw_release'
+    ready = pending and view.delivered_ms >= view.pending_release_ms
+    carrier = record['believed_carrier']
+    holder = carrier[0] if carrier and view.recognized_ball in ('held',None) else None
+    public = view.archery_budget
+    arrows, points = public.remaining(view.team)
+    price = shadow_price(points, public.remaining_ms, public.mean_possession_ms) if PRICE in flags else 0.
+    tracks = {t.entity:t for t in belief.tracks}
+
+    def action(kind, target=None, aim=None, velocity=None):
+        return replace(base, kind=kind,target=target,aim=aim,aim_vel=velocity,
+                       period=view.signals.period,related_command_id=view.pending_command_id)
+
+    rest = 'abort_draw' if pending else 'archer_hold'
+    waits = [Option(action(rest,view.pending_target),0.,'archery',rest)]
+    options = []
+    for kind, target, aim, value in record['options']:
+        if kind != 'draw_release' or not arrows:
+            continue
+        cost = CARRIER_COST if target == holder else 1
+        if points < (cost if LEGALITY in flags else 1):
+            continue
+        owner = 'disruption' if target == holder else 'suppression'
+        if PRICE not in flags:
+            from .archer_cycle import opportunity_cost
+            from math import hypot
+            value -= opportunity_cost(arrows,points,public.remaining_ms,sum(view.archer_cycle_ms),
+                                      hypot(aim[0]-view.x,aim[1]-view.y))
+        value -= cost * price
+        track = tracks[target]
+        if pending and target == view.pending_target:
+            if ready:
+                waits.append(Option(action('continue_current',target),0.,'archery','keep_aiming'))
+                kind = 'release_arrow'
+            else:
+                kind = 'continue_current'
+        options.append(Option(action(kind,target,aim,(track.vx,track.vy)),value,owner,f'{kind}:{target}'))
+    if AGENTS in flags:
+        inherited = menu.ratings.get('disruption',.70)
+        menu.ratings.setdefault('archery',inherited)
+        menu.ratings.setdefault('suppression',inherited)
+        selected = choose_groups(menu,options,waits)
+    else:
+        selected = menu.choose('archer_cycle',[replace(o,owner='disruption') for o in waits+options])
+    child = None
+    if selected.intent.kind in ('draw_release','release_arrow'):
+        child = 'disruption' if selected.intent.target == holder else 'suppression'
+    return selected.intent, dict(record,core_menus=menu.records,prism_agent=selected.owner,archery_commit=child)
+

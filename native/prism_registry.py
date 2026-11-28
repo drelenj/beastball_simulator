@@ -64,7 +64,7 @@ def select_agent(view, belief, rating):
     if view.role == 'keeper':
         return 'goalkeeping'
     if view.role == 'archer':
-        return 'disruption'
+        return 'archery' if 'blitz_archery_agents' in getattr(view,'paired_fixes',()) else 'disruption'
     if view.holds_ball:
         return 'playmaking'
     ball = next((t for t in belief.tracks if t.role == 'ball'), None)

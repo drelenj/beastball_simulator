@@ -64,8 +64,11 @@ class MatchDriver:
         now = s.now
         if prepared is None:
             interrupts={}
+            release_times={}
             if getattr(port,'reflex_pending',None):
                 interrupts={pid:reason for pid,(at,reason) in port.reflex_pending.items() if at<now}
+                if 'blitz_release_course' in port.config.rb333:
+                    release_times={pid:port.reflex_pending[pid][0] for pid in interrupts}
                 for pid in interrupts:
                     del port.reflex_pending[pid]
                     self.next_dec.pop(pid,None)
@@ -99,7 +102,8 @@ class MatchDriver:
                     continue
             if prepared is None and interrupts.get(pid)=='release_from_wrap' and 'abort_wrap' in port.config.rb333:
                 from dataclasses import replace
-                view=replace(view,release_cue=getattr(getattr(s.players[pid],'native_intent',None),'target',None))
+                view=replace(view,release_cue=getattr(getattr(s.players[pid],'native_intent',None),'target',None),
+                             release_cue_ms=release_times.get(pid))
             if select is None:
                 if learned_values is None or not view.holds_ball:
                     intent, record = cognition.decide(view, belief)
@@ -119,7 +123,7 @@ class MatchDriver:
                 from .prism_registry import commit_owner
                 parent = record.get('prism_agent', view.role)
                 port.prism_agents[parent] += 1
-                child = commit_owner(intent, core=port.prism_core)
+                child = record.get('archery_commit') or commit_owner(intent, core=port.prism_core)
                 if child and (child != 'takedown' or view.own_hold_target is None) and admission['status'] == 'accepted':
                     port.prism_commits.append(dict(athlete=pid, action=intent.kind, parent=parent,
                                                   commit_ms=now, subagent=child, intent_id=intent.intent_id))

@@ -32,6 +32,7 @@ DEFAULT_ALIASES = {
     **{name:(name,) for name in REQUIRED + OPTIONAL_RATINGS + IGNORED_LABELS},
     'reach_m':('reach_m','reach'),
     'standing_reach_m':('standing_reach_m',),
+    'archery_accuracy':('archery_accuracy','bow_accuracy','Bow Accuracy (rating)','Archery Accuracy (rating)'),
     'id':('id','athlete_id','player_id'),
     'role':('role',),
     # Known player_gen_v1/export metadata, accepted but never consumed.

@@ -8,6 +8,7 @@ FIELD_M = 100.
 MIN_AIM_MARGIN_M = 2.
 BRAKE_BUFFER_M = .3
 AIM_BUFFER_M = .5
+TURN_NEAR_LINE_M = 12.
 
 
 def mouth_path(x, y, dx, dy, goal, radius, hand_height, ball_radius, goal_radius):
@@ -77,24 +78,27 @@ def propulsion(vx, vy, tx, ty, dt, acceleration, braking, turning, other_turn=0.
     return along*hx-side*hy, along*hy+side*hx
 
 
-def update(player, dt, tx, ty, acceleration, goal, ball_radius, goal_radius, *, brake, turn):
+def update(player, dt, tx, ty, acceleration, goal, ball_radius, goal_radius, *, brake, turn, radius_only=False, observe=None):
     """Return true when the edge controller consumed this propulsion step."""
     vx,vy = player.vx,player.vy
     braking,turning = player.a.braking,player.a.turning
     if dt<=0 or not (vx or vy):
         return False
     # Most requests never get close enough to constrain propulsion.
-    diameter = 2*(vx*vx+vy*vy)/turning if turn and turning>0 and vx*tx+vy*ty<0 else 0.
+    turn_distance = 0.
+    if turn and turning>0 and vx*tx+vy*ty<0:
+        radius = (vx*vx+vy*vy)/turning
+        turn_distance = min(TURN_NEAR_LINE_M,radius) if radius_only else 2*radius
     stopping = ((vx*vx+vy*vy)/(2*braking)+BRAKE_BUFFER_M if brake and braking>0 else 0.)
     x,y,radius = player.x,player.y,player.radius
-    if min(x,y,FIELD_M-x,FIELD_M-y)-radius>max(diameter,stopping):
+    if min(x,y,FIELD_M-x,FIELD_M-y)-radius>max(turn_distance,stopping):
         return False
 
     exempt = goal if mouth_path(x,y,vx,vy,goal,radius,player.hand_height,ball_radius,goal_radius) else None
     edges = tuple(lines(x,y,radius,exempt))
     short = vx*ty-vy*tx
     opposite = 0.
-    if diameter and short and any(d<=diameter and (vx*ny-vy*nx)*short>0 for d,nx,ny in edges):
+    if turn_distance and short and any(d<=turn_distance and (vx*ny-vy*nx)*short>0 for d,nx,ny in edges):
         opposite = -1. if short>0 else 1.
     threats = []
     if stopping:
@@ -105,6 +109,8 @@ def update(player, dt, tx, ty, acceleration, goal, ball_radius, goal_radius, *, 
     if not (threats or opposite):
         return False
 
+    if observe is not None:
+        observe(player, bool(threats), bool(opposite))
     for _,nx,ny,outward in sorted(threats):
         change = min(outward,braking*dt)
         vx -= change*nx
@@ -124,6 +130,7 @@ def install(port):
     match,state,cfg = port.m,port.m.s,port.config
     brake = 'edge_brake' in cfg.rb333
     turn = 'edge_turn' in cfg.rb333
+    radius_only = 'blitz_turn_radius' in cfg.rb333
 
     def eligible(player):
         return player.active and not any(out==player.id for out,_ in match.pending_sub.values())
@@ -133,7 +140,8 @@ def install(port):
 
     def propulsion_step(player,dt,live,tx,ty,acceleration):
         return live and eligible(player) and update(player,dt,tx,ty,acceleration,
-            attack_goal(player),state.ball.radius,cfg.goal_radius,brake=brake,turn=turn)
+            attack_goal(player),state.ball.radius,cfg.goal_radius,brake=brake,turn=turn,radius_only=radius_only,
+            observe=getattr(match,'edge_observer',None))
 
     def target(player, aim):
         if state.phase not in (port.types.Phase.LIVE,port.types.Phase.OPENING,

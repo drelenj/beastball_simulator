@@ -1,0 +1,95 @@
+{
+  "symmetric": [
+    {
+      "owner": "archery",
+      "rating": 0.55,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.6630555555555555
+    },
+    {
+      "owner": "archery",
+      "rating": 0.7,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.7233333333333334
+    },
+    {
+      "owner": "archery",
+      "rating": 0.9,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.9830555555555556
+    },
+    {
+      "owner": "disruption",
+      "rating": 0.55,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.6605555555555556
+    },
+    {
+      "owner": "disruption",
+      "rating": 0.7,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.7238888888888889
+    },
+    {
+      "owner": "disruption",
+      "rating": 0.9,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.9780555555555556
+    },
+    {
+      "owner": "suppression",
+      "rating": 0.55,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.6494444444444445
+    },
+    {
+      "owner": "suppression",
+      "rating": 0.7,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.7222222222222222
+    },
+    {
+      "owner": "suppression",
+      "rating": 0.9,
+      "n": 3600,
+      "carrier_share": 0.5070539419087137,
+      "shoot_share": 0.6694444444444444,
+      "best_pick": 0.9794444444444445
+    }
+  ],
+  "period": {
+    "n": 400,
+    "budget": 5,
+    "raw_value": 0.42,
+    "mean_spent_by_minute": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.01,
+      0.345,
+      0.9025,
+      1.9625,
+      1.77
+    ],
+    "first_2_min_share": 0.0,
+    "used_share": 0.998
+  }
+}

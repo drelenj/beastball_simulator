@@ -1,14 +1,27 @@
 """RB quota, execution, swept relative collision and observable equipment status."""
 import math
+from native import blitz_archery as blitz
 
 def install(co,cfg):
  E,M,T=co.engine.Engine,co.match.Match,co.types;P=T.Phase
  old_sync=E.native_sync;old_freeze=E.freeze
  v3=cfg.version=='native-rb/3'
+ flags=frozenset(getattr(cfg,'rb333',()))
+ blitz_budget=blitz.BUDGET in flags or blitz.PRICE in flags
  def sync(self):
   old_sync(self)
   team=self.possession.pp
   if team is not None and team!=self.rb.possession:
+   if blitz_budget:
+    start=getattr(self,'rb_possession_start',None)
+    durations=self.__dict__.setdefault('rb_possession_durations',{})
+    if start and start[1]==self.s.period:
+     defending=self.s.other(start[0])
+     elapsed=self.s.live_ms-start[2]
+     if elapsed>0:
+      total,n=durations.get(defending,(blitz.PRIOR_POSSESSION_MS,1))
+      durations[defending]=(total+elapsed,n+1)
+    self.rb_possession_start=(team,self.s.period,self.s.live_ms)
    row = self.rb.turnover(team)
    if row is not None:self.rb_publish(row)
    if v3:
@@ -37,7 +50,8 @@ def install(co,cfg):
    for ar in self.s.arrows:
     if ar.live:
      ar.live = False
-     self.rb.quotas[ar.team]['arrows'] -= 1
+     quota=self.rb.quotas[ar.team]
+     quota['arrows']=max(0,quota['arrows']-1) if blitz.REFUND in flags else quota['arrows']-1
      self.emit('arrow_inert','RB-3.4',arrow=ar.id,player=ar.shooter,target=ar.target,
                reason='period_end_in_flight',refunded=True)
    old_end_period(self)
@@ -70,6 +84,11 @@ def install(co,cfg):
                target_immune=t is not None and s.now>t.immune_until,
                in_zone=t is not None and self.zone(t.x,t.y) is None,
                possession=t is not None and self.possession.pp==t.team)
+   if blitz.LEGALITY in flags:
+    # Release legality uses current ownership. The recorded intended receiver
+    # becomes a two-point impact only if the projectile actually strikes him.
+    premium = target is not None and target == s.ball.carrier
+    checks['freeze_points']=self.rb.remaining(p.team)[1]>=(blitz.CARRIER_COST if premium else 1)
    legal=all(checks.values())
    if not legal:self.emit('archery_target_diagnosis','RB-3.4-report',player=pid,target=target,failed=[k for k,v in checks.items() if not v],ball_status=self.possession.public().ball_status)
   else:
@@ -82,22 +101,38 @@ def install(co,cfg):
   # Engine owns canonical projectile speed, with no obsolete30m/s cap.
   v=tuple(c*cfg.arrow_speed/speed for c in velocity);point=(p.x,p.y,cfg.platform_height+.72*p.a.height)
   ar=T.Arrow(self.next_arrow,p.team,pid,target,*point,*v,point,s.now);self.next_arrow+=1;s.arrows.append(ar)
+  if blitz.IMPACT in flags:
+   ar.rb_release_receiver=blitz.release_pass_receiver(s.ball,T.BallMode.PASS)
   if v3:ar.rb_epoch=self.__dict__.setdefault('rb_quota_epoch',{'A':0,'B':0})[p.team]
   self.emit('arrow_release','RB-A',player=pid,target=target,arrow=ar.id,velocity=list(v),origin=list(point));return ar
  E.shoot_arrow=shoot
  def freeze(self,pid,arrow=None,panel=True,direct=True,in_range=True):
   p=self.s.players[pid];projectile=next((a for a in self.s.arrows if a.id==arrow),None)
   team=projectile.team if projectile else self.s.other(p.team)
-  if not panel or p.frozen(self.s.now) or self.s.now<=p.immune_until or self.rb.remaining(team)[1]<=0:return False
+  if not panel or p.frozen(self.s.now) or self.s.now<=p.immune_until:return False
+  cost=1
+  if blitz.TEAM_IMMUNITY in flags and projectile and p.team==team:
+   self.emit('blitz_arrow_inert','BLITZ-1',arrow=arrow,target=pid,reason='teammate')
+   return False
+  if blitz.IMPACT in flags and (self.s.ball.carrier==pid or getattr(projectile,'rb_release_receiver',None)==pid):
+   cost=blitz.CARRIER_COST
+  if self.rb.remaining(team)[1]<cost:
+   if blitz.IMPACT in flags:
+    self.emit('blitz_arrow_inert','BLITZ-1',arrow=arrow,target=pid,reason='insufficient_points')
+   return False
   if self.zone(p.x,p.y) is not None:return False
   # Native wrapper also enforces Keeper and recovery protections.
   # Retain Native recovery/keeper admission, but its historical quota key
   # inferred the shooter from the victim. RB uses the actual projectile team.
+  was_carrier=self.s.ball.carrier==pid
   previous=dict(self.freezes);self.freezes[self.s.other(p.team)]=0
   try:ok=old_freeze(self,pid,arrow,panel,direct,True)
   finally:self.freezes.clear();self.freezes.update(previous)
   if ok:
-   self.rb.quotas[team]['freezes']+=1
+   self.rb.quotas[team]['freezes']+=cost
+   if blitz.BUDGET in flags or blitz.IMPACT in flags:
+    self.emit('blitz_freeze_charge','BLITZ-1',team=team,player=pid,arrow=arrow,cost=cost,
+              carrier=was_carrier,remaining=self.rb.remaining(team)[1])
    for t in ('A','B'):self.freezes[t]=self.rb.quotas[t]['freezes']
    if not v3:p.rb_recover=(p.x,p.y,p.freeze_until) # native-rb/3: no freeze-recovery state (RB-3.8)
    self.rb_publish(self.rb.ruling('freeze',player=pid,until=p.freeze_until,immune_until=p.immune_until))

@@ -18,3 +18,13 @@ The control is E1. Keeper, clock and stretch evidence will distinguish recorded 
 | C6 | Requires the four-wide-pair talent decomposition. Measure stronger-team margin on medium and wide pairs. | PENDING DIAGNOSIS |
 
 Keep only after the full 12 paired games, primary improvement >2 paired SE and no gated regression >2 paired SE. Lower interceptions, boundary turnovers and clock turnovers are improvements; higher attempt share is an improvement. Possessions are assessed against 80–110. Parity uses signed stronger-team margin on medium and wide pairs. One game is the independent unit. Score, close games, SD and slope are descriptive. Final verification is separate. No coefficient fitting to a result.
+
+## Implementation checkpoint, 21:40 UTC
+
+D1 is running on the two available simulation lanes. Snapshot the six measured gate metrics and signed margin before looking at candidate results. No candidate has met the keep rule. C1–C3 have independently selectable implementations and isolated geometry or stale-observation tests. C4–C6 remain contingent on measured causes.
+
+The historical E1 evidence contains 895 possession intervals ending on expiry, 902 ledger clock-turnover credits, 1,451 stretch starts and 95 stretch goals. Individual event motion is missing in the saved league files. A true-state observer records motion for fresh replays only. The per-rating catch curve is steep, but that curve alone cannot attribute a match margin to Catching.
+
+The Archer menu now prices remaining points against time and the observed mean duration of an opposing possession. The 11-second prior contributes one observation. At release the holder costs two and an off-ball target costs one. At impact, a receiver already intended at release costs two even if still off ball. A one-point legal release can consequently produce an inert hit. These are separate enforcement sites. The new hierarchy uses the same target values as the previous build and seeds all three decisions from the existing Disruption rating. A separate shooting-accuracy field was unnecessary because both workbook headers feed the same technique.
+
+The symmetric menu lab held the shooting and carrier shares fixed across all nine cells. A separate paired best-choice lab measures discrimination. The 25-possession lab uses evenly spaced opportunities during a 600-second period; the 11 seconds of defensive possession in each 24-second cycle keeps the running mean at its prior. Locked lab inputs and outputs are in labs.py and labs.json. Match spending remains to be tested.

@@ -1,5 +1,6 @@
 """Engine-only rulings and resource ledgers; no athlete decision callbacks."""
 from dataclasses import dataclass,field
+from native import blitz_archery as blitz
 
 CREW=('referee','goal_judge_A','goal_judge_B','line_judge_1','line_judge_2','zone_judge','clock_official')
 
@@ -28,6 +29,8 @@ class Authorities:
         return getattr(self.config, 'archer_budget', None)
 
     def quota_limits(self):
+        if blitz.BUDGET in getattr(self.config,'rb333',()):
+            return blitz.ARROWS_PER_POSSESSION, (blitz.REGULATION_POINTS if self.period<=4 else blitz.OVERTIME_POINTS)
         if self.budget == 'match':
             return 25, 5
         if self.budget == 'period':
@@ -40,7 +43,7 @@ class Authorities:
         return arrows - quota['arrows'], freezes - quota['freezes']
 
     def enter_period(self,period):
-        if self.budget == 'period' and self.period != period:
+        if self.period != period and (self.budget == 'period' or blitz.BUDGET in getattr(self.config,'rb333',())):
             for quota in self.quotas.values():
                 quota.update(arrows=0, freezes=0)
         self.period=period
@@ -70,6 +73,10 @@ class Authorities:
             self.possession=team
             # The other team's Archer becomes eligible against this new
             # possession. The team gaining the ball keeps its dormant quota.
+            if blitz.BUDGET in getattr(self.config,'rb333',()):
+                archer_team = 'B' if team == 'A' else 'A'
+                self.quotas[archer_team]['arrows'] = 0
+                return self.ruling('quota_reset',team=team,archer_team=archer_team)
             if self.budget:
                 return None
             archer_team='B' if team=='A' else 'A'

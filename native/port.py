@@ -589,6 +589,9 @@ class NativePort:
             self.command_log.append(cmd)
             if cycle:
                 self.pending[p.id].update(draw_ready=s.now+draw_ms, aim_ms=aim_ms)
+                if 'blitz_draw_limit' in getattr(self.config,'rb333',()):
+                    from .blitz_archery import draw_limit_ms
+                    self.pending[p.id]['max_hold_ms']=draw_limit_ms(p.a.strength)
                 p.rb_archer_cycle = (s.period,intent.target,cmd.release_ms)
                 e.emit('archer_draw_start','RB-3.38',player=p.id,target=intent.target,
                        draw_ms=draw_ms,aim_ms=aim_ms,due=cmd.release_ms)

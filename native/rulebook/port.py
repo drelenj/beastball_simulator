@@ -2,6 +2,7 @@
 from native.port import NativePort,body
 from dataclasses import dataclass,fields,replace as dataclass_replace
 from native import cognition as C
+from native import blitz_archery as blitz
 from .authorities import CREW
 
 @dataclass(frozen=True)
@@ -9,6 +10,7 @@ class RulebookView(C.AthleteView):
     rb3_handoff_block_enabled: bool = False
     rb3_carrier_moves_enabled: bool = False
     release_cue: str | None = None
+    release_cue_ms: int | None = None
     ladder_data: tuple = ()
     paired_fixes: tuple = ()
     ball_material: tuple | None = None        # RB-3.21 public: the ball material (k, h, e, a_roll) when the material model is on
@@ -33,6 +35,8 @@ from .config import RulebookConfig
 
 class RulebookPort(NativePort):
     def __init__(self,seed=1,config=None,policies=None,plumbing=True,rosters=None):
+        self.blitz_archery = frozenset(getattr(config,'rb333',())).intersection(blitz.SWITCHES)
+        self.public_archery_budget = bool(self.blitz_archery.intersection((blitz.BUDGET,blitz.PRICE,blitz.AGENTS)))
         self.reflex_pending = {}
         self.reflex_observations = {}
         self.learned_values = None
@@ -223,18 +227,31 @@ class RulebookPort(NativePort):
                                                and q.id in res and e_.zone(q.x,q.y)==covered)) if not self.individuation and covered is not None else ()
             hold=getattr(self.m.e,'rb310_hold',None);extra['snap_hold']=bool(hold)
             extra['own_release_ms'] = extra['pass_release_ms'] = self.own_release_ms(me_)
-            if c.archer_budget:
+            if self.public_archery_budget:
+                law = e_.rb
+                horizon = max(0,self.m.s.game_ms)
+                elapsed, count = getattr(e_,'rb_possession_durations',{}).get(v.team,(blitz.PRIOR_POSSESSION_MS,1))
+                v = dataclass_replace(v,archery_budget=blitz.PublicBudget(horizon,
+                    tuple((team,*law.remaining(team)) for team in ('A','B')),elapsed/count))
+            elif c.archer_budget:
                 law = e_.rb
                 horizon = self.m.s.game_ms
                 if c.archer_budget == 'match':
                     horizon += max(0,c.periods-self.m.s.period) * c.period_seconds * 1000
                 v = dataclass_replace(v,archer_budgets=(c.archer_budget,horizon,
                                        tuple((team,*law.remaining(team)) for team in ('A','B'))))
+            if v.role == 'archer' and blitz.AGENTS in self.blitz_archery:
+                ratings = dict(v.registry_ratings)
+                inherited = ratings.get('disruption',.70)
+                ratings.update(archery=inherited,suppression=inherited)
+                v = dataclass_replace(v,registry_ratings=tuple(ratings.items()),
+                    own_skills=tuple(('bow_accuracy' if key=='archery_accuracy' else key,value)
+                                     for key,value in v.own_skills))
             if v.role == 'archer' and c.archer_cycle:
                 from native.archer_cycle import cycle_ms
-                v = dataclass_replace(v,archer_cycle_ms=cycle_ms(me_.a.strength,me_.a.archery_accuracy),
-                                      arrows_loaded=e_.rb.remaining(v.team)[0])
-                extra['freezes_left'] = e_.rb.remaining(v.team)[1]
+                v = dataclass_replace(v,archer_cycle_ms=cycle_ms(me_.a.strength,blitz.bow_accuracy(me_.a)),
+                                      arrows_loaded=None if self.public_archery_budget else e_.rb.remaining(v.team)[0])
+                extra['freezes_left'] = None if self.public_archery_budget else e_.rb.remaining(v.team)[1]
             if self.individuation:
                 sizes = getattr(self, 'visible_bodies', {}).get(f.frame_id, ()) if f else ()
                 kept = {t.entity for t in v.tracks} | {pid}
@@ -242,7 +259,7 @@ class RulebookPort(NativePort):
                 extra['body_height'] = tuple(sorted((who, height) for who, _, height in sizes if who in kept))
                 states = tuple(row for row in states if row[0] in kept)
                 if v.role == 'archer':
-                    extra['freezes_left'] = self.m.e.rb.remaining(v.team)[1]
+                    extra['freezes_left'] = None if self.public_archery_budget else self.m.e.rb.remaining(v.team)[1]
             else:
                 extra['body_reach']=tuple(sorted((q.id,round(q.a.reach,4)) for q in self.m.s.players.values() if q.active))
                 extra['body_height']=tuple(sorted((q.id,round(q.a.height,4)) for q in self.m.s.players.values() if q.active))
@@ -265,18 +282,24 @@ class RulebookPort(NativePort):
             if pend['cmd'].intent.kind!='draw_release':continue
             if getattr(self.config,'archer_cycle',False) and (pend['period']!=s.period or s.phase!=self.types.Phase.LIVE or getattr(m.e,'rb310_hold',None)):
                 self.resolve(pid,'interrupted');continue
+            if blitz.DRAW_LIMIT in self.blitz_archery and s.now-pend['cmd'].start_ms>=pend['max_hold_ms']:
+                m.e.emit('archer_let_down','BLITZ-1',player=pid,reason='draw_limit')
+                self.resolve(pid,'draw_limit');continue
             if s.now<pend['due']:continue
             p=s.players[pid]
             if pend['period']!=s.period or not p.eligible(s.now):self.resolve(pid,'interrupted');continue
             if 'release_intent' not in pend:continue
             i=pend['release_intent'];age=(s.now-i.decided_ms)/1000;vx,vy=i.aim_vel or (0,0)
+            if blitz.LEAD in self.blitz_archery:
+                from math import hypot
+                age += hypot(i.aim[0]+vx*age-p.x,i.aim[1]+vy*age-p.y)/self.config.arrow_speed
             target=(i.aim[0]+vx*age,i.aim[1]+vy*age,1.6)
             ans=self.geom.ballistic((p.x,p.y,p.z+.72*p.a.height),target,self.config.arrow_speed,9.81)
             if ans is None:self.resolve(pid,'rejected_geometry');continue
             velocity = ans[0]
             if self.individuation:
                 from native.individuation import yaw_velocity
-                velocity = yaw_velocity(velocity, m.rng['arrow'].uniform(-1., 1.) * (1 - p.a.archery_accuracy))
+                velocity = yaw_velocity(velocity, m.rng['arrow'].uniform(-1., 1.) * (1 - blitz.bow_accuracy(p.a)))
             ok=m.e.shoot_arrow(pid,i.target,velocity);self.resolve(pid,'arrow_released' if ok else 'rejected_by_engine')
 
     @staticmethod
@@ -292,10 +315,11 @@ class RulebookPort(NativePort):
         bmat = data['view'].pop('ball_material', None)
         from native.ladder import freeze_tuple
         cue = data['view'].pop('release_cue',None)
+        cue_ms = data['view'].pop('release_cue_ms',None)
         ladder = freeze_tuple(data['view'].pop('ladder_data',()))
         fixes = tuple(data['view'].pop('paired_fixes', ()))
         freezes_left = data['view'].pop('freezes_left', None)
         v,b=C.view_from_json(data)
         return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
-                            rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None),b
+                            rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None),b

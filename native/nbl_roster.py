@@ -74,6 +74,9 @@ def load_nbl_workbook(source, franchises, technical='ovr', physical='roster'):
                     sources = {}
                     for key in (*TECHNICAL_OVR, 'contact_resistance', *INERT_RATINGS):
                         header = key.replace('_', ' ').title() + ' (rating)'
+                        if (key == 'archery_accuracy' and 'Bow Accuracy (rating)' in columns
+                                and row[columns['Bow Accuracy (rating)']] not in (None,'')):
+                            header = 'Bow Accuracy (rating)'
                         if rated_04 and key == 'keeper_skill':
                             header = 'Goalkeeping (rating)'
                         value = row[columns[header]] if header in columns else None

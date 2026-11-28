@@ -485,6 +485,9 @@ def _decide(view, belief, *, selector=None, learned_values=None):
                  lambda stage,options: learned_values.score(stage,view,belief,options))
     menu = Menu(view, selector, valuation)
     if view.role == 'archer' and view.archer_cycle_ms:
+        if view.archery_budget and 'blitz_archery_agents' in view.paired_fixes:
+            from .blitz_archery import choose
+            return choose(baseline,belief,menu)
         candidates, record = C.archer_cycle_options(baseline,belief)
         options = [Option(intent,value,'disruption',label) for intent,value,label in candidates]
         intent = menu.choose('archer_cycle',options).intent
