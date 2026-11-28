@@ -43,6 +43,7 @@ def render():
         result=(f"{score['A']}–{score['B']}, trace `{v['trace_hash']}`, state `{v['state_hash']}`, config `{v['config_digest']}`" if score else
                 v.get('last_line',f"{v['rows']} rows identical" if 'rows' in v else '—'))
         out.append(f'| {name} | {status} | {result} |')
+    out+=['', 'The E1 identity was replayed in this build before the C4 and C5 opt-in changes. The Archer-only Garvian–Ala game ran before C5. Both later candidates are off in that config. The full suite, its compatibility game and the six bounded legacy guards ran on the final engine source. A fresh post-C5 E1 full-game replay remains outstanding.']
     out+=['',(HERE/'REMAINING.md').read_text().strip(),'','## Completed runs','',
           '| Arm | Games | IDs | CPU seconds, total |','|---|---:|---|---:|']
     for arm in sorted({a for a,g in raw}):

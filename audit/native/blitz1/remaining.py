@@ -31,6 +31,7 @@ def pending():
     output+=['','Missing E1 control games: '+', '.join(g for g in dev if 'E1-'+g not in raw)+'.',
              '','## Verification','',
              'Recompute FINAL after any subsequent KEEP. Run the locked 12 DEV and six HOLDOUT games once on FINAL with paired E1 controls, repeat the first DEV seed in a fresh process, and record the Garvian–Ala identity for any new FINAL config.']
+    output+=['', 'Repeat the E1 and Archer-only Garvian–Ala checks on the final engine source. Their earlier BLITZ-1 runs are preserved with their actual hashes.']
     gates=verify()['gates']
     output+=['','Historical full-match identity gates still to rerun on this branch: '+
         ', '.join(k for k,v in gates.items() if v.get('status')=='NOT RUN' and k not in ('FINAL_ga','determinism'))+'.',
