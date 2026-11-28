@@ -24,10 +24,19 @@ def choices(n=3600):
                 waits=[Option(None,0.,'archery','wait')]
                 chosen=choose_groups(m,options,waits)
                 counts[chosen.label.rstrip('01')]+=1
-                # A second, balanced discrimination task isolates each owner's quality.
+                # Use the same hierarchy for a second discrimination task.
+                # A real disruption menu has only one carrier. The child can
+                # nominate it or abstain; only the top agent can act.
                 fav=seed%2
-                q=menu(seed,rates).choose(tested,[Option(None,.12*(i==fav),tested,str(i)) for i in range(2)])
-                counts['best']+=int(q.label)==fav
+                if tested=='disruption':
+                    candidates=[Option(None,.12 if fav else -.12,'disruption','strike')]
+                    expected='strike' if fav else 'wait'
+                else:
+                    owners=('disruption','suppression') if tested=='archery' else ('suppression','suppression')
+                    candidates=[Option(None,.65+.12*(i==fav),o,str(i)) for i,o in enumerate(owners)]
+                    expected=str(fav)
+                actual=choose_groups(menu(seed,rates),candidates,waits)
+                counts['best']+=actual.label==expected
             shots=counts['disruption']+counts['suppression']
             records.append(dict(owner=tested,rating=rating,n=n,carrier_share=counts['disruption']/shots,
                                 shoot_share=shots/n,best_pick=counts['best']/n))
@@ -39,7 +48,8 @@ def spending(n=400):
     for seed in range(n):
         remaining=5
         spent=[0]*10
-        # 25 equally spaced chances; each chance is a low-value off-ball strike versus holding.
+        # Each 24-second cycle contains an 11-second defensive possession;
+        # a low-value off-ball strike is the available opportunity.
         for i in range(25):
             left=(25-i)*24000
             price=shadow_price(remaining,left,11000)

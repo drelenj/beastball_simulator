@@ -51,14 +51,22 @@ def draw_limit_ms(strength):
 
 
 def choose_groups(menu, options, waits):
-    """A subordinate chooses a target. Only its nominal utility crosses to Archery."""
+    """Each child can decline to nominate a strike. Only Archery emits a motor action.
+
+    There is at most one carrier. Including the common no-action value in the
+    child comparison makes Disruption quality observable even in that unary case.
+    An abstention is private to the child and does not duplicate a physical hold.
+    """
     alternatives = []
     if waits:
         alternatives.append(menu.choose('archery_wait', waits))
     for owner in ('disruption', 'suppression'):
         subset = [o for o in options if o.owner == owner]
         if subset:
-            alternatives.append(menu.choose(owner, subset))
+            abstain = replace(subset[0],intent=None,value=0.,label=f'{owner}:no_nomination')
+            candidate = menu.choose(owner, [abstain, *subset])
+            if candidate is not abstain:
+                alternatives.append(candidate)
     return menu.choose('archery', [replace(o, owner='archery') for o in alternatives])
 
 
@@ -116,4 +124,3 @@ def choose(view, belief, menu):
     if selected.intent.kind in ('draw_release','release_arrow'):
         child = 'disruption' if selected.intent.target == holder else 'suppression'
     return selected.intent, dict(record,core_menus=menu.records,prism_agent=selected.owner,archery_commit=child)
-

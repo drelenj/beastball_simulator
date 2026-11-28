@@ -194,3 +194,47 @@ def test_period_end_refund_cannot_credit_more_than_allocation():
     engine.end_period()
     assert seen==[(5,5)]
     assert not state.arrows[0].live
+
+
+def test_subagent_can_decline_its_only_target_without_adding_a_second_hold():
+    from native.prism_core import Menu, Option
+    from types import SimpleNamespace
+    counts=[]
+    for skill in (.55,.70,.90):
+        hits=0
+        for seed in range(200):
+            view=SimpleNamespace(registry_ratings=(('archery',1.),('disruption',skill)),core_entropy=seed)
+            menu=Menu(view)
+            chosen=trial.choose_groups(menu,[Option(None,.12,'disruption','carrier')],
+                                       [Option(None,0.,'archery','hold')])
+            hits+=chosen.label=='carrier'
+            actions=[o[0] for o in menu.records[-1]['options']]
+            assert actions.count('hold')==1
+            assert all('no_nomination' not in x for x in actions)
+        counts.append(hits)
+    assert counts[0]<counts[1]<counts[2]
+
+
+def test_arcade_motor_leads_moving_track_without_rereading_opponent():
+    port=build()
+    state,engine,archer,target=live(port)
+    cmd=port.submit(target_intent(port,archer,target.id))['command']
+    state.now=cmd.release_ms
+    intent=replace(target_intent(port,archer,target.id,'release_arrow',cmd.command_id),
+                   aim=(50.,50.),aim_vel=(0.,3.))
+    assert port.submit(intent)['status']=='accepted'
+    # The target can move elsewhere in true state while the immutable aim stays fixed.
+    target.x,target.y=52.,45.
+    aims=[]
+    ballistic=port.geom.ballistic
+    def observe(start,aim,speed,g):
+        aims.append(aim)
+        return ballistic(start,aim,speed,g)
+    port.geom.ballistic=observe
+    try:
+        port.archer_motor()
+    finally:
+        port.geom.ballistic=ballistic
+    from math import hypot
+    p=state.players[archer]
+    assert aims[0][:2]==pytest.approx((50.,50.+3.*hypot(50.-p.x,50.-p.y)/port.config.arrow_speed))
