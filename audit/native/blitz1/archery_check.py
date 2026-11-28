@@ -58,4 +58,18 @@ def table(rows):
     out += ['', 'The E1 account spends freeze slots. ARCHERY spends freeze points. Minute totals pool regulation periods.',
             '', '| Arm | Team | Min 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |',
             '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|', *minutes]
+    if len(source)==2:
+        from .reduce import metrics
+        assessed=[metrics(r,{}) for _,r in source]
+        for values,(_,r) in zip(assessed,source):
+            shots=[s for s in r['blitz']['shots'] if 'save' in s]
+            values['keeper_event']=100*sum(s['save'] for s in shots)/len(shots) if shots else None
+        keys=['possessions','points','attempt_share','interceptions','boundary','clock','keeper_box','keeper_event','cpu_s']
+        keys+=sorted({k for m in assessed for k in m if k.startswith(('loss_','scoring_'))})
+        out+=['', 'One-game integration comparison. Percentages are percentage points. There is no between-game SE.',
+              '', '| Measure | E1 | ARCHERY | Change |','|---|---:|---:|---:|']
+        for k in keys:
+            old,new=(m.get(k,0.) for m in assessed)
+            if old is not None and new is not None:
+                out.append(f'| {k} | {old:.2f} | {new:.2f} | {new-old:+.2f} |')
     return out
