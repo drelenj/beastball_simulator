@@ -36,6 +36,32 @@ def summary_tables(rows,schedule):
             deltas.append(paired([100*(y[num]/y[den]-x[num]/x[den]) for x,y in pairs if x[den] and y[den]]))
         deltas.append(paired([(y['clock']-x['clock'])/2 for x,y in pairs]))
         out.append(f'| {b} − {a} | {len(pairs)} | '+' | '.join(deltas)+' |')
+    out+=['','## Matched event saves by shot distance','',
+          '| Build | <10 m, saved / faced | 10–20 m | 20 m+ | Saved on projected target / on target |',
+          '|---|---|---|---|---|']
+    distributions={}
+    for arm in ('A6','B4','R3','E1'):
+        bands=[Counter() for _ in range(3)]
+        for gid in common:
+            k=rows[arm,gid]['diagnosis']['keepers']
+            for number,b in enumerate((2,3,4)):
+                c=k['by_band'].get(str(b),{})
+                for key in ('faced','saves','on_target'):
+                    bands[number][key]+=c.get(key,0)
+        overall=sum(c['faced'] for c in bands)
+        out.append('| '+arm+' | '+' | '.join(f"{c['saves']} / {c['faced']}" for c in bands)+
+                   f" | {sum(c['saves'] for c in bands)} / {sum(c['on_target'] for c in bands)} |")
+        if overall and all(c['faced'] for c in bands):
+            distributions[arm]=[(c['faced']/overall,c['saves']/c['faced']) for c in bands]
+    out+=['', 'The following split attributes each change in overall event saves per faced shot to distance mix and to conversion within distance bands. It uses the average of the two arms’ band weights and rates.',
+          '', '| Build difference | Distance mix, pp | Within-band rates, pp | Total, pp |','|---|---:|---:|---:|']
+    for a,b in [('A6','B4'),('B4','R3'),('R3','E1'),('A6','E1')]:
+        if a not in distributions or b not in distributions:
+            continue
+        terms=list(zip(distributions[a],distributions[b]))
+        mix=100*sum((wb-wa)*(rb+ra)/2 for (wa,ra),(wb,rb) in terms)
+        within=100*sum((wb+wa)*(rb-ra)/2 for (wa,ra),(wb,rb) in terms)
+        out.append(f'| {b} − {a} | {mix:.2f} | {within:.2f} | {mix+within:.2f} |')
     out+=['','## Keeper release state on matched games','',
           '| Build | Moving-speed P10 / P50 / P90 m/s | Median start depth m | Median lateral offset m | Median required reach m | Median reaction s | Reachable shots by observed outcome |',
           '|---|---|---:|---:|---:|---:|---|']
