@@ -32,15 +32,24 @@ def lines(x, y, radius, excluded_goal):
     yield FIELD_M-y-radius, 0., 1.
 
 
-def clamp_aim(aim, *, x, y, vx, vy, radius, braking, goal, hand_height, ball_radius, goal_radius):
+def ground_recovery(course, aim, body_radius, now):
+    """An existing aim within the substrate's ground-scoop radius of a fresh sighting."""
+    return (course is not None and course.fresh(now) and course.z < .4 and
+            hypot(aim[0]-course.x, aim[1]-course.y) < body_radius + .65)
+
+
+def clamp_aim(aim, *, x, y, vx, vy, radius, braking, goal, hand_height, ball_radius, goal_radius, recovery=False):
     """Apply per-normal stopping margins and keep the destination inside the playable box."""
+    # A 2 m cruising target can put a ball by the line beyond every standing
+    # scoop. At a grounded recovery use the existing body + buffer floor.
+    floor = radius + AIM_BUFFER_M if recovery else MIN_AIM_MARGIN_M
     def margin(outward):
         if outward <= 0:
-            return MIN_AIM_MARGIN_M
+            return floor
         if braking <= 0:
-            return FIELD_M-MIN_AIM_MARGIN_M
-        return min(FIELD_M-MIN_AIM_MARGIN_M,
-                   max(MIN_AIM_MARGIN_M,radius+outward*outward/(2*braking)+AIM_BUFFER_M))
+            return FIELD_M-floor
+        return min(FIELD_M-floor,
+                   max(floor,radius+outward*outward/(2*braking)+AIM_BUFFER_M))
 
     tx,ty = aim
     ty = max(margin(-vy),min(FIELD_M-margin(vy),ty))
@@ -58,7 +67,9 @@ def view_aim(view, aim):
         return aim
     return clamp_aim(aim,x=view.x,y=view.y,vx=body.vx,vy=body.vy,radius=view.own_radius,
                      braking=body.braking,goal=FIELD_M-view.own_goal_x if view.holds_ball else None,
-                     hand_height=body.z+.62*body.height,ball_radius=.1075,goal_radius=view.goal_radius)
+                     hand_height=body.z+.62*body.height,ball_radius=.1075,goal_radius=view.goal_radius,
+                     recovery=('blitz_recovery_aim' in getattr(view,'paired_fixes',()) and not view.holds_ball and
+                               ground_recovery(view.ball_course,aim,view.own_radius,view.delivered_ms)))
 
 
 def propulsion(vx, vy, tx, ty, dt, acceleration, braking, turning, other_turn=0.):
@@ -132,6 +143,8 @@ def install(port):
     turn = 'edge_turn' in cfg.rb333
     radius_only = 'blitz_turn_radius' in cfg.rb333
 
+    recovery_aim = 'blitz_recovery_aim' in cfg.rb333
+
     def eligible(player):
         return player.active and not any(out==player.id for out,_ in match.pending_sub.values())
 
@@ -149,7 +162,9 @@ def install(port):
             return aim
         return clamp_aim(aim,x=player.x,y=player.y,vx=player.vx,vy=player.vy,radius=player.radius,
                          braking=player.a.braking,goal=attack_goal(player),hand_height=player.hand_height,
-                         ball_radius=state.ball.radius,goal_radius=cfg.goal_radius)
+                         ball_radius=state.ball.radius,goal_radius=cfg.goal_radius,
+                         recovery=(recovery_aim and state.ball.carrier != player.id and
+                                   ground_recovery(port.course_beliefs.get(player.id),aim,player.radius,state.now)))
 
     if brake or turn:
         match.native_edge_update = propulsion_step

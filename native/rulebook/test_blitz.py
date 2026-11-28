@@ -253,3 +253,29 @@ def test_stretch_requires_a_new_outward_crossing_from_the_current_hand(core_port
     flagged=replace(beside,paired_fixes=(*beside.paired_fixes,'blitz_stretch_crossing'))
     assert not stretch_available(flagged,())
     assert stretch_available(replace(flagged,x=goal-sign*(offset+.02)),())
+
+@pytest.mark.parametrize('role', ('field', 'keeper'))
+def test_recovery_aim_allows_a_safe_scoop_from_own_observation(core_port, role):
+    from b1.emergence_intents import BallCourseBelief
+    from native.rulebook.test_rb339 import player_with
+    port, p = player_with(core_port, ('edge_aim', 'blitz_recovery_aim'), role)
+    state = port.m.s
+    state.phase = port.types.Phase.LIVE
+    state.now = 500
+    state.ball.carrier = None
+    p.x, p.y, p.vx, p.vy = 2., 50.6, 0., 0.
+    sighting = BallCourseBelief('observed', 200, 400, .45, 50.38, .11, 0., 0., 0.)
+    port.course_beliefs[p.id] = sighting
+    aim = (1., 50.6)
+    admit = port.m.native_boundary_target
+    assert admit(p, aim) == aim
+    state.ball.x, state.ball.y, state.ball.z = 90., 90., 8.
+    assert admit(p, aim) == aim
+    assert admit(p, (1., 85.))[0] == 2.
+    # An outward-moving athlete still needs his own stopping distance.
+    p.vx = -8.
+    assert admit(p, aim)[0] >= p.radius + 64 / (2*p.a.braking) + .5
+    p.vx = 0.
+    for invalid in (None, replace(sighting, z=2.), replace(sighting, captured_ms=-1000)):
+        port.course_beliefs[p.id] = invalid
+        assert admit(p, aim)[0] == 2.

@@ -19,7 +19,7 @@ from .parity import intervene
 from .witness import Witness, adjudicate_shots
 from .run import HERE
 
-CANDIDATES={'C1':'blitz_turn_radius','C2':'blitz_boundary_segments','C3':'blitz_release_course','C4':'blitz_stretch_crossing'}
+CANDIDATES={'C1':'blitz_turn_radius','C2':'blitz_boundary_segments','C3':'blitz_release_course','C4':'blitz_stretch_crossing','C5':'blitz_recovery_aim'}
 
 
 def config(rosters, switches=()):
