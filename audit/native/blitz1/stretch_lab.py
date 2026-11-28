@@ -55,4 +55,3 @@ if __name__=='__main__':
     name='stretch-scenario-'+('on' if sys.argv[2:] else 'E1')+'.json.gz'
     (HERE/name).write_bytes(gzip.compress(json.dumps(result).encode(),mtime=0))
     print(name,len(result['operations']))
-

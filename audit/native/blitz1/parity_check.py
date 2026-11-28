@@ -39,4 +39,3 @@ if __name__=='__main__':
         assert dest.read_text()==text
     else:
         dest.write_text(text)
-

@@ -59,4 +59,3 @@ def evaluate(rows,schedule):
         if keep:
             kept.append(candidate)
     return kept,decisions
-

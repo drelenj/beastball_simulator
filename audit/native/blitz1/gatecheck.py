@@ -50,7 +50,20 @@ def verify():
         statuses['determinism']={'status':'PASS' if all(a[k]==b[k] for k in KEYS) else 'FAIL',
                                  **{k:a[k] for k in KEYS}}
     final=HERE/'raw'/'FINAL-ga-s01.json.gz'
-    statuses['FINAL_ga']=({k:read(final)[k] for k in KEYS} if final.exists() else {'status':'NOT RUN'})
+    # The independent Archer-only integration run is the exact FINAL config
+    # when the completed decision ledger keeps no additional candidate.
+    alternate=HERE/'raw'/'ARCHERY-ga-s01.json.gz'
+    if not final.exists() and alternate.exists() and (HERE/'kept.json').exists():
+        fresh=read(alternate)
+        kept=read(HERE/'kept.json')
+        if not kept and fresh['config_digest']==read(HERE/'profiles.json')['ARCHERY']['digest']:
+            final=alternate
+    if final.exists():
+        fresh=read(final)
+        assert fresh['status']=='final' and fresh['invariants']=='passed' and fresh['restart_completion_ratio']==1.
+        statuses['FINAL_ga']={**{k:fresh[k] for k in KEYS},'source':final.name}
+    else:
+        statuses['FINAL_ga']={'status':'NOT RUN'}
     old=HERE/'gates'/'legacy.txt'
     statuses['legacy']={'status':'NOT RUN'}
     if old.exists():
@@ -80,4 +93,3 @@ if __name__=='__main__':
         dest.write_text(text)
     if any(v.get('status')=='FAIL' for v in result['gates'].values()):
         raise SystemExit('Replay mismatch; see '+str(dest))
-

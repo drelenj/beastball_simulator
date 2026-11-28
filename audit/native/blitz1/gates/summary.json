@@ -1,0 +1,61 @@
+{
+  "python": "3.13.5",
+  "parent": "939606cc4ad44326e3be5a5cf0e5c6d48ed5143c",
+  "reference_archives": {
+    "A6": "0675f4560d2ff2d1dea2bac9532d56bdbb2fe57b",
+    "E1": "672f2bc7e488290d52c903096b099f6664ac76ba"
+  },
+  "gates": {
+    "compatibility": {
+      "status": "NOT RUN"
+    },
+    "core": {
+      "status": "NOT RUN"
+    },
+    "R1": {
+      "status": "NOT RUN"
+    },
+    "PLANNED": {
+      "status": "NOT RUN"
+    },
+    "RB332": {
+      "status": "NOT RUN"
+    },
+    "A6": {
+      "status": "NOT RUN"
+    },
+    "B4": {
+      "status": "NOT RUN"
+    },
+    "T3": {
+      "status": "NOT RUN"
+    },
+    "R3": {
+      "status": "NOT RUN"
+    },
+    "E1": {
+      "status": "PASS",
+      "score": {
+        "A": 89,
+        "B": 96
+      },
+      "trace_hash": "8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5",
+      "state_hash": "175ef33be73eb45fa3d77129b95f957946b837ba5e19ba1f5ef8f7e7284fc05c",
+      "config_digest": "f207194a947cecf2f0fe66c72d837f54bf490742faa46f73de85b1fb90c3b3a9"
+    },
+    "determinism": {
+      "status": "NOT RUN"
+    },
+    "FINAL_ga": {
+      "status": "NOT RUN"
+    },
+    "legacy": {
+      "status": "PASS",
+      "rows": 6
+    },
+    "suite": {
+      "status": "PASS",
+      "last_line": "875 passed, 23 subtests passed in 660.30s (0:11:00)"
+    }
+  }
+}

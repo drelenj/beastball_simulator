@@ -21,3 +21,8 @@ Team-game strength split at median minutes-weighted field-plus-Keeper OVR 80.161
 895 possessions ended with possession_expiry. Groundings witnessed inside those ledger intervals: {0: 170, 1: 402, 2: 302, 3: 21}. Fouls can change the count, so this is a separate measure from the referee's count at expiry.
 
 1451 stretch starts and 95 stretch goals occurred. Each historical game has event totals; it omits the positions, velocities and clamp decisions at most of those starts.
+
+| Archive | Games | Box saves / faced | Event saves / faced |
+|---|---:|---|---|
+| A6 | 78 | 2521/7560 (33.35%) | 1575/7560 (20.83%) |
+| E1 | 77 | 1617/7221 (22.39%) | 1151/7221 (15.94%) |

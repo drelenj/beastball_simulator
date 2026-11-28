@@ -49,10 +49,14 @@ def export(book):
             cap=[catch_capacity(skill,.4,.4) for skill in skills]
             row[str(v)]=mean(1/(1+(.5*.4*v*v/c)**8) for c in cap) if cap else None
         catch.append(row)
+    totals = {arm:Counter() for arm in ("A6","E1")}
     clocks=[]
     speeds=[]
     stretches=[]
     for r in games('E1'):
+        totals['E1'].update(games=1,box_saves=sum(t['saves'] for t in r['box']['teams']),
+                            box_faced=sum(t['shots_faced'] for t in r['box']['teams']),
+                            event_saves=r['diagnosis']['keepers']['total']['saves'],event_faced=r['diagnosis']['keepers']['total']['faced'])
         possessions=r['box']['possessions']
         gs=r['rb336']['tackles']
         stamps=[t for t,_ in gs]
@@ -93,6 +97,14 @@ def export(book):
     text+=['',f"{sum(r['unlinked_both'] for r in speeds if r['side']=='A')} release records have no corresponding arrival witness (including restarts); no side was assigned to these.",
            '',f"{len(clocks)} possessions ended with possession_expiry. Groundings witnessed inside those ledger intervals: {dict(sorted(Counter(c['witnessed_groundings'] for c in clocks).items()))}. Fouls can change the count, so this is a separate measure from the referee's count at expiry.",
            '',f"{sum(x['starts'] for x in stretches)} stretch starts and {sum(x['goals'] for x in stretches)} stretch goals occurred. Each historical game has event totals; it omits the positions, velocities and clamp decisions at most of those starts."]
+    for r in games('A6'):
+        totals['A6'].update(games=1,box_saves=sum(t['saves'] for t in r['box']['teams']),
+                            box_faced=sum(t['shots_faced'] for t in r['box']['teams']),
+                            event_saves=r['diagnosis']['keepers']['total']['saves'],event_faced=r['diagnosis']['keepers']['total']['faced'])
+    text+=['','| Archive | Games | Box saves / faced | Event saves / faced |',
+           '|---|---:|---|---|']
+    for arm,c in totals.items():
+        text.append(f"| {arm} | {c['games']} | {c['box_saves']}/{c['box_faced']} ({100*c['box_saves']/c['box_faced']:.2f}%) | {c['event_saves']}/{c['event_faced']} ({100*c['event_saves']/c['event_faced']:.2f}%) |")
     output['LEAGUE.md']='\n'.join(text)+'\n'
     return output
 

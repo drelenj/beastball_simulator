@@ -70,6 +70,7 @@ def metrics(r,g):
             attempt_share=percent(sumkey('possessions_ending_in_attempt'),sumkey('possessions')),
             strong_margin=margin,within_5=100*(abs(margin)<=5),keeper_box=percent(sumkey('saves'),sumkey('shots_faced')),
             arrows=sumkey('arrows_fired')/2,freezes=sumkey('freezes')/2,illegal_arrows=sumkey('illegal_arrows')/2,
+            stretch_starts=r['events'].get('stretch_start',0),stretch_goals=r['events'].get('stretch_goal',0),
             cpu_s=r['cpu_s'], **{f'scoring_{k}':v/2 for k,v in methods.items()},
             **{f'loss_{k}':v/2 for k,v in losses.items()},
             **({'freeze_points':sum(e['data']['cost'] for e in costs)/2,
@@ -153,6 +154,27 @@ def render():
           '| Candidate | Reference | Complete pairs | Decision |','|---|---|---:|---|']
     for d in decisions:
         out.append(f"| {d['candidate']} | {d['reference']} | {d['completed']}/12 | {d['decision']} |")
+    for decision in decisions:
+        cname=decision['candidate']
+        if cname=='C4':
+            matches=[(metrics(rows[decision['reference'],gid],g),metrics(rows[decision['arm'],gid],g))
+                     for gid,g in schedule.items() if g['split']=='dev' and
+                     (decision['reference'],gid) in rows and (decision['arm'],gid) in rows]
+            if matches:
+                out+=['','| C4 common DEV set | Games | Stretch goals | Starts | Goals per start |',
+                      '|---|---:|---:|---:|---:|']
+                for col,label in enumerate((decision['reference'],decision['arm'])):
+                    starts=sum(pair[col]['stretch_starts'] for pair in matches)
+                    won=sum(pair[col]['stretch_goals'] for pair in matches)
+                    out.append(f'| {label} | {len(matches)} | {won} | {starts} | {fmt(percent(won,starts))}% |')
+        if 'evidence' in decision:
+            out+=['',f"### {cname} gate calculation",'',
+                  '| Measure | Improvement | Paired SE | Regression beyond 2 SE |',
+                  '|---|---:|---:|---|']
+            for key,row in decision['evidence'].items():
+                out.append(f"| {key} | {fmt(row['improvement'])} | {fmt(row['se'])} | {'yes' if row['regressed'] else 'no'} |")
+            out+=['','Positive values favour the candidate. Possessions are measured by distance outside 80–110. Rates are percentage points.']
+
     out += summary_tables(rows,schedule)
     return '\n'.join(out)+'\n'
 

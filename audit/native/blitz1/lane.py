@@ -43,4 +43,3 @@ if __name__=='__main__':
     p.add_argument('--latest-start',type=datetime.fromisoformat)
     a=p.parse_args()
     run(a.manifest,a.lane,a.book,a.latest_start)
-

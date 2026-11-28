@@ -15,5 +15,8 @@ python3.13 -m audit.native.blitz1.labs > "$scratch/labs.json"
 cmp "$dir/labs.json" "$scratch/labs.json"
 python3.13 -m audit.native.blitz1.episodes --check
 python3.13 -m audit.native.blitz1.reduce --check
+python3.13 -m audit.native.blitz1.selection --check
+python3.13 -m audit.native.blitz1.profiles "$book" --check
 python3.13 -m audit.native.blitz1.gatecheck --check
+python3.13 -m audit.native.blitz1.checkpoint --check
 echo "Offline reproduction passed"

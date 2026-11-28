@@ -36,6 +36,25 @@ def summary_tables(rows,schedule):
             deltas.append(paired([100*(y[num]/y[den]-x[num]/x[den]) for x,y in pairs if x[den] and y[den]]))
         deltas.append(paired([(y['clock']-x['clock'])/2 for x,y in pairs]))
         out.append(f'| {b} − {a} | {len(pairs)} | '+' | '.join(deltas)+' |')
+    out+=['','## Keeper release state on matched games','',
+          '| Build | Moving-speed P10 / P50 / P90 m/s | Median start depth m | Median lateral offset m | Median required reach m | Median reaction s | Reachable shots by observed outcome |',
+          '|---|---|---:|---:|---:|---:|---|']
+    def q(xs,p):
+        if not xs:return None
+        ys=sorted(xs)
+        at=p*(len(ys)-1)
+        i=int(at)
+        return ys[i]+(ys[min(i+1,len(ys)-1)]-ys[i])*(at-i)
+    for arm in ('A6','B4','R3','E1'):
+        rs=[rows[arm,g] for g in common]
+        speeds=[x['speed'] for r in rs for x in (r.get('rb336',{}).get('shots') or r.get('blitz',{}).get('shots',[]))]
+        w=[x for r in rs for x in r['keeper'] if 'x' in x]
+        def p50(xs):
+            return fmt(q(xs,.5))
+        causes=Counter(x.get('cause','unclassified') for x in w if x.get('reachable'))
+        out.append(f"| {arm} | "+' / '.join(fmt(q(speeds,p)) for p in (.1,.5,.9))+
+                   f" | {p50([min(abs(x['x']),abs(100-x['x'])) for x in w])} | {p50([abs(x['y_at_release']-50) for x in w])} | {p50([x['needed_m'] for x in w])} | {p50([x['reaction_s'] for x in w])} | {dict(sorted(causes.items()))} |")
+    out+=['','Depth, offset and reaction are measured on on-target shots with reconstructed release geometry. A6 saved its above-threshold count but omitted individual release speeds.']
     out+=['','## Clock and extension witnesses','',
           'Exact state at expiry is in the individual game JSON. The motion column below averages over the carrier-present samples of each expiry. An empty hand sample never counts as stationary.',
           '', '| Arm | Expiries | Ball x<50 / x>50 / centre | Brake in last 5 s | Turn-away in last 5 s | Last 5 s mean carrier speed <1 m/s | Goals / stretch starts | Motor clamp at start / during |',
@@ -117,4 +136,3 @@ def summary_tables(rows,schedule):
             change,err=jackknife(pairs,stat)
             out.append(f'| {title} | {fmt(a)} | {fmt(b)} | {fmt(change)} ± {fmt(err)} |')
     return out
-

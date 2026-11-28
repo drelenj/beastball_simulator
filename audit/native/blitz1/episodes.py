@@ -57,4 +57,3 @@ if __name__=='__main__':
             assert path.read_text()==text,path
         else:
             path.write_text(text)
-
