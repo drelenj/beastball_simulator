@@ -44,7 +44,9 @@ def play(game,book,arm,switches,limit=None):
     witness=Witness(driver)
     driver.play(limit)
     result=driver.result()
-    adjudicate_shots(driver.port.m.e.log,witness.result['shots'],cfg,driver.port.m.s.ball.radius)
+    log=driver.port.m.e.log
+    adjudicate_shots(log,witness.result['shots'],cfg,driver.port.m.s.ball.radius)
+    witness.result['impacts']=[r['data'] for r in log if r['event']=='arrow_outcome']
     csv=io.StringIO()
     write_csv(result['box_score'],csv)
     return dict(arm=arm,**game,cpu_s=process_time()-started,python=platform.python_version(),config=cfg.record(),
@@ -72,6 +74,8 @@ def main():
         source=intervene(source,game['teams']['AB'.index(game['stronger'])],arm)
     elif arm.startswith('C'):
         switches=[CANDIDATES[key] for key in arm.split('+')]
+    elif arm=='ARCHERY':
+        switches=list(ARCHER)
     elif arm in ('FINAL','REPEAT'):
         kept=json.loads((HERE/'kept.json').read_text())
         switches=[*ARCHER,*(CANDIDATES[key] for key in kept)]

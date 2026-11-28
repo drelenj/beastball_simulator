@@ -9,7 +9,8 @@ from audit.native.rb333 import match
 from .witness import Witness
 
 HERE = Path(__file__).parent
-SCHEDULE = 'codex/e1-soak-data:audit/native/e1soak/schedule.json'
+from .archive import REFS
+SCHEDULE = REFS['E1'] + ':audit/native/e1soak/schedule.json'
 
 
 def run(arm, game, book, limit=None):

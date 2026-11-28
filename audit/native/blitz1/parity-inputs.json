@@ -1,0 +1,218 @@
+[
+  {
+    "game": "dev-wide-1",
+    "group": "G1",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "f303158331c68d6b23c5b156104c7b1429989acd6de94f34142ae65e1cc7586d",
+    "intervention": "241129e2b1f6c6795adac1e427ceb69b94e157f30b4f26b19f2e5bc3a1fde493"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G2",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "f303158331c68d6b23c5b156104c7b1429989acd6de94f34142ae65e1cc7586d",
+    "intervention": "5070b97bc90c0fd67dee8ea584acdcb4a491567be6c0120a5c2e23a283ffa92c"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G3",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "f303158331c68d6b23c5b156104c7b1429989acd6de94f34142ae65e1cc7586d",
+    "intervention": "6ec8c97d5d8b79baaec20f905546b896722abf774585c638c651c0ba27aeea32"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G4",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "f303158331c68d6b23c5b156104c7b1429989acd6de94f34142ae65e1cc7586d",
+    "intervention": "a649278f5c8a2a588acf406cc5e87d55f5f2e7280af8eebc41be54037e01b79b"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G5",
+    "stronger": "A",
+    "players_changed": 4,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "f303158331c68d6b23c5b156104c7b1429989acd6de94f34142ae65e1cc7586d",
+    "intervention": "39eaa57efbdd81dfd1fbdeb7e82a56c80a5124db771324bc452ceb6667f62fcc"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "GA",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "f303158331c68d6b23c5b156104c7b1429989acd6de94f34142ae65e1cc7586d",
+    "intervention": "367890ee153ff4831914f722dff8de93c01a41f32863c570bfd508f314bb267c"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G1",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51",
+    "original": "ed6cd1415171fad0bd568da3c74c7458669328a48217e193c30ada4178f66c7c",
+    "intervention": "ce368604d16c0b385433d6423da6512c694e0510690816dc3865ae9e8c038f2f"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G2",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51",
+    "original": "ed6cd1415171fad0bd568da3c74c7458669328a48217e193c30ada4178f66c7c",
+    "intervention": "4bca91d295098e08ab643b877b62aa7dc078a1e0caa0fd509b946672cc6b9b79"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G3",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51",
+    "original": "ed6cd1415171fad0bd568da3c74c7458669328a48217e193c30ada4178f66c7c",
+    "intervention": "9c507b902f938cd6e96e7ae158249aa13d3560ab961ef6bd969ea637e1086560"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G4",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51",
+    "original": "ed6cd1415171fad0bd568da3c74c7458669328a48217e193c30ada4178f66c7c",
+    "intervention": "944cceec0c8c43475ec34247ddc1221081153e141d1cf5355eda89133f522618"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G5",
+    "stronger": "A",
+    "players_changed": 4,
+    "unchanged_opponent_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51",
+    "original": "ed6cd1415171fad0bd568da3c74c7458669328a48217e193c30ada4178f66c7c",
+    "intervention": "ba035b2da0f9873110578dbc1ae3b8e6e59d0de39805d254ea68c507abb46f2a"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "GA",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51",
+    "original": "ed6cd1415171fad0bd568da3c74c7458669328a48217e193c30ada4178f66c7c",
+    "intervention": "eb016afc34f06e83b3cc54ac2b12ccd510141fdf6ca1428c35f377b4487cd097"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G1",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "cf21918032f73caea8ff52ef904f6af0d9fcc969d3645c2ad0a5b7bebb1f942a",
+    "intervention": "e618947260a4d7c2e45a909c34bfc13e57ae42533df2dd14836efd2ecd670ea5"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G2",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "cf21918032f73caea8ff52ef904f6af0d9fcc969d3645c2ad0a5b7bebb1f942a",
+    "intervention": "936151b1b0c96de59901982b8e1fbd645b39576443d5ea07cfd6e770e7b57bfa"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G3",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "cf21918032f73caea8ff52ef904f6af0d9fcc969d3645c2ad0a5b7bebb1f942a",
+    "intervention": "84706f573c9efd3b4125e408a7149a36d7c2964c036ba5dd0723489aa7ee9c9a"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G4",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "cf21918032f73caea8ff52ef904f6af0d9fcc969d3645c2ad0a5b7bebb1f942a",
+    "intervention": "2d4024faae2af7e2937e6f1d95e01d966a7e4fe7edae04c936c9cf35ddf67027"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G5",
+    "stronger": "A",
+    "players_changed": 4,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "cf21918032f73caea8ff52ef904f6af0d9fcc969d3645c2ad0a5b7bebb1f942a",
+    "intervention": "48b1f1eb50ed0f6711de9fa0394fe06176cfb0638c4e1b0c1ce5977cd4c98407"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "GA",
+    "stronger": "A",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec",
+    "original": "cf21918032f73caea8ff52ef904f6af0d9fcc969d3645c2ad0a5b7bebb1f942a",
+    "intervention": "66b3da8fd4f6a2f41a1c8370cedbdaafa51ed16dc78f9cf6d3bc38d353274707"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G1",
+    "stronger": "B",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def",
+    "original": "9087c25e58b9d896d76f4f21ebf8f1659cf2d0df8215ca1eb7899c08b06e10a8",
+    "intervention": "9ae24c0844bb811def166c8fc3f30c397f35ce666263da0a8f39d5acbad5179d"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G2",
+    "stronger": "B",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def",
+    "original": "9087c25e58b9d896d76f4f21ebf8f1659cf2d0df8215ca1eb7899c08b06e10a8",
+    "intervention": "9b808c04d5390061ae117efe28ccee7d1058e37839bc019b4cc7f0c9e58ec6d0"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G3",
+    "stronger": "B",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def",
+    "original": "9087c25e58b9d896d76f4f21ebf8f1659cf2d0df8215ca1eb7899c08b06e10a8",
+    "intervention": "517f474d82337ef9f81487faf067c4503e0dded467335b1299ead1afd19859c3"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G4",
+    "stronger": "B",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def",
+    "original": "9087c25e58b9d896d76f4f21ebf8f1659cf2d0df8215ca1eb7899c08b06e10a8",
+    "intervention": "58a068dc8cc9495658209045cab14028a7409d916f917233ecd88aa4722858a7"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G5",
+    "stronger": "B",
+    "players_changed": 4,
+    "unchanged_opponent_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def",
+    "original": "9087c25e58b9d896d76f4f21ebf8f1659cf2d0df8215ca1eb7899c08b06e10a8",
+    "intervention": "c6a8901b1d07ca0d9dda4e5e471559b60cc7318284ef398bf91bc9721b08d0ac"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "GA",
+    "stronger": "B",
+    "players_changed": 22,
+    "unchanged_opponent_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def",
+    "original": "9087c25e58b9d896d76f4f21ebf8f1659cf2d0df8215ca1eb7899c08b06e10a8",
+    "intervention": "6e17210f38d20b52fa771d823eb7b0ab7157ebe59fef560979705f982741bfae"
+  }
+]

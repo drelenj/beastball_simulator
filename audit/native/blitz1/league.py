@@ -75,6 +75,8 @@ def export(book):
                 strength=weighted_strength(r,roster,team),n=len(linked),mean_speed=mean(linked) if linked else None,
                 median_speed=median(linked) if linked else None,unlinked_both=sum(p['id'] not in side for p in r['passes'])))
     output={}
+    output['player_ovr.csv']=text_csv(('id','ovr'),[dict(id=pid,ovr=p['ovr']) for pid,p in sorted(roster.items())])
+
     for name,rows in [('catch_curve',catch),('archived_expiries',clocks),('archived_stretches',stretches),('pass_speeds',speeds)]:
         output[name+'.csv']=text_csv(list(rows[0]),rows)
     text=['# E1 archival diagnostics','',
@@ -106,4 +108,3 @@ if __name__=='__main__':
             assert path.read_text()==content,path
         else:
             path.write_text(content)
-

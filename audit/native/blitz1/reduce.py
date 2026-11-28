@@ -9,6 +9,7 @@ import json
 
 from .archive import games
 from .run import HERE
+from .verification import summary_tables
 
 D1_IDS=[f'r{i:03d}-s{s}' for i in range(4) for s in (1,2)]
 KEYS=('possessions','interceptions','boundary','clock','attempt_share','strong_margin')
@@ -139,11 +140,20 @@ def render():
     out+=['','## Paired trials and verification','',
           '| Arm | Set | Paired games | Δ possessions/team | Δ INT/team | Δ boundary/team | Δ clock/team | Δ attempts, pp | Δ stronger margin (medium/wide) | Δ points/team |',
           '|---|---|---:|---|---|---|---|---|---|']
-    for arm,split in [('C1','dev'),('C2','dev'),('C3','dev'),('FINAL','dev'),('FINAL','holdout')]:
-        paired_rows=[(g,metrics(rows['E1',gid],g),metrics(rows[arm,gid],g)) for gid,g in schedule.items()
-                     if g['split']==split and ('E1',gid) in rows and (arm,gid) in rows]
+    from .decisions import evaluate
+    _, decisions=evaluate(rows,schedule)
+    plan=[(r['arm'],r['reference'],'dev') for r in decisions]
+    plan.extend([('FINAL','E1','dev'),('FINAL','E1','holdout')])
+    for arm,ref,split in plan:
+        paired_rows=[(g,metrics(rows[ref,gid],g),metrics(rows[arm,gid],g)) for gid,g in schedule.items()
+                     if g['split']==split and (ref,gid) in rows and (arm,gid) in rows]
         diffs=[paired([b[key]-a[key] for g,a,b in paired_rows if key!='strong_margin' or g['band']!='tight']) for key in (*KEYS,'points')]
-        out.append(f'| {arm} | {split} | {len(paired_rows)} | '+' | '.join(diffs)+' |')
+        out.append(f'| {arm} − {ref} | {split} | {len(paired_rows)} | '+' | '.join(diffs)+' |')
+    out+=['','## Keep/revert decision','',
+          '| Candidate | Reference | Complete pairs | Decision |','|---|---|---:|---|']
+    for d in decisions:
+        out.append(f"| {d['candidate']} | {d['reference']} | {d['completed']}/12 | {d['decision']} |")
+    out += summary_tables(rows,schedule)
     return '\n'.join(out)+'\n'
 
 
@@ -157,4 +167,3 @@ if __name__=='__main__':
         assert path.read_text()==tables
     else:
         path.write_text(tables)
-

@@ -9,6 +9,7 @@ class Witness:
         port = driver.port
         m, s, e = port.m, port.m.s, port.m.e
         motion = deque()
+        ball_motion = deque()
         last_snap = None
         pending = {}
         edge_active = {}
@@ -40,6 +41,18 @@ class Witness:
             holder = s.players.get(s.ball.carrier)
             if s.phase == port.types.Phase.LIVE:
                 motion.append((s.live_ms, holder.id if holder else None, holder.speed if holder else None))
+                if s.possession_ms<=5200:
+                    ball=s.ball
+                    nearest=min((p for p in s.players.values() if p.active and p.role!='archer' and p.eligible(s.now)),
+                                key=lambda p:hypot(p.x-ball.x,p.y-ball.y),default=None)
+                    n=None if nearest is None else dict(id=nearest.id,team=nearest.team,
+                        xy=[nearest.x,nearest.y],gap=hypot(nearest.x-ball.x,nearest.y-ball.y),
+                        target=nearest.target,intent=getattr(getattr(nearest,'native_intent',None),'kind',None),
+                        reach=nearest.a.reach,radius=nearest.radius,speed=nearest.speed)
+                    ball_motion.append(dict(live_ms=s.live_ms, mode=ball.mode.value, ball=[ball.x,ball.y,ball.z],
+                        velocity=[ball.vx,ball.vy,ball.vz],holder=ball.carrier,nearest=n))
+                while ball_motion and ball_motion[0]['live_ms'] < s.live_ms-5000:
+                    ball_motion.popleft()
             while motion and motion[0][0] < s.live_ms - 5000:
                 motion.popleft()
             if pending:
@@ -58,7 +71,7 @@ class Witness:
             if reason == 'possession_expiry':
                 self.result['expiries'].append(dict(live_ms=s.live_ms, period=s.period, tackle=s.tackle_count,
                     phase=s.phase.value, since_scrimmage_ms=None if last_snap is None else s.live_ms-last_snap,
-                    ball=[s.ball.x,s.ball.y,s.ball.z], carrier=s.ball.carrier, speeds=list(motion),
+                    ball=[s.ball.x,s.ball.y,s.ball.z], carrier=s.ball.carrier, speeds=list(motion), ball_motion=list(ball_motion),
                     edge_last_5s=any(t>=s.live_ms-5000 for t in edge_active.values()),
                     brake_last_5s=recent_control['brake'] is not None and recent_control['brake']>=s.live_ms-5000,
                     turn_last_5s=recent_control['turn'] is not None and recent_control['turn']>=s.live_ms-5000))
@@ -107,8 +120,9 @@ class Witness:
                         distance=hypot(s.attack_goal(shooter.team)-shooter.x,50-shooter.y)))
             if event == 'release' and data.get('kind')=='pass' and data.get('velocity'):
                 self.result['passes'].append([data['player'][0],hypot(*data['velocity'])])
-            if event in ('blitz_arrow_inert','blitz_freeze_charge','archery_target_diagnosis','rb_arrow_forfeited','arrow_release','freeze','arrow_inert'):
-                self.result['budget'].append(dict(event=event,period=s.period,remaining_ms=s.game_ms,data=data))
+            if event in ('blitz_arrow_inert','blitz_freeze_charge','archery_target_diagnosis','rb_arrow_forfeited','arrow_release','freeze','arrow_inert','rb_quota_reset','period_end'):
+                self.result['budget'].append(dict(event=event,period=s.period,remaining_ms=s.game_ms,data=data,
+                    balances={side:e.rb.remaining(side) for side in 'AB'}))
             return emit(event,rule,**data)
         scrimmages=set()
         e.emit=observed_emit
