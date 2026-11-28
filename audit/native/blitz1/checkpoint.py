@@ -43,7 +43,7 @@ def render():
         result=(f"{score['A']}–{score['B']}, trace `{v['trace_hash']}`, state `{v['state_hash']}`, config `{v['config_digest']}`" if score else
                 v.get('last_line',f"{v['rows']} rows identical" if 'rows' in v else '—'))
         out.append(f'| {name} | {status} | {result} |')
-    out+=['','## Completed runs','',
+    out+=['',(HERE/'REMAINING.md').read_text().strip(),'','## Completed runs','',
           '| Arm | Games | IDs | CPU seconds, total |','|---|---:|---|---:|']
     for arm in sorted({a for a,g in raw}):
         group=[(g,r) for (a,g),r in sorted(raw.items()) if a==arm]

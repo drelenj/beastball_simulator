@@ -29,7 +29,7 @@ def close():
         f"The branch contains {len(data)} complete match records with named boxes. The Archer rebuild and five opt-in candidates are implemented. {d4['completed']} of the 12 E1/C4 DEV pairs finished.",
         "The new Archer hierarchy and budget ran through regulation. A fixed-state recovery replay resolved a real clock stall in 526 ms. The stretch replay identified repeated extensions after the ball had already crossed wide.",
         f"The current selection is {', '.join(kept) or 'Archer changes only'}. The protected DEV and HOLDOUT results, including empty cells, appear below. No league-wide improvement is established.",
-        "The two simulation lanes reached the experiment time limit. Unfinished trial cells and historical full-game gates are identified individually.",
+        "Work stopped at the owner’s revised ten-minute deadline. REMAINING.md lists the outstanding trials and historical full-game gates.",
         "Keep the defaults off. Use the recorded decision rule and fixed remaining games before adopting a match-level change."
     ]
     meta['status'][0][2]=f"B4/R3 diagnostic games completed: {nr['B4']}/{nr['R3']}. The archival A6 and E1 analyses use 78 and 77 games respectively."
@@ -43,6 +43,18 @@ def close():
         if row[0]=='Phase 3':
             row[1]='TESTED in part' if nr['FINAL'] else 'NOT RUN on fixed sets'
             row[2]=f"{nr['FINAL']} explicitly labeled FINAL records. First-DEV determinism {suites['determinism']['status']}. See the separate Garvian–Ala gate."
+    # Summarize the exact common-game ladder just rendered by reduce.
+    table=(HERE/'TABLES.md').read_text()
+    d1=table.split('## D1 matched Keeper ladder',1)[1].split('Included game IDs',1)[0]
+    counts={}
+    for line in d1.splitlines():
+        cells=[c.strip() for c in line.strip('|').split('|')]
+        if cells[0] in ('A6','B4','R3','E1'):
+            counts[cells[0]]=(int(cells[1]),float(cells[3]),float(cells[5]))
+    if len(counts)==4:
+        levels=' → '.join(f'{k} {v[1]:.2f}%' for k,v in counts.items())
+        rates=' → '.join(f'{v[2]:.2f}%' for v in counts.values())
+        meta['diagnoses'][0]=f"Across the same {counts['E1'][0]} games, box saves per release were {levels}. Event saves per release were {rates}. The paired contrasts and shot-distance decomposition below distinguish changes by build from the overall archive difference."
     meta['diagnoses']=[s for s in meta['diagnoses'] if not s.startswith('The complete C4 pairs')]
     if d4['completed']==12 and 'stretch_conversion' in d4.get('evidence',{}):
         ev=d4['evidence']['stretch_conversion']

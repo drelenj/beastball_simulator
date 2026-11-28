@@ -6,20 +6,20 @@ Historical evidence uses the pinned Git objects in `archive.py`. Rates pool coun
 
 | Build | Games | Box saves/faced | Box % | Event saves/faced | Event % | Shots faced <10 / 10–20 / 20+ | Reachable / projected on target | Above set threshold / observed releases | Clock turnovers/team |
 |---|---:|---|---:|---|---:|---|---|---|---:|
-| A6 | 5 | 164/530 | 30.94 | 106/530 | 20.00 | 38 / 284 / 208 | 85/384 | 226/530 | 1.50 |
-| B4 | 5 | 117/448 | 26.12 | 63/448 | 14.06 | 27 / 195 / 226 | 63/298 | 162/448 | 1.20 |
-| R3 | 5 | 114/452 | 25.22 | 74/452 | 16.37 | 19 / 211 / 222 | 75/323 | 27/452 | 3.90 |
-| E1 | 5 | 109/505 | 21.58 | 71/505 | 14.06 | 26 / 244 / 235 | 85/353 | 39/505 | 6.10 |
+| A6 | 6 | 196/628 | 31.21 | 125/628 | 19.90 | 47 / 335 / 246 | 101/452 | 262/628 | 1.42 |
+| B4 | 6 | 146/533 | 27.39 | 85/533 | 15.95 | 33 / 241 / 259 | 78/361 | 193/533 | 1.33 |
+| R3 | 6 | 139/548 | 25.36 | 93/548 | 16.97 | 22 / 265 / 261 | 91/391 | 34/548 | 3.50 |
+| E1 | 6 | 135/617 | 21.88 | 90/617 | 14.59 | 29 / 307 / 281 | 105/435 | 48/617 | 5.75 |
 
-Included game IDs: r000-s1, r000-s2, r001-s1, r001-s2, r002-s1.
+Included game IDs: r000-s1, r000-s2, r001-s1, r001-s2, r002-s1, r002-s2.
 Box saves use ledger credits; event saves use the shot-flight witness. The envelope denominator includes on-target flights with sufficient trajectory data. Set thresholds follow each build.
 
 ## Clock and stretch
 
 | Build | Games with event observers | Expiries by tackle count | Last snap to expiry, median s | Mean witnessed carrier speed in last 5 s, m/s | Edge intervention in last 5 s | Stretch starts | Outcomes | Median start distance / speed / defender distance |
 |---|---:|---|---:|---:|---:|---:|---|---|
-| B4 | 5 | {0: 5, 1: 7} | 25.00 | 1.57 | 0/12 | 5 | {'goal': 5} | 0.82 / 3.83 / 2.39 |
-| R3 | 6 | {0: 7, 1: 7, 2: 28} | 9.45 | 5.10 | 0/42 | 15 | {'goal': 13, 'lost_control_or_expired': 2} | 0.91 / 4.24 / 1.98 |
+| B4 | 6 | {0: 6, 1: 10} | 23.87 | 1.98 | 0/16 | 5 | {'goal': 5} | 0.82 / 3.83 / 2.39 |
+| R3 | 7 | {0: 11, 1: 7, 2: 31} | 9.87 | 4.58 | 0/49 | 17 | {'goal': 15, 'lost_control_or_expired': 2} | 0.88 / 4.25 / 1.98 |
 | E1 | 2 | {0: 7, 1: 3, 2: 12} | 15.23 | 3.52 | 3/22 | 63 | {'goal': 1, 'lost_control_or_expired': 10, 'replaced': 52} | 0.06 / 0.00 / 2.05 |
 | FINAL | 0 | {} | — | — | 0/0 | 0 | {} | — / — / — |
 
@@ -119,37 +119,37 @@ One-game integration comparison. Percentages are percentage points. There is no 
 
 | Build difference | Common games | Box save change, pp ± SE | Event save change, pp ± SE | Reachable change, pp ± SE | Clock turnovers/team Δ ± SE |
 |---|---:|---:|---:|---:|---:|
-| B4 − A6 | 5 | -4.80 ± 2.29 | -5.79 ± 3.42 | -0.85 ± 3.58 | -0.30 ± 0.41 |
-| R3 − B4 | 5 | -1.13 ± 2.30 | 2.05 ± 2.38 | 2.28 ± 4.39 | 2.70 ± 0.96 |
-| E1 − R3 | 5 | -3.40 ± 2.50 | -2.01 ± 1.21 | 1.02 ± 3.88 | 2.20 ± 0.86 |
-| E1 − A6 | 5 | -9.34 ± 0.77 | -5.75 ± 3.05 | 2.45 ± 3.26 | 4.60 ± 0.70 |
+| B4 − A6 | 6 | -3.76 ± 2.14 | -3.74 ± 3.46 | -0.66 ± 2.93 | -0.08 ± 0.40 |
+| R3 − B4 | 6 | -2.29 ± 2.20 | 0.69 ± 2.37 | 1.86 ± 3.61 | 2.17 ± 0.95 |
+| E1 − R3 | 6 | -3.31 ± 2.04 | -2.15 ± 1.00 | 1.00 ± 3.17 | 2.25 ± 0.70 |
+| E1 − A6 | 6 | -9.35 ± 0.63 | -5.19 ± 2.55 | 2.19 ± 2.68 | 4.33 ± 0.63 |
 
 ## Matched event saves by shot distance
 
 | Build | <10 m, saved / faced | 10–20 m | 20 m+ | Saved on projected target / on target |
 |---|---|---|---|---|
-| A6 | 10 / 38 | 56 / 284 | 40 / 208 | 106 / 387 |
-| B4 | 9 / 27 | 20 / 195 | 34 / 226 | 63 / 303 |
-| R3 | 5 / 19 | 22 / 211 | 47 / 222 | 74 / 324 |
-| E1 | 5 / 26 | 26 / 244 | 40 / 235 | 71 / 357 |
+| A6 | 13 / 47 | 63 / 335 | 49 / 246 | 125 / 456 |
+| B4 | 14 / 33 | 30 / 241 | 41 / 259 | 85 / 366 |
+| R3 | 5 / 22 | 31 / 265 | 57 / 261 | 93 / 392 |
+| E1 | 6 / 29 | 35 / 307 | 49 / 281 | 90 / 439 |
 
 The following split attributes each change in overall event saves per faced shot to distance mix and to conversion within distance bands. It uses the average of the two arms’ band weights and rates.
 
 | Build difference | Distance mix, pp | Within-band rates, pp | Total, pp |
 |---|---:|---:|---:|
-| B4 − A6 | 0.07 | -6.01 | -5.94 |
-| R3 − B4 | -0.46 | 2.77 | 2.31 |
-| E1 − R3 | -0.11 | -2.21 | -2.31 |
-| E1 − A6 | 0.06 | -6.00 | -5.94 |
+| B4 − A6 | -0.04 | -3.92 | -3.96 |
+| R3 − B4 | -0.51 | 1.53 | 1.02 |
+| E1 − R3 | -0.10 | -2.29 | -2.38 |
+| E1 − A6 | -0.02 | -5.29 | -5.32 |
 
 ## Keeper release state on matched games
 
 | Build | Moving-speed P10 / P50 / P90 m/s | Median start depth m | Median lateral offset m | Median required reach m | Median reaction s | Reachable shots by observed outcome |
 |---|---|---:|---:|---:|---:|---|
-| A6 | — / — / — | 3.85 | 1.57 | 5.09 | 0.19 | {'late_commit': 1, 'no_commit': 26, 'no_contact_after_commit': 3, 'save': 48, 'touch_without_save': 4, 'wrong_side': 3} |
-| B4 | 0.00 / 0.38 / 4.89 | 3.95 | 1.60 | 5.04 | 0.18 | {'late_commit': 2, 'no_commit': 17, 'no_contact_after_commit': 6, 'save': 32, 'touch_without_save': 6} |
-| R3 | 0.00 / 0.51 / 4.77 | 3.89 | 1.39 | 5.08 | 0.18 | {'late_commit': 3, 'no_commit': 21, 'no_contact_after_commit': 3, 'save': 43, 'touch_without_save': 5} |
-| E1 | 0.00 / 0.49 / 5.10 | 3.87 | 1.58 | 5.17 | 0.18 | {'late_commit': 1, 'no_commit': 25, 'no_contact_after_commit': 7, 'save': 43, 'touch_without_save': 7, 'wrong_side': 2} |
+| A6 | — / — / — | 3.85 | 1.54 | 5.08 | 0.19 | {'late_commit': 2, 'no_commit': 28, 'no_contact_after_commit': 3, 'save': 59, 'touch_without_save': 6, 'wrong_side': 3} |
+| B4 | 0.00 / 0.36 / 4.88 | 3.90 | 1.59 | 5.03 | 0.18 | {'late_commit': 3, 'no_commit': 19, 'no_contact_after_commit': 7, 'save': 43, 'touch_without_save': 6} |
+| R3 | 0.00 / 0.53 / 4.77 | 3.90 | 1.42 | 5.10 | 0.18 | {'late_commit': 7, 'no_commit': 22, 'no_contact_after_commit': 4, 'save': 52, 'touch_without_save': 6} |
+| E1 | 0.00 / 0.57 / 5.19 | 3.88 | 1.51 | 5.10 | 0.18 | {'late_commit': 2, 'no_commit': 30, 'no_contact_after_commit': 9, 'save': 54, 'touch_without_save': 8, 'wrong_side': 2} |
 
 Depth, offset and reaction are measured on on-target shots with reconstructed release geometry. A6 saved its above-threshold count but omitted individual release speeds.
 
@@ -159,8 +159,8 @@ Exact state at expiry is in the individual game JSON. The motion column below av
 
 | Arm | Expiries | Ball x<50 / x>50 / centre | Brake in last 5 s | Turn-away in last 5 s | Last 5 s mean carrier speed <1 m/s | Goals / stretch starts | Motor clamp at start / during |
 |---|---:|---|---|---|---|---|---|
-| B4 | 12 | 7 / 5 / 0 | 0/11 | 0/11 | 8/12 | 5/5 | 0/5 / 0/0 |
-| R3 | 42 | 19 / 23 / 0 | 0/33 | 0/33 | 6/42 | 13/15 | 0/15 / 0/5 |
+| B4 | 16 | 8 / 8 / 0 | 0/15 | 0/15 | 10/16 | 5/5 | 0/5 / 0/0 |
+| R3 | 49 | 21 / 28 / 0 | 0/40 | 0/40 | 10/49 | 15/17 | 0/17 / 0/7 |
 | E1 | 22 | 13 / 9 / 0 | 2/22 | 2/22 | 5/19 | 1/63 | 3/63 / 0/63 |
 | FINAL | 0 | 0 / 0 / 0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 / 0/0 |
 
