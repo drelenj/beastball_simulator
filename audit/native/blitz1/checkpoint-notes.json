@@ -1,9 +1,9 @@
 {
   "parent": "939606cc4ad44326e3be5a5cf0e5c6d48ed5143c",
   "engine": "fe7ea0e3d79ed4f53e5426522ce106a0fe6790f6",
-  "evidence": "ae05dceea8e81a94c668dfb88d80a45fa9d421c3",
+  "evidence": "21e5e3be99897d93e61382a3b68b54dfabcf268b",
   "briefing": [
-    "The branch contains 19 complete match records with named boxes. The Archer rebuild and five opt-in candidates are implemented. 0 of the 12 E1/C4 DEV pairs finished.",
+    "The branch contains 20 complete match records with named boxes. The Archer rebuild and five opt-in candidates are implemented. 0 of the 12 E1/C4 DEV pairs finished.",
     "The new Archer hierarchy and budget ran through regulation. A fixed-state recovery replay resolved a real clock stall in 526 ms. The stretch replay identified repeated extensions after the ball had already crossed wide.",
     "The current selection is Archer changes only. The protected DEV and HOLDOUT results, including empty cells, appear below. No league-wide improvement is established.",
     "Work stopped at the owner’s revised ten-minute deadline. REMAINING.md lists the outstanding trials and historical full-game gates.",
@@ -13,7 +13,7 @@
     [
       "Phase 0 D1–D3",
       "TESTED in part",
-      "B4/R3 diagnostic games completed: 7/8. The archival A6 and E1 analyses use 78 and 77 games respectively."
+      "B4/R3 diagnostic games completed: 8/8. The archival A6 and E1 analyses use 78 and 77 games respectively."
     ],
     [
       "Phase 0 D4",
@@ -62,7 +62,7 @@
     ]
   ],
   "diagnoses": [
-    "Across the same 7 games, box saves per release were A6 31.06% → B4 27.83% → R3 24.88% → E1 21.11%. Event saves per release were 19.62% → 16.02% → 16.69% → 14.31%. The paired contrasts and shot-distance decomposition below distinguish changes by build from the overall archive difference.",
+    "Across the same 8 games, box saves per release were A6 31.29% → B4 27.26% → R3 25.47% → E1 21.11%. Event saves per release were 19.39% → 16.07% → 17.02% → 14.07%. The paired contrasts and shot-distance decomposition below distinguish changes by build from the overall archive difference.",
     "The E1 count-zero expiry at 310.947 live seconds occurred with a stationary ground ball. A requested x = 1 m recovery was admitted at x = 2 m. A separate group of expiries followed second groundings. The experiment keeps the three tackles and the 30-second clock. At 306.501 s the Keeper secured it in the C5 fork, 526 ms after the switch. The earlier count-two expiry still occurred.",
     "In the 40-second stretch replay, the held ball originally crossed outside the legal goal chord and then moved sideways behind the plane. The extension option kept reappearing there. The baseline produced 19 starts and zero goals in this window, and C4 produced one start and one goal.",
     "The roster catch-security curve at 55 m/s ranges from 3.61% in the lowest authored Catching band to nearly 100% in the highest. The strong-side technical intervention reduced one wide-pair margin by 16; this is insufficient to assign that difference to Catching."
