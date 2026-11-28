@@ -1,0 +1,272 @@
+[
+  {
+    "id": "dev-tight-1",
+    "teams": [
+      "Ndumba Specters",
+      "Nuk’yl Chiefs"
+    ],
+    "seed": 1,
+    "band": "tight",
+    "split": "dev",
+    "strength": [
+      79.58333333333333,
+      79.33333333333333
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-tight-2",
+    "teams": [
+      "Bibi Nupi Barbarians",
+      "Xenar Ignite"
+    ],
+    "seed": 1,
+    "band": "tight",
+    "split": "dev",
+    "strength": [
+      80.75,
+      80.75
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-tight-3",
+    "teams": [
+      "Bibi Nupi Barbarians",
+      "Ndomiri Sentinels"
+    ],
+    "seed": 1,
+    "band": "tight",
+    "split": "dev",
+    "strength": [
+      80.75,
+      79.16666666666667
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-tight-4",
+    "teams": [
+      "Ala Marauders",
+      "Güunlekia Serpents"
+    ],
+    "seed": 1,
+    "band": "tight",
+    "split": "dev",
+    "strength": [
+      88.41666666666667,
+      86.83333333333333
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "holdout-tight-1",
+    "teams": [
+      "Kalundu Shockwave",
+      "Zafiren Tidewings"
+    ],
+    "seed": 1,
+    "band": "tight",
+    "split": "holdout",
+    "strength": [
+      79.83333333333333,
+      79.83333333333333
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "holdout-tight-2",
+    "teams": [
+      "Kalundu Shockwave",
+      "Yukïma Cowhands"
+    ],
+    "seed": 1,
+    "band": "tight",
+    "split": "holdout",
+    "strength": [
+      79.83333333333333,
+      81.33333333333333
+    ],
+    "stronger": "B"
+  },
+  {
+    "id": "dev-medium-1",
+    "teams": [
+      "Bryjeer Flame Devils",
+      "Xenar Ignite"
+    ],
+    "seed": 1,
+    "band": "medium",
+    "split": "dev",
+    "strength": [
+      83.83333333333333,
+      80.75
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-medium-2",
+    "teams": [
+      "Priya Arpaqu",
+      "Ursiria 65ers"
+    ],
+    "seed": 1,
+    "band": "medium",
+    "split": "dev",
+    "strength": [
+      81.5,
+      85.66666666666667
+    ],
+    "stronger": "B"
+  },
+  {
+    "id": "dev-medium-3",
+    "teams": [
+      "Güunlekia Serpents",
+      "G’Yanka Vanagu"
+    ],
+    "seed": 1,
+    "band": "medium",
+    "split": "dev",
+    "strength": [
+      86.83333333333333,
+      82.25
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-medium-4",
+    "teams": [
+      "Lykessia Wolverines",
+      "Wibatu Rangers"
+    ],
+    "seed": 1,
+    "band": "medium",
+    "split": "dev",
+    "strength": [
+      77.75,
+      82.08333333333333
+    ],
+    "stronger": "B"
+  },
+  {
+    "id": "holdout-medium-1",
+    "teams": [
+      "Isu’Kari Sirenwings",
+      "Ursiria 65ers"
+    ],
+    "seed": 1,
+    "band": "medium",
+    "split": "holdout",
+    "strength": [
+      80.83333333333333,
+      85.66666666666667
+    ],
+    "stronger": "B"
+  },
+  {
+    "id": "holdout-medium-2",
+    "teams": [
+      "Ala Apex",
+      "Ursiria 65ers"
+    ],
+    "seed": 1,
+    "band": "medium",
+    "split": "holdout",
+    "strength": [
+      88.75,
+      85.66666666666667
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-wide-1",
+    "teams": [
+      "Ala Marauders",
+      "Priya Arpaqu"
+    ],
+    "seed": 1,
+    "band": "wide",
+    "split": "dev",
+    "strength": [
+      88.41666666666667,
+      81.5
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-wide-2",
+    "teams": [
+      "Güunlekia Serpents",
+      "Hina’sola Hunters"
+    ],
+    "seed": 1,
+    "band": "wide",
+    "split": "dev",
+    "strength": [
+      86.83333333333333,
+      80.08333333333333
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-wide-3",
+    "teams": [
+      "Ala Apex",
+      "Priya Arpaqu"
+    ],
+    "seed": 1,
+    "band": "wide",
+    "split": "dev",
+    "strength": [
+      88.75,
+      81.5
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "dev-wide-4",
+    "teams": [
+      "Dōmyu Dominators",
+      "Mbuya Ïmu Moonhawks"
+    ],
+    "seed": 1,
+    "band": "wide",
+    "split": "dev",
+    "strength": [
+      81,
+      90.16666666666667
+    ],
+    "stronger": "B"
+  },
+  {
+    "id": "holdout-wide-1",
+    "teams": [
+      "Kasuf Bloodravens",
+      "Lykessia Wolverines"
+    ],
+    "seed": 1,
+    "band": "wide",
+    "split": "holdout",
+    "strength": [
+      84.58333333333333,
+      77.75
+    ],
+    "stronger": "A"
+  },
+  {
+    "id": "holdout-wide-2",
+    "teams": [
+      "Ala Marauders",
+      "Xenar Ignite"
+    ],
+    "seed": 1,
+    "band": "wide",
+    "split": "holdout",
+    "strength": [
+      88.41666666666667,
+      80.75
+    ],
+    "stronger": "A"
+  }
+]
