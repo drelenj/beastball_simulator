@@ -230,3 +230,8 @@ breaking the plane is a carry goal. Context: the A6 soak called about 10.3 held-
   off-ball strike decision (new rating). Activity-noun form, like the other ratings.
 - The technique rating "Archery Accuracy" is renamed "Bow Accuracy".
 - Pending: separate per-period freeze quotas for carrier and off-ball (sizes and the empty-quota rule to be set).
+
+## 2026-11-28 — Play clock stays 30 s (owner)
+The 30-second play clock carries through tackles and is fresh after a score or turnover, unchanged with 3 tackles per
+possession; a possession that runs out of its 30 s after two groundings remains a turnover. Owner: "I like the
+pressure." (BLITZ-1 owner question closed.) The stranded-loose-ball expiries are a separate engine defect (C5).
