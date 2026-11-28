@@ -22,6 +22,10 @@ Team-game strength split at median minutes-weighted field-plus-Keeper OVR 80.161
 
 1451 stretch starts and 95 stretch goals occurred. Each historical game has event totals; it omits the positions, velocities and clamp decisions at most of those starts.
 
+Two-second body-out histories preserve 108 unique held-ball stretch decisions. Those rows are in archived_stretch_exit_decisions.csv. They describe the selection preceding a body-out; they do not establish a distinct admitted stretch start or its direct outcome.
+
+The archived event clocks locate the last grounding and next acquisition for 725 expiry intervals. Their median separation was 8.80 live seconds. The snap was not timestamped in those records.
+
 | Archive | Games | Box saves / faced | Event saves / faced |
 |---|---:|---|---|
 | A6 | 78 | 2521/7560 (33.35%) | 1575/7560 (20.83%) |

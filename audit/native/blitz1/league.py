@@ -53,13 +53,25 @@ def export(book):
     clocks=[]
     speeds=[]
     stretches=[]
+    pre_exit={}
     for r in games('E1'):
         totals['E1'].update(games=1,box_saves=sum(t['saves'] for t in r['box']['teams']),
                             box_faced=sum(t['shots_faced'] for t in r['box']['teams']),
                             event_saves=r['diagnosis']['keepers']['total']['saves'],event_faced=r['diagnosis']['keepers']['total']['faced'])
+        for body_out in r['rb338']['body_outs']:
+            for step in body_out['history']:
+                if step.get('kind_of_sample')!='decision' or step.get('kind')!='stretch' or not step.get('held_at_decision'):
+                    continue
+                key=(r['game_id'],body_out['carrier'],step['decision_ms'])
+                pre_exit.setdefault(key,dict(game=key[0],player=key[1],decision_ms=key[2],
+                    exit_ms=body_out['ms'],x=step['position'][0],y=step['position'][1],
+                    speed=step['speed'],defender_m=(step.get('defender') or {}).get('distance'),
+                    nearest_line_m=step['true_line_m'],aim_clamped=step.get('selected_aim_clamped'),
+                    contact=step.get('contact')))
         possessions=r['box']['possessions']
         gs=r['rb336']['tackles']
         stamps=[t for t,_ in gs]
+        live={int(t):elapsed for t,elapsed in r['rb336']['event_times'].items()}
         for i,p in enumerate(possessions):
             if p['end_reason']!='possession_expiry':
                 continue
@@ -67,7 +79,10 @@ def export(book):
             end=possessions[i+1]['start_ms'] if i+1<len(possessions) else None
             seen=gs[bisect.bisect_left(stamps,p['start_ms']):bisect.bisect_left(stamps,end)] if end is not None else []
             clocks.append(dict(game=r['game_id'],team=p['team'],start_ms=p['start_ms'],next_start_ms=end,
-                witnessed_groundings=len(seen),last_grounding_count_to=seen[-1][1] if seen else None))
+                witnessed_groundings=len(seen),last_grounding_count_to=seen[-1][1] if seen else None,
+                interval_live_ms=live[end]-live[p['start_ms']] if end in live and p['start_ms'] in live else None,
+                last_grounding_to_next_possession_live_ms=live[end]-live[seen[-1][0]]
+                    if seen and end in live and seen[-1][0] in live else None))
         stretches.append(dict(game=r['game_id'],starts=r['events'].get('stretch_start',0),
                               ends=r['events'].get('stretch_end',0),goals=r['events'].get('stretch_goal',0)))
         # Historical release rows lack a side. An observed intended teammate supplies
@@ -81,7 +96,7 @@ def export(book):
     output={}
     output['player_ovr.csv']=text_csv(('id','ovr'),[dict(id=pid,ovr=p['ovr']) for pid,p in sorted(roster.items())])
 
-    for name,rows in [('catch_curve',catch),('archived_expiries',clocks),('archived_stretches',stretches),('pass_speeds',speeds)]:
+    for name,rows in [('catch_curve',catch),('archived_expiries',clocks),('archived_stretches',stretches),('pass_speeds',speeds),('archived_stretch_exit_decisions',list(pre_exit.values()))]:
         output[name+'.csv']=text_csv(list(rows[0]),rows)
     text=['# E1 archival diagnostics','',
           'Conditional catch security at normalized miss 0.4, a 0.4 kg ball and the stated relative approach speed. Each of the 712 workbook rows has equal weight. These probabilities apply after a reachable hands encounter.',
@@ -97,6 +112,11 @@ def export(book):
     text+=['',f"{sum(r['unlinked_both'] for r in speeds if r['side']=='A')} release records have no corresponding arrival witness (including restarts); no side was assigned to these.",
            '',f"{len(clocks)} possessions ended with possession_expiry. Groundings witnessed inside those ledger intervals: {dict(sorted(Counter(c['witnessed_groundings'] for c in clocks).items()))}. Fouls can change the count, so this is a separate measure from the referee's count at expiry.",
            '',f"{sum(x['starts'] for x in stretches)} stretch starts and {sum(x['goals'] for x in stretches)} stretch goals occurred. Each historical game has event totals; it omits the positions, velocities and clamp decisions at most of those starts."]
+    text+=['',f"Two-second body-out histories preserve {len(pre_exit)} unique held-ball stretch decisions. Those rows are in archived_stretch_exit_decisions.csv. They describe the selection preceding a body-out; they do not establish a distinct admitted stretch start or its direct outcome."]
+    since=[r['last_grounding_to_next_possession_live_ms']/1000 for r in clocks
+           if r['last_grounding_to_next_possession_live_ms'] is not None]
+    if since:
+        text+=['',f"The archived event clocks locate the last grounding and next acquisition for {len(since)} expiry intervals. Their median separation was {median(since):.2f} live seconds. The snap was not timestamped in those records."]
     for r in games('A6'):
         totals['A6'].update(games=1,box_saves=sum(t['saves'] for t in r['box']['teams']),
                             box_faced=sum(t['shots_faced'] for t in r['box']['teams']),

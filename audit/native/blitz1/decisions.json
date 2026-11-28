@@ -1,0 +1,37 @@
+[
+  {
+    "candidate": "C4",
+    "reference": "E1",
+    "arm": "C4",
+    "completed": 0,
+    "decision": "NOT RUN"
+  },
+  {
+    "candidate": "C1",
+    "reference": "E1",
+    "arm": "C1",
+    "completed": 0,
+    "decision": "NOT RUN"
+  },
+  {
+    "candidate": "C2",
+    "reference": "E1",
+    "arm": "C2",
+    "completed": 0,
+    "decision": "NOT RUN"
+  },
+  {
+    "candidate": "C3",
+    "reference": "E1",
+    "arm": "C3",
+    "completed": 0,
+    "decision": "NOT RUN"
+  },
+  {
+    "candidate": "C5",
+    "reference": "E1",
+    "arm": "C5",
+    "completed": 0,
+    "decision": "NOT RUN"
+  }
+]

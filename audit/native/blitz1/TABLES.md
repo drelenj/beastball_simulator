@@ -18,7 +18,7 @@ Box saves use ledger credits; event saves use the shot-flight witness. The envel
 
 | Build | Games with event observers | Expiries by tackle count | Last snap to expiry, median s | Mean witnessed carrier speed in last 5 s, m/s | Edge intervention in last 5 s | Stretch starts | Outcomes | Median start distance / speed / defender distance |
 |---|---:|---|---:|---:|---:|---:|---|---|
-| B4 | 4 | {0: 3, 1: 6} | 23.47 | 2.09 | 0/9 | 5 | {'goal': 5} | 0.82 / 3.83 / 2.39 |
+| B4 | 5 | {0: 5, 1: 7} | 25.00 | 1.57 | 0/12 | 5 | {'goal': 5} | 0.82 / 3.83 / 2.39 |
 | R3 | 4 | {0: 6, 1: 5, 2: 26} | 9.40 | 5.00 | 0/37 | 15 | {'goal': 13, 'lost_control_or_expired': 2} | 0.91 / 4.24 / 1.98 |
 | E1 | 2 | {0: 7, 1: 3, 2: 12} | 15.23 | 3.52 | 3/22 | 63 | {'goal': 1, 'lost_control_or_expired': 10, 'replaced': 52} | 0.06 / 0.00 / 2.05 |
 | FINAL | 0 | {} | — | — | 0/0 | 0 | {} | — / — / — |
@@ -56,6 +56,36 @@ The 77 archived E1 games contain 902 ledger play-clock turnovers, 1451 stretch s
 | C3 | E1 | 0/12 | NOT RUN |
 | C5 | E1 | 0/12 | NOT RUN |
 
+## Garvian–Ala Archer integration game
+
+| Arm | Period | Team | Legal releases | Illegal | Carrier freezes | Off-ball freezes | Spent |
+|---|---:|---|---:|---:|---:|---:|---:|
+| E1 | 1 | A | 10 | 0 | 2 | 1 | 3 |
+| E1 | 1 | B | 10 | 0 | 3 | 0 | 3 |
+| E1 | 2 | A | 10 | 0 | 1 | 0 | 1 |
+| E1 | 2 | B | 10 | 0 | 2 | 2 | 4 |
+| E1 | 3 | A | 12 | 0 | 3 | 0 | 3 |
+| E1 | 3 | B | 10 | 0 | 3 | 0 | 3 |
+| E1 | 4 | A | 12 | 0 | 2 | 0 | 2 |
+| E1 | 4 | B | 10 | 0 | 1 | 2 | 3 |
+| ARCHERY | 1 | A | 5 | 0 | 2 | 0 | 4 |
+| ARCHERY | 1 | B | 4 | 0 | 2 | 1 | 5 |
+| ARCHERY | 2 | A | 3 | 0 | 2 | 0 | 4 |
+| ARCHERY | 2 | B | 6 | 0 | 2 | 1 | 5 |
+| ARCHERY | 3 | A | 6 | 0 | 2 | 1 | 5 |
+| ARCHERY | 3 | B | 15 | 0 | 0 | 0 | 0 |
+| ARCHERY | 4 | A | 4 | 0 | 2 | 0 | 4 |
+| ARCHERY | 4 | B | 5 | 0 | 2 | 1 | 5 |
+
+The E1 account spends freeze slots. ARCHERY spends freeze points. Minute totals pool regulation periods.
+
+| Arm | Team | Min 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| E1 | A | 3 | 4 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| E1 | B | 5 | 2 | 4 | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| ARCHERY | A | 0 | 0 | 2 | 0 | 0 | 0 | 6 | 8 | 0 | 1 |
+| ARCHERY | B | 0 | 0 | 0 | 0 | 0 | 8 | 3 | 0 | 0 | 4 |
+
 ## Paired Keeper changes
 
 | Build difference | Common games | Box save change, pp ± SE | Event save change, pp ± SE | Reachable change, pp ± SE | Clock turnovers/team Δ ± SE |
@@ -82,7 +112,7 @@ Exact state at expiry is in the individual game JSON. The motion column below av
 
 | Arm | Expiries | Ball x<50 / x>50 / centre | Brake in last 5 s | Turn-away in last 5 s | Last 5 s mean carrier speed <1 m/s | Goals / stretch starts | Motor clamp at start / during |
 |---|---:|---|---|---|---|---|---|
-| B4 | 9 | 5 / 4 / 0 | 0/8 | 0/8 | 5/9 | 5/5 | 0/5 / 0/0 |
+| B4 | 12 | 7 / 5 / 0 | 0/11 | 0/11 | 8/12 | 5/5 | 0/5 / 0/0 |
 | R3 | 37 | 17 / 20 / 0 | 0/28 | 0/28 | 4/37 | 13/15 | 0/15 / 0/5 |
 | E1 | 22 | 13 / 9 / 0 | 2/22 | 2/22 | 5/19 | 1/63 | 3/63 / 0/63 |
 | FINAL | 0 | 0 / 0 / 0 | 0/0 | 0/0 | 0/0 | 0/0 | 0/0 / 0/0 |

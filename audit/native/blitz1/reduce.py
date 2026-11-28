@@ -175,6 +175,8 @@ def render():
                 out.append(f"| {key} | {fmt(row['improvement'])} | {fmt(row['se'])} | {'yes' if row['regressed'] else 'no'} |")
             out+=['','Positive values favour the candidate. Possessions are measured by distance outside 80–110. Rates are percentage points.']
 
+    from .archery_check import table as archery_table
+    out += archery_table(rows)
     out += summary_tables(rows,schedule)
     return '\n'.join(out)+'\n'
 

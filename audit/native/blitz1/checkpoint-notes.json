@@ -1,0 +1,73 @@
+{
+  "parent": "939606cc4ad44326e3be5a5cf0e5c6d48ed5143c",
+  "engine": "fe7ea0e3d79ed4f53e5426522ce106a0fe6790f6",
+  "evidence": "3010bf6",
+  "briefing": [
+    "The fixed development and holdout draws are recorded. The Archer rebuild and five independently selectable candidates are implemented.",
+    "The Archer can value a carrier and an off-ball opponent in separate menus, draw within a five-arrow possession allowance and pay for freezes from its period budget.",
+    "The stretch and play-clock replays expose two distinct mechanics. The fixed DEV and HOLDOUT schedules are required to judge a match-level improvement.",
+    "This is an interim measurement checkpoint. The simulator has two available processing lanes.",
+    "Keep the existing baseline while the paired comparisons run. Review the decision log and the raw game records before changing a default."
+  ],
+  "status": [
+    [
+      "Phase 0 D1\u2013D3",
+      "TESTED in part",
+      "See the matched ladder and the two forced replays. Some historical observation fields were absent."
+    ],
+    [
+      "Phase 0 D4",
+      "IMPLEMENTED, TESTED in part",
+      "All 24 roster transformations verified. Match cells with no completed run are marked NOT RUN."
+    ],
+    [
+      "Phase 1 Archery",
+      "IMPLEMENTED, TESTED",
+      "Menu labs, 22 targeted cases including the candidate scenarios, and one complete Archer integration match. The raw budget ledger is independently checked."
+    ],
+    [
+      "C1 turn side",
+      "IMPLEMENTED, TESTED in scenario",
+      "Paired adoption NOT RUN."
+    ],
+    [
+      "C2 boundary paths",
+      "IMPLEMENTED, TESTED in scenario",
+      "Paired adoption NOT RUN."
+    ],
+    [
+      "C3 stale course",
+      "IMPLEMENTED, TESTED in scenario",
+      "Paired adoption NOT RUN."
+    ],
+    [
+      "C4 stretch",
+      "IMPLEMENTED, TESTED in replay",
+      "DEV selection requires twelve complete pairs."
+    ],
+    [
+      "C5 loose-ball clamp",
+      "IMPLEMENTED, TESTED in replay",
+      "At the fixed 305.975 s fork the ball was recovered 526 ms later. Paired adoption NOT RUN."
+    ],
+    [
+      "C6 parity",
+      "NOT RUN",
+      "The partial parity intervention matrix cannot identify the dominant amplifier."
+    ],
+    [
+      "Phase 3",
+      "NOT RUN",
+      "The completed raw records determine the available DEV and HOLDOUT contrasts."
+    ]
+  ],
+  "diagnoses": [
+    "Both the ledger and event measures show a lower Keeper save rate in the E1 archive. The matched-build table isolates differences by rung. The shot count and the admissible reach envelope have different denominators.",
+    "The E1 count-zero expiry at 310.947 live seconds occurred with a stationary ground ball. A requested x = 1 m recovery was admitted at x = 2 m. A separate group of expiries followed second groundings. The experiment keeps the three tackles and the 30-second clock. At 306.501 s the Keeper secured it in the C5 fork, 526 ms after the switch. The earlier count-two expiry still occurred.",
+    "In the 40-second stretch replay, the held ball originally crossed outside the legal goal chord and then moved sideways behind the plane. The extension option kept reappearing there. The baseline produced 19 starts and zero goals in this window, and C4 produced one start and one goal.",
+    "The roster catch-security curve at 55 m/s ranges from 3.61% in the lowest authored Catching band to nearly 100% in the highest. The strong-side technical intervention reduced one wide-pair margin by 16; this is insufficient to assign that difference to Catching."
+  ],
+  "questions": [
+    "The owner may review whether a possession expiring after two genuine groundings should continue to turn over under the existing 30-second rule. BLITZ-1 changes neither rule."
+  ]
+}

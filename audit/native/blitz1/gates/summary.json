@@ -47,15 +47,21 @@
       "status": "NOT RUN"
     },
     "FINAL_ga": {
-      "status": "NOT RUN"
+      "score": {
+        "A": 57,
+        "B": 127
+      },
+      "trace_hash": "4a0225789eeb6d37b71f898ce52eb37e820b0bb396ea94bf41695c2f8746507e",
+      "state_hash": "d15c334b99b16d03b611e73c054cb932fb6be173096113fe212890081a49cd14",
+      "config_digest": "c6e44d3398409d3522d6aa90841bd5d7c93e41b76a74567010723c796cf43188",
+      "source": "ARCHERY-ga-s01.json.gz"
     },
     "legacy": {
       "status": "PASS",
       "rows": 6
     },
     "suite": {
-      "status": "PASS",
-      "last_line": "875 passed, 23 subtests passed in 660.30s (0:11:00)"
+      "status": "NOT RUN"
     }
   }
 }
