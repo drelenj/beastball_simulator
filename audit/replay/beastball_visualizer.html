@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beastball 3D Replay Visualizer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070b14;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+    .glass {
+      background: rgba(10, 16, 29, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .glass-light {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      transition: all 0.2s ease;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -4px;
+      border-radius: 999px;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+    .event-marker {
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 12px;
+      border-radius: 2px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .label-3d {
+      position: fixed;
+      pointer-events: none;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 4px;
+      transform: translate(-50%, -100%);
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+      z-index: 5;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.28); border-radius: 999px; }
+    .drop-active {
+      outline: 3px dashed #38bdf8;
+      outline-offset: -12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="labelsLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- Top Broadcast Scorebug & Toolbar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+    <!-- Left: Scorebug -->
+    <div class="glass rounded-xl px-3 py-2 shadow-2xl pointer-events-auto flex items-center gap-3 max-w-full">
+      <!-- Team A -->
+      <div class="flex items-center gap-2">
+        <div class="w-1.5 h-9 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span id="teamAName" class="text-xs font-extrabold tracking-wide uppercase text-cyan-300">GARVIAN</span>
+            <span id="ownerDotA" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] opacity-100"></span>
+          </div>
+          <div class="flex items-center gap-1 mt-0.5" title="Archer Freeze Points (5 per period)">
+            <span class="text-[9px] text-slate-400 uppercase tracking-wider mr-0.5">ARC</span>
+            <div id="pipsA" class="flex gap-0.5"></div>
+          </div>
+        </div>
+        <div id="scoreA" class="mono text-2xl font-bold text-white pl-1">0</div>
+      </div>
+
+      <!-- Center Clock -->
+      <div class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/50 text-center min-w-[104px]">
+        <div class="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+          <span id="periodLabel" class="text-slate-300">P1</span>
+          <span class="text-slate-600">•</span>
+          <span id="phaseBadge" class="text-emerald-400">LIVE</span>
+        </div>
+        <div id="gameClock" class="mono text-sm font-bold text-white leading-tight">10:00.0</div>
+        <div class="mono text-[10px] text-amber-300/90 leading-tight">PC <span id="playClock">30.0</span>s</div>
+      </div>
+
+      <!-- Team B -->
+      <div class="flex items-center gap-2">
+        <div id="scoreB" class="mono text-2xl font-bold text-white pr-1">0</div>
+        <div class="text-right">
+          <div class="flex items-center justify-end gap-1.5">
+            <span id="ownerDotB" class="w-2 h-2 rounded-full bg-orange-400 shadow-[0_0_8px_#fb923c] opacity-0"></span>
+            <span id="teamBName" class="text-xs font-extrabold tracking-wide uppercase text-orange-300">ALA APEX</span>
+          </div>
+          <div class="flex items-center justify-end gap-1 mt-0.5" title="Archer Freeze Points (5 per period)">
+            <div id="pipsB" class="flex gap-0.5"></div>
+            <span class="text-[9px] text-slate-400 uppercase tracking-wider ml-0.5">ARC</span>
+          </div>
+        </div>
+        <div class="w-1.5 h-9 rounded-full bg-orange-400 shadow-[0_0_10px_#fb923c]"></div>
+      </div>
+    </div>
+
+    <!-- Right: Camera & File Controls -->
+    <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+      <div class="glass rounded-xl p-1 flex items-center gap-0.5 text-xs font-medium">
+        <button data-cam="broadcast" class="cam-btn px-2.5 py-1.5 rounded-lg bg-sky-500/25 text-sky-300 border border-sky-400/30 transition">Broadcast</button>
+        <button data-cam="overhead" class="cam-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/80 transition">Overhead</button>
+        <button data-cam="goalA" class="cam-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/80 transition">Goal A</button>
+        <button data-cam="goalB" class="cam-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/80 transition">Goal B</button>
+        <button data-cam="archer" class="cam-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/80 transition">Archer</button>
+      </div>
+      <button id="followBallBtn" class="glass hover:bg-slate-800/90 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-300 transition flex items-center gap-1.5" title="Track ball from any camera angle (F)">
+        <span id="followBallDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span>Follow Ball</span>
+      </button>
+
+      <label class="glass hover:bg-slate-800/90 cursor-pointer rounded-xl px-3 py-2 text-xs font-semibold text-sky-300 flex items-center gap-1.5 transition" title="Load a Beastball trace JSON or JSONL file">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/></svg>
+        <span>Import Replay</span>
+        <input id="fileInput" type="file" accept=".json,.jsonl,.txt" class="hidden" />
+      </label>
+
+      <button id="helpBtn" class="glass hover:bg-slate-800/90 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-300 transition" title="Replay JSON export format">
+        Format
+      </button>
+      <button id="togglePanelBtn" class="glass hover:bg-slate-800/90 rounded-xl px-2.5 py-2 text-xs font-semibold text-sky-300 transition" title="Toggle side panel (P)">
+        Hide Panel
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Play Banner (appears on Goals / Freezes / Saves) -->
+  <div id="eventBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none opacity-0 transition-all duration-300">
+    <div id="eventBannerInner" class="px-4 py-1.5 rounded-full font-extrabold text-xs tracking-wider uppercase shadow-2xl border"></div>
+  </div>
+
+  <!-- Right Collapsible Inspector & Possession Drawer -->
+  <aside id="sidePanel" class="fixed top-20 right-3 bottom-24 w-72 max-w-[calc(100vw-24px)] z-20 glass rounded-2xl flex flex-col overflow-hidden shadow-2xl transition-transform duration-200">
+    <!-- Tabs + Close Button -->
+    <div class="flex items-center border-b border-slate-700/50 text-xs font-semibold">
+      <button data-tab="possessions" class="tab-btn flex-1 py-2.5 text-sky-300 border-b-2 border-sky-400 bg-sky-500/10">Possessions</button>
+      <button data-tab="events" class="tab-btn flex-1 py-2.5 text-slate-400 hover:text-slate-200">Play Log</button>
+      <button data-tab="overlays" class="tab-btn flex-1 py-2.5 text-slate-400 hover:text-slate-200">Visuals</button>
+      <button id="closePanelBtn" class="px-2.5 py-2.5 text-slate-400 hover:text-white hover:bg-slate-800/80 transition border-l border-slate-700/50" title="Hide panel (P)">✕</button>
+    </div>
+
+    <!-- Tab: Possessions -->
+    <div id="tab-possessions" class="tab-pane flex-1 overflow-y-auto scrollbar-thin p-2.5 space-y-1.5"></div>
+
+    <!-- Tab: Events -->
+    <div id="tab-events" class="tab-pane hidden flex-1 overflow-y-auto scrollbar-thin p-2.5 space-y-1.5"></div>
+
+    <!-- Tab: Overlays -->
+    <div id="tab-overlays" class="tab-pane hidden flex-1 overflow-y-auto scrollbar-thin p-3 space-y-3 text-xs">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3D Field Overlays</div>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>Scoring Bands (10m / 20m)</span>
+        <input id="optBands" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>Ball &amp; Arrow Trails</span>
+        <input id="optTrails" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>Velocity Vectors</span>
+        <input id="optVectors" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>Player Labels</span>
+        <input id="optLabels" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span>3D Goal Half-Disc Net</span>
+        <input id="optGoalNet" type="checkbox" checked class="accent-sky-400 w-4 h-4" />
+      </label>
+      <div class="pt-2 border-t border-slate-700/50 space-y-1.5 text-[11px] text-slate-400">
+        <div class="font-bold uppercase tracking-wider text-slate-300">Controls</div>
+        <div>• <span class="text-slate-200">Drag</span> to orbit camera</div>
+        <div>• <span class="text-slate-200">Right-drag</span> to pan field</div>
+        <div>• <span class="text-slate-200">Scroll</span> to zoom in/out</div>
+        <div>• <span class="text-slate-200">Click player</span> to inspect</div>
+        <div>• <span class="text-slate-200">Space</span> Play/Pause, <span class="text-slate-200">←/→</span> Step</div>
+        <div>• <span class="text-slate-200">F</span> Follow Ball, <span class="text-slate-200">P</span> Toggle Panel</div>
+      </div>
+    </div>
+
+    <!-- Selected Athlete Telemetry Footer -->
+    <div id="inspectorBox" class="border-t border-slate-700/60 bg-slate-950/70 p-2.5 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Athlete Inspector</span>
+        <button id="clearSelectBtn" class="hidden text-[10px] text-sky-400 hover:underline">Clear</button>
+      </div>
+      <div id="inspectorBody" class="mt-1 text-slate-400 text-[11px]">Click any athlete in 3D to inspect live telemetry.</div>
+    </div>
+  </aside>
+
+  <!-- Bottom Playback Transport Bar -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 glass rounded-2xl px-3.5 py-2.5 shadow-2xl flex flex-col gap-2">
+    <!-- Timeline Scrubber -->
+    <div class="relative flex items-center gap-3">
+      <span id="timeCurrent" class="mono text-[11px] text-slate-300 w-12">00:00.0</span>
+      <div class="relative flex-1 flex items-center">
+        <div id="markerTrack" class="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 pointer-events-none"></div>
+        <input id="scrubber" type="range" min="0" max="1000" value="0" step="1" class="w-full relative z-10" />
+      </div>
+      <span id="timeTotal" class="mono text-[11px] text-slate-400 w-12 text-right">00:00.0</span>
+    </div>
+
+    <!-- Transport Buttons -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button id="prevPossBtn" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" title="Previous Possession">⏮</button>
+        <button id="stepBackBtn" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" title="Step Back (Left Arrow)">-0.1s</button>
+        <button id="playPauseBtn" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold tracking-wide transition flex items-center gap-1.5 min-w-[82px] justify-center">
+          <span id="playIcon">⏸</span><span id="playText">Pause</span>
+        </button>
+        <button id="stepFwdBtn" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" title="Step Forward (Right Arrow)">+0.1s</button>
+        <button id="nextPossBtn" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" title="Next Possession">⏭</button>
+      </div>
+
+      <!-- Current Possession Subtitle -->
+      <div id="nowPlayingLabel" class="text-xs font-medium text-slate-300 truncate max-w-md hidden sm:block">
+        Demo Replay: Garvian Guardians vs Ala Apex
+      </div>
+
+      <!-- Speed Selector -->
+      <div class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-lg border border-slate-700/50 text-[11px] font-bold mono">
+        <button data-speed="0.1" class="spd-btn px-2 py-1 rounded text-slate-400 hover:text-white">0.1×</button>
+        <button data-speed="0.25" class="spd-btn px-2 py-1 rounded text-slate-400 hover:text-white">0.25×</button>
+        <button data-speed="0.5" class="spd-btn px-2 py-1 rounded text-slate-400 hover:text-white">0.5×</button>
+        <button data-speed="1" class="spd-btn px-2 py-1 rounded bg-sky-500/25 text-sky-300">1×</button>
+        <button data-speed="2" class="spd-btn px-2 py-1 rounded text-slate-400 hover:text-white">2×</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Export Format Modal -->
+  <div id="formatModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-700/70 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-extrabold text-white">Importing Beastball Simulator Replays</h2>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Drop any <span class="mono text-sky-300">.json</span> or <span class="mono text-sky-300">.jsonl</span> file directly onto the 3D field (or click <strong>Import Replay</strong>). The visualizer natively parses <span class="mono text-sky-300">match.trace</span> frames from <span class="mono text-slate-200">core_src/match.py:2521</span>, plus optional <span class="mono text-sky-300">events</span>, <span class="mono text-sky-300">arrows</span>, and <span class="mono text-sky-300">teams</span>.
+      </p>
+      <div class="bg-slate-950/90 rounded-xl p-3 border border-slate-800 text-[11px] mono text-slate-200 overflow-x-auto">
+<pre># In your Beastball runner (set record_positions_every_ms=50 or 100 for smooth 3D):
+import json
+payload = {
+    "teams": {"A": "Garvian Guardians", "B": "Ala Apex"},
+    "trace": port.m.trace,      # [{t_ms, period, g_ms, p_ms, owner, phase, ball, players}]
+    "events": port.m.e.log      # optional: goals, freezes, arrow_release, tackles
+}
+open("replay.json", "w").write(json.dumps(payload))</pre>
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Tip: You can also load a raw array of <span class="mono">trace</span> objects <span class="mono">[{t_ms, ball, players}, ...]</span>. Player entries support both native <span class="mono">[x, y, fatigue, frozen]</span> and extended <span class="mono">{x, y, z, vx, vy, role, frozen, fatigue, carrier}</span>.
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="loadDemoBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">Reload Built-in Demo</button>
+        <button id="closeModalBtn2" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 glass rounded-xl px-4 py-2 text-xs font-semibold text-sky-300 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SYNTHETIC CANON BEASTBALL DEMO REPLAY GENERATOR (5 RICH POSSESSIONS)
+      // =========================================================================
+      function buildDemoReplay() {
+        const dtMs = 50; // 20 Hz keyframes, smoothly interpolated at 60fps
+        const frames = [];
+        const events = [];
+        const possessions = [];
+        let t = 0;
+        let scoreA = 0, scoreB = 0;
+        let arcPtsA = 5, arcPtsB = 5;
+
+        const fieldIdsA = Array.from({ length: 11 }, (_, i) => `A:F${i + 1}`);
+        const fieldIdsB = Array.from({ length: 11 }, (_, i) => `B:F${i + 1}`);
+        const keeperA = 'A:GK', keeperB = 'B:GK';
+        const archerA = 'A:ARC', archerB = 'B:ARC';
+
+        function lerp(a, b, u) { return a + (b - a) * u; }
+        function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+        function smooth(u) { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); }
+
+        function basePlayers(owner) {
+          const p = {};
+          const dir = owner === 'A' ? 1 : -1;
+          // Spread 11 field players per team across the 100x100m field
+          const offsetsA = [
+            [32, 50], [38, 32], [38, 68], [46, 22], [46, 78],
+            [52, 42], [52, 58], [60, 28], [60, 72], [68, 45], [68, 55]
+          ];
+          const offsetsB = [
+            [68, 50], [62, 34], [62, 66], [56, 24], [56, 76],
+            [50, 44], [50, 56], [42, 30], [42, 70], [34, 46], [34, 54]
+          ];
+          // Varied canon superhuman archetypes (height 2.38-2.74m, mass 198-272kg)
+          const fieldSpecs = [
+            [2.44, 206], [2.52, 224], [2.64, 258], [2.68, 268], [2.46, 212],
+            [2.56, 234], [2.62, 252], [2.42, 202], [2.48, 216], [2.58, 240], [2.72, 274]
+          ];
+          fieldIdsA.forEach((id, i) => {
+            p[id] = { x: offsetsA[i][0], y: offsetsA[i][1], z: 0, role: 'field', team: 'A', fatigue: 0.92 - i * 0.01, frozen: false, height: fieldSpecs[i][0], mass: fieldSpecs[i][1], action: 'run' };
+          });
+          fieldIdsB.forEach((id, i) => {
+            const sp = fieldSpecs[(i + 3) % fieldSpecs.length];
+            p[id] = { x: offsetsB[i][0], y: offsetsB[i][1], z: 0, role: 'field', team: 'B', fatigue: 0.91 - i * 0.01, frozen: false, height: sp[0], mass: sp[1], action: 'run' };
+          });
+          p[keeperA] = { x: 2.5, y: 50, z: 0, role: 'keeper', team: 'A', fatigue: 0.98, frozen: false, lean: 0, height: 3.22, mass: 278, action: 'ready' };
+          p[keeperB] = { x: 97.5, y: 50, z: 0, role: 'keeper', team: 'B', fatigue: 0.98, frozen: false, lean: 0, height: 3.36, mass: 288, action: 'ready' };
+          p[archerA] = { x: -5, y: 50, z: 5, role: 'archer', team: 'A', fatigue: 1.0, frozen: false, height: 2.40, mass: 196, action: 'idle' };
+          p[archerB] = { x: 105, y: 50, z: 5, role: 'archer', team: 'B', fatigue: 1.0, frozen: false, height: 2.44, mass: 202, action: 'idle' };
+          return p;
+        }
+
+        function animateOffBall(p, u, owner, ballHintX, ballHintY, skipIds, tempo = 1.0) {
+          const attIds = owner === 'A' ? fieldIdsA : fieldIdsB;
+          const defIds = owner === 'A' ? fieldIdsB : fieldIdsA;
+          const dir = owner === 'A' ? 1 : -1;
+          const atkGoalX = owner === 'A' ? 100 : 0;
+
+          attIds.forEach((id, i) => {
+            if (skipIds.has(id)) return;
+            const pl = p[id];
+            // Dynamic route-running: sprint forward, cut across lanes, support ball, respect 20m zone arc
+            const laneShift = Math.sin(u * Math.PI * (1.6 + (i % 3) * 0.45) + i * 1.1) * (9 + (i % 4) * 2.5);
+            const surge = smooth(u) * dir * (22 + (i % 5) * 4.5) * tempo;
+            let nx = clamp(pl.x + surge, 6, 94);
+            let ny = clamp(pl.y + laneShift + (ballHintY - pl.y) * 0.14 * u, 6, 94);
+            // Keep non-involved off-ball attackers outside the 20m attacked Keeper Zone
+            const dGoal = Math.hypot(nx - atkGoalX, ny - 50);
+            if (dGoal < 21.5) {
+              const ang = Math.atan2(ny - 50, nx - atkGoalX);
+              nx = clamp(atkGoalX + Math.cos(ang) * 21.8, 4, 96);
+              ny = clamp(50 + Math.sin(ang) * 21.8, 4, 96);
+            }
+            pl.x = nx;
+            pl.y = ny;
+          });
+
+          defIds.forEach((id, i) => {
+            if (skipIds.has(id)) return;
+            const pl = p[id];
+            const mark = p[attIds[i]];
+            // Defenders actively shadow their mark goal-side (3-5m standoff) & shade toward ball
+            const goalX = owner === 'A' ? 100 : 0;
+            const dx = goalX - mark.x;
+            const dy = 50 - mark.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const standoff = 3.2 + (i % 3) * 0.9;
+            const targetX = mark.x + (dx / dist) * standoff + (ballHintX - mark.x) * 0.10;
+            const targetY = mark.y + (dy / dist) * standoff + (ballHintY - mark.y) * 0.12;
+            const lag = smooth(Math.min(1, u * 1.15));
+            pl.x = clamp(lerp(pl.x, targetX, lag * 0.85), 4, 96);
+            pl.y = clamp(lerp(pl.y, targetY, lag * 0.85), 4, 96);
+          });
+        }
+
+        function pushSegment(cfg) {
+          const startT = t;
+          const steps = Math.round(cfg.durationMs / dtMs);
+          possessions.push({
+            id: possessions.length + 1,
+            team: cfg.owner,
+            title: cfg.title,
+            tag: cfg.tag,
+            tagColor: cfg.tagColor,
+            startMs: startT,
+            endMs: startT + cfg.durationMs
+          });
+
+          for (let s = 0; s <= steps; s++) {
+            const localMs = s * dtMs;
+            const u = localMs / cfg.durationMs;
+            const players = basePlayers(cfg.owner);
+            const arrows = [];
+            const state = {
+              ball: [50, 50, 1.5],
+              carrier: null,
+              phase: 'live',
+              arrows,
+              players
+            };
+            cfg.update(u, localMs, state);
+
+            // Compute velocities from previous frame for vectors
+            const prev = frames.length ? frames[frames.length - 1] : null;
+            const pMap = {};
+            for (const [id, pl] of Object.entries(state.players)) {
+              let vx = 0, vy = 0;
+              if (prev && prev.players[id] && localMs > 0) {
+                vx = (pl.x - prev.players[id].x) / (dtMs / 1000);
+                vy = (pl.y - prev.players[id].y) / (dtMs / 1000);
+              }
+              pMap[id] = {
+                x: +pl.x.toFixed(2),
+                y: +pl.y.toFixed(2),
+                z: +(pl.z || 0).toFixed(2),
+                vx: +vx.toFixed(2),
+                vy: +vy.toFixed(2),
+                role: pl.role,
+                team: pl.team,
+                fatigue: +(pl.fatigue ?? 0.9).toFixed(2),
+                frozen: !!pl.frozen,
+                lean: +(pl.lean || 0).toFixed(2),
+                height: +(pl.height || (pl.role === 'keeper' ? 3.2 : 2.55)).toFixed(2),
+                mass: Math.round(pl.mass || (pl.role === 'keeper' ? 275 : 230)),
+                action: pl.action || 'run',
+                carrier: state.carrier === id
+              };
+            }
+
+            frames.push({
+              t_ms: t,
+              period: 1,
+              g_ms: Math.max(0, 600000 - t),
+              p_ms: Math.max(0, 30000 - localMs),
+              owner: cfg.owner,
+              phase: state.phase,
+              scoreA: cfg.scoreAt ? cfg.scoreAt(u).a : scoreA,
+              scoreB: cfg.scoreAt ? cfg.scoreAt(u).b : scoreB,
+              arcPtsA: cfg.arcAt ? cfg.arcAt(u).a : arcPtsA,
+              arcPtsB: cfg.arcAt ? cfg.arcAt(u).b : arcPtsB,
+              ball: state.ball.map(v => +v.toFixed(2)),
+              carrier: state.carrier,
+              arrows: state.arrows,
+              players: pMap
+            });
+            t += dtMs;
+          }
+
+          if (cfg.events) {
+            cfg.events.forEach(ev => {
+              events.push({ ...ev, t_ms: startT + ev.offsetMs });
+            });
+          }
+          if (cfg.endScore) { scoreA = cfg.endScore.a; scoreB = cfg.endScore.b; }
+          if (cfg.endArc) { arcPtsA = cfg.endArc.a; arcPtsB = cfg.endArc.b; }
+        }
+
+        // --- POSSESSION 1: GARVIAN EXPLOSIVE CARRY + STRETCH GOAL (+7) ---
+        pushSegment({
+          owner: 'A',
+          title: 'Carry Goal + Stretch (+7)',
+          tag: '+7 CARRY',
+          tagColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
+          durationMs: 6500,
+          scoreAt: u => ({ a: u >= 0.86 ? 7 : 0, b: 0 }),
+          endScore: { a: 7, b: 0 },
+          events: [
+            { offsetMs: 1100, type: 'pass', team: 'A', label: 'A:F1 fires 56 m/s pass to A:F8 on right flank' },
+            { offsetMs: 3100, type: 'move', team: 'A', label: 'A:F8 jukes past B:F4 near 20m Keeper Zone arc' },
+            { offsetMs: 5300, type: 'stretch', team: 'A', label: 'A:F8 initiates Stretch across 3m half-disc!' },
+            { offsetMs: 5600, type: 'goal', team: 'A', label: 'CARRY GOAL (+7) — Garvian Guardians 7–0' }
+          ],
+          update: (u, ms, st) => {
+            const p = st.players;
+            animateOffBall(p, u, 'A', lerp(35, 96, smooth(u)), lerp(50, 56, smooth(u)), new Set(['A:F1', 'A:F8', 'B:F4']), 1.15);
+
+            // Passer A:F1 -> Receiver/Carrier A:F8
+            p['A:F1'].x = lerp(35, 58, smooth(u));
+            p['A:F1'].y = lerp(50, 44, smooth(u));
+
+            // A:F8 cuts from (54, 72) -> (78, 66) -> juke inside -> (99.4, 51.2)
+            let cx, cy;
+            if (u < 0.22) {
+              cx = lerp(52, 62, u / 0.22);
+              cy = lerp(70, 68, u / 0.22);
+            } else if (u < 0.55) {
+              const k = (u - 0.22) / 0.33;
+              cx = lerp(62, 82, k);
+              cy = lerp(68, 64, k) + Math.sin(k * Math.PI) * 4;
+            } else if (u < 0.88) {
+              const k = (u - 0.55) / 0.33;
+              cx = lerp(82, 99.4, smooth(k));
+              cy = lerp(64, 51.0, smooth(k));
+            } else {
+              cx = 99.6; cy = 51.0;
+              st.phase = 'dead';
+            }
+            p['A:F8'].x = cx; p['A:F8'].y = cy;
+
+            // Defender B:F4 chases and gets juked
+            p['B:F4'].x = lerp(66, 94, smooth(u));
+            p['B:F4'].y = lerp(66, 58, smooth(u)) + (u > 0.48 ? 3.2 : 0);
+
+            // Keeper B tracks angle then dives across goal mouth
+            p[keeperB].x = lerp(97.2, 98.6, smooth(u));
+            p[keeperB].y = lerp(52.5, 50.2, smooth(u));
+            if (u > 0.78 && u < 0.94) {
+              p[keeperB].action = 'dive';
+              p[keeperB].lean = Math.sin(((u - 0.78) / 0.16) * Math.PI) * 0.9;
+              p[keeperB].z = Math.sin(((u - 0.78) / 0.16) * Math.PI) * 0.7;
+            }
+
+            // Ball state
+            if (u >= 0.14 && u < 0.23) p['A:F1'].action = 'throw';
+            if (u < 0.17) {
+              st.carrier = 'A:F1';
+              st.ball = [p['A:F1'].x + 0.8, p['A:F1'].y, 1.55];
+            } else if (u < 0.24) {
+              const f = (u - 0.17) / 0.07;
+              st.ball = [
+                lerp(p['A:F1'].x + 0.8, p['A:F8'].x, f),
+                lerp(p['A:F1'].y, p['A:F8'].y, f),
+                1.6 + Math.sin(f * Math.PI) * 1.4
+              ];
+            } else if (u < 0.88) {
+              st.carrier = 'A:F8';
+              if (u > 0.78) p['A:F8'].action = 'stretch';
+              const stretchExtra = u > 0.80 ? ((u - 0.80) / 0.08) * 0.75 : 0;
+              st.ball = [p['A:F8'].x + 0.8 + stretchExtra, p['A:F8'].y, 1.55];
+            } else {
+              st.ball = [101.2, 51.0, 0.4];
+            }
+          }
+        });
+
+        // --- POSSESSION 2: ALA APEX 20m+ 4-POINT BOMB (+4) ---
+        pushSegment({
+          owner: 'B',
+          title: '23m 4-Point Bomb (+4)',
+          tag: '+4 LONG THROW',
+          tagColor: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
+          durationMs: 5500,
+          scoreAt: u => ({ a: 7, b: u >= 0.82 ? 4 : 0 }),
+          endScore: { a: 7, b: 4 },
+          events: [
+            { offsetMs: 1400, type: 'pass', team: 'B', label: 'B:F2 hits B:F6 outside the 20m arc' },
+            { offsetMs: 3600, type: 'shot', team: 'B', label: 'B:F6 unleashes 64 m/s 4-point bomb from 23.4 m!' },
+            { offsetMs: 4500, type: 'goal', team: 'B', label: '4-POINT THROW (+4) — Top corner past A:GK!' }
+          ],
+          update: (u, ms, st) => {
+            const p = st.players;
+            animateOffBall(p, u, 'B', lerp(64, 22, smooth(u)), lerp(52, 46, smooth(u)), new Set(['B:F2', 'B:F6']), 1.05);
+
+            p['B:F2'].x = lerp(64, 42, smooth(u));
+            p['B:F2'].y = lerp(52, 60, smooth(u));
+
+            p['B:F6'].x = lerp(48, 23.4, smooth(Math.min(1, u / 0.72)));
+            p['B:F6'].y = lerp(36, 44.5, smooth(Math.min(1, u / 0.72)));
+
+            // Keeper A cuts angle 3.5m off line, then dives for top corner
+            p[keeperA].x = lerp(3.4, 2.2, smooth(u));
+            p[keeperA].y = lerp(49.0, 51.6, smooth(u));
+            if (u > 0.70 && u < 0.90) {
+              p[keeperA].action = 'dive';
+              const d = (u - 0.70) / 0.20;
+              p[keeperA].lean = Math.sin(d * Math.PI) * 1.0;
+              p[keeperA].z = Math.sin(d * Math.PI) * 1.1;
+              p[keeperA].y = lerp(50.2, 52.3, d);
+            }
+
+            if (u < 0.25) {
+              st.carrier = 'B:F2';
+              st.ball = [p['B:F2'].x - 0.8, p['B:F2'].y, 1.55];
+            } else if (u < 0.33) {
+              const f = (u - 0.25) / 0.08;
+              st.ball = [
+                lerp(p['B:F2'].x - 0.8, p['B:F6'].x, f),
+                lerp(p['B:F2'].y, p['B:F6'].y, f),
+                1.6 + Math.sin(f * Math.PI) * 1.2
+              ];
+            } else if (u >= 0.60 && u < 0.74) p['B:F6'].action = 'throw';
+            if (u < 0.66) {
+              st.carrier = 'B:F6';
+              st.ball = [p['B:F6'].x - 0.8, p['B:F6'].y, 1.6];
+            } else if (u < 0.82) {
+              const f = (u - 0.66) / 0.16;
+              st.ball = [
+                lerp(p['B:F6'].x - 0.8, 0, f),
+                lerp(p['B:F6'].y, 52.1, f),
+                lerp(1.7, 1.85, f) + Math.sin(f * Math.PI) * 1.1
+              ];
+            } else {
+              st.phase = 'dead';
+              st.ball = [-1.4, 52.1, 0.35];
+            }
+          }
+        });
+
+        // --- POSSESSION 3: ARCHER 2-PT CARRIER FREEZE & FUMBLE TURNOVER ---
+        pushSegment({
+          owner: 'A',
+          title: 'Archer Carrier Freeze (2 pts → Fumble)',
+          tag: 'ARCHER FREEZE',
+          tagColor: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+          durationMs: 5600,
+          arcAt: u => ({ a: 5, b: u >= 0.56 ? 3 : 5 }),
+          endArc: { a: 5, b: 3 },
+          events: [
+            { offsetMs: 1200, type: 'archer', team: 'B', label: 'B:ARC locks onto carrier A:F5 from 5m platform' },
+            { offsetMs: 2800, type: 'archer', team: 'B', label: 'B:ARC fires 250 m/s arrow (52 m range)' },
+            { offsetMs: 3150, type: 'freeze', team: 'B', label: 'CARRIER FROZEN (-2 ARC pts) — A:F5 drops the ball!' },
+            { offsetMs: 4200, type: 'turnover', team: 'B', label: 'B:F7 recovers loose ball — turnover!' }
+          ],
+          update: (u, ms, st) => {
+            const p = st.players;
+            animateOffBall(p, u, 'A', lerp(28, 58, Math.min(1, u / 0.6)), lerp(46, 38, Math.min(1, u / 0.6)), new Set(['A:F5', 'B:F7']), 1.0);
+
+            const frozen = u >= 0.56;
+            const freezeX = 56, freezeY = 38;
+            p['A:F5'].x = frozen ? freezeX : lerp(28, freezeX, u / 0.56);
+            p['A:F5'].y = frozen ? freezeY : lerp(46, freezeY, u / 0.56);
+            p['A:F5'].frozen = frozen;
+
+            // B:F7 closes in to scoop the fumble
+            p['B:F7'].x = u < 0.56 ? lerp(68, 60, u / 0.56) : lerp(60, 57.5, smooth((u - 0.56) / 0.25));
+            p['B:F7'].y = u < 0.56 ? lerp(44, 41, u / 0.56) : lerp(41, 37.5, smooth((u - 0.56) / 0.25));
+
+            // 250 m/s Arrow in flight between u=0.50 and u=0.56
+            if (u >= 0.22 && u < 0.49) p[archerB].action = 'aim';
+            if (u >= 0.49 && u <= 0.58) p[archerB].action = 'fire';
+            if (u >= 0.49 && u <= 0.565) {
+              const f = clamp((u - 0.49) / 0.075, 0, 1);
+              st.arrows.push({
+                team: 'B',
+                from: [105, 50, 6.8],
+                to: [freezeX, freezeY, 1.5],
+                pos: [lerp(105, freezeX, f), lerp(50, freezeY, f), lerp(6.8, 1.5, f) + Math.sin(f * Math.PI) * 0.6]
+              });
+            } else if (u >= 0.22 && u < 0.49) {
+              // Aiming sightline preview
+              st.arrows.push({
+                team: 'B',
+                aiming: true,
+                from: [105, 50, 6.8],
+                to: [p['A:F5'].x, p['A:F5'].y, 1.5],
+                pos: [105, 50, 6.8]
+              });
+            }
+
+            if (!frozen) {
+              st.carrier = 'A:F5';
+              st.ball = [p['A:F5'].x + 0.8, p['A:F5'].y, 1.55];
+            } else if (u < 0.75) {
+              const f = (u - 0.56) / 0.19;
+              st.ball = [lerp(freezeX + 0.8, 57.5, f), lerp(freezeY, 37.5, f), Math.max(0.15, 1.55 * (1 - f) + Math.abs(Math.sin(f * Math.PI * 2)) * 0.45 * (1 - f))];
+            } else {
+              st.carrier = 'B:F7';
+              st.ball = [p['B:F7'].x - 0.8, p['B:F7'].y, 1.5];
+            }
+          }
+        });
+
+        // --- POSSESSION 4: KEEPER HIGHLIGHT SAVE → 3-PT COUNTER (+3) ---
+        pushSegment({
+          owner: 'B',
+          title: 'Keeper Dive Save → 3-Pt Counter (+3)',
+          tag: 'SAVE +3',
+          tagColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+          durationMs: 6600,
+          scoreAt: u => ({ a: u >= 0.88 ? 10 : 7, b: 4 }),
+          endScore: { a: 10, b: 4 },
+          events: [
+            { offsetMs: 1400, type: 'shot', team: 'B', label: 'B:F3 shoots from 15 m (3-point band)' },
+            { offsetMs: 1850, type: 'save', team: 'A', label: 'A:GK (10.5 ft) full-extension DIVE SAVE!' },
+            { offsetMs: 3200, type: 'pass', team: 'A', label: 'A:GK outlets 60 m/s strike to A:F9 in transition' },
+            { offsetMs: 5300, type: 'shot', team: 'A', label: 'A:F9 fires 14 m 3-pointer on the break' },
+            { offsetMs: 5800, type: 'goal', team: 'A', label: '3-POINT THROW (+3) — Garvian Guardians 10–4' }
+          ],
+          update: (u, ms, st) => {
+            const p = st.players;
+            if (u < 0.35) {
+              animateOffBall(p, u / 0.35, 'B', lerp(28, 10, u / 0.35), 46, new Set(['B:F3', 'A:F9']), 0.75);
+            } else {
+              const k = (u - 0.35) / 0.65;
+              animateOffBall(p, k, 'A', lerp(12, 88, smooth(k)), lerp(48, 54, smooth(k)), new Set(['B:F3', 'A:F9']), 1.35);
+            }
+            p['B:F3'].x = lerp(28, 15, smooth(Math.min(1, u / 0.25)));
+            p['B:F3'].y = lerp(42, 46, smooth(Math.min(1, u / 0.25)));
+
+            // Keeper A dives & saves at u=0.28
+            p[keeperA].x = 2.8;
+            if (u < 0.22) {
+              p[keeperA].y = lerp(49.5, 48.2, u / 0.22);
+            } else if (u < 0.38) {
+              const d = (u - 0.22) / 0.16;
+              p[keeperA].action = 'dive';
+              p[keeperA].y = lerp(48.2, 47.6, d);
+              p[keeperA].lean = -Math.sin(d * Math.PI) * 0.95;
+              p[keeperA].z = Math.sin(d * Math.PI) * 0.85;
+            } else {
+              p[keeperA].y = 48.5;
+            }
+
+            // Counter runner A:F9 sprints downfield
+            p['A:F9'].x = u < 0.45 ? lerp(32, 58, u / 0.45) : lerp(58, 86, smooth((u - 0.45) / 0.35));
+            p['A:F9'].y = lerp(64, 54, smooth(u));
+
+            // Keeper B shifts late
+            p[keeperB].x = 97.4;
+            p[keeperB].y = lerp(50, 51.8, smooth(Math.max(0, (u - 0.72) / 0.2)));
+            if (u > 0.80 && u < 0.94) {
+              p[keeperB].lean = Math.sin(((u - 0.80) / 0.14) * Math.PI) * 0.8;
+            }
+
+            if (u < 0.21) {
+              st.carrier = 'B:F3';
+              st.ball = [p['B:F3'].x - 0.8, p['B:F3'].y, 1.6];
+            } else if (u < 0.28) {
+              const f = (u - 0.21) / 0.07;
+              st.ball = [lerp(p['B:F3'].x - 0.8, 2.8, f), lerp(p['B:F3'].y, 47.6, f), lerp(1.6, 1.75, f)];
+            } else if (u < 0.48) {
+              st.carrier = keeperA;
+              st.ball = [p[keeperA].x + 0.9, p[keeperA].y, 1.8];
+            } else if (u < 0.58) {
+              const f = (u - 0.48) / 0.10;
+              st.ball = [lerp(3.7, p['A:F9'].x, f), lerp(48.5, p['A:F9'].y, f), 1.8 + Math.sin(f * Math.PI) * 2.4];
+            } else if (u < 0.80) {
+              st.carrier = 'A:F9';
+              st.ball = [p['A:F9'].x + 0.8, p['A:F9'].y, 1.55];
+            } else if (u < 0.88) {
+              const f = (u - 0.80) / 0.08;
+              st.ball = [lerp(p['A:F9'].x + 0.8, 100, f), lerp(p['A:F9'].y, 48.2, f), lerp(1.6, 1.3, f) + Math.sin(f * Math.PI) * 0.5];
+            } else {
+              st.phase = 'dead';
+              st.ball = [101.3, 48.2, 0.3];
+            }
+          }
+        });
+
+        // --- POSSESSION 5: OFF-BALL SUPPRESSION (1 pt) + SCRIMMAGE TAKEDOWN ---
+        pushSegment({
+          owner: 'B',
+          title: 'Off-Ball Freeze (1 pt) + Takedown',
+          tag: 'SUPPRESSION',
+          tagColor: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
+          durationMs: 5200,
+          arcAt: u => ({ a: u >= 0.42 ? 4 : 5, b: 3 }),
+          endArc: { a: 4, b: 3 },
+          events: [
+            { offsetMs: 1850, type: 'archer', team: 'A', label: 'A:ARC targets open receiver B:F10 (Suppression)' },
+            { offsetMs: 2200, type: 'freeze', team: 'A', label: 'OFF-BALL FREEZE (-1 ARC pt) — B:F10 frozen on route!' },
+            { offsetMs: 3650, type: 'tackle', team: 'A', label: 'A:F3 wraps & completes TAKEDOWN on B:F1 → Scrimmage!' }
+          ],
+          update: (u, ms, st) => {
+            const p = st.players;
+            animateOffBall(p, Math.min(u / 0.75, 1), 'B', lerp(66, 48, Math.min(1, u / 0.7)), 54, new Set(['B:F10', 'B:F1', 'A:F3']), 0.95);
+            const frozen = u >= 0.42;
+            p['B:F10'].x = frozen ? 36 : lerp(54, 36, u / 0.42);
+            p['B:F10'].y = frozen ? 72 : lerp(68, 72, u / 0.42);
+            p['B:F10'].frozen = frozen;
+
+            // Carrier B:F1 hesitates after receiver freezes, gets tackled by A:F3
+            const tackled = u >= 0.70;
+            p['B:F1'].x = tackled ? 48 : lerp(66, 48, u / 0.70);
+            p['B:F1'].y = tackled ? 52 : lerp(50, 52, u / 0.70);
+            p['A:F3'].x = tackled ? 47.2 : lerp(34, 47.2, u / 0.70);
+            p['A:F3'].y = tackled ? 52.3 : lerp(56, 52.3, u / 0.70);
+            if (u > 0.60 && !tackled) p['A:F3'].action = 'tackle';
+            if (tackled) {
+              p['B:F1'].action = 'tackled';
+              p['A:F3'].action = 'tackle';
+              p['B:F1'].lean = 0.85;
+              p['A:F3'].lean = 0.75;
+              st.phase = 'dead';
+            }
+
+            if (u >= 0.18 && u < 0.35) p[archerA].action = 'aim';
+            if (u >= 0.35 && u <= 0.45) p[archerA].action = 'fire';
+            if (u >= 0.35 && u <= 0.43) {
+              const f = clamp((u - 0.35) / 0.08, 0, 1);
+              st.arrows.push({
+                team: 'A',
+                from: [-5, 50, 6.8],
+                to: [36, 72, 1.5],
+                pos: [lerp(-5, 36, f), lerp(50, 72, f), lerp(6.8, 1.5, f) + Math.sin(f * Math.PI) * 0.5]
+              });
+            }
+
+            st.carrier = 'B:F1';
+            st.ball = [p['B:F1'].x - 0.7, p['B:F1'].y, tackled ? 0.45 : 1.55];
+          }
+        });
+
+        return {
+          teams: { A: 'GARVIAN', B: 'ALA APEX' },
+          frames,
+          events,
+          possessions
+        };
+      }
+
+      // =========================================================================
+      // 2. UNIVERSAL REPLAY PARSER (NATIVE match.trace JSON / JSONL / BUNDLE)
+      // =========================================================================
+      function parseImportedReplay(text, filename) {
+        let raw;
+        const trimmed = text.trim();
+        if (trimmed.startsWith('{') && trimmed.includes('\n{') && !trimmed.endsWith(']')) {
+          // JSONL
+          const lines = trimmed.split('\n').map(l => l.trim()).filter(Boolean).map(l => JSON.parse(l));
+          raw = { trace: lines };
+        } else {
+          raw = JSON.parse(trimmed);
+        }
+
+        window.__bbNames = (!Array.isArray(raw) && raw.names) || {};
+        const rawFrames = Array.isArray(raw) ? raw : (raw.trace || raw.frames || []);
+        if (!Array.isArray(rawFrames) || rawFrames.length < 2) {
+          throw new Error('Replay needs at least 2 trace frames with ball and players.');
+        }
+
+        const teams = {
+          A: (raw.teams && (raw.teams.A || raw.teams[0]?.team_name)) || 'TEAM A',
+          B: (raw.teams && (raw.teams.B || raw.teams[1]?.team_name)) || 'TEAM B'
+        };
+
+        const frames = rawFrames.map((f, idx) => {
+          const players = {};
+          const rawP = f.players || {};
+          for (const [id, val] of Object.entries(rawP)) {
+            const team = id.startsWith('B') ? 'B' : 'A';
+            let x, y, z = 0, vx = 0, vy = 0, fatigue = 1, frozen = false, role = 'field', carrier = false, lean = 0;
+            if (Array.isArray(val)) {
+              // Native core_src/match.py:2521 format: [x, y, fatigue, frozen]
+              x = val[0]; y = val[1]; fatigue = val[2] ?? 1; frozen = !!val[3];
+            } else {
+              x = val.x ?? 50; y = val.y ?? 50; z = val.z ?? 0;
+              vx = val.vx ?? 0; vy = val.vy ?? 0;
+              fatigue = val.fatigue ?? 1; frozen = !!val.frozen;
+              role = val.role || 'field'; carrier = !!val.carrier; lean = val.lean || 0;
+            }
+            if (x < -1 || x > 101) { role = 'archer'; z = z || 5; }
+            else if (id.toLowerCase().includes('gk') || id.toLowerCase().includes('keep') || role === 'keeper') { role = 'keeper'; }
+            const height = (!Array.isArray(val) && val.height) || (role === 'keeper' ? 3.2 : role === 'archer' ? 2.4 : 2.55);
+            const mass = (!Array.isArray(val) && val.mass) || (role === 'keeper' ? 275 : role === 'archer' ? 200 : 230);
+            const action = (!Array.isArray(val) && val.action) || (role === 'keeper' ? 'ready' : 'run');
+            players[id] = { x, y, z, vx, vy, fatigue, frozen, role, team, carrier, lean, height, mass, action };
+          }
+          // Infer velocities if absent
+          const tMs = f.t_ms ?? idx * 100;
+          const ball = Array.isArray(f.ball) ? f.ball : [50, 50, 1];
+          return {
+            t_ms: tMs,
+            period: f.period ?? 1,
+            g_ms: f.g_ms ?? Math.max(0, 600000 - tMs),
+            p_ms: f.p_ms ?? 30000,
+            owner: f.owner || 'A',
+            phase: f.phase || 'live',
+            scoreA: f.scoreA ?? (f.score?.A ?? 0),
+            scoreB: f.scoreB ?? (f.score?.B ?? 0),
+            arcPtsA: f.arcPtsA ?? 5,
+            arcPtsB: f.arcPtsB ?? 5,
+            ball,
+            carrier: f.carrier || null,
+            arrows: f.arrows || [],
+            players
+          };
+        });
+
+        // Compute velocities from neighboring frames if zero
+        for (let i = 1; i < frames.length; i++) {
+          const dt = Math.max(0.001, (frames[i].t_ms - frames[i - 1].t_ms) / 1000);
+          for (const [id, pl] of Object.entries(frames[i].players)) {
+            const prev = frames[i - 1].players[id];
+            if (prev && pl.vx === 0 && pl.vy === 0) {
+              pl.vx = +((pl.x - prev.x) / dt).toFixed(2);
+              pl.vy = +((pl.y - prev.y) / dt).toFixed(2);
+            }
+          }
+        }
+
+        // Segment possessions from owner changes
+        const possessions = [];
+        let curOwner = frames[0].owner;
+        let startMs = frames[0].t_ms;
+        for (let i = 1; i < frames.length; i++) {
+          if (frames[i].owner !== curOwner || i === frames.length - 1) {
+            const endMs = frames[i].t_ms;
+            possessions.push({
+              id: possessions.length + 1,
+              team: curOwner,
+              title: `Possession #${possessions.length + 1} (${curOwner === 'A' ? teams.A : teams.B})`,
+              tag: `P${frames[i - 1].period}`,
+              tagColor: curOwner === 'A' ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40' : 'bg-orange-500/20 text-orange-300 border-orange-400/40',
+              startMs,
+              endMs
+            });
+            curOwner = frames[i].owner;
+            startMs = frames[i].t_ms;
+          }
+        }
+
+        const events = (raw.events || []).slice(0, 400).map(e => ({
+          t_ms: e.t_ms ?? 0,
+          type: e.event || e.type || 'event',
+          team: e.data?.team || e.team || 'A',
+          label: e.label || `${e.event || 'event'}${e.data?.player ? ' • ' + e.data.player : ''}`
+        }));
+
+        return { teams, frames, events, possessions, filename };
+      }
+
+      // =========================================================================
+      // 3. THREE.JS 3D ARENA & ENTITY RENDERER
+      // =========================================================================
+      const viewport = document.getElementById('viewport');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b14);
+      scene.fog = new THREE.FogExp2(0x070b14, 0.0028);
+
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 600);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      viewport.appendChild(renderer.domElement);
+
+      // Coordinate mapping: Beastball (x: 0..100, y: 0..100, z: up) -> Three.js (X: x-50, Y: z, Z: y-50)
+      const to3D = (x, y, z = 0) => new THREE.Vector3(x - 50, z, y - 50);
+
+      // Lighting (Stadium floodlights)
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.65));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(25, 75, 45);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.left = -70;
+      keyLight.shadow.camera.right = 70;
+      keyLight.shadow.camera.top = 70;
+      keyLight.shadow.camera.bottom = -70;
+      keyLight.shadow.camera.near = 10;
+      keyLight.shadow.camera.far = 180;
+      scene.add(keyLight);
+
+      const rimA = new THREE.PointLight(0x22d3ee, 1.1, 90);
+      rimA.position.set(-55, 22, 0);
+      scene.add(rimA);
+      const rimB = new THREE.PointLight(0xfb923c, 1.1, 90);
+      rimB.position.set(55, 22, 0);
+      scene.add(rimB);
+
+      // Stadium Floor & 100m x 100m Turf
+      const outerFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 220),
+        new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.95 })
+      );
+      outerFloor.rotation.x = -Math.PI / 2;
+      outerFloor.position.y = -0.06;
+      scene.add(outerFloor);
+
+      // Procedural mowed turf texture via Canvas
+      const turfCanvas = document.createElement('canvas');
+      turfCanvas.width = 512; turfCanvas.height = 512;
+      const tctx = turfCanvas.getContext('2d');
+      for (let i = 0; i < 16; i++) {
+        tctx.fillStyle = i % 2 === 0 ? '#113026' : '#14382c';
+        tctx.fillRect(i * 32, 0, 32, 512);
+      }
+      const turfTex = new THREE.CanvasTexture(turfCanvas);
+      turfTex.wrapS = turfTex.wrapT = THREE.RepeatWrapping;
+      const pitch = new THREE.Mesh(
+        new THREE.PlaneGeometry(100, 100),
+        new THREE.MeshStandardMaterial({ map: turfTex, roughness: 0.85, metalness: 0.05 })
+      );
+      pitch.rotation.x = -Math.PI / 2;
+      pitch.receiveShadow = true;
+      scene.add(pitch);
+
+      // Field Markings
+      function addLine(pts, color = 0xe2e8f0, opacity = 0.85) {
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity });
+        const line = new THREE.Line(geo, mat);
+        scene.add(line);
+        return line;
+      }
+
+      // Outer boundary (100x100) + midfield
+      addLine([
+        to3D(0, 0, 0.05), to3D(100, 0, 0.05),
+        to3D(100, 100, 0.05), to3D(0, 100, 0.05), to3D(0, 0, 0.05)
+      ], 0xf8fafc, 0.9);
+      addLine([to3D(50, 0, 0.05), to3D(50, 100, 0.05)], 0x94a3b8, 0.55);
+
+      // Center circle (5m radius)
+      const centerPts = [];
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        centerPts.push(to3D(50 + Math.cos(a) * 5, 50 + Math.sin(a) * 5, 0.05));
+      }
+      addLine(centerPts, 0x94a3b8, 0.5);
+
+      // Scoring Bands Group (10m inner arc & 20m Keeper Zone arc)
+      const bandsGroup = new THREE.Group();
+      scene.add(bandsGroup);
+
+      function addGoalArcs(goalX, sign, teamColor) {
+        // 20m Keeper Zone (solid glowing)
+        const pts20 = [];
+        const pts10 = [];
+        for (let i = 0; i <= 48; i++) {
+          const ang = -Math.PI / 2 + (i / 48) * Math.PI;
+          pts20.push(to3D(goalX + sign * Math.cos(ang) * 20, 50 + Math.sin(ang) * 20, 0.06));
+          pts10.push(to3D(goalX + sign * Math.cos(ang) * 10, 50 + Math.sin(ang) * 10, 0.06));
+        }
+        const g20 = new THREE.BufferGeometry().setFromPoints(pts20);
+        bandsGroup.add(new THREE.Line(g20, new THREE.LineBasicMaterial({ color: teamColor, transparent: true, opacity: 0.85 })));
+
+        // Subtle Keeper Zone shaded floor disc
+        const zoneMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(20, 48, sign > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI),
+          new THREE.MeshBasicMaterial({ color: teamColor, transparent: true, opacity: 0.07, side: THREE.DoubleSide })
+        );
+        zoneMesh.rotation.x = -Math.PI / 2;
+        zoneMesh.position.set(goalX - 50, 0.02, 0);
+        bandsGroup.add(zoneMesh);
+
+        // 10m 2pt/3pt boundary arc
+        const g10 = new THREE.BufferGeometry().setFromPoints(pts10);
+        bandsGroup.add(new THREE.Line(g10, new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.4 })));
+      }
+      addGoalArcs(0, 1, 0x22d3ee);
+      addGoalArcs(100, -1, 0xfb923c);
+
+      // 3m-Radius Half-Disc Goals & Translucent Net Domes
+      const goalNetGroup = new THREE.Group();
+      scene.add(goalNetGroup);
+
+      function addGoal(goalX, sign, color) {
+        const rimPts = [];
+        for (let i = 0; i <= 32; i++) {
+          const a = (i / 32) * Math.PI;
+          rimPts.push(to3D(goalX, 50 + Math.cos(a) * 3, Math.sin(a) * 3));
+        }
+        const tubeCurve = new THREE.CatmullRomCurve3(rimPts);
+        const rimMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(tubeCurve, 32, 0.14, 10, false),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.6, roughness: 0.3 })
+        );
+        scene.add(rimMesh);
+
+        // 3m-deep quarter-sphere net dome behind goal line
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(3, 20, 12, 0, Math.PI, 0, Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.28 })
+        );
+        dome.position.set(goalX - 50, 0, 0);
+        dome.rotation.y = sign > 0 ? -Math.PI / 2 : Math.PI / 2;
+        goalNetGroup.add(dome);
+      }
+      addGoal(0, 1, 0x22d3ee);
+      addGoal(100, -1, 0xfb923c);
+
+      // 5m Elevated Archer Platforms at (-5, 50, 5) and (105, 50, 5)
+      function addArcherPlatform(px, color) {
+        const group = new THREE.Group();
+        const pillar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.65, 1.0, 5, 12),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 })
+        );
+        pillar.position.set(px - 50, 2.5, 0);
+        group.add(pillar);
+
+        const deck = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.1, 1.9, 0.35, 16),
+          new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.35 })
+        );
+        deck.position.set(px - 50, 5.0, 0);
+        group.add(deck);
+
+        const glowRing = new THREE.Mesh(
+          new THREE.TorusGeometry(2.05, 0.08, 8, 28),
+          new THREE.MeshBasicMaterial({ color })
+        );
+        glowRing.rotation.x = Math.PI / 2;
+        glowRing.position.set(px - 50, 5.2, 0);
+        group.add(glowRing);
+        scene.add(group);
+      }
+      addArcherPlatform(-5, 0x22d3ee);
+      addArcherPlatform(105, 0xfb923c);
+
+      // =========================================================================
+      // 4. DYNAMIC ATHLETES, BALL, ARROWS, TRAILS, VECTORS
+      // =========================================================================
+      const playerMeshes = new Map();
+      const playerPickables = [];
+      const playerVectors = new Map();
+      const playerLabels = new Map();
+      const labelsLayer = document.getElementById('labelsLayer');
+
+      // Helper: crisp canvas texture for numbered arrow-impact strike panels (non-glowing athletic composite)
+      const panelTexCache = new Map();
+      function getStrikePanelTexture(numText, isA, isThigh) {
+        const key = `${numText}_${isA}_${isThigh}`;
+        if (panelTexCache.has(key)) return panelTexCache.get(key);
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        // Matte off-white/light-slate athletic composite panel with stitched team border
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = isA ? '#0e7490' : '#c2410c';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, 118, 118);
+        // Subtle inner target seam lines
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(16, 16, 96, 96);
+        // Crisp bold jersey number
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 ${isThigh ? 54 : 62}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(numText, 64, 68);
+        const tex = new THREE.CanvasTexture(c);
+        panelTexCache.set(key, tex);
+        return tex;
+      }
+
+      const SKIN_TONES = [0x8d5524, 0xc68642, 0xe0ac69, 0x5c3a21, 0xf1c27d, 0x6f4328];
+      const HAIR_TONES = [0x111827, 0x291d14, 0x3b2a1e, 0x1c1917, 0x4a3525];
+
+      function getOrCreatePlayer(id, info) {
+        if (playerMeshes.has(id)) return playerMeshes.get(id);
+        const isA = info.team === 'A';
+        // Matte professional athletic uniform colors (zero sci-fi glow)
+        const jerseyColor = isA ? 0x0e7490 : 0xc2410c;
+        const trimColor = isA ? 0x155e75 : 0x9a3412;
+        const padColor = 0x1f2937; // Low-profile matte charcoal protective padding
+        const gloveColor = 0x111827;
+        const hash = id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        const skinColor = SKIN_TONES[hash % SKIN_TONES.length];
+        const hairColor = HAIR_TONES[hash % HAIR_TONES.length];
+        const numMatch = id.match(/(\d+)/);
+        const jerseyNum = info.role === 'keeper' ? '00' : info.role === 'archer' ? 'A' : (numMatch ? numMatch[1] : String((hash % 98) + 1));
+
+        const height = info.height || (info.role === 'keeper' ? 3.2 : info.role === 'archer' ? 2.4 : 2.55);
+        const mass = info.mass || (info.role === 'keeper' ? 275 : info.role === 'archer' ? 200 : 230);
+        const hScale = height / 2.55;
+        const bulk = Math.pow(mass / 230, 0.36);
+        const limbW = 0.135 * bulk * Math.sqrt(hScale);
+        const legLen = height * 0.47;
+        const torsoLen = height * 0.33;
+        const armLen = height * 0.43;
+        const shoulderW = 0.38 * bulk * Math.sqrt(hScale);
+        const hipW = 0.21 * bulk * Math.sqrt(hScale);
+
+        const g = new THREE.Group();
+        const rig = new THREE.Group();
+        g.add(rig);
+
+        // Realistic matte/satin sports fabric & low-profile composite materials (NO emissive glow)
+        const jerseyMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.72, metalness: 0.04 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: trimColor, roughness: 0.78, metalness: 0.04 });
+        const padMat = new THREE.MeshStandardMaterial({ color: padColor, roughness: 0.62, metalness: 0.08 });
+        const gloveMat = new THREE.MeshStandardMaterial({ color: gloveColor, roughness: 0.68, metalness: 0.05 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65, metalness: 0.0 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.88, metalness: 0.0 });
+        const helmetMat = new THREE.MeshStandardMaterial({ color: jerseyColor, roughness: 0.42, metalness: 0.12 });
+        const shieldMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe2e8f0, transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.05
+        });
+
+        // Numbered strike panel materials (torso + outer thighs, non-glowing)
+        const torsoPanelMat = new THREE.MeshStandardMaterial({
+          map: getStrikePanelTexture(jerseyNum, isA, false), roughness: 0.55, metalness: 0.05
+        });
+        const thighPanelMat = new THREE.MeshStandardMaterial({
+          map: getStrikePanelTexture(jerseyNum, isA, true), roughness: 0.55, metalness: 0.05
+        });
+
+        // Small status indicator LEDs (red freeze + amber immunity, off when inactive)
+        const freezeLedMat = new THREE.MeshStandardMaterial({
+          color: 0x3f1d24, emissive: 0xef4444, emissiveIntensity: 0.0, roughness: 0.3
+        });
+        const immuneLedMat = new THREE.MeshStandardMaterial({
+          color: 0x3b2f16, emissive: 0xf59e0b, emissiveIntensity: 0.0, roughness: 0.3
+        });
+
+        // Pelvis / Hips + low-profile groin guard
+        const pelvis = new THREE.Group();
+        pelvis.position.y = legLen;
+        rig.add(pelvis);
+
+        const shortsMesh = new THREE.Mesh(new THREE.BoxGeometry(hipW * 2.05, height * 0.10, limbW * 1.85), trimMat);
+        shortsMesh.castShadow = true;
+        shortsMesh.userData.playerId = id;
+        pelvis.add(shortsMesh);
+        playerPickables.push(shortsMesh);
+
+        // Low-profile groin protective shell
+        const groinPad = new THREE.Mesh(new THREE.SphereGeometry(hipW * 0.42, 8, 8), padMat);
+        groinPad.scale.set(0.95, 1.15, 0.55);
+        groinPad.position.set(0, -height * 0.03, limbW * 0.85);
+        pelvis.add(groinPad);
+
+        // Upper Body Pivot
+        const upperBody = new THREE.Group();
+        pelvis.add(upperBody);
+
+        // Streamlined athletic torso (anatomically fitted, no bulky football chest)
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(shoulderW * 0.88, hipW * 0.94, torsoLen, 12), jerseyMat);
+        torso.scale.set(1.0, 1.0, 0.64);
+        torso.position.y = torsoLen * 0.52;
+        torso.castShadow = true;
+        torso.userData.playerId = id;
+        upperBody.add(torso);
+        playerPickables.push(torso);
+
+        // Integrated numbered torso arrow-impact strike panels (front & back)
+        const panelW = shoulderW * 0.96, panelH = torsoLen * 0.56;
+        const frontPanel = new THREE.Mesh(new THREE.BoxGeometry(panelW, panelH, 0.05), torsoPanelMat);
+        frontPanel.position.set(0, torsoLen * 0.54, shoulderW * 0.56);
+        upperBody.add(frontPanel);
+
+        const backPanel = new THREE.Mesh(new THREE.BoxGeometry(panelW, panelH, 0.05), torsoPanelMat);
+        backPanel.position.set(0, torsoLen * 0.54, -shoulderW * 0.56);
+        backPanel.rotation.y = Math.PI;
+        upperBody.add(backPanel);
+
+        // Small status indicators (red freeze + amber immunity) integrated on upper chest/collar
+        const freezeLed = new THREE.Mesh(new THREE.SphereGeometry(0.055 * hScale, 8, 8), freezeLedMat);
+        freezeLed.position.set(shoulderW * 0.52, torsoLen * 0.88, shoulderW * 0.46);
+        upperBody.add(freezeLed);
+
+        const immuneLed = new THREE.Mesh(new THREE.SphereGeometry(0.055 * hScale, 8, 8), immuneLedMat);
+        immuneLed.position.set(-shoulderW * 0.52, torsoLen * 0.88, shoulderW * 0.46);
+        upperBody.add(immuneLed);
+
+        // Head: visible face + hair + mouthguard + compact fitted padded helmet + clear full-face shield
+        const headR = height * 0.082 * Math.pow(bulk, 0.25);
+        const headGroup = new THREE.Group();
+        headGroup.position.y = torsoLen + headR * 1.12;
+        upperBody.add(headGroup);
+
+        // Visible face/head
+        const faceMesh = new THREE.Mesh(new THREE.SphereGeometry(headR, 12, 10), skinMat);
+        faceMesh.castShadow = true;
+        faceMesh.userData.playerId = id;
+        headGroup.add(faceMesh);
+        playerPickables.push(faceMesh);
+
+        // Visible hairstyle (back/nape tuft)
+        const hairBack = new THREE.Mesh(new THREE.SphereGeometry(headR * 0.92, 10, 8, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.45), hairMat);
+        hairBack.position.set(0, -headR * 0.08, -headR * 0.22);
+        headGroup.add(hairBack);
+
+        // Compact fitted padded helmet (rugby/scrum-cap profile covering crown & temples, leaving face open)
+        const helmetCap = new THREE.Mesh(
+          new THREE.SphereGeometry(headR * 1.12, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+          helmetMat
+        );
+        helmetCap.position.y = headR * 0.04;
+        headGroup.add(helmetCap);
+
+        // Secured clear full-face / eye protective shield
+        const clearShield = new THREE.Mesh(
+          new THREE.CylinderGeometry(headR * 1.14, headR * 1.08, headR * 1.15, 14, 1, true, -Math.PI * 0.36, Math.PI * 0.72),
+          shieldMat
+        );
+        clearShield.position.set(0, -headR * 0.06, headR * 0.06);
+        headGroup.add(clearShield);
+
+        // Fitted mouthguard
+        const mouthguard = new THREE.Mesh(new THREE.BoxGeometry(headR * 0.46, headR * 0.14, headR * 0.16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+        mouthguard.position.set(0, -headR * 0.42, headR * 0.92);
+        headGroup.add(mouthguard);
+
+        // Low-profile fitted shoulder caps
+        [-1, 1].forEach(side => {
+          const shCap = new THREE.Mesh(new THREE.SphereGeometry(limbW * 1.08, 10, 8), padMat);
+          shCap.scale.set(1.0, 0.72, 0.92);
+          shCap.position.set(side * shoulderW * 0.92, torsoLen * 0.93, 0);
+          upperBody.add(shCap);
+        });
+
+        // Articulated Arm Builder (upper sleeve + elbow pad + forearm pad + flexible athletic glove)
+        function makeArm(side) {
+          const root = new THREE.Group();
+          const uLen = armLen * 0.50, lLen = armLen * 0.46;
+          const upper = new THREE.Mesh(new THREE.CylinderGeometry(limbW * 0.78, limbW * 0.66, uLen, 8), jerseyMat);
+          upper.position.y = -uLen * 0.5;
+          upper.castShadow = true;
+          upper.userData.playerId = id;
+          root.add(upper);
+          playerPickables.push(upper);
+
+          // Low-profile elbow pad
+          const elbowPad = new THREE.Mesh(new THREE.SphereGeometry(limbW * 0.76, 8, 8), padMat);
+          elbowPad.position.set(0, -uLen, -limbW * 0.12);
+          root.add(elbowPad);
+
+          const joint = new THREE.Group();
+          joint.position.y = -uLen;
+          root.add(joint);
+
+          const lower = new THREE.Mesh(new THREE.CylinderGeometry(limbW * 0.64, limbW * 0.52, lLen, 8), trimMat);
+          lower.position.y = -lLen * 0.5;
+          lower.castShadow = true;
+          joint.add(lower);
+
+          // Low-profile forearm pad
+          const forearmPad = new THREE.Mesh(new THREE.BoxGeometry(limbW * 0.92, lLen * 0.62, limbW * 0.55), padMat);
+          forearmPad.position.set(0, -lLen * 0.46, -limbW * 0.34);
+          joint.add(forearmPad);
+
+          // Flexible athletic glove
+          const handScale = info.role === 'keeper' ? 1.25 : 1.0;
+          const glove = new THREE.Mesh(new THREE.BoxGeometry(limbW * 0.82 * handScale, limbW * 1.15 * handScale, limbW * 0.55 * handScale), gloveMat);
+          glove.position.set(0, -lLen - limbW * 0.45, 0);
+          joint.add(glove);
+
+          return { root, joint };
+        }
+
+        const armL = makeArm(1);
+        armL.root.position.set(shoulderW * 0.98, torsoLen * 0.90, 0);
+        upperBody.add(armL.root);
+
+        const armR = makeArm(-1);
+        armR.root.position.set(-shoulderW * 0.98, torsoLen * 0.90, 0);
+        upperBody.add(armR.root);
+
+        // Matte carbon-fiber athletic recurve bow for Archers (non-glowing)
+        if (info.role === 'archer') {
+          const bow = new THREE.Mesh(
+            new THREE.TorusGeometry(0.66 * hScale, 0.036, 8, 20, Math.PI * 1.1),
+            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.35 })
+          );
+          bow.position.set(0, -armLen * 0.48, 0.24);
+          bow.rotation.y = Math.PI / 2;
+          bow.rotation.z = -Math.PI * 0.55;
+          armL.joint.add(bow);
+        }
+
+        // Articulated Leg Builder (thigh + outer-thigh numbered strike panel + knee pad + shin guard + rounded-stud cleat)
+        function makeLeg(side) {
+          const root = new THREE.Group();
+          const uLen = legLen * 0.51, lLen = legLen * 0.45;
+          const upper = new THREE.Mesh(new THREE.CylinderGeometry(limbW * 1.06, limbW * 0.84, uLen, 8), trimMat);
+          upper.position.y = -uLen * 0.5;
+          upper.castShadow = true;
+          upper.userData.playerId = id;
+          root.add(upper);
+          playerPickables.push(upper);
+
+          // Numbered outer-thigh arrow-impact strike panel
+          const thighPanel = new THREE.Mesh(new THREE.BoxGeometry(0.05, uLen * 0.56, limbW * 1.35), thighPanelMat);
+          thighPanel.position.set(side * (limbW * 0.92), -uLen * 0.48, 0);
+          root.add(thighPanel);
+
+          // Low-profile knee pad
+          const kneePad = new THREE.Mesh(new THREE.SphereGeometry(limbW * 0.86, 8, 8), padMat);
+          kneePad.scale.set(0.9, 1.0, 0.72);
+          kneePad.position.set(0, -uLen, limbW * 0.42);
+          root.add(kneePad);
+
+          const joint = new THREE.Group();
+          joint.position.y = -uLen;
+          root.add(joint);
+
+          const lower = new THREE.Mesh(new THREE.CylinderGeometry(limbW * 0.80, limbW * 0.62, lLen, 8), jerseyMat);
+          lower.position.y = -lLen * 0.5;
+          lower.castShadow = true;
+          joint.add(lower);
+
+          // Low-profile shin guard
+          const shinPad = new THREE.Mesh(new THREE.BoxGeometry(limbW * 0.95, lLen * 0.66, limbW * 0.52), padMat);
+          shinPad.position.set(0, -lLen * 0.46, limbW * 0.48);
+          joint.add(shinPad);
+
+          // Rounded-stud field cleat
+          const cleat = new THREE.Mesh(new THREE.BoxGeometry(limbW * 1.05, limbW * 0.62, limbW * 2.1), gloveMat);
+          cleat.position.set(0, -lLen - limbW * 0.22, limbW * 0.42);
+          joint.add(cleat);
+
+          return { root, joint };
+        }
+
+        const legL = makeLeg(1);
+        legL.root.position.set(hipW * 0.74, 0, 0);
+        pelvis.add(legL.root);
+
+        const legR = makeLeg(-1);
+        legR.root.position.set(-hipW * 0.74, 0, 0);
+        pelvis.add(legR.root);
+
+        // Subtle turf indicator rings (carrier ring, freeze ground ring, selection ring — no sci-fi glowing cage)
+        const ringR = Math.max(0.55, shoulderW * 1.45);
+        const carrierRing = new THREE.Mesh(
+          new THREE.RingGeometry(ringR * 1.15, ringR * 1.42, 24),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+        );
+        carrierRing.rotation.x = -Math.PI / 2;
+        carrierRing.position.y = 0.08;
+        carrierRing.visible = false;
+        g.add(carrierRing);
+
+        const freezeRing = new THREE.Mesh(
+          new THREE.RingGeometry(ringR * 1.2, ringR * 1.65, 24),
+          new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
+        );
+        freezeRing.rotation.x = -Math.PI / 2;
+        freezeRing.position.y = 0.09;
+        freezeRing.visible = false;
+        g.add(freezeRing);
+
+        const selRing = new THREE.Mesh(
+          new THREE.RingGeometry(ringR * 1.65, ringR * 1.9, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+        );
+        selRing.rotation.x = -Math.PI / 2;
+        selRing.position.y = 0.1;
+        selRing.visible = false;
+        g.add(selRing);
+
+        scene.add(g);
+
+        // Velocity vector arrow
+        const vecLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+          new THREE.LineBasicMaterial({ color: isA ? 0x38bdf8 : 0xfb923c, transparent: true, opacity: 0.7 })
+        );
+        scene.add(vecLine);
+        playerVectors.set(id, vecLine);
+
+        // 2D DOM label
+        const lbl = document.createElement('div');
+        lbl.className = 'label-3d';
+        lbl.style.background = isA ? 'rgba(8, 51, 68, 0.85)' : 'rgba(67, 20, 7, 0.85)';
+        lbl.style.color = isA ? '#bae6fd' : '#fed7aa';
+        lbl.style.border = `1px solid ${isA ? 'rgba(14,116,144,0.6)' : 'rgba(194,65,12,0.6)'}`;
+        lbl.textContent = (window.__bbNames && window.__bbNames[id]) || id.replace(/^[AB]:/, '');
+        labelsLayer.appendChild(lbl);
+        playerLabels.set(id, lbl);
+
+        const entry = {
+          group: g, rig, pelvis, upperBody, armL, armR, legL, legR,
+          freezeLedMat, immuneLedMat, carrierRing, freezeRing, selRing,
+          height, mass, legLen, facing: isA ? Math.PI / 2 : -Math.PI / 2,
+          phaseOffset: (id.charCodeAt(id.length - 1) || 0) * 0.7
+        };
+        playerMeshes.set(id, entry);
+        return entry;
+      }
+
+      function clearPlayers() {
+        playerMeshes.forEach(e => scene.remove(e.group));
+        playerMeshes.clear();
+        playerPickables.length = 0;
+        playerVectors.forEach(v => scene.remove(v));
+        playerVectors.clear();
+        playerLabels.forEach(l => l.remove());
+        playerLabels.clear();
+      }
+
+      // Ball & Glowing Ball Trail
+      const ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 18, 14),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.85, roughness: 0.2 })
+      );
+      ballMesh.castShadow = true;
+      scene.add(ballMesh);
+
+      const ballShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.42, 16),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 })
+      );
+      ballShadow.rotation.x = -Math.PI / 2;
+      ballShadow.position.y = 0.04;
+      scene.add(ballShadow);
+
+      const MAX_TRAIL = 28;
+      const trailPoints = [];
+      const ballTrailGeo = new THREE.BufferGeometry();
+      const ballTrailLine = new THREE.Line(
+        ballTrailGeo,
+        new THREE.LineBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85 })
+      );
+      scene.add(ballTrailLine);
+
+      // Arrows Group (rebuilt per frame)
+      const arrowsGroup = new THREE.Group();
+      scene.add(arrowsGroup);
+
+      // =========================================================================
+      // 5. CAMERA CONTROLLER (ORBIT / PAN / ZOOM + PRESETS)
+      // =========================================================================
+      const camState = {
+        mode: 'broadcast',
+        followBall: false,
+        target: new THREE.Vector3(0, 1.5, 0),
+        spherical: { theta: 0, phi: 0.92, radius: 96 },
+        desiredTarget: new THREE.Vector3(0, 1.5, 0),
+        desiredSpherical: { theta: 0, phi: 0.92, radius: 96 },
+        dragging: false,
+        panning: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      function applyCameraPreset(mode) {
+        camState.mode = mode;
+        document.querySelectorAll('.cam-btn').forEach(b => {
+          const active = b.dataset.cam === mode;
+          b.className = active
+            ? 'cam-btn px-2.5 py-1.5 rounded-lg bg-sky-500/25 text-sky-300 border border-sky-400/30 transition'
+            : 'cam-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/80 transition';
+        });
+        const zoom = camState.followBall ? 0.52 : 1.0;
+        if (mode === 'broadcast') {
+          if (!camState.followBall) camState.desiredTarget.set(0, 1.5, 0);
+          camState.desiredSpherical = { theta: 0, phi: 0.92, radius: Math.round(98 * zoom) };
+        } else if (mode === 'overhead') {
+          if (!camState.followBall) camState.desiredTarget.set(0, 0, 0);
+          camState.desiredSpherical = { theta: 0, phi: 0.08, radius: Math.round(132 * zoom) };
+        } else if (mode === 'goalA') {
+          if (!camState.followBall) camState.desiredTarget.set(-38, 2.2, 0);
+          camState.desiredSpherical = { theta: -Math.PI / 2, phi: 1.25, radius: 26 };
+        } else if (mode === 'goalB') {
+          if (!camState.followBall) camState.desiredTarget.set(38, 2.2, 0);
+          camState.desiredSpherical = { theta: Math.PI / 2, phi: 1.25, radius: 26 };
+        } else if (mode === 'archer') {
+          if (!camState.followBall) camState.desiredTarget.set(10, 2, 0);
+          camState.desiredSpherical = { theta: -Math.PI / 2, phi: 1.32, radius: 60 };
+        }
+      }
+
+      viewport.addEventListener('pointerdown', e => {
+        camState.dragging = true;
+        camState.panning = e.button === 2 || e.shiftKey;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        camState.downX = e.clientX;
+        camState.downY = e.clientY;
+      });
+      viewport.addEventListener('contextmenu', e => e.preventDefault());
+      window.addEventListener('pointermove', e => {
+        if (!camState.dragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        if (camState.panning) {
+          const panSpeed = camState.desiredSpherical.radius * 0.0014;
+          const forward = new THREE.Vector3();
+          camera.getWorldDirection(forward);
+          forward.y = 0; forward.normalize();
+          const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+          camState.desiredTarget.addScaledVector(right, -dx * panSpeed);
+          camState.desiredTarget.addScaledVector(forward, dy * panSpeed);
+        } else {
+          camState.desiredSpherical.theta -= dx * 0.006;
+          camState.desiredSpherical.phi = Math.max(0.06, Math.min(1.48, camState.desiredSpherical.phi - dy * 0.006));
+        }
+      });
+      window.addEventListener('pointerup', e => {
+        if (camState.dragging && Math.hypot(e.clientX - camState.downX, e.clientY - camState.downY) < 5) {
+          pickPlayer(e.clientX, e.clientY);
+        }
+        camState.dragging = false;
+        camState.panning = false;
+      });
+      viewport.addEventListener('wheel', e => {
+        e.preventDefault();
+        camState.desiredSpherical.radius = Math.max(12, Math.min(200, camState.desiredSpherical.radius * (1 + e.deltaY * 0.001)));
+      }, { passive: false });
+
+      // Raycasting to inspect players
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let selectedPlayerId = null;
+
+      function pickPlayer(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(playerPickables, false);
+        if (hits.length) {
+          selectedPlayerId = hits[0].object.userData.playerId;
+          document.getElementById('clearSelectBtn').classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('clearSelectBtn').addEventListener('click', () => {
+        selectedPlayerId = null;
+        document.getElementById('clearSelectBtn').classList.add('hidden');
+        document.getElementById('inspectorBody').textContent = 'Click any athlete in 3D to inspect live telemetry.';
+      });
+
+      // =========================================================================
+      // 6. REPLAY STATE, PLAYBACK ENGINE, AND UI SYNC
+      // =========================================================================
+      let replay = null;
+      let playTimeMs = 0;
+      let playing = true;
+      let playbackSpeed = 1.0;
+      let lastBannerKey = '';
+      let bannerTimeout = null;
+
+      const scrubber = document.getElementById('scrubber');
+      const optBands = document.getElementById('optBands');
+      const optTrails = document.getElementById('optTrails');
+      const optVectors = document.getElementById('optVectors');
+      const optLabels = document.getElementById('optLabels');
+      const optGoalNet = document.getElementById('optGoalNet');
+
+      function fmtClock(ms) {
+        const s = Math.max(0, ms / 1000);
+        const m = Math.floor(s / 60);
+        const rem = (s % 60).toFixed(1).padStart(4, '0');
+        return `${String(m).padStart(2, '0')}:${rem}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+      }
+
+      function showEventBanner(ev) {
+        const key = `${ev.t_ms}:${ev.label}`;
+        if (key === lastBannerKey) return;
+        lastBannerKey = key;
+        const wrap = document.getElementById('eventBanner');
+        const inner = document.getElementById('eventBannerInner');
+        const colorMap = {
+          goal: 'bg-emerald-500/90 text-slate-950 border-emerald-300',
+          freeze: 'bg-rose-500/90 text-white border-rose-300',
+          save: 'bg-sky-500/90 text-slate-950 border-sky-200',
+          tackle: 'bg-amber-500/90 text-slate-950 border-amber-200',
+          stretch: 'bg-cyan-400/90 text-slate-950 border-cyan-200'
+        };
+        inner.className = `px-4 py-1.5 rounded-full font-extrabold text-xs tracking-wider uppercase shadow-2xl border ${colorMap[ev.type] || 'bg-slate-800/95 text-slate-100 border-slate-600'}`;
+        inner.textContent = ev.label;
+        wrap.style.opacity = '1';
+        clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(() => { wrap.style.opacity = '0'; }, 2200);
+      }
+
+      function renderPips(elId, count, colorClass) {
+        const el = document.getElementById(elId);
+        let html = '';
+        for (let i = 0; i < 5; i++) {
+          html += `<span class="pip ${i < count ? colorClass : 'bg-slate-700/60'}"></span>`;
+        }
+        el.innerHTML = html;
+      }
+
+      function loadReplay(data, label) {
+        replay = data;
+        clearPlayers();
+        trailPoints.length = 0;
+        selectedPlayerId = null;
+        document.getElementById('clearSelectBtn').classList.add('hidden');
+        document.getElementById('inspectorBody').textContent = 'Click any athlete in 3D to inspect live telemetry.';
+
+        const minT = replay.frames[0].t_ms;
+        const maxT = replay.frames[replay.frames.length - 1].t_ms;
+        playTimeMs = minT;
+        scrubber.min = minT;
+        scrubber.max = maxT;
+        scrubber.value = minT;
+
+        document.getElementById('teamAName').textContent = replay.teams.A;
+        document.getElementById('teamBName').textContent = replay.teams.B;
+        document.getElementById('timeTotal').textContent = fmtClock(maxT - minT);
+        document.getElementById('nowPlayingLabel').textContent = label || `${replay.teams.A} vs ${replay.teams.B} (${replay.frames.length} frames)`;
+
+        // Render timeline event markers
+        const markerTrack = document.getElementById('markerTrack');
+        markerTrack.innerHTML = '';
+        const span = Math.max(1, maxT - minT);
+        replay.events.forEach(ev => {
+          const pct = ((ev.t_ms - minT) / span) * 100;
+          if (pct < 0 || pct > 100) return;
+          const m = document.createElement('div');
+          m.className = 'event-marker';
+          m.style.left = `${pct}%`;
+          m.style.background = ev.type === 'goal' ? '#34d399' : ev.type === 'freeze' ? '#fb7185' : ev.type === 'save' ? '#38bdf8' : '#fbbf24';
+          markerTrack.appendChild(m);
+        });
+
+        // Render possessions list
+        const possPane = document.getElementById('tab-possessions');
+        possPane.innerHTML = replay.possessions.map(pos => `
+          <button data-poss-start="${pos.startMs}" class="poss-item w-full text-left p-2.5 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-700/40 transition flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-100 truncate">${pos.id}. ${pos.title}</span>
+              <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${pos.tagColor} whitespace-nowrap">${pos.tag}</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] mono text-slate-400">
+              <span>${pos.team === 'A' ? replay.teams.A : replay.teams.B}</span>
+              <span>${fmtClock(pos.startMs - minT)} – ${fmtClock(pos.endMs - minT)}</span>
+            </div>
+          </button>
+        `).join('');
+
+        possPane.querySelectorAll('.poss-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playTimeMs = Number(btn.dataset.possStart);
+            trailPoints.length = 0;
+            lastBannerKey = '';
+            updateFrame(playTimeMs);
+          });
+        });
+
+        // Render event log
+        const evPane = document.getElementById('tab-events');
+        evPane.innerHTML = replay.events.length
+          ? replay.events.map(ev => `
+            <button data-ev-t="${ev.t_ms}" class="ev-item w-full text-left p-2 rounded-lg bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 transition">
+              <div class="flex items-center justify-between text-[10px] mono">
+                <span class="uppercase font-bold ${ev.type === 'goal' ? 'text-emerald-400' : ev.type === 'freeze' ? 'text-rose-400' : 'text-sky-300'}">${ev.type}</span>
+                <span class="text-slate-400">${fmtClock(ev.t_ms - minT)}</span>
+              </div>
+              <div class="text-[11px] text-slate-200 mt-0.5 leading-snug">${ev.label}</div>
+            </button>
+          `).join('')
+          : '<div class="text-xs text-slate-400 p-2">No events in this replay.</div>';
+
+        evPane.querySelectorAll('.ev-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            playTimeMs = Number(btn.dataset.evT);
+            trailPoints.length = 0;
+            updateFrame(playTimeMs);
+          });
+        });
+
+        updateFrame(playTimeMs);
+      }
+
+      // Binary search + linear interpolation between keyframes
+      function sampleReplay(tMs) {
+        const fs = replay.frames;
+        if (tMs <= fs[0].t_ms) return { a: fs[0], b: fs[0], u: 0 };
+        if (tMs >= fs[fs.length - 1].t_ms) return { a: fs[fs.length - 1], b: fs[fs.length - 1], u: 0 };
+        let lo = 0, hi = fs.length - 1;
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if (fs[mid].t_ms <= tMs) lo = mid;
+          else hi = mid;
+        }
+        const a = fs[lo], b = fs[hi];
+        const span = Math.max(1, b.t_ms - a.t_ms);
+        return { a, b, u: (tMs - a.t_ms) / span };
+      }
+
+      function updateFrame(tMs) {
+        if (!replay) return;
+        const { a, b, u } = sampleReplay(tMs);
+        const minT = replay.frames[0].t_ms;
+
+        // HUD updates
+        scrubber.value = Math.round(tMs);
+        document.getElementById('timeCurrent').textContent = fmtClock(tMs - minT);
+        document.getElementById('scoreA').textContent = a.scoreA;
+        document.getElementById('scoreB').textContent = a.scoreB;
+        document.getElementById('periodLabel').textContent = `P${a.period}`;
+        document.getElementById('phaseBadge').textContent = (a.phase || 'live').toUpperCase();
+        document.getElementById('phaseBadge').className = a.phase === 'live' ? 'text-emerald-400' : 'text-amber-400';
+        document.getElementById('gameClock').textContent = fmtClock(a.g_ms);
+        document.getElementById('playClock').textContent = (a.p_ms / 1000).toFixed(1);
+        document.getElementById('ownerDotA').style.opacity = a.owner === 'A' ? '1' : '0';
+        document.getElementById('ownerDotB').style.opacity = a.owner === 'B' ? '1' : '0';
+        renderPips('pipsA', a.arcPtsA, 'bg-cyan-400 shadow-[0_0_6px_#22d3ee]');
+        renderPips('pipsB', a.arcPtsB, 'bg-orange-400 shadow-[0_0_6px_#fb923c]');
+
+        // Trigger floating banner near key events
+        const hitEv = replay.events.find(e => Math.abs(e.t_ms - tMs) < 140 && ['goal', 'freeze', 'save', 'tackle', 'stretch'].includes(e.type));
+        if (hitEv) showEventBanner(hitEv);
+
+        // Interpolate ball
+        const bx = a.ball[0] + (b.ball[0] - a.ball[0]) * u;
+        const by = a.ball[1] + (b.ball[1] - a.ball[1]) * u;
+        const bz = a.ball[2] + (b.ball[2] - a.ball[2]) * u;
+        const b3 = to3D(bx, by, Math.max(0.25, bz));
+        ballMesh.position.copy(b3);
+        ballShadow.position.set(b3.x, 0.04, b3.z);
+
+        // Ball trail
+        if (trailPoints.length === 0 || trailPoints[trailPoints.length - 1].distanceTo(b3) > 0.35) {
+          if (trailPoints.length > 0 && trailPoints[trailPoints.length - 1].distanceTo(b3) > 16) {
+            trailPoints.length = 0; // reset on possession jump
+          }
+          trailPoints.push(b3.clone());
+          if (trailPoints.length > MAX_TRAIL) trailPoints.shift();
+          ballTrailGeo.setFromPoints(trailPoints);
+        }
+        ballTrailLine.visible = optTrails.checked && trailPoints.length > 1;
+        bandsGroup.visible = optBands.checked;
+        goalNetGroup.visible = optGoalNet.checked;
+
+        // Independent Follow-Ball tracking (works with any camera angle preset or custom orbit)
+        if (camState.followBall) {
+          camState.desiredTarget.set(b3.x, Math.max(1.5, b3.y * 0.5), b3.z);
+        }
+
+        // Update players
+        const activeIds = new Set(Object.keys(a.players));
+        for (const [id, entry] of playerMeshes.entries()) {
+          if (!activeIds.has(id)) {
+            entry.group.visible = false;
+            playerVectors.get(id).visible = false;
+            playerLabels.get(id).style.display = 'none';
+          }
+        }
+
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const proj = new THREE.Vector3();
+
+        for (const [id, pa] of Object.entries(a.players)) {
+          const pb = b.players[id] || pa;
+          const px = pa.x + (pb.x - pa.x) * u;
+          const py = pa.y + (pb.y - pa.y) * u;
+          const pz = (pa.z || 0) + ((pb.z || 0) - (pa.z || 0)) * u;
+          const lean = (pa.lean || 0) + ((pb.lean || 0) - (pa.lean || 0)) * u;
+
+          const entry = getOrCreatePlayer(id, pa);
+          entry.group.visible = true;
+          const pos3 = to3D(px, py, pz);
+          entry.group.position.copy(pos3);
+
+          const isCarrier = pa.carrier || a.carrier === id;
+          const vx = pa.vx || 0, vy = pa.vy || 0;
+          const spd = Math.hypot(vx, vy);
+          const action = pa.frozen ? 'frozen' : (pa.action || (pa.role === 'keeper' ? 'ready' : 'run'));
+
+          // Smooth heading orientation (local +Z faces movement/target direction)
+          let targetYaw = entry.facing;
+          if (pa.role === 'archer') {
+            targetYaw = pa.team === 'A' ? Math.PI / 2 : -Math.PI / 2;
+          } else if (pa.role === 'keeper') {
+            targetYaw = Math.atan2(b3.x - pos3.x, b3.z - pos3.z);
+          } else if (spd > 0.8 && !pa.frozen) {
+            targetYaw = Math.atan2(vx, vy);
+          } else if (!pa.frozen) {
+            targetYaw = Math.atan2(b3.x - pos3.x, b3.z - pos3.z);
+          }
+          let diffYaw = ((targetYaw - entry.facing + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          entry.facing += diffYaw * 0.25;
+          entry.rig.rotation.set(0, entry.facing, 0);
+
+          // Procedural limb animation by action state
+          const tSec = tMs / 1000;
+          const stride = (tSec * (4.5 + Math.min(spd, 28) * 0.42)) + entry.phaseOffset;
+          const runAmp = Math.min(1.0, spd / 16);
+
+          // Reset joint baselines
+          entry.pelvis.position.y = entry.legLen;
+          entry.upperBody.rotation.set(0, 0, 0);
+          entry.armL.root.rotation.set(0, 0, 0); entry.armL.joint.rotation.set(0, 0, 0);
+          entry.armR.root.rotation.set(0, 0, 0); entry.armR.joint.rotation.set(0, 0, 0);
+          entry.legL.root.rotation.set(0, 0, 0); entry.legL.joint.rotation.set(0, 0, 0);
+          entry.legR.root.rotation.set(0, 0, 0); entry.legR.joint.rotation.set(0, 0, 0);
+
+          if (pa.frozen) {
+            // Statue lock in dramatic mid-stride
+            entry.legL.root.rotation.x = 0.45; entry.legL.joint.rotation.x = 0.35;
+            entry.legR.root.rotation.x = -0.35;
+            entry.armL.root.rotation.x = -0.5; entry.armR.root.rotation.x = 0.4;
+          } else if (action === 'dive' || (pa.role === 'keeper' && Math.abs(lean) > 0.15)) {
+            // Full-extension horizontal Keeper dive
+            const sideSign = lean >= 0 ? 1 : -1;
+            entry.rig.rotation.z = sideSign * Math.min(1.38, Math.abs(lean) * 1.45);
+            entry.armL.root.rotation.x = -2.65; entry.armL.root.rotation.z = 0.22;
+            entry.armR.root.rotation.x = -2.65; entry.armR.root.rotation.z = -0.22;
+            entry.legL.root.rotation.x = 0.2; entry.legR.root.rotation.x = -0.15;
+          } else if (action === 'tackled') {
+            // Knocked forward onto turf
+            entry.rig.rotation.x = 1.25;
+            entry.pelvis.position.y = entry.legLen * 0.42;
+            entry.armL.root.rotation.x = -0.9; entry.armR.root.rotation.x = -0.9;
+          } else if (action === 'tackle') {
+            // Tackler lunging with wide wrapping arms
+            entry.upperBody.rotation.x = 0.55;
+            entry.pelvis.position.y = entry.legLen * 0.86;
+            entry.armL.root.rotation.x = -1.25; entry.armL.root.rotation.z = 0.35; entry.armL.joint.rotation.x = -0.55;
+            entry.armR.root.rotation.x = -1.25; entry.armR.root.rotation.z = -0.35; entry.armR.joint.rotation.x = -0.55;
+            entry.legL.root.rotation.x = Math.sin(stride) * 0.7;
+            entry.legR.root.rotation.x = -Math.sin(stride) * 0.7;
+          } else if (action === 'stretch') {
+            // Goal-line stretch: deep lunge + right arm fully extended forward
+            entry.upperBody.rotation.x = 0.65;
+            entry.pelvis.position.y = entry.legLen * 0.84;
+            entry.armR.root.rotation.x = -1.65; entry.armR.joint.rotation.x = -0.05;
+            entry.armL.root.rotation.x = 0.55;
+            entry.legL.root.rotation.x = 0.75; entry.legR.root.rotation.x = -0.65;
+          } else if (action === 'throw') {
+            // High-power whip release
+            entry.upperBody.rotation.y = -0.45;
+            entry.armR.root.rotation.x = -2.25; entry.armR.joint.rotation.x = -0.35;
+            entry.armL.root.rotation.x = -0.8; entry.armL.root.rotation.z = 0.35;
+            entry.legL.root.rotation.x = 0.4; entry.legR.root.rotation.x = -0.35;
+          } else if (pa.role === 'archer') {
+            // Elevated Archer: aiming bow vs idle
+            if (action === 'aim' || action === 'fire') {
+              entry.upperBody.rotation.y = 0.45;
+              entry.armL.root.rotation.x = -1.52;
+              entry.armR.root.rotation.x = action === 'aim' ? -1.45 : -1.1;
+              entry.armR.joint.rotation.x = action === 'aim' ? -1.2 : -0.3;
+            } else {
+              entry.armL.root.rotation.x = -0.55;
+              entry.armR.root.rotation.x = -0.25;
+            }
+          } else if (pa.role === 'keeper') {
+            // Athletic crouch + wide ready hands
+            entry.pelvis.position.y = entry.legLen * 0.90;
+            entry.upperBody.rotation.x = 0.24;
+            entry.armL.root.rotation.x = -0.75; entry.armL.root.rotation.z = 0.48; entry.armL.joint.rotation.x = -0.55;
+            entry.armR.root.rotation.x = -0.75; entry.armR.root.rotation.z = -0.48; entry.armR.joint.rotation.x = -0.55;
+            entry.legL.root.rotation.x = -0.25 + Math.sin(stride) * 0.25 * runAmp; entry.legL.joint.rotation.x = 0.45;
+            entry.legR.root.rotation.x = -0.25 - Math.sin(stride) * 0.25 * runAmp; entry.legR.joint.rotation.x = 0.45;
+          } else {
+            // Standard running / ball-carrier stride
+            const swing = Math.sin(stride) * 0.85 * runAmp;
+            const bounce = Math.abs(Math.cos(stride)) * 0.14 * runAmp;
+            entry.pelvis.position.y = entry.legLen + bounce;
+            entry.upperBody.rotation.x = 0.12 + 0.24 * runAmp;
+            entry.legL.root.rotation.x = swing;
+            entry.legL.joint.rotation.x = Math.max(0, -swing * 0.95);
+            entry.legR.root.rotation.x = -swing;
+            entry.legR.joint.rotation.x = Math.max(0, swing * 0.95);
+            entry.armL.root.rotation.x = -swing * 0.85;
+            entry.armL.joint.rotation.x = -0.65 * runAmp;
+            if (isCarrier) {
+              // Tuck ball cleanly in right arm while sprinting
+              entry.armR.root.rotation.x = -0.78;
+              entry.armR.joint.rotation.x = -1.15;
+            } else {
+              entry.armR.root.rotation.x = swing * 0.85;
+              entry.armR.joint.rotation.x = -0.65 * runAmp;
+            }
+          }
+
+          entry.carrierRing.visible = isCarrier;
+          entry.freezeRing.visible = !!pa.frozen;
+          entry.selRing.visible = selectedPlayerId === id;
+          entry.freezeLedMat.emissiveIntensity = pa.frozen ? 2.2 : 0.0;
+          entry.immuneLedMat.emissiveIntensity = (!pa.frozen && pa.immune) ? 2.0 : 0.0;
+
+          // Velocity vector
+          const vec = playerVectors.get(id);
+          if (optVectors.checked && spd > 1.2) {
+            vec.visible = true;
+            const end = to3D(px + pa.vx * 0.22, py + pa.vy * 0.22, pz + 0.35);
+            vec.geometry.setFromPoints([to3D(px, py, pz + 0.35), end]);
+          } else {
+            vec.visible = false;
+          }
+
+          // 2D label projection
+          const lbl = playerLabels.get(id);
+          if (optLabels.checked) {
+            proj.set(pos3.x, pos3.y + entry.height + 0.6, pos3.z).project(camera);
+            if (proj.z < 1) {
+              lbl.style.display = 'block';
+              lbl.style.left = `${(proj.x * 0.5 + 0.5) * width}px`;
+              lbl.style.top = `${(-proj.y * 0.5 + 0.5) * height}px`;
+            } else {
+              lbl.style.display = 'none';
+            }
+          } else {
+            lbl.style.display = 'none';
+          }
+
+          // Inspector readout
+          if (selectedPlayerId === id) {
+            document.getElementById('inspectorBody').innerHTML = `
+              <div class="flex items-center justify-between font-bold text-slate-100">
+                <span>${id}</span>
+                <span class="uppercase text-[10px] px-1.5 py-0.5 rounded ${pa.team === 'A' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-orange-500/20 text-orange-300'}">${pa.role}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 mono text-[10px] text-slate-300">
+                <div>Size: ${entry.height.toFixed(2)}m • ${entry.mass}kg</div>
+                <div>Action: <span class="uppercase text-sky-300">${action}</span></div>
+                <div>Pos: (${px.toFixed(1)}, ${py.toFixed(1)})</div>
+                <div>Speed: ${spd.toFixed(1)} m/s</div>
+                <div>Energy: ${Math.round((pa.fatigue ?? 1) * 100)}%</div>
+                <div>Status: <span class="${pa.frozen ? 'text-rose-400 font-bold' : isCarrier ? 'text-amber-300 font-bold' : 'text-emerald-400'}">${pa.frozen ? 'FROZEN' : isCarrier ? 'CARRIER' : 'ACTIVE'}</span></div>
+              </div>
+            `;
+          }
+        }
+
+        // Render Arrows & Sightlines
+        while (arrowsGroup.children.length) arrowsGroup.remove(arrowsGroup.children[0]);
+        (a.arrows || []).forEach(ar => {
+          const color = ar.team === 'A' ? 0x22d3ee : 0xf43f5e;
+          const pFrom = to3D(ar.from[0], ar.from[1], ar.from[2]);
+          const pTo = to3D(ar.to[0], ar.to[1], ar.to[2]);
+          const pPos = to3D(ar.pos[0], ar.pos[1], ar.pos[2]);
+
+          if (ar.aiming) {
+            const aimLine = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints([pFrom, pTo]),
+              new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.35 })
+            );
+            arrowsGroup.add(aimLine);
+          } else {
+            if (optTrails.checked) {
+              const streak = new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([pFrom, pPos]),
+                new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
+              );
+              arrowsGroup.add(streak);
+            }
+            const bolt = new THREE.Mesh(
+              new THREE.SphereGeometry(0.32, 10, 8),
+              new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            bolt.position.copy(pPos);
+            arrowsGroup.add(bolt);
+          }
+        });
+      }
+
+      // =========================================================================
+      // 7. UI EVENT WIRING
+      // =========================================================================
+      function setPlaying(val) {
+        playing = val;
+        document.getElementById('playIcon').textContent = playing ? '⏸' : '▶';
+        document.getElementById('playText').textContent = playing ? 'Pause' : 'Play';
+      }
+
+      document.getElementById('playPauseBtn').addEventListener('click', () => setPlaying(!playing));
+      document.getElementById('stepBackBtn').addEventListener('click', () => {
+        setPlaying(false);
+        playTimeMs = Math.max(replay.frames[0].t_ms, playTimeMs - 100);
+        updateFrame(playTimeMs);
+      });
+      document.getElementById('stepFwdBtn').addEventListener('click', () => {
+        setPlaying(false);
+        playTimeMs = Math.min(replay.frames[replay.frames.length - 1].t_ms, playTimeMs + 100);
+        updateFrame(playTimeMs);
+      });
+
+      document.getElementById('prevPossBtn').addEventListener('click', () => {
+        const prev = [...replay.possessions].reverse().find(p => p.startMs < playTimeMs - 250);
+        playTimeMs = prev ? prev.startMs : replay.frames[0].t_ms;
+        trailPoints.length = 0;
+        updateFrame(playTimeMs);
+      });
+      document.getElementById('nextPossBtn').addEventListener('click', () => {
+        const next = replay.possessions.find(p => p.startMs > playTimeMs + 100);
+        playTimeMs = next ? next.startMs : replay.frames[0].t_ms;
+        trailPoints.length = 0;
+        updateFrame(playTimeMs);
+      });
+
+      scrubber.addEventListener('input', () => {
+        playTimeMs = Number(scrubber.value);
+        trailPoints.length = 0;
+        updateFrame(playTimeMs);
+      });
+
+      document.querySelectorAll('.spd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playbackSpeed = Number(btn.dataset.speed);
+          document.querySelectorAll('.spd-btn').forEach(b => {
+            b.className = b === btn
+              ? 'spd-btn px-2 py-1 rounded bg-sky-500/25 text-sky-300'
+              : 'spd-btn px-2 py-1 rounded text-slate-400 hover:text-white';
+          });
+        });
+      });
+
+      function setFollowBall(enabled) {
+        camState.followBall = enabled;
+        const btn = document.getElementById('followBallBtn');
+        const dot = document.getElementById('followBallDot');
+        btn.className = enabled
+          ? 'glass rounded-xl px-2.5 py-2 text-xs font-semibold text-amber-300 border border-amber-400/50 bg-amber-500/15 transition flex items-center gap-1.5'
+          : 'glass hover:bg-slate-800/90 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-300 transition flex items-center gap-1.5';
+        dot.className = enabled
+          ? 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]'
+          : 'w-2 h-2 rounded-full bg-slate-500';
+        if (enabled && camState.desiredSpherical.radius > 75) {
+          camState.desiredSpherical.radius = Math.round(camState.desiredSpherical.radius * 0.55);
+        } else if (!enabled) {
+          applyCameraPreset(camState.mode);
+        }
+      }
+      document.getElementById('followBallBtn').addEventListener('click', () => setFollowBall(!camState.followBall));
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyCameraPreset(btn.dataset.cam));
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'tab-btn flex-1 py-2.5 text-sky-300 border-b-2 border-sky-400 bg-sky-500/10'
+              : 'tab-btn flex-1 py-2.5 text-slate-400 hover:text-slate-200';
+          });
+          document.querySelectorAll('.tab-pane').forEach(p => {
+            p.classList.toggle('hidden', p.id !== `tab-${tab}`);
+          });
+        });
+      });
+
+      let panelOpen = true;
+      function setPanelOpen(open) {
+        panelOpen = open;
+        const panel = document.getElementById('sidePanel');
+        const btn = document.getElementById('togglePanelBtn');
+        panel.style.transform = panelOpen ? 'translateX(0)' : 'translateX(calc(100% + 32px))';
+        panel.style.opacity = panelOpen ? '1' : '0';
+        panel.style.pointerEvents = panelOpen ? 'auto' : 'none';
+        btn.textContent = panelOpen ? 'Hide Panel' : 'Show Panel';
+      }
+      document.getElementById('togglePanelBtn').addEventListener('click', () => setPanelOpen(!panelOpen));
+      document.getElementById('closePanelBtn').addEventListener('click', () => setPanelOpen(false));
+
+      // Modal & File Import
+      const modal = document.getElementById('formatModal');
+      document.getElementById('helpBtn').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+      [document.getElementById('closeModalBtn'), document.getElementById('closeModalBtn2')].forEach(b => {
+        b.addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+      });
+      document.getElementById('loadDemoBtn').addEventListener('click', () => {
+        loadReplay(buildDemoReplay(), 'Built-in Demo: Garvian Guardians vs Ala Apex (5 Possessions)');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        showToast('Loaded built-in 5-possession Beastball demo');
+      });
+
+      function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = parseImportedReplay(reader.result, file.name);
+            loadReplay(parsed, `Imported: ${file.name} (${parsed.frames.length} frames)`);
+            setPlaying(true);
+            showToast(`Loaded ${file.name} (${parsed.frames.length} frames, ${parsed.possessions.length} possessions)`);
+          } catch (err) {
+            showToast(`Import error: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      document.getElementById('fileInput').addEventListener('change', e => handleFile(e.target.files[0]));
+      document.body.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop-active'); });
+      document.body.addEventListener('dragleave', () => document.body.classList.remove('drop-active'));
+      document.body.addEventListener('drop', e => {
+        e.preventDefault();
+        document.body.classList.remove('drop-active');
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+        else if (e.code === 'ArrowRight') { setPlaying(false); playTimeMs = Math.min(replay.frames[replay.frames.length - 1].t_ms, playTimeMs + 100); updateFrame(playTimeMs); }
+        else if (e.code === 'ArrowLeft') { setPlaying(false); playTimeMs = Math.max(replay.frames[0].t_ms, playTimeMs - 100); updateFrame(playTimeMs); }
+        else if (e.code === 'KeyP') { setPanelOpen(!panelOpen); }
+        else if (e.code === 'KeyF') { setFollowBall(!camState.followBall); }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // =========================================================================
+      // 8. ANIMATION LOOP
+      // =========================================================================
+      let lastRaf = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(50, now - lastRaf);
+        lastRaf = now;
+
+        if (replay && playing) {
+          const minT = replay.frames[0].t_ms;
+          const maxT = replay.frames[replay.frames.length - 1].t_ms;
+          playTimeMs += dt * playbackSpeed;
+          if (playTimeMs > maxT) {
+            playTimeMs = minT;
+            trailPoints.length = 0;
+            lastBannerKey = '';
+          }
+          updateFrame(playTimeMs);
+        }
+
+        // Smooth camera damping
+        camState.target.lerp(camState.desiredTarget, 0.12);
+        camState.spherical.theta += (camState.desiredSpherical.theta - camState.spherical.theta) * 0.12;
+        camState.spherical.phi += (camState.desiredSpherical.phi - camState.spherical.phi) * 0.12;
+        camState.spherical.radius += (camState.desiredSpherical.radius - camState.spherical.radius) * 0.12;
+
+        const { theta, phi, radius } = camState.spherical;
+        camera.position.set(
+          camState.target.x + radius * Math.sin(phi) * Math.sin(theta),
+          camState.target.y + radius * Math.cos(phi),
+          camState.target.z + radius * Math.sin(phi) * Math.cos(theta)
+        );
+        camera.lookAt(camState.target);
+        renderer.render(scene, camera);
+      }
+
+      // Initialize
+      loadReplay(buildDemoReplay(), 'Built-in Demo: Garvian Guardians vs Ala Apex (5 Possessions)');
+      applyCameraPreset('broadcast');
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
