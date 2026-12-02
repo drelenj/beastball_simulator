@@ -1,0 +1,101 @@
+"""League soak runner for GitHub Actions or any machine (Claude, 2 Dec 2026).
+
+Same balanced 210-game schedule as the A6 / E1 soaks (100 pairings x seeds 1-2 + Garvian-Ala seeds 1-10), so games
+pair one-to-one across builds. Configs: E1, FINAL2 (= E1 + Archer rebuild + C4 + C5).
+
+  python -m audit.native.soak.run preflight CONFIG
+  python -m audit.native.soak.run play CONFIG OUT SHARD SHARDS      # plays games i with i % SHARDS == SHARD
+  python -m audit.native.soak.run status CONFIG OUT
+"""
+import gzip, json, random, sys, traceback
+from pathlib import Path
+
+from native.blitz_archery import SWITCHES as ARCHER
+from native.nbl_roster import load_nbl_workbook
+from native.oracle.snapshot import Build
+from audit.native.blitz1.trial import config, CANDIDATES
+
+BOOK = Path(__file__).with_name('ratings-0.4.xlsx')
+CONFIGS = {'E1': lambda: [], 'FINAL2': lambda: [*ARCHER, CANDIDATES['C4'], CANDIDATES['C5']]}
+PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
+    'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
+    'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
+TEAMS = ('Ala Apex', 'Ala Marauders', 'Ashkara Ignivars', 'Bibi Nupi Barbarians', 'Bryjeer Flame Devils',
+         'Dōmyu Dominators', 'Garahviq Immortals', 'Garvian Guardians', 'Güunlekia Serpents', 'G’Yanka Vanagu',
+         'Hina’sola Hunters', 'Isu’Kari Sirenwings', 'Kalundu Shockwave', 'Kasuf Bloodravens',
+         'Khemara Sunscourge', 'Lykessia Wolverines', 'Mbuya Ïmu Moonhawks', 'Ndomiri Sentinels',
+         'Ndumba Specters', 'Nuk’yl Chiefs', 'Priya Arpaqu', 'Ursiria 65ers', 'Wibatu Rangers', 'Xenar Ignite',
+         'Yukïma Cowhands', 'Zafiren Tidewings')
+
+
+def schedule():
+    rng = random.Random(20261125)
+    pairs, seen = [], set()
+    while len(pairs) < 100:
+        order = list(TEAMS)
+        rng.shuffle(order)
+        round_pairs = [tuple(order[i:i + 2]) for i in range(0, len(order), 2)]
+        if any(frozenset(p) in seen for p in round_pairs):
+            continue
+        seen.update(frozenset(p) for p in round_pairs)
+        pairs.extend(round_pairs)
+    games = [dict(id=f'r{i:03d}-s{s}', teams=[a, b], seed=s) for i, (a, b) in enumerate(pairs[:100]) for s in (1, 2)]
+    games += [dict(id=f'ga-s{s:02d}', teams=['Garvian Guardians', 'Ala Apex'], seed=s) for s in range(1, 11)]
+    return games
+
+
+def play(cfg_name, teams, seed):
+    rosters = load_nbl_workbook(BOOK, teams, technical='explicit')
+    driver = Build(seed, config(rosters, CONFIGS[cfg_name]()), rosters).create(record=False)
+    driver.enable_stats()
+    driver.play(None)
+    r = driver.result()
+    keep = ('status', 'invariants', 'score', 'trace_hash', 'state_hash', 'config_digest', 'box_score', 'events',
+            'boundary', 'passes', 'keeper', 'unset', 'diagnosis', 'cpu_s', 'steps')
+    return {k: r[k] for k in keep if k in r}
+
+
+def main(argv):
+    cmd, cfg_name = argv[0], argv[1]
+    if cfg_name not in CONFIGS:
+        sys.exit(f'unknown config {cfg_name}; choose from {sorted(CONFIGS)}')
+    if cmd == 'preflight':
+        row = play(cfg_name, ['Garvian Guardians', 'Ala Apex'], 1)
+        score, trace = PREFLIGHT[cfg_name]
+        ok = row['score'] == score and row['trace_hash'] == trace
+        print('PREFLIGHT', 'PASS' if ok else 'FAIL', row['score'], row['trace_hash'], row['config_digest'], flush=True)
+        return 0 if ok else 1
+    out = Path(argv[2]); games_dir = out / 'games'; games_dir.mkdir(parents=True, exist_ok=True)
+    games = schedule()
+    (out / 'schedule.json').write_text(json.dumps(games, ensure_ascii=False, indent=1) + '\n')
+    if cmd == 'play':
+        shard, shards = int(argv[3]), int(argv[4])
+        for i, g in enumerate(games):
+            if i % shards != shard:
+                continue
+            path = games_dir / f"{g['id']}.json.gz"
+            if path.exists() or path.with_suffix('.failed').exists():
+                continue
+            try:
+                row = play(cfg_name, g['teams'], g['seed'])
+                row.update(game_id=g['id'], teams=g['teams'], seed=g['seed'], config=cfg_name)
+                tmp = path.with_suffix('.tmp')
+                tmp.write_bytes(gzip.compress(json.dumps(row, ensure_ascii=False).encode(), mtime=0)); tmp.replace(path)
+                print(g['id'], row['score'], row['status'], round(row.get('cpu_s', 0), 1), flush=True)
+            except Exception:
+                path.with_suffix('.failed').write_text(traceback.format_exc())
+                print(g['id'], 'FAILED', flush=True)
+        return 0
+    if cmd == 'status':
+        done = sum((games_dir / f"{g['id']}.json.gz").exists() for g in games)
+        failed = sum((games_dir / f"{g['id']}.failed").exists() for g in games)
+        missing = [g['id'] for g in games if not (games_dir / f"{g['id']}.json.gz").exists()
+                   and not (games_dir / f"{g['id']}.failed").exists()]
+        print(f'finished {done}  failed {failed}  missing {len(missing)}')
+        if missing: print('missing:', ' '.join(missing))
+        return 0
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
