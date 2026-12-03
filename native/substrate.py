@@ -19,6 +19,8 @@ def build_core(config):
     package = types.ModuleType(name)
     package.__path__ = [str(ROOT/'core_src')]
     sys.modules[name] = package
+    from .ladder import catch_exponent
+    exponent = catch_exponent(config.rb333) if config.version == 'native-rb/3' else 8
     patches = {
         'geometry': [('norm(y-50,z)+r<=6+1e-7',f'norm(y-50,z)+r<={config.goal_radius}+1e-7'),
                      ('norm(x,y-50)<=radius','norm(x,y-50)<radius'),
@@ -27,7 +29,7 @@ def build_core(config):
         'match': [("(1.1 if p.role=='keeper'else.9)",".9"), ("(1.1 if q.role=='keeper'else.9)",".9"), ("return p.a.reach*1.1","return p.a.reach*.9"),("if d_.id in down:continue", "if d_.id in down or not self.native_wrap_authorized(d_,car):continue"),("if b.last_releaser==p.id:continue","if b.last_releaser==p.id and self.e.dribble_replay!=p.id:continue"),("6-b.radius<=norm(yy-50,zz)<=6+self.assume['frame_thickness']+b.radius",f"{config.goal_radius}-b.radius<=norm(yy-50,zz)<={config.goal_radius}+self.assume['frame_thickness']+b.radius"),
                   ("skill=p.a.keeper_skill if p.role=='keeper'else p.a.catching",'skill=p.a.catching'),
                   ("capacity=A['catch_arrest_force_N']*A['catch_hand_travel_m']*(.4+.9*skill)*max(0.,1-miss*miss)", 'capacity=self.native_catch_capacity(skill,miss)'),
-                  ('secure=1/(1+(energy/capacity)**2)if capacity>1e-9 else 0.', 'secure=1/(1+(energy/capacity)**8)if capacity>1e-9 else 0.')]
+                  ('secure=1/(1+(energy/capacity)**2)if capacity>1e-9 else 0.', f'secure=1/(1+(energy/capacity)**{exponent})if capacity>1e-9 else 0.')]
     }
     if config.version == 'native-rb/3':
         if 'mouth_boundary' in config.rb333:

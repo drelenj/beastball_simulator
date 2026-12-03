@@ -31,7 +31,6 @@ def run(manifest, lane, book, latest_start=None, lanes=None):
                 break
             arm,gid=task['arm'],task['id']
             full=HERE/'raw'/f'{arm}-{gid}.json.gz'
-            if full.exists():continue
             print('START',datetime.now(timezone.utc).isoformat(),arm,gid,flush=True)
             cmd=[sys.executable,'-m','audit.native.blitz1.trial',arm,gid,str(book)]
             proc=subprocess.run(cmd)

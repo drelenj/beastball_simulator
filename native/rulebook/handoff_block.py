@@ -126,7 +126,9 @@ class HandoffBlock:
         energy = .5 * self.match.assume['ball_mass_kg'] * speed ** 2
         miss = max(0., gap - reach) / ball.radius
         capacity = self.match.native_catch_capacity(receiver.a.catching, miss)
-        secure = 1 / (1 + (energy / capacity) ** 8) if capacity > 1e-9 else 0.
+        from native.ladder import catch_exponent
+        exponent = catch_exponent(getattr(p.config, 'rb333', ()))
+        secure = 1 / (1 + (energy / capacity) ** exponent) if capacity > 1e-9 else 0.
         data = dict(giver=giver.id, receiver=receiver.id, command_id=command.command_id,
                     relative_hand_mps=speed, secure_probability=secure, point=point)
         if self.match.rng['ball'].random() < secure:

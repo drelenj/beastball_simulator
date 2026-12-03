@@ -8,7 +8,7 @@ SWITCHES = frozenset(('frame_freshness','arrival_lane','movement_clock','mouth_b
     'abort_wrap','pass_signal','pass_speed','carry_seven','carry_value','stretch_range','planning_speed','fast_cadence',
     'projected_beliefs','sideline_held_ball','carrier_boundary','keeper_plant','takedown_gate','boundary_cross_y',
     'endline_held_ball','universal_set_speed','universal_unset','active_reflex_observers',
-    'edge_control','edge_brake','edge_turn','edge_aim','blitz_turn_radius','blitz_boundary_segments','blitz_release_course','blitz_stretch_crossing','blitz_recovery_aim',*ARCHERY_TRIALS))
+    'edge_control','edge_brake','edge_turn','edge_aim','blitz_turn_radius','blitz_boundary_segments','blitz_release_course','blitz_stretch_crossing','blitz_recovery_aim','catch_curve_anchored','catch_cutoff_4',*ARCHERY_TRIALS))
 
 
 def freeze_tuple(value):
@@ -22,15 +22,24 @@ def release_points(view,distance):
     return next(points for upper,points in bands if upper is None or distance<upper)
 
 
-def catch_capacity(skill,miss,mass):
+def catch_exponent(flags):
+    return 4 if 'catch_cutoff_4' in flags else 8
+
+
+def catch_capacity(skill,miss,mass,flags=()):
     fraction=max(0.,min(1.,(skill-.4)/.6))
-    return (400+(2.5*.5*mass*134.1**2-400)*fraction**3.6)*max(0.,1-miss*miss)
+    span = 2.5*.5*mass*134.1**2-400
+    if 'catch_curve_anchored' in flags:
+        # Anchor the capacity before applying the existing miss adjustment.
+        return (400 + span*.5**3.6*(fraction/.5)**1.5)*max(0.,1-miss*miss)
+    return (400+span*fraction**3.6)*max(0.,1-miss*miss)
 
 
 def pass_target(view,receiver,distance):
     teammates,mass=view.ladder_data[4:]
     skill=dict(teammates).get(receiver,.7)
-    safe=sqrt(2*catch_capacity(skill,.4,mass)*(1/9)**(1/8)/mass)
+    flags = getattr(view, 'paired_fixes', ())
+    safe=sqrt(2*catch_capacity(skill,.4,mass,flags)*(1/9)**(1/catch_exponent(flags))/mass)
     return min(safe,80.,.5*view.max_throw_speed,max(35.,2*31.2928,distance/.25))
 
 

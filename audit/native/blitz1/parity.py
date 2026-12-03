@@ -16,6 +16,14 @@ GROUPS = {
 }
 
 
+GROUPS.update(
+    G2a={'Catching'},
+    G2b=GROUPS['G2'] - {'Catching'},
+    G3a={'Vision', 'Awareness', 'Clarity'},
+    G3b=GROUPS['G3'] - {'Vision', 'Awareness', 'Clarity'},
+)
+
+
 def intervene(source, stronger, group):
     """G5 replaces all authored ratings on specialist rows; GA replaces every rating on the stronger team."""
     if group not in {*GROUPS,'G5','GA'}:

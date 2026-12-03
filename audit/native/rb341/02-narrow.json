@@ -1,0 +1,146 @@
+[
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-1-seed2"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-1"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-1-seed2"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-1"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-1-seed2"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-1"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-1-seed2"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-1"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-1-seed2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-2-seed2"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-2"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-2-seed2"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-2"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-2-seed2"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-2"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-2-seed2"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-2"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-2-seed2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-3-seed2"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-3"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-3-seed2"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-3"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-3-seed2"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-3"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-3-seed2"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-3"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-3-seed2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-4-seed2"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-4"
+  },
+  {
+    "arm": "G2a",
+    "id": "dev-wide-4-seed2"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-4"
+  },
+  {
+    "arm": "G2b",
+    "id": "dev-wide-4-seed2"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-4"
+  },
+  {
+    "arm": "G3a",
+    "id": "dev-wide-4-seed2"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-4"
+  },
+  {
+    "arm": "G3b",
+    "id": "dev-wide-4-seed2"
+  }
+]

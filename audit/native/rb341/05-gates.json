@@ -1,0 +1,26 @@
+[
+  {
+    "arm": "E1_REPEAT",
+    "id": "ga-s01"
+  },
+  {
+    "arm": "FINAL",
+    "id": "ga-s01"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "ga-s01"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "ga-s01"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "ga-s01"
+  },
+  {
+    "arm": "FINAL2_REPEAT",
+    "id": "dev-tight-1"
+  }
+]

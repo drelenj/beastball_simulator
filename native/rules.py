@@ -509,7 +509,8 @@ def install(CO, cfg):
         if self.s.phase!=P.FINAL:original_batch(self,events)
     E.batch_events=batch_events
     from .ladder import catch_capacity
-    M.native_catch_capacity=lambda self,skill,miss:catch_capacity(skill,miss,self.assume['ball_mass_kg'])
+    catch_flags = cfg.rb333 if cfg.version == 'native-rb/3' else ()
+    M.native_catch_capacity=lambda self,skill,miss:catch_capacity(skill,miss,self.assume['ball_mass_kg'],catch_flags)
 
     # Finality gate for newly installed mutators; old B0 guards cannot wrap methods
     # added after import. No command can mutate a completed Native match.

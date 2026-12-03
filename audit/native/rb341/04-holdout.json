@@ -1,0 +1,74 @@
+[
+  {
+    "arm": "FINAL2",
+    "id": "holdout-tight-1"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "holdout-tight-1"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "holdout-tight-1"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "holdout-tight-2"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "holdout-tight-2"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "holdout-tight-2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "holdout-medium-1"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "holdout-medium-1"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "holdout-medium-1"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "holdout-medium-2"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "holdout-medium-2"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "holdout-medium-2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "holdout-wide-1"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "holdout-wide-1"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "holdout-wide-1"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "holdout-wide-2"
+  },
+  {
+    "arm": "FINAL2_C6A",
+    "id": "holdout-wide-2"
+  },
+  {
+    "arm": "FINAL2_C6B",
+    "id": "holdout-wide-2"
+  }
+]
