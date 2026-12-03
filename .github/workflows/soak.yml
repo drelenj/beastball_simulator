@@ -1,0 +1,124 @@
+# League soak on GitHub-hosted runners (Claude, 2 Dec 2026).
+# Plays the fixed 210-game league schedule (same as the A6 / E1 soaks) for one engine config, split across many
+# runners, then commits every game record to a new branch: soak-results/<config>-<run id>.
+# Run it from the Actions tab: "League soak" -> "Run workflow". This file must be on the default branch (main)
+# for the button to appear; the engine code comes from the engine_ref input.
+name: League soak
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine_ref:
+        description: Branch or commit with the engine and audit/native/soak/run.py
+        default: claude/soak-actions
+        required: true
+      config:
+        description: Engine configuration to soak
+        type: choice
+        options: [FINAL2, E1]
+        default: FINAL2
+      jobs:
+        description: Number of parallel runners (each plays about 210 / (jobs x lanes) games per lane)
+        default: '20'
+        required: true
+      lanes:
+        description: Games played at once on each runner (standard runners for public repos have 4 cores)
+        default: '4'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  preflight:
+    name: Preflight (reference game must reproduce exactly)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.matrix.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.engine_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Preflight
+        run: PYTHONPATH=$PWD python -m audit.native.soak.run preflight "${{ inputs.config }}"
+      - id: matrix
+        run: python -c "import json; print('list=' + json.dumps(list(range(int('${{ inputs.jobs }}')))))" >> "$GITHUB_OUTPUT"
+
+  play:
+    name: Shard ${{ matrix.job }}
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.preflight.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.engine_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Play this runner's games
+        run: |
+          export PYTHONPATH=$PWD
+          jobs=${{ inputs.jobs }}; lanes=${{ inputs.lanes }}; job=${{ matrix.job }}
+          total=$((jobs * lanes))
+          for k in $(seq 0 $((lanes - 1))); do
+            shard=$((job * lanes + k))
+            python -m audit.native.soak.run play "${{ inputs.config }}" out "$shard" "$total" > "out-lane$k.log" 2>&1 &
+          done
+          wait
+          cat out-lane*.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: games-${{ matrix.job }}
+          path: out/games/
+          if-no-files-found: warn
+          retention-days: 7
+
+  collect:
+    name: Commit results
+    needs: play
+    if: always() && needs.play.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.engine_ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: games-*
+          merge-multiple: true
+          path: out/games
+      - name: Status and commit
+        env:
+          ENGINE_REF: ${{ inputs.engine_ref }}
+        run: |
+          export PYTHONPATH=$PWD
+          dest="audit/native/soak/results/${{ inputs.config }}-${{ github.run_id }}"
+          python -m audit.native.soak.run status "${{ inputs.config }}" out | tee status.txt
+          mkdir -p "$dest" && cp -r out/games out/schedule.json status.txt "$dest"/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          git commit -q -m "Soak results: ${{ inputs.config }}, run ${{ github.run_id }} (engine $ENGINE_REF)"
+          git push origin "HEAD:refs/heads/soak-results/${{ inputs.config }}-${{ github.run_id }}"
+          echo "### Soak ${{ inputs.config }}: $(head -1 status.txt)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Branch: soak-results/${{ inputs.config }}-${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
