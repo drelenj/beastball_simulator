@@ -38,9 +38,21 @@
     "status": "NOT RUN"
   },
   "FINAL2_C6A": {
-    "status": "NOT RUN"
+    "score": {
+      "A": 97,
+      "B": 112
+    },
+    "trace_hash": "01a2467d15f3e9d33079913adb4f1d314f17825675c48349b9117d120c117297",
+    "state_hash": "4fa387923b50e284885db63c2b8d6c792d406c1c8ffbeeb6040d7f9ff6ac0915",
+    "config_digest": "631b44f53cfc3a3c22e38c8d4cee0e80fe5771a194e0a464234a93f55879212a"
   },
   "FINAL2_C6B": {
-    "status": "NOT RUN"
+    "score": {
+      "A": 41,
+      "B": 117
+    },
+    "trace_hash": "2abb81db2390a74e5cc3a99721c2f566a6250296be9e430bca7fdf5656adb0ea",
+    "state_hash": "c06a023b3dbf2d885afab1b53559ca3fb4c669503653e9c2cde3f6d7a0f5a08d",
+    "config_digest": "f9f61a3eedb1986fd5b71fb91dfdee7f3ba82c8502abc48fb278f2a36ddd7637"
   }
 }

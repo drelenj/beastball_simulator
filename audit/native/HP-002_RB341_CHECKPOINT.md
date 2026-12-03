@@ -19,7 +19,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | 02-narrow | 36 | 36 |
 | 03-catch-dev | 0 | 24 |
 | 04-holdout | 0 | 18 |
-| 05-gates | 0 | 6 |
+| 05-gates | 2 | 6 |
 
 ## 01-dev
 
@@ -59,8 +59,8 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | E1_REPEAT | — | ga-s01 |
 | FINAL | — | ga-s01 |
 | FINAL2 | — | ga-s01 |
-| FINAL2_C6A | — | ga-s01 |
-| FINAL2_C6B | — | ga-s01 |
+| FINAL2_C6A | ga-s01 | — |
+| FINAL2_C6B | ga-s01 | — |
 | FINAL2_REPEAT | — | dev-tight-1 |
 
 ## Replay evidence
@@ -75,8 +75,8 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | FINAL2-dev-wide-1-seed2 | PASS, 141–54 | 570254780473fc1a0715034551c27d7cb92f0d53385518faab4a4faac0a1a764 | 85b6dc4796d85057263afd61c0d82950ef3df4e670ac828d29037e9cda4d9cd8 | ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a |
 | FINAL2-holdout-medium-2 | NOT RUN | — | — | — |
 | FINAL2-holdout-wide-2 | NOT RUN | — | — | — |
-| FINAL2_C6A | NOT RUN | — | — | — |
-| FINAL2_C6B | NOT RUN | — | — | — |
+| FINAL2_C6A | recorded, 97–112 | 01a2467d15f3e9d33079913adb4f1d314f17825675c48349b9117d120c117297 | 4fa387923b50e284885db63c2b8d6c792d406c1c8ffbeeb6040d7f9ff6ac0915 | 631b44f53cfc3a3c22e38c8d4cee0e80fe5771a194e0a464234a93f55879212a |
+| FINAL2_C6B | recorded, 41–117 | 2abb81db2390a74e5cc3a99721c2f566a6250296be9e430bca7fdf5656adb0ea | c06a023b3dbf2d885afab1b53559ca3fb4c669503653e9c2cde3f6d7a0f5a08d | f9f61a3eedb1986fd5b71fb91dfdee7f3ba82c8502abc48fb278f2a36ddd7637 |
 | compatibility | NOT RUN | — | — | — |
 | core | Recorded in gates/core.json | — | — | — |
 | R1 | NOT RUN | — | — | — |
