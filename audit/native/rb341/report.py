@@ -42,6 +42,8 @@ def summarize(row):
     result=[]
     witness=row['blitz']
     skills=witness['catching']
+    stronger=row.get('stronger')
+    strong_margin=(row['score'][stronger]-row['score']['B' if stronger=='A' else 'A']) if stronger else None
     for team in row['box']['teams']:
         side=team['team']
         breakdown=Counter()
@@ -58,7 +60,7 @@ def summarize(row):
         ends=Counter(p['end_reason'] for p in row['box']['possessions'] if p['team']==side)
         bounds=Counter(f"{e['kind']}/{e['line']}" for e in witness['boundary'] if e['last_touch']==side)
         result.append(dict(arm=row['arm'], game=row['id'], seed=row['seed'], side=side,
-            team=team['team_name'], points=row['score'][side], possessions=team['possessions'],
+            team=team['team_name'], stronger_margin=strong_margin, points=row['score'][side], possessions=team['possessions'],
             attempts=team['possessions_ending_in_attempt'], interceptions=team['turnovers_by_type'].get('interception',0),
             play_clock=team['turnovers_by_type'].get('play_clock',0), boundary=sum(bounds.values()),
             carry_goals=team['goals_by_method'].get('carry',0),
@@ -67,6 +69,8 @@ def summarize(row):
             box_saves=team['saves'],box_faced=team['shots_faced'],event_saves=sum(s['save'] for s in shots),
             event_faced=len(shots),arrows=team['arrows_fired'],freezes=team['freezes'],
             illegal=team['illegal_arrows'], cpu_s=row['cpu_s'],
+            freeze_points=sum(e['data']['cost'] for e in witness['budget']
+                              if e['event']=='blitz_freeze_charge' and e['data']['team']==side),
             **{f'end/{k}':v for k,v in ends.items()}, **{f'boundary/{k}':v for k,v in bounds.items()},
             **{f'points/{k}':v for k,v in team['scoring_points_by_method'].items()}, **breakdown))
     return result
@@ -83,7 +87,7 @@ def compare(raw, ids, arm, label):
         for r in (control,test):
             teams=summarize(r)
             combined={k:mean(t.get(k,0) for t in teams) for k in set().union(*(t.keys() for t in teams))
-                      if k not in ('arm','game','seed','side','team')}
+                      if k not in ('arm','game','seed','side','team','stronger_margin')}
             for numerator, denom, output in (('attempts','possessions','attempt_share_pct'),
                  ('box_saves','box_faced','box_save_pct'),('event_saves','event_faced','event_save_pct')):
                 combined[output]=100*combined[numerator]/combined[denom] if combined[denom] else None
@@ -116,7 +120,7 @@ def render(book):
         columns=list(results[0])
         extras=sorted(set().union(*(r.keys() for r in results))-set(columns))
         with (ROOT/'per-game.csv').open('w',newline='') as stream:
-            writer=csv.DictWriter(stream,fieldnames=columns+extras)
+            writer=csv.DictWriter(stream,fieldnames=columns+extras,lineterminator="\n")
             writer.writeheader()
             writer.writerows(results)
     schedule=json.loads((HERE/'schedule.json').read_text())
