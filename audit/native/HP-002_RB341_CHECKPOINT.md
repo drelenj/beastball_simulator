@@ -3,7 +3,7 @@
 1. The FINAL2 parity and catch-curve trials have independently selectable switches and a frozen schedule.
 2. The engine and passer use the same catch curve and cutoff, with the 0.70 capacity anchored before miss adjustment.
 3. Completed games and outstanding cells appear below. The table records observations for the lead reviewer.
-4. Suite and legacy checks pending. The replays and phase counts identify pending validation.
+4. pytest=0 legacy_cmp=0. The replays and phase counts identify pending validation.
 5. Use the paired tables and raw named box scores for the keep decision.
 
 # RB-3.41 checkpoint
@@ -15,7 +15,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Phase | Finished | Scheduled new entries |
 |---|---:|---:|
-| 01-dev | 2 | 12 |
+| 01-dev | 4 | 12 |
 | 02-narrow | 0 | 36 |
 | 03-catch-dev | 0 | 24 |
 | 04-holdout | 0 | 18 |
@@ -25,7 +25,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Arm | Completed IDs | Remaining IDs |
 |---|---|---|
-| FINAL2 | dev-tight-1, dev-tight-2 | dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
+| FINAL2 | dev-tight-1, dev-tight-2, dev-tight-4, dev-medium-2 | dev-tight-3, dev-medium-1, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
 
 ## 02-narrow
 

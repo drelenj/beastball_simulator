@@ -1,0 +1,226 @@
+[
+  {
+    "game": "dev-wide-1",
+    "group": "G2a",
+    "stronger": "A",
+    "changed": [
+      "catching"
+    ],
+    "stronger_digest": "6dedf8b70730edcef8c2979042c46c9dc5cbae63bd8b65672089d08db8841733",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G2b",
+    "stronger": "A",
+    "changed": [
+      "archery_accuracy",
+      "ball_handling",
+      "blocking",
+      "hurdle",
+      "juke",
+      "spin",
+      "stiff_arm",
+      "tackling",
+      "throw_accuracy",
+      "touch",
+      "truck"
+    ],
+    "stronger_digest": "c9943b652adf1b48615ff07e8a7e9c68c3b0c0975eaf625964a47c0365bc117a",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G3a",
+    "stronger": "A",
+    "changed": [
+      "awareness",
+      "clarity",
+      "vision"
+    ],
+    "stronger_digest": "60ace0f92461b7758c10db02bb844d9efb0db9ea8c5f6af3a9f1131856637069",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-1",
+    "group": "G3b",
+    "stronger": "A",
+    "changed": [
+      "anticipation",
+      "focus",
+      "instinct",
+      "reaction",
+      "reflex"
+    ],
+    "stronger_digest": "39bb79cb73a7e8b7760a44230b470f0a5e026778685d3e3c4a517465482d3b0e",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G2a",
+    "stronger": "A",
+    "changed": [
+      "catching"
+    ],
+    "stronger_digest": "5668a997a177428192ab738ed0655d31ced6bc7b0d6e42ea0928e99524d1d54b",
+    "weaker_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G2b",
+    "stronger": "A",
+    "changed": [
+      "archery_accuracy",
+      "ball_handling",
+      "blocking",
+      "hurdle",
+      "juke",
+      "spin",
+      "stiff_arm",
+      "tackling",
+      "throw_accuracy",
+      "touch",
+      "truck"
+    ],
+    "stronger_digest": "c03db8550b30ca579e532fb11806c4d03ad2138a8a75fff9d76d1e399bfb0142",
+    "weaker_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G3a",
+    "stronger": "A",
+    "changed": [
+      "awareness",
+      "clarity",
+      "vision"
+    ],
+    "stronger_digest": "e6ddcbc694f0d82b3d5dea611f632ad9825e9fdc301a0b1ce88a00f60d1f438c",
+    "weaker_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51"
+  },
+  {
+    "game": "dev-wide-2",
+    "group": "G3b",
+    "stronger": "A",
+    "changed": [
+      "anticipation",
+      "focus",
+      "instinct",
+      "reaction",
+      "reflex"
+    ],
+    "stronger_digest": "837fd14f7a6719c05b5febdc336956dcf8019fe77bca5a610eddca0bec9cb3f0",
+    "weaker_digest": "ad3330a393f843352c2d18c45a802fa12b2b20b67ce80e39a42253bce02b5e51"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G2a",
+    "stronger": "A",
+    "changed": [
+      "catching"
+    ],
+    "stronger_digest": "ab25a3c203f7b3ccbb381fae9c8a47552fbe9b8ca2a9e3c8fac8f2bb14e76348",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G2b",
+    "stronger": "A",
+    "changed": [
+      "archery_accuracy",
+      "ball_handling",
+      "blocking",
+      "hurdle",
+      "juke",
+      "spin",
+      "stiff_arm",
+      "tackling",
+      "throw_accuracy",
+      "touch",
+      "truck"
+    ],
+    "stronger_digest": "28b2e0639126993c5c954511af5c155d0c9f66287584b8ee9deeb5497522a897",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G3a",
+    "stronger": "A",
+    "changed": [
+      "awareness",
+      "clarity",
+      "vision"
+    ],
+    "stronger_digest": "545598fe0fa7fec3d9577130e6ff76cc4f20634726bd5beba1affa50dde4cc57",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-3",
+    "group": "G3b",
+    "stronger": "A",
+    "changed": [
+      "anticipation",
+      "focus",
+      "instinct",
+      "reaction",
+      "reflex"
+    ],
+    "stronger_digest": "b28cef0bb28ef8a408bf94f99281bcb91a897c1ee9823ba6a9879bf73c71e9a4",
+    "weaker_digest": "f1e1511df06c3c0e071becd47b38609be4ee6ae236ca6220a3619a374da2f0ec"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G2a",
+    "stronger": "B",
+    "changed": [
+      "catching"
+    ],
+    "stronger_digest": "e99aed2ed7c71eb3d7cdccdebeb617660848f38323db60f5ed2ec506befdf4d2",
+    "weaker_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G2b",
+    "stronger": "B",
+    "changed": [
+      "archery_accuracy",
+      "ball_handling",
+      "blocking",
+      "hurdle",
+      "juke",
+      "spin",
+      "stiff_arm",
+      "tackling",
+      "throw_accuracy",
+      "touch",
+      "truck"
+    ],
+    "stronger_digest": "c1c64445062a1fe621230714aaadbdceece08e62589cbd86417519588d503e5a",
+    "weaker_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G3a",
+    "stronger": "B",
+    "changed": [
+      "awareness",
+      "clarity",
+      "vision"
+    ],
+    "stronger_digest": "97d2e9a05fc8bd588c4bc4a90d3035f6a4acb3ae83edd937fc4ce38271faad2c",
+    "weaker_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def"
+  },
+  {
+    "game": "dev-wide-4",
+    "group": "G3b",
+    "stronger": "B",
+    "changed": [
+      "anticipation",
+      "focus",
+      "instinct",
+      "reaction",
+      "reflex"
+    ],
+    "stronger_digest": "ac4904309d9921cefe075fb58ac4d549aa70d87068a9d598bd075f109cd783c7",
+    "weaker_digest": "4972a641b5f991af7f02d1287fb32287a008b77c3a592a0988587870076f5def"
+  }
+]
