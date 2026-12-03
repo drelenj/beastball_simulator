@@ -12,7 +12,14 @@
     "status": "NOT RUN"
   },
   "FINAL2-dev-wide-1": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 116,
+      "B": 56
+    },
+    "trace_hash": "01f085cecf2aa862834f654ee5a686c3e8b060d860b1d2880cf9419fad01304b",
+    "state_hash": "b1917339ece4493ddd79b3028c0027ab589d841316be73818524828755a25eca",
+    "config_digest": "ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a"
   },
   "FINAL2-dev-wide-1-seed2": {
     "status": "NOT RUN"

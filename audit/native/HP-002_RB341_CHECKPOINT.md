@@ -15,7 +15,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Phase | Finished | Scheduled new entries |
 |---|---:|---:|
-| 01-dev | 9 | 12 |
+| 01-dev | 12 | 12 |
 | 02-narrow | 0 | 36 |
 | 03-catch-dev | 0 | 24 |
 | 04-holdout | 0 | 18 |
@@ -25,7 +25,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Arm | Completed IDs | Remaining IDs |
 |---|---|---|
-| FINAL2 | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-4, dev-wide-2, dev-wide-4 | dev-medium-3, dev-wide-1, dev-wide-3 |
+| FINAL2 | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 | — |
 
 ## 02-narrow
 
@@ -71,14 +71,14 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | FINAL-ga-s01 | NOT RUN | — | — | — |
 | FINAL2-ga-s01 | NOT RUN | — | — | — |
 | FINAL2_REPEAT-dev-tight-1 | NOT RUN | — | — | — |
-| FINAL2-dev-wide-1 | NOT RUN | — | — | — |
+| FINAL2-dev-wide-1 | PASS, 116–56 | 01f085cecf2aa862834f654ee5a686c3e8b060d860b1d2880cf9419fad01304b | b1917339ece4493ddd79b3028c0027ab589d841316be73818524828755a25eca | ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a |
 | FINAL2-dev-wide-1-seed2 | NOT RUN | — | — | — |
 | FINAL2-holdout-medium-2 | NOT RUN | — | — | — |
 | FINAL2-holdout-wide-2 | NOT RUN | — | — | — |
 | FINAL2_C6A | NOT RUN | — | — | — |
 | FINAL2_C6B | NOT RUN | — | — | — |
 | compatibility | NOT RUN | — | — | — |
-| core | NOT RUN | — | — | — |
+| core | Recorded in gates/core.json | — | — | — |
 | R1 | NOT RUN | — | — | — |
 | PLANNED | NOT RUN | — | — | — |
 | RB332 | NOT RUN | — | — | — |
