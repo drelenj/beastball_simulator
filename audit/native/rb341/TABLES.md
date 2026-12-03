@@ -295,13 +295,131 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | stretch_starts | 0.56 | 0.44 | -0.12 | 0.28 |
 | stronger_margin | 38.00 | 46.75 | +8.75 | 11.51 |
 
-### FINAL2_C6A DEV (0/12 paired games)
+### FINAL2_C6A DEV (3/12 paired games)
 
-NOT RUN
+| Measure | FINAL2 | Trial | Paired change | SE |
+|---|---:|---:|---:|---:|
+| arrows | 24.17 | 21.67 | -2.50 | 3.28 |
+| attempt_share_pct | 36.18 | 34.38 | -1.79 | 2.39 |
+| attempted_by_target/.60–.69 | 102.17 | 104.83 | +2.67 | 6.81 |
+| attempted_by_target/.70–.79 | 139.00 | 143.17 | +4.17 | 2.35 |
+| attempted_by_target/.80+ | 3.00 | 4.17 | +1.17 | 1.69 |
+| attempted_by_target/unattributed | 9.67 | 9.83 | +0.17 | 1.01 |
+| attempts | 43.00 | 42.17 | -0.83 | 3.49 |
+| boundary | 27.67 | 30.67 | +3.00 | 2.18 |
+| boundary/carrier/sideline | 3.83 | 4.33 | +0.50 | 1.76 |
+| boundary/loose/sideline | 5.33 | 7.00 | +1.67 | 1.30 |
+| boundary/passed/sideline | 11.00 | 10.67 | -0.33 | 0.73 |
+| boundary/shot/sideline | 7.50 | 8.67 | +1.17 | 0.67 |
+| box_faced | 46.33 | 46.50 | +0.17 | 3.37 |
+| box_save_pct | 25.62 | 23.75 | -1.87 | 1.67 |
+| box_saves | 12.00 | 11.00 | -1.00 | 0.29 |
+| carry_goals | 2.83 | 2.67 | -0.17 | 1.17 |
+| completed_by_target/.60–.69 | 83.67 | 84.17 | +0.50 | 8.43 |
+| completed_by_target/.70–.79 | 117.50 | 124.00 | +6.50 | 2.57 |
+| completed_by_target/.80+ | 3.00 | 3.83 | +0.83 | 1.36 |
+| cpu_s | 297.77 | 289.21 | -8.57 | 5.21 |
+| drops/.60–.69 | 8.50 | 6.83 | -1.67 | 2.40 |
+| drops/.70–.79 | 7.67 | 6.83 | -0.83 | 1.17 |
+| drops/.80+ | 0.17 | 0.00 | -0.17 | 0.17 |
+| drops/<.60 | 0.00 | 0.00 | +0.00 | 0.00 |
+| end/ZR-1 | 2.00 | 1.33 | -0.67 | 0.60 |
+| end/ZR-C | 0.50 | 2.00 | +1.50 | 0.87 |
+| end/ZR-T | 0.33 | 1.17 | +0.83 | 0.88 |
+| end/boundary | 24.83 | 26.83 | +2.00 | 2.29 |
+| end/fumble | 5.17 | 5.83 | +0.67 | 0.60 |
+| end/interception | 29.17 | 28.50 | -0.67 | 1.42 |
+| end/nth_tackle | 8.33 | 9.67 | +1.33 | 2.24 |
+| end/opponent_control | 12.33 | 9.50 | -2.83 | 0.93 |
+| end/own_goal | 0.17 | 0.33 | +0.17 | 0.17 |
+| end/period_end | 2.00 | 2.00 | +0.00 | 0.00 |
+| end/possession_expiry | 5.33 | 5.50 | +0.17 | 0.83 |
+| end/score | 23.17 | 23.83 | +0.67 | 3.28 |
+| end/strip | 2.17 | 2.33 | +0.17 | 1.17 |
+| end/turnover | 3.00 | 2.83 | -0.17 | 1.33 |
+| end/zone_residence | 0.50 | 0.17 | -0.33 | 0.17 |
+| event_faced | 46.33 | 46.50 | +0.17 | 3.37 |
+| event_save_pct | 16.16 | 17.61 | +1.44 | 2.50 |
+| event_saves | 7.67 | 8.33 | +0.67 | 0.83 |
+| freeze_points | 16.50 | 16.33 | -0.17 | 1.01 |
+| freezes | 8.83 | 8.67 | -0.17 | 1.01 |
+| illegal | 1.00 | 0.17 | -0.83 | 0.44 |
+| interceptions | 29.17 | 28.67 | -0.50 | 1.50 |
+| play_clock | 5.33 | 5.50 | +0.17 | 0.83 |
+| points | 91.67 | 91.67 | +0.00 | 9.00 |
+| points/carry | 19.83 | 18.67 | -1.17 | 8.17 |
+| points/half_goal | 0.67 | 0.00 | -0.67 | 0.33 |
+| points/own | 0.33 | 0.67 | +0.33 | 0.33 |
+| points/throw_2 | 2.33 | 1.33 | -1.00 | 1.00 |
+| points/throw_3 | 30.50 | 37.00 | +6.50 | 8.19 |
+| points/throw_4 | 38.00 | 34.00 | -4.00 | 9.45 |
+| possessions | 119.00 | 121.83 | +2.83 | 2.19 |
+| stretch_goals | 1.67 | 1.00 | -0.67 | 0.93 |
+| stretch_starts | 1.83 | 1.00 | -0.83 | 0.83 |
+| stronger_margin | -23.33 | 26.67 | +50.00 | 17.62 |
 
-### FINAL2_C6B DEV (0/12 paired games)
+### FINAL2_C6B DEV (3/12 paired games)
 
-NOT RUN
+| Measure | FINAL2 | Trial | Paired change | SE |
+|---|---:|---:|---:|---:|
+| arrows | 24.17 | 21.50 | -2.67 | 3.38 |
+| attempt_share_pct | 36.18 | 34.33 | -1.84 | 1.54 |
+| attempted_by_target/.60–.69 | 102.17 | 96.00 | -6.17 | 4.68 |
+| attempted_by_target/.70–.79 | 139.00 | 142.17 | +3.17 | 5.63 |
+| attempted_by_target/.80+ | 3.00 | 3.67 | +0.67 | 1.20 |
+| attempted_by_target/unattributed | 9.67 | 11.17 | +1.50 | 2.08 |
+| attempts | 43.00 | 40.00 | -3.00 | 1.04 |
+| boundary | 27.67 | 29.50 | +1.83 | 1.01 |
+| boundary/carrier/sideline | 3.83 | 5.33 | +1.50 | 1.80 |
+| boundary/loose/sideline | 5.33 | 7.50 | +2.17 | 1.17 |
+| boundary/passed/sideline | 11.00 | 8.67 | -2.33 | 0.60 |
+| boundary/shot/sideline | 7.50 | 8.00 | +0.50 | 1.32 |
+| box_faced | 46.33 | 44.00 | -2.33 | 2.67 |
+| box_save_pct | 25.62 | 24.79 | -0.83 | 0.79 |
+| box_saves | 12.00 | 10.83 | -1.17 | 0.33 |
+| carry_goals | 2.83 | 1.83 | -1.00 | 1.15 |
+| completed_by_target/.60–.69 | 83.67 | 80.67 | -3.00 | 6.66 |
+| completed_by_target/.70–.79 | 117.50 | 119.83 | +2.33 | 3.09 |
+| completed_by_target/.80+ | 3.00 | 3.67 | +0.67 | 0.93 |
+| cpu_s | 297.77 | 285.04 | -12.74 | 4.10 |
+| drops/.60–.69 | 8.50 | 5.17 | -3.33 | 0.88 |
+| drops/.70–.79 | 7.67 | 7.67 | +0.00 | 0.76 |
+| drops/.80+ | 0.17 | 0.00 | -0.17 | 0.17 |
+| drops/<.60 | 0.00 | 0.00 | +0.00 | 0.00 |
+| end/ZR-1 | 2.00 | 1.17 | -0.83 | 0.88 |
+| end/ZR-C | 0.50 | 1.17 | +0.67 | 0.17 |
+| end/ZR-T | 0.33 | 1.83 | +1.50 | 1.04 |
+| end/boundary | 24.83 | 26.67 | +1.83 | 1.09 |
+| end/fumble | 5.17 | 4.33 | -0.83 | 0.44 |
+| end/interception | 29.17 | 27.50 | -1.67 | 0.44 |
+| end/nth_tackle | 8.33 | 7.00 | -1.33 | 1.59 |
+| end/opponent_control | 12.33 | 11.50 | -0.83 | 1.69 |
+| end/own_goal | 0.17 | 0.00 | -0.17 | 0.17 |
+| end/period_end | 2.00 | 2.00 | +0.00 | 0.00 |
+| end/possession_expiry | 5.33 | 6.67 | +1.33 | 1.45 |
+| end/score | 23.17 | 21.83 | -1.33 | 1.01 |
+| end/strip | 2.17 | 2.00 | -0.17 | 0.60 |
+| end/turnover | 3.00 | 2.00 | -1.00 | 1.04 |
+| end/zone_residence | 0.50 | 0.67 | +0.17 | 0.67 |
+| event_faced | 46.33 | 44.00 | -2.33 | 2.67 |
+| event_save_pct | 16.16 | 16.85 | +0.68 | 1.67 |
+| event_saves | 7.67 | 7.33 | -0.33 | 0.83 |
+| freeze_points | 16.50 | 17.17 | +0.67 | 0.73 |
+| freezes | 8.83 | 9.67 | +0.83 | 0.83 |
+| illegal | 1.00 | 0.50 | -0.50 | 0.76 |
+| interceptions | 29.17 | 27.50 | -1.67 | 0.44 |
+| play_clock | 5.33 | 6.67 | +1.33 | 1.45 |
+| points | 91.67 | 81.00 | -10.67 | 2.95 |
+| points/carry | 19.83 | 12.83 | -7.00 | 8.08 |
+| points/half_goal | 0.67 | 0.33 | -0.33 | 0.33 |
+| points/own | 0.33 | 0.00 | -0.33 | 0.33 |
+| points/throw_2 | 2.33 | 3.33 | +1.00 | 1.00 |
+| points/throw_3 | 30.50 | 32.50 | +2.00 | 2.50 |
+| points/throw_4 | 38.00 | 32.00 | -6.00 | 3.06 |
+| possessions | 119.00 | 116.33 | -2.67 | 3.19 |
+| stretch_goals | 1.67 | 0.33 | -1.33 | 0.83 |
+| stretch_starts | 1.83 | 0.50 | -1.33 | 0.60 |
+| stronger_margin | -23.33 | -8.00 | +15.33 | 6.89 |
 
 ### FINAL2_C6A HOLDOUT (0/6 paired games)
 
