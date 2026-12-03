@@ -16,7 +16,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | Phase | Finished | Scheduled new entries |
 |---|---:|---:|
 | 01-dev | 12 | 12 |
-| 02-narrow | 18 | 36 |
+| 02-narrow | 22 | 36 |
 | 03-catch-dev | 0 | 24 |
 | 04-holdout | 0 | 18 |
 | 05-gates | 0 | 6 |
@@ -31,9 +31,9 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Arm | Completed IDs | Remaining IDs |
 |---|---|---|
-| FINAL2 | dev-wide-1-seed2, dev-wide-2-seed2 | dev-wide-3-seed2, dev-wide-4-seed2 |
-| G2a | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2 | dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
-| G2b | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2 | dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| FINAL2 | dev-wide-1-seed2, dev-wide-2-seed2, dev-wide-3-seed2 | dev-wide-4-seed2 |
+| G2a | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2 | dev-wide-4, dev-wide-4-seed2 |
+| G2b | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3 | dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
 | G3a | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2 | dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
 | G3b | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2 | dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
 
