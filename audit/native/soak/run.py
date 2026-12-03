@@ -1,7 +1,7 @@
 """League soak runner for GitHub Actions or any machine (Claude, 2 Dec 2026).
 
 Same balanced 210-game schedule as the A6 / E1 soaks (100 pairings x seeds 1-2 + Garvian-Ala seeds 1-10), so games
-pair one-to-one across builds. Configs: E1, FINAL2 (= E1 + Archer rebuild + C4 + C5).
+pair one-to-one across builds. Configs: E1, FINAL2, FINAL2_C6A, FINAL2_C6B.
 
   python -m audit.native.soak.run preflight CONFIG
   python -m audit.native.soak.run play CONFIG OUT SHARD SHARDS      # plays games i with i % SHARDS == SHARD
@@ -10,16 +10,20 @@ pair one-to-one across builds. Configs: E1, FINAL2 (= E1 + Archer rebuild + C4 +
 import gzip, json, random, sys, traceback
 from pathlib import Path
 
-from native.blitz_archery import SWITCHES as ARCHER
 from native.nbl_roster import load_nbl_workbook
 from native.oracle.snapshot import Build
-from audit.native.blitz1.trial import config, CANDIDATES
+from audit.native.blitz1.trial import CATCH_ARMS, FINAL2, config
 
 BOOK = Path(__file__).with_name('ratings-0.4.xlsx')
-CONFIGS = {'E1': lambda: [], 'FINAL2': lambda: [*ARCHER, CANDIDATES['C4'], CANDIDATES['C5']]}
+CONFIGS = {'E1': (), 'FINAL2': FINAL2, **CATCH_ARMS}
 PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
+TRIAL_REFERENCES = BOOK.parent.parent / 'rb341' / 'identities.json'
+if TRIAL_REFERENCES.is_file():
+    reference = json.loads(TRIAL_REFERENCES.read_text())
+    PREFLIGHT.update({name: (row['score'], row['trace_hash']) for name in CATCH_ARMS
+                      if 'score' in (row := reference.get(name, {}))})
 TEAMS = ('Ala Apex', 'Ala Marauders', 'Ashkara Ignivars', 'Bibi Nupi Barbarians', 'Bryjeer Flame Devils',
          'Dōmyu Dominators', 'Garahviq Immortals', 'Garvian Guardians', 'Güunlekia Serpents', 'G’Yanka Vanagu',
          'Hina’sola Hunters', 'Isu’Kari Sirenwings', 'Kalundu Shockwave', 'Kasuf Bloodravens',
@@ -46,7 +50,7 @@ def schedule():
 
 def play(cfg_name, teams, seed):
     rosters = load_nbl_workbook(BOOK, teams, technical='explicit')
-    driver = Build(seed, config(rosters, CONFIGS[cfg_name]()), rosters).create(record=False)
+    driver = Build(seed, config(rosters, CONFIGS[cfg_name]), rosters).create(record=False)
     driver.enable_stats()
     driver.play(None)
     r = driver.result()
@@ -60,6 +64,8 @@ def main(argv):
     if cfg_name not in CONFIGS:
         sys.exit(f'unknown config {cfg_name}; choose from {sorted(CONFIGS)}')
     if cmd == 'preflight':
+        if cfg_name not in PREFLIGHT:
+            sys.exit(f'{cfg_name} has no recorded Garvian–Ala preflight reference yet')
         row = play(cfg_name, ['Garvian Guardians', 'Ala Apex'], 1)
         score, trace = PREFLIGHT[cfg_name]
         ok = row['score'] == score and row['trace_hash'] == trace

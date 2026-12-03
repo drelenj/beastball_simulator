@@ -15,7 +15,7 @@ on:
       config:
         description: Engine configuration to soak
         type: choice
-        options: [FINAL2, E1]
+        options: [FINAL2, E1, FINAL2_C6A, FINAL2_C6B]
         default: FINAL2
       jobs:
         description: Number of parallel runners (each plays about 210 / (jobs x lanes) games per lane)
