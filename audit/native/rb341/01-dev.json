@@ -1,0 +1,50 @@
+[
+  {
+    "arm": "FINAL2",
+    "id": "dev-tight-1"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-tight-2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-tight-3"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-tight-4"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-medium-1"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-medium-2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-medium-3"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-medium-4"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-1"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-2"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-3"
+  },
+  {
+    "arm": "FINAL2",
+    "id": "dev-wide-4"
+  }
+]

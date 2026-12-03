@@ -22,6 +22,9 @@ from .run import HERE
 CANDIDATES={'C1':'blitz_turn_radius','C2':'blitz_boundary_segments','C3':'blitz_release_course','C4':'blitz_stretch_crossing','C5':'blitz_recovery_aim'}
 
 
+FINAL2 = (*ARCHER, CANDIDATES['C4'], CANDIDATES['C5'])
+
+
 def config(rosters, switches=()):
     # Construct exactly the named E1 record, including its original switch ordering.
     flags=[flag for rung in match.STAGES for flag in rung]
@@ -81,6 +84,8 @@ def main():
         source=intervene(source,game['teams']['AB'.index(game['stronger'])],arm)
     elif arm.startswith('C'):
         switches=[CANDIDATES[key] for key in arm.split('+')]
+    elif arm=='FINAL2':
+        switches=FINAL2
     elif arm=='ARCHERY':
         switches=list(ARCHER)
     elif arm in ('FINAL','REPEAT'):
