@@ -1,0 +1,85 @@
+# OWNER BRIEFING
+
+1. The FINAL2 parity and catch-curve trials have independently selectable switches and a frozen schedule.
+2. The engine and passer use the same catch curve and cutoff, with the 0.70 capacity anchored before miss adjustment.
+3. Completed games and outstanding cells appear below. The table records observations for the lead reviewer.
+4. Suite and legacy checks pending. The replays and phase counts identify pending validation.
+5. Use the paired tables and raw named box scores for the keep decision.
+
+# RB-3.41 checkpoint
+
+Parent `5271537`, CPython 3.13.5, three available cores, two trial lanes.
+The 40-game parity grid reuses four seed-1 wide controls from the 12-game DEV set, so the parity manifest contains 36 additional games.
+The capacity floor participates in the original miss adjustment. The exact anchor and formula distinction are described in the reproduction guide.
+Soak actions expose both trial configs and read the verified preflight identities as they become available.
+
+| Phase | Finished | Scheduled new entries |
+|---|---:|---:|
+| 01-dev | 0 | 12 |
+| 02-narrow | 0 | 36 |
+| 03-catch-dev | 0 | 24 |
+| 04-holdout | 0 | 18 |
+| 05-gates | 0 | 6 |
+
+## 01-dev
+
+| Arm | Completed IDs | Remaining IDs |
+|---|---|---|
+| FINAL2 | — | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
+
+## 02-narrow
+
+| Arm | Completed IDs | Remaining IDs |
+|---|---|---|
+| FINAL2 | — | dev-wide-1-seed2, dev-wide-2-seed2, dev-wide-3-seed2, dev-wide-4-seed2 |
+| G2a | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| G2b | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| G3a | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| G3b | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+
+## 03-catch-dev
+
+| Arm | Completed IDs | Remaining IDs |
+|---|---|---|
+| FINAL2_C6A | — | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
+| FINAL2_C6B | — | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
+
+## 04-holdout
+
+| Arm | Completed IDs | Remaining IDs |
+|---|---|---|
+| FINAL2 | — | holdout-tight-1, holdout-tight-2, holdout-medium-1, holdout-medium-2, holdout-wide-1, holdout-wide-2 |
+| FINAL2_C6A | — | holdout-tight-1, holdout-tight-2, holdout-medium-1, holdout-medium-2, holdout-wide-1, holdout-wide-2 |
+| FINAL2_C6B | — | holdout-tight-1, holdout-tight-2, holdout-medium-1, holdout-medium-2, holdout-wide-1, holdout-wide-2 |
+
+## 05-gates
+
+| Arm | Completed IDs | Remaining IDs |
+|---|---|---|
+| E1_REPEAT | — | ga-s01 |
+| FINAL | — | ga-s01 |
+| FINAL2 | — | ga-s01 |
+| FINAL2_C6A | — | ga-s01 |
+| FINAL2_C6B | — | ga-s01 |
+| FINAL2_REPEAT | — | dev-tight-1 |
+
+## Replay evidence
+
+| Gate | Result | Trace | State | Config digest |
+|---|---|---|---|---|
+| E1_REPEAT-ga-s01 | NOT RUN | — | — | — |
+| FINAL-ga-s01 | NOT RUN | — | — | — |
+| FINAL2-ga-s01 | NOT RUN | — | — | — |
+| FINAL2-dev-wide-1 | NOT RUN | — | — | — |
+| FINAL2-dev-wide-1-seed2 | NOT RUN | — | — | — |
+| FINAL2-holdout-medium-2 | NOT RUN | — | — | — |
+| FINAL2-holdout-wide-2 | NOT RUN | — | — | — |
+| FINAL2_C6A | NOT RUN | — | — | — |
+| FINAL2_C6B | NOT RUN | — | — | — |
+| compatibility | NOT RUN | — | — | — |
+| core | NOT RUN | — | — | — |
+| R1 | NOT RUN | — | — | — |
+| PLANNED | NOT RUN | — | — | — |
+| RB332 | NOT RUN | — | — | — |
+
+[Measurements and security table](rb341/TABLES.md) · [Reproduction](rb341/README.md) · [Raw games](blitz1/raw/)
