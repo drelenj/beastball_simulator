@@ -22,7 +22,14 @@
     "config_digest": "ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a"
   },
   "FINAL2-dev-wide-1-seed2": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 141,
+      "B": 54
+    },
+    "trace_hash": "570254780473fc1a0715034551c27d7cb92f0d53385518faab4a4faac0a1a764",
+    "state_hash": "85b6dc4796d85057263afd61c0d82950ef3df4e670ac828d29037e9cda4d9cd8",
+    "config_digest": "ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a"
   },
   "FINAL2-holdout-medium-2": {
     "status": "NOT RUN"

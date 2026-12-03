@@ -16,7 +16,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | Phase | Finished | Scheduled new entries |
 |---|---:|---:|
 | 01-dev | 12 | 12 |
-| 02-narrow | 0 | 36 |
+| 02-narrow | 6 | 36 |
 | 03-catch-dev | 0 | 24 |
 | 04-holdout | 0 | 18 |
 | 05-gates | 0 | 6 |
@@ -31,10 +31,10 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Arm | Completed IDs | Remaining IDs |
 |---|---|---|
-| FINAL2 | — | dev-wide-1-seed2, dev-wide-2-seed2, dev-wide-3-seed2, dev-wide-4-seed2 |
-| G2a | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
-| G2b | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
-| G3a | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| FINAL2 | dev-wide-1-seed2 | dev-wide-2-seed2, dev-wide-3-seed2, dev-wide-4-seed2 |
+| G2a | dev-wide-1, dev-wide-1-seed2 | dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| G2b | dev-wide-1, dev-wide-1-seed2 | dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
+| G3a | dev-wide-1 | dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
 | G3b | — | dev-wide-1, dev-wide-1-seed2, dev-wide-2, dev-wide-2-seed2, dev-wide-3, dev-wide-3-seed2, dev-wide-4, dev-wide-4-seed2 |
 
 ## 03-catch-dev
@@ -72,7 +72,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 | FINAL2-ga-s01 | NOT RUN | — | — | — |
 | FINAL2_REPEAT-dev-tight-1 | NOT RUN | — | — | — |
 | FINAL2-dev-wide-1 | PASS, 116–56 | 01f085cecf2aa862834f654ee5a686c3e8b060d860b1d2880cf9419fad01304b | b1917339ece4493ddd79b3028c0027ab589d841316be73818524828755a25eca | ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a |
-| FINAL2-dev-wide-1-seed2 | NOT RUN | — | — | — |
+| FINAL2-dev-wide-1-seed2 | PASS, 141–54 | 570254780473fc1a0715034551c27d7cb92f0d53385518faab4a4faac0a1a764 | 85b6dc4796d85057263afd61c0d82950ef3df4e670ac828d29037e9cda4d9cd8 | ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a |
 | FINAL2-holdout-medium-2 | NOT RUN | — | — | — |
 | FINAL2-holdout-wide-2 | NOT RUN | — | — | — |
 | FINAL2_C6A | NOT RUN | — | — | — |
