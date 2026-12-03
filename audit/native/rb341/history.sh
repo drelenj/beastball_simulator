@@ -6,6 +6,7 @@ book=${1:?workbook path required}
 gates=audit/native/rb341/gates
 mkdir -p "$gates"
 for mode in compatibility core R1 PLANNED; do
+    test -s "$gates/$mode.json" && continue
     python3.13 -m audit.native.rb333.gates "$book" "$gates/$mode.json" --modes "$mode"
 done
 python3.13 - "$book" "$gates/RB332.json" <<'PY'
