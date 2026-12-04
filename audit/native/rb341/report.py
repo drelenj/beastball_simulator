@@ -24,7 +24,7 @@ def band(value):
 def security(book):
     roster = material(book)
     rows = ['| Arm | Catching | Players | 40 m/s | 55 m/s | 70 m/s |',
-            '|---|---|---:|---:|---:|---:|']
+            '|---|---|---:|---:|---:|---:|---:|']
     for arm in ('FINAL2', *CATCH_ARMS):
         flags = CATCH_ARMS.get(arm, ())
         for group in BANDS:
@@ -42,7 +42,8 @@ def summarize(row):
     result=[]
     witness=row['blitz']
     skills=witness['catching']
-    stronger=row.get('stronger')
+    strength=row.get('strength')
+    stronger=row.get('stronger') if strength and strength[0]!=strength[1] else None
     strong_margin=(row['score'][stronger]-row['score']['B' if stronger=='A' else 'A']) if stronger else None
     for team in row['box']['teams']:
         side=team['team']
@@ -94,20 +95,17 @@ def compare(raw, ids, arm, label):
                  ('box_saves','box_faced','box_save_pct'),('event_saves','event_faced','event_save_pct'),
                  ('passes_completed','passes_attempted','pass_completion_pct')):
                 combined[output]=100*combined[numerator]/combined[denom] if combined[denom] else None
-            if 'stronger' in r:
-                side=r['stronger']
-                other='B' if side=='A' else 'A'
-                combined['stronger_margin']=r['score'][side]-r['score'][other]
+            combined['stronger_margin']=teams[0]['stronger_margin']
             pair.append(combined)
         metrics.append(pair)
-    out+=['| Measure | FINAL2 | Trial | Paired change | SE |','|---|---:|---:|---:|---:|']
+    out+=['| Measure | Games | FINAL2 | Trial | Paired change | SE |','|---|---:|---:|---:|---:|---:|']
     for k in sorted(set().union(*(set(a)|set(b) for a,b in metrics))):
         values=[(a.get(k,0),b.get(k,0)) for a,b in metrics if a.get(k,0) is not None and b.get(k,0) is not None]
         if values:
             a,b=zip(*values)
             changes=[y-x for x,y in values]
             error=f'{stdev(changes)/sqrt(len(changes)):.2f}' if len(changes)>1 else '—'
-            out.append(f'| {k} | {mean(a):.2f} | {mean(b):.2f} | {mean(changes):+.2f} | {error} |')
+            out.append(f'| {k} | {len(values)} | {mean(a):.2f} | {mean(b):.2f} | {mean(changes):+.2f} | {error} |')
     return out+['']
 
 
@@ -130,7 +128,7 @@ def render(book):
     wide=[g['id']+suffix for g in schedule if g['split']=='dev' and g['band']=='wide' for suffix in ('','-seed2')]
     out=['# RB-3.41 trial measures','',
          'Counts are per team per game except CPU seconds and signed stronger-team margin. Rates are percentages.',
-         'The pair is the independent sampling unit. Existing named box scores and event witnesses are in the raw records.',
+         'The pair is the independent sampling unit. Exact preseason starter-strength ties have no signed stronger-team margin. Named box scores and event witnesses are in the raw records.',
          'Pass attempts are grouped by intended recipient, completions by actual teammate who secured the pass, and drops by intended recipient.', '',
          '## Catch security at a 0.4 normalized miss and 0.4 kg ball','',security(book)]
     for arm in PARITY_ARMS:
