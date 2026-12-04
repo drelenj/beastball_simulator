@@ -47,6 +47,7 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | completed_by_target/.80+ | 80.19 | 2.88 | -77.31 | 6.31 |
 | completed_by_target/<.60 | 1.06 | 1.00 | -0.06 | 0.24 |
 | cpu_s | 303.34 | 299.81 | -3.53 | 5.79 |
+| drops | 9.50 | 12.38 | +2.88 | 1.05 |
 | drops/.60–.69 | 2.50 | 7.00 | +4.50 | 0.79 |
 | drops/.70–.79 | 5.69 | 5.25 | -0.44 | 1.08 |
 | drops/.80+ | 1.19 | 0.12 | -1.06 | 0.24 |
@@ -75,7 +76,11 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | freeze_points | 17.19 | 17.56 | +0.38 | 0.51 |
 | freezes | 9.75 | 9.94 | +0.19 | 0.44 |
 | illegal | 0.31 | 0.31 | +0.00 | 0.27 |
-| interceptions | 25.88 | 27.00 | +1.12 | 1.52 |
+| interception_turnovers | 25.88 | 27.00 | +1.12 | 1.52 |
+| interceptions | 29.31 | 30.75 | +1.44 | 1.79 |
+| pass_completion_pct | 82.04 | 80.59 | -1.45 | 1.08 |
+| passes_attempted | 279.62 | 262.88 | -16.75 | 7.47 |
+| passes_completed | 229.56 | 211.75 | -17.81 | 7.92 |
 | play_clock | 6.12 | 5.00 | -1.12 | 0.90 |
 | points | 97.38 | 88.19 | -9.19 | 6.94 |
 | points/carry | 15.31 | 12.69 | -2.62 | 4.01 |
@@ -116,6 +121,7 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | completed_by_target/.80+ | 80.19 | 74.38 | -5.81 | 4.99 |
 | completed_by_target/<.60 | 1.06 | 1.12 | +0.06 | 0.06 |
 | cpu_s | 303.34 | 305.12 | +1.78 | 6.91 |
+| drops | 9.50 | 8.69 | -0.81 | 1.18 |
 | drops/.60–.69 | 2.50 | 2.75 | +0.25 | 0.75 |
 | drops/.70–.79 | 5.69 | 4.44 | -1.25 | 1.26 |
 | drops/.80+ | 1.19 | 1.38 | +0.19 | 0.53 |
@@ -144,7 +150,11 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | freeze_points | 17.19 | 17.00 | -0.19 | 0.94 |
 | freezes | 9.75 | 9.69 | -0.06 | 0.76 |
 | illegal | 0.31 | 0.44 | +0.12 | 0.16 |
-| interceptions | 25.88 | 26.50 | +0.62 | 1.35 |
+| interception_turnovers | 25.88 | 26.50 | +0.62 | 1.35 |
+| interceptions | 29.31 | 29.88 | +0.56 | 1.44 |
+| pass_completion_pct | 82.04 | 80.63 | -1.41 | 0.45 |
+| passes_attempted | 279.62 | 265.94 | -13.69 | 10.90 |
+| passes_completed | 229.56 | 214.31 | -15.25 | 9.71 |
 | play_clock | 6.12 | 7.00 | +0.88 | 1.00 |
 | points | 97.38 | 85.44 | -11.94 | 5.07 |
 | points/carry | 15.31 | 13.56 | -1.75 | 4.13 |
@@ -185,6 +195,7 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | completed_by_target/.80+ | 80.19 | 71.88 | -8.31 | 3.18 |
 | completed_by_target/<.60 | 1.06 | 1.12 | +0.06 | 0.24 |
 | cpu_s | 303.34 | 297.61 | -5.73 | 5.30 |
+| drops | 9.50 | 8.44 | -1.06 | 1.41 |
 | drops/.60–.69 | 2.50 | 2.50 | +0.00 | 0.59 |
 | drops/.70–.79 | 5.69 | 4.81 | -0.88 | 1.48 |
 | drops/.80+ | 1.19 | 1.06 | -0.12 | 0.23 |
@@ -212,7 +223,11 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | freeze_points | 17.19 | 16.94 | -0.25 | 0.65 |
 | freezes | 9.75 | 9.56 | -0.19 | 0.57 |
 | illegal | 0.31 | 0.31 | +0.00 | 0.25 |
-| interceptions | 25.88 | 25.12 | -0.75 | 1.84 |
+| interception_turnovers | 25.88 | 25.12 | -0.75 | 1.84 |
+| interceptions | 29.31 | 28.56 | -0.75 | 1.93 |
+| pass_completion_pct | 82.04 | 81.44 | -0.60 | 0.92 |
+| passes_attempted | 279.62 | 265.31 | -14.31 | 6.26 |
+| passes_completed | 229.56 | 216.00 | -13.56 | 6.27 |
 | play_clock | 6.12 | 5.56 | -0.56 | 0.62 |
 | points | 97.38 | 90.19 | -7.19 | 2.53 |
 | points/carry | 15.31 | 11.81 | -3.50 | 3.10 |
@@ -253,6 +268,7 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | completed_by_target/.80+ | 80.19 | 75.69 | -4.50 | 4.12 |
 | completed_by_target/<.60 | 1.06 | 1.31 | +0.25 | 0.33 |
 | cpu_s | 303.34 | 290.64 | -12.70 | 4.79 |
+| drops | 9.50 | 9.25 | -0.25 | 1.10 |
 | drops/.60–.69 | 2.50 | 2.62 | +0.12 | 0.56 |
 | drops/.70–.79 | 5.69 | 5.38 | -0.31 | 1.22 |
 | drops/.80+ | 1.19 | 1.25 | +0.06 | 0.31 |
@@ -280,7 +296,11 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | freeze_points | 17.19 | 17.69 | +0.50 | 0.57 |
 | freezes | 9.75 | 10.12 | +0.38 | 0.56 |
 | illegal | 0.31 | 0.19 | -0.12 | 0.25 |
-| interceptions | 25.88 | 27.69 | +1.81 | 1.60 |
+| interception_turnovers | 25.88 | 27.69 | +1.81 | 1.60 |
+| interceptions | 29.31 | 30.69 | +1.38 | 1.48 |
+| pass_completion_pct | 82.04 | 81.33 | -0.71 | 0.95 |
+| passes_attempted | 279.62 | 268.00 | -11.62 | 8.94 |
+| passes_completed | 229.56 | 218.00 | -11.56 | 9.03 |
 | play_clock | 6.12 | 6.19 | +0.06 | 0.47 |
 | points | 97.38 | 91.50 | -5.88 | 3.52 |
 | points/carry | 15.31 | 8.75 | -6.56 | 2.42 |
@@ -321,6 +341,7 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | completed_by_target/.80+ | 51.79 | 49.04 | -2.75 | 1.64 |
 | completed_by_target/<.60 | 0.38 | 0.54 | +0.17 | 0.17 |
 | cpu_s | 301.61 | 298.18 | -3.43 | 2.74 |
+| drops | 10.58 | 12.75 | +2.17 | 1.31 |
 | drops/.60–.69 | 4.58 | 3.88 | -0.71 | 0.78 |
 | drops/.70–.79 | 5.04 | 7.17 | +2.12 | 1.16 |
 | drops/.80+ | 0.96 | 1.71 | +0.75 | 0.40 |
@@ -346,7 +367,11 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | freeze_points | 17.04 | 16.79 | -0.25 | 0.30 |
 | freezes | 9.54 | 9.42 | -0.12 | 0.32 |
 | illegal | 0.42 | 0.08 | -0.33 | 0.17 |
-| interceptions | 27.33 | 27.50 | +0.17 | 1.74 |
+| interception_turnovers | 27.33 | 27.50 | +0.17 | 1.74 |
+| interceptions | 30.83 | 30.54 | -0.29 | 2.02 |
+| pass_completion_pct | 81.13 | 80.69 | -0.44 | 1.04 |
+| passes_attempted | 264.71 | 261.62 | -3.08 | 3.56 |
+| passes_completed | 214.88 | 210.96 | -3.92 | 4.27 |
 | play_clock | 6.00 | 6.12 | +0.12 | 0.38 |
 | points | 89.29 | 91.71 | +2.42 | 2.93 |
 | points/carry | 15.75 | 15.75 | +0.00 | 3.05 |
@@ -387,6 +412,7 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | completed_by_target/.80+ | 51.79 | 46.75 | -5.04 | 2.05 |
 | completed_by_target/<.60 | 0.38 | 0.75 | +0.38 | 0.30 |
 | cpu_s | 301.61 | 295.20 | -6.41 | 3.13 |
+| drops | 10.58 | 12.25 | +1.67 | 1.15 |
 | drops/.60–.69 | 4.58 | 3.46 | -1.12 | 0.58 |
 | drops/.70–.79 | 5.04 | 6.92 | +1.88 | 0.89 |
 | drops/.80+ | 0.96 | 1.88 | +0.92 | 0.57 |
@@ -412,7 +438,11 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | freeze_points | 17.04 | 17.17 | +0.12 | 0.43 |
 | freezes | 9.54 | 9.75 | +0.21 | 0.38 |
 | illegal | 0.42 | 0.38 | -0.04 | 0.21 |
-| interceptions | 27.33 | 27.29 | -0.04 | 1.73 |
+| interception_turnovers | 27.33 | 27.29 | -0.04 | 1.73 |
+| interceptions | 30.83 | 30.88 | +0.04 | 1.89 |
+| pass_completion_pct | 81.13 | 80.21 | -0.92 | 0.80 |
+| passes_attempted | 264.71 | 257.92 | -6.79 | 4.83 |
+| passes_completed | 214.88 | 206.71 | -8.17 | 5.07 |
 | play_clock | 6.00 | 7.04 | +1.04 | 0.50 |
 | points | 89.29 | 83.25 | -6.04 | 5.18 |
 | points/carry | 15.75 | 11.08 | -4.67 | 2.52 |
@@ -427,10 +457,142 @@ Pass attempts are grouped by intended recipient, completions by actual teammate 
 | stretch_starts | 1.12 | 0.67 | -0.46 | 0.26 |
 | stronger_margin | -0.25 | 19.83 | +20.08 | 12.16 |
 
-### FINAL2_C6A HOLDOUT (0/6 paired games)
+### FINAL2_C6A HOLDOUT (3/6 paired games)
 
-NOT RUN
+| Measure | FINAL2 | Trial | Paired change | SE |
+|---|---:|---:|---:|---:|
+| arrows | 18.00 | 27.33 | +9.33 | 2.17 |
+| attempt_share_pct | 31.84 | 35.05 | +3.21 | 1.71 |
+| attempted_by_target/.60–.69 | 87.00 | 83.17 | -3.83 | 6.96 |
+| attempted_by_target/.70–.79 | 118.67 | 128.33 | +9.67 | 7.37 |
+| attempted_by_target/.80+ | 27.33 | 30.50 | +3.17 | 1.59 |
+| attempted_by_target/<.60 | 6.17 | 5.33 | -0.83 | 1.64 |
+| attempted_by_target/unattributed | 12.33 | 9.50 | -2.83 | 2.03 |
+| attempts | 38.00 | 39.50 | +1.50 | 4.51 |
+| boundary | 32.83 | 28.17 | -4.67 | 4.06 |
+| boundary/carrier/sideline | 5.83 | 3.83 | -2.00 | 1.89 |
+| boundary/loose/sideline | 8.33 | 7.33 | -1.00 | 2.25 |
+| boundary/passed/sideline | 12.33 | 10.83 | -1.50 | 1.15 |
+| boundary/shot/sideline | 6.33 | 6.17 | -0.17 | 0.33 |
+| box_faced | 41.50 | 44.17 | +2.67 | 4.13 |
+| box_save_pct | 27.81 | 20.49 | -7.32 | 0.88 |
+| box_saves | 11.67 | 9.00 | -2.67 | 1.30 |
+| carry_goals | 1.83 | 2.17 | +0.33 | 0.88 |
+| completed_by_target/.60–.69 | 69.67 | 72.17 | +2.50 | 0.50 |
+| completed_by_target/.70–.79 | 101.67 | 109.83 | +8.17 | 3.84 |
+| completed_by_target/.80+ | 23.50 | 24.50 | +1.00 | 3.21 |
+| completed_by_target/<.60 | 6.17 | 4.50 | -1.67 | 1.42 |
+| cpu_s | 291.51 | 287.43 | -4.07 | 3.35 |
+| drops | 10.00 | 12.00 | +2.00 | 0.58 |
+| drops/.60–.69 | 6.17 | 6.00 | -0.17 | 0.60 |
+| drops/.70–.79 | 3.17 | 4.83 | +1.67 | 0.44 |
+| drops/.80+ | 0.33 | 1.00 | +0.67 | 0.33 |
+| drops/<.60 | 0.33 | 0.17 | -0.17 | 0.44 |
+| end/ZR-1 | 1.33 | 1.33 | +0.00 | 0.29 |
+| end/ZR-C | 1.17 | 1.83 | +0.67 | 0.44 |
+| end/ZR-T | 0.67 | 0.83 | +0.17 | 0.17 |
+| end/boundary | 31.17 | 25.83 | -5.33 | 4.91 |
+| end/fumble | 5.17 | 5.00 | -0.17 | 0.67 |
+| end/interception | 27.33 | 22.83 | -4.50 | 6.61 |
+| end/nth_tackle | 8.83 | 9.17 | +0.33 | 0.67 |
+| end/opponent_control | 10.50 | 9.00 | -1.50 | 1.73 |
+| end/own_goal | 0.17 | 0.33 | +0.17 | 0.17 |
+| end/period_end | 2.00 | 2.00 | +0.00 | 0.00 |
+| end/possession_expiry | 6.67 | 6.17 | -0.50 | 2.25 |
+| end/score | 19.50 | 22.33 | +2.83 | 2.52 |
+| end/strip | 1.83 | 2.67 | +0.83 | 0.60 |
+| end/turnover | 2.50 | 3.17 | +0.67 | 1.09 |
+| end/zone_residence | 0.33 | 0.33 | +0.00 | 0.29 |
+| event_faced | 41.50 | 44.17 | +2.67 | 4.13 |
+| event_save_pct | 18.42 | 12.61 | -5.82 | 2.67 |
+| event_saves | 7.67 | 5.50 | -2.17 | 0.83 |
+| freeze_points | 17.50 | 17.67 | +0.17 | 0.60 |
+| freezes | 9.83 | 10.50 | +0.67 | 0.17 |
+| illegal | 0.17 | 0.00 | -0.17 | 0.17 |
+| interception_turnovers | 27.33 | 23.00 | -4.33 | 6.58 |
+| interceptions | 30.33 | 26.67 | -3.67 | 7.54 |
+| pass_completion_pct | 79.98 | 82.23 | +2.25 | 2.66 |
+| passes_attempted | 251.50 | 256.83 | +5.33 | 16.81 |
+| passes_completed | 201.00 | 211.00 | +10.00 | 8.13 |
+| play_clock | 6.67 | 6.17 | -0.50 | 2.25 |
+| points | 74.50 | 88.67 | +14.17 | 13.38 |
+| points/carry | 12.83 | 15.17 | +2.33 | 6.17 |
+| points/half_goal | 0.33 | 0.00 | -0.33 | 0.33 |
+| points/own | 0.67 | 1.33 | +0.67 | 0.33 |
+| points/throw_2 | 2.00 | 2.00 | +0.00 | 1.00 |
+| points/throw_3 | 30.00 | 27.50 | -2.50 | 4.00 |
+| points/throw_4 | 28.67 | 42.67 | +14.00 | 10.26 |
+| possessions | 119.17 | 112.83 | -6.33 | 11.98 |
+| stretch_goals | 0.33 | 1.17 | +0.83 | 0.83 |
+| stretch_starts | 0.50 | 1.33 | +0.83 | 0.83 |
+| stronger_margin | -1.67 | -14.67 | -13.00 | 5.29 |
 
-### FINAL2_C6B HOLDOUT (0/6 paired games)
+### FINAL2_C6B HOLDOUT (2/6 paired games)
 
-NOT RUN
+| Measure | FINAL2 | Trial | Paired change | SE |
+|---|---:|---:|---:|---:|
+| arrows | 17.00 | 27.00 | +10.00 | 2.50 |
+| attempt_share_pct | 30.26 | 33.55 | +3.29 | 3.17 |
+| attempted_by_target/.60–.69 | 111.25 | 102.75 | -8.50 | 9.00 |
+| attempted_by_target/.70–.79 | 115.25 | 114.00 | -1.25 | 9.25 |
+| attempted_by_target/.80+ | 7.00 | 7.50 | +0.50 | 1.00 |
+| attempted_by_target/<.60 | 9.25 | 8.00 | -1.25 | 1.25 |
+| attempted_by_target/unattributed | 12.50 | 9.25 | -3.25 | 1.25 |
+| attempts | 36.25 | 35.75 | -0.50 | 7.00 |
+| boundary | 33.25 | 26.25 | -7.00 | 6.00 |
+| boundary/carrier/sideline | 6.25 | 3.50 | -2.75 | 1.75 |
+| boundary/loose/sideline | 9.50 | 8.25 | -1.25 | 0.75 |
+| boundary/passed/sideline | 11.00 | 9.25 | -1.75 | 0.25 |
+| boundary/shot/sideline | 6.50 | 5.25 | -1.25 | 3.25 |
+| box_faced | 39.50 | 39.75 | +0.25 | 4.75 |
+| box_save_pct | 24.68 | 16.93 | -7.75 | 1.17 |
+| box_saves | 9.75 | 6.75 | -3.00 | 1.50 |
+| carry_goals | 2.25 | 1.00 | -1.25 | 0.25 |
+| completed_by_target/.60–.69 | 86.75 | 77.50 | -9.25 | 0.75 |
+| completed_by_target/.70–.79 | 99.75 | 100.50 | +0.75 | 14.25 |
+| completed_by_target/.80+ | 8.25 | 5.75 | -2.50 | 1.00 |
+| completed_by_target/<.60 | 9.25 | 7.75 | -1.50 | 1.00 |
+| cpu_s | 288.97 | 283.13 | -5.84 | 2.75 |
+| drops | 12.25 | 13.75 | +1.50 | 3.50 |
+| drops/.60–.69 | 8.50 | 5.25 | -3.25 | 1.75 |
+| drops/.70–.79 | 3.25 | 7.75 | +4.50 | 1.00 |
+| drops/.80+ | 0.00 | 0.50 | +0.50 | 0.00 |
+| drops/<.60 | 0.50 | 0.25 | -0.25 | 0.75 |
+| end/ZR-1 | 0.75 | 0.25 | -0.50 | 1.00 |
+| end/ZR-C | 1.00 | 0.75 | -0.25 | 0.25 |
+| end/ZR-T | 0.75 | 1.25 | +0.50 | 0.00 |
+| end/boundary | 31.00 | 23.50 | -7.50 | 7.00 |
+| end/fumble | 5.25 | 4.50 | -0.75 | 0.25 |
+| end/interception | 28.00 | 26.75 | -1.25 | 4.25 |
+| end/nth_tackle | 9.00 | 7.00 | -2.00 | 0.00 |
+| end/opponent_control | 8.25 | 8.75 | +0.50 | 1.50 |
+| end/own_goal | 0.00 | 1.00 | +1.00 | 0.50 |
+| end/period_end | 2.00 | 2.00 | +0.00 | 0.00 |
+| end/possession_expiry | 7.00 | 6.25 | -0.75 | 2.25 |
+| end/score | 20.50 | 19.00 | -1.50 | 0.50 |
+| end/strip | 2.75 | 1.75 | -1.00 | 0.50 |
+| end/turnover | 3.00 | 3.00 | +0.00 | 0.50 |
+| end/zone_residence | 0.25 | 0.75 | +0.50 | 0.50 |
+| event_faced | 39.50 | 39.75 | +0.25 | 4.75 |
+| event_save_pct | 16.65 | 13.86 | -2.78 | 3.14 |
+| event_saves | 6.50 | 5.50 | -1.00 | 0.50 |
+| freeze_points | 17.25 | 17.00 | -0.25 | 1.75 |
+| freezes | 9.75 | 9.50 | -0.25 | 1.75 |
+| illegal | 0.25 | 0.25 | +0.00 | 0.00 |
+| interception_turnovers | 28.00 | 27.25 | -0.75 | 4.25 |
+| interceptions | 31.00 | 31.25 | +0.25 | 6.25 |
+| pass_completion_pct | 80.01 | 79.29 | -0.72 | 0.71 |
+| passes_attempted | 255.25 | 241.50 | -13.75 | 21.75 |
+| passes_completed | 204.00 | 191.50 | -12.50 | 15.50 |
+| play_clock | 7.00 | 6.25 | -0.75 | 2.25 |
+| points | 79.00 | 72.00 | -7.00 | 5.00 |
+| points/carry | 15.75 | 7.00 | -8.75 | 1.75 |
+| points/half_goal | 0.00 | 0.25 | +0.25 | 0.25 |
+| points/own | 0.50 | 2.00 | +1.50 | 0.50 |
+| points/throw_2 | 3.00 | 1.50 | -1.50 | 1.50 |
+| points/throw_3 | 27.75 | 32.25 | +4.50 | 1.50 |
+| points/throw_4 | 32.00 | 29.00 | -3.00 | 3.00 |
+| possessions | 119.50 | 106.50 | -13.00 | 11.50 |
+| stretch_goals | 0.50 | 0.50 | +0.00 | 0.00 |
+| stretch_starts | 0.75 | 0.75 | +0.00 | 0.50 |
+| stronger_margin | 11.00 | 21.00 | +10.00 | 8.00 |
