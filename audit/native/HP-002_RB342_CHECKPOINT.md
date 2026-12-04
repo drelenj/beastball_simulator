@@ -46,6 +46,8 @@ Across the three pilot Archer moments, all 21 strike options tied hold on paired
 
 An early suite run caught an Archer lab regression. Empty synthetic motor intents had been treated as child abstentions. The fix preserves the explicit no-nomination label and the original lab passes unchanged. Grades, fidelity and the full suite were rerun after this correction.
 
+The fitted pilot artifact also ran for 900 steps on Garvian–Ala seed 1 in each opt-in configuration. D2 executed 7,532 athlete decisions and D2V executed 7,235. Both passed the engine invariants. The window hashes and pilot artifact SHA are in `audit/native/drill2/gates/pilot-runtime.json`. Production references use the 32-game training fit.
+
 ## Reference replays
 
 ```text
