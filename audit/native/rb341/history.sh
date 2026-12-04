@@ -5,10 +5,17 @@ export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 book=${1:?workbook path required}
 gates=audit/native/rb341/gates
 mkdir -p "$gates"
-for mode in compatibility core R1 PLANNED; do
-    test -s "$gates/$mode.json" && continue
-    python3.13 -m audit.native.rb333.gates "$book" "$gates/$mode.json" --modes "$mode"
-done
+replay() {
+    for mode in "$@"; do
+        test -s "$gates/$mode.json" && continue
+        python3.13 -m audit.native.rb333.gates "$book" "$gates/$mode.json" --modes "$mode" || return
+    done
+}
+replay compatibility R1 &
+first=$!
+(
+replay core PLANNED
+if ! test -s "$gates/RB332.json"; then
 python3.13 - "$book" "$gates/RB332.json" <<'PY'
 import json
 import sys
@@ -23,3 +30,10 @@ actual = {key: row[key] for key in KEYS}
 assert all(value == expected[key] for key, value in actual.items()), actual
 Path(sys.argv[2]).write_text(json.dumps(actual, indent=2)+'\n')
 PY
+fi
+) &
+second=$!
+status=0
+wait "$first" || status=1
+wait "$second" || status=1
+exit "$status"
