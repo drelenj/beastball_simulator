@@ -61,7 +61,9 @@ def summarize(row):
         bounds=Counter(f"{e['kind']}/{e['line']}" for e in witness['boundary'] if e['last_touch']==side)
         result.append(dict(arm=row['arm'], game=row['id'], seed=row['seed'], side=side,
             team=team['team_name'], stronger_margin=strong_margin, points=row['score'][side], possessions=team['possessions'],
-            attempts=team['possessions_ending_in_attempt'], interceptions=team['turnovers_by_type'].get('interception',0),
+            attempts=team['possessions_ending_in_attempt'], interceptions=team['interceptions'],
+            interception_turnovers=team['turnovers_by_type'].get('interception',0),
+            passes_attempted=team['passes_attempted'],passes_completed=team['passes_completed'],drops=team['drops'],
             play_clock=team['turnovers_by_type'].get('play_clock',0), boundary=sum(bounds.values()),
             carry_goals=team['goals_by_method'].get('carry',0),
             stretch_starts=sum(s['player'].startswith(side+':') for s in witness['stretches']),
@@ -89,7 +91,8 @@ def compare(raw, ids, arm, label):
             combined={k:mean(t.get(k,0) for t in teams) for k in set().union(*(t.keys() for t in teams))
                       if k not in ('arm','game','seed','side','team','stronger_margin')}
             for numerator, denom, output in (('attempts','possessions','attempt_share_pct'),
-                 ('box_saves','box_faced','box_save_pct'),('event_saves','event_faced','event_save_pct')):
+                 ('box_saves','box_faced','box_save_pct'),('event_saves','event_faced','event_save_pct'),
+                 ('passes_completed','passes_attempted','pass_completion_pct')):
                 combined[output]=100*combined[numerator]/combined[denom] if combined[denom] else None
             if 'stronger' in r:
                 side=r['stronger']
