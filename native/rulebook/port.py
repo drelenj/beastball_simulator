@@ -327,7 +327,8 @@ class RulebookPort(NativePort):
         ladder = freeze_tuple(data['view'].pop('ladder_data',()))
         fixes = tuple(data['view'].pop('paired_fixes', ()))
         freezes_left = data['view'].pop('freezes_left', None)
+        strike_value = data['view'].pop('pending_strike_value', None)
         v,b=C.view_from_json(data)
-        return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
+        return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},pending_strike_value=tuple(strike_value) if strike_value is not None else None,status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
                             rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None),b
