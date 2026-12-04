@@ -13,10 +13,9 @@ on:
         default: claude/soak-actions
         required: true
       config:
-        description: Engine configuration to soak
-        type: choice
-        options: [FINAL2, E1]
+        description: Engine configuration to soak (a name in CONFIGS of audit/native/soak/run.py at engine_ref, e.g. FINAL2, E1, FINAL2_C6A)
         default: FINAL2
+        required: true
       jobs:
         description: Number of parallel runners (each plays about 210 / (jobs x lanes) games per lane)
         default: '20'
