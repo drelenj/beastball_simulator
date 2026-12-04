@@ -1,0 +1,11 @@
+{
+  "R1": {
+    "score": {
+      "A": 85,
+      "B": 86
+    },
+    "trace_hash": "a399f74f81d891c8a0cd4014fc5d10bc5623ad835c448932a94cd50ffac7ac4b",
+    "state_hash": "bc4898a8229d147bd60defdc623db55fac13a3845fb5f29f812198b4bf5f61d4",
+    "config_digest": "3af62b414b132cad51d1547dd1abb6bc735fef5a147d41aafebc3475b414df5e"
+  }
+}
