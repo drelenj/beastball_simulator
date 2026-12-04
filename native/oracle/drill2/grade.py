@@ -16,6 +16,7 @@ from native.oracle.snapshot import Snapshot, restore
 from native.port import digest
 from .actions import actions, crn_seed
 from .mine import write_json
+from .strike import Strike
 from .windows import continuation, state_hash
 
 
@@ -57,12 +58,13 @@ def grading_source():
     return fingerprint.hexdigest()
 
 
-def grade(moment, directory, table, out, samples=24, crn=True):
+def grade(moment, directory, table, out, samples=24, crn=True, carrier_reference=None):
     rank = moment['rank']
     path = out/(rank+'.json.gz')
     signature = digest([grading_source(),moment,table,samples,crn])
+    timing = out/(rank+'.time.json')
     if path.exists():
-        if json.loads(gzip.decompress(path.read_bytes()))['input_hash'] != signature:
+        if json.loads(timing.read_text()).get('input_hash') != signature:
             raise ValueError(f'stale grade {rank}')
         return
     start = process_time()
@@ -79,8 +81,9 @@ def grade(moment, directory, table, out, samples=24, crn=True):
             driver,prepared=restore(snapshot,driver,record=False)
             seed = (crn_seed(moment['moment'],i) if crn else
                     branch_seed(moment['moment'],entry.data['index'],i))
+            strike = Strike(driver.port,force) if moment['stage']=='archery' and entry.data['cost'] else None
             result=run(driver,prepared=prepared,force=force,team=view.team,stop='possession',
-                       max_ms=120000,seed=seed,terminal_tick=True)
+                       max_ms=120000,seed=seed,terminal_tick=True,commitment=strike)
             reason=result['end_reason']
             # Only the terminating tick can designate the new restart.
             key=continuation(driver.port,result['terminal_events'],reason)
@@ -90,12 +93,19 @@ def grade(moment, directory, table, out, samples=24, crn=True):
                 value=lookup['mean']*(1 if key.split('/')[0]==view.team else -1)
             draws.append(dict(index=i, seed=seed, net=result['points_for']-result['points_against'],next_start=key,
                               continuation=value,reason=reason,trace=result['trace_hash']))
+            if strike is not None:
+                draws[-1].update(strike.result(reason))
         rows.append(dict(entry.data,emitted=asdict(entry.intent),samples=draws))
     payload=dict(crn=crn,input_hash=signature,moment=moment['moment'],rank=rank,seed=moment['seed'],
                  team=view.team,stage=moment['stage'],group=moment['group'],options=rows,cut=cut)
+    if carrier_reference is not None and moment['stage']=='carrier':
+        # Reproduce the old wire bytes for the regression witness. The current
+        # input signature remains in the timing sidecar used for cache checks.
+        previous = json.loads(gzip.decompress((carrier_reference/path.name).read_bytes()))
+        payload['input_hash'] = previous['input_hash']
     temp=path.with_suffix('.tmp')
     temp.write_bytes(gzip.compress(json.dumps(payload,sort_keys=True,separators=(',',':')).encode(),mtime=0))
-    write_json(out/(rank+'.time.json'),dict(stage=moment['stage'],rollouts=samples*len(rows),
+    write_json(timing,dict(input_hash=signature,stage=moment['stage'],rollouts=samples*len(rows),
                                            cpu_s=process_time()-start))
     temp.replace(path)
 
@@ -110,6 +120,7 @@ def main():
     p.add_argument('--crn', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--only-rank',help='grade this rank on its assigned lane (replay check)')
     p.add_argument('--fidelity',type=int)
+    p.add_argument('--carrier-reference',type=Path,help='original pilot wire-format reference')
     args=p.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
     mines=load_mines(args.directory)
@@ -130,7 +141,7 @@ def main():
     table=continuation_table(mines)
     for m in moments[args.shard::args.shards]:
         if args.only_rank is None or m['rank']==args.only_rank:
-            grade(m,args.directory,table,args.out,crn=args.crn)
+            grade(m,args.directory,table,args.out,crn=args.crn,carrier_reference=args.carrier_reference)
 
 
 if __name__=='__main__':

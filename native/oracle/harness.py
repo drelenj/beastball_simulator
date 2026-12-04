@@ -200,7 +200,7 @@ class EventHorizon:
 
 
 def run(driver, *, prepared=None, force=None, team=None, stop='possession', max_ms=30_000,
-        seed=None, diagnostic=None, terminal_tick=False):
+        seed=None, diagnostic=None, terminal_tick=False, commitment=None):
     if max_ms <= 0:
         raise ValueError('max_ms must be positive')
     if stop not in ('possession','time','passing','finishing','takedown_action','evasion_action','pass_caught',
@@ -230,9 +230,12 @@ def run(driver, *, prepared=None, force=None, team=None, stop='possession', max_
     initial_log = log_start
     reason = None
     while state.now - start_ms < max_ms and not driver.final:
-        driver.advance(decision if force and not decision.applied else None, prepared=prepared)
+        select = decision if force and not decision.applied else commitment
+        driver.advance(select, prepared=prepared)
         prepared = None
         new_events = engine.log[log_start:]
+        if commitment is not None:
+            commitment.observe(new_events, port.outcomes[outcome_start:])
         reason = observer.consume(new_events, decision.intent)
         log_start = len(engine.log)
         if action is not None and action_reason is None:

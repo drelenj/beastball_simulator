@@ -43,7 +43,7 @@ def informative(moments):
     return [o for m in moments for o in m['options'] if o['cell'] is not None]
 
 
-def fit_stage(moments,k=None):
+def fit_stage(moments,k=None,*,fixed_scale=None):
     rows=informative(moments)
     if not rows: raise ValueError('empty fitting stage')
     positive=[o['se'] for o in rows if o['se']>0]
@@ -68,6 +68,8 @@ def fit_stage(moments,k=None):
             hh-=sh*sh/(total+regularizer)
             hr-=sh*sr/(total+regularizer)
     scale=hr/hh if hh>0 else 1.
+    if fixed_scale is not None:
+        scale = fixed_scale
     table={}
     if k is not None:
         for key,(total,sh,sr,n) in sorted(cells.items()):
@@ -86,24 +88,33 @@ def mse(m,model):
 
 
 def train(train_data,test_data,pilot):
-    scores={}
-    for k in GRID:
-        losses=[]
-        for fold in range(4):
-            left=[m for m in train_data if (m['seed']-2001)%4!=fold]
-            right=[m for m in train_data if (m['seed']-2001)%4==fold]
-            if pilot: left,right=train_data,train_data
-            if not left or not right: continue
-            model=fit_stage(left,k)
-            losses.extend(mse(m,model) for m in right)
-            if pilot: break
-        scores[k]=mean(losses)
-    chosen=min(GRID,key=lambda k:(scores[k],-k))
-    full=fit_stage(train_data,chosen)
-    baseline=fit_stage(train_data)
+    scores = {'unit': {}, 'fitted': {}}
+    for mode, curve in scores.items():
+        for k in GRID:
+            losses = []
+            for fold in range(4):
+                left = [m for m in train_data if (m['seed']-2001)%4 != fold]
+                right = [m for m in train_data if (m['seed']-2001)%4 == fold]
+                if pilot:
+                    left, right = train_data, train_data
+                if not left or not right:
+                    continue
+                model = fit_stage(left, k, fixed_scale=1. if mode=='unit' else None)
+                losses.extend(mse(m,model) for m in right)
+                if pilot:
+                    break
+            curve[k] = mean(losses)
+    picks = {mode:min(GRID,key=lambda k:(curve[k],-k)) for mode,curve in scores.items()}
+    errors = {mode:scores[mode][k] for mode,k in picks.items()}
+    # A single game cannot justify changing the slope. With no relative
+    # return signal, a zero slope wins trivially by suppressing all values.
+    signal = any(o['r'] != 0. for o in informative(train_data))
+    mode = 'fitted' if not pilot and signal and errors['fitted'] < errors['unit'] else 'unit'
+    full = fit_stage(train_data,picks[mode],fixed_scale=1. if mode=='unit' else None)
+    baseline = fit_stage(train_data)
     hand=[mse(m,baseline) for m in test_data]
     learned=[mse(m,full) for m in test_data]
-    metrics=dict(hand_scale=baseline['scale'],cv=scores,hand_mse=summary(hand),
+    metrics=dict(hand_scale=baseline['scale'],cv=scores,scale_errors=errors,scale_choice=mode,scale_signal=signal,hand_mse=summary(hand),
                  corrected_mse=summary(learned),delta=summary([b-a for a,b in zip(hand,learned)]))
     return full,metrics
 
@@ -163,6 +174,31 @@ def check_grade(row, moment):
             raise ValueError('incomplete or unpaired replicates')
 
 
+def archer_evidence(moments):
+    groups = defaultdict(list)
+    options = []
+    for moment in moments:
+        if moment['stage'] != 'archery':
+            continue
+        for option in moment['options']:
+            if not option['cost']:
+                continue
+            fields = ('released', 'hit', 'froze')
+            rates = {key:mean(s[key] for s in option['samples']) for key in fields}
+            groups[moment['group']].append((moment['rank'], rates, len(option['samples'])))
+            options.append(dict(moment=moment['moment'], option=option['label'], **rates,
+                                paired_return=option['r'], se=option['se']))
+    pooled = {}
+    for group, rows in groups.items():
+        by_moment = defaultdict(list)
+        for rank, rates, n in rows:
+            by_moment[rank].append(rates)
+        pooled[group] = dict(rollouts=sum(n for _,_,n in rows),
+                             **{k:summary([mean(r[k] for r in values)
+                                           for values in by_moment.values()]) for k in fields})
+    return dict(groups=pooled,options=options)
+
+
 def fit(directory, grades, out, pilot=False):
     start=process_time()
     mines=load_mines(directory)
@@ -199,6 +235,7 @@ def fit(directory, grades, out, pilot=False):
                 prices.append(max(0.,best['r'])/best['cost'])
             report['v_ref']=summary(prices)
             model['v_ref']=mean(prices)
+    report['archer'] = archer_evidence([m for m in moments if pilot or m['seed']>=2033])
     times=[json.loads(p.read_text()) for p in grades.glob('*.time.json')]
     report['timing']={}
     for stage in ('carrier','archery'):

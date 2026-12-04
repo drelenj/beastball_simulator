@@ -151,3 +151,59 @@ def test_pressure_and_distance_cell_shrinkage_toward_zero():
     # Five unit-precision observations and k=5 median-weight units halve the residual.
     assert fit_stage(rows,5)['cells']['carry']['correction']==pytest.approx(1.5)
     assert fit_stage(rows,10)['cells']['carry']['correction']==pytest.approx(1.)
+
+
+def test_scale_guard_uses_game_folds_and_preserves_unit_on_no_signal():
+    from native.oracle.drill2.fit import train
+
+    def data(signal):
+        return [dict(seed=seed, options=[dict(cell='carry', h=h, r=signal*h, se=1.)
+                                        for h in (-1., 1.)])
+                for seed in range(2001, 2005)]
+
+    for signal, expected in [(0., 'unit'), (2., 'fitted')]:
+        rows = data(signal)
+        model, metrics = train(rows, rows, False)
+        assert metrics['scale_choice'] == expected
+        assert model['scale'] == (signal if signal else 1.)
+
+
+def test_pending_strike_reuses_admitted_value_with_current_legal_budget(monkeypatch):
+    from native import cognition
+    from native.blitz_archery import PublicBudget, choose
+
+    intent = cognition.ActionIntent('i', 'd', 'a', 'archer_hold', None, None, None, None, 400)
+    monkeypatch.setattr(cognition, '_base_decide',
+                        lambda *args, **kwargs: (intent, dict(
+                            believed_carrier=('b',), options=[('draw_release', 'b', (2., 3.), -9.)])))
+    view = NS(paired_fixes=('drill_v2','blitz_archery_agents','blitz_release_budget'),
+              pending_command_id='cmd')
+    # The Archer uses dataclasses.replace to build its candidate view.
+    from dataclasses import make_dataclass
+    values = dict(vars(view), pending_kind='draw_release', pending_target='b',
+                  delivered_ms=400, pending_release_ms=390, recognized_ball='held',
+                  archery_budget=PublicBudget(2000, (('A',5,2),), 11000), team='A',
+                  x=0., y=0., archer_cycle_ms=(1000,800), signals=NS(period=1),
+                  pending_strike_value=('disruption', 2.),
+                  registry_ratings=[('archery',1.),('disruption',1.)], core_entropy='seed')
+    view = make_dataclass('View',list(values))(**values)
+    belief = NS(tracks=(NS(entity='b',vx=0.,vy=0.),))
+    assert choose(view,belief,Menu(view))[0].kind == 'release_arrow'
+    spent = replace(view, archery_budget=PublicBudget(2000,(('A',5,1),),11000))
+    assert choose(spent,belief,Menu(spent))[0].kind == 'abort_draw'
+
+
+def test_strike_records_release_and_impact_by_projectile():
+    from native.oracle.drill2.strike import Strike
+    port = NS(m=NS(s=NS(now=100,period=1)))
+    force = NS(intent=NS(target='b'),record={},athlete='a')
+    strike = Strike(port,force)
+    strike.observe([
+        dict(event='arrow_release', t_ms=1900, data=dict(arrow=10,player='a')),
+        dict(event='arrow_geometry_impact', carrier='b', data=dict(arrow=10,target='b')),
+        dict(event='freeze', data=dict(arrow=10,player='b')),
+        dict(event='arrow_geometry_impact', carrier='c', data=dict(arrow=11,target='c')),
+    ], [])
+    assert strike.result('turnover') == dict(released=True, release_delay_ms=1800,
+        hit=True, froze=True, holder_at_impact='b', target_holds_at_impact=True,
+        commitment_end='released')

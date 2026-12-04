@@ -122,6 +122,9 @@ class MatchDriver:
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
             admission = port.submit(intent)
+            if (admission['status'] == 'accepted' and intent.kind == 'draw_release'
+                    and 'drill_strike_value' in record):
+                port.pending[pid]['drill_strike_value'] = record['drill_strike_value']
             if admission['status'] == 'rejected':
                 port.feedback.setdefault(pid, []).append(
                     (intent.intent_id+'/rejected','rejected_'+admission.get('reason','unknown')+':'+intent.kind,now))

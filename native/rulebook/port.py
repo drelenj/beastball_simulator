@@ -7,6 +7,7 @@ from .authorities import CREW
 
 @dataclass(frozen=True)
 class RulebookView(C.AthleteView):
+    pending_strike_value: tuple[str, float] | None = None
     rb3_handoff_block_enabled: bool = False
     rb3_carrier_moves_enabled: bool = False
     release_cue: str | None = None
@@ -253,6 +254,8 @@ class RulebookPort(NativePort):
                     own_skills=tuple(('bow_accuracy' if key=='archery_accuracy' else key,value)
                                      for key,value in v.own_skills))
             if v.role == 'archer' and c.archer_cycle:
+                if 'drill_v2' in self.paired_fixes:
+                    extra['pending_strike_value'] = self.pending.get(pid, {}).get('drill_strike_value')
                 from native.archer_cycle import cycle_ms
                 v = dataclass_replace(v,archer_cycle_ms=cycle_ms(me_.a.strength,blitz.bow_accuracy(me_.a)),
                                       arrows_loaded=None if self.public_archery_budget else e_.rb.remaining(v.team)[0])

@@ -16,16 +16,37 @@ def cli(args):
     subprocess.run([sys.executable,'-m','native.oracle.drill2.grade',*map(str,args)],check=True)
 
 
-def main(directory,lanes):
-    root=Path(__file__).parent/'gates'
+def main(directory,lanes,root,reference=None):
     out=directory/'grade'
+    root.mkdir(parents=True,exist_ok=True)
     common=[directory,out,'--pilot']
+    if reference is not None:
+        common += ['--carrier-reference',reference]
     cli([directory,root,'--pilot','--fidelity',20])
     with ProcessPoolExecutor(max_workers=lanes) as pool:
         list(pool.map(cli,[common+['--shards',lanes,'--shard',i] for i in range(lanes)]))
     fit(directory,out,root/'pilot',True)
     grades=sorted(out.glob('*.json.gz'))
-    source=min(grades,key=lambda p:(len(json.loads(gzip.decompress(p.read_bytes()))['options']),p.name))
+    payloads = {p:json.loads(gzip.decompress(p.read_bytes())) for p in grades}
+    source = min((p for p in grades if payloads[p]['stage']=='archery'),
+                 key=lambda p:(len(payloads[p]['options']),p.name))
+    if reference is not None:
+        identity = {}
+        release = {}
+        for path,row in payloads.items():
+            if row['stage']=='carrier':
+                assert path.read_bytes()==(reference/path.name).read_bytes()
+                identity[row['rank']] = sha256(path.read_bytes()).hexdigest()
+            else:
+                hold = next(o['samples'] for o in row['options'] if not o['cost'])
+                pairs = [(a,b) for o in row['options'] if o['cost']
+                         for a,b in zip(o['samples'],hold,strict=True)]
+                release[row['moment']] = dict(
+                    n=len(pairs), released=sum(a['released'] for a,_ in pairs),
+                    distinct_returns=sum(a['net']+a['continuation']!=b['net']+b['continuation']
+                                         for a,b in pairs))
+        ok = all(r['released']*10>=9*r['n'] and r['distinct_returns']>0 for r in release.values())
+        write_json(root/'relaunch-gate.json',dict(passed=ok,carrier_sha256=identity,strikes=release))
     rank=source.name.split('.')[0]
     for count in (1,4):
         target=directory/f'proof-{count}'
@@ -43,5 +64,12 @@ def main(directory,lanes):
 
 
 if __name__=='__main__':
+    import argparse
     import os
-    main(Path(sys.argv[1]), max(1,(os.process_cpu_count() or 1)-1))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory',type=Path)
+    parser.add_argument('--output',type=Path,default=Path(__file__).parent/'gates')
+    parser.add_argument('--carrier-reference',type=Path)
+    parser.add_argument('--lanes',type=int,default=max(1,(os.process_cpu_count() or 1)-1))
+    args=parser.parse_args()
+    main(args.directory,args.lanes,args.output,args.carrier_reference)

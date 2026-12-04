@@ -26,8 +26,20 @@ def render(report, model):
     table('Fit', ['Stage','Hand-only slope','Joint slope','Selected k','Zero-SE options','Fallback SE'],
           ((stage,f"{stages[stage]['hand_scale']:.6f}",f"{s['scale']:.6f}",s['k'],s['zero_se'],
             f"{s['fallback_se']:.6f}") for stage,s in model['stages'].items()))
-    table('Shrinkage validation MSE', ['Stage','k','MSE'],
-          ((stage,k,f'{mse:.6f}') for stage,s in stages.items() for k,mse in s['cv'].items()))
+    table('Shrinkage validation MSE', ['Stage','Scale','k','MSE'],
+          ((stage,mode,k,f'{mse:.6f}') for stage,s in stages.items()
+           for mode,curve in s['cv'].items() for k,mse in curve.items()))
+    table('Scale selection', ['Stage','Unit MSE','Fitted MSE','Choice','Return signal'],
+          ((stage,f"{s['scale_errors']['unit']:.6f}",f"{s['scale_errors']['fitted']:.6f}",
+            s['scale_choice'],s['scale_signal']) for stage,s in stages.items()))
+    table('Archer strike outcomes', ['Group','Rollouts','Release','Hit','Freeze'],
+          ((group,row['rollouts'],*(estimate(row[key]) for key in ('released','hit','froze')))
+           for group,row in report['archer']['groups'].items()))
+    if report['pilot_in_sample']:
+        table('Pilot strikes versus hold', ['Moment','Option','Release','Hit','Freeze','Paired return ± SE'],
+              ((row['moment'],row['option'],*(f"{row[key]:.1%}" for key in ('released','hit','froze')),
+                f"{row['paired_return']:.5f} ± {row['se']:.5f}")
+               for row in report['archer']['options']))
     lines.extend([f"Archer V_ref was {estimate(report['v_ref'])} points per freeze point "
                   f"across {report['v_ref']['n']} training moments.",''])
     table('Gauge regret in points', ['Stage','Values / rating','Moments','Mean regret'],

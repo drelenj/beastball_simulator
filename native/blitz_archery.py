@@ -83,9 +83,13 @@ def choose(view, belief, menu):
     base, record = C._base_decide(replace(view, pending_command_id=None), belief, compact=True)
     pending = view.pending_kind == 'draw_release'
     ready = pending and view.delivered_ms >= view.pending_release_ms
-    correct_strikes = 'drill_v2' in flags and not pending
-    if pending and 'drill_v2' in flags:
-        menu.stages = ()  # The fit has no mid-draw decisions.
+    v2 = 'drill_v2' in flags
+    correct_strikes = v2 and not pending
+    # Pending values were corrected and priced at nomination. The menu
+    # still draws its normal decision error against the abort option.
+    locked = getattr(view, 'pending_strike_value', None) if v2 and pending else None
+    if v2 and pending:
+        menu.stages = ()
     carrier = record['believed_carrier']
     holder = carrier[0] if carrier and view.recognized_ball in ('held',None) else None
     public = view.archery_budget
@@ -102,6 +106,8 @@ def choose(view, belief, menu):
     waits = [Option(action(rest,view.pending_target),0.,'archery',rest)]
     options = []
     for kind, target, aim, value in record['options']:
+        if v2 and pending and target != view.pending_target:
+            continue
         if kind != 'draw_release' or not arrows:
             continue
         cost = CARRIER_COST if target == holder else 1
@@ -115,10 +121,13 @@ def choose(view, belief, menu):
                                       hypot(aim[0]-view.x,aim[1]-view.y))
         if not correct_strikes:
             value -= cost * price
+        if locked is not None:
+            owner, value = locked
         track = tracks[target]
         if pending and target == view.pending_target:
             if ready:
-                waits.append(Option(action('continue_current',target),0.,'archery','keep_aiming'))
+                if not v2:
+                    waits.append(Option(action('continue_current',target),0.,'archery','keep_aiming'))
                 kind = 'release_arrow'
             else:
                 kind = 'continue_current'
@@ -137,4 +146,9 @@ def choose(view, belief, menu):
     child = None
     if selected.intent.kind in ('draw_release','release_arrow'):
         child = 'disruption' if selected.intent.target == holder else 'suppression'
-    return selected.intent, dict(record,core_menus=menu.records,prism_agent=selected.owner,archery_commit=child)
+    result = dict(record,core_menus=menu.records,prism_agent=selected.owner,archery_commit=child)
+    if correct_strikes and child:
+        nomination = next(r for r in menu.records if r['stage'] == child)
+        value = next(value for label, _, value, _ in nomination['options'] if label == selected.label)
+        result['drill_strike_value'] = child, value
+    return selected.intent, result

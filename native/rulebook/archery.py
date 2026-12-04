@@ -58,6 +58,23 @@ def install(co,cfg):
    self.native_sync()
 
   E.end_period = end_period
+ def release_checks(self,pid,target):
+  s=self.s;p=s.players[pid];t=s.players.get(target)
+  # RB-3.4 rulings 1 and 3: judged at release; passive possession only (no team-control test).
+  checks=dict(archer=p.role=='archer',archer_eligible=p.eligible(s.now),phase=s.phase==P.LIVE,hunt_not_cleared=self.hunt_cleared,
+              stale_target=t is not None and t.role=='field' and t.team!=p.team,
+              target_frozen=t is not None and not t.frozen(s.now),
+              target_ineligible=t is not None and (t.frozen(s.now) or t.eligible(s.now)),
+              target_immune=t is not None and s.now>t.immune_until,
+              in_zone=t is not None and self.zone(t.x,t.y) is None,
+              possession=t is not None and self.possession.pp==t.team)
+  if blitz.LEGALITY in flags:
+   # Release legality uses current ownership. The recorded intended receiver
+   # becomes a two-point impact only if the projectile actually strikes him.
+   premium = target is not None and target == s.ball.carrier
+   checks['freeze_points']=self.rb.remaining(p.team)[1]>=(blitz.CARRIER_COST if premium else 1)
+  return checks
+ E.rb_arrow_release_checks=release_checks
  def shoot(self,pid,target,velocity,origin=None):
   s=self.s;p=s.players[pid];t=s.players.get(target)
   if getattr(cfg, 'archer_cycle', False):
@@ -76,19 +93,7 @@ def install(co,cfg):
     # RB-3.13 CANON: no arrow may be released until the snap hold is over: inert, no foul, not charged.
     s.quivers[p.team].last_release=s.now
     self.emit('arrow_inert','RB-3.13',player=pid,target=target,reason='snap_hold_release',refunded=True);return False
-   # RB-3.4 rulings 1 and 3: judged at release; passive possession only (no team-control test).
-   checks=dict(archer=p.role=='archer',archer_eligible=p.eligible(s.now),phase=s.phase==P.LIVE,hunt_not_cleared=self.hunt_cleared,
-               stale_target=t is not None and t.role=='field' and t.team!=p.team,
-               target_frozen=t is not None and not t.frozen(s.now),
-               target_ineligible=t is not None and (t.frozen(s.now) or t.eligible(s.now)),
-               target_immune=t is not None and s.now>t.immune_until,
-               in_zone=t is not None and self.zone(t.x,t.y) is None,
-               possession=t is not None and self.possession.pp==t.team)
-   if blitz.LEGALITY in flags:
-    # Release legality uses current ownership. The recorded intended receiver
-    # becomes a two-point impact only if the projectile actually strikes him.
-    premium = target is not None and target == s.ball.carrier
-    checks['freeze_points']=self.rb.remaining(p.team)[1]>=(blitz.CARRIER_COST if premium else 1)
+   checks = self.rb_arrow_release_checks(pid, target)
    legal=all(checks.values())
    if not legal:self.emit('archery_target_diagnosis','RB-3.4-report',player=pid,target=target,failed=[k for k,v in checks.items() if not v],ball_status=self.possession.public().ball_status)
   else:
