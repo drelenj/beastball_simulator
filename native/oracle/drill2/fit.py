@@ -136,7 +136,11 @@ def gauge(moments,model):
                 chosen=[by_id[choice(m,values,rating,draw)] for draw in range(20)]
                 regrets.append(mean(best-o['q'] for o in chosen))
                 if rating==.7:
-                    shares[flavor].update((o['cell'] or 'hold').split('/')[0] for o in chosen)
+                    for o in chosen:
+                        kind = (o['cell'] or 'hold').split('/')[0]
+                        if kind=='carry' and o['label'].startswith('shoot:'):
+                            kind='shoot-release-carry'
+                        shares[flavor][kind]+=1
             results[flavor,rating]=regrets
     def diff(a,b):
         return summary([x-y for x,y in zip(results[a],results[b],strict=True)])
