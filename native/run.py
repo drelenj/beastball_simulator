@@ -51,7 +51,7 @@ class MatchDriver:
     def final(self):
         return self.port.m.s.phase == self.port.types.Phase.FINAL
 
-    def advance(self, select=None, *, prepared=None, progress=None):
+    def advance(self, select=None, *, prepared=None, progress=None, capture_context=False):
         """Advance one tick. A prepared turn resumes after its view was delivered."""
         port = self.port
         m, s = port.m, port.m.s
@@ -87,31 +87,37 @@ class MatchDriver:
                     port.reflex_observations[pid]=replace(frame.ball_course,delivered_ms=now)
             ids = port.active_ids()
         else:
-            view, belief, remaining = prepared
+            view, belief, remaining = prepared[:3]
+            interrupts, release_times = prepared[3:] or ({}, {})
             ids = (view.athlete, *remaining)
         next_dec, reaction_due = self.next_dec, self.reaction_due
         learned_values = getattr(port,'learned_values',None)
         for index, pid in enumerate(ids):
             if prepared is not None and index == 0:
-                view, belief, _ = prepared
+                view, belief = prepared[:2]
             else:
                 if now < next_dec.get(pid, 0):
                     continue
                 view, belief = port.view(pid, now)
                 if view is None:
                     continue
-            if prepared is None and interrupts.get(pid)=='release_from_wrap' and 'abort_wrap' in port.config.rb333:
+            if interrupts.get(pid)=='release_from_wrap' and 'abort_wrap' in port.config.rb333:
                 from dataclasses import replace
                 view=replace(view,release_cue=getattr(getattr(s.players[pid],'native_intent',None),'target',None),
                              release_cue_ms=release_times.get(pid))
             if select is None:
-                if learned_values is None or not view.holds_ball:
+                if learned_values is None or not (view.holds_ball or
+                        view.role == 'archer' and 'drill_v2' in port.paired_fixes):
                     intent, record = cognition.decide(view, belief)
                 else:
                     intent, record = cognition.decide(view, belief, learned_values=learned_values)
             else:
-                intent, record = select(view, belief, tuple(ids[index + 1:]))
-            if prepared is None and interrupts.get(pid)=='release_from_wrap' and 'abort_wrap' in port.config.rb333:
+                tail = tuple(ids[index + 1:])
+                if capture_context:
+                    intent, record = select(view, belief, tail, interrupts, release_times)
+                else:
+                    intent, record = select(view, belief, tail)
+            if interrupts.get(pid)=='release_from_wrap' and 'abort_wrap' in port.config.rb333:
                 m.e.emit('wrap_retarget' if intent.contact in ('wrap','takedown') else 'wrap_abort','RB-3.33',player=pid)
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)

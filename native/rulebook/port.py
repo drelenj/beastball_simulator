@@ -44,7 +44,12 @@ class RulebookPort(NativePort):
                                   if getattr(config, f'rb332_{name}', False))
         self.paired_fixes += getattr(config,'rb333',())
         path = getattr(config,'drill_values_path',None)
-        if path is not None:
+        if 'drill_v2' in self.paired_fixes:
+            if path is None or not config.drill_values_sha256:
+                raise ValueError('DRILL v2 requires a pinned, pre-match artifact')
+            from native.drill2_values import read_corrections
+            self.learned_values = read_corrections(path, config.drill_values_sha256)
+        elif path is not None:
             from native.learned_values import read_model
 
             self.learned_values = read_model(path,config.drill_values_sha256)

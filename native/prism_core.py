@@ -56,19 +56,23 @@ class Option:
 class Menu:
     """Fresh deterministic draws of symmetric error for each valued option."""
 
-    def __init__(self, view, selector=None, valuation=None):
+    def __init__(self, view, selector=None, valuation=None, stages=('carrier','finishing'), reference=None):
         self.ratings = dict(view.registry_ratings)
         self.seed = view.core_entropy
         self.records = []
         self.selector = selector
         self.valuation = valuation
+        self.stages = stages
+        self.reference = reference
 
-    def choose(self, name, options):
+    def choose(self, name, options, *, costs=None):
         if not options:
             raise ValueError(f'{name}: no feasible option')
-        if self.valuation is not None and name in ('carrier','finishing'):
+        if self.valuation is not None and name in self.stages:
             values = self.valuation(name,options)
             options = [replace(option,value=value) for option,value in zip(options,values,strict=True)]
+        if costs is not None:
+            options = [replace(option,value=option.value-cost) for option,cost in zip(options,costs,strict=True)]
         # Define the stream by the decision stage. Option enumeration comes
         # from sorted athlete tracks and fixed candidate grids.
         if len(options) == 1:
@@ -483,7 +487,8 @@ def _decide(view, belief, *, selector=None, learned_values=None):
         return RB.adjust(baseline, belief, *cognition_v3.decide(baseline, belief))
     valuation = (None if learned_values is None else
                  lambda stage,options: learned_values.score(stage,view,belief,options))
-    menu = Menu(view, selector, valuation)
+    menu = Menu(view, selector, valuation, getattr(learned_values, 'stages', ('carrier','finishing')),
+                getattr(learned_values, 'reference', None))
     if view.role == 'archer' and view.archer_cycle_ms:
         if view.archery_budget and 'blitz_archery_agents' in view.paired_fixes:
             from .blitz_archery import choose

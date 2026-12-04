@@ -1,0 +1,149 @@
+name: DRILL v2
+on:
+  push:
+    branches: ['codex/drill-run-**']
+  workflow_dispatch:
+    inputs:
+      resume_run:
+        description: Optional previous run ID with completed grades for this revision
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  PYTHONUNBUFFERED: '1'
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: python -m audit.native.soak.run preflight FINAL2
+  mine:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: &shards [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Two independent match lanes
+        run: |
+          python -m native.oracle.drill2.mine $((2001+2*${{ matrix.shard }})) mining & first=$!
+          python -m native.oracle.drill2.mine $((2002+2*${{ matrix.shard }})) mining & second=$!
+          status=0
+          wait "$first" || status=1
+          wait "$second" || status=1
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mine-${{ matrix.shard }}
+          path: mining/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+  grade:
+    needs: mine
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: *shards
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mine-*
+          merge-multiple: true
+          path: mining
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run != ''
+        with:
+          name: grade-${{ matrix.shard }}
+          path: grades
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+      - name: Grade disjoint ranks with four lanes
+        run: |
+          pids=()
+          for lane in 0 1 2 3; do
+            python -m native.oracle.drill2.grade mining grades --shards 80 --shard $((4*${{ matrix.shard }}+lane)) &
+            pids+=($!)
+          done
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grade-${{ matrix.shard }}
+          path: grades/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+  fit:
+    needs: grade
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mine-*
+          merge-multiple: true
+          path: mining
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: grade-*
+          merge-multiple: true
+          path: grades
+      - run: |
+          python -m native.oracle.drill2.grade mining audit/native/drill2 --fidelity 20
+          python -m native.oracle.drill2.fit mining grades audit/native/drill2
+          python -m audit.native.drill2.references
+          cp mining/mine-*.json audit/native/drill2/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fitted
+          path: audit/native/drill2/
+          retention-days: 7
+  collect:
+    needs: fit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: fitted, path: audit/native/drill2}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'grade-*', merge-multiple: true, path: audit/native/drill2/grades}
+      - name: Publish executable engine revision and observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp audit/native/drill2/drill-v2.json native/oracle/artifacts/
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[]|[.name,.started_at,.completed_at]|@tsv' > audit/native/drill2/jobs.tsv
+          python -m audit.native.drill2.timing
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audit/native/drill2 native/oracle/artifacts/drill-v2.json
+          git commit -m "DRILL v2 fitted values and held-out evidence, run $GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/drill-results/$GITHUB_RUN_ID"

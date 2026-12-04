@@ -16,6 +16,15 @@ class Force:
     prefix: tuple[tuple[str, int], ...] = ()
 
 
+@dataclass(frozen=True)
+class ForceEmitted:
+    """An offline intervention on one fully resolved motor intent."""
+    athlete: str
+    decision: str
+    intent: object
+    record: dict
+
+
 class Decision:
     """Force one option from a surfaced menu, preserving downstream choices."""
 
@@ -30,6 +39,11 @@ class Decision:
         force = self.force
         if self.applied or force is None or view.athlete != force.athlete:
             return cognition.decide(view, belief)
+        if isinstance(force, ForceEmitted):
+            if view.observation_id+'/decision' != force.decision:
+                return cognition.decide(view, belief)
+            self.intent, self.applied = force.intent, True
+            return self.intent, force.record
         self.turns += 1
         if force.decision is not None:
             selected = view.observation_id + '/decision' == force.decision
@@ -186,7 +200,7 @@ class EventHorizon:
 
 
 def run(driver, *, prepared=None, force=None, team=None, stop='possession', max_ms=30_000,
-        seed=None, diagnostic=None):
+        seed=None, diagnostic=None, terminal_tick=False):
     if max_ms <= 0:
         raise ValueError('max_ms must be positive')
     if stop not in ('possession','time','passing','finishing','takedown_action','evasion_action','pass_caught',
@@ -201,11 +215,11 @@ def run(driver, *, prepared=None, force=None, team=None, stop='possession', max_
     if seed is not None:
         reseed(driver, seed)
         if prepared:
-            view, belief, remaining = prepared
+            view, belief, *remaining = prepared
             if view.core_entropy is not None:
                 from dataclasses import replace
                 view = replace(view, core_entropy=f'{seed}/{view.athlete}/{view.delivered_ms}')
-            prepared = view, belief, remaining
+            prepared = (view, belief, *remaining)
 
     start_ms, start_score = state.now, dict(state.score)
     log_start, outcome_start, command_start = len(engine.log), len(port.outcomes), len(port.command_log)
@@ -246,6 +260,8 @@ def run(driver, *, prepared=None, force=None, team=None, stop='possession', max_
             'pass_result': observer.pass_result, 'shot_result': observer.shot_result,
             'tackle_result': observer.tackle_result,
             'forced_intent': decision.intent.kind if decision.intent else None}
+    if terminal_tick:
+        result['terminal_events'] = new_events
     if action is not None:
         result['action_outcome'] = {'reason':action_reason or 'unresolved_at_possession_end',
                                     'elapsed_ms':action_ms,'pass':action.pass_result,

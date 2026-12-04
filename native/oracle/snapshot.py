@@ -58,10 +58,10 @@ class Build:
 
 def roots(driver):
     port = driver.port
-    values = {'driver': driver, 'port': port, 'match': port.m, 'engine': port.m.e}
+    values = {'driver': driver, 'port': port, 'match': port.m, 'engine': port.m.e, 'state': port.m.s}
     values.update(('policy/' + team, policy) for team, policy in port.m.pol.items())
-    for name in ('rb317', 'rb318', 'rotation'):
-        if hasattr(port, name):
+    for name in ('rb317', 'rb318', 'rotation', 'reaction_clock'):
+        if getattr(port, name, None) is not None:
             values[name] = getattr(port, name)
     return values
 
@@ -174,6 +174,12 @@ def capture(build, driver, *, prepared=None, compact=False):
     graph = {key: {name: value for name, value in vars(obj).items()
                    if not is_wiring(value) and (key, name) != ('port', 'trace')}
              for key, obj in bound.items()}
+    if 'reaction_clock' in graph:
+        key = port.reaction_clock.ball_key
+        # Object addresses change on restore. Preserve the identity relation, including
+        # a stale key that still names the previous ball.
+        graph['reaction_clock']['ball_key'] = None if key is None else (
+            key[0] == id(port.m.s.ball), key[1])
     if compact:
         compact_histories(graph, port)
     stream = BytesIO()
@@ -196,6 +202,11 @@ def restore(snapshot, driver=None, *, record=True):
     for key, state in graph.items():
         vars(bound[key]).clear()
         vars(bound[key]).update(wiring[key], **state)
+    if 'reaction_clock' in graph:
+        clock = driver.port.reaction_clock
+        if clock.ball_key is not None:
+            same, version = clock.ball_key
+            clock.ball_key = (id(driver.port.m.s.ball) if same else -1, version)
     prefix = (b'oracle-branch/1/' + bytes.fromhex(snapshot.prefix_hash)
               if snapshot.compact else snapshot.prefix)
     trace = RecordingHash(prefix) if record else sha256(prefix)

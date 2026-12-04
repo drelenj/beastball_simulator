@@ -32,9 +32,9 @@ class PublicBudget:
         return next((arrows, points) for side, arrows, points in self.balances if team == side)
 
 
-def shadow_price(points, remaining_ms, mean_possession_ms):
+def shadow_price(points, remaining_ms, mean_possession_ms, reference=REFERENCE_PER_POINT):
     opportunities = OPPORTUNITIES_PER_POSSESSION * max(0, remaining_ms) / mean_possession_ms
-    return REFERENCE_PER_POINT * max(0., 1. - points / opportunities) if opportunities else 0.
+    return reference * max(0., 1. - points / opportunities) if opportunities else 0.
 
 
 def bow_accuracy(attributes):
@@ -50,7 +50,7 @@ def draw_limit_ms(strength):
     return round(4500 * (1 + .6 * (strength - .70)))
 
 
-def choose_groups(menu, options, waits):
+def choose_groups(menu, options, waits, *, price_after=None):
     """Each child can decline to nominate a strike. Only Archery emits a motor action.
 
     There is at most one carrier. Including the common no-action value in the
@@ -64,8 +64,13 @@ def choose_groups(menu, options, waits):
         subset = [o for o in options if o.owner == owner]
         if subset:
             abstain = replace(subset[0],intent=None,value=0.,label=f'{owner}:no_nomination')
-            candidate = menu.choose(owner, [abstain, *subset])
-            if candidate is not abstain:
+            if price_after is None:
+                candidate = menu.choose(owner, [abstain, *subset])
+            else:
+                cost = CARRIER_COST if owner == 'disruption' else 1
+                candidate = menu.choose(owner, [abstain, *subset],
+                                        costs=[0., *([cost*price_after]*len(subset))])
+            if candidate.intent is not None:
                 alternatives.append(candidate)
     return menu.choose('archery', [replace(o, owner='archery') for o in alternatives])
 
@@ -78,11 +83,15 @@ def choose(view, belief, menu):
     base, record = C._base_decide(replace(view, pending_command_id=None), belief, compact=True)
     pending = view.pending_kind == 'draw_release'
     ready = pending and view.delivered_ms >= view.pending_release_ms
+    correct_strikes = 'drill_v2' in flags and not pending
+    if pending and 'drill_v2' in flags:
+        menu.stages = ()  # The fit has no mid-draw decisions.
     carrier = record['believed_carrier']
     holder = carrier[0] if carrier and view.recognized_ball in ('held',None) else None
     public = view.archery_budget
     arrows, points = public.remaining(view.team)
-    price = shadow_price(points, public.remaining_ms, public.mean_possession_ms) if PRICE in flags else 0.
+    reference = menu.reference if 'drill_v2_vref' in flags else REFERENCE_PER_POINT
+    price = shadow_price(points, public.remaining_ms, public.mean_possession_ms, reference) if PRICE in flags else 0.
     tracks = {t.entity:t for t in belief.tracks}
 
     def action(kind, target=None, aim=None, velocity=None):
@@ -104,7 +113,8 @@ def choose(view, belief, menu):
             from math import hypot
             value -= opportunity_cost(arrows,points,public.remaining_ms,sum(view.archer_cycle_ms),
                                       hypot(aim[0]-view.x,aim[1]-view.y))
-        value -= cost * price
+        if not correct_strikes:
+            value -= cost * price
         track = tracks[target]
         if pending and target == view.pending_target:
             if ready:
@@ -117,7 +127,11 @@ def choose(view, belief, menu):
         inherited = menu.ratings.get('disruption',.70)
         menu.ratings.setdefault('archery',inherited)
         menu.ratings.setdefault('suppression',inherited)
-        selected = choose_groups(menu,options,waits)
+        if correct_strikes:
+            # The child uses gross values once, then pays the public opportunity cost.
+            selected = choose_groups(menu,options,waits,price_after=price)
+        else:
+            selected = choose_groups(menu,options,waits)
     else:
         selected = menu.choose('archer_cycle',[replace(o,owner='disruption') for o in waits+options])
     child = None
