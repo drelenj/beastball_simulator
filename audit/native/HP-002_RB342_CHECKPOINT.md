@@ -63,3 +63,53 @@ PREFLIGHT PASS {'A': 41, 'B': 117} 2abb81db2390a74e5cc3a99721c2f566a6250296be9e4
 - `audit/native/drill2/gates/pilot/` contains the original mining manifest with cut lists, all six compressed grade files and machine timings, the fit, the continuation table and the Gauge report. The pilot artifact is isolated from the soak loader.
 - `.github/workflows/drill.yml` runs 40 mining games, 24 paired replicates per retained option and fit with games 2033–2040 held out. The collection commit stores the engine tree, compressed grades, fitted artifact and SHA pin, D2 and D2V identities, and RESULTS.md. Snapshots are seven-day artifacts.
 - An empirical zero SE gets the median positive training SE within that stage/fold. If a continuation cell is absent, the lookup uses the TRAIN mean for the same start type. The local smoke has a single game, so its fold and Gauge numbers are in-sample. Production reports actual fold scores and held-out paired SEs.
+
+## RB-3.42a owner briefing
+
+1. **IMPLEMENTED** forced Archer commitment through the existing draw cycle, stable mid-draw valuation and guarded scale selection.
+2. Native can force one chosen strike to release when the law and the possession horizon permit it. The rollout records the projectile outcome and the reason the commitment ended.
+3. Production holdout and Gauge measurements are pending.
+4. The original three-moment Archer pilot release and return gate failed.
+5. The lead can review the committed per-option evidence and the pre-release turnovers before authorizing a change to the pilot sample or its gate.
+
+Fix revision `e3e61948041909ab4ed5c63ddb9b483252627a62` from `1103c488ac4c88fa7b7f1a64cdee68fb218a7a7a`. CPython 3.13.5.
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| a. Full suite | TESTED | 900 passed, 23 subtests passed in 673.21s (0:11:13) |
+| b. Legacy | TESTED | Six legacy rows matched byte for byte |
+| c. Determinism | TESTED | Fresh one- and four-lane grades matched SHA-256 `8da1c860142a4df6c57c0c67b163984e1aaea5b7d0147a743976cbce3c8d07e4` |
+| d. Identities | TESTED | FINAL2 57–117, C6A 97–112 and C6B 41–117, with all published trace and configuration digests |
+| e. Fidelity | TESTED | 20 original possession windows matched |
+| f. Firewall | TESTED | Existing artifact and belief tests plus the pending-value and engine-legality tests |
+| Carrier pilot | TESTED | All three regenerated compressed grade files matched the original bytes |
+| Archer pilot | TESTED | Failed the per-moment gate |
+
+| Archer moment | Released | Replicates with return different from hold |
+| --- | ---: | ---: |
+| `2001/native/1831337/B:NBL24-14-12/obs/136836/decision/archery` | 192/192 (100.0%) | 129 |
+| `2001/native/3343247/B:NBL24-14-12/obs/204410/decision/archery` | 108/144 (75.0%) | 33 |
+| `2001/native/814419/B:NBL24-14-12/obs/63007/decision/archery` | 28/168 (16.7%) | 0 |
+
+| Archer moment | Commitments ending before release |
+| --- | --- |
+| `2001/native/1831337/B:NBL24-14-12/obs/136836/decision/archery` | None |
+| `2001/native/3343247/B:NBL24-14-12/obs/204410/decision/archery` | freeze_points 7, in_zone 11, score 18 |
+| `2001/native/814419/B:NBL24-14-12/obs/63007/decision/archery` | turnover 140 |
+
+The two off-ball pilot moments exercised actual releases. In a reproduced draw from the carrier-strike moment, possession ended 720 ms after commitment and the earliest motor release was 1,751 ms after commitment. The simulation preserves both the bow cycle and the possession cutoff.
+
+The first full suite found that the Rulebook JSON decoder rejected the new view field. The fix explicitly reads it and restores its tuple. The full suite and six pilot moments were repeated on that revision.
+
+The online Archer reuses the corrected, priced value and subagent recorded when the motor admits the draw. The engine still applies current legality and budget. The fit compares unit and fitted slopes with the same game folds and shrinkage grid, defaults to unity for an uninformative target, and uses unity for the one-game smoke.
+
+The per-option release, hit, freeze and paired return SE, the scale comparison and raw grades are in `audit/native/drill2/gates-342a/`. The carrier pilot reproduces the original payload fingerprint for byte comparison. Resume validation uses the current source signature in its timing sidecar.
+
+Reproduce against the saved seed-2001 snapshots with:
+
+```bash
+python3.13 -m native.oracle.drill2.mine 2001 /tmp/drill42-replay
+python3.13 -m audit.native.drill2.pilot /tmp/drill42-replay --output audit/native/drill2/gates-342a --carrier-reference audit/native/drill2/gates/pilot
+```
+
+**Launch status** The per-moment release gate failed. The fix and evidence are delivered on the implementation branch. The Actions trigger remains pending a revised pilot criterion.
