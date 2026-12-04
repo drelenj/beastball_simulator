@@ -17,7 +17,7 @@ Soak actions expose both trial configs and read the verified preflight identitie
 |---|---:|---:|
 | 01-dev | 12 | 12 |
 | 02-narrow | 36 | 36 |
-| 03-catch-dev | 6 | 24 |
+| 03-catch-dev | 14 | 24 |
 | 04-holdout | 0 | 18 |
 | 05-gates | 2 | 6 |
 
@@ -41,8 +41,8 @@ Soak actions expose both trial configs and read the verified preflight identitie
 
 | Arm | Completed IDs | Remaining IDs |
 |---|---|---|
-| FINAL2_C6A | dev-tight-1, dev-tight-2, dev-tight-3 | dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
-| FINAL2_C6B | dev-tight-1, dev-tight-2, dev-tight-3 | dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3, dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
+| FINAL2_C6A | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3 | dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
+| FINAL2_C6B | dev-tight-1, dev-tight-2, dev-tight-3, dev-tight-4, dev-medium-1, dev-medium-2, dev-medium-3 | dev-medium-4, dev-wide-1, dev-wide-2, dev-wide-3, dev-wide-4 |
 
 ## 04-holdout
 
