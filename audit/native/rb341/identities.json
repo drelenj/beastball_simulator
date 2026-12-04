@@ -42,7 +42,14 @@
     "config_digest": "f7ebc54980a34d9194507bb0c3b05e79efae239b879de48e3f40f82aa21f76ee"
   },
   "FINAL2-holdout-wide-2": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 123,
+      "B": 71
+    },
+    "trace_hash": "529974f74b69a3c5fb0cd27778568e24711b9660abe2cfdb44c3507082f81fdb",
+    "state_hash": "092589da47843d42ae4f62447fa44acef8da5cd95008703a88d43f476e343a2c",
+    "config_digest": "fbb77d542097995aa49d0717cf852ea74fd4886efa109d348bc5d296a30edbc5"
   },
   "FINAL2_C6A": {
     "score": {
