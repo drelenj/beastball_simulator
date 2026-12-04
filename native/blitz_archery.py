@@ -70,7 +70,7 @@ def choose_groups(menu, options, waits, *, price_after=None):
                 cost = CARRIER_COST if owner == 'disruption' else 1
                 candidate = menu.choose(owner, [abstain, *subset],
                                         costs=[0., *([cost*price_after]*len(subset))])
-            if candidate.intent is not None:
+            if candidate.label != abstain.label:
                 alternatives.append(candidate)
     return menu.choose('archery', [replace(o, owner='archery') for o in alternatives])
 
