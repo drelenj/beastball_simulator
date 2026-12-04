@@ -1,0 +1,25 @@
+{
+  "basis": "one mining game and three graded moments per stage",
+  "stages": [
+    {
+      "stage": "carrier",
+      "options": 182,
+      "rollouts": 336,
+      "cpu": 174.10764351600002,
+      "per": 0.5181775104642858,
+      "projected_core_h": 25.148881841200005
+    },
+    {
+      "stage": "archery",
+      "options": 189,
+      "rollouts": 576,
+      "cpu": 496.66877277899994,
+      "per": 0.8622721749635416,
+      "projected_core_h": 43.458517618162496
+    }
+  ],
+  "grading_core_hours": 68.6073994593625,
+  "mining_core_hours": 6.625112815500001,
+  "reference_allowance_s_per_match": 310,
+  "projected_runner_hours": 20.72273960592396
+}
