@@ -51,3 +51,29 @@ can measure parity: a 210-game league soak on the same schedule as FINAL2 (slope
   gates, against FINAL2 soak 47190760661.
 - C6B -> dropped.
 - Lesson for future parity trials: small paired sets cannot judge parity; use them for gates and mechanism only.
+
+## C6A league soak result (run 47247629030, 210/210 games, all final, invariants passed)
+Same balanced schedule as FINAL2 soak 47190760661; per team per game; change is per-game paired over the schedule
+(the random streams still diverge, so the pairing only removes matchup variance).
+
+| Measure | FINAL2 | C6A | Change |
+|---|---:|---:|---:|
+| Margin slope per OVR point | 4.61 +/- 0.43 | 4.05 +/- 0.46 | -0.56 +/- 0.63 |
+| Median absolute margin | 27 | 27 | 0 |
+| Games within 5 | 9.5% | 10.5% | +1.0 |
+| Possessions | 120.0 | 118.8 | -1.25 +/- 0.62 |
+| Interceptions | 27.1 | 27.0 | -0.14 +/- 0.34 |
+| Out of bounds | 27.8 | 27.9 | +0.08 +/- 0.40 |
+| Play clock | 5.77 | 6.09 | **+0.31 +/- 0.14 (regression, 2.2 SE)** |
+| Attempt share | 35.7% | 34.8% | **-0.91 +/- 0.24 (regression, 3.8 SE)** |
+| Drops | 11.2 | 12.2 | +0.99 +/- 0.25 |
+| Points | 89.1 | 89.9 | +0.8 +/- 1.2 |
+
+Favourite win rate by gap (FINAL2 / C6A): <1 52/57%, 1-2 61/52%, 2-3 71/75%, 3-5 63/64%, 5-7 100/97%, 7+ 92/78%.
+
+**Verdict: C6A not kept.** The target (slope) moves the right way but within noise (0.9 SE), and two gated measures
+regress beyond 2 SE (more play-clock turnovers, fewer possessions ending in an attempt), from the extra drops.
+Catching is not the main parity amplifier, consistent with Part A (G2a about zero). FINAL2 stays the baseline.
+
+Next parity step (for later, after DRILL v2): neutralisation at soak scale. One 210-game soak per rating group on
+Actions (G2b non-catching technique first, the only Part A hint), since only soaks can measure slope.
