@@ -43,14 +43,18 @@ def informative(moments):
     return [o for m in moments for o in m['options'] if o['cell'] is not None]
 
 
-def fit_stage(moments,k=None,*,fixed_scale=None):
+def fit_stage(moments,k=None,*,fixed_scale=None,equal_moments=False):
     rows=informative(moments)
     if not rows: raise ValueError('empty fitting stage')
-    positive=[o['se'] for o in rows if o['se']>0]
-    # Repeated identical returns have undefined inverse sampling variance. Assign
-    # them typical precision among the training examples, never infinite leverage.
-    default=median(positive) if positive else 1.
-    w=[1/(o['se'] or default)**2 for o in rows]
+    if equal_moments:
+        # The Archer hold is a fixed zero row. It has its share of the
+        # moment's unit weight and contributes zero to the normal equations.
+        w = [1 / len(m['options']) for m in moments for o in m['options'] if o['cell'] is not None]
+        default = None
+    else:
+        positive = [o['se'] for o in rows if o['se'] > 0]
+        default = median(positive) if positive else 1.
+        w = [1 / (o['se'] or default)**2 for o in rows]
     regularizer=(k or 0)*median(w)
     cells=defaultdict(lambda:[0.,0.,0.,0])
     hh=hr=0.
@@ -83,11 +87,11 @@ def prediction(model,o):
     return model['scale']*o['h']+model['cells'].get(o['cell'],{}).get('correction',0.) if o['cell'] else 0.
 
 
-def mse(m,model):
-    return mean((o['r']-prediction(model,o))**2 for o in m['options'] if o['cell'])
+def mse(m,model,*,equal_moments=False):
+    return mean((o['r']-prediction(model,o))**2 for o in m['options'] if equal_moments or o['cell'])
 
 
-def train(train_data,test_data,pilot):
+def train(train_data,test_data,pilot,*,equal_moments=False):
     scores = {'unit': {}, 'fitted': {}}
     for mode, curve in scores.items():
         for k in GRID:
@@ -99,8 +103,9 @@ def train(train_data,test_data,pilot):
                     left, right = train_data, train_data
                 if not left or not right:
                     continue
-                model = fit_stage(left, k, fixed_scale=1. if mode=='unit' else None)
-                losses.extend(mse(m,model) for m in right)
+                model = fit_stage(left, k, fixed_scale=1. if mode=='unit' else None,
+                                  equal_moments=equal_moments)
+                losses.extend(mse(m,model,equal_moments=equal_moments) for m in right)
                 if pilot:
                     break
             curve[k] = mean(losses)
@@ -110,10 +115,11 @@ def train(train_data,test_data,pilot):
     # return signal, a zero slope wins trivially by suppressing all values.
     signal = any(o['r'] != 0. for o in informative(train_data))
     mode = 'fitted' if not pilot and signal and errors['fitted'] < errors['unit'] else 'unit'
-    full = fit_stage(train_data,picks[mode],fixed_scale=1. if mode=='unit' else None)
-    baseline = fit_stage(train_data)
-    hand=[mse(m,baseline) for m in test_data]
-    learned=[mse(m,full) for m in test_data]
+    full = fit_stage(train_data,picks[mode],fixed_scale=1. if mode=='unit' else None,
+                     equal_moments=equal_moments)
+    baseline = fit_stage(train_data,equal_moments=equal_moments)
+    hand=[mse(m,baseline,equal_moments=equal_moments) for m in test_data]
+    learned=[mse(m,full,equal_moments=equal_moments) for m in test_data]
     metrics=dict(hand_scale=baseline['scale'],cv=scores,scale_errors=errors,scale_choice=mode,scale_signal=signal,hand_mse=summary(hand),
                  corrected_mse=summary(learned),delta=summary([b-a for a,b in zip(hand,learned)]))
     return full,metrics

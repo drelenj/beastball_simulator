@@ -169,6 +169,11 @@ class RulebookConfigV3(RulebookConfig):
             raise ValueError("unknown or repeated RB-3.33 switch")
         if 'drill_v2_vref' in self.rb333 and 'drill_v2' not in self.rb333:
             raise ValueError('calibrated Archer price requires DRILL v2 values')
+        if 'drill_v2_refit' in self.rb333 and 'drill_v2' not in self.rb333:
+            raise ValueError('DRILL v2 refit requires the DRILL v2 valuation hook')
+        if 'drill_v2_hand_units' in self.rb333 and ('drill_v2_refit' not in self.rb333
+                                                  or 'drill_v2_vref' in self.rb333):
+            raise ValueError('DRILL v2 hand units require the refit and the original Archer price')
         if 'edge_control' in self.rb333:
             from native.edge_control import FLAGS
             object.__setattr__(self,'rb333',self.rb333+tuple(flag for flag in FLAGS if flag not in self.rb333))

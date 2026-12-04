@@ -18,9 +18,11 @@ from audit.native.blitz1.trial import CATCH_ARMS, FINAL2, config
 BOOK = Path(__file__).with_name('ratings-0.4.xlsx')
 DRILL_ARMS = {'FINAL2_D2': (*FINAL2, 'drill_v2'),
               'FINAL2_D2V': (*FINAL2, 'drill_v2', 'drill_v2_vref')}
+REFIT_ARMS = {'FINAL2_D2H': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_hand_units'),
+              'FINAL2_D2P': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_vref')}
 DRILL_DIR = BOOK.parent.parent / 'drill2'
 DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/drill-v2.json'
-CONFIGS = {'E1': (), 'FINAL2': FINAL2, **CATCH_ARMS, **DRILL_ARMS}
+CONFIGS = {'E1': (), 'FINAL2': FINAL2, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
 PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
@@ -31,7 +33,8 @@ if TRIAL_REFERENCES.is_file():
                       if 'score' in (row := reference.get(name, {}))})
 if (DRILL_DIR/'identities.json').is_file():
     reference = json.loads((DRILL_DIR/'identities.json').read_text())
-    PREFLIGHT.update({name: (reference[name]['score'], reference[name]['trace_hash']) for name in DRILL_ARMS})
+    PREFLIGHT.update({name: (reference[name]['score'], reference[name]['trace_hash']) for name in (*DRILL_ARMS, *REFIT_ARMS)
+                      if name in reference})
 
 TEAMS = ('Ala Apex', 'Ala Marauders', 'Ashkara Ignivars', 'Bibi Nupi Barbarians', 'Bryjeer Flame Devils',
          'Dōmyu Dominators', 'Garahviq Immortals', 'Garvian Guardians', 'Güunlekia Serpents', 'G’Yanka Vanagu',
@@ -63,6 +66,10 @@ def play(cfg_name, teams, seed):
     if cfg_name in DRILL_ARMS:
         pin = (DRILL_DIR/'artifact.sha256').read_text().strip()
         cfg = replace(cfg, drill_values_path=str(DRILL_MODEL), drill_values_sha256=pin)
+    if cfg_name in REFIT_ARMS:
+        pin = (DRILL_DIR/'artifact-v2b.sha256').read_text().strip()
+        cfg = replace(cfg, drill_values_path=str(DRILL_MODEL.with_name('drill-v2b.json')),
+                      drill_values_sha256=pin)
     driver = Build(seed, cfg, rosters).create(record=False)
     driver.enable_stats()
     driver.play(None)

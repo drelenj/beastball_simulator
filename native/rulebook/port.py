@@ -49,7 +49,9 @@ class RulebookPort(NativePort):
             if path is None or not config.drill_values_sha256:
                 raise ValueError('DRILL v2 requires a pinned, pre-match artifact')
             from native.drill2_values import read_corrections
-            self.learned_values = read_corrections(path, config.drill_values_sha256)
+            self.learned_values = read_corrections(
+                path, config.drill_values_sha256, refit='drill_v2_refit' in self.paired_fixes,
+                hand_units='drill_v2_hand_units' in self.paired_fixes)
         elif path is not None:
             from native.learned_values import read_model
 
