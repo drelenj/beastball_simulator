@@ -1,15 +1,43 @@
 {
   "E1_REPEAT-ga-s01": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 89,
+      "B": 96
+    },
+    "trace_hash": "8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5",
+    "state_hash": "175ef33be73eb45fa3d77129b95f957946b837ba5e19ba1f5ef8f7e7284fc05c",
+    "config_digest": "f207194a947cecf2f0fe66c72d837f54bf490742faa46f73de85b1fb90c3b3a9"
   },
   "FINAL-ga-s01": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 57,
+      "B": 127
+    },
+    "trace_hash": "4a0225789eeb6d37b71f898ce52eb37e820b0bb396ea94bf41695c2f8746507e",
+    "state_hash": "d15c334b99b16d03b611e73c054cb932fb6be173096113fe212890081a49cd14",
+    "config_digest": "c6e44d3398409d3522d6aa90841bd5d7c93e41b76a74567010723c796cf43188"
   },
   "FINAL2-ga-s01": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 57,
+      "B": 117
+    },
+    "trace_hash": "06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13",
+    "state_hash": "03a1ac79e138e66620fec645f498709368e95f13ce024ab0f1227bd468ee6015",
+    "config_digest": "68f98812ba90f84c758c8584c0ced66145421d80260ee35e3a2e8fe44aab88a8"
   },
   "FINAL2_REPEAT-dev-tight-1": {
-    "status": "NOT RUN"
+    "status": "PASS",
+    "score": {
+      "A": 91,
+      "B": 129
+    },
+    "trace_hash": "b76d9f4b3adf116660b0e6b649f997dd9a45f04bebbc53ca5008690f41d9a5e6",
+    "state_hash": "eed7c2b593ee26740f39dcdad399df30e355c3c0e5969d9b2148e9646b369f69",
+    "config_digest": "519c13ef0a523713395160a2b140191f5e8bf61f48f5eeea32a9e8720043f1ca"
   },
   "FINAL2-dev-wide-1": {
     "status": "PASS",

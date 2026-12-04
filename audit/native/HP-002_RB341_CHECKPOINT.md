@@ -20,7 +20,7 @@ The catch DEV workers and both Garvian–Ala witness workers briefly overlapped 
 | 02-narrow | 36 | 36 |
 | 03-catch-dev | 24 | 24 |
 | 04-holdout | 18 | 18 |
-| 05-gates | 2 | 6 |
+| 05-gates | 6 | 6 |
 
 ## 01-dev
 
@@ -57,21 +57,21 @@ The catch DEV workers and both Garvian–Ala witness workers briefly overlapped 
 
 | Arm | Completed IDs | Remaining IDs |
 |---|---|---|
-| E1_REPEAT | — | ga-s01 |
-| FINAL | — | ga-s01 |
-| FINAL2 | — | ga-s01 |
+| E1_REPEAT | ga-s01 | — |
+| FINAL | ga-s01 | — |
+| FINAL2 | ga-s01 | — |
 | FINAL2_C6A | ga-s01 | — |
 | FINAL2_C6B | ga-s01 | — |
-| FINAL2_REPEAT | — | dev-tight-1 |
+| FINAL2_REPEAT | dev-tight-1 | — |
 
 ## Replay evidence
 
 | Gate | Result | Trace | State | Config digest |
 |---|---|---|---|---|
-| E1_REPEAT-ga-s01 | NOT RUN | — | — | — |
-| FINAL-ga-s01 | NOT RUN | — | — | — |
-| FINAL2-ga-s01 | NOT RUN | — | — | — |
-| FINAL2_REPEAT-dev-tight-1 | NOT RUN | — | — | — |
+| E1_REPEAT-ga-s01 | PASS, 89–96 | 8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5 | 175ef33be73eb45fa3d77129b95f957946b837ba5e19ba1f5ef8f7e7284fc05c | f207194a947cecf2f0fe66c72d837f54bf490742faa46f73de85b1fb90c3b3a9 |
+| FINAL-ga-s01 | PASS, 57–127 | 4a0225789eeb6d37b71f898ce52eb37e820b0bb396ea94bf41695c2f8746507e | d15c334b99b16d03b611e73c054cb932fb6be173096113fe212890081a49cd14 | c6e44d3398409d3522d6aa90841bd5d7c93e41b76a74567010723c796cf43188 |
+| FINAL2-ga-s01 | PASS, 57–117 | 06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13 | 03a1ac79e138e66620fec645f498709368e95f13ce024ab0f1227bd468ee6015 | 68f98812ba90f84c758c8584c0ced66145421d80260ee35e3a2e8fe44aab88a8 |
+| FINAL2_REPEAT-dev-tight-1 | PASS, 91–129 | b76d9f4b3adf116660b0e6b649f997dd9a45f04bebbc53ca5008690f41d9a5e6 | eed7c2b593ee26740f39dcdad399df30e355c3c0e5969d9b2148e9646b369f69 | 519c13ef0a523713395160a2b140191f5e8bf61f48f5eeea32a9e8720043f1ca |
 | FINAL2-dev-wide-1 | PASS, 116–56 | 01f085cecf2aa862834f654ee5a686c3e8b060d860b1d2880cf9419fad01304b | b1917339ece4493ddd79b3028c0027ab589d841316be73818524828755a25eca | ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a |
 | FINAL2-dev-wide-1-seed2 | PASS, 141–54 | 570254780473fc1a0715034551c27d7cb92f0d53385518faab4a4faac0a1a764 | 85b6dc4796d85057263afd61c0d82950ef3df4e670ac828d29037e9cda4d9cd8 | ab91371f8124e4ef9be87b773a79822b95d0ef1a14a11b9250fb079a2198e91a |
 | FINAL2-holdout-medium-2 | PASS, 108–63 | 30b9271a2a6403154b2aa44fe7a5671541db13958de755f89675dcc146f5f91b | 3b497cc5ff0b070080c61bb83626c882b6158736420647d1268369a82ee26a54 | f7ebc54980a34d9194507bb0c3b05e79efae239b879de48e3f40f82aa21f76ee |
