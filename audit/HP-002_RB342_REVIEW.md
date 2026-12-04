@@ -37,3 +37,35 @@ share of hold 94% -> 99%), and the D2 reference game Garvian-Ala s1 is 67-148 (F
 - Behavioural question raised (lead default pending evidence): decision error is defined in hand-value units, which
   are inflated, so decision ratings barely change choices today. RB-3.42b measures what changes if values are put
   in points.
+
+## RB-3.42b refit soaks (engine 66434d4; references re-run here and exact: D2H 59-125 trace 48ac9105..., D2P 83-148
+## trace b806d82b...). Runs 47376623958 (D2H) and 47376629513 (D2P), 210/210 each, all final, invariants passed.
+Per team per game, change vs FINAL2 soak 47190760661 paired by schedule slot (± SE).
+
+| Measure | FINAL2 | D2H | D2P |
+|---|---:|---:|---:|
+| Possessions | 120.0 | -3.0 ± 0.7 | -4.6 ± 0.6 |
+| Points | 89.1 | -0.6 ± 1.2 | +8.3 ± 1.2 |
+| Carry points | 14.9 | -0.5 ± 0.7 | +11.9 ± 0.8 |
+| Throw-4 points | 37.0 | +15.6 ± 0.9 | +13.4 ± 0.9 |
+| Throw-3 points | 34.0 | -13.9 ± 0.5 | -15.0 ± 0.6 |
+| Interceptions | 27.1 | -1.9 ± 0.3 | -2.3 ± 0.3 |
+| Out of bounds | 27.8 | -2.6 ± 0.4 | -3.1 ± 0.4 |
+| Play clock | 5.8 | **+0.46 ± 0.14** | **+0.39 ± 0.15** |
+| Attempt share | 35.7% | +2.4 ± 0.3 | +5.2 ± 0.3 |
+| Arrows fired | 23.0 | +9.4 ± 0.5 | -18.7 ± 0.4 |
+| Freezes | 9.7 | +3.2 ± 0.1 | -8.1 ± 0.1 |
+| Fumbles | 5.1 | -0.8 ± 0.1 | -4.2 ± 0.1 |
+| Margin slope | 4.61 ± 0.43 | 4.89 ± 0.42 | 5.52 ± 0.51 |
+| Games within 5 | 9.5% | 9.0% | 10.0% |
+
+Verdicts:
+- D2P: not kept. In points units the Archer almost stops shooting (4 arrows a game), carry scoring nearly doubles,
+  points move away from the owner range and the slope rises.
+- D2H: not kept as a whole. Play clock regresses beyond 2 SE (a KEEP gate), and the carrier side swaps about 14
+  points of 3-point scoring for 4-point scoring per team per game. That swap comes from a few small cells (e.g.
+  shoot-4/20to40/open, n 55, +0.27 points, x 1/a = about +5 hand units), on a carrier Gauge gain that was within
+  noise. Too large a style change for the evidence.
+- The Archer side of D2H is the one well-supported result (holdout +0.077 ± 0.026 points per decision). Next:
+  soak the Archer corrections alone (carrier on hand values) to see whether the gains survive without the carrier
+  shift and whether the play-clock regression belongs to the carrier side.
