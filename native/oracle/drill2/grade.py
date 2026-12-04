@@ -11,7 +11,7 @@ from pathlib import Path
 from statistics import mean
 from time import process_time
 
-from native.oracle.harness import ForceEmitted, run
+from native.oracle.harness import ForceEmitted, branch_seed, run
 from native.oracle.snapshot import Snapshot, restore
 from native.port import digest
 from .actions import actions, crn_seed
@@ -57,10 +57,10 @@ def grading_source():
     return fingerprint.hexdigest()
 
 
-def grade(moment, directory, table, out, samples=24):
+def grade(moment, directory, table, out, samples=24, crn=True):
     rank = moment['rank']
     path = out/(rank+'.json.gz')
-    signature = digest([grading_source(),moment,table,samples])
+    signature = digest([grading_source(),moment,table,samples,crn])
     if path.exists():
         if json.loads(gzip.decompress(path.read_bytes()))['input_hash'] != signature:
             raise ValueError(f'stale grade {rank}')
@@ -77,7 +77,8 @@ def grade(moment, directory, table, out, samples=24):
         draws=[]
         for i in range(samples):
             driver,prepared=restore(snapshot,driver,record=False)
-            seed = crn_seed(moment['moment'],i)
+            seed = (crn_seed(moment['moment'],i) if crn else
+                    branch_seed(moment['moment'],entry.data['index'],i))
             result=run(driver,prepared=prepared,force=force,team=view.team,stop='possession',
                        max_ms=120000,seed=seed,terminal_tick=True)
             reason=result['end_reason']
@@ -90,7 +91,7 @@ def grade(moment, directory, table, out, samples=24):
             draws.append(dict(index=i, seed=seed, net=result['points_for']-result['points_against'],next_start=key,
                               continuation=value,reason=reason,trace=result['trace_hash']))
         rows.append(dict(entry.data,emitted=asdict(entry.intent),samples=draws))
-    payload=dict(input_hash=signature,moment=moment['moment'],rank=rank,seed=moment['seed'],
+    payload=dict(crn=crn,input_hash=signature,moment=moment['moment'],rank=rank,seed=moment['seed'],
                  team=view.team,stage=moment['stage'],group=moment['group'],options=rows,cut=cut)
     temp=path.with_suffix('.tmp')
     temp.write_bytes(gzip.compress(json.dumps(payload,sort_keys=True,separators=(',',':')).encode(),mtime=0))
@@ -106,6 +107,7 @@ def main():
     p.add_argument('--shard',type=int,default=0)
     p.add_argument('--shards',type=int,default=1)
     p.add_argument('--pilot',action='store_true')
+    p.add_argument('--crn', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--only-rank',help='grade this rank on its assigned lane (replay check)')
     p.add_argument('--fidelity',type=int)
     args=p.parse_args()
@@ -128,7 +130,7 @@ def main():
     table=continuation_table(mines)
     for m in moments[args.shard::args.shards]:
         if args.only_rank is None or m['rank']==args.only_rank:
-            grade(m,args.directory,table,args.out)
+            grade(m,args.directory,table,args.out,crn=args.crn)
 
 
 if __name__=='__main__':

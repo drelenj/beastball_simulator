@@ -10,7 +10,7 @@ from native.oracle.rollout import menus
 
 
 def crn_seed(moment, index):
-    return int.from_bytes(sha256(f'oracle/2/{moment}/{index}'.encode()).digest()[:8], 'big')
+    return int.from_bytes(sha256(f'oracle/2/{moment}/{index}'.encode()).digest(), 'big')
 
 
 @dataclass

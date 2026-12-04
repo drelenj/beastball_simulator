@@ -18,7 +18,7 @@ from native.oracle.snapshot import restore
 
 
 def test_branch_seed_pairs_actions_without_changing_v1():
-    assert crn_seed('a',5)==int.from_bytes(sha256(b'oracle/2/a/5').digest()[:8],'big')
+    assert crn_seed('a',5)==int.from_bytes(sha256(b'oracle/2/a/5').digest(),'big')
     assert crn_seed('a',5)!=crn_seed('a',6)
     assert branch_seed('a',0,5)!=branch_seed('a',1,5)
 
