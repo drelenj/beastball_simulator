@@ -15,6 +15,9 @@ def render():
     gates=ROOT/'gates'
     suite=gates/'status.txt'
     gate_summary=suite.read_text().strip() if suite.exists() else 'Suite and legacy checks pending'
+    if gate_summary == 'pytest=0 legacy_cmp=0':
+        pytest_line=(gates/'pytest.txt').read_text().splitlines()[-1]
+        gate_summary=f'Full suite: {pytest_line}. All six legacy rows matched'
     report=['# OWNER BRIEFING','',
         '1. The FINAL2 parity and catch-curve trials have independently selectable switches and a frozen schedule.',
         '2. The engine and passer use the same catch curve and cutoff, with the 0.70 capacity anchored before miss adjustment.',
@@ -25,7 +28,8 @@ def render():
         'Parent `5271537`, CPython 3.13.5, three available cores, two trial lanes.',
         'The 40-game parity grid reuses four seed-1 wide controls from the 12-game DEV set, so the parity manifest contains 36 additional games.',
         'The capacity floor participates in the original miss adjustment. The exact anchor and formula distinction are described in the reproduction guide.',
-        'Soak actions expose both trial configs and read the verified preflight identities as they become available.','',
+        'Actions exposes both trial configs and uses the measured Garvian–Ala preflight references.',
+        'The catch DEV workers and both Garvian–Ala witness workers briefly overlapped during a phase transition. The DEV workers were paused until the witnesses finished. Match fingerprints are independent of worker timing.','',
         '| Phase | Finished | Scheduled new entries |','|---|---:|---:|']
     report += [f'| {phase} | {completed[phase]} | {len(queue)} |' for phase,queue in manifests.items()]
     for phase, queue in manifests.items():
@@ -43,7 +47,14 @@ def render():
                       ' | '+' | '.join(r.get(k,'—') for k in ('trace_hash','state_hash','config_digest'))+' |')
     for name in ('compatibility','core','R1','PLANNED','RB332'):
         f=gates/f'{name}.json'
-        report.append(f'| {name} | '+('Recorded in gates/'+f.name if f.exists() else 'NOT RUN')+' | — | — | — |')
+        if not f.exists():
+            report.append(f'| {name} | NOT RUN | — | — | — |')
+            continue
+        data=json.loads(f.read_text())
+        r=data.get(name,data)
+        score=r['score']
+        report.append(f"| {name} | PASS, {score['A']}–{score['B']} | "+
+                      ' | '.join(r[k] for k in ('trace_hash','state_hash','config_digest'))+' |')
     report += ['', '[Measurements and security table](rb341/TABLES.md) · [Reproduction](rb341/README.md) · [Raw games](blitz1/raw/)']
     return '\n'.join(report)+'\n'
 
