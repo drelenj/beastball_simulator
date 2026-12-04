@@ -25,3 +25,13 @@ CHECKS BEFORE RELAUNCH (add to the gates evidence)
 
 DELIVERY
 Push codex/rb-3-42-drill2 (fix commits + checkpoint update), then push that commit to codex/drill-run-v2-2 to start the full run. Report the run id. Same RESULTS.md content as RB-3.42 Part D, plus the Archer release/hit/freeze shares per group.
+
+---
+LEAD DECISION (4 Dec 2026, after Codex's 39d2a7d report)
+The 90% release condition was mis-specified by the lead: it mixed "forcing works" with "how often a live possession
+lasts through a draw". Plumbing is proven by moment 2001/1831337 (192/192 released, hits and freezes, 129 strike
+replicates differ from hold). The shortfalls elsewhere are legitimate rule outcomes (scores, turnovers, targets
+entering a zone, insufficient freeze points), and they belong in the value of starting a draw. Gate overridden;
+full run dispatched by the lead on 39d2a7d: Actions run 47319751602 (workflow_dispatch, codex/rb-3-42-drill2).
+Watch items for the review: fitted scales (pilot hand-only slopes were carrier 0.03, Archer -0.09; a near-zero or
+negative scale would swamp or invert choices), choice shares at 0.70, and the Gauge.
