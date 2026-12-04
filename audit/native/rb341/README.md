@@ -8,7 +8,9 @@ book=audit/native/soak/ratings-0.4.xlsx
 sha256sum "$book"
 bash audit/native/rb341/run.sh "$book" 2
 python3.13 -m audit.native.rb341.report "$book"
+git fetch origin soak-results/FINAL2-47190760661
 python3.13 -m audit.native.rb341.verify
+bash audit/native/rb341/history.sh "$book"
 ```
 
 The second argument sets the number of lanes. The default is available CPU cores minus one, with a minimum of one. Each phase finishes before the next starts. The third argument optionally picks a starting phase, for example `03`. The trial checks existing records against the current roster digest, teams and seed before reuse. Every match launches in a fresh interpreter. Shard assignment and worker count never enter the config or match seed. Use the same lane count for all workers sharing a queue at one time.
