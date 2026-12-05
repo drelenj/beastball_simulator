@@ -139,7 +139,7 @@ def install(co, cfg):
         slots = getattr(port, 'tactics', {})
         attacking, defending = slots.get(team), slots.get(other)
         if attacking or defending:
-            from .plays import (BASE_ZONE, JET_DEPTH_M, JET_LANE_BUFFER_M, VERT_STOP_M,
+            from .plays import (BASE_ZONE, JET_RECEIVER_OFFSET_M, JET_LANE_BUFFER_M, VERT_STOP_M,
                                 ZONE_DROP, Play, assignment, base_zone_anchors,
                                 defense_positions, setup_positions, zone_anchors)
             attackers = [p.id for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,team)]
@@ -175,7 +175,7 @@ def install(co, cfg):
             if offense == 'JET' and abs(goal-x0) == 10. and r.kind == 'scrim':
                 side = -1 if port.play_mirror == 'M' else 1
                 play.jet = max(layout.keys() & set(attackers), key=lambda pid: side*(lanes[pid]-50.))
-                play.jet_lane = x0-sg*JET_DEPTH_M, 50.+side*(half+JET_LANE_BUFFER_M)
+                play.jet_lane = rx+sg*JET_RECEIVER_OFFSET_M, 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
                 r.clock_runs = True
             elif offense == 'JET':
@@ -325,8 +325,18 @@ def install(co, cfg):
         port = getattr(self, 'rb_port', None)
         play = getattr(port, 'active_play', None)
         coached = play is not None and r is not None and play.restart_id == r.native_id
-        if coached and play.jet and not play.jet_ready(self.s.players[play.jet]):
-            return False
+        if coached and play.jet:
+            from .ball_material import path
+            receiver = self.s.players[play.receiver]
+            material = (cfg.rb321_ball_drag_k,cfg.rb321_ball_bounce_h,
+                        cfg.rb321_ball_restitution,cfg.rb321_ball_roll_decel)
+            origin = r.x,r.y,self.s.players[taker].hand_height
+            flight = path((*origin,*velocity),material,self.s.ball.radius,1.,.005)
+            # The snap receiver waits at the designated spot. Use the
+            # closest point of the real material trajectory to his hands.
+            secure_s = min(flight,key=lambda point: math.dist(point[1:],(*play.receiver_spot,receiver.hand_height)))[0]
+            if not play.jet_ready(self.s.players[play.jet],secure_s):
+                return False
         if f and cfg.neutral_snap_hold:
             intruder = lane_intruder(self.s, r)
             if intruder is not None:
@@ -334,6 +344,10 @@ def install(co, cfg):
                 return False
         ok = old_release(self, taker, velocity, *a, **kw)
         if ok and coached:
+            if play.jet:
+                # The designated receiver gets the ordinary intended-pass
+                # hands-set signal for the called snap.
+                port.m.pass_signal = (play.receiver,r.ready_at if r.ready_at is not None else self.s.now)
             play.on_snap(self)
         if ok and f:
             self.rb310_hold = dict(origin=(f['line_x'], 50.), restart_id=r.native_id, receiver=f['receiver'], snapper=f['snapper'], receiver_xy=f['receiver_xy'], log_index=len(self.log),

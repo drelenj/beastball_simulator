@@ -28,7 +28,7 @@ def schedule(pilot=False):
 
 def drive_scene(scenario, offense, defense, mirror, seed, *, record=False, book=None):
     spot = SCENARIOS[scenario]
-    spec = dict(schema=SCHEMA,phase='dead',
+    spec = dict(schema=SCHEMA,phase='dead',archer_horizon_ms=MAX_LIVE_MS,
                 state=dict(now=60000,period=1,live_ms=60000,game_ms=540000,
                            possession_ms=30000,tackle_count=0,score={'A':0,'B':0},
                            owner='A',ends={'A':0.,'B':100.}),
@@ -87,6 +87,33 @@ def summary(rows, origin, start_live, event_live, event_x, reason):
                 interceptions=interceptions(rows),
                 arrows=sum(row['event']=='arrow_release' for row in rows),
                 freezes=sum(row['event']=='freeze' for row in rows))
+
+
+def archer_summary(rows, authority):
+    totals = {team: dict(arrows=0, freezes=0, carrier_freezes=0, off_ball_freezes=0,
+                         freeze_fumbles=0, freeze_turnovers=0,
+                         freeze_points_left=authority.remaining(team)[1]) for team in ('A','B')}
+    arrows = {}
+    loose_from = None
+    for row in rows:
+        kind, data = row['event'],row['data']
+        if kind == 'arrow_release':
+            team = data['player'].split(':',1)[0]
+            arrows[data['arrow']] = team
+            totals[team]['arrows'] += 1
+        elif kind == 'freeze' and data.get('arrow') in arrows:
+            team = arrows[data['arrow']]
+            totals[team]['freezes'] += 1
+            carrier = data['was_carrier']
+            totals[team]['carrier_freezes' if carrier else 'off_ball_freezes'] += 1
+            if carrier:
+                totals[team]['freeze_fumbles'] += 1
+                loose_from = team
+        elif loose_from and kind in ('control','restart_awarded','goal','foul_award'):
+            owner = data['player'].split(':',1)[0] if kind == 'control' else data.get('team')
+            totals[loose_from]['freeze_turnovers'] += owner == loose_from
+            loose_from = None
+    return totals
 
 
 def run(scenario,offense,defense,mirror,seed,*,book=None):
@@ -168,7 +195,7 @@ def run(scenario,offense,defense,mirror,seed,*,book=None):
                            and r['data']['restart_id']==first_restart]
     drive['directives'] = [r for r in rows if r['event'].startswith('play_directive_')]
     violations = [r for r in rows if r['event']=='snap_violation']
-    jet = [dict(r,data=dict(r['data'])) for r in rows if r['event'] in ('jet_snap','jet_shovel','jet_carry')]
+    jet = [dict(r,data=dict(r['data'])) for r in rows if r['event'] in ('jet_snap','jet_snap_secure','jet_exchange','jet_carry')]
     for r in jet:
         if r['event']=='jet_snap':
             formation = next(x for x in e.log if x['event']=='scrimmage_formation'
@@ -178,7 +205,7 @@ def run(scenario,offense,defense,mirror,seed,*,book=None):
     return dict(scenario=scenario,offense=offense,defense=defense,mirror=mirror,seed=seed,
                 trace_hash=result['trace_hash'],state_hash=result['state_hash'],
                 config_digest=result['config_digest'],first_play=first,drive=drive,
-                snap_violations=violations,jet=jet,cpu_s=process_time()-cpu,steps=driver.steps)
+                snap_violations=violations,jet=jet,archer=archer_summary(rows,e.rb),cpu_s=process_time()-cpu,steps=driver.steps)
 
 
 def main():

@@ -6,6 +6,10 @@ from native.cognition import MotorCommand
 
 
 HANDOFF_MS = 150
+def handoff_delay_ms(ball_handling):
+    return round(HANDOFF_MS * (1.35 - .5 * ball_handling))
+
+
 CONTACT_EPS_M = 1e-6  # Same geometric tolerance as C3 body contact.
 APPROACH_OVERLAP_M = .08  # C3 locomotion's existing near-target deadband.
 
@@ -85,7 +89,7 @@ class HandoffBlock:
             reason = self.handoff_reason(actor, target)
             if actor.id in p.pending:
                 reason = reason or 'resource_busy'
-            release = s.now + round(HANDOFF_MS * (1.35 - .5 * actor.a.ball_handling))
+            release = s.now + handoff_delay_ms(actor.a.ball_handling)
             resource = 'ball'
         else:
             reason = self.block_reason(actor, target)

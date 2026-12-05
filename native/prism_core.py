@@ -259,9 +259,9 @@ def carrier(menu, view, belief, tracks, base, record):
     finish_fix = paired.enabled(view,'carry_finish')
     threats = paired.opponents(view,tracks) if pass_fix or finish_fix else ()
     routes = paired.near_goal_routes(view,threats,view.zone_elapsed_ms) if finish_fix else None
-    from .play_options import shovel_option
-    shovel = shovel_option(view, tracks, base) if getattr(view,'play_directive',None) else None
-    choices = [shovel] if shovel is not None else []
+    from .play_options import jet_exchange_option
+    exchange = jet_exchange_option(view, tracks, base) if getattr(view,'play_directive',None) else None
+    choices = [exchange] if exchange is not None else []
     if routes:
         for aim, value, _ in routes:
             choices.append(Option(proposed(base,'carry',aim=aim),value,'playmaking','carry_mouth'))
@@ -345,9 +345,9 @@ def carrier(menu, view, belief, tracks, base, record):
     # Keep the existing exit if the perceived scoring route has insufficient
     # time. The official zone clock still adjudicates the live race.
     context = {} if finish_eta is None else {'planned_finish_eta_s': finish_eta}
-    picked, _ = RB.zone_behavior(displayed(view), belief, picked, context)
-    if selected.label == 'play:JET_SHOVEL':
+    if selected.label == 'play:JET_EXCHANGE':
         return picked
+    picked, _ = RB.zone_behavior(displayed(view), belief, picked, context)
     if picked.kind == 'pass':
         return passing(menu, view, picked, tracks)
     if picked.kind in ('shoot', 'stretch'):

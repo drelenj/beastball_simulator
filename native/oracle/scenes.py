@@ -86,14 +86,36 @@ def scene(source, *, build=None, tactics=None, mirror='N', record=True, book=Non
     tracker.goal = dict(state.ends)
     tracker.ball_xy = (state.ball.x, state.ball.y)
     tracker.pp = state.owner
-    engine.rb.possession = state.owner
-    engine.rb.period = state.period
+    if state.restart:
+        engine.rb.enter_period(state.period)
+        engine.rb.possession = None
+    else:
+        engine.rb.possession = state.owner
+        engine.rb.period = state.period
     if state.ball.carrier:
         tracker.tc = state.owner
         tracker.dp_team, tracker.dp_holder = state.owner, state.ball.carrier
         tracker.unc_team, tracker.unc_start = state.owner, state.now - tracker.cfg.direct_possession_threshold_ms
         tracker.ball_status = 'direct'
     assign(tracker, spec.get('possession', {}), POSSESSION_FIELDS)
+    if state.restart:
+        engine.native_sync()
+        limits = dict(zip(('arrows','freezes'),engine.rb.quota_limits(),strict=True))
+        for team, values in spec.get('archer_remaining', {}).items():
+            if team not in engine.rb.quotas:
+                raise ValueError(f'unknown Archer team {team!r}')
+            for key, remaining in values.items():
+                if key not in limits or type(remaining) is not int or not 0<=remaining<=limits[key]:
+                    raise ValueError(f'invalid Archer budget override {team}/{key}')
+                engine.rb.quotas[team][key] = limits[key]-remaining
+        engine.native_sync()
+    elif 'archer_remaining' in spec:
+        raise ValueError('Archer budget overrides require a restart')
+    if 'archer_horizon_ms' in spec:
+        duration = spec['archer_horizon_ms']
+        if type(duration) is not int or duration<=0:
+            raise ValueError('invalid Archer opportunity horizon')
+        port.archer_scene_end_live_ms = state.live_ms+duration
     if tactics is not None and state.restart:
         engine.rb_form_restart()
     port.platform_motor(0)

@@ -582,7 +582,10 @@ class NativePort:
                 from .archer_cycle import cycle_ms
                 draw_ms, aim_ms = cycle_ms(p.a.strength,p.a.archery_accuracy)
                 delay = draw_ms + aim_ms
-            if self.config.version == 'native-rb/3' and kind in ('pass', 'shoot'):
+            if intent.technique == 'jet_toss':
+                from .rulebook.handoff_block import handoff_delay_ms
+                delay = handoff_delay_ms(p.a.ball_handling)
+            elif self.config.version == 'native-rb/3' and kind in ('pass', 'shoot'):
                 delay = self.own_release_ms(p)
             wait = intent.wait_ms if self.prism_core and kind == 'pass' else 0
             if not 0 <= wait <= self.decision_interval_ms(p.id):
@@ -633,6 +636,9 @@ class NativePort:
         if p:
             if getattr(self.config,'archer_cycle',False) and p['cmd'].intent.kind=='draw_release':
                 self.m.s.players[pid].rb_archer_cycle = None
+            intent = p['cmd'].intent
+            if intent.technique in ('jet_handoff','jet_toss') and (status.startswith('rejected') or status=='interrupted'):
+                self.m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=status)
             cmd=p['cmd'];o=C.PhysicalOutcome(cmd.command_id+'/outcome',cmd.command_id,status,self.m.s.now)
             self.outcomes.append(o);self.feedback.setdefault(pid,[]).append((o.outcome_id,status+':'+cmd.intent.kind,o.resolved_ms))
 
@@ -678,7 +684,7 @@ class NativePort:
             angle=math.degrees(math.acos(max(-1,min(1,dot/max(sizes,1e-9)))))
             if angle>60:self.resolve(pid,'rejected_geometry');continue
             self.release_log.append(dict(command_id=pend['cmd'].command_id,intent_id=i.intent_id,angle=angle,speed=release_speed,height=i.height,target=i.target))
-            if self.prism_core and i.technique:
+            if self.prism_core and i.technique and i.technique != 'jet_toss':
                 e.emit('prism_delivery','RB-3.25',player=pid,technique=i.technique,wait=i.wait_ms)
             if self.individuation and i.kind != 'restart_pass':
                 touch = p.native_individual['touch']
@@ -700,6 +706,23 @@ class NativePort:
                     yaw=math.radians(m.rng['ball'].uniform(-math.sqrt(3)*sd,math.sqrt(3)*sd))
                 else:yaw=m.rng['ball'].gauss(0,math.radians((1-.7)*3))
                 vx,vy,vz=new;new=(vx*math.cos(yaw)-vy*math.sin(yaw),vx*math.sin(yaw)+vy*math.cos(yaw),vz)
+                if i.technique == 'jet_toss':
+                    from .rulebook.ball_material import path
+                    from .rulebook.plays import JET_TOSS_LIMIT_S
+                    target = s.players[i.target]
+                    cfg = self.config
+                    material = (cfg.rb321_ball_drag_k,cfg.rb321_ball_bounce_h,
+                                cfg.rb321_ball_restitution,cfg.rb321_ball_roll_decel)
+                    still_in_stride = any(
+                        math.dist((x,y,z),(target.x+t*target.vx,target.y+t*target.vy,
+                                           target.z+.60*target.a.height)) <= target.radius+.25
+                        for t,x,y,z in path((*origin,*new),material,s.ball.radius,JET_TOSS_LIMIT_S,.005)
+                        if .0 < t <= JET_TOSS_LIMIT_S+1e-9)
+                    if (not target.eligible(s.now) or target.speed<1. or
+                            ans[1]>JET_TOSS_LIMIT_S or not still_in_stride):
+                        self.resolve(pid,'rejected_jet_stride')
+                        continue
+                    e.emit('prism_delivery','RB-3.25',player=pid,technique=i.technique,wait=i.wait_ms)
                 ok=e.release(pid,new,'shot' if i.kind=='shoot' else 'dribble' if i.kind=='dribble' else 'pass',i.target)
             if ok and i.kind in ('shoot','pass') and ('keeper_interrupt' in getattr(self.config,'rb333',()) or 'field_interrupt' in getattr(self.config,'rb333',())):
                 from .ladder import release_listeners

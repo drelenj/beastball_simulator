@@ -262,14 +262,29 @@ class RulebookPort(NativePort):
                     extra['play_directive'] = play.presnap(pid)
                     if pid == fm['snapper']:
                         extra['jet_wait'] = play.jet_stage == 'set'
-                elif not extra['snap_hold'] and v.signals.phase=='live':
-                    extra['play_directive'] = play.directive(pid, sb.carrier)
-                    if play.snap_in_flight and extra['play_directive'] is not None:
+                else:
+                    job = play.directive(pid,sb.carrier)
+                    exchange = job is not None and job[0]=='JET_EXCHANGE' and v.holds_ball
+                    if exchange:
+                        # Own control establishes live play. The catch reaction
+                        # can use its current sighting of the assigned runner.
+                        latest = self.frames[pid][-1] if self.frames.get(pid) else None
+                        runner = next((t for t in latest.tracks if t.entity==job[1]),None) if latest and latest.captured_ms==now else None
+                        if runner is not None:
+                            tracks = tuple(t for t in b.tracks if t.entity!=runner.entity)+(runner,)
+                            v,b = dataclass_replace(v,tracks=tracks),dataclass_replace(b,tracks=tracks)
+                        v = dataclass_replace(v,restart=None,signals=dataclass_replace(v.signals,phase='live'))
+                    if not extra['snap_hold'] and v.signals.phase=='live':
+                        extra['play_directive'] = job
+                    if play.snap_in_flight and extra.get('play_directive') is not None:
                         extra['snap_flight_receiver'] = (play.receiver,play.attack,*play.receiver_spot)
             extra['own_release_ms'] = extra['pass_release_ms'] = self.own_release_ms(me_)
             if self.public_archery_budget:
                 law = e_.rb
                 horizon = max(0,self.m.s.game_ms)
+                scene_end = getattr(self,'archer_scene_end_live_ms',None)
+                if scene_end is not None:
+                    horizon = min(horizon,max(0,scene_end-self.m.s.live_ms),self.m.s.possession_ms)
                 elapsed, count = getattr(e_,'rb_possession_durations',{}).get(v.team,(blitz.PRIOR_POSSESSION_MS,1))
                 v = dataclass_replace(v,archery_budget=blitz.PublicBudget(horizon,
                     tuple((team,*law.remaining(team)) for team in ('A','B')),elapsed/count))

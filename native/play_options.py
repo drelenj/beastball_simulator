@@ -18,31 +18,39 @@ def goal_side(view, track):
     return track.x+dx*scale,track.y+dy*scale
 
 
-def shovel_option(view, tracks, base):
-    from .cognition import in_own_zone
+def jet_exchange_option(view, tracks, base):
+    from math import dist
     from .prism_core import Option, proposed
-    from .rulebook.plays import JET_TARGET_RANGE_M
+    from .rulebook.handoff_block import handoff_delay_ms
+    from .rulebook.plays import JET_TOSS_AIM_S
+    from .turnovers import projected
 
     directive = getattr(view,'play_directive',None)
-    if not directive or directive[0] != 'JET_SHOVEL':
+    if not directive or directive[0] != 'JET_EXCHANGE' or view.body is None:
         return None
-    jet = next((t for t in tracks if t.entity == directive[1] and t.team == view.team), None)
-    if jet is None:
+    runner = next((t for t in tracks if t.entity==directive[1] and t.team==view.team),None)
+    if runner is None or (runner.entity,'red') in getattr(view,'status_indicators',()):
         return None
-    distance = hypot(jet.x-view.x, jet.y-view.y)
-    if not .4 <= distance <= JET_TARGET_RANGE_M:
-        return None
-    # A low, short delivery. Use the standard motor Touch path for realised speed.
-    speed = min(view.max_throw_speed, max(8., 2.5*distance))
-    flight = distance/speed
-    from .prism_registry import forecast_factor
-    ratings = dict(view.registry_ratings)
-    horizon = (flight+view.pass_release_ms/1000.)*forecast_factor(ratings.get('playmaking',.7))
-    aim = (max(1.,min(99.,jet.x+jet.vx*horizon)),max(1.,min(99.,jet.y+jet.vy*horizon)))
-    if in_own_zone(view.team,*aim,view) and not in_own_zone(view.team,view.x,view.y,view):
-        return None
-    return Option(proposed(base,'pass',jet.entity,aim,speed=speed,height=1.4,technique='jet_shovel'),
-                  DIRECTIVE_VALUE,'playmaking','play:JET_SHOVEL')
+    delay = handoff_delay_ms(dict(view.own_skills).get('ball_handling',.7))/1000.
+    release_xy = view.x+view.body.vx*delay,view.y+view.body.vy*delay
+    reach = view.body.reach+dict(view.body_reach).get(runner.entity,view.body.reach)
+    runner_height = dict(view.body_height).get(runner.entity,view.body.height)
+    hand_height = view.body.z+.62*view.body.height
+    contact = projected(runner,view,delay)
+    gap = dist((*release_xy,hand_height),(*contact,.62*runner_height))
+    if view.rb3_handoff_block_enabled and gap <= reach+.1075:
+        intent = proposed(base,'handoff',runner.entity,technique='jet_handoff')
+    else:
+        if hypot(runner.vx,runner.vy)<1.:
+            return None
+        chest = .60*runner_height
+        aim = projected(runner,view,delay+JET_TOSS_AIM_S)
+        distance = dist((*release_xy,hand_height),(*aim,chest))
+        speed = distance/JET_TOSS_AIM_S*1.04+.2
+        if distance<.05 or speed>view.max_throw_speed:
+            return None
+        intent = proposed(base,'pass',runner.entity,aim,speed=speed,height=chest,technique='jet_toss')
+    return Option(intent,DIRECTIVE_VALUE,'playmaking','play:JET_EXCHANGE')
 
 
 def pass_nearby(view, belief, tracks):
@@ -88,12 +96,12 @@ def directive_option(view, belief, tracks, base, record):
         from .cognition import Track
         pid, team, x, y = snap_receiver
         carrier = Track(pid,team,'field',x,y,0.,0.,view.delivered_ms)
-    if job in ('JET_MOTION','JET_FOLLOW','JET_CROSS'):
+    if job in ('JET_MOTION','JET_FOLLOW','JET_CROSS','JET_RECEIVE'):
         if job == 'JET_FOLLOW':
             t = next((t for t in tracks if t.entity == mark), None)
             if t is not None:
                 position = (position[0],t.y)
-        kind = 'support' if job == 'JET_CROSS' else 'restart_position'
+        kind = 'support' if job == 'JET_CROSS' else 'receive' if job == 'JET_RECEIVE' else 'restart_position'
         return Option(proposed(base,kind,aim=position),DIRECTIVE_VALUE,
                       'defending' if job == 'JET_FOLLOW' else 'playmaking','play:'+job), True
     if job == 'VERT':

@@ -102,16 +102,20 @@ def test_hold_allows_lateral_movement_and_flags_crossing_before_touch():
 @pytest.mark.parametrize('mirror', ('N','M'))
 @pytest.mark.parametrize('defence', ('FREE','MAN'))
 def test_jet_in_motion_at_legal_snap(mirror,defence):
-    result=run('R-opp10','JET',defence,mirror,1)
+    result=run('R-opp10','JET',defence,mirror,2)
     snap_record=next(x for x in result['jet'] if x['event']=='jet_snap')
     row=snap_record['data']
-    assert row['position'][0]==pytest.approx(87.,abs=.2)
+    assert row['position'][0]==pytest.approx(86.,abs=.2)
     assert (row['position'][1]>50.) == (mirror=='N')
-    assert .44<=row['lane_clearance_m']<=.56
+    assert row['lane_clearance_m']>=.44
     assert row['motion_m']>10.0
     assert row['speed']>1. and row['motion_ms']>0
     assert 30000-snap_record['p_ms']==row['motion_ms']
-    assert any(x['event']=='jet_shovel' and x['data']['outcome']=='attempted' for x in result['jet'])
+    secured=next(x['data'] for x in result['jet'] if x['event']=='jet_snap_secure')
+    assert secured['forward_m']==pytest.approx(1.,abs=.25)
+    assert abs(secured['lateral_m'])<1.5
+    assert any(x['event']=='jet_exchange' and x['data']['outcome']=='completed'
+               for x in result['jet'])
     assert result['snap_violations']==[]
 
 

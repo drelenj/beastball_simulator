@@ -1,20 +1,22 @@
 """Coach formation and directive lifecycle. PRISM owns all live movement."""
 from dataclasses import dataclass, field
 from functools import lru_cache
-from math import hypot, sqrt
+from math import dist, hypot, sqrt
 
 DURATION_MS = 4000
 VERT_STOP_M = 21.
 MARGIN_M = 1.
 STRONG = (55., 57., 59., 61., 63.)
 WEAK = (45., 43., 41., 39.)
-JET_DEPTH_M = 3.
+JET_RECEIVER_OFFSET_M = 1.
 JET_LANE_BUFFER_M = .5
 JET_STAGING_TOLERANCE_M = .2
 JET_RELEASE_TOLERANCE_M = .06
-JET_TIMING_WINDOW_M = 2.
+JET_TIMING_WINDOW_M = 4.
 JET_TIMING_STEP_MS = 10
-JET_TARGET_RANGE_M = 8.
+JET_TOSS_LIMIT_S = .35
+JET_TOSS_AIM_S = .24
+JET_CLEARANCE_PAD_S = .12
 JET_RUN_THROUGH_M = 2.5
 OFFENSE = ('FREE', 'VERT', 'BLOCK')
 BASE_ZONE = 'BASE_ZONE'
@@ -110,7 +112,9 @@ class Play:
     jet_last_pos: tuple | None = None
     jet_motion_m: float = 0.
     jet_stage: str = 'set'
-    shovel_selected: bool = False
+    exchange_kind: str | None = None
+    exchange_release_ms: int | None = None
+    exchange_origin: tuple | None = None
     observed_to: int | None = None
     jet_first_x: float | None = None
     jet_furthest_x: float | None = None
@@ -119,12 +123,20 @@ class Play:
     secured: bool = False
     ended: set = field(default_factory=set)
 
-    def jet_ready(self, player):
-        x, y = self.jet_lane
+    def jet_ready(self, player, secure_s):
+        x,y = self.jet_lane
         side = 1 if y > 50. else -1
-        distance = side*(player.y-y)
-        return (self.jet_stage == 'staging' and abs(player.x-x) <= JET_STAGING_TOLERANCE_M
-                and abs(distance) <= JET_RELEASE_TOLERANCE_M)
+        # Release when the moving runner is one snap flight from y=50.
+        # Keep the snap corridor clear even if a slower runner is short.
+        offset = side*(player.y-50.)
+        speed = -side*player.vy
+        clearance = abs(y-50.)
+        # Let the snap get past the runner's extended hands before he
+        # reaches the centreline. The bodies can be level while his hands
+        # remain on the approach side at the receiver's secure instant.
+        desired = max(clearance,speed*(secure_s+JET_CLEARANCE_PAD_S))
+        return (self.jet_stage == 'staging' and speed > 0. and abs(player.x-x) <= JET_STAGING_TOLERANCE_M
+                and clearance-JET_RELEASE_TOLERANCE_M <= offset <= desired+JET_RELEASE_TOLERANCE_M)
 
     def jet_timing_step(self, player, span):
         if self.jet_stage == 'staging' and abs(player.y-self.jet_lane[1]) <= JET_TIMING_WINDOW_M:
@@ -141,7 +153,7 @@ class Play:
             if self.jet_stage == 'set':
                 aim = depth_x, self.jet_origin[1]
             else:
-                aim = self.jet_lane
+                aim = self.cross_aim()
             return 'JET_MOTION', None, aim
         if self.marks.get(pid) == self.jet and self.defense == 'MAN':
             return 'JET_FOLLOW', self.jet, self.fallback[pid]
@@ -163,40 +175,80 @@ class Play:
                     motion_m=self.jet_motion_m,
                     position=[p.x,p.y],speed=p.speed,lane_clearance_m=abs(p.y-50.)-abs(self.jet_lane[1]-50.)+JET_LANE_BUFFER_M)
 
+    def exchange_event(self, engine, outcome, row, *, kind=None, **extra):
+        runner = engine.s.players[self.jet]
+        distance = 0. if self.exchange_origin is None else dist(self.exchange_origin,row['ball'])
+        flight = 0 if self.exchange_release_ms is None else row['t_ms']-self.exchange_release_ms
+        engine.emit('jet_exchange','RB-3.43d',restart_id=self.restart_id,outcome=outcome,
+                    kind=self.exchange_kind if kind is None else kind,runner_speed_mps=runner.speed,
+                    flight_ms=flight,flight_m=distance,**extra)
+
     def update_jet(self, engine, events):
         s = engine.s
+        toss_delivery = False
         for row in events:
             event, data = row['event'], row['data']
-            if self.jet_stage == 'snap' and event == 'control' and data.get('player') != self.receiver:
-                self.jet_stage = 'freelance'
-                engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='snap_other_control')
-            elif self.jet_stage == 'snap' and event == 'play_directive_decision' and data.get('job') == 'JET_SHOVEL':
-                self.shovel_selected = data['chosen']
-                if not self.shovel_selected:
+            if event == 'prism_delivery' and data.get('player') == self.receiver:
+                toss_delivery = data.get('technique') == 'jet_toss'
+            if self.jet_stage == 'snap' and event == 'control':
+                if data.get('player') == self.receiver:
+                    receiver, runner = (s.players[pid] for pid in (self.receiver,self.jet))
+                    sign = s.attack_sign(self.attack)
+                    engine.emit('jet_snap_secure','RB-3.43d',restart_id=self.restart_id,
+                                runner_speed_mps=runner.speed,forward_m=sign*(runner.x-receiver.x),
+                                lateral_m=runner.y-receiver.y,secure_ms=row['t_ms'])
+                    # A receiver who feels his own catch may act on the already
+                    # called exchange without waiting for a new deliberation cycle.
+                    engine.rb_port.reflex_pending[self.receiver] = (row['t_ms']-1,'jet_snap_secure')
+                else:
                     self.jet_stage = 'freelance'
-                    engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='fallback',
-                                offered=data['offered'])
+                    self.exchange_event(engine,'snap_other_control',row,player=data.get('player'))
+            elif self.jet_stage == 'snap' and event == 'play_directive_decision' and data.get('job') == 'JET_EXCHANGE':
+                if not data['chosen']:
+                    self.jet_stage = 'freelance'
+                    self.exchange_event(engine,'fallback',row,offered=data['offered'])
+            elif self.jet_stage == 'snap' and event == 'handoff_start' and data.get('giver') == self.receiver:
+                self.exchange_kind = 'handoff'
+                self.jet_stage = 'exchange'
+                self.exchange_event(engine,'attempted',row)
             elif self.jet_stage == 'snap' and event == 'release' and data.get('player') == self.receiver:
-                self.jet_stage = ('shovel' if self.shovel_selected and data.get('kind') == 'pass'
-                                  and data.get('target') == self.jet else 'freelance')
-                if self.jet_stage == 'shovel':
-                    engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='attempted')
-            elif self.jet_stage == 'shovel' and event == 'control':
-                player = data['player']
-                outcome = ('completed' if player == self.jet else
-                           'intercepted' if s.players[player].team != self.attack else 'dropped')
+                if toss_delivery and data.get('kind') == 'pass' and data.get('target') == self.jet:
+                    self.exchange_kind = 'toss'
+                    self.jet_stage = 'exchange'
+                    self.exchange_release_ms, self.exchange_origin = row['t_ms'], tuple(row['ball'])
+                    self.exchange_event(engine,'attempted',row)
+                else:
+                    self.jet_stage = 'freelance'
+                    self.exchange_event(engine,'fallback',row,reason='ball_released_before_exchange')
+            elif self.jet_stage in ('snap','exchange') and event == 'jet_exchange_rejected' and data.get('player') == self.receiver:
+                self.jet_stage = 'freelance'
+                self.exchange_event(engine,'fallback',row,reason=data['reason'])
+            elif self.jet_stage == 'exchange':
+                if self.exchange_kind == 'handoff' and event in ('handoff_complete','handoff_fumble'):
+                    outcome = 'completed' if event == 'handoff_complete' else 'dropped'
+                elif self.exchange_kind == 'toss' and event == 'control':
+                    player = data['player']
+                    timely = row['t_ms']-self.exchange_release_ms <= JET_TOSS_LIMIT_S*1000
+                    outcome = ('completed' if timely and player == self.jet else
+                               'intercepted' if s.players[player].team != self.attack else 'dropped')
+                elif self.exchange_kind == 'toss' and event in ('boundary','restart_awarded','touch'):
+                    outcome = 'dropped'
+                else:
+                    continue
                 self.jet_stage = 'carry' if outcome == 'completed' else 'freelance'
-                engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome=outcome)
+                self.exchange_event(engine,outcome,row)
                 if outcome == 'completed':
                     self.start_ms = row['live_ms']
                     self.jet_first_x = self.jet_furthest_x = row['ball'][0]
-            elif self.jet_stage == 'shovel' and event in ('boundary','restart_awarded'):
-                self.jet_stage = 'freelance'
-                engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='dropped')
             if self.jet_stage == 'carry' and (event in ('restart_awarded','goal','tackle_count','boundary')
                     or event == 'release' and data.get('player') == self.jet
                     or event == 'control' and data.get('player') != self.jet):
                 self.end_jet(engine, event, row['ball'][0])
+        if (self.jet_stage == 'exchange' and self.exchange_kind == 'toss'
+                and s.now-self.exchange_release_ms >= JET_TOSS_LIMIT_S*1000):
+            self.jet_stage = 'freelance'
+            self.exchange_event(engine,'dropped',dict(t_ms=s.now,ball=(s.ball.x,s.ball.y,s.ball.z)),
+                                reason='no_control_within_stride')
         if self.jet_stage == 'carry':
             if s.ball.carrier != self.jet:
                 self.end_jet(engine, 'loose', s.players[self.jet].x)
@@ -266,16 +318,19 @@ class Play:
             engine.emit('play_directive_end','RB-3.43',player=pid,restart_id=self.restart_id,reason=reason)
 
     def directive(self, pid, carrier=None):
-        if self.jet and self.jet_stage in ('snap', 'shovel'):
+        if self.jet and self.jet_stage in ('snap', 'exchange'):
             if pid == self.jet and carrier != self.jet:
                 return 'JET_CROSS', None, self.cross_aim()
-            if pid == self.receiver and carrier == pid and self.jet_stage == 'snap':
-                return 'JET_SHOVEL', self.jet, ()
+            if pid == self.receiver and self.jet_stage == 'snap':
+                if carrier == pid:
+                    return 'JET_EXCHANGE', self.jet, ()
+                if self.snap_in_flight:
+                    return 'JET_RECEIVE', self.jet, self.receiver_spot
         if pid in self.ended:
             return None
         if not self.attack_ended and pid in self.rails and pid != carrier:
             if self.jet:
-                if pid not in (self.jet,self.receiver) and self.jet_stage in ('snap','shovel'):
+                if pid not in (self.jet,self.receiver) and self.jet_stage in ('snap','exchange'):
                     return 'BLOCK',self.receiver,self.receiver_spot
                 if self.jet_stage == 'carry':
                     return 'BLOCK',self.jet,()

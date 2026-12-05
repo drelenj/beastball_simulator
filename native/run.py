@@ -129,6 +129,8 @@ class MatchDriver:
                     and 'drill_strike_value' in record):
                 port.pending[pid]['drill_strike_value'] = record['drill_strike_value']
             if admission['status'] == 'rejected':
+                if intent.technique in ('jet_handoff','jet_toss'):
+                    m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=admission.get('reason','admission'))
                 port.feedback.setdefault(pid, []).append(
                     (intent.intent_id+'/rejected','rejected_'+admission.get('reason','unknown')+':'+intent.kind,now))
             if port.individuation:

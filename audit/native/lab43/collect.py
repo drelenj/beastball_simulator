@@ -20,6 +20,10 @@ METRICS = {
     'Drive points':lambda r:r['drive']['points'],
     'Score rate':lambda r:r['drive']['points']>0,
     'Carry-goal rate':lambda r:any(x['team']=='A' and x['method']=='carry' for x in r['drive']['score']),
+    **{f'{team} Archer {metric.replace("_"," ")}':
+       (lambda r,team=team,metric=metric:r['archer'][team][metric])
+       for team in ('A','B') for metric in ('arrows','freezes','carrier_freezes','off_ball_freezes',
+                                          'freeze_fumbles','freeze_turnovers','freeze_points_left')},
     **{f'{reason} rate':(lambda r,reason=reason:r['drive']['end_reason']==reason)
        for reason in ('tackle','interception','out_of_bounds','fumble','play_clock','other_turnover')},
 }
@@ -87,20 +91,36 @@ def render(records,pilot):
         offered,chosen = counts[job,'offered'],counts[job,'chosen']
         lines.append(f"| {job} | {counts[job,'turns']} | {offered} | {chosen} | {offered-chosen} | {counts[job,'turns']-offered} |")
     jets = [e for row in records.values() for e in row.get('jet',())]
-    lines.extend(['','## JET','',
-                  '| Defence | Drives with JET snap | First motion m | Formation to snap ms | Shovels attempted | Completed | Intercepted | Dropped | Carrier metres |',
-                  '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'])
+    lines += ['', '## JET first snap', '',
+              '| Defence | Snaps | Motion m | Formation to snap ms | Lane clearance m | Runner m/s at snap secure | Forward at secure m | Lateral at secure m (absolute) | Fallback | Other snap control |',
+              '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
+    exchange_lines = ['','| Defence | Exchange | Attempts | Completed | Intercepted | Dropped | Runner release m/s | Flight ms | Flight m |',
+                      '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
+    number = lambda xs: estimate(xs) if xs else '—'
     for defense in ('FREE','MAN'):
-        drives = [row for key,row in records.items() if key[1:3]==('JET',defense)]
-        events = [e for row in drives for e in row.get('jet',())]
-        snaps = [snap for row in drives if (snap := next((e['data'] for e in row.get('jet',())
-                                                         if e['event']=='jet_snap'),None)) is not None]
-        shovels = Counter(e['data']['outcome'] for e in events if e['event']=='jet_shovel')
-        carries = [e['data']['metres'] for e in events if e['event']=='jet_carry']
-        number = lambda xs: estimate(xs) if xs else '—'
-        stats = [len(snaps),number([e['motion_m'] for e in snaps]),number([e['motion_ms'] for e in snaps]),
-                 *(shovels[k] for k in ('attempted','completed','intercepted','dropped')),number(carries)]
+        first = []
+        for key,row in records.items():
+            if key[1:3] != ('JET',defense):
+                continue
+            snap = next((e['data'] for e in row['jet'] if e['event']=='jet_snap'),None)
+            if snap:
+                first.extend(e for e in row['jet'] if e['data']['restart_id']==snap['restart_id'])
+        snaps = [e['data'] for e in first if e['event']=='jet_snap']
+        secures = [e['data'] for e in first if e['event']=='jet_snap_secure']
+        outcomes = [e['data'] for e in first if e['event']=='jet_exchange']
+        stats = [len(snaps), *(number([e[k] for e in snaps]) for k in ('motion_m','motion_ms','lane_clearance_m')),
+                 *(number([e[k] for e in secures]) for k in ('runner_speed_mps','forward_m')),
+                 number([abs(e['lateral_m']) for e in secures]),
+                 *(sum(e['outcome']==k for e in outcomes) for k in ('fallback','snap_other_control'))]
         lines.append('| '+defense+' | '+' | '.join(map(str,stats))+' |')
+        for kind in ('handoff','toss'):
+            by_kind = [e for e in outcomes if e['kind']==kind]
+            terminal = [e for e in by_kind if e['outcome'] in ('completed','intercepted','dropped')]
+            stats = [*(sum(e['outcome']==k for e in by_kind) for k in ('attempted','completed','intercepted','dropped')),
+                     number([e['runner_speed_mps'] for e in by_kind if e['outcome']=='attempted']),
+                     number([e['flight_ms'] for e in terminal]),number([e['flight_m'] for e in terminal])]
+            exchange_lines.append('| '+' | '.join(map(str,(defense,kind,*stats)))+' |')
+    lines += exchange_lines
     jet_endings = Counter(e['data']['outcome'] for e in jets if e['event']=='jet_carry')
     lines += ['', 'JET carrier endings. ' + ', '.join(f'{k} {v}' for k,v in sorted(jet_endings.items()))]
     lines += ['', 'Directive endings by reason. ' + ', '.join(f'{k} {v}' for k,v in sorted(endings.items())), '',
