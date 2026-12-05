@@ -1,27 +1,30 @@
 """Generate the role-wise median starters from the pinned NBL workbook."""
 from dataclasses import replace
 from hashlib import sha256
+from functools import cache
 import json
 from pathlib import Path
 from statistics import median
 
 from openpyxl import load_workbook
 from audit.native.soak.run import BOOK, config, FINAL2
-from native.nbl_roster import PHYSICAL, NEUTRAL_TECHNICAL
+from native.nbl_roster import PHYSICAL, NEUTRAL_TECHNICAL, HISTORICAL_BOOK_SHA, K10_BOOK_SHA
 from native.roster import load_rows, RATINGS, OPTIONAL_RATINGS
 from native.oracle.snapshot import Build
 
-BOOK_SHA = '47b48af7a19035428d517582370fa1782b542980c783edf3dfb20619cf437fba'
+BOOK_SHA = K10_BOOK_SHA
 MEDIANS = Path(__file__).with_name('medians.json')
 ROLES = ('field','keeper','archer')
 BODY = {'height_m':'Height (m)','mass_kg':'Mass (kg)',
         'reach_m':'Arm span (m)','standing_reach_m':'Standing reach (m)'}
 
 
-def calculate():
-    if sha256(BOOK.read_bytes()).hexdigest()!=BOOK_SHA:
+@cache
+def calculate(path=BOOK):
+    digest = sha256(path.read_bytes()).hexdigest()
+    if digest not in (BOOK_SHA,HISTORICAL_BOOK_SHA):
         raise ValueError('unexpected league workbook digest')
-    book = load_workbook(BOOK,read_only=True,data_only=True)
+    book = load_workbook(path,read_only=True,data_only=True)
     records = iter(book['All 712 Players'].values)
     headers = next(records)
     role_rows = {role:[] for role in ROLES}
@@ -52,12 +55,12 @@ def calculate():
             values[key] = median(row[column] for row in rows)
         values['reach_m'] /= 2
         profiles[role] = dict(players=len(rows),values=values,fallbacks=defaults)
-    return dict(workbook_sha256=BOOK_SHA,roles=profiles)
+    return dict(workbook_sha256=digest,roles=profiles)
 
 
-def build(seed):
-    medians = json.loads(MEDIANS.read_text())
-    if medians['workbook_sha256'] != BOOK_SHA:
+def build(seed,*,book=None):
+    medians = json.loads(MEDIANS.read_text()) if book is None else calculate(book)
+    if medians['workbook_sha256'] not in (BOOK_SHA,HISTORICAL_BOOK_SHA):
         raise ValueError('unexpected median roster source')
     rosters = {}
     for side in ('A','B'):

@@ -132,7 +132,7 @@
         "finishing": 0.625,
         "focus": 0.71,
         "goalkeeping": 0.69,
-        "height_m": 2.2794999999999996,
+        "height_m": 3.048,
         "hurdle": 0.63,
         "in_air_ball_pursuit": 0.735,
         "instinct": 0.72,
@@ -140,16 +140,16 @@
         "jump": 0.83,
         "keeper_skill": 0.69,
         "live_ball_pursuit": 0.69,
-        "mass_kg": 192.2,
+        "mass_kg": 260.6,
         "passing": 0.735,
         "playmaking": 0.705,
-        "reach_m": 1.21825,
+        "reach_m": 1.65075,
         "reaction": 0.755,
         "reflex": 0.79,
         "speed": 0.8,
         "spin": 0.62,
         "stamina": 0.83,
-        "standing_reach_m": 2.9215,
+        "standing_reach_m": 3.918,
         "stiff_arm": 0.62,
         "strength": 0.79,
         "tackling": 0.615,
@@ -163,5 +163,5 @@
       }
     }
   },
-  "workbook_sha256": "47b48af7a19035428d517582370fa1782b542980c783edf3dfb20619cf437fba"
+  "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
 }

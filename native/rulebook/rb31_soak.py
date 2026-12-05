@@ -20,6 +20,10 @@ def uniform_rosters():
         row={key:.7 for key in RATINGS}
         row.update(id=str(n),role=role,height_m=2.55,mass_kg=230.,acceleration=.7)
         rows.append(row)
+    from native.roster import K10_KEEPER_BODY
+    for row in rows:
+        if row['role']=='keeper':
+            row.update(K10_KEEPER_BODY)
     return {t:load_rows(rows,t) for t in ('A','B')}
 
 

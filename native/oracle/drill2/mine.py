@@ -7,7 +7,8 @@ from math import hypot
 from pathlib import Path
 from time import process_time
 
-from audit.native.soak.run import BOOK, CONFIGS, config, schedule
+from audit.native.soak.run import CONFIGS, config, schedule
+from native.nbl_roster import HISTORICAL_BOOK as BOOK
 from native import cognition
 from native.nbl_roster import load_nbl_workbook
 from native.oracle.mine import features

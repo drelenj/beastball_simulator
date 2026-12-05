@@ -216,7 +216,11 @@ def load_csv(path,team,alias_map=None):
         return load_rows(list(reader),team,alias_map)
 
 
-def rb3_control_rosters():
+# Canonical generic Keeper body from the role medians of the K10 workbook.
+K10_KEEPER_BODY = dict(height_m=3.048,mass_kg=260.6,reach_m=3.3015/2,standing_reach_m=3.918)
+
+
+def rb3_control_rosters(*,historical=False):
     """RB/3 evidence control: matched ratings and separate body reach measures."""
     height = 2.39
     roles = ['field'] * 18 + ['keeper'] * 2 + ['archer'] * 2
@@ -224,6 +228,10 @@ def rb3_control_rosters():
         id=str(index), role=role, height_m=height, mass_kg=226.,
         reach_m=.529 * height, standing_reach_m=3.05, acceleration=.70)
         for index, role in enumerate(roles)]
+    if not historical:
+        for row in rows:
+            if row['role']=='keeper':
+                row.update(K10_KEEPER_BODY)
     return {team: load_rows(rows, team) for team in ('A', 'B')}
 
 

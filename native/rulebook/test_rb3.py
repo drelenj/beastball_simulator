@@ -197,7 +197,7 @@ def test_updated_workbook_all_teams_and_named_canon_bodies():
     archers=[row for row in lines if row[headers['Position']]=='ARC']
     highest=max(archers,key=lambda row:row[headers['Opening-day OVR']])
     assert (highest[headers['Player ID']],highest[headers['Opening-day OVR']])==('NBL24-11-12',99)
-    rs=load_canon_nbl(('Ala Marauders','Kasuf Bloodravens'))
+    rs=load_canon_nbl(('Ala Marauders','Kasuf Bloodravens'),ref='81f92e3')
     kamasi=next(a for a in rs['A'].athletes if a.source_id=='NBL24-02-04')
     kamasi_row = next(row for row in lines if row[headers['Player ID']] == kamasi.source_id)
     arm_reach = kamasi_row[headers['Arm span (m)']] / 2

@@ -1,0 +1,12 @@
+{
+  "FINAL2_K10": {
+    "config_digest": "5961cf051a1dc948decf969a778e863303b23d1ca689f3f6f0b3a4735c5439a0",
+    "score": {
+      "A": 52,
+      "B": 102
+    },
+    "state_hash": "e3042cc1f0f7c100bcf8afa21a6d84bc0dcb2137f03186144bb98b6d36db44a2",
+    "trace_hash": "9887528b500bb6dbee6d6b785e28ab1e107e8f42e909975a7f3af4358b9cab4b",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  }
+}

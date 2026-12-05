@@ -30,7 +30,7 @@ def assign(obj, updates, allowed):
         setattr(obj, key, value)
 
 
-def scene(source, *, build=None, tactics=None, mirror='N', record=True):
+def scene(source, *, build=None, tactics=None, mirror='N', record=True, book=None):
     spec = json.loads(Path(source).read_text()) if isinstance(source, (str, Path)) else source
     if spec.get('schema') != SCHEMA:
         raise ValueError('unsupported scene format')
@@ -41,7 +41,7 @@ def scene(source, *, build=None, tactics=None, mirror='N', record=True):
             roster_digests=tuple(roster[team].digest for team in ('A', 'B')),
             individuation='individuation/2'), roster)
     elif build is None:
-        build = match_build(seed, roster=spec.get('roster', 'control'))
+        build = match_build(seed, roster=spec.get('roster', 'control'),book=book)
     driver = build.create(record=record)
     port = driver.port
     match, state, engine = port.m, port.m.s, port.m.e

@@ -84,7 +84,7 @@ def test_talent_source_loading_is_deterministic():
     pytest.importorskip('openpyxl')
     a = load_canon_nbl(TEAMS, technical='neutral', physical='neutral'); b = load_canon_nbl(TEAMS, technical='neutral', physical='neutral')
     assert a['A'].digest == b['A'].digest and a['B'].digest == b['B'].digest
-    assert load_canon_nbl(TEAMS)['A'].digest == load_nbl_workbook(io.BytesIO(_workbook()), TEAMS)['A'].digest
+    assert load_canon_nbl(TEAMS,ref='81f92e3')['A'].digest == load_nbl_workbook(io.BytesIO(_workbook()), TEAMS)['A'].digest
 
 
 GATE = ('44399b0853ac8a4a87ac7e7c336bd4932219b7969630838c616d6cc458fbc072', '046ea55bb1756364ecfdf0f91576ed16cb4052259b7284883e519c61c5f6865d')
@@ -94,7 +94,7 @@ RB316 = ('93b1f57e268ee6c436fae47109e4e2987cfdf7024df5575b6405e119c5ed32d7', 'b9
 def _real_seed1(**overrides):
     from native.run import run_match
     from .port import RulebookPort
-    rosters = load_canon_nbl(TEAMS)
+    rosters = load_canon_nbl(TEAMS,ref='81f92e3')
     cfg = RulebookConfigV3(tackles_per_possession=2,
                            roster_digests=tuple(rosters[t].digest for t in ('A', 'B')), **overrides)
     r, _ = run_match(1, cfg, max_steps=200000, rosters=rosters, port_factory=RulebookPort)

@@ -17,7 +17,7 @@ from native.oracle.snapshot import Build
 
 HEIGHTS = ('2.28','2.45','2.60','2.75','2.90','3.05','3.20','3.35','3.50','3.6576')
 BODY = ('height_m','mass_kg','reach_m','standing_reach_m')
-MEDIAN_HEIGHT = 2.2795
+MEDIAN_HEIGHT = 3.048
 ORDERS = (('MED-A','MED-B'), ('MED-B','MED-A'))
 
 
@@ -25,17 +25,17 @@ def with_keeper_height(athlete, height):
     if athlete.role != 'keeper':
         return athlete
     values = dict(athlete.values)
-    factor = height / MEDIAN_HEIGHT
+    factor = height / round(values['height_m'],4)
     for key in BODY[1:]:
         values[key] *= factor
     values['height_m'] = height
     return replace(athlete,values=tuple(sorted(values.items())))
 
 
-def sweep_build(height, seed, order):
+def sweep_build(height, seed, order, *, book=None):
     if not 1.4 <= height <= 3.6576:
         raise ValueError('Keeper height is outside the native body range')
-    base = median_build(seed)
+    base = median_build(seed,book=book)
     rosters = {}
     for side,club in zip('AB',ORDERS[order],strict=True):
         template = base.rosters['A' if club=='MED-A' else 'B']
@@ -77,9 +77,9 @@ def witness_shots(driver):
     return shots
 
 
-def play(height,seed,order):
+def play(height,seed,order,*,book=None):
     start = process_time()
-    build = sweep_build(float(height),seed,order)
+    build = sweep_build(float(height),seed,order,book=book)
     driver = build.create(record=False)
     assert all(slot is None for slot in driver.port.tactics.values())
     driver.enable_stats()
@@ -115,6 +115,7 @@ def main():
     parser.add_argument('out',type=Path)
     parser.add_argument('--shards',type=int,default=1)
     parser.add_argument('--shard',type=int,default=0)
+    parser.add_argument('--book',type=Path)
     parser.add_argument('--pilot',action='store_true')
     parser.add_argument('--only',help='one scheduled match ID')
     args = parser.parse_args()
@@ -135,7 +136,7 @@ def main():
                 continue
             error = args.out/(match+'.failed')
             try:
-                result = worker.submit(play,*row).result()
+                result = worker.submit(play,*row,book=args.book).result()
                 data = json.dumps(result,sort_keys=True,allow_nan=False).encode()
                 temp = output.with_suffix('.tmp')
                 temp.write_bytes(gzip.compress(data,mtime=0))

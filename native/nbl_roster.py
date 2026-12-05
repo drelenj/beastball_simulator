@@ -2,6 +2,7 @@
 from dataclasses import replace
 import hashlib
 import json
+from pathlib import Path
 
 from .prism_registry import NEW_RATINGS, MANEUVERS, LEGACY_SOURCES, AVERAGE
 from .roster import INERT_RATINGS, load_rows, RosterError
@@ -18,6 +19,11 @@ TECHNICAL_OVR = ('tackling','blocking','ball_handling','catching','awareness',
 # RB-3.22 talent source (diagnosis only; defaults reproduce the RB-3.21 rosters exactly)
 TECHNICAL_SOURCES = ('ovr', 'neutral', 'explicit')
 PHYSICAL_SOURCES = ('roster', 'neutral')
+WORKBOOK_DIR = Path(__file__).resolve().parents[1] / 'audit/native/soak'
+DEFAULT_BOOK = WORKBOOK_DIR / 'ratings-0.4-k10.xlsx'
+HISTORICAL_BOOK = WORKBOOK_DIR / 'ratings-0.4.xlsx'
+K10_BOOK_SHA = '6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5'
+HISTORICAL_BOOK_SHA = '47b48af7a19035428d517582370fa1782b542980c783edf3dfb20619cf437fba'
 NEUTRAL_TECHNICAL = .784          # the league mean Opening-day OVR / 100 (owner/lead figure)
 
 
@@ -133,10 +139,14 @@ def load_nbl_workbook(source, franchises, technical='ovr', physical='roster'):
     return out
 
 
-def load_canon_nbl(franchises,ref='81f92e3',technical='ovr',physical='roster'):
-    """Read the owner workbook from a local Git object without copying it into this branch."""
+def load_canon_nbl(franchises,ref=None,technical=None,physical='roster',*,book=None):
+    """Read the current league workbook or an explicitly pinned historical roster."""
+    if ref is None:
+        return load_nbl_workbook(book or DEFAULT_BOOK,franchises,technical or 'explicit',physical)
+    if book is not None:
+        raise ValueError('select a workbook path or a historical Git ref')
     import io
     import subprocess
     path='audit/arcade/morphology/NBL_2026-27_Opening_Night_Rosters_CANON_OVR_morphology_physical.xlsx'
     blob=subprocess.check_output(['git','show',ref+':'+path])
-    return load_nbl_workbook(io.BytesIO(blob),franchises,technical,physical)
+    return load_nbl_workbook(io.BytesIO(blob),franchises,technical or 'ovr',physical)

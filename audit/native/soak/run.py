@@ -7,34 +7,51 @@ pair one-to-one across builds. Configs: E1, FINAL2, FINAL2_C6A, FINAL2_C6B.
   python -m audit.native.soak.run play CONFIG OUT SHARD SHARDS      # plays games i with i % SHARDS == SHARD
   python -m audit.native.soak.run status CONFIG OUT
 """
+import argparse
 import gzip, json, random, sys, traceback
+from hashlib import sha256
 from dataclasses import replace
 from pathlib import Path
 
-from native.nbl_roster import load_nbl_workbook
+from native.nbl_roster import DEFAULT_BOOK, HISTORICAL_BOOK_SHA, K10_BOOK_SHA, load_nbl_workbook
 from native.oracle.snapshot import Build
 from audit.native.blitz1.trial import CATCH_ARMS, FINAL2, config
 
-BOOK = Path(__file__).with_name('ratings-0.4.xlsx')
+BOOK = DEFAULT_BOOK
 DRILL_ARMS = {'FINAL2_D2': (*FINAL2, 'drill_v2'),
               'FINAL2_D2V': (*FINAL2, 'drill_v2', 'drill_v2_vref')}
 REFIT_ARMS = {'FINAL2_D2H': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_hand_units'),
               'FINAL2_D2P': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_vref')}
 DRILL_DIR = BOOK.parent.parent / 'drill2'
 DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/drill-v2.json'
-CONFIGS = {'E1': (), 'FINAL2': FINAL2, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
-PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
+CONFIGS = {'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
+HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
 TRIAL_REFERENCES = BOOK.parent.parent / 'rb341' / 'identities.json'
 if TRIAL_REFERENCES.is_file():
     reference = json.loads(TRIAL_REFERENCES.read_text())
-    PREFLIGHT.update({name: (row['score'], row['trace_hash']) for name in CATCH_ARMS
+    HISTORICAL_PREFLIGHT.update({name: (row['score'], row['trace_hash']) for name in CATCH_ARMS
                       if 'score' in (row := reference.get(name, {}))})
 if (DRILL_DIR/'identities.json').is_file():
     reference = json.loads((DRILL_DIR/'identities.json').read_text())
-    PREFLIGHT.update({name: (reference[name]['score'], reference[name]['trace_hash']) for name in (*DRILL_ARMS, *REFIT_ARMS)
+    HISTORICAL_PREFLIGHT.update({name: (reference[name]['score'], reference[name]['trace_hash']) for name in (*DRILL_ARMS, *REFIT_ARMS)
                       if name in reference})
+
+K10_IDENTITIES = BOOK.with_name('identities-k10.json')
+
+
+def preflight_reference(config_name, book):
+    digest = sha256(book.read_bytes()).hexdigest()
+    if digest == HISTORICAL_BOOK_SHA:
+        historical = HISTORICAL_PREFLIGHT.get(config_name)
+        if historical:
+            score,trace = historical
+            return dict(score=score,trace_hash=trace)
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10') and K10_IDENTITIES.is_file():
+        return json.loads(K10_IDENTITIES.read_text())['FINAL2_K10']
+    raise ValueError(f'{config_name} has no Garvian–Ala preflight reference for workbook {digest}')
+
 
 TEAMS = ('Ala Apex', 'Ala Marauders', 'Ashkara Ignivars', 'Bibi Nupi Barbarians', 'Bryjeer Flame Devils',
          'Dōmyu Dominators', 'Garahviq Immortals', 'Garvian Guardians', 'Güunlekia Serpents', 'G’Yanka Vanagu',
@@ -60,8 +77,8 @@ def schedule():
     return games
 
 
-def play(cfg_name, teams, seed):
-    rosters = load_nbl_workbook(BOOK, teams, technical='explicit')
+def play(cfg_name, teams, seed, *, book=None):
+    rosters = load_nbl_workbook(book or BOOK, teams, technical='explicit')
     cfg = config(rosters, CONFIGS[cfg_name])
     if cfg_name in DRILL_ARMS:
         pin = (DRILL_DIR/'artifact.sha256').read_text().strip()
@@ -80,21 +97,27 @@ def play(cfg_name, teams, seed):
 
 
 def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--book',type=Path,default=BOOK)
+    args,argv = parser.parse_known_args(argv)
     cmd, cfg_name = argv[0], argv[1]
     if cfg_name not in CONFIGS:
         sys.exit(f'unknown config {cfg_name}; choose from {sorted(CONFIGS)}')
     if cmd == 'preflight':
-        if cfg_name not in PREFLIGHT:
-            sys.exit(f'{cfg_name} has no recorded Garvian–Ala preflight reference yet')
-        row = play(cfg_name, ['Garvian Guardians', 'Ala Apex'], 1)
-        score, trace = PREFLIGHT[cfg_name]
-        ok = row['score'] == score and row['trace_hash'] == trace
+        try:
+            reference = preflight_reference(cfg_name,args.book)
+        except ValueError as exc:
+            parser.error(str(exc))
+        row = play(cfg_name, ['Garvian Guardians', 'Ala Apex'], 1, book=args.book)
+        ok = row['status']=='final' and row['invariants']=='passed' and all(row[k]==v for k,v in reference.items()
+                 if k in ('score','trace_hash','state_hash','config_digest'))
         print('PREFLIGHT', 'PASS' if ok else 'FAIL', row['score'], row['trace_hash'], row['config_digest'], flush=True)
         return 0 if ok else 1
     out = Path(argv[2]); games_dir = out / 'games'; games_dir.mkdir(parents=True, exist_ok=True)
     games = schedule()
     (out / 'schedule.json').write_text(json.dumps(games, ensure_ascii=False, indent=1) + '\n')
     if cmd == 'play':
+        workbook_sha = sha256(args.book.read_bytes()).hexdigest()
         shard, shards = int(argv[3]), int(argv[4])
         for i, g in enumerate(games):
             if i % shards != shard:
@@ -103,8 +126,8 @@ def main(argv):
             if path.exists() or path.with_suffix('.failed').exists():
                 continue
             try:
-                row = play(cfg_name, g['teams'], g['seed'])
-                row.update(game_id=g['id'], teams=g['teams'], seed=g['seed'], config=cfg_name)
+                row = play(cfg_name, g['teams'], g['seed'], book=args.book)
+                row.update(game_id=g['id'], teams=g['teams'], seed=g['seed'], config=cfg_name, workbook_sha256=workbook_sha)
                 tmp = path.with_suffix('.tmp')
                 tmp.write_bytes(gzip.compress(json.dumps(row, ensure_ascii=False).encode(), mtime=0)); tmp.replace(path)
                 print(g['id'], row['score'], row['status'], round(row.get('cpu_s', 0), 1), flush=True)

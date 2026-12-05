@@ -30,8 +30,8 @@ SEEDS = range(1, 21)
 TEAMS = ('Garvian Guardians', 'Ala Apex')
 
 
-def neutral_rosters(real):
-    rosters = load_canon_nbl(TEAMS) if real else R.rb3_control_rosters()
+def neutral_rosters(real, *, book=None):
+    rosters = load_canon_nbl(TEAMS,book=book) if real else R.rb3_control_rosters()
     keys = set(R.RATINGS) | set(R.OPTIONAL_RATINGS)
     return {team: replace(R.load_rows(
         [dict(a.values) | dict.fromkeys(keys, .7) | {'id': a.source_id, 'role': a.role}
@@ -39,8 +39,8 @@ def neutral_rosters(real):
         display_players=roster.display_players) for team, roster in rosters.items()}
 
 
-def match_case(seed, mode, roster, max_steps=None):
-    r = load_canon_nbl(TEAMS) if roster == 'real' else neutral_rosters(roster == 'neutral-real')
+def match_case(seed, mode, roster, max_steps=None, *, book=None):
+    r = load_canon_nbl(TEAMS,book=book) if roster == 'real' else neutral_rosters(roster == 'neutral-real',book=book)
     cfg = RulebookConfigV3(roster_digests=tuple(r[t].digest for t in ('A', 'B')),
                            individuation=IND.VERSION if mode == 'on' else 'off')
     start = process_time()
@@ -252,8 +252,9 @@ def main():
     parser.add_argument('--roster', choices=('real', 'neutral-real', 'control'), default='real')
     parser.add_argument('--seed', type=int, default=1)
     parser.add_argument('--max-steps', type=int)
+    parser.add_argument('--book',type=Path)
     args = parser.parse_args()
-    data = match_case(args.seed, args.match, args.roster, args.max_steps) if args.match else sweep()
+    data = match_case(args.seed, args.match, args.roster, args.max_steps,book=args.book) if args.match else sweep()
     args.out.write_text(json.dumps(data, sort_keys=True, indent=None if not args.match else 2) + '\n')
 
 

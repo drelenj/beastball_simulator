@@ -37,7 +37,7 @@ def test_keeper44_changes_only_keeper_body_fields():
         assert sum(p.role=='field' for p in active)==11
         keeper, = [p for p in active if p.role=='keeper']
         assert keeper.a.height==height
-        assert isclose(keeper.a.mass,192.2 * height/MEDIAN_HEIGHT)
+        assert isclose(keeper.a.mass,260.6 * height/MEDIAN_HEIGHT)
 
 
 def test_keeper44_side_reversal_keeps_roster_identity():

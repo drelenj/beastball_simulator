@@ -43,13 +43,13 @@ def run_match(seed=1,config=None,max_steps=None,progress=None,plumbing=True,poli
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--seed',type=int,default=1);ap.add_argument('--max-steps',type=int);ap.add_argument('--out',required=True)
- ap.add_argument('--nbl-a');ap.add_argument('--nbl-b')
+ ap.add_argument('--nbl-a');ap.add_argument('--nbl-b');ap.add_argument('--book',type=Path)
  a=ap.parse_args()
  if bool(a.nbl_a)!=bool(a.nbl_b):ap.error('both --nbl-a and --nbl-b are required together')
  rosters=None;config=RulebookConfig()
  if a.nbl_a:
   from native.nbl_roster import load_canon_nbl
-  rosters=load_canon_nbl((a.nbl_a,a.nbl_b))
+  rosters=load_canon_nbl((a.nbl_a,a.nbl_b),book=a.book)
   config=RulebookConfigV3(roster_digests=tuple(rosters[t].digest for t in ('A','B')))
  r,_=run_match(a.seed,config,a.max_steps,progress=lambda x:print(json.dumps(x),flush=True),rosters=rosters)
  Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(json.dumps(r,indent=2,sort_keys=True)+'\n');print(json.dumps({k:r[k] for k in ('status','trace_hash','state_hash','live_ms')},sort_keys=True))

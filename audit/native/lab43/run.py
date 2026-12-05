@@ -26,7 +26,7 @@ def schedule(pilot=False):
                         yield scenario,offense,defense,mirror,seed
 
 
-def drive_scene(scenario, offense, defense, mirror, seed, *, record=False):
+def drive_scene(scenario, offense, defense, mirror, seed, *, record=False, book=None):
     spot = SCENARIOS[scenario]
     spec = dict(schema=SCHEMA,phase='dead',
                 state=dict(now=60000,period=1,live_ms=60000,game_ms=540000,
@@ -34,7 +34,7 @@ def drive_scene(scenario, offense, defense, mirror, seed, *, record=False):
                            owner='A',ends={'A':0.,'B':100.}),
                 restart=dict(team='A',x=spot,y=50.,kind='snap40' if scenario=='S40' else 'scrim',
                              reason='period_start' if scenario=='S40' else 'lab43'))
-    return scene(spec,build=build(seed),mirror=mirror,record=record,
+    return scene(spec,build=build(seed,book=book),mirror=mirror,record=record,
                  tactics={'A':(offense,'FREE'),'B':('FREE',defense)})
 
 
@@ -89,9 +89,9 @@ def summary(rows, origin, start_live, event_live, event_x, reason):
                 freezes=sum(row['event']=='freeze' for row in rows))
 
 
-def run(scenario,offense,defense,mirror,seed):
+def run(scenario,offense,defense,mirror,seed,*,book=None):
     cpu = process_time()
-    _,driver = drive_scene(scenario,offense,defense,mirror,seed)
+    _,driver = drive_scene(scenario,offense,defense,mirror,seed,book=book)
     port = driver.port
     s,e = port.m.s,port.m.e
     horizon = EventHorizon(port,'A','possession')
@@ -178,6 +178,7 @@ def main():
     parser.add_argument('out',type=Path)
     parser.add_argument('--shards',type=int,default=1)
     parser.add_argument('--shard',type=int,default=0)
+    parser.add_argument('--book',type=Path)
     parser.add_argument('--pilot',action='store_true')
     args = parser.parse_args()
     if not 0<=args.shard<args.shards:
@@ -190,7 +191,7 @@ def main():
         if path.exists():
             continue
         try:
-            result = run(*row)
+            result = run(*row,book=args.book)
             tmp = path.with_suffix('.tmp')
             tmp.write_bytes(gzip.compress(json.dumps(result,sort_keys=True).encode(),mtime=0))
             tmp.replace(path)

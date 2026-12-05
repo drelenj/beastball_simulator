@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - run: pip install numpy==2.5.3 openpyxl==3.1.5
-      - run: python -m audit.native.soak.run preflight FINAL2
+      - run: python -m audit.native.soak.run preflight FINAL2 --book audit/native/soak/ratings-0.4.xlsx
   mine:
     needs: preflight
     runs-on: ubuntu-latest
