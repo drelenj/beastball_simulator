@@ -1,0 +1,61 @@
+{
+  "archer": {
+    "R-50": {
+      "A": {
+        "arrows": 0,
+        "carrier_freezes": 0,
+        "freeze_fumbles": 0,
+        "freeze_points_left": 180,
+        "freeze_turnovers": 0,
+        "freezes": 0,
+        "off_ball_freezes": 0
+      },
+      "B": {
+        "arrows": 28,
+        "carrier_freezes": 4,
+        "freeze_fumbles": 4,
+        "freeze_points_left": 168,
+        "freeze_turnovers": 2,
+        "freezes": 8,
+        "off_ball_freezes": 4
+      },
+      "drives": 36
+    },
+    "R-opp10": {
+      "A": {
+        "arrows": 0,
+        "carrier_freezes": 0,
+        "freeze_fumbles": 0,
+        "freeze_points_left": 120,
+        "freeze_turnovers": 0,
+        "freezes": 0,
+        "off_ball_freezes": 0
+      },
+      "B": {
+        "arrows": 13,
+        "carrier_freezes": 2,
+        "freeze_fumbles": 2,
+        "freeze_points_left": 113,
+        "freeze_turnovers": 1,
+        "freezes": 5,
+        "off_ball_freezes": 3
+      },
+      "drives": 24
+    }
+  },
+  "cpu_s_mean": 1.7420510578666666,
+  "drives": 60,
+  "jet_first": {
+    "clearance_m_min": 2.6749329886471784,
+    "exchange_speed_mps_mean": 7.8077058336491945,
+    "exchanges": {
+      "handoff/attempted": 8,
+      "handoff/completed": 8
+    },
+    "motion_m_mean": 10.683720438698852,
+    "runner_abs_lateral_m_mean": 0.9214521270580711,
+    "runner_forward_m_mean": 1.0165790948282556,
+    "snap_secure_ms_mean": 409.125
+  },
+  "violations": {}
+}

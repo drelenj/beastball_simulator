@@ -1,0 +1,39 @@
+[
+  {
+    "exchanges": [
+      {
+        "flight_m": 0.0,
+        "flight_ms": 0,
+        "kind": "toss",
+        "outcome": "attempted",
+        "restart_id": "1/2",
+        "runner_speed_mps": 6.499879484992031
+      },
+      {
+        "flight_m": 2.2503804122858857,
+        "flight_ms": 177,
+        "kind": "toss",
+        "outcome": "completed",
+        "restart_id": "1/2",
+        "runner_speed_mps": 7.279991549927652
+      }
+    ],
+    "nominal_speed_mps": 12.032973075816697,
+    "speed_scale": 1.0
+  },
+  {
+    "exchanges": [
+      {
+        "flight_m": 0.0,
+        "flight_ms": 0,
+        "kind": null,
+        "outcome": "fallback",
+        "reason": "rejected_jet_stride",
+        "restart_id": "1/2",
+        "runner_speed_mps": 6.499879484992031
+      }
+    ],
+    "nominal_speed_mps": 6.618135191699184,
+    "speed_scale": 0.55
+  }
+]

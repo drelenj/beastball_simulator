@@ -1,0 +1,17 @@
+{
+  "R-50-BLOCK-MAN-N-28": {
+    "snap_violations": [],
+    "state_hash": "1d7e9e0eb19c9c89e11885dc038c18f667263e07137f9785f15dafb499585620",
+    "trace_hash": "04eb970897fe929892b235d03bfa3ae3de9b659af8dcb4c15cc75371fe46f174"
+  },
+  "R-opp30-FREE-MAN-M-42": {
+    "snap_violations": [],
+    "state_hash": "705f365777dfa940ede6809ce1f7b670d2f24173f85f8e547c2b95c38f702b3d",
+    "trace_hash": "b88e2cec1deb6ca282f4a3210ffca0bc53c960ce34955e985288609218bbca8d"
+  },
+  "S40-VERT-FREE-M-22": {
+    "snap_violations": [],
+    "state_hash": "38bd8a1348d481e6ddff3aed5a49ace4276485e89a79fe43a2ed027d3e372de5",
+    "trace_hash": "43e5a7055e55cd2054d0827b2f1c2cfc34a8c76bb30c3075326df3c02e4a94fa"
+  }
+}
