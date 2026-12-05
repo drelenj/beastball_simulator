@@ -51,3 +51,7 @@ for lane in 0 1 2 3; do
 done
 python3.13 -m audit.native.lab43.collect /tmp/rb343d-one /tmp/rb343d-pilot.md --pilot
 ```
+
+## Hosted rerun
+
+The 5,700-drive schedule was launched from `codex/lab-run-43-4` at `d05a0576dc8b926ff8f5249ca085cbfb1010be02`. GitHub reported the run in progress at the checkpoint. Full-schedule violation counts and paired estimates are pending collection. [Run 47556148165](https://github.com/drelenj/beastball_simulator/actions/runs/47556148165)
