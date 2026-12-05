@@ -1,0 +1,65 @@
+{
+  "height_median": 3.048,
+  "height_range": [
+    2.79,
+    3.634
+  ],
+  "keepers_changed": 58,
+  "max_ratio_error": {
+    "Arm span (m)": 0.00016835318933050014,
+    "Mass (kg)": 0.016204829039067087,
+    "Standing reach (m)": 0.00017298749402172198
+  },
+  "max_rounding_residual": {
+    "Arm span (m)": 0.0004926014319810434,
+    "Mass (kg)": 0.049774943735883426,
+    "Standing reach (m)": 0.0004955185659412109
+  },
+  "new_medians": {
+    "Arm span (m)": 3.3015,
+    "Mass (kg)": 260.6,
+    "Standing reach (m)": 3.918
+  },
+  "notes": [
+    [
+      "Method & Canon",
+      21
+    ],
+    [
+      "Morphology Audit",
+      5
+    ]
+  ],
+  "old_height_median": 2.2794999999999996,
+  "old_height_sd": 0.30364792392833695,
+  "rating_cells_changed": 0,
+  "team_sheets": {
+    "01 Ala Apex": 2,
+    "02 Ala Marauders": 3,
+    "03 Ashkara Ignivars": 2,
+    "04 Bibi Nupi Barbarians": 3,
+    "05 Bryjeer Flame Devils": 2,
+    "06 D\u014dmyu Dominators": 2,
+    "07 Garahviq Immortals": 2,
+    "08 Garvian Guardians": 2,
+    "09 G\u00fcunlekia Serpents": 2,
+    "10 G\u2019Yanka Vanagu": 2,
+    "11 Hina\u2019sola Hunters": 3,
+    "12 Isu\u2019Kari Sirenwings": 3,
+    "13 Kalundu Shockwave": 2,
+    "14 Kasuf Bloodravens": 2,
+    "15 Khemara Sunscourge": 2,
+    "16 Lykessia Wolverines": 2,
+    "17 Mbuya \u00cfmu Moonhawks": 2,
+    "18 Ndomiri Sentinels": 2,
+    "19 Ndumba Specters": 2,
+    "20 Nuk\u2019yl Chiefs": 2,
+    "21 Priya Arpaqu": 2,
+    "22 Ursiria 65ers": 3,
+    "23 Wibatu Rangers": 2,
+    "24 Xenar Ignite": 2,
+    "25 Yuk\u00efma Cowhands": 3,
+    "26 Zafiren Tidewings": 2
+  },
+  "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+}
