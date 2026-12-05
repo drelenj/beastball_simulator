@@ -86,13 +86,13 @@ jobs:
         with:
           pattern: keeper-*
           merge-multiple: true
-          path: audit.native.keeper44/raw
+          path: audit/native/keeper44/raw
       - run: pip install numpy==2.5.3 openpyxl==3.1.5
-      - run: python -m audit.native.keeper44.collect audit.native.keeper44/raw audit.native.keeper44/RESULTS-44.md
+      - run: python -m audit.native.keeper44.collect audit/native/keeper44/raw audit/native/keeper44/RESULTS-44.md
       - name: Publish raw records and tables
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add audit.native.keeper44/raw audit.native.keeper44/RESULTS-44.md
+          git add audit/native/keeper44/raw audit/native/keeper44/RESULTS-44.md
           git commit -m "RB-3.44 sweep results for run $GITHUB_RUN_ID"
           git push origin "HEAD:refs/heads/keeper-results/$GITHUB_RUN_ID"
