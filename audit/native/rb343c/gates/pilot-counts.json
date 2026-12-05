@@ -1,0 +1,34 @@
+{
+  "block_flight": {
+    "FREE": {
+      "chosen": 10,
+      "offered": 10
+    },
+    "MAN": {
+      "chosen": 10,
+      "offered": 10
+    },
+    "ZONE": {
+      "chosen": 10,
+      "offered": 10
+    }
+  },
+  "drives": 26,
+  "first_jet": {
+    "FREE": {
+      "attempted": 8,
+      "completed": 8,
+      "drives": 10,
+      "fallback": 2
+    },
+    "MAN": {
+      "attempted": 8,
+      "completed": 6,
+      "drives": 10,
+      "fallback": 2,
+      "intercepted": 2
+    }
+  },
+  "mean_cpu_s": 1.9495890508846156,
+  "violations": {}
+}
