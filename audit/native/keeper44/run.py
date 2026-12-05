@@ -1,6 +1,7 @@
 """Resume a deterministic shard of the FINAL2 Keeper morphology sweep."""
 import argparse
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 import gzip
 from hashlib import sha256
@@ -121,26 +122,31 @@ def main():
         parser.error('invalid shard index')
     args.out.mkdir(parents=True,exist_ok=True)
     failed = False
-    for row in list(schedule(args.pilot))[args.shard::args.shards]:
-        match = key(row)
-        if args.only and match != args.only:
-            continue
-        output = args.out/(match+'.json.gz')
-        if output.exists():
-            continue
-        error = args.out/(match+'.failed')
-        try:
-            data = json.dumps(play(*row),sort_keys=True,allow_nan=False).encode()
-            temp = output.with_suffix('.tmp')
-            temp.write_bytes(gzip.compress(data,mtime=0))
-            temp.replace(output)
-        except Exception:
-            error.write_text(traceback.format_exc())
-            failed = True
-            print(match,'failed',flush=True)
-            continue
-        error.unlink(missing_ok=True)
-        print(match,'finished',flush=True)
+    shard = list(schedule(args.pilot))[args.shard::args.shards]
+    # Native creates an isolated engine package per match. Retire its
+    # process after collection to bound memory on four-lane runners.
+    with ProcessPoolExecutor(max_workers=1,max_tasks_per_child=1) as worker:
+        for row in shard:
+            match = key(row)
+            if args.only and match != args.only:
+                continue
+            output = args.out/(match+'.json.gz')
+            if output.exists():
+                continue
+            error = args.out/(match+'.failed')
+            try:
+                result = worker.submit(play,*row).result()
+                data = json.dumps(result,sort_keys=True,allow_nan=False).encode()
+                temp = output.with_suffix('.tmp')
+                temp.write_bytes(gzip.compress(data,mtime=0))
+                temp.replace(output)
+            except Exception:
+                error.write_text(traceback.format_exc())
+                failed = True
+                print(match,'failed',flush=True)
+                continue
+            error.unlink(missing_ok=True)
+            print(match,'finished',flush=True)
     raise SystemExit(failed)
 
 
