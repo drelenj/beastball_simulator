@@ -1,4 +1,5 @@
 """RB/3.18 physical carrier commands, with the existing C3 rules as authority."""
+from native.rulebook.formation import blanket_hold
 import math
 
 from native.cognition import MotorCommand
@@ -45,7 +46,7 @@ class CarrierMoves:
     def ready(self, carrier):
         s = self.state
         return (s.phase == self.port.types.Phase.LIVE and s.ball.carrier == carrier.id
-                and not getattr(self.engine, 'rb310_hold', None)
+                and not blanket_hold(self.engine)
                 and carrier.role == 'field' and carrier.posture == 'upright'
                 and self.engine.eligible(carrier))
 
@@ -60,7 +61,7 @@ class CarrierMoves:
 
     def submit(self, carrier, intent):
         s, e, p = self.state, self.engine, self.port
-        if getattr(e, 'rb310_hold', None):
+        if blanket_hold(e):
             return {'status': 'rejected', 'reason': 'snap_hold'}
         if not self.ready(carrier) or carrier.id in p.pending:
             return {'status': 'rejected', 'reason': 'carrier_unavailable'}

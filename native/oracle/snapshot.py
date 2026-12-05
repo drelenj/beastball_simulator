@@ -111,6 +111,9 @@ def compact_histories(graph, port):
         indices.append(engine.review_snapshot[2])
     if getattr(engine, 'rb310_hold', None):
         indices.append(engine.rb310_hold['log_index'])
+    play = getattr(port,'active_play',None)
+    if play is not None and play.observed_to is not None:
+        indices.append(play.observed_to)
     graph['engine']['log'] = EventSuffix(engine.log, min(indices))
     for name in ('command_log', 'release_log', 'outcomes', 'intents', 'prism_commits'):
         if name in graph['port']:

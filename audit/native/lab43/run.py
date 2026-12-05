@@ -18,8 +18,8 @@ MAX_LIVE_MS = 40000
 
 
 def schedule(pilot=False):
-    for scenario in (('R-50','R-opp20') if pilot else SCENARIOS):
-        for offense in OFFENSE:
+    for scenario in (('R-50','R-opp10') if pilot else SCENARIOS):
+        for offense in (('FREE','BLOCK','JET') if scenario=='R-opp10' else OFFENSE):
             for defense in DEFENSE if SCENARIOS[scenario]<80 else DEFENSE[:2]:
                 for mirror in MIRRORS:
                     for seed in range(1,3 if pilot else 51):
@@ -166,11 +166,19 @@ def run(scenario,offense,defense,mirror,seed,*,book=None):
         first = dict(drive)
     first['directives'] = [r for r in rows if r['event'].startswith('play_directive_')
                            and r['data']['restart_id']==first_restart]
+    drive['directives'] = [r for r in rows if r['event'].startswith('play_directive_')]
+    violations = [r for r in rows if r['event']=='snap_violation']
+    jet = [dict(r,data=dict(r['data'])) for r in rows if r['event'] in ('jet_snap','jet_shovel','jet_carry')]
+    for r in jet:
+        if r['event']=='jet_snap':
+            formation = next(x for x in e.log if x['event']=='scrimmage_formation'
+                             and x['data']['restart_id']==r['data']['restart_id'])
+            r['data']['motion_ms'] = r['t_ms']-formation['t_ms']
     result = driver.result()
     return dict(scenario=scenario,offense=offense,defense=defense,mirror=mirror,seed=seed,
                 trace_hash=result['trace_hash'],state_hash=result['state_hash'],
                 config_digest=result['config_digest'],first_play=first,drive=drive,
-                cpu_s=process_time()-cpu,steps=driver.steps)
+                snap_violations=violations,jet=jet,cpu_s=process_time()-cpu,steps=driver.steps)
 
 
 def main():

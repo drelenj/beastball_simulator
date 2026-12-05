@@ -1,6 +1,7 @@
 """Native observation -> belief -> intent -> ingress -> motor -> physics path.
 B1 moving-release ownership contracts are retained; accepted M1 files untouched.
 """
+from native.rulebook.formation import blanket_hold
 from collections import Counter, deque
 from dataclasses import dataclass, asdict, replace
 import hashlib
@@ -524,6 +525,9 @@ class NativePort:
         if kind=='continue_current':return {'status':'accepted' if p.id in self.pending else 'rejected'}
         if kind in ('retain','archer_hold','restart_wait','scan','no_action'):return {'status':'accepted'}
         if kind in ('position','restart_position','carry','pursue','press','mark','support','receive','search','keeper_set','keeper_save') or (kind=='tackle' and self.v3):
+            if (getattr(self.config,'neutral_snap_hold',False) and s.restart
+                    and s.restart.rs.get('formation') and kind!='restart_position'):
+                return {'status':'rejected','reason':'formed_restart_requires_restart_move'}
             if intent.aim is None:return {'status':'rejected','reason':'missing_aim'}
             desired = intent.aim
             if self.prism_core and intent.kind == 'carry' and intent.technique in ('juke', 'spin', 'hurdle'):
@@ -533,7 +537,7 @@ class NativePort:
                 desired = adjusted
             previous_aim = self.move.get(p.id,(p.x,p.y)) if self.reaction_clock else None
             self.move[p.id] = desired
-            if self.individuation and kind != 'restart_position' and not getattr(e, 'rb310_hold', None):
+            if self.individuation and kind != 'restart_position' and not blanket_hold(e):
                 self.move[p.id] = IND.movement_aim(p.x, p.y, self.move[p.id], p.native_registry['agility'])
             if self.reaction_clock and s.phase==self.types.Phase.LIVE:
                 self.reaction_clock.admitted_move(p,intent,self.move[p.id],previous_aim)
@@ -542,7 +546,7 @@ class NativePort:
         if kind in ('pass','shoot','restart_pass','draw_release','dribble','bounce'):
             cycle = kind == 'draw_release' and getattr(self.config,'archer_cycle',False)
             if cycle:
-                if p.role!='archer' or s.phase!=self.types.Phase.LIVE or getattr(e,'rb310_hold',None):
+                if p.role!='archer' or s.phase!=self.types.Phase.LIVE or blanket_hold(e):
                     return {'status':'rejected','reason':'archer_unavailable'}
                 if e.rb.remaining(p.team)[0] <= 0:
                     return {'status':'rejected','reason':'archer_quota'}
@@ -819,9 +823,12 @@ class NativePort:
         m.c4c_land_due()
         if s.phase==P.DEAD:
             span=min(self.config.dt_ms,max(1,e.next_deadline()-s.now))
+            if getattr(self.config, 'neutral_snap_hold', False):
+                span = e.rb_presnap_span(span)
             m.move_players(span,self.move)
             self.platform_motor(0)
-            if s.restart and s.restart.taker:e.ready(s.restart.taker)
+            if not (getattr(self.config, 'neutral_snap_hold', False) and e.rb_check_presnap()):
+                if s.restart and s.restart.taker:e.ready(s.restart.taker)
             e.elapse(span)
             self.ball_motor()
         elif s.phase!=P.FINAL:

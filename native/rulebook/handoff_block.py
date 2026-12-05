@@ -1,4 +1,5 @@
 """RB/3.17 motor execution. Installed only for the enabled RB/3 profile."""
+from native.rulebook.formation import blanket_hold
 from math import dist, hypot
 
 from native.cognition import MotorCommand
@@ -50,7 +51,7 @@ class HandoffBlock:
 
     def handoff_reason(self, giver, receiver):
         s, p, e = self.state, self.port, self.engine
-        if getattr(e, 'rb310_hold', None):
+        if blanket_hold(e):
             return 'snap_hold'
         if s.phase not in (p.types.Phase.LIVE, p.types.Phase.PENALTY) or s.ball.carrier != giver.id:
             return 'not_live_carrier'
@@ -62,7 +63,7 @@ class HandoffBlock:
 
     def block_reason(self, blocker, target):
         s, e = self.state, self.engine
-        if getattr(e, 'rb310_hold', None):
+        if blanket_hold(e):
             return 'snap_hold'
         if s.phase != self.port.types.Phase.LIVE:
             return 'not_live'

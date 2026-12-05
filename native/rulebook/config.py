@@ -47,6 +47,7 @@ class RulebookConfigV3(RulebookConfig):
     # immune_contact for this long after the thaw; frozen players are obstacles (no contact foul).
     thaw_contact_buffer_ms: int = 1000
     # RB-3.5: zone residence by zone (defender: own zone; attacker: attacked zone)
+    neutral_snap_hold: bool = True  # False replays the historical full-field hold.
     zone_residence_ms: int = 5000
     zone_marked_distance_m: float = 5.0
     # RB-3.6 BEHAVIORAL baseline (owner, 18 Nov 2026; cognition, PROVISIONAL): a defender is always
@@ -110,6 +111,8 @@ class RulebookConfigV3(RulebookConfig):
             record.pop('archer_cycle')
         if self.archer_budget is None:
             record.pop('archer_budget')
+        if not self.neutral_snap_hold:
+            record.pop('neutral_snap_hold')
         if self.traction_scale == 1.0:
             record.pop('traction_scale')
         if self.tackles_per_possession == 2:

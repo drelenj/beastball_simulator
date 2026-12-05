@@ -92,6 +92,21 @@ def diagnosis(port, p, zn, kind, start):
                                       and q.role != 'archer' and e.zone(q.x, q.y) == zn))
 
 
+def marked_defender(s, p, pp, distance):
+    return p.team != pp and any(q.active and q.team != p.team and q.role == 'field'
+                               and math.hypot(q.x - p.x, q.y - p.y) <= distance
+                               for q in s.players.values())
+
+
+def seed_after_hold(e):
+    s, pp = e.s, e.possession.pp
+    for p in s.players.values():
+        zone = e.zone(p.x, p.y)
+        if (p.active and p.role == 'field' and zone is not None and zone == covered_zone(s, p.team, pp)
+                and not marked_defender(s, p, pp, e.native_config.zone_marked_distance_m)):
+            e.residence[p.id] = s.live_ms
+
+
 def residence(port, before_live):
     s, e, cfg = port.m.s, port.m.e, port.config
     st = state(e); pp = e.possession.pp
@@ -109,9 +124,8 @@ def residence(port, before_live):
             st['exit'][p.id] = s.live_ms; del st['entry'][p.id]
         if not p.active or p.role != 'field' or not inside:
             e.residence.pop(p.id, None); continue
-        marked = p.team != pp and any(q.active and q.team != p.team and q.role == 'field'
-                                      and math.hypot(q.x - p.x, q.y - p.y) <= cfg.zone_marked_distance_m for q in s.players.values())
-        if marked:
+        hold = getattr(e, 'rb310_hold', None)
+        if (hold and hold.get('neutral_only')) or marked_defender(s, p, pp, cfg.zone_marked_distance_m):
             e.residence.pop(p.id, None); continue
         start = e.residence.setdefault(p.id, s.live_ms)
         if s.live_ms - start >= cfg.zone_residence_ms:

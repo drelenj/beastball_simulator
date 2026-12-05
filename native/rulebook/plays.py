@@ -8,6 +8,14 @@ VERT_STOP_M = 21.
 MARGIN_M = 1.
 STRONG = (55., 57., 59., 61., 63.)
 WEAK = (45., 43., 41., 39.)
+JET_DEPTH_M = 3.
+JET_LANE_BUFFER_M = .5
+JET_STAGING_TOLERANCE_M = .2
+JET_RELEASE_TOLERANCE_M = .06
+JET_TIMING_WINDOW_M = 2.
+JET_TIMING_STEP_MS = 10
+JET_TARGET_RANGE_M = 8.
+JET_RUN_THROUGH_M = 2.5
 OFFENSE = ('FREE', 'VERT', 'BLOCK')
 DEFENSE = ('FREE', 'MAN', 'ZONE')
 
@@ -54,28 +62,15 @@ def setup_positions(attackers, snapper, receiver, line, sign, mirror):
     return spots, attack_y
 
 
-def defense_positions(defenders, attack_y, receiver, edge, sign, goal, radius, mirror):
+def defense_positions(defenders, attack_y, receiver, edge, sign):
     # Sorting both sides is optimal for summed absolute lateral distance.
     pairs = zip(sorted(defenders,key=lambda p:(defenders[p],p)),
                 sorted(attack_y,key=lambda p:(attack_y[p],p==receiver,p)))
     spots, marks = {}, {}
-    displaced = []
     for defender, attacker in pairs:
         x = edge + sign * (1.5 if attacker==receiver else 0.)
-        y = attack_y[attacker]
+        spots[defender] = (x,attack_y[attacker])
         marks[defender] = attacker
-        if hypot(x-goal,y-50.) <= radius:
-            displaced.append((defender,x,y))
-        else:
-            spots[defender] = (x,y)
-    # On the goal line the neutral edge cuts the forbidden Keeper Zone.
-    # Move only conflicting spots laterally and leave a metre for separation.
-    for pid,x,y in sorted(displaced,key=lambda row:(-abs(row[2]-50.),row[0])):
-        _, lane = outside_zone(x,y,goal,radius + .5,center_side=-1 if mirror=='M' else 1)
-        side = 1 if lane>=50. else -1
-        while any(hypot(x-a,lane-b)<1. for a,b in spots.values()):
-            lane += side
-        spots[pid] = (x,lane)
     return spots,marks
 
 
@@ -96,15 +91,127 @@ class Play:
     anchors: dict
     rails: dict
     fallback: dict
+    vert_limit: float = VERT_STOP_M
+    jet: str | None = None
+    receiver: str | None = None
+    jet_lane: tuple | None = None
+    jet_origin: tuple | None = None
+    jet_last_pos: tuple | None = None
+    jet_motion_m: float = 0.
+    jet_stage: str = 'set'
+    shovel_selected: bool = False
+    observed_to: int | None = None
+    jet_first_x: float | None = None
+    jet_furthest_x: float | None = None
     start_ms: int | None = None
     attack_ended: bool = False
     secured: bool = False
     ended: set = field(default_factory=set)
 
+    def jet_ready(self, player):
+        x, y = self.jet_lane
+        side = 1 if y > 50. else -1
+        distance = side*(player.y-y)
+        return (self.jet_stage == 'staging' and abs(player.x-x) <= JET_STAGING_TOLERANCE_M
+                and abs(distance) <= JET_RELEASE_TOLERANCE_M)
+
+    def jet_timing_step(self, player, span):
+        if self.jet_stage == 'staging' and abs(player.y-self.jet_lane[1]) <= JET_TIMING_WINDOW_M:
+            return min(span, JET_TIMING_STEP_MS)
+        return span
+
+    def cross_aim(self):
+        x, y = self.jet_lane
+        return x, 50. - (JET_RUN_THROUGH_M if y > 50. else -JET_RUN_THROUGH_M)
+
+    def presnap(self, pid):
+        if pid == self.jet:
+            depth_x, _ = self.jet_lane
+            if self.jet_stage == 'set':
+                aim = depth_x, self.jet_origin[1]
+            else:
+                aim = self.jet_lane
+            return 'JET_MOTION', None, aim
+        if self.marks.get(pid) == self.jet and self.defense == 'MAN':
+            return 'JET_FOLLOW', self.jet, self.fallback[pid]
+        return None
+
+    def track_motion(self, player):
+        x,y = self.jet_last_pos or self.jet_origin
+        self.jet_motion_m += hypot(player.x-x,player.y-y)
+        self.jet_last_pos = player.x,player.y
+
+    def on_snap(self, engine):
+        p = engine.s.players[self.jet]
+        self.track_motion(p)
+        self.jet_stage = 'snap'
+        engine.emit('jet_snap','RB-3.43ab',restart_id=self.restart_id,jet=self.jet,
+                    motion_m=self.jet_motion_m,
+                    position=[p.x,p.y],speed=p.speed,lane_clearance_m=abs(p.y-50.)-abs(self.jet_lane[1]-50.)+JET_LANE_BUFFER_M)
+
+    def update_jet(self, engine, events):
+        s = engine.s
+        for row in events:
+            event, data = row['event'], row['data']
+            if self.jet_stage == 'snap' and event == 'control' and data.get('player') != self.receiver:
+                self.jet_stage = 'freelance'
+                engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='snap_other_control')
+            elif self.jet_stage == 'snap' and event == 'play_directive_decision' and data.get('job') == 'JET_SHOVEL':
+                self.shovel_selected = data['chosen']
+                if not self.shovel_selected:
+                    self.jet_stage = 'freelance'
+                    engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='fallback',
+                                offered=data['offered'])
+            elif self.jet_stage == 'snap' and event == 'release' and data.get('player') == self.receiver:
+                self.jet_stage = ('shovel' if self.shovel_selected and data.get('kind') == 'pass'
+                                  and data.get('target') == self.jet else 'freelance')
+                if self.jet_stage == 'shovel':
+                    engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='attempted')
+            elif self.jet_stage == 'shovel' and event == 'control':
+                player = data['player']
+                outcome = ('completed' if player == self.jet else
+                           'intercepted' if s.players[player].team != self.attack else 'dropped')
+                self.jet_stage = 'carry' if outcome == 'completed' else 'freelance'
+                engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome=outcome)
+                if outcome == 'completed':
+                    self.start_ms = row['live_ms']
+                    self.jet_first_x = self.jet_furthest_x = row['ball'][0]
+            elif self.jet_stage == 'shovel' and event in ('boundary','restart_awarded'):
+                self.jet_stage = 'freelance'
+                engine.emit('jet_shovel','RB-3.43ab',restart_id=self.restart_id,outcome='dropped')
+            if self.jet_stage == 'carry' and (event in ('restart_awarded','goal','tackle_count','boundary')
+                    or event == 'release' and data.get('player') == self.jet
+                    or event == 'control' and data.get('player') != self.jet):
+                self.end_jet(engine, event, row['ball'][0])
+        if self.jet_stage == 'carry':
+            if s.ball.carrier != self.jet:
+                self.end_jet(engine, 'loose', s.players[self.jet].x)
+            else:
+                self.update_jet_distance(s, s.players[self.jet].x)
+
+    def update_jet_distance(self, state, x):
+        if state.attack_sign(self.attack)*(x-self.jet_furthest_x) > 0:
+            self.jet_furthest_x = x
+
+    def end_jet(self, engine, outcome, x):
+        self.update_jet_distance(engine.s, x)
+        sign = engine.s.attack_sign(self.attack)
+        engine.emit('jet_carry','RB-3.43ab',restart_id=self.restart_id,outcome=outcome,
+                    metres=sign*(x-self.jet_first_x),max_metres=sign*(self.jet_furthest_x-self.jet_first_x))
+        self.jet_stage = 'freelance'
+
     def update(self, engine, events):
         s = engine.s
         if self.start_ms is None:
+            if self.jet and s.restart is not None and s.restart.native_id == self.restart_id:
+                player = s.players[self.jet]
+                self.track_motion(player)
+                if (self.jet_stage == 'set' and abs(player.x-self.jet_lane[0]) <= JET_STAGING_TOLERANCE_M
+                        and abs(player.vx) <= JET_STAGING_TOLERANCE_M):
+                    self.jet_stage = 'staging'
             return
+        if self.jet:
+            self.update_jet(engine, events)
         reason = None
         if s.phase.value != 'live' or any(row['event']=='restart_awarded' for row in events):
             reason = 'dead_ball'
@@ -113,6 +220,10 @@ class Play:
         if reason:
             self.end(engine, reason, self.rails.keys() | self.marks.keys())
             self.attack_ended = True
+            return
+        if self.jet and self.jet_stage != 'carry':
+            if self.jet_stage == 'freelance':
+                self.end(engine, 'jet_play_end', self.rails)
             return
         self.secured |= s.ball.carrier is not None
         if not self.attack_ended:
@@ -127,18 +238,25 @@ class Play:
         if self.offense=='VERT' and not self.attack_ended:
             goal = s.attack_goal(self.attack)
             self.end(engine,'vert_limit',(pid for pid in self.rails
-                                          if abs(goal-s.players[pid].x)<=VERT_STOP_M))
+                                          if abs(goal-s.players[pid].x)<=self.vert_limit))
 
     def end(self, engine, reason, players):
         for pid in sorted(set(players)-self.ended):
             self.ended.add(pid)
             engine.emit('play_directive_end','RB-3.43',player=pid,restart_id=self.restart_id,reason=reason)
 
-    def directive(self, pid):
+    def directive(self, pid, carrier=None):
+        if self.jet and self.jet_stage in ('snap', 'shovel'):
+            if pid == self.jet and carrier != self.jet:
+                return 'JET_CROSS', None, self.cross_aim()
+            if pid == self.receiver and carrier == pid and self.jet_stage == 'snap':
+                return 'JET_SHOVEL', self.jet, ()
         if self.start_ms is None or pid in self.ended:
             return None
-        if pid in self.rails and not self.attack_ended:
-            return self.offense,None,(self.rails[pid],)
+        if pid in self.rails and not self.attack_ended and pid != carrier:
+            if not self.jet or self.jet_stage == 'carry':
+                job = 'BLOCK' if self.jet else self.offense
+                return job,None,(self.rails[pid],self.vert_limit)
         if pid in self.marks:
             return (self.defense,self.marks[pid],self.anchors.get(pid,self.fallback[pid]))
         return None

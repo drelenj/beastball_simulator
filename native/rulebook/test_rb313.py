@@ -129,7 +129,7 @@ def hold_state(p):
 
 
 def test_d_a_forced_release_during_the_hold_is_inert_without_foul_and_refunded():
-    p = rb3(); s, e, T_ = hold_state(p)
+    p = rb3(neutral_snap_hold=False); s, e, T_ = hold_state(p)
     arch = next(q for q in s.players.values() if q.role == 'archer' and q.team == 'B')
     tgt = next(q for q in s.players.values() if q.team == 'A' and q.role == 'field' and q.active)
     spent = e.rb.quotas['B']['arrows']; n0 = len(e.log); fouls = lambda: [x for x in e.log[n0:] if x['event'] in ('foul', 'discipline', 'rb_discipline')]
@@ -144,7 +144,7 @@ def test_d_a_forced_release_during_the_hold_is_inert_without_foul_and_refunded()
 
 
 def test_hold_flag_is_public_in_the_view_and_round_trips():
-    p = rb3(); s, e, T_ = hold_state(p); p.capture(s.now); s.now += 300
+    p = rb3(neutral_snap_hold=False); s, e, T_ = hold_state(p); p.capture(s.now); s.now += 300
     a = next(q.id for q in s.players.values() if q.role == 'archer' and q.team == 'A')
     v, b = p.view(a, s.now); assert v.snap_hold is True
     e.rb310_hold = None; v2, _ = p.view(a, s.now); assert v2.snap_hold is False

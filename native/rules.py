@@ -335,7 +335,7 @@ def install(CO, cfg):
         if math.dist((p.x,p.y),r.taker_spot)>.8:return False
         if r.kind=='toss' and s.now<r.created_at+1500:return False
         r.taker=taker
-        if r.kind!='toss':
+        if r.kind!='toss' and not (getattr(cfg,'neutral_snap_hold',False) and r.rs.get('formation')):
             sg=s.attack_sign(r.team)
             for q in s.players.values():
                 if not q.active or q.role=='archer' or q.id==taker:continue
@@ -354,7 +354,7 @@ def install(CO, cfg):
         if target==taker:return False
         if r.kind=='toss':
             if any(q.active and q.team!=r.team and q.role!='archer' and math.hypot(q.x-r.x,q.y-r.y)<3 for q in s.players.values()):return False
-        else:
+        elif not (getattr(cfg,'neutral_snap_hold',False) and r.rs.get('formation')):
             for p in s.players.values():
                 if not p.active or p.role=='archer' or p.id==taker:continue
                 if r.kind=='snap40':

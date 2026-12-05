@@ -1,4 +1,5 @@
 """RB quota, execution, swept relative collision and observable equipment status."""
+from native.rulebook.formation import blanket_hold
 import math
 from native import blitz_archery as blitz
 
@@ -89,7 +90,7 @@ def install(co,cfg):
     # RB-3.5 ruling 2: the same for a release while a shot is in the air after the clock expired.
     s.quivers[p.team].last_release=s.now
     self.emit('arrow_inert','RB-3.4',player=pid,target=target,reason='dead_ball_release' if s.phase==P.DEAD else 'finishing_flight_release',refunded=True);return False
-   if getattr(self,'rb310_hold',None):
+   if blanket_hold(self):
     # RB-3.13 CANON: no arrow may be released until the snap hold is over: inert, no foul, not charged.
     s.quivers[p.team].last_release=s.now
     self.emit('arrow_inert','RB-3.13',player=pid,target=target,reason='snap_hold_release',refunded=True);return False

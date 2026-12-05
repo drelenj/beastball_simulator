@@ -30,7 +30,7 @@ def test_all_defenders_outside_the_zone_including_tackler():
 
 
 def test_nobody_moves_during_the_hold_and_both_teams_release_at_5m():
-    p = rb3(); live(p); s, e, r, f = released(p, receiver_move=8.)       # ball flies past the receiver: missed catch
+    p = rb3(neutral_snap_hold=False); live(p); s, e, r, f = released(p, receiver_move=8.)       # ball flies past the receiver: missed catch
     for q in s.players.values():
         if q.active and q.role != 'archer': p.move[q.id] = (q.x + 10., q.y + 10.)   # everybody wants to run
     before = positions(s); held = 0

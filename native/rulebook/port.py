@@ -1,4 +1,5 @@
 """RB engine driver; reuses Native's unchanged athlete decision implementation."""
+from native.rulebook.formation import blanket_hold
 from native.port import NativePort,body
 from dataclasses import dataclass,fields,replace as dataclass_replace
 from native import cognition as C
@@ -8,6 +9,8 @@ from .authorities import CREW
 @dataclass(frozen=True)
 class RulebookView(C.AthleteView):
     play_directive: tuple | None = None
+    jet_wait: bool = False
+    neutral_line: tuple | None = None
     pending_strike_value: tuple[str, float] | None = None
     rb3_handoff_block_enabled: bool = False
     rb3_carrier_moves_enabled: bool = False
@@ -143,9 +146,13 @@ class RulebookPort(NativePort):
             actions.update_blocks()
         play = getattr(self,'active_play',None)
         event_start = len(e.log) if play is not None else None
+        if play is not None and play.jet:
+            event_start = play.observed_to if play.observed_to is not None else event_start
         super().step()
         if play is not None:
             play.update(e,e.log[event_start:])
+            if play.jet:
+                play.observed_to = len(e.log)
         if actions:
             actions.update_blocks(steer=False)
         if moves:
@@ -241,10 +248,21 @@ class RulebookPort(NativePort):
             extra['mate_zone_ms']=tuple(sorted((q.id,self.m.s.live_ms-res[q.id]) for q in self.m.s.players.values()
                                                if covered is not None and q.active and q.team==me_.team and q.id!=pid and q.role=='field'
                                                and q.id in res and e_.zone(q.x,q.y)==covered)) if not self.individuation and covered is not None else ()
-            hold=getattr(self.m.e,'rb310_hold',None);extra['snap_hold']=bool(hold)
+            hold=getattr(self.m.e,'rb310_hold',None);extra['snap_hold']=blanket_hold(self.m.e)
+            if hold and hold.get('neutral_only'):
+                snap = hold['restart']
+                zone = snap.rs['formation']['zone']
+                sign = self.m.s.attack_sign(snap.team)
+                extra['neutral_line'] = (snap.x if v.team==snap.team else snap.x+sign*zone,
+                                         -sign if v.team==snap.team else sign)
             play = getattr(self,'active_play',None)
-            if play is not None and not hold and not v.holds_ball and v.role=='field' and v.signals.phase=='live':
-                extra['play_directive'] = play.directive(pid)
+            if play is not None and v.role=='field':
+                if r is not None and play.restart_id == r.native_id and play.jet:
+                    extra['play_directive'] = play.presnap(pid)
+                    if pid == fm['snapper']:
+                        extra['jet_wait'] = play.jet_stage == 'set'
+                elif not extra['snap_hold'] and v.signals.phase=='live':
+                    extra['play_directive'] = play.directive(pid, sb.carrier)
             extra['own_release_ms'] = extra['pass_release_ms'] = self.own_release_ms(me_)
             if self.public_archery_budget:
                 law = e_.rb
@@ -301,7 +319,7 @@ class RulebookPort(NativePort):
         m,s=self.m,self.m.s
         for pid,pend in list(self.pending.items()):
             if pend['cmd'].intent.kind!='draw_release':continue
-            if getattr(self.config,'archer_cycle',False) and (pend['period']!=s.period or s.phase!=self.types.Phase.LIVE or getattr(m.e,'rb310_hold',None)):
+            if getattr(self.config,'archer_cycle',False) and (pend['period']!=s.period or s.phase!=self.types.Phase.LIVE or blanket_hold(m.e)):
                 self.resolve(pid,'interrupted');continue
             if blitz.DRAW_LIMIT in self.blitz_archery and s.now-pend['cmd'].start_ms>=pend['max_hold_ms']:
                 m.e.emit('archer_let_down','BLITZ-1',player=pid,reason='draw_limit')
@@ -341,10 +359,12 @@ class RulebookPort(NativePort):
         fixes = tuple(data['view'].pop('paired_fixes', ()))
         freezes_left = data['view'].pop('freezes_left', None)
         strike_value = data['view'].pop('pending_strike_value', None)
+        jet_wait = data['view'].pop('jet_wait',False)
+        neutral_line = data['view'].pop('neutral_line',None)
         play = data['view'].pop('play_directive',None)
         if play is not None:
             play = (play[0],play[1],tuple(play[2]))
         v,b=C.view_from_json(data)
-        return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},play_directive=play,pending_strike_value=tuple(strike_value) if strike_value is not None else None,status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
+        return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},play_directive=play,jet_wait=jet_wait,neutral_line=tuple(neutral_line) if neutral_line is not None else None,pending_strike_value=tuple(strike_value) if strike_value is not None else None,status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
                             rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None),b

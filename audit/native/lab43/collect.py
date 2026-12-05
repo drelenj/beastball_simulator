@@ -12,7 +12,11 @@ from .run import schedule
 
 BASE = ('FREE','FREE')
 METRICS = {
+    'R2 violations':lambda r:sum(e['rule']=='R2' for e in r.get('snap_violations',())),
+    'R3 violations':lambda r:sum(e['rule']=='R3' for e in r.get('snap_violations',())),
     'First-play metres':lambda r:r['first_play']['metres'],
+    'First-play tackle rate':lambda r:r['first_play']['end_reason']=='tackle',
+    'First-play score rate':lambda r:r['first_play']['end_reason']=='score',
     'Drive points':lambda r:r['drive']['points'],
     'Score rate':lambda r:r['drive']['points']>0,
     'Carry-goal rate':lambda r:any(x['team']=='A' and x['method']=='carry' for x in r['drive']['score']),
@@ -68,7 +72,7 @@ def render(records,pilot):
     counts = Counter()
     endings = Counter()
     for row in records.values():
-        for event in row['first_play']['directives']:
+        for event in row['drive']['directives']:
             data = event['data']
             if event['event']=='play_directive_decision':
                 counts[data['job'],'turns'] += 1
@@ -76,12 +80,29 @@ def render(records,pilot):
                 counts[data['job'],'offered'] += data['offered']
             else:
                 endings[data['reason']] += 1
-    lines += ['## First-play directives','',
-              '| Job | Turns | Offered | Chosen | Offered and declined |',
+    lines += ['## Drive directives','',
+              '| Job | Turns | Offered | Chosen | Offered and declined | Withheld |',
               '| --- | ---: | ---: | ---: | ---: |']
     for job in sorted({job for job,_ in counts}):
         offered,chosen = counts[job,'offered'],counts[job,'chosen']
-        lines.append(f"| {job} | {counts[job,'turns']} | {offered} | {chosen} | {offered-chosen} |")
+        lines.append(f"| {job} | {counts[job,'turns']} | {offered} | {chosen} | {offered-chosen} | {counts[job,'turns']-offered} |")
+    jets = [e for row in records.values() for e in row.get('jet',())]
+    lines.extend(['','## JET','',
+                  '| Defence | Drives with JET snap | First motion m | Formation to snap ms | Shovels attempted | Completed | Intercepted | Dropped | Carrier metres |',
+                  '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |'])
+    for defense in ('FREE','MAN'):
+        drives = [row for key,row in records.items() if key[1:3]==('JET',defense)]
+        events = [e for row in drives for e in row.get('jet',())]
+        snaps = [snap for row in drives if (snap := next((e['data'] for e in row.get('jet',())
+                                                         if e['event']=='jet_snap'),None)) is not None]
+        shovels = Counter(e['data']['outcome'] for e in events if e['event']=='jet_shovel')
+        carries = [e['data']['metres'] for e in events if e['event']=='jet_carry']
+        number = lambda xs: estimate(xs) if xs else '—'
+        stats = [len(snaps),number([e['motion_m'] for e in snaps]),number([e['motion_ms'] for e in snaps]),
+                 *(shovels[k] for k in ('attempted','completed','intercepted','dropped')),number(carries)]
+        lines.append('| '+defense+' | '+' | '.join(map(str,stats))+' |')
+    jet_endings = Counter(e['data']['outcome'] for e in jets if e['event']=='jet_carry')
+    lines += ['', 'JET carrier endings. ' + ', '.join(f'{k} {v}' for k,v in sorted(jet_endings.items()))]
     lines += ['', 'Directive endings by reason. ' + ', '.join(f'{k} {v}' for k,v in sorted(endings.items())), '',
               f"Mean CPU seconds per drive **{mean(r['cpu_s'] for r in records.values()):.4f}**.",
               '']

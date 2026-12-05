@@ -68,7 +68,10 @@ def build(seed,*,book=None):
                 for role,n in zip(ROLES,(18,2,2),strict=True) for i in range(1,n+1)]
         roster = load_rows(rows,side)
         rosters[side] = replace(roster,display_team='MED-'+side)
-    return Build(seed,config(rosters,FINAL2),rosters)
+    cfg = config(rosters,FINAL2)
+    if medians['workbook_sha256'] == HISTORICAL_BOOK_SHA:
+        cfg = replace(cfg,neutral_snap_hold=False)
+    return Build(seed,cfg,rosters)
 
 
 if __name__=='__main__':

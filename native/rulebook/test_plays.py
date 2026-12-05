@@ -35,9 +35,7 @@ def test_legal_bunch_and_one_to_one_alignment(scenario,mirror):
         p,q = s.players[defender],s.players[attacker]
         expected_x = edge + (1.5 if attacker==f['receiver'] else 0.)
         assert p.x==expected_x
-        assert hypot(100.-p.x,p.y-50.)>20.
-        if hypot(100.-expected_x,q.y-50.)>20.:
-            assert p.y==q.y
+        assert p.y==q.y
 
 
 @pytest.mark.parametrize('scenario', tuple(SCENARIOS)[:5])
@@ -100,7 +98,7 @@ def test_tactic_slots_and_assignment_survive_snapshot_without_config_change():
     assert restored.result()['state_hash']==driver.result()['state_hash']
 
 
-def test_goal_line_center_displacement_mirrors():
+def test_goal_line_center_alignment_inside_keeper_zone():
     _, one = drive_scene('R-opp10','VERT','MAN','N',1)
     _, two = drive_scene('R-opp10','VERT','MAN','M',1)
     def center(driver):
@@ -109,4 +107,4 @@ def test_goal_line_center_displacement_mirrors():
         snapper = state.restart.rs['formation']['snapper']
         pid = next(p for p,mark in port.active_play.marks.items() if mark==snapper)
         return state.players[pid].y
-    assert center(one)+center(two)==pytest.approx(100.)
+    assert center(one)==center(two)==50.

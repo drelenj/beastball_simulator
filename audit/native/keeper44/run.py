@@ -12,7 +12,6 @@ import traceback
 
 from audit.native.blitz1.witness import adjudicate_shots
 from audit.native.lab43.median import build as median_build
-from audit.native.soak.run import config, FINAL2
 from native.oracle.snapshot import Build
 
 HEIGHTS = ('2.28','2.45','2.60','2.75','2.90','3.05','3.20','3.35','3.50','3.6576')
@@ -46,7 +45,7 @@ def sweep_build(height, seed, order, *, book=None):
         roster = replace(template,team=side,athletes=athletes,display_team=club)
         payload = json.dumps(roster.record(),sort_keys=True,separators=(',',':')).encode()
         rosters[side] = replace(roster,digest=sha256(payload).hexdigest())
-    return Build(seed,config(rosters,FINAL2),rosters)
+    return Build(seed,replace(base.config,roster_digests=tuple(rosters[side].digest for side in 'AB')),rosters)
 
 
 def schedule(pilot=False):

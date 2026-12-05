@@ -294,7 +294,7 @@ def _formation(view, belief, kind, team, x, y, tx, ty, taker, ready, form):
         return _intent(view, belief, 'continue_current', why='formation_snap_pending')
     if hypot(view.x - tx, view.y - ty) > .6:
         return _intent(view, belief, 'restart_position', (tx, ty), why='formation_snapper_to_spot')
-    if not ready or receiver is None:
+    if not ready or receiver is None or getattr(view,'jet_wait',False):
         return _intent(view, belief, 'restart_wait', why='formation_wait_for_set')
     speed = release_speed(hypot(rx - x, ry - y), view.max_throw_speed)
     i, r = _intent(view, belief, 'restart_pass', (rx, ry), receiver, why='formation_snap')

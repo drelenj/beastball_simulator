@@ -80,6 +80,8 @@ def schedule():
 def play(cfg_name, teams, seed, *, book=None):
     rosters = load_nbl_workbook(book or BOOK, teams, technical='explicit')
     cfg = config(rosters, CONFIGS[cfg_name])
+    if sha256(Path(book or BOOK).read_bytes()).hexdigest() == HISTORICAL_BOOK_SHA:
+        cfg = replace(cfg, neutral_snap_hold=False)
     if cfg_name in DRILL_ARMS:
         pin = (DRILL_DIR/'artifact.sha256').read_text().strip()
         cfg = replace(cfg, drill_values_path=str(DRILL_MODEL), drill_values_sha256=pin)

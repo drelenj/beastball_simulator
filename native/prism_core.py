@@ -259,7 +259,9 @@ def carrier(menu, view, belief, tracks, base, record):
     finish_fix = paired.enabled(view,'carry_finish')
     threats = paired.opponents(view,tracks) if pass_fix or finish_fix else ()
     routes = paired.near_goal_routes(view,threats,view.zone_elapsed_ms) if finish_fix else None
-    choices = []
+    from .play_options import shovel_option
+    shovel = shovel_option(view, tracks, base) if getattr(view,'play_directive',None) else None
+    choices = [shovel] if shovel is not None else []
     if routes:
         for aim, value, _ in routes:
             choices.append(Option(proposed(base,'carry',aim=aim),value,'playmaking','carry_mouth'))
@@ -344,6 +346,8 @@ def carrier(menu, view, belief, tracks, base, record):
     # time. The official zone clock still adjudicates the live race.
     context = {} if finish_eta is None else {'planned_finish_eta_s': finish_eta}
     picked, _ = RB.zone_behavior(displayed(view), belief, picked, context)
+    if selected.label == 'play:JET_SHOVEL':
+        return picked
     if picked.kind == 'pass':
         return passing(menu, view, picked, tracks)
     if picked.kind in ('shoot', 'stretch'):
@@ -367,6 +371,7 @@ def defender(menu, view, belief, tracks, base, record):
                       'zone_coverage','area')]
     directive = getattr(view,'play_directive',None)
     allow_press = True
+    option = None
     if directive:
         from .play_options import directive_option
         option, allow_press = directive_option(view,belief,tracks,base,record)
@@ -407,13 +412,8 @@ def defender(menu, view, belief, tracks, base, record):
                                               contact=style, technique=grip),value,'takedown',f'{style}:{grip}'))
         return menu.choose('takedown',options).intent, 'defending'
     selected = menu.choose('defense',options)
-    if directive:
-        # Defensive job aims obey the experiment's out-of-own-zone constraint.
-        intent = selected.intent
-        if intent.aim is not None:
-            from .rulebook.plays import outside_zone
-            intent = replace(intent, aim=outside_zone(*intent.aim,view.own_goal_x,view.zone_radius+.5))
-        return intent, selected.owner
+    if option is not None:
+        return selected.intent, selected.owner
     result, _ = RB.defender_baseline(displayed(view),belief,selected.intent,{})
     return result, selected.owner
 
@@ -490,7 +490,19 @@ def decide(view, belief, *, selector=None, learned_values=None):
         if any(paired.enabled(raw_view,key) for key in ('projected_beliefs','takedown_gate')):
             record = dict(record, contact_issue=(path,intent.contact,intent.target,gated!=intent))
         intent = gated
+    neutral = getattr(raw_view,'neutral_line',None)
+    if neutral is not None and intent.aim is not None and intent.kind in (*RB.MOVES,'tackle'):
+        line, sign = neutral
+        x,y = intent.aim
+        intent = replace(intent,aim=(line+sign*max(.5,sign*(x-line)),y))
     return intent, record
+
+
+def directive_record(view, menu):
+    return dict(job=view.play_directive[0],
+                offered=any(o[0].startswith('play:') for r in menu.records for o in r['options']),
+                chosen=any(r['choice'].startswith('play:') for r in menu.records),
+                choice=menu.records[-1]['choice'] if menu.records else None)
 
 
 def _decide(view, belief, *, selector=None, learned_values=None):
@@ -500,7 +512,17 @@ def _decide(view, belief, *, selector=None, learned_values=None):
     if (view.restart or view.hunt and not view.hunt_cleared or view.bench_role or
             view.signals.phase != 'live' or getattr(view, 'snap_hold', False)):
         from . import cognition_v3
-        return RB.adjust(baseline, belief, *cognition_v3.decide(baseline, belief))
+        base, record = RB.adjust(baseline, belief, *cognition_v3.decide(baseline, belief))
+        if not view.restart or not getattr(view,'play_directive',None):
+            return base, record
+        from .play_options import directive_option
+        coached, _ = directive_option(view,belief,belief.tracks,base,record)
+        if coached is None:
+            return base, record
+        menu = Menu(view,selector)
+        chosen = menu.choose('pre_snap',[coached,Option(base,0.,coached.owner,'formation_hold')])
+        return chosen.intent, dict(record,core_menus=menu.records,
+                                  play_directive=directive_record(view,menu))
     valuation = (None if learned_values is None else
                  lambda stage,options: learned_values.score(stage,view,belief,options))
     menu = Menu(view, selector, valuation, getattr(learned_values, 'stages', ('carrier','finishing')),
@@ -585,11 +607,12 @@ def _decide(view, belief, *, selector=None, learned_values=None):
                 choices.append(option)
         intent = menu.choose('support',choices).intent
     if getattr(view,'play_directive',None):
-        record['play_directive'] = dict(job=view.play_directive[0],
-            offered=any(o[0].startswith('play:') for r in menu.records for o in r['options']),
-            chosen=any(r['choice'].startswith('play:') for r in menu.records),
-            choice=menu.records[-1]['choice'] if menu.records else None)
-    if not view.holds_ball and view.role == 'field':
+        record['play_directive'] = directive_record(view,menu)
+    active_job = record.get('play_directive',{})
+    coached_route = active_job.get('chosen') and (
+        active_job.get('job') == 'JET_CROSS'
+        or active_job.get('job') == 'VERT' and view.play_directive[2][1] == 1.)
+    if not view.holds_ball and view.role == 'field' and not coached_route:
         # Transit and pursuit still obey the same existing zone exit policy.
         intent, _ = RB.zone_behavior(baseline,belief,intent,{})
     return intent, dict(record, core_menus=menu.records, prism_agent=agent,

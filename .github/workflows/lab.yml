@@ -87,7 +87,7 @@ jobs:
           pattern: lab-*
           merge-multiple: true
           path: audit/native/lab43/raw
-      - run: pip install openpyxl==3.1.5
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
       - run: python -m audit.native.lab43.collect audit/native/lab43/raw audit/native/lab43/RESULTS-43.md
       - name: Publish raw records and tables
         run: |
