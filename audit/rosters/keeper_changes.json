@@ -1,0 +1,1046 @@
+{
+ "NBL24-01-11": {
+  "old": {
+   "h": 2.934,
+   "kg": 478.7,
+   "span": 2.957,
+   "sreach": 3.679
+  },
+  "Height (m)": 3.479,
+  "Height (in)": 136.97,
+  "Height (ft/in)": "11′5.0″",
+  "Mass (kg)": 567.6,
+  "Mass (lb)": 1251.3,
+  "Arm span (m)": 3.506,
+  "Arm span (in)": 138.03,
+  "Standing reach (m)": 4.362,
+  "Standing reach (in)": 171.73,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "UFA26-BB-43": {
+  "old": {
+   "h": 2.799,
+   "kg": 323.8,
+   "span": 2.745,
+   "sreach": 3.472
+  },
+  "Height (m)": 3.39,
+  "Height (in)": 133.46,
+  "Height (ft/in)": "11′1.5″",
+  "Mass (kg)": 392.2,
+  "Mass (lb)": 864.7,
+  "Arm span (m)": 3.325,
+  "Arm span (in)": 130.91,
+  "Standing reach (m)": 4.205,
+  "Standing reach (in)": 165.55,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "MID25_Jabari_Ironveil": {
+  "old": {
+   "h": 2.654,
+   "kg": 342,
+   "span": 2.69,
+   "sreach": 3.336
+  },
+  "Height (m)": 3.295,
+  "Height (in)": 129.72,
+  "Height (ft/in)": "10′9.7″",
+  "Mass (kg)": 424.6,
+  "Mass (lb)": 936.1,
+  "Arm span (m)": 3.34,
+  "Arm span (in)": 131.5,
+  "Standing reach (m)": 4.142,
+  "Standing reach (in)": 163.07,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-02-13": {
+  "old": {
+   "h": 2.114,
+   "kg": 188.8,
+   "span": 2.231,
+   "sreach": 2.701
+  },
+  "Height (m)": 2.939,
+  "Height (in)": 115.71,
+  "Height (ft/in)": "9′7.7″",
+  "Mass (kg)": 262.5,
+  "Mass (lb)": 578.7,
+  "Arm span (m)": 3.102,
+  "Arm span (in)": 122.13,
+  "Standing reach (m)": 3.755,
+  "Standing reach (in)": 147.83,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-02-11": {
+  "old": {
+   "h": 2.186,
+   "kg": 189.4,
+   "span": 2.426,
+   "sreach": 2.853
+  },
+  "Height (m)": 2.986,
+  "Height (in)": 117.56,
+  "Height (ft/in)": "9′9.6″",
+  "Mass (kg)": 258.7,
+  "Mass (lb)": 570.3,
+  "Arm span (m)": 3.314,
+  "Arm span (in)": 130.47,
+  "Standing reach (m)": 3.897,
+  "Standing reach (in)": 153.43,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-01-15": {
+  "old": {
+   "h": 2.788,
+   "kg": 437.8,
+   "span": 3.039,
+   "sreach": 3.61
+  },
+  "Height (m)": 3.383,
+  "Height (in)": 133.19,
+  "Height (ft/in)": "11′1.2″",
+  "Mass (kg)": 531.2,
+  "Mass (lb)": 1171.1,
+  "Arm span (m)": 3.688,
+  "Arm span (in)": 145.2,
+  "Standing reach (m)": 4.38,
+  "Standing reach (in)": 172.44,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "DRAFT26-30": {
+  "old": {
+   "h": 2.74,
+   "kg": 387.1,
+   "span": 3.038,
+   "sreach": 3.574
+  },
+  "Height (m)": 3.351,
+  "Height (in)": 131.93,
+  "Height (ft/in)": "10′11.9″",
+  "Mass (kg)": 473.4,
+  "Mass (lb)": 1043.7,
+  "Arm span (m)": 3.715,
+  "Arm span (in)": 146.26,
+  "Standing reach (m)": 4.371,
+  "Standing reach (in)": 172.09,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-03-14": {
+  "old": {
+   "h": 2.388,
+   "kg": 195,
+   "span": 2.279,
+   "sreach": 2.93
+  },
+  "Height (m)": 3.119,
+  "Height (in)": 122.8,
+  "Height (ft/in)": "10′2.8″",
+  "Mass (kg)": 254.7,
+  "Mass (lb)": 561.5,
+  "Arm span (m)": 2.977,
+  "Arm span (in)": 117.2,
+  "Standing reach (m)": 3.827,
+  "Standing reach (in)": 150.67,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-03-11": {
+  "old": {
+   "h": 2.192,
+   "kg": 173.1,
+   "span": 2.479,
+   "sreach": 2.884
+  },
+  "Height (m)": 2.99,
+  "Height (in)": 117.72,
+  "Height (ft/in)": "9′9.7″",
+  "Mass (kg)": 236.1,
+  "Mass (lb)": 520.5,
+  "Arm span (m)": 3.381,
+  "Arm span (in)": 133.11,
+  "Standing reach (m)": 3.934,
+  "Standing reach (in)": 154.88,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL25-D30": {
+  "old": {
+   "h": 2.667,
+   "kg": 360.1,
+   "span": 2.682,
+   "sreach": 3.341
+  },
+  "Height (m)": 3.303,
+  "Height (in)": 130.04,
+  "Height (ft/in)": "10′10.0″",
+  "Mass (kg)": 446.0,
+  "Mass (lb)": 983.3,
+  "Arm span (m)": 3.322,
+  "Arm span (in)": 130.79,
+  "Standing reach (m)": 4.138,
+  "Standing reach (in)": 162.91,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-04-11": {
+  "old": {
+   "h": 2.28,
+   "kg": 204.7,
+   "span": 2.391,
+   "sreach": 2.906
+  },
+  "Height (m)": 3.048,
+  "Height (in)": 120.0,
+  "Height (ft/in)": "10′0.0″",
+  "Mass (kg)": 273.7,
+  "Mass (lb)": 603.4,
+  "Arm span (m)": 3.196,
+  "Arm span (in)": 125.83,
+  "Standing reach (m)": 3.885,
+  "Standing reach (in)": 152.95,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-12-15": {
+  "old": {
+   "h": 1.924,
+   "kg": 110.7,
+   "span": 2.042,
+   "sreach": 2.464
+  },
+  "Height (m)": 2.814,
+  "Height (in)": 110.79,
+  "Height (ft/in)": "9′2.8″",
+  "Mass (kg)": 161.9,
+  "Mass (lb)": 356.9,
+  "Arm span (m)": 2.987,
+  "Arm span (in)": 117.6,
+  "Standing reach (m)": 3.604,
+  "Standing reach (in)": 141.89,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-05-11": {
+  "old": {
+   "h": 2.351,
+   "kg": 254.5,
+   "span": 2.345,
+   "sreach": 2.936
+  },
+  "Height (m)": 3.095,
+  "Height (in)": 121.85,
+  "Height (ft/in)": "10′1.8″",
+  "Mass (kg)": 335.0,
+  "Mass (lb)": 738.5,
+  "Arm span (m)": 3.087,
+  "Arm span (in)": 121.54,
+  "Standing reach (m)": 3.865,
+  "Standing reach (in)": 152.17,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-05-15": {
+  "old": {
+   "h": 3.169,
+   "kg": 478.4,
+   "span": 3.326,
+   "sreach": 4.039
+  },
+  "Height (m)": 3.634,
+  "Height (in)": 143.07,
+  "Height (ft/in)": "11′11.1″",
+  "Mass (kg)": 548.6,
+  "Mass (lb)": 1209.5,
+  "Arm span (m)": 3.814,
+  "Arm span (in)": 150.16,
+  "Standing reach (m)": 4.632,
+  "Standing reach (in)": 182.36,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-06-11": {
+  "old": {
+   "h": 2.095,
+   "kg": 148,
+   "span": 2.003,
+   "sreach": 2.573
+  },
+  "Height (m)": 2.926,
+  "Height (in)": 115.2,
+  "Height (ft/in)": "9′7.2″",
+  "Mass (kg)": 206.7,
+  "Mass (lb)": 455.7,
+  "Arm span (m)": 2.798,
+  "Arm span (in)": 110.16,
+  "Standing reach (m)": 3.594,
+  "Standing reach (in)": 141.5,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "UFA26-BB-49": {
+  "old": {
+   "h": 2.666,
+   "kg": 332.1,
+   "span": 2.74,
+   "sreach": 3.369
+  },
+  "Height (m)": 3.303,
+  "Height (in)": 130.04,
+  "Height (ft/in)": "10′10.0″",
+  "Mass (kg)": 411.5,
+  "Mass (lb)": 907.2,
+  "Arm span (m)": 3.395,
+  "Arm span (in)": 133.66,
+  "Standing reach (m)": 4.174,
+  "Standing reach (in)": 164.33,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-07-11": {
+  "old": {
+   "h": 2.279,
+   "kg": 182,
+   "span": 2.507,
+   "sreach": 2.963
+  },
+  "Height (m)": 3.048,
+  "Height (in)": 120.0,
+  "Height (ft/in)": "10′0.0″",
+  "Mass (kg)": 243.4,
+  "Mass (lb)": 536.6,
+  "Arm span (m)": 3.353,
+  "Arm span (in)": 132.01,
+  "Standing reach (m)": 3.963,
+  "Standing reach (in)": 156.02,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-07-14": {
+  "old": {
+   "h": 2.163,
+   "kg": 171.3,
+   "span": 2.144,
+   "sreach": 2.694
+  },
+  "Height (m)": 2.971,
+  "Height (in)": 116.97,
+  "Height (ft/in)": "9′9.0″",
+  "Mass (kg)": 235.3,
+  "Mass (lb)": 518.7,
+  "Arm span (m)": 2.945,
+  "Arm span (in)": 115.94,
+  "Standing reach (m)": 3.7,
+  "Standing reach (in)": 145.67,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-09-11": {
+  "old": {
+   "h": 2.54,
+   "kg": 274.9,
+   "span": 2.414,
+   "sreach": 3.112
+  },
+  "Height (m)": 3.22,
+  "Height (in)": 126.77,
+  "Height (ft/in)": "10′6.8″",
+  "Mass (kg)": 348.5,
+  "Mass (lb)": 768.3,
+  "Arm span (m)": 3.06,
+  "Arm span (in)": 120.47,
+  "Standing reach (m)": 3.945,
+  "Standing reach (in)": 155.31,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-09-16": {
+  "old": {
+   "h": 2.435,
+   "kg": 210.3,
+   "span": 2.722,
+   "sreach": 3.187
+  },
+  "Height (m)": 3.15,
+  "Height (in)": 124.02,
+  "Height (ft/in)": "10′4.0″",
+  "Mass (kg)": 272.1,
+  "Mass (lb)": 599.9,
+  "Arm span (m)": 3.521,
+  "Arm span (in)": 138.62,
+  "Standing reach (m)": 4.123,
+  "Standing reach (in)": 162.32,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-08-11": {
+  "old": {
+   "h": 3.069,
+   "kg": 551,
+   "span": 3.477,
+   "sreach": 4.04
+  },
+  "Height (m)": 3.568,
+  "Height (in)": 140.47,
+  "Height (ft/in)": "11′8.5″",
+  "Mass (kg)": 640.6,
+  "Mass (lb)": 1412.3,
+  "Arm span (m)": 4.042,
+  "Arm span (in)": 159.13,
+  "Standing reach (m)": 4.697,
+  "Standing reach (in)": 184.92,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-08-13": {
+  "old": {
+   "h": 2.071,
+   "kg": 153.2,
+   "span": 2.323,
+   "sreach": 2.715
+  },
+  "Height (m)": 2.911,
+  "Height (in)": 114.61,
+  "Height (ft/in)": "9′6.6″",
+  "Mass (kg)": 215.3,
+  "Mass (lb)": 474.7,
+  "Arm span (m)": 3.265,
+  "Arm span (in)": 128.54,
+  "Standing reach (m)": 3.816,
+  "Standing reach (in)": 150.24,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-10-11": {
+  "old": {
+   "h": 2.241,
+   "kg": 174,
+   "span": 2.438,
+   "sreach": 2.9
+  },
+  "Height (m)": 3.023,
+  "Height (in)": 119.02,
+  "Height (ft/in)": "9′11.0″",
+  "Mass (kg)": 234.7,
+  "Mass (lb)": 517.4,
+  "Arm span (m)": 3.289,
+  "Arm span (in)": 129.49,
+  "Standing reach (m)": 3.912,
+  "Standing reach (in)": 154.02,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-10-15": {
+  "old": {
+   "h": 1.908,
+   "kg": 126.6,
+   "span": 2.04,
+   "sreach": 2.451
+  },
+  "Height (m)": 2.803,
+  "Height (in)": 110.35,
+  "Height (ft/in)": "9′2.3″",
+  "Mass (kg)": 186.0,
+  "Mass (lb)": 410.1,
+  "Arm span (m)": 2.997,
+  "Arm span (in)": 117.99,
+  "Standing reach (m)": 3.601,
+  "Standing reach (in)": 141.77,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL25-D24": {
+  "old": {
+   "h": 2.244,
+   "kg": 198.5,
+   "span": 2.184,
+   "sreach": 2.775
+  },
+  "Height (m)": 3.025,
+  "Height (in)": 119.09,
+  "Height (ft/in)": "9′11.1″",
+  "Mass (kg)": 267.6,
+  "Mass (lb)": 590.0,
+  "Arm span (m)": 2.944,
+  "Arm span (in)": 115.91,
+  "Standing reach (m)": 3.741,
+  "Standing reach (in)": 147.28,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-22-11": {
+  "old": {
+   "h": 2.017,
+   "kg": 142.7,
+   "span": 1.938,
+   "sreach": 2.482
+  },
+  "Height (m)": 2.875,
+  "Height (in)": 113.19,
+  "Height (ft/in)": "9′5.2″",
+  "Mass (kg)": 203.4,
+  "Mass (lb)": 448.4,
+  "Arm span (m)": 2.762,
+  "Arm span (in)": 108.74,
+  "Standing reach (m)": 3.538,
+  "Standing reach (in)": 139.29,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-22-16": {
+  "old": {
+   "h": 2.27,
+   "kg": 188.5,
+   "span": 2.253,
+   "sreach": 2.829
+  },
+  "Height (m)": 3.042,
+  "Height (in)": 119.76,
+  "Height (ft/in)": "9′11.8″",
+  "Mass (kg)": 252.6,
+  "Mass (lb)": 556.9,
+  "Arm span (m)": 3.019,
+  "Arm span (in)": 118.86,
+  "Standing reach (m)": 3.791,
+  "Standing reach (in)": 149.25,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL25-D36": {
+  "old": {
+   "h": 2.628,
+   "kg": 260.3,
+   "span": 2.789,
+   "sreach": 3.365
+  },
+  "Height (m)": 3.278,
+  "Height (in)": 129.06,
+  "Height (ft/in)": "10′9.1″",
+  "Mass (kg)": 324.7,
+  "Mass (lb)": 715.8,
+  "Arm span (m)": 3.479,
+  "Arm span (in)": 136.97,
+  "Standing reach (m)": 4.197,
+  "Standing reach (in)": 165.24,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-14-15": {
+  "old": {
+   "h": 2.075,
+   "kg": 154.2,
+   "span": 2.096,
+   "sreach": 2.604
+  },
+  "Height (m)": 2.913,
+  "Height (in)": 114.69,
+  "Height (ft/in)": "9′6.7″",
+  "Mass (kg)": 216.5,
+  "Mass (lb)": 477.3,
+  "Arm span (m)": 2.942,
+  "Arm span (in)": 115.83,
+  "Standing reach (m)": 3.656,
+  "Standing reach (in)": 143.94,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "UFA26-GEN-694": {
+  "old": {
+   "h": 2.243,
+   "kg": 173.5,
+   "span": 2.366,
+   "sreach": 2.865
+  },
+  "Height (m)": 3.024,
+  "Height (in)": 119.06,
+  "Height (ft/in)": "9′11.1″",
+  "Mass (kg)": 233.9,
+  "Mass (lb)": 515.7,
+  "Arm span (m)": 3.19,
+  "Arm span (in)": 125.59,
+  "Standing reach (m)": 3.863,
+  "Standing reach (in)": 152.09,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-11-11": {
+  "old": {
+   "h": 2.502,
+   "kg": 287.1,
+   "span": 2.614,
+   "sreach": 3.184
+  },
+  "Height (m)": 3.195,
+  "Height (in)": 125.79,
+  "Height (ft/in)": "10′5.8″",
+  "Mass (kg)": 366.6,
+  "Mass (lb)": 808.2,
+  "Arm span (m)": 3.338,
+  "Arm span (in)": 131.42,
+  "Standing reach (m)": 4.066,
+  "Standing reach (in)": 160.08,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-11-14": {
+  "old": {
+   "h": 2.82,
+   "kg": 414.4,
+   "span": 3.109,
+   "sreach": 3.669
+  },
+  "Height (m)": 3.404,
+  "Height (in)": 134.02,
+  "Height (ft/in)": "11′2.0″",
+  "Mass (kg)": 500.2,
+  "Mass (lb)": 1102.8,
+  "Arm span (m)": 3.753,
+  "Arm span (in)": 147.76,
+  "Standing reach (m)": 4.429,
+  "Standing reach (in)": 174.37,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "UFA26-BB-74": {
+  "old": {
+   "h": 1.892,
+   "kg": 93.3,
+   "span": 1.839,
+   "sreach": 2.338
+  },
+  "Height (m)": 2.793,
+  "Height (in)": 109.96,
+  "Height (ft/in)": "9′2.0″",
+  "Mass (kg)": 137.7,
+  "Mass (lb)": 303.6,
+  "Arm span (m)": 2.715,
+  "Arm span (in)": 106.89,
+  "Standing reach (m)": 3.451,
+  "Standing reach (in)": 135.87,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-06-16": {
+  "old": {
+   "h": 2.41,
+   "kg": 251.5,
+   "span": 2.704,
+   "sreach": 3.16
+  },
+  "Height (m)": 3.134,
+  "Height (in)": 123.39,
+  "Height (ft/in)": "10′3.4″",
+  "Mass (kg)": 327.1,
+  "Mass (lb)": 721.1,
+  "Arm span (m)": 3.516,
+  "Arm span (in)": 138.43,
+  "Standing reach (m)": 4.109,
+  "Standing reach (in)": 161.77,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-04-15": {
+  "old": {
+   "h": 2.305,
+   "kg": 173.4,
+   "span": 2.439,
+   "sreach": 2.948
+  },
+  "Height (m)": 3.065,
+  "Height (in)": 120.67,
+  "Height (ft/in)": "10′0.7″",
+  "Mass (kg)": 230.6,
+  "Mass (lb)": 508.4,
+  "Arm span (m)": 3.243,
+  "Arm span (in)": 127.68,
+  "Standing reach (m)": 3.92,
+  "Standing reach (in)": 154.33,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-12-11": {
+  "old": {
+   "h": 2.168,
+   "kg": 186.3,
+   "span": 2.455,
+   "sreach": 2.854
+  },
+  "Height (m)": 2.975,
+  "Height (in)": 117.13,
+  "Height (ft/in)": "9′9.1″",
+  "Mass (kg)": 255.6,
+  "Mass (lb)": 563.5,
+  "Arm span (m)": 3.369,
+  "Arm span (in)": 132.64,
+  "Standing reach (m)": 3.916,
+  "Standing reach (in)": 154.17,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-13-11": {
+  "old": {
+   "h": 2.005,
+   "kg": 159.4,
+   "span": 2.179,
+   "sreach": 2.594
+  },
+  "Height (m)": 2.867,
+  "Height (in)": 112.87,
+  "Height (ft/in)": "9′4.9″",
+  "Mass (kg)": 227.9,
+  "Mass (lb)": 502.4,
+  "Arm span (m)": 3.116,
+  "Arm span (in)": 122.68,
+  "Standing reach (m)": 3.709,
+  "Standing reach (in)": 146.02,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-13-15": {
+  "old": {
+   "h": 2.338,
+   "kg": 250.8,
+   "span": 2.535,
+   "sreach": 3.021
+  },
+  "Height (m)": 3.087,
+  "Height (in)": 121.54,
+  "Height (ft/in)": "10′1.5″",
+  "Mass (kg)": 331.1,
+  "Mass (lb)": 730.0,
+  "Arm span (m)": 3.347,
+  "Arm span (in)": 131.77,
+  "Standing reach (m)": 3.989,
+  "Standing reach (in)": 157.05,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-16-11": {
+  "old": {
+   "h": 2.909,
+   "kg": 491.7,
+   "span": 3.035,
+   "sreach": 3.699
+  },
+  "Height (m)": 3.463,
+  "Height (in)": 136.34,
+  "Height (ft/in)": "11′4.3″",
+  "Mass (kg)": 585.3,
+  "Mass (lb)": 1290.4,
+  "Arm span (m)": 3.613,
+  "Arm span (in)": 142.24,
+  "Standing reach (m)": 4.403,
+  "Standing reach (in)": 173.35,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-16-14": {
+  "old": {
+   "h": 2.258,
+   "kg": 167.4,
+   "span": 2.191,
+   "sreach": 2.789
+  },
+  "Height (m)": 3.034,
+  "Height (in)": 119.45,
+  "Height (ft/in)": "9′11.5″",
+  "Mass (kg)": 224.9,
+  "Mass (lb)": 495.8,
+  "Arm span (m)": 2.944,
+  "Arm span (in)": 115.91,
+  "Standing reach (m)": 3.747,
+  "Standing reach (in)": 147.52,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-14-11": {
+  "old": {
+   "h": 1.888,
+   "kg": 101.4,
+   "span": 1.999,
+   "sreach": 2.415
+  },
+  "Height (m)": 2.79,
+  "Height (in)": 109.84,
+  "Height (ft/in)": "9′1.8″",
+  "Mass (kg)": 149.8,
+  "Mass (lb)": 330.3,
+  "Arm span (m)": 2.954,
+  "Arm span (in)": 116.3,
+  "Standing reach (m)": 3.569,
+  "Standing reach (in)": 140.51,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL25-D20": {
+  "old": {
+   "h": 1.946,
+   "kg": 122.1,
+   "span": 1.893,
+   "sreach": 2.406
+  },
+  "Height (m)": 2.828,
+  "Height (in)": 111.34,
+  "Height (ft/in)": "9′3.3″",
+  "Mass (kg)": 177.4,
+  "Mass (lb)": 391.1,
+  "Arm span (m)": 2.751,
+  "Arm span (in)": 108.31,
+  "Standing reach (m)": 3.496,
+  "Standing reach (in)": 137.64,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-15-11": {
+  "old": {
+   "h": 2.087,
+   "kg": 172,
+   "span": 2.262,
+   "sreach": 2.696
+  },
+  "Height (m)": 2.921,
+  "Height (in)": 115.0,
+  "Height (ft/in)": "9′7.0″",
+  "Mass (kg)": 240.7,
+  "Mass (lb)": 530.7,
+  "Arm span (m)": 3.166,
+  "Arm span (in)": 124.65,
+  "Standing reach (m)": 3.773,
+  "Standing reach (in)": 148.54,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-15-15": {
+  "old": {
+   "h": 2.026,
+   "kg": 162.9,
+   "span": 1.997,
+   "sreach": 2.518
+  },
+  "Height (m)": 2.881,
+  "Height (in)": 113.43,
+  "Height (ft/in)": "9′5.4″",
+  "Mass (kg)": 231.6,
+  "Mass (lb)": 510.6,
+  "Arm span (m)": 2.84,
+  "Arm span (in)": 111.81,
+  "Standing reach (m)": 3.581,
+  "Standing reach (in)": 140.98,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-17-14": {
+  "old": {
+   "h": 2.3,
+   "kg": 220.9,
+   "span": 2.347,
+   "sreach": 2.899
+  },
+  "Height (m)": 3.062,
+  "Height (in)": 120.55,
+  "Height (ft/in)": "10′0.5″",
+  "Mass (kg)": 294.1,
+  "Mass (lb)": 648.4,
+  "Arm span (m)": 3.125,
+  "Arm span (in)": 123.03,
+  "Standing reach (m)": 3.859,
+  "Standing reach (in)": 151.93,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-17-11": {
+  "old": {
+   "h": 2.11,
+   "kg": 142.8,
+   "span": 2.074,
+   "sreach": 2.619
+  },
+  "Height (m)": 2.936,
+  "Height (in)": 115.59,
+  "Height (ft/in)": "9′7.6″",
+  "Mass (kg)": 198.7,
+  "Mass (lb)": 438.1,
+  "Arm span (m)": 2.886,
+  "Arm span (in)": 113.62,
+  "Standing reach (m)": 3.644,
+  "Standing reach (in)": 143.46,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-19-11": {
+  "old": {
+   "h": 2.447,
+   "kg": 239.7,
+   "span": 2.684,
+   "sreach": 3.177
+  },
+  "Height (m)": 3.158,
+  "Height (in)": 124.33,
+  "Height (ft/in)": "10′4.3″",
+  "Mass (kg)": 309.3,
+  "Mass (lb)": 681.9,
+  "Arm span (m)": 3.464,
+  "Arm span (in)": 136.38,
+  "Standing reach (m)": 4.1,
+  "Standing reach (in)": 161.42,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-19-14": {
+  "old": {
+   "h": 2.234,
+   "kg": 185.3,
+   "span": 2.317,
+   "sreach": 2.834
+  },
+  "Height (m)": 3.018,
+  "Height (in)": 118.82,
+  "Height (ft/in)": "9′10.8″",
+  "Mass (kg)": 250.3,
+  "Mass (lb)": 551.8,
+  "Arm span (m)": 3.13,
+  "Arm span (in)": 123.23,
+  "Standing reach (m)": 3.829,
+  "Standing reach (in)": 150.75,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "DRAFT26-28": {
+  "old": {
+   "h": 2.511,
+   "kg": 286.8,
+   "span": 2.612,
+   "sreach": 3.19
+  },
+  "Height (m)": 3.2,
+  "Height (in)": 125.98,
+  "Height (ft/in)": "10′6.0″",
+  "Mass (kg)": 365.5,
+  "Mass (lb)": 805.8,
+  "Arm span (m)": 3.329,
+  "Arm span (in)": 131.06,
+  "Standing reach (m)": 4.065,
+  "Standing reach (in)": 160.04,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-18-11": {
+  "old": {
+   "h": 2.208,
+   "kg": 185.7,
+   "span": 2.206,
+   "sreach": 2.759
+  },
+  "Height (m)": 3.001,
+  "Height (in)": 118.15,
+  "Height (ft/in)": "9′10.2″",
+  "Mass (kg)": 252.4,
+  "Mass (lb)": 556.4,
+  "Arm span (m)": 2.998,
+  "Arm span (in)": 118.03,
+  "Standing reach (m)": 3.75,
+  "Standing reach (in)": 147.64,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-18-14": {
+  "old": {
+   "h": 2.329,
+   "kg": 198.4,
+   "span": 2.549,
+   "sreach": 3.021
+  },
+  "Height (m)": 3.081,
+  "Height (in)": 121.3,
+  "Height (ft/in)": "10′1.3″",
+  "Mass (kg)": 262.5,
+  "Mass (lb)": 578.7,
+  "Arm span (m)": 3.372,
+  "Arm span (in)": 132.76,
+  "Standing reach (m)": 3.996,
+  "Standing reach (in)": 157.32,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-20-11": {
+  "old": {
+   "h": 2.756,
+   "kg": 345.7,
+   "span": 3.108,
+   "sreach": 3.621
+  },
+  "Height (m)": 3.362,
+  "Height (in)": 132.36,
+  "Height (ft/in)": "11′0.4″",
+  "Mass (kg)": 421.7,
+  "Mass (lb)": 929.7,
+  "Arm span (m)": 3.791,
+  "Arm span (in)": 149.25,
+  "Standing reach (m)": 4.417,
+  "Standing reach (in)": 173.9,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-20-13": {
+  "old": {
+   "h": 2.244,
+   "kg": 157.6,
+   "span": 2.556,
+   "sreach": 2.961
+  },
+  "Height (m)": 3.025,
+  "Height (in)": 119.09,
+  "Height (ft/in)": "9′11.1″",
+  "Mass (kg)": 212.5,
+  "Mass (lb)": 468.5,
+  "Arm span (m)": 3.446,
+  "Arm span (in)": 135.67,
+  "Standing reach (m)": 3.992,
+  "Standing reach (in)": 157.17,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-21-11": {
+  "old": {
+   "h": 2.232,
+   "kg": 154,
+   "span": 2.479,
+   "sreach": 2.913
+  },
+  "Height (m)": 3.017,
+  "Height (in)": 118.78,
+  "Height (ft/in)": "9′10.8″",
+  "Mass (kg)": 208.2,
+  "Mass (lb)": 459.0,
+  "Arm span (m)": 3.351,
+  "Arm span (in)": 131.93,
+  "Standing reach (m)": 3.938,
+  "Standing reach (in)": 155.04,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-21-13": {
+  "old": {
+   "h": 2.393,
+   "kg": 253.5,
+   "span": 2.558,
+   "sreach": 3.074
+  },
+  "Height (m)": 3.123,
+  "Height (in)": 122.95,
+  "Height (ft/in)": "10′3.0″",
+  "Mass (kg)": 330.8,
+  "Mass (lb)": 729.3,
+  "Arm span (m)": 3.338,
+  "Arm span (in)": 131.42,
+  "Standing reach (m)": 4.012,
+  "Standing reach (in)": 157.95,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "DRAFT26-34": {
+  "old": {
+   "h": 2.145,
+   "kg": 140.2,
+   "span": 2.426,
+   "sreach": 2.822
+  },
+  "Height (m)": 2.959,
+  "Height (in)": 116.5,
+  "Height (ft/in)": "9′8.5″",
+  "Mass (kg)": 193.4,
+  "Mass (lb)": 426.4,
+  "Arm span (m)": 3.347,
+  "Arm span (in)": 131.77,
+  "Standing reach (m)": 3.893,
+  "Standing reach (in)": 153.27,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "NBL24-09-15": {
+  "old": {
+   "h": 2.492,
+   "kg": 273.1,
+   "span": 2.697,
+   "sreach": 3.217
+  },
+  "Height (m)": 3.188,
+  "Height (in)": 125.51,
+  "Height (ft/in)": "10′5.5″",
+  "Mass (kg)": 349.4,
+  "Mass (lb)": 770.3,
+  "Arm span (m)": 3.45,
+  "Arm span (in)": 135.83,
+  "Standing reach (m)": 4.115,
+  "Standing reach (in)": 162.01,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ },
+ "2026-KNOWN-058": {
+  "old": {
+   "h": 2.343,
+   "kg": 234.7,
+   "span": 2.435,
+   "sreach": 2.975
+  },
+  "Height (m)": 3.09,
+  "Height (in)": 121.65,
+  "Height (ft/in)": "10′1.7″",
+  "Mass (kg)": 309.5,
+  "Mass (lb)": 682.3,
+  "Arm span (m)": 3.211,
+  "Arm span (in)": 126.42,
+  "Standing reach (m)": 3.923,
+  "Standing reach (in)": 154.45,
+  "Generator version": "morph-1.0/anc-1.0+keeper-10ft"
+ }
+}
