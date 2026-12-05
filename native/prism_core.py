@@ -365,6 +365,13 @@ def defender(menu, view, belief, tracks, base, record):
     options = [Option(proposed(base,'position',aim=area),
                       .5 + AREA_DISTANCE_WEIGHT * dist + (AREA_INSIDE_VALUE if inside else 0.),
                       'zone_coverage','area')]
+    directive = getattr(view,'play_directive',None)
+    allow_press = True
+    if directive:
+        from .play_options import directive_option
+        option, allow_press = directive_option(view,belief,tracks,base,record)
+        if option is not None:
+            options.append(option)
     own_hold = view.own_hold_target
     evidence = paired.enabled(view,'fresh_takedown')
     holder = paired.fresh_ball_holder(view,belief,tracks) if evidence else None
@@ -374,6 +381,8 @@ def defender(menu, view, belief, tracks, base, record):
         if own_hold==view.release_cue:
             own_hold=None
     for kind, target, aim, value in record['options']:
+        if kind == 'press' and not allow_press:
+            continue
         if kind in ('mark','press','receive','pursue'):
             options.append(Option(proposed(base,kind,target,aim),value,'defending',kind))
         if kind == 'press' and target:
@@ -398,6 +407,13 @@ def defender(menu, view, belief, tracks, base, record):
                                               contact=style, technique=grip),value,'takedown',f'{style}:{grip}'))
         return menu.choose('takedown',options).intent, 'defending'
     selected = menu.choose('defense',options)
+    if directive:
+        # Defensive job aims obey the experiment's out-of-own-zone constraint.
+        intent = selected.intent
+        if intent.aim is not None:
+            from .rulebook.plays import outside_zone
+            intent = replace(intent, aim=outside_zone(*intent.aim,view.own_goal_x,view.zone_radius+.5))
+        return intent, selected.owner
     result, _ = RB.defender_baseline(displayed(view),belief,selected.intent,{})
     return result, selected.owner
 
@@ -548,6 +564,11 @@ def _decide(view, belief, *, selector=None, learned_values=None):
             improved, _ = RB.missed_ball_pursuit(baseline,belief,base,{})
         if improved != base:
             options.append(Option(improved,4.,agent,'intercept'))
+        if getattr(view,'play_directive',None):
+            from .play_options import directive_option
+            option,_ = directive_option(view,belief,tracks,base,record)
+            if option is not None:
+                options.append(option)
         intent = menu.choose(agent,options).intent
     elif view.signals.passive_team != view.team:
         intent, agent = defender(menu,view,belief,tracks,base,record)
@@ -557,7 +578,17 @@ def _decide(view, belief, *, selector=None, learned_values=None):
         blocked, _ = RB.choose_block(baseline,belief,base,record)
         if blocked != base:
             choices.append(Option(blocked,1.3,agent,'block'))
+        if getattr(view,'play_directive',None):
+            from .play_options import directive_option
+            option,_ = directive_option(view,belief,tracks,base,record)
+            if option is not None:
+                choices.append(option)
         intent = menu.choose('support',choices).intent
+    if getattr(view,'play_directive',None):
+        record['play_directive'] = dict(job=view.play_directive[0],
+            offered=any(o[0].startswith('play:') for r in menu.records for o in r['options']),
+            chosen=any(r['choice'].startswith('play:') for r in menu.records),
+            choice=menu.records[-1]['choice'] if menu.records else None)
     if not view.holds_ball and view.role == 'field':
         # Transit and pursuit still obey the same existing zone exit policy.
         intent, _ = RB.zone_behavior(baseline,belief,intent,{})

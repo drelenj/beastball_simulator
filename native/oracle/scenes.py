@@ -30,21 +30,24 @@ def assign(obj, updates, allowed):
         setattr(obj, key, value)
 
 
-def scene(source):
+def scene(source, *, build=None, tactics=None, mirror='N', record=True):
     spec = json.loads(Path(source).read_text()) if isinstance(source, (str, Path)) else source
     if spec.get('schema') != SCHEMA:
         raise ValueError('unsupported scene format')
     seed = spec.get('seed', 1)
-    if 'rosters' in spec:
+    if build is None and 'rosters' in spec:
         roster = {team: load_rows(spec['rosters'][team], team) for team in ('A', 'B')}
         build = Build(seed, RulebookConfigV3(
             roster_digests=tuple(roster[team].digest for team in ('A', 'B')),
             individuation='individuation/2'), roster)
-    else:
+    elif build is None:
         build = match_build(seed, roster=spec.get('roster', 'control'))
-    driver = build.create()
+    driver = build.create(record=record)
     port = driver.port
     match, state, engine = port.m, port.m.s, port.m.e
+    if tactics is not None:
+        port.tactics = dict(tactics)
+        port.play_mirror = mirror
     state.now = port.config.latency_ms
     assign(state, spec.get('state', {}), STATE_FIELDS)
     state.phase = port.types.Phase(spec.get('phase', 'live'))
@@ -91,6 +94,8 @@ def scene(source):
         tracker.unc_team, tracker.unc_start = state.owner, state.now - tracker.cfg.direct_possession_threshold_ms
         tracker.ball_status = 'direct'
     assign(tracker, spec.get('possession', {}), POSSESSION_FIELDS)
+    if tactics is not None and state.restart:
+        engine.rb_form_restart()
     port.platform_motor(0)
     port.assert_invariants()
 

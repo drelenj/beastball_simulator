@@ -96,16 +96,52 @@ def install(co, cfg):
         half = max([LANE_MIN_HALF_WIDTH_M] + [acquisition_radius(p) + LANE_EXTRA_M for p in P.values() if p.active and p.role != 'archer'])
         a_, b_ = x0, rx - sg * LANE_BEYOND_RECEIVER_M
         lo, hi = min(a_, b_), max(a_, b_)
+        layout = {}
+        slots = getattr(port, 'tactics', {})
+        attacking, defending = slots.get(team), slots.get(other)
+        if attacking or defending:
+            from .plays import Play, assignment, defense_positions, setup_positions, zone_anchors
+            attackers = [p.id for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,team)]
+            defenders = {p.id:p.y for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,other)}
+            goal, radius = s.ends[other], s.keeper_zone_radius
+            offense = attacking[0] if attacking else 'FREE'
+            scheme = defending[1] if defending else 'FREE'
+            if attacking:
+                layout, lanes = setup_positions(attackers,sid,rid,x0,sg,port.play_mirror)
+            else:
+                lanes = {pid:(50. if pid in (sid,rid) else P[pid].y) for pid in attackers}
+            marks, anchors = {}, {}
+            if defending:
+                defense, marks = defense_positions(defenders,lanes,rid,edge,sg,goal,radius)
+                layout.update(defense)
+                if scheme == 'ZONE' and abs(goal-x0)<=radius:
+                    scheme = 'MAN'
+                if scheme == 'ZONE':
+                    targets = zone_anchors(edge,goal,radius)
+                    ids = tuple(defense)
+                    indices = assignment(tuple(defense[pid] for pid in ids), targets)
+                    anchors = {pid:targets[j] for pid,j in zip(ids,indices,strict=True)}
+            rails = ({pid:lanes[pid] for pid in attackers} if offense!='FREE' else {})
+            port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,layout)
         spots = {}
         for p in sorted(P.values(), key=lambda p: p.id):
             if not p.active or p.role == 'archer':
                 continue
             if p.id == sid: place(self, p, x0, 50., spots); continue
             if p.id == rid: place(self, p, rx, 50., spots); continue
-            if p.id == tackler: place(self, p, edge, 50., spots); continue
-            if p.team == team: x = x0 - sg * OFFENSE_BEHIND_M if sg * (p.x - x0) > -OFFENSE_BEHIND_M else p.x
+            if p.id == tackler and p.id not in layout: place(self, p, edge, 50., spots); continue
+            if p.id in layout:
+                x,y = layout[p.id]
+                along = sg * (x - x0)
+                if p.team == team:
+                    along = min(along, -OFFENSE_BEHIND_M)
+                else:
+                    along = max(along, zone + DEFENSE_MARGIN_M)
+                x = x0 + sg * along
+            elif p.team == team: x = x0 - sg * OFFENSE_BEHIND_M if sg * (p.x - x0) > -OFFENSE_BEHIND_M else p.x
             else: x = edge if sg * (p.x - x0) < zone + DEFENSE_MARGIN_M else p.x
-            y = p.y
+            if p.id not in layout:
+                y = p.y
             if lo <= x <= hi and abs(y - 50.) < half:                         # keep the snap corridor clear
                 y = 50. + (half if y >= 50. else -half)
             place(self, p, x, y, spots)
@@ -146,6 +182,10 @@ def install(co, cfg):
                else 'travelled_5m' if travelled >= SNAP_HOLD_M else None)
         if why:
             self.rb310_hold = None
+            play = getattr(port, 'active_play', None)
+            if play is not None and play.restart_id==h['restart_id'] and why!='not_live':
+                play.start_ms = s.live_ms
+                play.update(self,())
             self.emit('snap_hold_released', 'RB-3.10', restart_id=h['restart_id'], trigger=why,
                       travelled_m=round(travelled, 2), hold_live_ms=s.live_ms - h['live_ms'])
             return False

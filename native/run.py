@@ -119,6 +119,9 @@ class MatchDriver:
                     intent, record = select(view, belief, tail)
             if interrupts.get(pid)=='release_from_wrap' and 'abort_wrap' in port.config.rb333:
                 m.e.emit('wrap_retarget' if intent.contact in ('wrap','takedown') else 'wrap_abort','RB-3.33',player=pid)
+            if 'play_directive' in record:
+                m.e.emit('play_directive_decision','RB-3.43',player=pid,team=view.team,
+                         restart_id=port.active_play.restart_id,**record['play_directive'])
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
             admission = port.submit(intent)
