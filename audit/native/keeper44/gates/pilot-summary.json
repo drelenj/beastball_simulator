@@ -1,0 +1,106 @@
+[
+  {
+    "config_digest": "77f736a3f6b77af258f2130c353cf0a2c0403d385723a0273bf0d7c231cc312f",
+    "cpu_s": 281.263630417,
+    "height": "2.28",
+    "order": 0,
+    "score": {
+      "A": 105,
+      "B": 82
+    },
+    "seed": 1,
+    "state_hash": "1c0b87455e4667e4e9f127119d3c2b0d3687812033870039a692296938fb2fab",
+    "trace_hash": "bee4dc8b10a627e4383cc76605bfce62f43591e5ca0d570ae635ddf17ee51c3c"
+  },
+  {
+    "config_digest": "37286920649dc2e975b4794ebeef035e2f422b0c642856519fdaa83b08e41408",
+    "cpu_s": 280.53141568999996,
+    "height": "2.28",
+    "order": 1,
+    "score": {
+      "A": 83,
+      "B": 109
+    },
+    "seed": 1,
+    "state_hash": "2ce5f86951e25a2912f99ddb244b8d512386b0cbdf27534ce186708cba5333d8",
+    "trace_hash": "b723e483267f914f93a97e7a6f0f4ce2d9e6b34acd2ed656218447042560b171"
+  },
+  {
+    "config_digest": "77f736a3f6b77af258f2130c353cf0a2c0403d385723a0273bf0d7c231cc312f",
+    "cpu_s": 286.17151926300005,
+    "height": "2.28",
+    "order": 0,
+    "score": {
+      "A": 103,
+      "B": 71
+    },
+    "seed": 2,
+    "state_hash": "70851ab5f58b892f6ca75fa104400c5de66bbe23654da13d49deb32f857e317e",
+    "trace_hash": "e80c872fe08098b9f1a73b2658d41e9f72291b78839def75a3b9852495fa4baa"
+  },
+  {
+    "config_digest": "37286920649dc2e975b4794ebeef035e2f422b0c642856519fdaa83b08e41408",
+    "cpu_s": 286.7549540069999,
+    "height": "2.28",
+    "order": 1,
+    "score": {
+      "A": 72,
+      "B": 68
+    },
+    "seed": 2,
+    "state_hash": "788f116d51cb714d07b92c79e3dff56224ec9af1edd23c242e7240292b4b2207",
+    "trace_hash": "b64bda58e9e5f6275d4ae1a05b869be13b06bd16cd6251ec0c8a0579c91e335f"
+  },
+  {
+    "config_digest": "3ae555b315d0c3e567eef80c33a2809aaa2a702361ee343ed11091440057f765",
+    "cpu_s": 279.21266458499997,
+    "height": "3.20",
+    "order": 0,
+    "score": {
+      "A": 109,
+      "B": 77
+    },
+    "seed": 1,
+    "state_hash": "db227df2ca20d2220f8c061eb9cfdde0d8c6cabbed91606f276382f2dda31f6f",
+    "trace_hash": "402fc70942579a53cd01a628e1e26eb1ce3b9b33533c3304e64cc2f056672da9"
+  },
+  {
+    "config_digest": "b70d120ba425ffbfef770b28f1f1c5ba2cd1351c09b59da842d20f5015397792",
+    "cpu_s": 286.225381794,
+    "height": "3.20",
+    "order": 1,
+    "score": {
+      "A": 92,
+      "B": 125
+    },
+    "seed": 1,
+    "state_hash": "213c2fe279c1ddaa48c700d8f381702d15083bdb2d5cfb4f557db09afdcd6952",
+    "trace_hash": "82f6bad7d8792bf34a46d674fcc47bd98bd8e7791d9bb20bfd71b6e3bbd621cf"
+  },
+  {
+    "config_digest": "3ae555b315d0c3e567eef80c33a2809aaa2a702361ee343ed11091440057f765",
+    "cpu_s": 277.250767411,
+    "height": "3.20",
+    "order": 0,
+    "score": {
+      "A": 108,
+      "B": 97
+    },
+    "seed": 2,
+    "state_hash": "597649a2c58bda713d730f476bc2289b29860a4e4d94df56cf14cab66d0813b1",
+    "trace_hash": "04546f6781f1387933b921ec0f81b3b2c5bce610ef6bd7e960462af9da709304"
+  },
+  {
+    "config_digest": "b70d120ba425ffbfef770b28f1f1c5ba2cd1351c09b59da842d20f5015397792",
+    "cpu_s": 286.611625809,
+    "height": "3.20",
+    "order": 1,
+    "score": {
+      "A": 107,
+      "B": 72
+    },
+    "seed": 2,
+    "state_hash": "97de2709c2d22339ddd058dd965c480cd649f034021372d1839196986e463496",
+    "trace_hash": "5bb9632483feb68e26d6a8312de4e2e999fc460510d49de2c1a865b6dbe96678"
+  }
+]
