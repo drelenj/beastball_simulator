@@ -2,13 +2,42 @@
 
 ## OWNER BRIEFING
 
-1. The build fixes snap-flight BLOCK, starts JET protection at the snap, and corrects the block movement that caused the three reported R2 entries.
-2. Native can shield the designated receiver while the snap is airborne and switch JET protection to the runner when he secures the shovel.
-3. The hosted sweep covers all 5,700 drives. Pilot measurements and the full-run witness are tracked separately below.
+1. The build adds BASE ZONE and includes the verified snap-flight BLOCK, JET protection and R2 fixes.
+2. Native keeps two defenders in MAN on the snapper and receiver and sends the other nine to distinct zone anchors at the snap.
+3. The new sweep covers 5,700 drives. The earlier all-drop sweep remains available for audit.
 4. See the gates below.
 5. Review the rerun's paired tables with the lead reviewer.
 
-## Build
+## BASE ZONE update
+
+**DESIGN COMPLETE / IMPLEMENTED / TESTED.** This update builds on the verified
+RB-3.43c checkpoint at `027331d541757b530ae67c6954a3ac7a806c30ba`, descended from the
+requested RB-3.43ab base. Implementation `6f6d53a0dd6541c4813405733be4ee8316135b45`.
+
+- The alignment at the line is the existing man-on-man setup in both mirrors.
+  The snapper's and receiver's defenders retain their MAN assignments throughout the play.
+- The other nine defenders are assigned one-to-one to the quarter, halfway and
+  three-quarter depth rows from the neutral-zone edge to the point 21 m from the
+  defended goal centre. The lanes are y = 16.7, 50 and 83.3 m. The existing ZONE
+  directives and MAN ball-yield checks apply to their respective defenders.
+- Both jobs become available when the snap is released. The 57-cell schedule
+  uses `BASE_ZONE` and excludes the archived `ZONE_DROP` scheme.
+  R-opp20 and R-opp10 still run the FREE comparator and MAN defence.
+
+| Gate | BASE ZONE result |
+| --- | --- |
+| a) Full suite | `python3.13 -m pytest -q b1 native` completed with 972 passed, 23 subtests passed in 804.45s (0:13:24). |
+| b) Legacy rows | All six trace, state and config rows matched byte for byte. |
+| c) No-tactics reference | FINAL2_K10 Garvian–Ala seed 1 reproduced 46–92 with the original trace, state and config digest. |
+| d) Determinism | All 26 pilot records matched across one and four lanes with CPU time excluded. The 25 cases outside BASE ZONE also matched the earlier pilot. |
+| e) Rule and pilot tests | 44 focused tests passed. The 26-drive pilot recorded zero R2 and zero R3 violations. S40 BLOCK was offered and chosen in flight under all three schemes. |
+
+[New pilot records and gate logs](rb343c/base-zone).
+
+The [BASE ZONE sweep](https://github.com/drelenj/beastball_simulator/actions/workflows/lab.yml?query=branch%3Acodex%2Flab-run-43-3) launches from `codex/lab-run-43-3`.
+
+## Original RB-3.43c build and all-drop reference
+
 
 - Base `bbb47779ffcea09c1e4d32cd6c1ac45d3d6ccb13`. Implementation `00f2764d1b37734b1389677abd982330ce313986`. Branch `codex/rb-3-43c`.
 - The schedule retains 57 cells, seeds 1–50 per mirror, median teams, and the 3.048 m generic Keeper.
@@ -38,7 +67,7 @@ A blocker screens the closest perceived eligible opponent during a designated pr
 
 The R2 waypoint correction uses the same 0.5 m margin already used for the authored PRISM movement clamp. It applies to block commands associated with an active authored formation, including incidental blocks from FREE and VERT actors.
 
-## Gates
+## Original gates
 
 | Gate | Result |
 | --- | --- |
