@@ -94,6 +94,8 @@ class Play:
     vert_limit: float = VERT_STOP_M
     jet: str | None = None
     receiver: str | None = None
+    receiver_spot: tuple | None = None
+    snap_in_flight: bool = False
     jet_lane: tuple | None = None
     jet_origin: tuple | None = None
     jet_last_pos: tuple | None = None
@@ -142,6 +144,9 @@ class Play:
         self.jet_last_pos = player.x,player.y
 
     def on_snap(self, engine):
+        self.snap_in_flight = self.receiver is not None
+        if not self.jet:
+            return
         p = engine.s.players[self.jet]
         self.track_motion(p)
         self.jet_stage = 'snap'
@@ -202,6 +207,9 @@ class Play:
 
     def update(self, engine, events):
         s = engine.s
+        if self.snap_in_flight and (s.phase.value != 'live' or s.ball.mode.value != 'passed'
+                or any(row['event'] in ('control', 'touch', 'release') for row in events)):
+            self.snap_in_flight = False
         if self.start_ms is None:
             if self.jet and s.restart is not None and s.restart.native_id == self.restart_id:
                 player = s.players[self.jet]
@@ -227,7 +235,10 @@ class Play:
             return
         self.secured |= s.ball.carrier is not None
         if not self.attack_ended:
+            # A restart release starts protection. A later ordinary pass or
+            # shot ends it. For JET, the shovel itself cannot end protection.
             released = any(row['event']=='release' and row['data'].get('kind') in ('pass','shot')
+                           and (not self.jet or row['data'].get('player') == self.jet)
                            for row in events)
             end = ('release' if released else
                    'loose' if not s.ball.carrier and (self.secured or s.ball.mode.value=='loose') else
@@ -251,12 +262,20 @@ class Play:
                 return 'JET_CROSS', None, self.cross_aim()
             if pid == self.receiver and carrier == pid and self.jet_stage == 'snap':
                 return 'JET_SHOVEL', self.jet, ()
-        if self.start_ms is None or pid in self.ended:
+        if pid in self.ended:
             return None
-        if pid in self.rails and not self.attack_ended and pid != carrier:
-            if not self.jet or self.jet_stage == 'carry':
-                job = 'BLOCK' if self.jet else self.offense
-                return job,None,(self.rails[pid],self.vert_limit)
+        if not self.attack_ended and pid in self.rails and pid != carrier:
+            if self.jet:
+                if pid not in (self.jet,self.receiver) and self.jet_stage in ('snap','shovel'):
+                    return 'BLOCK',self.receiver,self.receiver_spot
+                if self.jet_stage == 'carry':
+                    return 'BLOCK',self.jet,()
+            elif self.offense == 'BLOCK' and self.snap_in_flight and pid != self.receiver:
+                return 'BLOCK',self.receiver,self.receiver_spot
+            elif self.start_ms is not None and not (self.offense == 'BLOCK' and self.snap_in_flight):
+                return self.offense,None,(self.rails[pid],self.vert_limit)
+        if self.start_ms is None:
+            return None
         if pid in self.marks:
             return (self.defense,self.marks[pid],self.anchors.get(pid,self.fallback[pid]))
         return None

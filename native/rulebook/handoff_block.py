@@ -218,7 +218,18 @@ class HandoffBlock:
                 # resolves impact and prevents physical overlap.
                 radius = (actor.radius + target.radius) * self.match.assume['body_radius_scale']
                 offset = max(0., radius - 2 * APPROACH_OVERLAP_M)
-                p.move[actor.id] = (target.x + nx * offset, target.y + ny * offset)
+                x, y = target.x + nx * offset, target.y + ny * offset
+                hold = getattr(e,'rb310_hold',None)
+                play = getattr(p,'active_play',None)
+                if hold and hold.get('neutral_only') and play and play.restart_id == hold['restart_id']:
+                    restart = hold['restart']
+                    sign = s.attack_sign(restart.team)
+                    edge = restart.x
+                    if actor.team != restart.team:
+                        edge += sign * restart.rs['formation']['zone']
+                        sign = -sign
+                    x = edge - sign * max(.5,sign*(edge-x))
+                p.move[actor.id] = (x,y)
             if self.relationship(actor, target, intent.aim)[2] > 0:
                 key = actor.id, target.id
                 now[key] = self.engaged.get(key, s.live_ms)

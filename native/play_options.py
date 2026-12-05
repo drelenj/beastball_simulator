@@ -80,7 +80,14 @@ def directive_option(view, belief, tracks, base, record):
         return None, True
     job, mark, position = directive
     carrier_id = (record.get('believed_carrier') or (None,))[0]
+    snap_receiver = getattr(view,'snap_flight_receiver',None)
+    if snap_receiver:
+        carrier_id = snap_receiver[0]
     carrier = next((t for t in tracks if t.entity==carrier_id),None)
+    if snap_receiver and carrier is None:
+        from .cognition import Track
+        pid, team, x, y = snap_receiver
+        carrier = Track(pid,team,'field',x,y,0.,0.,view.delivered_ms)
     if job in ('JET_MOTION','JET_FOLLOW','JET_CROSS'):
         if job == 'JET_FOLLOW':
             t = next((t for t in tracks if t.entity == mark), None)
@@ -97,18 +104,28 @@ def directive_option(view, belief, tracks, base, record):
                       DIRECTIVE_VALUE,'playmaking','play:VERT'), True
     rivals = [t for t in tracks if t.team not in (view.team,'ball') and t.role=='field']
     if job == 'BLOCK':
-        if carrier is None or carrier.team!=view.team:
+        point = (carrier.x,carrier.y) if carrier is not None and carrier.team==view.team else None
+        if mark is not None:
+            teammate = next((t for t in tracks if t.entity==mark and t.team==view.team),None)
+            point = (teammate.x,teammate.y) if teammate is not None else position
+        if not point:
             return None, True
+        cx,cy = point
         protected = {pid for pid,light in getattr(view,'status_indicators',()) if light in ('red','amber')}
         threats = [t for t in rivals if t.entity not in protected
-                   and hypot(t.x-carrier.x,t.y-carrier.y)<=RB.BLOCK_FAR_M
-                   and RB.ttc_at(view,t,carrier.x,carrier.y)<RB.BLOCK_THREAT_S
-                   and not RB.C.in_own_zone(t.team,t.x,t.y,view)]
-        target = min(threats,key=lambda t:(hypot(t.x-carrier.x,t.y-carrier.y),t.entity),default=None)
+                   and (mark is not None or hypot(t.x-cx,t.y-cy)<=RB.BLOCK_FAR_M
+                        and RB.ttc_at(view,t,cx,cy)<RB.BLOCK_THREAT_S
+                        and not RB.C.in_own_zone(t.team,t.x,t.y,view))]
+        target = min(threats,key=lambda t:(hypot(t.x-view.x,t.y-view.y) if mark is not None
+                                          else hypot(t.x-cx,t.y-cy),t.entity),default=None)
         if target is None:
-            return None, True
-        return Option(proposed(base,'block',target.entity,(carrier.x,carrier.y)),
-                      DIRECTIVE_VALUE,'playmaking','play:BLOCK'), True
+            if mark is None:
+                return None, True
+            # Hold the screening lane when no legal opponent is visible.
+            intent = proposed(base,'support',aim=(view.x,view.y))
+        else:
+            intent = proposed(base,'block',target.entity,point)
+        return Option(intent,DIRECTIVE_VALUE,'playmaking','play:BLOCK'), True
     status = getattr(getattr(view,'signals',None),'ball_status',None)
     if (status in ('loose','loose_airborne','loose_ground')
             or status is None and view.recognized_ball == 'loose'

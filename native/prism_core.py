@@ -502,7 +502,9 @@ def directive_record(view, menu):
     return dict(job=view.play_directive[0],
                 offered=any(o[0].startswith('play:') for r in menu.records for o in r['options']),
                 chosen=any(r['choice'].startswith('play:') for r in menu.records),
-                choice=menu.records[-1]['choice'] if menu.records else None)
+                choice=menu.records[-1]['choice'] if menu.records else None,
+                protected=view.play_directive[1] if view.play_directive[0]=='BLOCK' else None,
+                snap_flight=bool(getattr(view,'snap_flight_receiver',None)))
 
 
 def _decide(view, belief, *, selector=None, learned_values=None):

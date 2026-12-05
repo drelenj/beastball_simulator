@@ -163,11 +163,11 @@ def install(co, cfg):
                     anchors = {pid:targets[j] for pid,j in zip(ids,indices,strict=True)}
             rails = ({pid:lanes[pid] for pid in attackers} if offense!='FREE' else {})
             play = port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,layout,
-                                           vert_limit=1. if abs(goal-x0)==20. else VERT_STOP_M)
+                                           vert_limit=1. if abs(goal-x0)==20. else VERT_STOP_M,
+                                           receiver=rid,receiver_spot=(rx,50.))
             if offense == 'JET' and abs(goal-x0) == 10. and r.kind == 'scrim':
                 side = -1 if port.play_mirror == 'M' else 1
                 play.jet = max(layout.keys() & set(attackers), key=lambda pid: side*(lanes[pid]-50.))
-                play.receiver = rid
                 play.jet_lane = x0-sg*JET_DEPTH_M, 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
                 r.clock_runs = True
@@ -317,8 +317,8 @@ def install(co, cfg):
             return False
         port = getattr(self, 'rb_port', None)
         play = getattr(port, 'active_play', None)
-        jet = play is not None and r is not None and play.restart_id == r.native_id and play.jet
-        if jet and not play.jet_ready(self.s.players[play.jet]):
+        coached = play is not None and r is not None and play.restart_id == r.native_id
+        if coached and play.jet and not play.jet_ready(self.s.players[play.jet]):
             return False
         if f and cfg.neutral_snap_hold:
             intruder = lane_intruder(self.s, r)
@@ -326,7 +326,7 @@ def install(co, cfg):
                 penalize(self, r, intruder, 'offence', 'R3', 'initiation')
                 return False
         ok = old_release(self, taker, velocity, *a, **kw)
-        if ok and jet:
+        if ok and coached:
             play.on_snap(self)
         if ok and f:
             self.rb310_hold = dict(origin=(f['line_x'], 50.), restart_id=r.native_id, receiver=f['receiver'], snapper=f['snapper'], receiver_xy=f['receiver_xy'], log_index=len(self.log),

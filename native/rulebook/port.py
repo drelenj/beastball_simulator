@@ -11,6 +11,7 @@ class RulebookView(C.AthleteView):
     play_directive: tuple | None = None
     jet_wait: bool = False
     neutral_line: tuple | None = None
+    snap_flight_receiver: tuple | None = None
     pending_strike_value: tuple[str, float] | None = None
     rb3_handoff_block_enabled: bool = False
     rb3_carrier_moves_enabled: bool = False
@@ -263,6 +264,8 @@ class RulebookPort(NativePort):
                         extra['jet_wait'] = play.jet_stage == 'set'
                 elif not extra['snap_hold'] and v.signals.phase=='live':
                     extra['play_directive'] = play.directive(pid, sb.carrier)
+                    if play.snap_in_flight and extra['play_directive'] is not None:
+                        extra['snap_flight_receiver'] = (play.receiver,play.attack,*play.receiver_spot)
             extra['own_release_ms'] = extra['pass_release_ms'] = self.own_release_ms(me_)
             if self.public_archery_budget:
                 law = e_.rb
@@ -361,10 +364,11 @@ class RulebookPort(NativePort):
         strike_value = data['view'].pop('pending_strike_value', None)
         jet_wait = data['view'].pop('jet_wait',False)
         neutral_line = data['view'].pop('neutral_line',None)
+        snap_receiver = data['view'].pop('snap_flight_receiver',None)
         play = data['view'].pop('play_directive',None)
         if play is not None:
             play = (play[0],play[1],tuple(play[2]))
         v,b=C.view_from_json(data)
-        return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},play_directive=play,jet_wait=jet_wait,neutral_line=tuple(neutral_line) if neutral_line is not None else None,pending_strike_value=tuple(strike_value) if strike_value is not None else None,status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
+        return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},play_directive=play,jet_wait=jet_wait,neutral_line=tuple(neutral_line) if neutral_line is not None else None,snap_flight_receiver=tuple(snap_receiver) if snap_receiver is not None else None,pending_strike_value=tuple(strike_value) if strike_value is not None else None,status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
                             rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None),b
