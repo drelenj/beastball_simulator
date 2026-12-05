@@ -34,11 +34,12 @@ def assignment(spots, anchors):
     return solve(0)[1]
 
 
-def outside_zone(x, y, goal, radius):
+def outside_zone(x, y, goal, radius, *, center_side=1):
     """Keep x when possible so a projected setup spot never crosses the line."""
     depth = abs(goal-x)
     if hypot(depth,y-50.) < radius:
-        y = 50. + (1 if y>=50. else -1) * sqrt(max(0.,radius*radius-depth*depth))
+        side = center_side if y==50. else 1 if y>50. else -1
+        y = 50. + side * sqrt(max(0.,radius*radius-depth*depth))
     return x,y
 
 
@@ -53,7 +54,7 @@ def setup_positions(attackers, snapper, receiver, line, sign, mirror):
     return spots, attack_y
 
 
-def defense_positions(defenders, attack_y, receiver, edge, sign, goal, radius):
+def defense_positions(defenders, attack_y, receiver, edge, sign, goal, radius, mirror):
     # Sorting both sides is optimal for summed absolute lateral distance.
     pairs = zip(sorted(defenders,key=lambda p:(defenders[p],p)),
                 sorted(attack_y,key=lambda p:(attack_y[p],p==receiver,p)))
@@ -70,7 +71,7 @@ def defense_positions(defenders, attack_y, receiver, edge, sign, goal, radius):
     # On the goal line the neutral edge cuts the forbidden Keeper Zone.
     # Move only conflicting spots laterally and leave a metre for separation.
     for pid,x,y in sorted(displaced,key=lambda row:(-abs(row[2]-50.),row[0])):
-        _, lane = outside_zone(x,y,goal,radius + .5)
+        _, lane = outside_zone(x,y,goal,radius + .5,center_side=-1 if mirror=='M' else 1)
         side = 1 if lane>=50. else -1
         while any(hypot(x-a,lane-b)<1. for a,b in spots.values()):
             lane += side

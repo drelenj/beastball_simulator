@@ -1,10 +1,9 @@
-from dataclasses import replace
 from math import hypot
 from types import SimpleNamespace as NS
 
 import pytest
 
-from audit.native.lab43.run import SCENARIOS, drive_scene, run
+from audit.native.lab43.run import SCENARIOS, drive_scene
 from native.cognition import ActionIntent
 from native.oracle.snapshot import capture, restore
 from native.play_options import directive_option
@@ -99,3 +98,15 @@ def test_tactic_slots_and_assignment_survive_snapshot_without_config_change():
         restored.advance()
     assert restored.result()['trace_hash']==driver.result()['trace_hash']
     assert restored.result()['state_hash']==driver.result()['state_hash']
+
+
+def test_goal_line_center_displacement_mirrors():
+    _, one = drive_scene('R-opp10','VERT','MAN','N',1)
+    _, two = drive_scene('R-opp10','VERT','MAN','M',1)
+    def center(driver):
+        port = driver.port
+        state = port.m.s
+        snapper = state.restart.rs['formation']['snapper']
+        pid = next(p for p,mark in port.active_play.marks.items() if mark==snapper)
+        return state.players[pid].y
+    assert center(one)+center(two)==pytest.approx(100.)

@@ -112,7 +112,7 @@ def install(co, cfg):
                 lanes = {pid:(50. if pid in (sid,rid) else P[pid].y) for pid in attackers}
             marks, anchors = {}, {}
             if defending:
-                defense, marks = defense_positions(defenders,lanes,rid,edge,sg,goal,radius)
+                defense, marks = defense_positions(defenders,lanes,rid,edge,sg,goal,radius,port.play_mirror)
                 layout.update(defense)
                 if scheme == 'ZONE' and abs(goal-x0)<=radius:
                     scheme = 'MAN'
