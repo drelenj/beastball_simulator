@@ -259,9 +259,31 @@ def carrier(menu, view, belief, tracks, base, record):
     finish_fix = paired.enabled(view,'carry_finish')
     threats = paired.opponents(view,tracks) if pass_fix or finish_fix else ()
     routes = paired.near_goal_routes(view,threats,view.zone_elapsed_ms) if finish_fix else None
-    from .play_options import jet_exchange_option
+    from .play_options import jet_exchange_option, lane_reading_option, quick_pass_option
     exchange = jet_exchange_option(view, tracks, base) if getattr(view,'play_directive',None) else None
     choices = [exchange] if exchange is not None else []
+    lane_opt = lane_reading_option(view, belief, tracks, base)
+    if lane_opt is not None:
+        if routes:
+            if paired.enabled(view, 'carry_value'):
+                lane_val = paired.continuation_points(lane_opt.value, carry_scale=view.ladder_data[1] / 5.)
+            elif paired.enabled(view, 'carry_seven'):
+                lane_val = view.ladder_data[1] / (1 + paired.exp(-max(-20., min(20., (lane_opt.value - 3.) / 2.))))
+            else:
+                lane_val = paired.continuation_points(lane_opt.value)
+            lane_opt = replace(lane_opt, value=lane_val)
+        choices.append(lane_opt)
+    quick_opt = quick_pass_option(view, belief, tracks, base)
+    if quick_opt is not None:
+        if routes:
+            if paired.enabled(view, 'carry_value'):
+                q_val = paired.continuation_points(quick_opt.value, carry_scale=view.ladder_data[1] / 5.)
+            elif paired.enabled(view, 'carry_seven'):
+                q_val = view.ladder_data[1] / (1 + paired.exp(-max(-20., min(20., (quick_opt.value - 3.) / 2.))))
+            else:
+                q_val = paired.continuation_points(quick_opt.value)
+            quick_opt = replace(quick_opt, value=q_val)
+        choices.append(quick_opt)
     if routes:
         for aim, value, _ in routes:
             choices.append(Option(proposed(base,'carry',aim=aim),value,'playmaking','carry_mouth'))

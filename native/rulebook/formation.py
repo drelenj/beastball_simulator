@@ -172,6 +172,16 @@ def install(co, cfg):
             play = port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,layout,
                                            vert_limit=1. if abs(goal-x0)==20. else VERT_STOP_M,
                                            receiver=rid,receiver_spot=(rx,50.))
+            # RB-3.44 (Neon) lane and quick plays, wired by the lead; inert unless the switches are on
+            switches = set(getattr(cfg, 'rb333', ()) or ())
+            from .plays import (LANE_WIDTH_M, assign_lane_jobs, assign_quick_routes, is_lane_play,
+                                is_quick_play, lane_center_y)
+            if 'lane_plays' in switches and is_lane_play(offense):
+                lane_y = lane_center_y(offense, port.play_mirror)
+                play.lane_call = (x0, lane_y, sg, LANE_WIDTH_M)
+                play.lane_jobs = assign_lane_jobs(attackers, sid, rid, layout, x0, sg, lane_y)
+            if 'quick_game' in switches and is_quick_play(offense):
+                play.quick_routes = assign_quick_routes(attackers, sid, rid, layout, x0, sg, goal)
             if offense == 'JET' and abs(goal-x0) == 10. and r.kind == 'scrim':
                 side = -1 if port.play_mirror == 'M' else 1
                 play.jet = max(layout.keys() & set(attackers), key=lambda pid: side*(lanes[pid]-50.))

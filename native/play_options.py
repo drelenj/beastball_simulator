@@ -1,4 +1,10 @@
-"""Belief-only options with play jobs. The caller owns Menu selection."""
+"""Belief-only options with play jobs. The caller owns Menu selection.
+
+RB-3.44 additions (each gated by config switch, default OFF):
+- `lane_plays`: LANE_SEAL_IN, LANE_SEAL_OUT, LANE_LEAD, LANE_DOUBLE directives
+- `lane_reading`: belief-based carrier gap-reading option on the carry_value scale
+- `quick_game`: QUICK_ROUTE directive and early-window quick_pass_option
+"""
 from math import hypot
 
 from . import cognition_rb3 as RB
@@ -8,6 +14,24 @@ MAN_STANDOFF_M = 2.
 MAN_HELP_M = 5.
 ZONE_MARK_M = 10.
 ZONE_HELP_M = 12.5
+
+# RB-3.44 Lane-blocking & lane-reading constants
+LANE_THREAT_DEPTH_M = 14.0        # Look ahead along the lane for defenders to seal/lead
+LANE_THREAT_WIDTH_M = 8.0         # Lateral search band beside the lane edge
+LANE_READ_DEPTH_M = 12.0          # Forward lookahead distance for candidate carrier gaps
+LANE_READ_OFFSETS_M = (-8.0, -4.0, 0.0, 4.0, 8.0)
+LANE_WIDTH_WEIGHT = .15           # Modest corridor-width clarity term on carry_value scale
+LANE_CALLED_BONUS = .35           # Small coordination tie-breaker when called lane is open (>=5 m)
+LANE_CORRIDOR_CAP_M = 4.0
+
+# RB-3.44 Quick-game constants
+QUICK_WINDOW_MS = 1500            # Quick-pass read window after securing the snap
+QUICK_MIN_OPEN_M = 2.5            # Minimum defender separation to qualify as quick open look
+QUICK_TIMING_BONUS = .90          # Modest rhythm value on pass_value scale when receiver is open
+
+
+def switch_enabled(view, name):
+    return bool(name in getattr(view, 'paired_fixes', ()) or getattr(view, name, False))
 
 
 def goal_side(view, track):
@@ -53,6 +77,113 @@ def jet_exchange_option(view, tracks, base):
     return Option(intent,DIRECTIVE_VALUE,'playmaking','play:JET_EXCHANGE')
 
 
+def _corridor_clearance(view, opps, aim):
+    """Minimum lateral separation (m) from believed opponents along the first 10 m of (view -> aim)."""
+    if not opps:
+        return LANE_CORRIDOR_CAP_M
+    dx, dy = aim[0] - view.x, aim[1] - view.y
+    length = hypot(dx, dy)
+    if length < 1e-6:
+        return 0.0
+    ux, uy = dx / length, dy / length
+    span = min(length, 10.0)
+    best = LANE_CORRIDOR_CAP_M
+    for o in opps:
+        proj = (o.x - view.x) * ux + (o.y - view.y) * uy
+        if -1.0 <= proj <= span + 2.0:
+            lat = abs((o.x - view.x) * (-uy) + (o.y - view.y) * ux)
+            best = min(best, lat)
+    return best
+
+
+def lane_reading_option(view, belief, tracks, base):
+    """RB-3.44 belief-only carrier gap-reading option, scaled identically to carry_value.
+
+    Evaluates the called lane (if any) plus 5 geometric gap rays ahead. Returns
+    one Option competing directly inside prism_core.carrier()'s menu so decision
+    ratings control read QUALITY (error width 0.75 * (1 - r)), never tendency.
+    """
+    from .prism_core import Option, proposed
+
+    if not switch_enabled(view, 'lane_reading') or not view.holds_ball or view.role != 'field':
+        return None
+    opps = [t for t in tracks if t.team not in (view.team, 'ball') and t.role != 'archer']
+    sign = view.attack_sign
+    candidates = []
+    directive = getattr(view, 'play_directive', None)
+    called_y = None
+    if directive and directive[0] == 'LANE_CARRY' and len(directive[2]) >= 2:
+        called_y = directive[2][1]
+        aim_x = max(2.0, min(98.0, view.x + sign * LANE_READ_DEPTH_M))
+        candidates.append((round(aim_x, 3), round(max(3.0, min(97.0, called_y)), 3), True))
+    for dy in LANE_READ_OFFSETS_M:
+        aim_x = max(2.0, min(98.0, view.x + sign * LANE_READ_DEPTH_M))
+        aim_y = max(3.0, min(97.0, view.y + dy))
+        candidates.append((round(aim_x, 3), round(aim_y, 3), False))
+
+    best_opt = None
+    best_key = None
+    for aim_x, aim_y, is_called in candidates:
+        aim = (aim_x, aim_y)
+        if RB.rb319_has(view, 'A2'):
+            aim = RB.keep_in(view, aim)
+        val, free_m = RB.carry_value(view, opps, aim)
+        width_clear = _corridor_clearance(view, opps, aim)
+        score = val + LANE_WIDTH_WEIGHT * (min(LANE_CORRIDOR_CAP_M, width_clear) - 1.5)
+        if is_called and free_m >= 5.0:
+            score += LANE_CALLED_BONUS
+        key = (round(score, 6), round(free_m, 6), -abs(aim[1] - 50.0), aim[0], aim[1])
+        if best_key is None or key > best_key:
+            best_key = key
+            label = 'carry_lane_called' if is_called else 'carry_lane_gap'
+            best_opt = Option(proposed(base, 'carry', aim=aim), round(score, 6), 'playmaking', label)
+    return best_opt
+
+
+def quick_pass_option(view, belief, tracks, base):
+    """RB-3.44 quick-game pass option to the most open short route within 1.5 s of snap."""
+    from .prism_core import Option, proposed
+
+    if not switch_enabled(view, 'quick_game') or not view.holds_ball or view.role != 'field':
+        return None
+    directive = getattr(view, 'play_directive', None)
+    if not directive or directive[0] != 'QUICK_READ':
+        return None
+    held_ms = getattr(view, 'own_control_ms', None)
+    if held_ms is not None and held_ms > QUICK_WINDOW_MS:
+        return None
+    route_ids = set(directive[2] or ())
+    if not route_ids:
+        return None
+    opps = [t for t in tracks if t.team not in (view.team, 'ball') and t.role != 'archer']
+    protected = {pid for pid, light in getattr(view, 'status_indicators', ()) if light == 'red'}
+    mates = sorted(
+        (t for t in tracks if t.team == view.team and t.role == 'field'
+         and t.entity in route_ids and t.entity != view.athlete and t.entity not in protected),
+        key=lambda t: t.entity
+    )
+    if not mates:
+        return None
+    pressured = RB.is_pressured(view, opps)
+    best = None
+    best_key = None
+    for mate in mates:
+        sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in opps), default=10.0)
+        if sep < QUICK_MIN_OPEN_M:
+            continue
+        res = RB.pass_value(view, mate, opps, pressured, belief.max_track_age_ms)
+        if res is None:
+            continue
+        val, gain, margin = res
+        score = val + QUICK_TIMING_BONUS + .12 * min(4.0, sep - QUICK_MIN_OPEN_M)
+        key = (round(score, 6), round(sep, 6), mate.entity)
+        if best_key is None or key > best_key:
+            best_key = key
+            best = Option(proposed(base, 'pass', mate.entity, (mate.x, mate.y)),
+                          round(score, 6), 'playmaking', f'play:QUICK:{mate.entity}')
+    return best
+
+
 def pass_nearby(view, belief, tracks):
     """Infer a likely receiver from the observed course and projected tracks."""
     course = belief.ball_course
@@ -80,6 +211,64 @@ def pass_nearby(view, belief, tracks):
     return bool(candidates and min(candidates)[-1] <= MAN_HELP_M)
 
 
+def _lane_directive(view, tracks, base, job, spec):
+    """Execute LANE_LEAD, LANE_SEAL_IN, LANE_SEAL_OUT or LANE_DOUBLE from belief tracks."""
+    from .prism_core import Option, proposed
+
+    line_x, lane_y, sign, edge_sign = spec
+    rivals = [t for t in tracks if t.team not in (view.team, 'ball') and t.role == 'field']
+    protected = {pid for pid, light in getattr(view, 'status_indicators', ()) if light in ('red', 'amber')}
+    legal_rivals = [t for t in rivals if t.entity not in protected
+                    and not RB.C.in_own_zone(t.team, t.x, t.y, view)]
+
+    if job == 'LANE_LEAD':
+        # Lead upfield along the lane axis; block the nearest threat in the lane corridor.
+        ahead_x = max(2.0, min(98.0, max(view.x, line_x) + sign * 8.0 if sign > 0 else min(view.x, line_x) + sign * 8.0))
+        lane_threats = [t for t in legal_rivals
+                        if sign * (t.x - view.x) >= -1.5
+                        and abs(t.x - view.x) <= LANE_THREAT_DEPTH_M
+                        and abs(t.y - lane_y) <= 4.5]
+        target = min(lane_threats, key=lambda t: (hypot(t.x - view.x, t.y - lane_y), t.entity), default=None)
+        if target is None:
+            return Option(proposed(base, 'support', aim=(round(ahead_x, 3), round(lane_y, 3))),
+                          DIRECTIVE_VALUE, 'playmaking', 'play:LANE_LEAD'), True
+        protect_pt = (round(max(1.0, min(99.0, target.x - sign * 1.5)), 3), round(lane_y, 3))
+        return Option(proposed(base, 'block', target.entity, protect_pt),
+                      DIRECTIVE_VALUE, 'playmaking', 'play:LANE_LEAD'), True
+
+    if job == 'LANE_DOUBLE':
+        # Both double-teamers target the single most dangerous interior threat near the lane mouth.
+        anchor_x = line_x + sign * 4.0
+        threats = [t for t in legal_rivals
+                   if abs(t.x - anchor_x) <= LANE_THREAT_DEPTH_M and abs(t.y - lane_y) <= LANE_THREAT_WIDTH_M]
+        target = min(threats, key=lambda t: (hypot(t.x - anchor_x, t.y - lane_y), t.entity), default=None)
+        if target is None:
+            aim = (round(max(2.0, min(98.0, anchor_x)), 3), round(lane_y, 3))
+            return Option(proposed(base, 'support', aim=aim), DIRECTIVE_VALUE, 'playmaking', 'play:LANE_DOUBLE'), True
+        protect_pt = (round(max(1.0, min(99.0, target.x)), 3), round(lane_y, 3))
+        return Option(proposed(base, 'block', target.entity, protect_pt),
+                      DIRECTIVE_VALUE, 'playmaking', 'play:LANE_DOUBLE'), True
+
+    # LANE_SEAL_IN / LANE_SEAL_OUT: wall the defender threatening this edge OFF the lane.
+    inside_dir = -1.0 if lane_y >= 50.0 else 1.0
+    side_sign = inside_dir if job == 'LANE_SEAL_IN' else -inside_dir
+    anchor_x = line_x + sign * 4.0
+    edge_threats = [t for t in legal_rivals
+                    if abs(t.x - anchor_x) <= LANE_THREAT_DEPTH_M
+                    and (t.y - lane_y) * side_sign >= -1.5
+                    and abs(t.y - lane_y) <= LANE_THREAT_WIDTH_M]
+    pool = edge_threats or [t for t in legal_rivals if hypot(t.x - anchor_x, t.y - lane_y) <= LANE_THREAT_DEPTH_M]
+    target = min(pool, key=lambda t: (hypot(t.x - view.x, t.y - view.y), t.entity), default=None)
+    if target is None:
+        hold_y = max(2.0, min(98.0, lane_y + side_sign * 2.0))
+        return Option(proposed(base, 'support', aim=(round(max(2.0, min(98.0, anchor_x)), 3), round(hold_y, 3))),
+                      DIRECTIVE_VALUE, 'playmaking', 'play:' + job), True
+    # Protect the lane centreline opposite this defender so the blocker walls him outside the lane.
+    protect_pt = (round(max(1.0, min(99.0, target.x)), 3), round(lane_y, 3))
+    return Option(proposed(base, 'block', target.entity, protect_pt),
+                  DIRECTIVE_VALUE, 'playmaking', 'play:' + job), True
+
+
 def directive_option(view, belief, tracks, base, record):
     from .prism_core import Option, proposed
 
@@ -87,6 +276,16 @@ def directive_option(view, belief, tracks, base, record):
     if not directive:
         return None, True
     job, mark, position = directive
+    if job in ('LANE_CARRY', 'QUICK_READ'):
+        return None, True  # Handled in carrier() menu via lane_reading_option / quick_pass_option
+    if job in ('LANE_LEAD', 'LANE_SEAL_IN', 'LANE_SEAL_OUT', 'LANE_DOUBLE'):
+        if not switch_enabled(view, 'lane_plays'):
+            return None, True
+        return _lane_directive(view, tracks, base, job, position)
+    if job == 'QUICK_ROUTE':
+        if not switch_enabled(view, 'quick_game'):
+            return None, True
+        return Option(proposed(base, 'support', aim=position), DIRECTIVE_VALUE, 'playmaking', 'play:QUICK_ROUTE'), True
     carrier_id = (record.get('believed_carrier') or (None,))[0]
     snap_receiver = getattr(view,'snap_flight_receiver',None)
     if snap_receiver:

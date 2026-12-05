@@ -1,4 +1,11 @@
-"""Coach formation and directive lifecycle. PRISM owns all live movement."""
+"""Coach formation and directive lifecycle. PRISM owns all live movement.
+
+RB-3.44 additions (each gated by config switch, default OFF):
+- `lane_plays`: LANE / LANE_IS / LANE_OS / LANE_IW / LANE_OW run-lane plays
+  with geometric one-to-one seal, lead and double-team assignments.
+- `quick_game`: QUICK play with short timed 3-8 m routes into space away
+  from defenders converging on the ball.
+"""
 from dataclasses import dataclass, field
 from functools import lru_cache
 from math import dist, hypot, sqrt
@@ -22,6 +29,100 @@ OFFENSE = ('FREE', 'VERT', 'BLOCK')
 BASE_ZONE = 'BASE_ZONE'
 ZONE_DROP = 'ZONE_DROP'
 DEFENSE = ('FREE', 'MAN', BASE_ZONE)
+
+# RB-3.44 Run Lanes: lateral offset from snap spot (y=50) before mirror flip.
+LANE_OFFSETS_M = {
+    'LANE': 4.0,       # Default alias -> inside strong
+    'LANE_IS': 4.0,    # Inside strong
+    'LANE_OS': 12.0,   # Outside strong
+    'LANE_IW': -4.0,   # Inside weak
+    'LANE_OW': -12.0,  # Outside weak
+}
+LANE_WIDTH_M = 4.0
+LANE_LEAD_DEPTH_M = 10.0
+LANE_OFFENSES = tuple(LANE_OFFSETS_M)
+
+# RB-3.44 Quick Passing Game: short timed routes (3-8 m) breaking away from ball swarm.
+QUICK_OFFENSE = 'QUICK'
+QUICK_WINDOW_MS = 1500
+QUICK_ROUTE_DEPTH_M = (4.5, 6.5, 5.5, 7.5)
+QUICK_ROUTE_BREAK_M = (4.0, -4.0, 6.0, -6.0)
+
+
+def is_lane_play(name):
+    return name in LANE_OFFSETS_M
+
+
+def is_quick_play(name):
+    return name == QUICK_OFFENSE
+
+
+def lane_center_y(offense, mirror='N'):
+    """Called lane centre y (m) on the 0..100 m field, respecting mirror."""
+    offset = LANE_OFFSETS_M.get(offense, 4.0)
+    if mirror == 'M':
+        offset = -offset
+    return max(6.0, min(94.0, 50.0 + offset))
+
+
+def assign_lane_jobs(attackers, snapper, receiver, spots, line_x, sign, lane_y):
+    """Assign geometric seal, lead and double-team jobs one-to-one (no positions).
+
+    Returns dict[pid -> (job, (lane_x, lane_y, sign, edge_sign))]:
+    - 2 attackers closest to (line_x, lane_y) -> LANE_LEAD (lead upfield through lane)
+    - Remaining attackers on the inside/outside of lane_y -> LANE_SEAL_IN / LANE_SEAL_OUT
+    - The two interior blockers closest to (line_x, lane_y) on opposite edges may
+      coordinate as LANE_DOUBLE on the single most dangerous interior threat.
+    """
+    elig = sorted(p for p in attackers if p not in (snapper, receiver))
+    if not elig:
+        return {}
+    by_lane = sorted(elig, key=lambda pid: (abs(spots.get(pid, (line_x, 50.))[1] - lane_y), pid))
+    leads = set(by_lane[:min(2, len(by_lane))])
+    rest = [pid for pid in by_lane if pid not in leads]
+    # Pick 2 interior sealers closest to the lane centre as double-team pair if available.
+    doubles = set(rest[:2]) if len(rest) >= 4 else set()
+    jobs = {}
+    inside_dir = -1.0 if lane_y >= 50.0 else 1.0  # Direction toward midfield (inside edge)
+    for pid in elig:
+        py = spots.get(pid, (line_x, 50.0))[1]
+        if pid in leads:
+            jobs[pid] = ('LANE_LEAD', (round(line_x, 3), round(lane_y, 3), float(sign), 0.0))
+        elif pid in doubles:
+            edge = 1.0 if (py - lane_y) * inside_dir >= 0.0 else -1.0
+            jobs[pid] = ('LANE_DOUBLE', (round(line_x, 3), round(lane_y, 3), float(sign), edge))
+        else:
+            is_inside = (py - lane_y) * inside_dir >= 0.0
+            job = 'LANE_SEAL_IN' if is_inside else 'LANE_SEAL_OUT'
+            edge = 1.0 if is_inside else -1.0
+            jobs[pid] = (job, (round(line_x, 3), round(lane_y, 3), float(sign), edge))
+    return jobs
+
+
+def assign_quick_routes(attackers, snapper, receiver, spots, line_x, sign, goal_x, radius=20.0):
+    """Assign short 3-8 m timed routes breaking into space away from the ball swarm.
+
+    4 outer attackers run QUICK_ROUTE waypoints; remaining non-carrier attackers
+    protect the snap receiver (BLOCK). Deterministic and position-free.
+    """
+    elig = sorted(p for p in attackers if p not in (snapper, receiver))
+    if not elig:
+        return {}
+    # Pick the 4 widest attackers from y=50 to break into quick space; interior players block.
+    by_width = sorted(elig, key=lambda pid: (-abs(spots.get(pid, (line_x, 50.))[1] - 50.0), pid))
+    route_runners = by_width[:min(4, len(by_width))]
+    routes = {}
+    for idx, pid in enumerate(route_runners):
+        px, py = spots.get(pid, (line_x - sign, 50.0))
+        depth = QUICK_ROUTE_DEPTH_M[idx % len(QUICK_ROUTE_DEPTH_M)]
+        # Break away from centreline (away from the converging ball swarm)
+        outward = 1.0 if py >= 50.0 else -1.0
+        brk = abs(QUICK_ROUTE_BREAK_M[idx % len(QUICK_ROUTE_BREAK_M)]) * outward
+        tx = max(3.0, min(97.0, line_x + sign * depth))
+        ty = max(4.0, min(96.0, py + brk))
+        tx, ty = outside_zone(tx, ty, goal_x, radius + MARGIN_M, center_side=int(outward))
+        routes[pid] = (round(tx, 3), round(ty, 3))
+    return routes
 
 
 @lru_cache(maxsize=256)
@@ -122,6 +223,10 @@ class Play:
     attack_ended: bool = False
     secured: bool = False
     ended: set = field(default_factory=set)
+    # RB-3.44 optional lane / quick-game fields (empty when switches are OFF)
+    lane_call: tuple | None = None            # (line_x, lane_y, sign, width_m)
+    lane_jobs: dict = field(default_factory=dict)
+    quick_routes: dict = field(default_factory=dict)
 
     def jet_ready(self, player, secure_s):
         x,y = self.jet_lane
@@ -287,7 +392,7 @@ class Play:
         elif engine.possession.pp not in (None,self.attack):
             reason = 'possession_end'
         if reason:
-            self.end(engine, reason, self.rails.keys() | self.marks.keys())
+            self.end(engine, reason, self.rails.keys() | self.marks.keys() | self.lane_jobs.keys() | self.quick_routes.keys())
             self.attack_ended = True
             return
         if self.jet and self.jet_stage != 'carry':
@@ -305,7 +410,7 @@ class Play:
                    'loose' if not s.ball.carrier and (self.secured or s.ball.mode.value=='loose') else
                    'timeout' if s.live_ms-self.start_ms>=DURATION_MS else None)
             if end:
-                self.end(engine,end,self.rails)
+                self.end(engine,end,self.rails.keys() | self.lane_jobs.keys() | self.quick_routes.keys())
                 self.attack_ended = True
         if self.offense=='VERT' and not self.attack_ended:
             goal = s.attack_goal(self.attack)
@@ -328,6 +433,22 @@ class Play:
                     return 'JET_RECEIVE', self.jet, self.receiver_spot
         if pid in self.ended:
             return None
+        # RB-3.44 Run Lanes: carrier receives LANE_CARRY; off-ball blockers receive seal/lead/double.
+        if not self.attack_ended and self.lane_call is not None:
+            if pid == carrier:
+                return 'LANE_CARRY', None, self.lane_call
+            if pid in self.lane_jobs and pid != carrier:
+                if self.snap_in_flight or self.start_ms is not None:
+                    job, spec = self.lane_jobs[pid]
+                    return job, None, spec
+        # RB-3.44 Quick Passing Game: carrier receives QUICK_READ; route runners receive QUICK_ROUTE.
+        if not self.attack_ended and self.quick_routes:
+            if pid == carrier:
+                return 'QUICK_READ', None, tuple(sorted(self.quick_routes))
+            if pid in self.quick_routes and (self.snap_in_flight or self.start_ms is not None):
+                return 'QUICK_ROUTE', None, self.quick_routes[pid]
+            if pid in self.rails and pid != carrier and (self.snap_in_flight or self.start_ms is not None):
+                return 'BLOCK', self.receiver if self.snap_in_flight else None, self.receiver_spot or ()
         if not self.attack_ended and pid in self.rails and pid != carrier:
             if self.jet:
                 if pid not in (self.jet,self.receiver) and self.jet_stage in ('snap','exchange'):
