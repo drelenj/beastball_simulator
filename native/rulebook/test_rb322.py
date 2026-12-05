@@ -95,7 +95,7 @@ def _real_seed1(**overrides):
     from native.run import run_match
     from .port import RulebookPort
     rosters = load_canon_nbl(TEAMS,ref='81f92e3')
-    cfg = RulebookConfigV3(tackles_per_possession=2,
+    cfg = RulebookConfigV3(tackles_per_possession=2, neutral_snap_hold=False,
                            roster_digests=tuple(rosters[t].digest for t in ('A', 'B')), **overrides)
     r, _ = run_match(1, cfg, max_steps=200000, rosters=rosters, port_factory=RulebookPort)
     return r['trace_hash'], r['state_hash']
