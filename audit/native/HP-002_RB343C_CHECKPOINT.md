@@ -64,7 +64,17 @@ S40 VERT/FREE M 22 retained the RB-3.43ab first-play result exactly, with 22.438
 
 Counts use the first JET snap in each drive. The raw record retains later snaps as well. See [pilot data](rb343c/pilot), [reproducible pilot counts](rb343c/gates/pilot-counts.json), and [lane comparison](rb343c/gates/lane-comparison.txt).
 
-The [hosted lab](https://github.com/drelenj/beastball_simulator/actions/workflows/lab.yml?query=branch%3Acodex%2Flab-run-43-3) is triggered by a push to `codex/lab-run-43-3`.
+[Actions run 47542952434](https://github.com/drelenj/beastball_simulator/actions/runs/47542952434) completed successfully from launch commit `1b5f7a1e1f7fdf6285acf51a5f11e7e21d272cf8`. The published results commit `25adab44febf58c56559fd5bd52edfa66ad960d2` contains all 5,700 expected unique drive records and the [paired tables](https://github.com/drelenj/beastball_simulator/blob/25adab44febf58c56559fd5bd52edfa66ad960d2/audit/native/lab43/RESULTS-43.md). Recounting those raw records found zero R2 and zero R3 violations.
+
+At S40, the BLOCK directive was offered and chosen 1,120 times during the snap flight under each of FREE, MAN and ZONE. First-snap shovel outcomes across all 200 JET drives follow.
+
+| JET defence | Drives | Attempts | Completions | Interceptions | Drops | Fallbacks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FREE | 100 | 98 | 46 | 48 | 4 | 2 |
+| MAN | 100 | 98 | 49 | 43 | 6 | 2 |
+| Total | 200 | 196 | 95 | 91 | 10 | 4 |
+
+[Recount from the published raw records](rb343c/gates/hosted-counts.json).
 
 ## Reproduction
 
