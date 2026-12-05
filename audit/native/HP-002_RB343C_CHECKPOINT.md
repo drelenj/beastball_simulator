@@ -34,7 +34,24 @@ requested RB-3.43ab base. Implementation `6f6d53a0dd6541c4813405733be4ee8316135b
 
 [New pilot records and gate logs](rb343c/base-zone).
 
-The [BASE ZONE sweep](https://github.com/drelenj/beastball_simulator/actions/workflows/lab.yml?query=branch%3Acodex%2Flab-run-43-3) launches from `codex/lab-run-43-3`.
+[Actions run 47547853253](https://github.com/drelenj/beastball_simulator/actions/runs/47547853253)
+completed from launch commit `484510c9c601f649282587202be8e2024060f942` on
+`codex/lab-run-43-3`. The results commit `5b117a782253d55e0375a1685430229b2e20d4dd`
+contains all 5,700 expected drive records and the
+[paired tables](https://github.com/drelenj/beastball_simulator/blob/5b117a782253d55e0375a1685430229b2e20d4dd/audit/native/lab43/RESULTS-43.md).
+The raw records contain zero R2 and zero R3 violations. The 4,200 FREE and MAN
+records matched the earlier RB-3.43c run with CPU timing excluded. This
+comparison includes all 200 JET drives. At S40, each defence had 1,120
+BLOCK offers and 1,120 choices while the snap was in flight.
+
+| JET defence | Drives | Attempts | Completions | Interceptions | Drops | Fallbacks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FREE | 100 | 98 | 46 | 48 | 4 | 2 |
+| MAN | 100 | 98 | 49 | 43 | 6 | 2 |
+| Total | 200 | 196 | 95 | 91 | 10 | 4 |
+
+[Hosted raw-record recount](rb343c/base-zone/hosted-counts.json) and
+[record comparison](rb343c/base-zone/hosted-comparison.json).
 
 ## Original RB-3.43c build and all-drop reference
 

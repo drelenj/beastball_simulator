@@ -1,0 +1,37 @@
+{
+  "block_flight": {
+    "BASE_ZONE": {
+      "chosen": 1120,
+      "offered": 1120
+    },
+    "FREE": {
+      "chosen": 1120,
+      "offered": 1120
+    },
+    "MAN": {
+      "chosen": 1120,
+      "offered": 1120
+    }
+  },
+  "drives": 5700,
+  "first_jet": {
+    "FREE": {
+      "attempted": 98,
+      "completed": 46,
+      "drives": 100,
+      "dropped": 4,
+      "fallback": 2,
+      "intercepted": 48
+    },
+    "MAN": {
+      "attempted": 98,
+      "completed": 49,
+      "drives": 100,
+      "dropped": 6,
+      "fallback": 2,
+      "intercepted": 43
+    }
+  },
+  "mean_cpu_s": 3.0308136863050876,
+  "violations": {}
+}
