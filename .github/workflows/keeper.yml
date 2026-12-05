@@ -1,0 +1,98 @@
+name: RB-3.44 Keeper height sweep
+on:
+  push:
+    branches: ['codex/keeper-run-**']
+  workflow_dispatch:
+    inputs:
+      resume_run:
+        description: Optional previous run ID for this exact revision
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+env:
+  PYTHONPATH: .
+  PYTHONUNBUFFERED: '1'
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Check resume source
+        if: inputs.resume_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+        run: |
+          [[ "$RESUME_RUN" =~ ^[0-9]+$ ]]
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN" --jq '.head_sha')
+          test "$prior" = "$GITHUB_SHA"
+      - run: python -m audit.native.soak.run preflight FINAL2
+  drives:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run != ''
+        continue-on-error: true
+        with:
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+          name: keeper-${{ matrix.shard }}
+          path: raw
+      - name: Run four disjoint lanes
+        run: |
+          pids=()
+          for lane in 0 1 2 3; do
+            python -m audit.native.keeper44.run raw --shards 80 --shard $((4*${{ matrix.shard }}+lane)) &
+            pids+=("$!")
+          done
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: keeper-${{ matrix.shard }}
+          path: raw/
+          compression-level: 0
+          retention-days: 7
+  collect:
+    needs: drives
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: keeper-*
+          merge-multiple: true
+          path: audit.native.keeper44/raw
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: python -m audit.native.keeper44.collect audit.native.keeper44/raw audit.native.keeper44/RESULTS-44.md
+      - name: Publish raw records and tables
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audit.native.keeper44/raw audit.native.keeper44/RESULTS-44.md
+          git commit -m "RB-3.44 sweep results for run $GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/keeper-results/$GITHUB_RUN_ID"
