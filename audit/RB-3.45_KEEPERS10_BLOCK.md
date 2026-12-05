@@ -15,7 +15,7 @@ Rule used: new height = 3.048 m + 0.20 m x (old - 2.2795) / 0.304 (league Keeper
 TASKS
 1. Copy the workbook into the repo as audit/native/soak/ratings-0.4-k10.xlsx and make it the default roster for the soak runner, the lab median roster builder and run_match-style tools (keep the old workbook for historical references; a --book flag or config field selects it). Verify the sha256 and independently re-check: 58 Keeper rows changed, nothing else, ratings identical, mass/height, span/height and standing-reach/height ratios equal to the old ones within rounding.
 2. Record new references on the new roster: FINAL2 Garvian Guardians vs Ala Apex seed 1 (score, trace, state, config digest) as the new soak preflight; keep the old FINAL2 57-117 reference as a historical row tied to the old workbook.
-3. Recompute the median Keeper for the lab (expect height 3.048 m) and report it.
+3. Generic Keepers (owner, 5 Dec 2026): every generic / median Keeper used by labs, sweeps and scenario tools stands exactly 3.048 m (10 ft 0 in), with mass, arm span and standing reach taken from the new-workbook Keeper medians' ratios to height. Report the values. (The new-workbook Keeper median height is 3.048 m by construction.)
 4. Add config name FINAL2_K10 to audit/native/soak/run.py (FINAL2 behaviour on the new roster) so the lead can soak it with the existing soak workflow (workflow config input is free text on the claude/soak-config-input workflow).
 
 GATES
