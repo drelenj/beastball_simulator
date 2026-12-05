@@ -4,6 +4,8 @@ import gzip
 import json
 from pathlib import Path
 
+from native.rulebook.plays import DEFENSE
+
 from .run import run
 
 R2_CASES = (
@@ -15,7 +17,7 @@ R2_CASES = (
 
 def cases():
     yield from R2_CASES
-    yield from (('S40','BLOCK',defense,'N',1) for defense in ('FREE','MAN','ZONE'))
+    yield from (('S40','BLOCK',defense,'N',1) for defense in DEFENSE)
     yield from (('R-opp10','JET',defense,mirror,seed)
                 for defense in ('FREE','MAN') for mirror in ('N','M') for seed in range(1,6))
 

@@ -2,6 +2,7 @@ import pytest
 
 from audit.native.lab43.pilot343c import R2_CASES
 from audit.native.lab43.run import drive_scene, run
+from native.rulebook.plays import DEFENSE
 
 
 def decisions(engine, job):
@@ -9,7 +10,7 @@ def decisions(engine, job):
             and row['data']['job']==job]
 
 
-@pytest.mark.parametrize('defense', ('FREE','MAN','ZONE'))
+@pytest.mark.parametrize('defense', DEFENSE)
 def test_block_is_offered_and_chosen_during_snap40_flight(defense):
     _,driver = drive_scene('S40','BLOCK',defense,'N',1)
     port = driver.port

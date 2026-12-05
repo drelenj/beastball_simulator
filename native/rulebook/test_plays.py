@@ -8,7 +8,7 @@ from native.cognition import ActionIntent
 from native.oracle.snapshot import capture, restore
 from native.play_options import directive_option
 from native.prism_core import Menu, Option
-from native.rulebook.plays import STRONG, WEAK, assignment
+from native.rulebook.plays import BASE_ZONE, STRONG, WEAK, ZONE_DROP, assignment
 
 
 @pytest.mark.parametrize('scenario', SCENARIOS)
@@ -40,11 +40,49 @@ def test_legal_bunch_and_one_to_one_alignment(scenario,mirror):
 
 @pytest.mark.parametrize('scenario', tuple(SCENARIOS)[:5])
 def test_zone_anchors_outside_own_zone(scenario):
-    _,driver = drive_scene(scenario,'FREE','ZONE','M',1)
+    _,driver = drive_scene(scenario,'FREE',ZONE_DROP,'M',1)
     anchors = driver.port.active_play.anchors
     assert len(anchors)==len(set(anchors.values()))==11
     assert all(hypot(x-100.,y-50.)>=21.-1e-9 for x,y in anchors.values())
     assert assignment(((0,0),(2,0)),((1,0),(0,0)))==(1,0)
+
+
+@pytest.mark.parametrize('scenario', tuple(SCENARIOS)[:5])
+@pytest.mark.parametrize('mirror', ('N','M'))
+def test_base_zone_has_two_man_assignments_and_nine_drop_anchors(scenario,mirror):
+    _,driver = drive_scene(scenario,'FREE',BASE_ZONE,mirror,1)
+    port = driver.port
+    state = port.m.s
+    formation = state.restart.rs['formation']
+    play = port.active_play
+    neutral_edge = SCENARIOS[scenario]+formation['zone']
+    locked = {pid for pid,target in play.marks.items()
+              if target in (formation['snapper'],formation['receiver'])}
+    assert len(locked)==2
+    assert set(play.anchors)==set(play.marks)-locked
+    assert set(play.anchors.values())=={
+        (neutral_edge+fraction*(79.-neutral_edge),y)
+        for fraction in (.25,.5,.75) for y in (16.7,50.,83.3)}
+    assert all(hypot(x-100.,y-50.)>=21. for x,y in play.anchors.values())
+    for pid,target in play.marks.items():
+        aligned = state.players[pid]
+        assert aligned.y==state.players[target].y
+        assert aligned.x==neutral_edge+.5+(1.5 if target==formation['receiver'] else 0.)
+        assert play.directive(pid) is None
+
+    while state.restart is not None:
+        assert driver.steps<100
+        driver.advance()
+    for pid,target in play.marks.items():
+        expected = ('MAN',target,play.fallback[pid]) if pid in locked else ('ZONE',None,play.anchors[pid])
+        assert play.directive(pid)==expected
+
+
+@pytest.mark.parametrize('scenario', ('R-opp20','R-opp10'))
+def test_base_zone_uses_man_at_goal_line_spots(scenario):
+    _,driver = drive_scene(scenario,'FREE',BASE_ZONE,'N',1)
+    assert driver.port.active_play.defense=='MAN'
+    assert not driver.port.active_play.anchors
 
 
 def test_vert_uses_menu_and_retains_original_y_until_trigger():

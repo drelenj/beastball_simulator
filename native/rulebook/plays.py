@@ -17,7 +17,9 @@ JET_TIMING_STEP_MS = 10
 JET_TARGET_RANGE_M = 8.
 JET_RUN_THROUGH_M = 2.5
 OFFENSE = ('FREE', 'VERT', 'BLOCK')
-DEFENSE = ('FREE', 'MAN', 'ZONE')
+BASE_ZONE = 'BASE_ZONE'
+ZONE_DROP = 'ZONE_DROP'
+DEFENSE = ('FREE', 'MAN', BASE_ZONE)
 
 
 @lru_cache(maxsize=256)
@@ -79,6 +81,13 @@ def zone_anchors(edge, goal, radius):
     inner = goal - sign * (radius + MARGIN_M)
     return tuple(outside_zone(edge + fraction*(inner-edge), 100*(i+.5)/width, goal,radius+MARGIN_M)
                  for fraction,width in ((.25,4),(.5,4),(.75,3)) for i in range(width))
+
+
+def base_zone_anchors(edge, goal, radius):
+    sign = 1 if goal>edge else -1
+    inner = goal - sign * (radius + MARGIN_M)
+    return tuple(outside_zone(edge + fraction*(inner-edge), y, goal,radius+MARGIN_M)
+                 for fraction in (.25,.5,.75) for y in (16.7,50.,83.3))
 
 
 @dataclass
@@ -274,8 +283,11 @@ class Play:
                 return 'BLOCK',self.receiver,self.receiver_spot
             elif self.start_ms is not None and not (self.offense == 'BLOCK' and self.snap_in_flight):
                 return self.offense,None,(self.rails[pid],self.vert_limit)
-        if self.start_ms is None:
+        if self.start_ms is None and not (self.defense == BASE_ZONE and self.snap_in_flight):
             return None
+        if pid in self.anchors:
+            mark = self.marks[pid] if self.defense == ZONE_DROP else None
+            return 'ZONE',mark,self.anchors[pid]
         if pid in self.marks:
-            return (self.defense,self.marks[pid],self.anchors.get(pid,self.fallback[pid]))
+            return 'MAN',self.marks[pid],self.fallback[pid]
         return None

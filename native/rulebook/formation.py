@@ -139,8 +139,9 @@ def install(co, cfg):
         slots = getattr(port, 'tactics', {})
         attacking, defending = slots.get(team), slots.get(other)
         if attacking or defending:
-            from .plays import (JET_DEPTH_M, JET_LANE_BUFFER_M, VERT_STOP_M, Play,
-                                assignment, defense_positions, setup_positions, zone_anchors)
+            from .plays import (BASE_ZONE, JET_DEPTH_M, JET_LANE_BUFFER_M, VERT_STOP_M,
+                                ZONE_DROP, Play, assignment, base_zone_anchors,
+                                defense_positions, setup_positions, zone_anchors)
             attackers = [p.id for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,team)]
             defenders = {p.id:p.y for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,other)}
             goal, radius = s.ends[other], s.keeper_zone_radius
@@ -154,13 +155,19 @@ def install(co, cfg):
             if defending:
                 defense, marks = defense_positions(defenders,lanes,rid,edge,sg)
                 layout.update(defense)
-                if scheme == 'ZONE' and abs(goal-x0)<=radius:
+                if scheme in (BASE_ZONE,ZONE_DROP) and abs(goal-x0)<=radius:
                     scheme = 'MAN'
-                if scheme == 'ZONE':
+                if scheme == BASE_ZONE:
+                    targets = base_zone_anchors(x0+sg*zone,goal,radius)
+                    zone_defenders = tuple(pid for pid in defense if marks[pid] not in (sid,rid))
+                elif scheme == ZONE_DROP:
                     targets = zone_anchors(edge,goal,radius)
-                    ids = tuple(defense)
-                    indices = assignment(tuple(defense[pid] for pid in ids), targets)
-                    anchors = {pid:targets[j] for pid,j in zip(ids,indices,strict=True)}
+                    zone_defenders = tuple(defense)
+                else:
+                    zone_defenders = ()
+                if zone_defenders:
+                    indices = assignment(tuple(defense[pid] for pid in zone_defenders), targets)
+                    anchors = {pid:targets[j] for pid,j in zip(zone_defenders,indices,strict=True)}
             rails = ({pid:lanes[pid] for pid in attackers} if offense!='FREE' else {})
             play = port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,layout,
                                            vert_limit=1. if abs(goal-x0)==20. else VERT_STOP_M,
