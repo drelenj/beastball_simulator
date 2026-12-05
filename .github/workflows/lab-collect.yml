@@ -1,0 +1,33 @@
+name: RB-3.43 lab collect (rerun of the collect step)
+on:
+  push:
+    branches: ['claude/lab-collect-**']
+permissions:
+  contents: write
+  actions: read
+env:
+  PYTHONPATH: .
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: '47462314185'
+          github-token: ${{ github.token }}
+          pattern: lab-*
+          merge-multiple: true
+          path: audit/native/lab43/raw
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: python -m audit.native.lab43.collect audit/native/lab43/raw audit/native/lab43/RESULTS-43.md
+      - name: Publish raw records and tables
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audit/native/lab43/raw audit/native/lab43/RESULTS-43.md
+          git commit -m "RB-3.43 lab results for run 47462314185 (collect rerun $GITHUB_RUN_ID)"
+          git push origin "HEAD:refs/heads/lab-results/47462314185"
