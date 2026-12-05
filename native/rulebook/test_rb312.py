@@ -41,8 +41,9 @@ def test_snap_first_touch_is_the_designated_receiver_in_50_scrimmages():
         halves.add(round(f['lane_half_width'], 3))
         if who != f['receiver']: fails.append((k, who, f['receiver']))
     assert n == 50 and not fails, fails
-    body = p.m.s.players['A:0']
-    assert halves == {round(max(F.LANE_MIN_HALF_WIDTH_M, .529 * body.a.height + body.radius + .2 + F.LANE_EXTRA_M), 3)}
+    largest_reach = max(q.a.reach + q.radius + .2 for q in p.m.s.players.values()
+                        if q.active and q.role != 'archer')
+    assert halves == {round(max(F.LANE_MIN_HALF_WIDTH_M,largest_reach+F.LANE_EXTRA_M),3)}
 
 
 def test_corridor_half_width_follows_the_engine_acquisition_rule():
