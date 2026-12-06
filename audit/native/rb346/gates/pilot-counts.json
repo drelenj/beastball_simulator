@@ -1,0 +1,49 @@
+{
+  "NEW": {
+    "archer_arrows": 115,
+    "block_closes": 1061,
+    "block_duration_ms_mean": 382.41753063147974,
+    "block_outcomes": {
+      "drive_back": 513,
+      "overpowered": 92,
+      "shed": 39,
+      "stalemate": 417
+    },
+    "blocks_engaged": 1067,
+    "broken_tackles": 216,
+    "contact_decisions": 9689,
+    "cpu_s_mean": 1.5885057467890642,
+    "drives": 128,
+    "fouls": {
+      "archery_target": 1
+    },
+    "hit_sticks": 47,
+    "illegal_contact_fouls": {},
+    "offball_contacts": 1671,
+    "snap_violations": {},
+    "strips_with_brace": 0,
+    "strips_without_brace": 23,
+    "tackle_engagements_ended": 345
+  },
+  "OLD": {
+    "archer_arrows": 42,
+    "block_closes": 115,
+    "block_duration_ms_mean": 96.45217391304348,
+    "block_outcomes": {
+      "unclassified": 115
+    },
+    "blocks_engaged": 115,
+    "broken_tackles": 220,
+    "contact_decisions": 0,
+    "cpu_s_mean": 1.858449410602942,
+    "drives": 68,
+    "fouls": {},
+    "hit_sticks": 0,
+    "illegal_contact_fouls": {},
+    "offball_contacts": 0,
+    "snap_violations": {},
+    "strips_with_brace": 0,
+    "strips_without_brace": 19,
+    "tackle_engagements_ended": 293
+  }
+}
