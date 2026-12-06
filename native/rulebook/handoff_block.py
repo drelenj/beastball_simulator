@@ -1,8 +1,8 @@
-"""RB/3.17 motor execution and RB/3.44 sustained blocking physics.
+"""RB/3.17 motor execution, RB/3.44 sustained blocking & RB/3.45 contact physics.
 
-Installed only for the enabled RB/3 profile. All RB/3.44 physics changes are
-gated behind the `sustained_block` switch (default OFF); when OFF, behaviour
-and hashes are byte-identical to RB/3.17.
+Installed only for the enabled RB/3 profile. All RB/3.44 and RB/3.45 physics
+changes are gated behind `sustained_block` and `contact_layer` (both default OFF);
+when OFF, behaviour and hashes are byte-identical to RB/3.17.
 """
 from native.rulebook.formation import blanket_hold
 from math import dist, exp, hypot
@@ -22,25 +22,40 @@ APPROACH_OVERLAP_M = .08  # C3 locomotion's existing near-target deadband.
 # Canon: 35 N/kg push-force standard; legal off-ball contact is pushing,
 # stabbing, leverage and body position — never gripping or pulling.
 PUSH_FORCE_N_PER_KG = 35.0
-SUSTAINED_REACH_SLACK_M = .35     # Arm-extension hand-fighting envelope to initiate
-SUSTAINED_HOLD_SLACK_M = .55      # Max separation while hands stay in legal push contact
+SUSTAINED_REACH_SLACK_M = .45     # Arm-extension hand-fighting envelope to initiate
+SUSTAINED_HOLD_SLACK_M = .75      # Max separation across C3 bounce while staying engaged
 SUSTAINED_MIN_LEVERAGE = .20      # Minimum cos(angle) on protected side to hold leverage
+SUSTAINED_FULL_LEVERAGE = .72     # Squared-up blocker (>=~44 deg) delivers full push
 SUSTAINED_MAX_MS = 2500           # Ceiling on a single continuous block commitment
-STALEMATE_LOW_RATIO = .45         # Force ratio band [0.45, 0.55] = stalemate hold
-STALEMATE_HIGH_RATIO = .55
+STALEMATE_LOW_RATIO = .42         # Symmetric stalemate band [0.42, 0.56] for equal pairs
+STALEMATE_HIGH_RATIO = .56
 STALEMATE_DAMP_PER_S = 14.0       # Exponential damping of inward velocity in stalemate
 DOUBLE_TEAM_CAP = 1.85            # Diminishing returns cap on stacked blockers
 DRIVE_BACK_EVENT_M = .50          # Outward displacement threshold for block_drive_back
 MIRROR_WINDOW_S = .24             # Lateral mirroring window: turning * window * skill
 SHED_CLEARANCE_FRAC = .85         # Lateral displacement / (r_b + r_t) to clear shoulder
-SHED_BURST_MPS = 2.5              # Clean tangent separation speed on successful shed
+SHED_BURST_MPS = 2.8              # Clean tangent separation speed on successful shed
+SHED_TECHNIQUE_BOOST = {'rip': 1.25, 'swim': 1.38, 'spin': 1.32}
 BALANCE_SHOVE_ACCEL = 8.5         # Net drive-back accel (m/s^2) above which balance loads
 BALANCE_SHOVE_RATE = .55          # Balance load per second per m/s^2 excess shove
+
+# ------------------------------------------------ RB-3.45 contact-layer physics
+OFFBALL_PUSH_RANGE_M = 2.0        # Legal upper-body push / stab / hip-jockey contact range
+OFFBALL_COOLDOWN_MS = 350         # Minimum gap between discrete off-ball hand impulses
+OFFBALL_PUSH_IMPULSE_S = .09      # Effective hand-contact duration (s) for legal shove
+OFFBALL_STAB_IMPULSE_S = .05      # Shorter crisp two-hand stab duration
+HIT_STICK_RANGE_M = 1.8           # Body-contact range for no-grip hit-stick shock
+HIT_STICK_LOAD_SCALE = .11        # Balance load per m/s closing speed on legal hit-stick
 
 
 def sustained_enabled(config):
     return bool(getattr(config, 'sustained_block', False)
                 or 'sustained_block' in getattr(config, 'rb333', ()))
+
+
+def contact_layer_enabled(config):
+    return bool(getattr(config, 'contact_layer', False)
+                or 'contact_layer' in getattr(config, 'rb333', ()))
 
 
 def unit(dx, dy):
@@ -103,10 +118,18 @@ class HandoffBlock:
         self.engaged = {}
         self.sustained = {}           # RB-3.44: (blocker_id, target_id) -> engagement physics state
         self.shed_cooldown = {}       # RB-3.44: (blocker_id, target_id) -> until_ms
+        self.offball_cooldown = {}    # RB-3.45: (actor_id, target_id) -> until_ms
         self.drive = self.match.c3_desired
         self.match.c3_desired = self.drive_with_blocks
+        self.match.native_sustained_block_pair = self.owns_pair
         self.complete_match = self.engine.complete
         self.engine.complete = self.finish
+
+    def owns_pair(self, a_id, b_id):
+        """True when sustained_block owns this opposing pair (prevents kernel double-shove)."""
+        if not sustained_enabled(self.port.config):
+            return False
+        return (a_id, b_id) in self.engaged or (b_id, a_id) in self.engaged
 
     def finish(self, *args, **kwargs):
         self.close_engagements({})
@@ -199,16 +222,11 @@ class HandoffBlock:
         data = dict(giver=giver.id, receiver=receiver.id, command_id=command.command_id,
                     relative_hand_mps=speed, secure_probability=secure, point=point)
         if self.match.rng['ball'].random() < secure:
-            # Reuse committed control, including possession, dribble and
-            # Keeper bookkeeping. No release or flight event is emitted.
             saved = vars(ball).copy()
             previous_inside = e.possession.carry_inside
             own_zone = s.own_zone(giver.team)
             zone_entry = (e.zone(ball.x, ball.y) != own_zone and e.zone(receiver.x, receiver.y) == own_zone)
             if zone_entry:
-                # This is a deliberate exchange into the zone, not a
-                # running carrier crossing. Let the exchange commit, then
-                # award the ordinary ZR-T restart without a flight event.
                 e.possession.carry_inside = True
             ball.carrier = ball.last_releaser = None
             ball.x, ball.y, ball.z = point
@@ -246,7 +264,7 @@ class HandoffBlock:
         """Target-to-blocker normal and its alignment with the protected side."""
         nx, ny = unit(blocker.x - target.x, blocker.y - target.y)
         px, py = unit(point[0] - target.x, point[1] - target.y)
-        leverage = max(0., nx * px + ny * py)
+        raw_align = max(0., nx * px + ny * py)
         radius = (blocker.radius + target.radius) * self.match.assume['body_radius_scale']
         gap = hypot(blocker.x - target.x, blocker.y - target.y)
         if sustained_enabled(self.port.config):
@@ -256,11 +274,14 @@ class HandoffBlock:
             already = key in self.engaged
             slack = SUSTAINED_HOLD_SLACK_M if already else SUSTAINED_REACH_SLACK_M
             between = (blocker.x - point[0]) * px + (blocker.y - point[1]) * py <= radius + slack
-            if gap > radius + slack or not between or leverage < SUSTAINED_MIN_LEVERAGE:
-                leverage = 0.
+            if gap > radius + slack or not between or raw_align < SUSTAINED_MIN_LEVERAGE:
+                return nx, ny, 0.
+            # A squared-up blocker (align >= ~0.72) delivers full pushing leverage.
+            leverage = min(1., raw_align / SUSTAINED_FULL_LEVERAGE)
             return nx, ny, leverage
         separating = (blocker.vx - target.vx) * nx + (blocker.vy - target.vy) * ny
         between = (blocker.x - point[0]) * px + (blocker.y - point[1]) * py <= CONTACT_EPS_M
+        leverage = raw_align
         if gap > radius + CONTACT_EPS_M or not between or separating > CONTACT_EPS_M:
             leverage = 0.
         return nx, ny, leverage
@@ -281,6 +302,80 @@ class HandoffBlock:
             return None
         return actor, target, intent
 
+    def resolve_contact_layer(self):
+        """RB-3.45 legal off-ball hand-to-hand (push/stab/hip_jockey) and no-grip hit-stick."""
+        if not contact_layer_enabled(self.port.config):
+            return
+        s, e, m = self.state, self.engine, self.match
+        if s.phase != self.port.types.Phase.LIVE or blanket_hold(e):
+            return
+        for actor in sorted(s.players.values(), key=lambda p: p.id):
+            if not actor.active or actor.role != 'field' or actor.posture != 'upright' or not e.eligible(actor):
+                continue
+            intent = getattr(actor, 'native_intent', None)
+            if intent is None or intent.target is None:
+                continue
+            contact = getattr(intent, 'contact', None)
+            if contact not in ('offball_push', 'offball_stab', 'hip_jockey', 'hit_stick'):
+                continue
+            target = s.players.get(intent.target)
+            if target is None or not target.active or target.team == actor.team or target.posture != 'upright':
+                continue
+            if target.frozen(s.now):
+                continue
+            key = (actor.id, target.id)
+            if self.offball_cooldown.get(key, -1) > s.now:
+                continue
+            gap = hypot(target.x - actor.x, target.y - actor.y)
+            nx, ny = unit(target.x - actor.x, target.y - actor.y)
+            if nx == 0. and ny == 0.:
+                continue
+            if contact == 'hit_stick':
+                if s.ball.carrier != target.id or gap > HIT_STICK_RANGE_M:
+                    continue
+                if not e.contact_legal(actor, target, 'tackle', reach=False)[0]:
+                    continue
+                closing = max(0., (actor.vx - target.vx) * nx + (actor.vy - target.vy) * ny)
+                if closing < 2.0:
+                    continue
+                # No grip: pure momentum shock & balance load. Physics decides knockdown.
+                mass_ratio = (actor.a.mass * (.5 + .5 * actor.a.strength)) / max(1., target.a.mass * (.5 + .5 * target.a.balance))
+                dv = min(6.5, closing * .45 * mass_ratio)
+                target.vx += dv * nx
+                target.vy += dv * ny
+                actor.vx -= dv * .35 * nx
+                actor.vy -= dv * .35 * ny
+                if hasattr(m, 'c3_add'):
+                    load = closing * HIT_STICK_LOAD_SCALE * mass_ratio
+                    m.c3_add(target, ('shock', actor.id), load, True, s.now)
+                self.offball_cooldown[key] = s.now + OFFBALL_COOLDOWN_MS
+                e.emit('hit_stick_contact', 'RB-3.45', actor=actor.id, target=target.id,
+                       closing_mps=round(closing, 3), dv_mps=round(dv, 3))
+            else:
+                # Strictly legal off-ball contact: never on carrier, never on protected Keeper, never grip/pull.
+                if s.ball.carrier in (actor.id, target.id) or gap > OFFBALL_PUSH_RANGE_M:
+                    continue
+                if self.owns_pair(actor.id, target.id):
+                    continue  # Sustained block already owns this pair.
+                if not e.contact_legal(actor, target, 'block', reach=False)[0]:
+                    continue
+                f_act = push_force_n(actor)
+                f_tgt = push_force_n(target)
+                dur = OFFBALL_PUSH_IMPULSE_S if contact == 'offball_push' else OFFBALL_STAB_IMPULSE_S
+                if contact == 'hip_jockey':
+                    dur = OFFBALL_PUSH_IMPULSE_S * .75
+                net = max(0., f_act - .55 * f_tgt)
+                dv = min(4.0, (net * dur) / max(1., target.a.mass))
+                target.vx += dv * nx
+                target.vy += dv * ny
+                actor.vx -= dv * .25 * nx
+                actor.vy -= dv * .25 * ny
+                if dv > 1.8 and hasattr(m, 'c3_add'):
+                    m.c3_add(target, ('offball_' + contact, actor.id), (dv - 1.5) * .28, True, s.now)
+                self.offball_cooldown[key] = s.now + OFFBALL_COOLDOWN_MS
+                e.emit('offball_contact', 'RB-3.45', actor=actor.id, target=target.id,
+                       kind=contact, dv_mps=round(dv, 3))
+
     def update_blocks(self, steer=True):
         s, e, p = self.state, self.engine, self.port
         if e.final_seq is not None:
@@ -300,7 +395,6 @@ class HandoffBlock:
                 nx, ny = unit(intent.aim[0] - target.x, intent.aim[1] - target.y)
                 radius = (actor.radius + target.radius) * self.match.assume['body_radius_scale']
                 if use_sustained and (actor.id, target.id) in self.engaged:
-                    # Drive through the defender's frame along -n while staying on the protected side.
                     offset = max(0., radius - 3 * APPROACH_OVERLAP_M)
                 else:
                     offset = max(0., radius - 2 * APPROACH_OVERLAP_M)
@@ -329,6 +423,8 @@ class HandoffBlock:
                     e.emit('block_engaged', 'RB-3.17', blocker=actor.id, target=target.id,
                            intent_id=intent.intent_id)
         self.close_engagements(now)
+        if not steer:
+            self.resolve_contact_layer()
 
     def close_engagements(self, now):
         for blocker, target in sorted(self.engaged.keys() - now.keys()):
@@ -358,7 +454,6 @@ class HandoffBlock:
         if not contenders:
             return
 
-        # Combine normal vectors weighted by effective push force (handles 1v1 and double-teams).
         f_blk_raw = 0.
         nx_sum = ny_sum = 0.
         lead_actor, lead_intent, lead_nx, lead_ny, lead_lev = contenders[0]
@@ -376,31 +471,37 @@ class HandoffBlock:
         if nx == 0. and ny == 0.:
             return
 
-        # Diminishing returns cap on multi-blocker stacks.
         max_single = max(push_force_n(a) * lev for a, _, _, _, lev in contenders)
         f_blk = min(f_blk_raw, max_single * DOUBLE_TEAM_CAP)
 
-        # Defender's drive intent along +n (toward protected point).
         tx, ty = unit(target.target[0] - target.x, target.target[1] - target.y)
         inward_intent = tx * nx + ty * ny
-        if inward_intent <= -0.25:
-            # Defender is actively retreating away from the protected point: never pull him back.
+        def_intent = getattr(target, 'native_intent', None)
+        def_contact = getattr(def_intent, 'contact', None) if def_intent else None
+        def_tech = getattr(def_intent, 'technique', None) if def_intent else None
+
+        if inward_intent <= -0.25 or def_contact == 'disengage':
+            # Retreating or disengaging defender: never pull him back.
             return
-        f_def = push_force_n(target) * max(.35, max(0., inward_intent))
+
+        bull_boost = 1.12 if def_contact == 'bull_rush' else 1.0
+        f_def = push_force_n(target) * bull_boost * max(.50, max(0., inward_intent))
         total_f = f_blk + f_def
         ratio = f_blk / total_f if total_f > 1e-9 else .5
 
-        # Decompose defender's current velocity into normal (toward protected point) & tangent.
         v_in = target.vx * nx + target.vy * ny
         rx, ry = -ny, nx
         v_tan = target.vx * rx + target.vy * ry
         blk_v_tan = lead_actor.vx * rx + lead_actor.vy * ry
         rel_tan = v_tan - blk_v_tan
 
-        # Lateral shed check: agile defender working around blocker's shoulder.
-        shed_cap = defender_shed_speed_mps(target)
+        # Lateral shed check: defender executing rip/swim/spin or working laterally around shoulder.
+        shed_mult = SHED_TECHNIQUE_BOOST.get(def_tech, 1.0) if def_contact == 'shed' else 1.0
+        shed_cap = defender_shed_speed_mps(target) * shed_mult
         mirror_cap = mirror_speed_mps(lead_actor) * (1.25 if len(contenders) > 1 else 1.)
         tan_intent = abs(tx * rx + ty * ry)
+        if def_contact == 'shed':
+            tan_intent = max(tan_intent, .85)
         lateral_drive = max(abs(rel_tan), tan_intent * shed_cap)
         excess_lat = max(0., lateral_drive - mirror_cap)
         clearance_m = (lead_actor.radius + target.radius) * SHED_CLEARANCE_FRAC
@@ -417,15 +518,12 @@ class HandoffBlock:
                 target.vy += ry * sign_tan * SHED_BURST_MPS
                 return
 
-        # Normal pushing resolution: stalemate, drive-back, or defender bull-rush.
+        # Normal pushing resolution: stalemate, drive-back, or overpowered.
         if ratio > STALEMATE_HIGH_RATIO:
-            # Blocker wins the leverage push -> drive defender backward along -n.
             net_f = f_blk - f_def
             a_drive = min(lead_actor.a.acceleration * 1.15, net_f / max(1., target.a.mass))
-            # Cancel inward closing first, then accelerate backward along -n.
             damp = exp(-STALEMATE_DAMP_PER_S * dt)
             new_v_in = (v_in * damp if v_in > 0. else v_in) - a_drive * dt
-            # Cap backward speed to blocker's forward drive speed.
             max_back = min(lead_actor.a.maximum_speed * .45, 7.5)
             new_v_in = max(-max_back, new_v_in)
             dv_n = new_v_in - v_in
@@ -438,12 +536,10 @@ class HandoffBlock:
                     eng['drove_back'] = True
                     self.engine.emit('block_drive_back', 'RB-3.44', blocker=lead_actor.id,
                                      target=target.id, drive_back_m=round(eng['drive_m'], 3))
-            # Physics balance load if shove acceleration is overwhelming.
             if a_drive > BALANCE_SHOVE_ACCEL and hasattr(self.match, 'c3_add'):
                 load = (a_drive - BALANCE_SHOVE_ACCEL) * BALANCE_SHOVE_RATE * dt
                 self.match.c3_add(target, ('block_shove', lead_actor.id), load, True, s.now)
         elif ratio >= STALEMATE_LOW_RATIO:
-            # Equal-strength stalemate: neutralize inward surge, mirror lateral speed.
             if v_in > 0.:
                 damp = exp(-STALEMATE_DAMP_PER_S * dt)
                 dv_n = v_in * (damp - 1.)
@@ -452,7 +548,6 @@ class HandoffBlock:
             if eng is not None and eng['outcome'] == 'stalemate':
                 eng['outcome'] = 'stalemate'
         else:
-            # Defender is stronger: partial absorption only, blocker gets pushed back.
             absorbed = (v_in if v_in > 0. else 0.) * (1. - exp(-STALEMATE_DAMP_PER_S * ratio * dt))
             target.vx -= absorbed * nx
             target.vy -= absorbed * ny
@@ -462,7 +557,6 @@ class HandoffBlock:
             if eng is not None:
                 eng['outcome'] = 'overpowered'
 
-        # Dampen excess tangential slip within blocker's mirroring capacity (body wall, no grip).
         if abs(rel_tan) > 1e-6 and mirror_cap > 0.:
             bleed = min(abs(rel_tan), mirror_cap * dt * 3.5)
             sign = 1. if rel_tan > 0. else -1.

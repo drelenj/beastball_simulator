@@ -355,6 +355,11 @@ def carrier(menu, view, belief, tracks, base, record):
             inside = (min(95.,max(5.,view.x)),min(95.,max(5.,view.y)))
             choices.extend((Option(proposed(base,'carry',aim=inside),value,'playmaking','cut_inside'),
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
+    from .contact_layer import carrier_contact_options
+    carry_anchor = max((c.value for c in choices if c.intent.kind == 'carry'), default=2.0)
+    contact_opts = carrier_contact_options(view, belief, tracks, base, base_carry_value=carry_anchor)
+    if contact_opts:
+        choices.extend(contact_opts)
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)
@@ -374,7 +379,7 @@ def carrier(menu, view, belief, tracks, base, record):
         return passing(menu, view, picked, tracks)
     if picked.kind in ('shoot', 'stretch'):
         return finish(menu, view, picked, tracks)
-    if picked.kind == 'carry' and selected.label != 'brace' and (picked.technique == 'evade' or view.own_held):
+    if picked.kind == 'carry' and selected.label != 'brace' and not selected.label.startswith('contact:') and (picked.technique == 'evade' or view.own_held):
         picked = evade(menu, view, picked, near if gap < 4. else None, bool(view.own_held))
     if (paired.enabled(view,'boundary_guard') and picked.aim is not None
             and picked.kind in ('carry','truck','position','stiff_arm')):
@@ -413,12 +418,28 @@ def defender(menu, view, belief, tracks, base, record):
         if kind in ('mark','press','receive','pursue'):
             options.append(Option(proposed(base,kind,target,aim),value,'defending',kind))
         if kind == 'press' and target:
-            if not evidence or holder == target:
-                options.append(Option(replace(proposed(base,kind,target,aim),contact='wrap'),value + .2,'defending','wrap'))
             opponent = next((t for t in opps if t.entity == target), None)
-            if (not evidence or holder == target) and opponent and hypot(opponent.x-view.x, opponent.y-view.y) < WRAP_TACKLE_DISTANCE_M:
-                options.append(Option(replace(proposed(base,'tackle',target,aim),contact='takedown'),
-                                      value + WRAP_TACKLE_VALUE,'defending','commit_takedown'))
+            from .contact_layer import (
+                defender_block_shed_options,
+                defender_carrier_contact_options,
+                enabled as contact_on,
+            )
+            if contact_on(view) and opponent is not None:
+                if not evidence or holder == target:
+                    c_opts = defender_carrier_contact_options(view, tracks, base, opponent, value)
+                    if c_opts:
+                        options.extend(c_opts)
+                    else:
+                        options.append(Option(replace(proposed(base,kind,target,aim),contact='wrap'),value + .2,'defending','wrap'))
+                shed_opts = defender_block_shed_options(view, tracks, base, opponent, value)
+                if shed_opts:
+                    options.extend(shed_opts)
+            else:
+                if not evidence or holder == target:
+                    options.append(Option(replace(proposed(base,kind,target,aim),contact='wrap'),value + .2,'defending','wrap'))
+                if (not evidence or holder == target) and opponent and hypot(opponent.x-view.x, opponent.y-view.y) < WRAP_TACKLE_DISTANCE_M:
+                    options.append(Option(replace(proposed(base,'tackle',target,aim),contact='takedown'),
+                                          value + WRAP_TACKLE_VALUE,'defending','commit_takedown'))
     carrier_id = (record.get('believed_carrier') or (None,))[0]
     if nearest and nearest.entity != carrier_id and dist <= BLOCK_DISTANCE_M and getattr(view,'rb3_handoff_block_enabled',False):
         options.append(Option(proposed(base,'block',nearest.entity,(view.own_goal_x,50.)),BLOCK_VALUE,'defending','block'))
@@ -433,6 +454,9 @@ def defender(menu, view, belief, tracks, base, record):
                 options.append(Option(replace(proposed(base,'tackle',held.entity,(held.x,held.y)),
                                               contact=style, technique=grip),value,'takedown',f'{style}:{grip}'))
         return menu.choose('takedown',options).intent, 'defending'
+    from .contact_layer import offball_hand_options
+    if carrier_id != (nearest.entity if nearest else None):
+        options.extend(offball_hand_options(view, belief, tracks, base, owner='defending', base_value=.85, contest=False))
     selected = menu.choose('defense',options)
     if option is not None:
         return selected.intent, selected.owner
@@ -615,6 +639,8 @@ def _decide(view, belief, *, selector=None, learned_values=None):
             option,_ = directive_option(view,belief,tracks,base,record)
             if option is not None:
                 options.append(option)
+        from .contact_layer import offball_hand_options
+        options.extend(offball_hand_options(view, belief, tracks, base, owner=agent, base_value=1.2, contest=True))
         intent = menu.choose(agent,options).intent
     elif view.signals.passive_team != view.team:
         intent, agent = defender(menu,view,belief,tracks,base,record)
@@ -629,6 +655,8 @@ def _decide(view, belief, *, selector=None, learned_values=None):
             option,_ = directive_option(view,belief,tracks,base,record)
             if option is not None:
                 choices.append(option)
+        from .contact_layer import offball_hand_options
+        choices.extend(offball_hand_options(view, belief, tracks, base, owner='playmaking', base_value=1.0, contest=False))
         intent = menu.choose('support',choices).intent
     if getattr(view,'play_directive',None):
         record['play_directive'] = directive_record(view,menu)

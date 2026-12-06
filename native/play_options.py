@@ -26,8 +26,8 @@ LANE_CORRIDOR_CAP_M = 4.0
 
 # RB-3.44 Quick-game constants
 QUICK_WINDOW_MS = 1500            # Quick-pass read window after securing the snap
-QUICK_MIN_OPEN_M = 2.5            # Minimum defender separation to qualify as quick open look
-QUICK_TIMING_BONUS = .90          # Modest rhythm value on pass_value scale when receiver is open
+QUICK_MIN_OPEN_M = 2.0            # Minimum defender separation to qualify as quick open look
+QUICK_TIMING_BONUS = .85          # Rhythm advantage for hitting a quick receiver in stride
 
 
 def switch_enabled(view, name):
@@ -165,6 +165,7 @@ def quick_pass_option(view, belief, tracks, base):
     if not mates:
         return None
     pressured = RB.is_pressured(view, opps)
+    sign = view.attack_sign
     best = None
     best_key = None
     for mate in mates:
@@ -175,7 +176,14 @@ def quick_pass_option(view, belief, tracks, base):
         if res is None:
             continue
         val, gain, margin = res
-        score = val + QUICK_TIMING_BONUS + .12 * min(4.0, sep - QUICK_MIN_OPEN_M)
+        # Value the quick pass on the SAME free-run scale as carry_value (RB.CARRY_BASE +
+        # RB.CARRY_FREE_W * free_run) so an open quick receiver genuinely competes with carry.
+        fwd_aim = (max(2., min(98., mate.x + sign * 12.)), mate.y)
+        mate_view = type('MateView', (), dict(x=mate.x, y=mate.y, body=view.body,
+                         own_goal_x=view.own_goal_x, attack_sign=sign, body_reach=getattr(view, 'body_reach', ())))()
+        rec_free = RB.free_run_m(mate_view, opps, fwd_aim)
+        space_val = RB.CARRY_BASE + RB.CARRY_FREE_W * rec_free + .18 * max(0., gain)
+        score = max(val, space_val) + QUICK_TIMING_BONUS + .15 * min(4.0, sep - QUICK_MIN_OPEN_M)
         key = (round(score, 6), round(sep, 6), mate.entity)
         if best_key is None or key > best_key:
             best_key = key
