@@ -26,8 +26,10 @@ LANE_CORRIDOR_CAP_M = 4.0
 
 # RB-3.44 Quick-game constants
 QUICK_WINDOW_MS = 1500            # Quick-pass read window after securing the snap
-QUICK_MIN_OPEN_M = 2.0            # Minimum defender separation to qualify as quick open look
-QUICK_TIMING_BONUS = .85          # Rhythm advantage for hitting a quick receiver in stride
+QUICK_MIN_OPEN_M = 2.6            # Minimum defender separation to qualify as quick open look
+QUICK_MAX_DIST_M = 22.0           # Maximum quick-game pass distance (short/intermediate rhythm throws)
+QUICK_MIN_CLEAR_M = 1.35          # Minimum arrival clearance to avoid quick-game interceptions
+QUICK_TIMING_BONUS = .65          # Modest rhythm advantage for hitting a quick receiver in stride
 
 
 def switch_enabled(view, name):
@@ -114,11 +116,12 @@ def lane_reading_option(view, belief, tracks, base):
     called_y = None
     if directive and directive[0] == 'LANE_CARRY' and len(directive[2]) >= 2:
         called_y = directive[2][1]
-        aim_x = max(2.0, min(98.0, view.x + sign * LANE_READ_DEPTH_M))
-        candidates.append((round(aim_x, 3), round(max(3.0, min(97.0, called_y)), 3), True))
+        aim_x = max(4.0, min(96.0, view.x + sign * LANE_READ_DEPTH_M))
+        candidates.append((round(aim_x, 3), round(max(6.0, min(94.0, called_y)), 3), True))
     for dy in LANE_READ_OFFSETS_M:
-        aim_x = max(2.0, min(98.0, view.x + sign * LANE_READ_DEPTH_M))
-        aim_y = max(3.0, min(97.0, view.y + dy))
+        dx_ray = max(4.0, (LANE_READ_DEPTH_M * LANE_READ_DEPTH_M - dy * dy) ** 0.5)
+        aim_x = max(4.0, min(96.0, view.x + sign * dx_ray))
+        aim_y = max(6.0, min(94.0, view.y + dy))
         candidates.append((round(aim_x, 3), round(aim_y, 3), False))
 
     best_opt = None
@@ -129,12 +132,12 @@ def lane_reading_option(view, belief, tracks, base):
             aim = RB.keep_in(view, aim)
         val, free_m = RB.carry_value(view, opps, aim)
         width_clear = _corridor_clearance(view, opps, aim)
-        rank_score = val + LANE_WIDTH_WEIGHT * (min(LANE_CORRIDOR_CAP_M, width_clear) - 1.5)
-        if is_called and free_m >= 5.0:
+        # D3: neutralize 5-ray selection inflation with detour + baseline offset so gap reading steers carries without suppressing passes.
+        detour_cost = 0. if is_called else .04 * abs(aim[1] - view.y) + .05
+        menu_val = val - detour_cost + (.08 if is_called and (free_m >= 5.0 or width_clear >= 2.5) else 0.)
+        rank_score = menu_val + LANE_WIDTH_WEIGHT * (min(LANE_CORRIDOR_CAP_M, width_clear) - 1.5)
+        if is_called and (free_m >= 5.0 or width_clear >= 2.5):
             rank_score += LANE_CALLED_BONUS
-        # D3: keep Option.value on RB.carry_value scale with lateral detour cost so gap reading doesn't suppress passes.
-        detour_cost = 0. if is_called else .06 * abs(aim[1] - view.y)
-        menu_val = val - detour_cost + (.12 if is_called and (free_m >= 5.0 or width_clear >= 2.5) else 0.)
         key = (round(rank_score, 6), round(free_m, 6), -abs(aim[1] - 50.0), aim[0], aim[1])
         if best_key is None or key > best_key:
             best_key = key
@@ -174,38 +177,45 @@ def quick_pass_option(view, belief, tracks, base):
     from . import paired_policy as paired
     from .ladder import pass_target
     from .throw_speed import release_speed
+    from .turnovers import projected
+    from .prism_core import Aim
     release_s = RB.release_time_s(view)
+    threats = paired.opponents(view, tracks) if paired.enabled(view, 'arrival_lane') else opps
     for mate in mates:
-        sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in opps), default=10.0)
+        sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in threats), default=10.0)
         if sep < QUICK_MIN_OPEN_M:
             continue
         dx, dy = mate.x - view.x, mate.y - view.y
         dist = hypot(dx, dy)
-        if not RB.PASS_MIN_M <= dist <= RB.PASS_MAX_M:
+        if not RB.PASS_MIN_M <= dist <= min(RB.PASS_MAX_M, QUICK_MAX_DIST_M):
             continue
-        # D2: lead the moving quick receiver using belief velocity so the throw arrives on-body, not behind.
+        # D2: lead the moving quick receiver using projected belief velocity (accounting for sensor latency).
         speed = (pass_target(view, mate.entity, dist) if paired.enabled(view, 'pass_speed')
                  else release_speed(dist, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
-        # Cap short quick-pass speed to a crisp, catchable dart so receiver hands have time to secure it.
-        speed = min(speed, max(24.0, min(36.0, dist * 2.4)))
-        lead_s = release_s + dist / max(12.0, speed)
-        aim_x = round(max(3.0, min(97.0, mate.x + mate.vx * lead_s)), 3)
-        aim_y = round(max(6.0, min(94.0, mate.y + mate.vy * lead_s)), 3)
+        # Use full crisp pass_target speed (capped only at 48 m/s) so defenders cannot jump the throw mid-flight.
+        speed = min(speed, 48.0)
+        lead_s = release_s + dist / max(18.0, speed)
+        if paired.enabled(view, 'projected_beliefs'):
+            px, py = projected(mate, view, lead_s)
+        else:
+            px, py = mate.x + mate.vx * lead_s, mate.y + mate.vy * lead_s
+        aim_x = round(max(6.0, min(94.0, px)), 3)
+        aim_y = round(max(8.0, min(92.0, py)), 3)
         led_aim = (aim_x, aim_y)
-        if min(aim_x, 100. - aim_x, aim_y, 100. - aim_y) < 5.5:
+        if min(aim_x, 100. - aim_x, aim_y, 100. - aim_y) < 7.5:
             continue
-        margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, opps)
-                  if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
-        if margin < 0.:
+        # Verify receiver is also open at the projected catch point (not running straight into a defender).
+        aim_sep = min((hypot(o.x + o.vx * lead_s - aim_x, o.y + o.vy * lead_s - aim_y) for o in threats), default=10.0)
+        if aim_sep < QUICK_MIN_OPEN_M:
+            continue
+        margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, threats)
+                  if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, Aim(*led_aim), threats, speed, release_s))
+        lane_m = RB.lane_margin(view, Aim(*led_aim), threats, speed, release_s)
+        if margin < QUICK_MIN_CLEAR_M or lane_m < 1.1:
             continue
         gain = max(RB.GAIN_MIN_M, min(RB.GAIN_MAX_M, sign * (aim_x - view.x)))
         val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
-        fwd_aim = (max(2., min(98., aim_x + sign * 12.)), aim_y)
-        mate_view = type('MateView', (), dict(x=aim_x, y=aim_y, body=view.body,
-                         own_goal_x=view.own_goal_x, attack_sign=sign, body_reach=getattr(view, 'body_reach', ())))()
-        rec_free = RB.free_run_m(mate_view, opps, fwd_aim)
-        space_val = RB.CARRY_BASE + RB.CARRY_FREE_W * rec_free + .18 * max(0., gain)
-        score = max(val, space_val) + QUICK_TIMING_BONUS + .15 * min(4.0, sep - QUICK_MIN_OPEN_M)
+        score = val + QUICK_TIMING_BONUS + .10 * min(3.0, aim_sep - QUICK_MIN_OPEN_M)
         key = (round(score, 6), round(sep, 6), mate.entity)
         if best_key is None or key > best_key:
             best_key = key

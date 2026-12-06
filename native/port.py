@@ -357,7 +357,8 @@ class NativePort:
                     if q.role != 'archer' or q.team == p.team or q.id not in self.pending:
                         continue
                     pend_q = self.pending[q.id]
-                    draw_cue = max(pend_q['cmd'].start_ms, pend_q.get('draw_ready', pend_q['cmd'].start_ms) - 250)
+                    draw_cue = max(pend_q['cmd'].start_ms, pend_q.get('draw_ready', pend_q['cmd'].start_ms) - 100)
+                    # Observable cue: Archer has reached full draw and is aiming to loose.
                     if pend_q['cmd'].intent.kind != 'draw_release' or not (draw_cue <= now < pend_q['due']):
                         continue
                     if math.hypot(q.x - p.x, q.y - p.y) > 70.:

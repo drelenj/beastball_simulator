@@ -360,6 +360,17 @@ def carrier(menu, view, belief, tracks, base, record):
                  else view.ladder_data[1] if paired.enabled(view, 'carry_seven') else 3.75)
         choices.append(Option(proposed(base,'stretch',aim=(goal,view.y)),bonus,
                               'playmaking','commit_scoring_attempt'))
+    from .contact_layer import archer_draw_response_options, carrier_contact_options
+    # D3/D4: anchor contact and Archer responses on plain carry (not boosted evade/carry_goal) so they never suppress passes.
+    plain_carries = [c.value for c in choices if c.intent.kind == 'carry'
+                     and c.label in ('carry:', 'carry_diversion', 'carry_lane_called', 'carry_lane_gap')]
+    carry_anchor = max(plain_carries, default=max((c.value for c in choices if c.intent.kind == 'carry'), default=2.0))
+    contact_opts = carrier_contact_options(view, belief, tracks, base, base_carry_value=carry_anchor)
+    if contact_opts:
+        choices.extend(contact_opts)
+    archer_opts = archer_draw_response_options(view, belief, tracks, base, base_carry_value=carry_anchor)
+    if archer_opts:
+        choices.extend(archer_opts)
     if paired.enabled(view,'carrier_boundary'):
         from .turnovers import LOST_POSSESSION_VALUE, boundary_risk
         choices = [replace(option,value=LOST_POSSESSION_VALUE)
@@ -373,14 +384,6 @@ def carrier(menu, view, belief, tracks, base, record):
             inside = (min(95.,max(5.,view.x)),min(95.,max(5.,view.y)))
             choices.extend((Option(proposed(base,'carry',aim=inside),value,'playmaking','cut_inside'),
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
-    from .contact_layer import archer_draw_response_options, carrier_contact_options
-    carry_anchor = max((c.value for c in choices if c.intent.kind == 'carry'), default=2.0)
-    contact_opts = carrier_contact_options(view, belief, tracks, base, base_carry_value=carry_anchor)
-    if contact_opts:
-        choices.extend(contact_opts)
-    archer_opts = archer_draw_response_options(view, belief, tracks, base, base_carry_value=carry_anchor)
-    if archer_opts:
-        choices.extend(archer_opts)
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)

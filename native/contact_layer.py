@@ -108,8 +108,8 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
         # Held in a wrap: fight through grip while balance holds, else brace to prevent strip.
         raw_fight = .70 + .6 * strength + .4 * balance - 1.4 * load
         raw_brace = .35 + 1.15 * max(0., load - .20) + .35 * (1. - handling)
-        shift = (anchor + .20) - max(raw_fight, raw_brace)
-        fwd = (_clamp(view.x + view.attack_sign * 4.), _clamp(view.y, 3., 97.))
+        shift = (anchor + .05) - max(raw_fight, raw_brace)
+        fwd = (_clamp(view.x + view.attack_sign * 4., 4., 96.), _clamp(view.y, 6., 94.))
         options.append(Option(replace(proposed(base, 'carry', aim=fwd), contact='run_through', technique='run_through'),
                               round(raw_fight + shift, 6), 'evasion', 'contact:run_through'))
         options.append(Option(replace(proposed(base, 'carry', aim=(round(view.x, 3), round(view.y, 3))),
@@ -131,23 +131,26 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
     dx, dy = primary.x - view.x, primary.y - view.y
     side = 1. if (-uy) * dx + ux * dy < 0. else -1.
 
-    # 1. DODGE: step away from primary threat's closing line while advancing upfield
-    dodge_aim = (round(_clamp(view.x + ux * 3.8 - uy * side * DODGE_LATERAL_M), 3),
-                 round(_clamp(view.y + uy * 3.8 + ux * side * DODGE_LATERAL_M, 3., 97.), 3))
+    # 1. DODGE: step away from primary threat's closing line while staying inboard of sidelines
+    cand_y = view.y + uy * 3.8 + ux * side * DODGE_LATERAL_M
+    if cand_y < 7.0 or cand_y > 93.0:
+        side = -side
+    dodge_aim = (round(_clamp(view.x + ux * 3.8 - uy * side * DODGE_LATERAL_M, 4., 96.), 3),
+                 round(_clamp(view.y + uy * 3.8 + ux * side * DODGE_LATERAL_M, 6., 94.), 3))
     dodge_space = 1.0 if eta >= DODGE_MIN_ETA_S else .2
     raw_dodge = .75 * dodge_space * (.5 + .7 * agility) - .35 * max(0, imminent_n - 1)
 
     # 2. RUN_THROUGH: lower shoulder; wins on mass, momentum, Strength & Balance advantage
     power_ratio = (own_mass * (.5 + .5 * strength) * (1. + .04 * own_speed)) / max(
         1., threat_mass * .85 * (1. + .03 * max(0., closing)))
-    run_aim = (round(_clamp(view.x + ux * 6.0), 3), round(_clamp(view.y + uy * 6.0, 3., 97.), 3))
+    run_aim = (round(_clamp(view.x + ux * 6.0, 4., 96.), 3), round(_clamp(view.y + uy * 6.0, 6., 94.), 3))
     raw_run = .85 * (power_ratio - .85) + .35 * balance - .8 * load
 
     # 3. BRACE: protect ball and absorb hit; best when outnumbered, outmatched, or off-balance
     raw_brace = .20 + .55 * max(0, imminent_n - 1) + .80 * max(0., load - .2) + .45 * max(0., 1.0 - power_ratio)
 
-    # D3: anchor best contact response at carry_anchor + 0.05 so contact style competes with carry without suppressing passes.
-    shift = (anchor + .05) - max(raw_dodge, raw_run, raw_brace)
+    # D3: anchor best contact response at plain carry_anchor (zero inflation) so contact style never suppresses passes.
+    shift = anchor - max(raw_dodge, raw_run, raw_brace)
     options.append(Option(replace(proposed(base, 'carry', aim=dodge_aim), contact='dodge', technique='juke'),
                           round(raw_dodge + shift, 6), 'evasion', 'contact:dodge'))
     options.append(Option(replace(proposed(base, 'carry', aim=run_aim), contact='run_through', technique='run_through'),
@@ -160,11 +163,12 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
 
 # ------------------------------------------------------------------ D1(a) Carrier vs Visible Archer Draw
 def archer_draw_response_options(view, belief, tracks, base, base_carry_value=None):
-    """Return [Option] for cut / handoff / pass when an opposing Archer is visibly drawing.
+    """Return [Option] for cut / handoff / pass when an opposing Archer is visibly at full draw.
 
-    Strictly belief-driven: triggers only when an opposing Archer ID appears in
-    `view.visible_windups` (observable draw inside visual cone). Routed through
-    prism_core.Menu.choose so decision ratings scale choice quality.
+    Strictly belief-driven and economically valued:
+      value(archer_cut) = anchor + expected_freeze_loss_avoided - (tackle_cost + progress_cost)
+    No flat bonus over carry and no agility tendency bonus in Option.value
+    (agility only sharpens cut execution geometry).
     """
     from .prism_core import Option, proposed
     from . import cognition_rb3 as RB, paired_policy as paired
@@ -182,6 +186,7 @@ def archer_draw_response_options(view, belief, tracks, base, base_carry_value=No
     sign = view.attack_sign
     # Public field geometry: opposing Archer platform sits 5 m past opponent endline at y=50.
     archer_x, archer_y = (105.0 if sign > 0 else -5.0), 50.0
+    archer_dist = hypot(view.x - archer_x, view.y - archer_y)
     ax, ay = _unit(view.x - archer_x, view.y - archer_y)
     if ax == 0. and ay == 0.:
         ax, ay = -float(sign), 0.
@@ -194,21 +199,16 @@ def archer_draw_response_options(view, belief, tracks, base, base_carry_value=No
         side = 1.
     else:
         side = 1. if (50.0 - view.y) * py >= 0. else -1.
-    # Avoid cutting directly into the sideline.
-    if view.y + py * side * 5.0 < 6.0 or view.y + py * side * 5.0 > 94.0:
+    # Keep lateral cut strictly inboard of sidelines (boundary safety).
+    cut_lat = 3.5 + 1.5 * agility  # Agility sharpens execution geometry only, never menu value.
+    if view.y + py * side * cut_lat < 9.0 or view.y + py * side * cut_lat > 91.0:
         side = -side
-    cut_aim = (round(_clamp(view.x + sign * 2.5 + px * side * 4.5, 3., 97.), 3),
-               round(_clamp(view.y + py * side * 5.0, 5., 95.), 3))
-
-    # Primary response: sharp lateral cut perpendicular to line of fire (breaks Archer lead without turnover risk)
-    cut_val = anchor + .35 + .25 * agility
-    options = [
-        Option(replace(proposed(base, 'carry', aim=cut_aim), contact='dodge', technique='juke'),
-               round(cut_val, 6), 'evasion', 'contact:archer_cut'),
-    ]
+    cut_aim = (round(_clamp(view.x + sign * 2.5 + px * side * cut_lat, 5., 95.), 3),
+               round(_clamp(view.y + py * side * cut_lat, 8., 92.), 3))
 
     protected = {pid for pid, light in getattr(view, 'status_indicators', ()) if light in ('red', 'amber')}
     opps = [t for t in tracks if t.team not in (view.team, 'ball') and t.role == 'field']
+    active_opps = [o for o in opps if o.entity not in protected]
     mates = sorted(
         (t for t in tracks if t.team == view.team and t.role == 'field'
          and t.entity != view.athlete and t.entity not in protected
@@ -216,18 +216,63 @@ def archer_draw_response_options(view, belief, tracks, base, base_carry_value=No
         key=lambda t: (hypot(t.x - view.x, t.y - view.y), t.entity),
     )
 
-    # Safe handoff to an escorting teammate (breaks Archer target lock with zero interception risk)
+    # Expected freeze loss avoided: higher when closer to Archer; lower if already moving rapidly laterally.
+    hit_prob = max(.30, min(.90, 1.0 - (archer_dist - 15.0) / 80.0))
+    lateral_discount = max(.55, 1.0 - max(0., abs(lat_v) - 3.0) * .10)
+    freeze_gain = .78 * hit_prob * lateral_discount
+
+    # Tackle cost of stepping laterally: only defenders within immediate reach or actively closing (not stalled/blocked).
+    tackle_cost = 0.0
+    vx, vy = view.body.vx, view.body.vy
+    for o in active_opps:
+        dx, dy = o.x - view.x, o.y - view.y
+        d = hypot(dx, dy)
+        if d > 7.0:
+            continue
+        closing = -((o.vx - vx) * dx + (o.vy - vy) * dy) / max(1e-6, d)
+        eta = max(0., d - 1.2) / closing if closing > .5 else 99.
+        if d <= 2.6:
+            tackle_cost += .55
+        elif closing > 1.0 and (eta <= .65 or (d <= 4.2 and closing > 1.5)):
+            tackle_cost += .42
+        elif closing > 1.0 and eta <= 1.05:
+            tackle_cost += .20
+    if view.own_held:
+        tackle_cost += .65
+
+    # Progress cost of giving up straight upfield drive for a lateral step.
+    progress_cost = .20
+
+    # Check whether a safe escort is within handoff reach (breaks target lock without slowing down).
+    escort = None
+    escort_sep = 0.0
     for mate in mates:
         d = hypot(mate.x - view.x, mate.y - view.y)
-        if d <= 2.8:
-            ho_val = anchor + .48 + .18 * (1. - d / 2.8)
-            options.append(Option(proposed(base, 'handoff', mate.entity, (round(mate.x, 3), round(mate.y, 3))),
-                                  round(ho_val, 6), 'playmaking', f'contact:archer_handoff:{mate.entity}'))
-            break
+        if d <= 2.6:
+            m_sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in active_opps), default=10.0)
+            if m_sep >= 2.2:
+                escort = (mate, d, m_sep)
+                escort_sep = m_sep
+                break
 
-    # Safe led pass ONLY to a clearly open teammate with wide lane clearance (never panic heaves into traffic)
+    cut_val = anchor + freeze_gain - tackle_cost - progress_cost - (.12 if escort is not None else 0.)
+    options = [
+        Option(replace(proposed(base, 'carry', aim=cut_aim), contact='dodge', technique='juke'),
+               round(cut_val, 6), 'evasion', 'contact:archer_cut'),
+    ]
+
+    # Safe handoff to an open escorting teammate: valued strictly by freeze_gain minus handoff exchange cost.
+    if escort is not None:
+        mate, d, m_sep = escort
+        handoff_cost = .24 + .10 * (d / 2.6) + max(0., 3.5 - m_sep) * .12
+        ho_val = anchor + freeze_gain - handoff_cost
+        options.append(Option(proposed(base, 'handoff', mate.entity, (round(mate.x, 3), round(mate.y, 3))),
+                              round(ho_val, 6), 'playmaking', f'contact:archer_handoff:{mate.entity}'))
+
+    # Safe led pass ONLY to a clearly open teammate with wide lane clearance.
     release_s = RB.release_time_s(view)
     pressured = RB.is_pressured(view, opps)
+    threats = paired.opponents(view, tracks) if paired.enabled(view, 'arrival_lane') else opps
     best_pass = None
     best_p_val = -1e9
     for mate in mates:
@@ -245,16 +290,16 @@ def archer_draw_response_options(view, belief, tracks, base, base_carry_value=No
                  else release_speed(d, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
         speed = min(speed, max(24.0, min(38.0, d * 2.4)))
         lead_s = release_s + d / max(12.0, speed)
-        led_aim = (round(max(3.0, min(97.0, mate.x + mate.vx * lead_s)), 3),
-                   round(max(6.0, min(94.0, mate.y + mate.vy * lead_s)), 3))
-        if min(led_aim[0], 100. - led_aim[0], led_aim[1], 100. - led_aim[1]) < 6.0:
+        led_aim = (round(max(5.0, min(95.0, mate.x + mate.vx * lead_s)), 3),
+                   round(max(8.0, min(92.0, mate.y + mate.vy * lead_s)), 3))
+        if min(led_aim[0], 100. - led_aim[0], led_aim[1], 100. - led_aim[1]) < 7.0:
             continue
-        margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, opps)
+        margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, threats)
                   if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
-        if margin < 1.0:
+        if margin < 1.2:
             continue
-        # Mild bonus (+0.25) over natural pass_value so safe open passes compete with archer_cut without spamming.
-        p_val = val + .45
+        # Value the pass by its natural pass_value plus expected freeze loss avoided (never a flat spam bonus).
+        p_val = val + freeze_gain
         if p_val > best_p_val:
             best_p_val = p_val
             best_pass = Option(proposed(base, 'pass', mate.entity, led_aim, speed=round(speed, 3),
