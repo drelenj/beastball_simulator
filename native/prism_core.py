@@ -250,6 +250,22 @@ def evade(menu, view, base, threat, near_held):
     return menu.choose(owner, options).intent
 
 
+
+def _record_contact_decision(record, domain, options, selected):
+    contact_opts = {o.label: round(o.value, 3) for o in options if o.label.startswith('contact:')}
+    if not contact_opts:
+        return
+    others = [o for o in options if not o.label.startswith('contact:')]
+    top_other = max(others, key=lambda o: o.value) if others else None
+    record['contact_decision'] = dict(
+        domain=domain,
+        chosen=selected.label,
+        offered=contact_opts,
+        top_other=top_other.label if top_other is not None else None,
+        top_other_value=round(top_other.value, 3) if top_other is not None else None,
+    )
+
+
 def carrier(menu, view, belief, tracks, base, record):
     near = min((t for t in tracks if t.role == 'field' and t.team != view.team
                 and t.entity not in view.signals.immune),
@@ -363,6 +379,7 @@ def carrier(menu, view, belief, tracks, base, record):
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)
+    _record_contact_decision(record, 'carrier', choices, selected)
     picked = selected.intent
     finish_eta = None
     if selected.label == 'carry_mouth':
@@ -455,9 +472,15 @@ def defender(menu, view, belief, tracks, base, record):
                                               contact=style, technique=grip),value,'takedown',f'{style}:{grip}'))
         return menu.choose('takedown',options).intent, 'defending'
     from .contact_layer import offball_hand_options
+    has_def_block = any(o.label == 'block' for o in options)
     if carrier_id != (nearest.entity if nearest else None):
-        options.extend(offball_hand_options(view, belief, tracks, base, owner='defending', base_value=.85, contest=False))
+        options.extend(offball_hand_options(view, belief, tracks, base, owner='defending',
+                                            base_value=.85, contest=False, has_block_option=has_def_block))
     selected = menu.choose('defense',options)
+    def_dom = ('defender_carrier' if any(o.label in ('contact:contain','contact:drive','contact:hit_stick') for o in options)
+               else 'defender_block' if any(o.label.startswith('contact:shed:') for o in options)
+               else 'offball')
+    _record_contact_decision(record, def_dom, options, selected)
     if option is not None:
         return selected.intent, selected.owner
     result, _ = RB.defender_baseline(displayed(view),belief,selected.intent,{})
@@ -641,7 +664,9 @@ def _decide(view, belief, *, selector=None, learned_values=None):
                 options.append(option)
         from .contact_layer import offball_hand_options
         options.extend(offball_hand_options(view, belief, tracks, base, owner=agent, base_value=1.2, contest=True))
-        intent = menu.choose(agent,options).intent
+        selected = menu.choose(agent,options)
+        _record_contact_decision(record, 'offball', options, selected)
+        intent = selected.intent
     elif view.signals.passive_team != view.team:
         intent, agent = defender(menu,view,belief,tracks,base,record)
     else:
@@ -656,8 +681,12 @@ def _decide(view, belief, *, selector=None, learned_values=None):
             if option is not None:
                 choices.append(option)
         from .contact_layer import offball_hand_options
-        choices.extend(offball_hand_options(view, belief, tracks, base, owner='playmaking', base_value=1.0, contest=False))
-        intent = menu.choose('support',choices).intent
+        has_blk = any(o.label == 'block' or o.label.startswith(('play:BLOCK', 'play:LANE_')) for o in choices)
+        choices.extend(offball_hand_options(view, belief, tracks, base, owner='playmaking',
+                                            base_value=1.0, contest=False, has_block_option=has_blk))
+        selected = menu.choose('support',choices)
+        _record_contact_decision(record, 'offball', choices, selected)
+        intent = selected.intent
     if getattr(view,'play_directive',None):
         record['play_directive'] = directive_record(view,menu)
     active_job = record.get('play_directive',{})

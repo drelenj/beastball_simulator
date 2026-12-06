@@ -33,18 +33,18 @@ STALEMATE_DAMP_PER_S = 14.0       # Exponential damping of inward velocity in st
 DOUBLE_TEAM_CAP = 1.85            # Diminishing returns cap on stacked blockers
 DRIVE_BACK_EVENT_M = .50          # Outward displacement threshold for block_drive_back
 MIRROR_WINDOW_S = .24             # Lateral mirroring window: turning * window * skill
-SHED_CLEARANCE_FRAC = .85         # Lateral displacement / (r_b + r_t) to clear shoulder
-SHED_BURST_MPS = 2.8              # Clean tangent separation speed on successful shed
-SHED_TECHNIQUE_BOOST = {'rip': 1.25, 'swim': 1.38, 'spin': 1.32}
+SHED_CLEARANCE_FRAC = .55         # Half-shoulder lateral clearance / (r_b + r_t) to shed
+SHED_BURST_MPS = 3.0              # Clean tangent separation speed on successful shed
+SHED_TECHNIQUE_BOOST = {'rip': 1.38, 'swim': 1.52, 'spin': 1.45}
 BALANCE_SHOVE_ACCEL = 8.5         # Net drive-back accel (m/s^2) above which balance loads
 BALANCE_SHOVE_RATE = .55          # Balance load per second per m/s^2 excess shove
 
 # ------------------------------------------------ RB-3.45 contact-layer physics
 OFFBALL_PUSH_RANGE_M = 2.0        # Legal upper-body push / stab / hip-jockey contact range
-OFFBALL_COOLDOWN_MS = 350         # Minimum gap between discrete off-ball hand impulses
+OFFBALL_COOLDOWN_MS = 850         # Minimum gap between discrete off-ball hand impulses
 OFFBALL_PUSH_IMPULSE_S = .09      # Effective hand-contact duration (s) for legal shove
 OFFBALL_STAB_IMPULSE_S = .05      # Shorter crisp two-hand stab duration
-HIT_STICK_RANGE_M = 1.8           # Body-contact range for no-grip hit-stick shock
+HIT_STICK_RANGE_M = 2.0           # Body-contact range for no-grip hit-stick shock
 HIT_STICK_LOAD_SCALE = .11        # Balance load per m/s closing speed on legal hit-stick
 
 
@@ -336,7 +336,7 @@ class HandoffBlock:
                 if not e.contact_legal(actor, target, 'tackle', reach=False)[0]:
                     continue
                 closing = max(0., (actor.vx - target.vx) * nx + (actor.vy - target.vy) * ny)
-                if closing < 2.0:
+                if closing < 1.8:
                     continue
                 # No grip: pure momentum shock & balance load. Physics decides knockdown.
                 mass_ratio = (actor.a.mass * (.5 + .5 * actor.a.strength)) / max(1., target.a.mass * (.5 + .5 * target.a.balance))
@@ -416,10 +416,10 @@ class HandoffBlock:
                 now[key] = self.engaged.get(key, s.live_ms)
                 if key not in self.engaged:
                     if use_sustained:
-                        self.sustained[key] = dict(
+                        self.sustained.setdefault(key, dict(
                             shed_m=0., drive_m=0., drove_back=False,
                             origin=(target.x, target.y), normal=(nx, ny), outcome='stalemate'
-                        )
+                        ))
                     e.emit('block_engaged', 'RB-3.17', blocker=actor.id, target=target.id,
                            intent_id=intent.intent_id)
         self.close_engagements(now)
@@ -507,8 +507,11 @@ class HandoffBlock:
         clearance_m = (lead_actor.radius + target.radius) * SHED_CLEARANCE_FRAC
 
         key = (lead_actor.id, target.id)
-        eng = self.sustained.get(key)
-        if eng is not None and excess_lat > 0.:
+        eng = self.sustained.setdefault(key, dict(
+            shed_m=0., drive_m=0., drove_back=False,
+            origin=(target.x, target.y), normal=(nx, ny), outcome='stalemate'
+        ))
+        if excess_lat > 0.:
             eng['shed_m'] += excess_lat * dt
             if eng['shed_m'] >= clearance_m:
                 eng['outcome'] = 'shed'
@@ -516,6 +519,12 @@ class HandoffBlock:
                 sign_tan = 1. if (rel_tan if abs(rel_tan) > .2 else (tx * rx + ty * ry)) >= 0. else -1.
                 target.vx += rx * sign_tan * SHED_BURST_MPS
                 target.vy += ry * sign_tan * SHED_BURST_MPS
+                if key not in self.engaged:
+                    # Defender shed immediately on initial contact before update_blocks registered engagement.
+                    self.sustained.pop(key, None)
+                    self.engine.emit('block_shed', 'RB-3.17', blocker=lead_actor.id, target=target.id,
+                                     duration_ms=max(1, int(round(dt * 1000))), outcome='shed',
+                                     drive_back_m=round(eng['drive_m'], 3))
                 return
 
         # Normal pushing resolution: stalemate, drive-back, or overpowered.

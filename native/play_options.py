@@ -168,14 +168,33 @@ def quick_pass_option(view, belief, tracks, base):
     sign = view.attack_sign
     best = None
     best_key = None
+    from . import paired_policy as paired
+    from .ladder import pass_target
+    from .throw_speed import release_speed
     for mate in mates:
         sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in opps), default=10.0)
         if sep < QUICK_MIN_OPEN_M:
             continue
-        res = RB.pass_value(view, mate, opps, pressured, belief.max_track_age_ms)
-        if res is None:
+        dx, dy = mate.x - view.x, mate.y - view.y
+        dist = hypot(dx, dy)
+        if not RB.PASS_MIN_M <= dist <= RB.PASS_MAX_M:
             continue
-        val, gain, margin = res
+        res = RB.pass_value(view, mate, opps, pressured, belief.max_track_age_ms)
+        if res is not None:
+            val, gain, margin = res
+        else:
+            # Short lateral quick routes (flats/slants) can fail RB-3.19 A4's 1.0s sideline exit
+            # filter at 56 m/s even when the lane is wide open and the receiver is well inbounds.
+            if min(mate.x, 100. - mate.x, mate.y, 100. - mate.y) < 6.0:
+                continue
+            speed = (pass_target(view, mate.entity, dist) if paired.enabled(view, 'pass_speed')
+                     else release_speed(dist, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
+            margin = (paired.arrival_clearance(view, (mate.x, mate.y), speed, 1.6, opps)
+                      if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
+            if margin < 0.:
+                continue
+            gain = max(RB.GAIN_MIN_M, min(RB.GAIN_MAX_M, sign * dx))
+            val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
         # Value the quick pass on the SAME free-run scale as carry_value (RB.CARRY_BASE +
         # RB.CARRY_FREE_W * free_run) so an open quick receiver genuinely competes with carry.
         fwd_aim = (max(2., min(98., mate.x + sign * 12.)), mate.y)

@@ -215,7 +215,7 @@ def test_quick_game_routes_offered_and_chosen_over_congested_carry():
         body=NS(vx=0., vy=0., z=0., height=2.4, reach=1.25, maximum_speed=31., acceleration=9., braking=12.),
         body_reach=(), status_indicators=(), paired_fixes=('quick_game',),
         cognition='native-rb/3', rb319='', max_throw_speed=80.,
-        own_skills=(), individual_ratings=(), registry_ratings=(('playmaking', 1.0),),
+        own_skills=(), individual_ratings=(), registry_ratings=(('playmaking', 1.0),), prism_agent='',
         core_entropy='seed/A:1/100',
         play_directive=('QUICK_READ', None, tuple(sorted(routes))),
     )
@@ -336,3 +336,100 @@ def test_identical_hashes_with_all_switches_off():
         d1.advance()
         d2.advance()
     assert d1.port.trace.hexdigest() == d2.port.trace.hexdigest()
+
+
+# ------------------------------------------------------------------ Live Engine Tests
+def _run_lab_drive(play, seed, switches):
+    from dataclasses import replace
+    import audit.native.lab43.median as M
+    import audit.native.lab43.run as R
+
+    orig_build = R.build
+    orig_ds = R.drive_scene
+    captured = {}
+
+    def patched_build(s, *, book=None):
+        b = M.build(s, book=book)
+        return replace(b, config=replace(b.config, rb333=tuple(b.config.rb333) + switches)) if switches else b
+
+    def patched_ds(*a, **k):
+        b, d = orig_ds(*a, **k)
+        captured['d'] = d
+        return b, d
+
+    R.build = patched_build
+    R.drive_scene = patched_ds
+    try:
+        rec = R.run('R-50', play, 'FREE', 'N', seed)
+    finally:
+        R.build = orig_build
+        R.drive_scene = orig_ds
+    return rec, captured['d'].port.m.e.log
+
+
+def test_substrate_contact_layer_builds_without_carrier_moves():
+    from native.substrate import build_core
+    rosters = rb3_control_rosters()
+    cfg = RulebookConfigV3(
+        roster_digests=tuple(rosters[t].digest for t in ('A', 'B')),
+        rb333=('sustained_block', 'contact_layer'),
+        rb3_carrier_moves_enabled=False,
+    )
+    pkg = build_core(cfg)
+    assert hasattr(pkg, 'match')
+
+
+def test_live_switches_off_emits_zero_contact_layer_events_and_is_deterministic():
+    r1, log1 = _run_lab_drive('BLOCK', 1, ())
+    r2, log2 = _run_lab_drive('BLOCK', 1, ())
+    assert r1['config_digest'] == r2['config_digest']
+    assert r1['first_play']['metres'] == r2['first_play']['metres']
+    assert r1['drive']['points'] == r2['drive']['points']
+    for ev_name in ('contact_decision', 'offball_contact', 'hit_stick_contact'):
+        assert not any(r['event'] == ev_name for r in log1), f'unexpected {ev_name} with switches off'
+
+
+def test_live_quick_game_throws_passes_and_emits_contact_decisions():
+    sw = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
+    total_passes = 0
+    total_fouls = 0
+    decisions = 0
+    for seed in (1, 2, 3):
+        rec, log = _run_lab_drive('QUICK', seed, sw)
+        total_passes += rec['first_play'].get('passes', 0) or 0
+        total_fouls += sum(1 for r in log if r['event'] in ('foul', 'foul_award'))
+        decisions += sum(1 for r in log if r['event'] == 'contact_decision')
+    assert total_passes >= 2, f'expected QUICK passes in live play, got {total_passes}'
+    assert total_fouls == 0
+    assert decisions > 0
+
+
+def test_live_contact_layer_sheds_hit_sticks_bounded_offball_and_telemetry():
+    sw = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
+    engagements = 0
+    sheds = 0
+    hit_sticks = 0
+    fouls = 0
+    offball_counts = []
+    domains_seen = set()
+    for play, seeds in (('BLOCK', (1, 2, 3, 4)), ('FREE', (1, 2, 3, 4))):
+        for seed in seeds:
+            rec, log = _run_lab_drive(play, seed, sw)
+            engagements += sum(1 for r in log if r['event'] == 'block_engaged')
+            sheds += sum(1 for r in log if r['event'] == 'block_shed' and (r.get('data') or {}).get('outcome') == 'shed')
+            hit_sticks += sum(1 for r in log if r['event'] == 'hit_stick_contact')
+            fouls += sum(1 for r in log if r['event'] in ('foul', 'foul_award'))
+            n_plays = max(1, rec['drive'].get('plays', 1) or 1)
+            offball_counts.append((sum(1 for r in log if r['event'] == 'offball_contact'), n_plays))
+            for r in log:
+                if r['event'] == 'contact_decision':
+                    d = r.get('data') or {}
+                    domains_seen.add(d.get('domain'))
+                    assert 'chosen' in d and isinstance(d.get('offered'), dict) and d['offered']
+    assert engagements >= 40, f'block engagements collapsed: {engagements}'
+    assert sheds >= 2, f'expected live block sheds, got {sheds}'
+    assert hit_sticks >= 2, f'expected live hit-sticks, got {hit_sticks}'
+    mean_offball = sum(c for c, _ in offball_counts) / len(offball_counts)
+    assert mean_offball <= 35, f'offball_contact mean too high: {mean_offball:.1f} ({offball_counts})'
+    assert fouls == 0
+    assert {'carrier', 'defender_carrier', 'defender_block', 'offball'}.issubset(domains_seen), domains_seen

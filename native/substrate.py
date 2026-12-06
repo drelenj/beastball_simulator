@@ -105,11 +105,17 @@ def build_core(config):
                  "self.c3_add(b,('shock',a.id),0. if truck and b is car else sb,lawful[a.id],now_ms)"),
             ])
         if 'contact_layer' in config.rb333:
-            # B1 (moved after the carrier-moves patch that creates this anchor, lead): bracing carrier secures ball against strip (0.35x strip hazard).
-            patches['match'].append((
-                "lam*=self.rb318_strip_multiplier(car,end_ms)",
-                "lam*=self.rb318_strip_multiplier(car,end_ms)*(.35 if getattr(getattr(car,'native_intent',None),'contact',None)=='brace' else 1.)",
-            ))
+            # B1: bracing carrier secures ball against strip (0.35x strip hazard).
+            if config.rb3_carrier_moves_enabled:
+                patches['match'].append((
+                    "lam*=self.rb318_strip_multiplier(car,end_ms)",
+                    "lam*=self.rb318_strip_multiplier(car,end_ms)*(.35 if getattr(getattr(car,'native_intent',None),'contact',None)=='brace' else 1.)",
+                ))
+            else:
+                patches['match'].append((
+                    "else:hd['pin_now']=0.",
+                    "else:hd['pin_now']=0.\n    lam*=(.35 if getattr(getattr(car,'native_intent',None),'contact',None)=='brace' else 1.)",
+                ))
     if getattr(config, 'individuation', 'off') == 'individuation/1':
         patches['match'].append((
             "   if state is not True and tau>1e-9:",

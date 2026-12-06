@@ -122,6 +122,9 @@ class MatchDriver:
             if 'play_directive' in record:
                 m.e.emit('play_directive_decision','RB-3.43',player=pid,team=view.team,
                          restart_id=port.active_play.restart_id,**record['play_directive'])
+            if 'contact_decision' in record:
+                m.e.emit('contact_decision','RB-3.45',actor=pid,team=view.team,
+                         **record['contact_decision'])
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
             admission = port.submit(intent)
