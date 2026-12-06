@@ -106,14 +106,15 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
 
     if view.own_held:
         # Held in a wrap: fight through grip while balance holds, else brace to prevent strip.
-        fight_val = anchor + (.70 + .6 * strength + .4 * balance - 1.4 * load)
-        brace_val = anchor + (.35 + 1.15 * max(0., load - .20) + .35 * (1. - handling))
+        raw_fight = .70 + .6 * strength + .4 * balance - 1.4 * load
+        raw_brace = .35 + 1.15 * max(0., load - .20) + .35 * (1. - handling)
+        shift = (anchor + .20) - max(raw_fight, raw_brace)
         fwd = (_clamp(view.x + view.attack_sign * 4.), _clamp(view.y, 3., 97.))
         options.append(Option(replace(proposed(base, 'carry', aim=fwd), contact='run_through', technique='run_through'),
-                              round(fight_val, 6), 'evasion', 'contact:run_through'))
+                              round(raw_fight + shift, 6), 'evasion', 'contact:run_through'))
         options.append(Option(replace(proposed(base, 'carry', aim=(round(view.x, 3), round(view.y, 3))),
                                       contact='brace', technique='brace'),
-                              round(brace_val, 6), 'evasion', 'contact:brace'))
+                              round(raw_brace + shift, 6), 'evasion', 'contact:brace'))
         return options
 
     eta, dist, closing, primary = threats[0]
@@ -134,24 +135,133 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
     dodge_aim = (round(_clamp(view.x + ux * 3.8 - uy * side * DODGE_LATERAL_M), 3),
                  round(_clamp(view.y + uy * 3.8 + ux * side * DODGE_LATERAL_M, 3., 97.), 3))
     dodge_space = 1.0 if eta >= DODGE_MIN_ETA_S else .2
-    dodge_val = anchor + (.75 * dodge_space * (.5 + .7 * agility) - .35 * max(0, imminent_n - 1))
-    options.append(Option(replace(proposed(base, 'carry', aim=dodge_aim), contact='dodge', technique='juke'),
-                          round(dodge_val, 6), 'evasion', 'contact:dodge'))
+    raw_dodge = .75 * dodge_space * (.5 + .7 * agility) - .35 * max(0, imminent_n - 1)
 
     # 2. RUN_THROUGH: lower shoulder; wins on mass, momentum, Strength & Balance advantage
     power_ratio = (own_mass * (.5 + .5 * strength) * (1. + .04 * own_speed)) / max(
         1., threat_mass * .85 * (1. + .03 * max(0., closing)))
     run_aim = (round(_clamp(view.x + ux * 6.0), 3), round(_clamp(view.y + uy * 6.0, 3., 97.), 3))
-    run_val = anchor + (.85 * (power_ratio - .85) + .35 * balance - .8 * load)
-    options.append(Option(replace(proposed(base, 'carry', aim=run_aim), contact='run_through', technique='run_through'),
-                          round(run_val, 6), 'evasion', 'contact:run_through'))
+    raw_run = .85 * (power_ratio - .85) + .35 * balance - .8 * load
 
     # 3. BRACE: protect ball and absorb hit; best when outnumbered, outmatched, or off-balance
-    brace_val = anchor + (.20 + .55 * max(0, imminent_n - 1) + .80 * max(0., load - .2)
-                          + .45 * max(0., 1.0 - power_ratio))
+    raw_brace = .20 + .55 * max(0, imminent_n - 1) + .80 * max(0., load - .2) + .45 * max(0., 1.0 - power_ratio)
+
+    # D3: anchor best contact response at carry_anchor + 0.05 so contact style competes with carry without suppressing passes.
+    shift = (anchor + .05) - max(raw_dodge, raw_run, raw_brace)
+    options.append(Option(replace(proposed(base, 'carry', aim=dodge_aim), contact='dodge', technique='juke'),
+                          round(raw_dodge + shift, 6), 'evasion', 'contact:dodge'))
+    options.append(Option(replace(proposed(base, 'carry', aim=run_aim), contact='run_through', technique='run_through'),
+                          round(raw_run + shift, 6), 'evasion', 'contact:run_through'))
     options.append(Option(replace(proposed(base, 'carry', aim=(round(view.x, 3), round(view.y, 3))),
                                   contact='brace', technique='brace'),
-                          round(brace_val, 6), 'evasion', 'contact:brace'))
+                          round(raw_brace + shift, 6), 'evasion', 'contact:brace'))
+    return options
+
+
+# ------------------------------------------------------------------ D1(a) Carrier vs Visible Archer Draw
+def archer_draw_response_options(view, belief, tracks, base, base_carry_value=None):
+    """Return [Option] for cut / handoff / pass when an opposing Archer is visibly drawing.
+
+    Strictly belief-driven: triggers only when an opposing Archer ID appears in
+    `view.visible_windups` (observable draw inside visual cone). Routed through
+    prism_core.Menu.choose so decision ratings scale choice quality.
+    """
+    from .prism_core import Option, proposed
+    from . import cognition_rb3 as RB, paired_policy as paired
+    from .ladder import pass_target
+    from .throw_speed import release_speed
+
+    if not enabled(view) or not view.holds_ball or view.role != 'field' or view.body is None:
+        return []
+    windups = getattr(view, 'visible_windups', ()) or ()
+    if not any('archer' in w for w in windups):
+        return []
+
+    anchor = base_carry_value if base_carry_value is not None else 2.0
+    agility = _skill(view, 'agility')
+    sign = view.attack_sign
+    # Public field geometry: opposing Archer platform sits 5 m past opponent endline at y=50.
+    archer_x, archer_y = (105.0 if sign > 0 else -5.0), 50.0
+    ax, ay = _unit(view.x - archer_x, view.y - archer_y)
+    if ax == 0. and ay == 0.:
+        ax, ay = -float(sign), 0.
+    # Perpendicular vector to line of fire; jink against current lateral velocity to break Archer lead.
+    px, py = -ay, ax
+    lat_v = view.body.vx * px + view.body.vy * py
+    if lat_v > 1.0:
+        side = -1.
+    elif lat_v < -1.0:
+        side = 1.
+    else:
+        side = 1. if (50.0 - view.y) * py >= 0. else -1.
+    # Avoid cutting directly into the sideline.
+    if view.y + py * side * 5.0 < 6.0 or view.y + py * side * 5.0 > 94.0:
+        side = -side
+    cut_aim = (round(_clamp(view.x + sign * 2.5 + px * side * 4.5, 3., 97.), 3),
+               round(_clamp(view.y + py * side * 5.0, 5., 95.), 3))
+
+    # Primary response: sharp lateral cut perpendicular to line of fire (breaks Archer lead without turnover risk)
+    cut_val = anchor + .35 + .25 * agility
+    options = [
+        Option(replace(proposed(base, 'carry', aim=cut_aim), contact='dodge', technique='juke'),
+               round(cut_val, 6), 'evasion', 'contact:archer_cut'),
+    ]
+
+    protected = {pid for pid, light in getattr(view, 'status_indicators', ()) if light in ('red', 'amber')}
+    opps = [t for t in tracks if t.team not in (view.team, 'ball') and t.role == 'field']
+    mates = sorted(
+        (t for t in tracks if t.team == view.team and t.role == 'field'
+         and t.entity != view.athlete and t.entity not in protected
+         and not C.in_own_zone(t.team, t.x, t.y, view)),
+        key=lambda t: (hypot(t.x - view.x, t.y - view.y), t.entity),
+    )
+
+    # Safe handoff to an escorting teammate (breaks Archer target lock with zero interception risk)
+    for mate in mates:
+        d = hypot(mate.x - view.x, mate.y - view.y)
+        if d <= 2.8:
+            ho_val = anchor + .48 + .18 * (1. - d / 2.8)
+            options.append(Option(proposed(base, 'handoff', mate.entity, (round(mate.x, 3), round(mate.y, 3))),
+                                  round(ho_val, 6), 'playmaking', f'contact:archer_handoff:{mate.entity}'))
+            break
+
+    # Safe led pass ONLY to a clearly open teammate with wide lane clearance (never panic heaves into traffic)
+    release_s = RB.release_time_s(view)
+    pressured = RB.is_pressured(view, opps)
+    best_pass = None
+    best_p_val = -1e9
+    for mate in mates:
+        d = hypot(mate.x - view.x, mate.y - view.y)
+        if not (RB.PASS_MIN_M <= d <= 20.0):
+            continue
+        sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in opps), default=10.0)
+        if sep < 2.8:
+            continue
+        pv = RB.pass_value(view, mate, opps, pressured, belief.max_track_age_ms if belief else 2000)
+        if pv is None:
+            continue
+        val, gain, _ = pv
+        speed = (pass_target(view, mate.entity, d) if paired.enabled(view, 'pass_speed')
+                 else release_speed(d, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
+        speed = min(speed, max(24.0, min(38.0, d * 2.4)))
+        lead_s = release_s + d / max(12.0, speed)
+        led_aim = (round(max(3.0, min(97.0, mate.x + mate.vx * lead_s)), 3),
+                   round(max(6.0, min(94.0, mate.y + mate.vy * lead_s)), 3))
+        if min(led_aim[0], 100. - led_aim[0], led_aim[1], 100. - led_aim[1]) < 6.0:
+            continue
+        margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, opps)
+                  if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
+        if margin < 1.0:
+            continue
+        # Mild bonus (+0.25) over natural pass_value so safe open passes compete with archer_cut without spamming.
+        p_val = val + .45
+        if p_val > best_p_val:
+            best_p_val = p_val
+            best_pass = Option(proposed(base, 'pass', mate.entity, led_aim, speed=round(speed, 3),
+                                        height=1.5, technique='quick_led'),
+                               round(p_val, 6), 'playmaking', f'contact:archer_pass:{mate.entity}')
+    if best_pass is not None:
+        options.append(best_pass)
     return options
 
 

@@ -129,14 +129,17 @@ def lane_reading_option(view, belief, tracks, base):
             aim = RB.keep_in(view, aim)
         val, free_m = RB.carry_value(view, opps, aim)
         width_clear = _corridor_clearance(view, opps, aim)
-        score = val + LANE_WIDTH_WEIGHT * (min(LANE_CORRIDOR_CAP_M, width_clear) - 1.5)
+        rank_score = val + LANE_WIDTH_WEIGHT * (min(LANE_CORRIDOR_CAP_M, width_clear) - 1.5)
         if is_called and free_m >= 5.0:
-            score += LANE_CALLED_BONUS
-        key = (round(score, 6), round(free_m, 6), -abs(aim[1] - 50.0), aim[0], aim[1])
+            rank_score += LANE_CALLED_BONUS
+        # D3: keep Option.value on RB.carry_value scale with lateral detour cost so gap reading doesn't suppress passes.
+        detour_cost = 0. if is_called else .06 * abs(aim[1] - view.y)
+        menu_val = val - detour_cost + (.12 if is_called and (free_m >= 5.0 or width_clear >= 2.5) else 0.)
+        key = (round(rank_score, 6), round(free_m, 6), -abs(aim[1] - 50.0), aim[0], aim[1])
         if best_key is None or key > best_key:
             best_key = key
             label = 'carry_lane_called' if is_called else 'carry_lane_gap'
-            best_opt = Option(proposed(base, 'carry', aim=aim), round(score, 6), 'playmaking', label)
+            best_opt = Option(proposed(base, 'carry', aim=aim), round(menu_val, 6), 'playmaking', label)
     return best_opt
 
 
@@ -171,6 +174,7 @@ def quick_pass_option(view, belief, tracks, base):
     from . import paired_policy as paired
     from .ladder import pass_target
     from .throw_speed import release_speed
+    release_s = RB.release_time_s(view)
     for mate in mates:
         sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in opps), default=10.0)
         if sep < QUICK_MIN_OPEN_M:
@@ -179,26 +183,25 @@ def quick_pass_option(view, belief, tracks, base):
         dist = hypot(dx, dy)
         if not RB.PASS_MIN_M <= dist <= RB.PASS_MAX_M:
             continue
-        res = RB.pass_value(view, mate, opps, pressured, belief.max_track_age_ms)
-        if res is not None:
-            val, gain, margin = res
-        else:
-            # Short lateral quick routes (flats/slants) can fail RB-3.19 A4's 1.0s sideline exit
-            # filter at 56 m/s even when the lane is wide open and the receiver is well inbounds.
-            if min(mate.x, 100. - mate.x, mate.y, 100. - mate.y) < 6.0:
-                continue
-            speed = (pass_target(view, mate.entity, dist) if paired.enabled(view, 'pass_speed')
-                     else release_speed(dist, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
-            margin = (paired.arrival_clearance(view, (mate.x, mate.y), speed, 1.6, opps)
-                      if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
-            if margin < 0.:
-                continue
-            gain = max(RB.GAIN_MIN_M, min(RB.GAIN_MAX_M, sign * dx))
-            val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
-        # Value the quick pass on the SAME free-run scale as carry_value (RB.CARRY_BASE +
-        # RB.CARRY_FREE_W * free_run) so an open quick receiver genuinely competes with carry.
-        fwd_aim = (max(2., min(98., mate.x + sign * 12.)), mate.y)
-        mate_view = type('MateView', (), dict(x=mate.x, y=mate.y, body=view.body,
+        # D2: lead the moving quick receiver using belief velocity so the throw arrives on-body, not behind.
+        speed = (pass_target(view, mate.entity, dist) if paired.enabled(view, 'pass_speed')
+                 else release_speed(dist, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
+        # Cap short quick-pass speed to a crisp, catchable dart so receiver hands have time to secure it.
+        speed = min(speed, max(24.0, min(36.0, dist * 2.4)))
+        lead_s = release_s + dist / max(12.0, speed)
+        aim_x = round(max(3.0, min(97.0, mate.x + mate.vx * lead_s)), 3)
+        aim_y = round(max(6.0, min(94.0, mate.y + mate.vy * lead_s)), 3)
+        led_aim = (aim_x, aim_y)
+        if min(aim_x, 100. - aim_x, aim_y, 100. - aim_y) < 5.5:
+            continue
+        margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, opps)
+                  if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
+        if margin < 0.:
+            continue
+        gain = max(RB.GAIN_MIN_M, min(RB.GAIN_MAX_M, sign * (aim_x - view.x)))
+        val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
+        fwd_aim = (max(2., min(98., aim_x + sign * 12.)), aim_y)
+        mate_view = type('MateView', (), dict(x=aim_x, y=aim_y, body=view.body,
                          own_goal_x=view.own_goal_x, attack_sign=sign, body_reach=getattr(view, 'body_reach', ())))()
         rec_free = RB.free_run_m(mate_view, opps, fwd_aim)
         space_val = RB.CARRY_BASE + RB.CARRY_FREE_W * rec_free + .18 * max(0., gain)
@@ -206,7 +209,7 @@ def quick_pass_option(view, belief, tracks, base):
         key = (round(score, 6), round(sep, 6), mate.entity)
         if best_key is None or key > best_key:
             best_key = key
-            best = Option(proposed(base, 'pass', mate.entity, (mate.x, mate.y)),
+            best = Option(proposed(base, 'pass', mate.entity, led_aim, speed=round(speed, 3), height=1.5, technique='quick_led'),
                           round(score, 6), 'playmaking', f'play:QUICK:{mate.entity}')
     return best
 
@@ -344,6 +347,9 @@ def directive_option(view, belief, tracks, base, record):
             point = (teammate.x,teammate.y) if teammate is not None else position
         if not point:
             return None, True
+        if switch_enabled(view, 'sustained_block') and mark is None and carrier is not None and carrier.team == view.team:
+            if view.attack_sign * (carrier.x - view.x) > 4.0 or hypot(carrier.x - view.x, carrier.y - view.y) > 9.0:
+                return None, True  # D1(b): carrier is past this blocker; release to escort and cover.
         cx,cy = point
         protected = {pid for pid,light in getattr(view,'status_indicators',()) if light in ('red','amber')}
         threats = [t for t in rivals if t.entity not in protected
