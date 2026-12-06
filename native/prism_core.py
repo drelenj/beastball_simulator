@@ -168,6 +168,8 @@ class Aim:
 
 
 def passing(menu, view, base, tracks):
+    if base.technique == 'quick_led' and base.speed is not None:
+        return base
     receiver = next((t for t in tracks if t.entity == base.target and t.team == view.team), None)
     distance = hypot(base.aim[0] - view.x, base.aim[1] - view.y)
     from .ladder import pass_target
@@ -371,11 +373,14 @@ def carrier(menu, view, belief, tracks, base, record):
             inside = (min(95.,max(5.,view.x)),min(95.,max(5.,view.y)))
             choices.extend((Option(proposed(base,'carry',aim=inside),value,'playmaking','cut_inside'),
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
-    from .contact_layer import carrier_contact_options
+    from .contact_layer import archer_draw_response_options, carrier_contact_options
     carry_anchor = max((c.value for c in choices if c.intent.kind == 'carry'), default=2.0)
     contact_opts = carrier_contact_options(view, belief, tracks, base, base_carry_value=carry_anchor)
     if contact_opts:
         choices.extend(contact_opts)
+    archer_opts = archer_draw_response_options(view, belief, tracks, base, base_carry_value=carry_anchor)
+    if archer_opts:
+        choices.extend(archer_opts)
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)

@@ -296,6 +296,13 @@ class HandoffBlock:
             if (s.period != period or s.now - intent.decided_ms >= limit or
                     getattr(actor, 'native_intent', None) is not intent or self.block_reason(actor, target)):
                 return None
+            # D1(b): release sustained block once carrier is past the block point so blocker can escort/cover.
+            car_id = s.ball.carrier
+            if car_id and car_id in s.players and s.players[car_id].team == actor.team:
+                car = s.players[car_id]
+                sign = s.attack_sign(actor.team)
+                if sign * (car.x - actor.x) > 4.0 or hypot(car.x - actor.x, car.y - actor.y) > 9.0:
+                    return None
             return actor, target, intent
         if (s.period != period or s.now - intent.decided_ms >= self.port.config.decision_ms or
                 getattr(actor, 'native_intent', None) is not intent or self.block_reason(actor, target)):

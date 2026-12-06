@@ -350,6 +350,23 @@ class NativePort:
                      self.pending[q.id]['cmd'].intent.kind in ('pass','shoot') and
                      self.pending[q.id]['cmd'].start_ms <= now < self.pending[q.id]['due'])))
                 frame = replace(frame,visible_windups=windups)
+            elif 'contact_layer' in getattr(self.config,'rb333',()) and p.role == 'field':
+                # D1(a): opposing Archer draw is observable when the elevated Archer is inside the player's visual cone.
+                archer_draws = []
+                for q in ps:
+                    if q.role != 'archer' or q.team == p.team or q.id not in self.pending:
+                        continue
+                    pend_q = self.pending[q.id]
+                    draw_cue = max(pend_q['cmd'].start_ms, pend_q.get('draw_ready', pend_q['cmd'].start_ms) - 250)
+                    if pend_q['cmd'].intent.kind != 'draw_release' or not (draw_cue <= now < pend_q['due']):
+                        continue
+                    if math.hypot(q.x - p.x, q.y - p.y) > 70.:
+                        continue
+                    off_q = (math.atan2(q.y - p.y, q.x - p.x) - facing + math.pi) % (2 * math.pi) - math.pi
+                    if abs(off_q) <= half_angle:
+                        archer_draws.append(q.id)
+                if archer_draws:
+                    frame = replace(frame, visible_windups=tuple(sorted(archer_draws)))
             self.frames.setdefault(pid,deque()).append(frame)
             while len(self.frames[pid])>20:self.frames[pid].popleft()
 
