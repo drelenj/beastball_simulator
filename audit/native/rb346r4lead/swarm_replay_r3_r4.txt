@@ -1,0 +1,6 @@
+r3 16 drives R-50 BLOCK vs FREE; ends {'other_turnover': 7, 'fumble': 3, 'tackle': 1, 'play_clock': 1, 'out_of_bounds': 4}
+  tackles 13 holds 83 handoffs 144 hit-sticks 8 arrows 22
+  carrier choices {'retain:': 10, 'handoff': 170, 'contact:run_through': 39, 'contact:dodge': 15, 'contact:brace': 28, 'shoot:': 1}
+r4 16 drives R-50 BLOCK vs FREE; ends {'other_turnover': 4, 'tackle': 5, 'fumble': 4, 'play_clock': 1, 'interception': 2}
+  tackles 26 holds 133 handoffs 257 hit-sticks 21 arrows 18
+  carrier choices {'contact:archer_cut': 97, 'handoff': 277, 'contact:archer_handoff:A:field-11': 2, 'retain:': 59, 'contact:archer_handoff:A:field-08': 2, 'contact:archer_handoff:A:field-02': 1, 'contact:dodge': 2, 'contact:run_through': 12, 'contact:archer_handoff:A:field-03': 6, 'contact:archer_handoff:A:field-01': 1, 'evade': 9, 'contact:brace': 9, 'contact:archer_handoff:A:field-04': 3, 'contact:archer_handoff:A:field-10': 5, 'contact:archer_handoff:A:field-06': 3, 'contact:archer_handoff:A:field-05': 3, 'contact:archer_handoff:A:field-07': 1, 'contact:archer_handoff:A:field-09': 2, 'carry:': 1}

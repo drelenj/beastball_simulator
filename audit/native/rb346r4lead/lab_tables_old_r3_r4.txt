@@ -1,0 +1,64 @@
+
+== pts (5 common spots)  OLD | R3 | R4
+FREE       0.56 | 0.61 | 0.36   1.12 | 0.65 | 0.70   1.24 | 0.70 | 1.24
+VERT       0.52 | 0.41 | 0.20   1.01 | 0.73 | 0.62   1.14 | 0.73 | 0.93
+BLOCK      0.80 | 0.79 | 0.56   1.20 | 0.92 | 0.96   1.29 | 0.64 | 1.54
+LANE_IS      -  | 0.35 | 0.13     -  | 0.48 | 0.41     -  | 0.50 | 1.08
+LANE_OS      -  | 0.37 | 0.20     -  | 0.72 | 0.57     -  | 0.62 | 0.98
+QUICK        -  | 0.12 | 0.28     -  | 0.24 | 0.50     -  | 0.15 | 0.61
+ R4 SE range 0.03-0.09
+
+== passes (5 common spots)  OLD | R3 | R4
+FREE       0.52 | 0.24 | 0.24   0.38 | 0.08 | 0.18   0.65 | 0.23 | 0.43
+VERT       0.56 | 0.33 | 0.25   0.40 | 0.09 | 0.18   0.97 | 0.68 | 0.65
+BLOCK      0.46 | 0.10 | 0.23   0.34 | 0.06 | 0.14   0.54 | 0.15 | 0.27
+LANE_IS      -  | 0.17 | 0.29     -  | 0.12 | 0.16     -  | 0.11 | 0.20
+LANE_OS      -  | 0.18 | 0.39     -  | 0.11 | 0.14     -  | 0.29 | 0.29
+QUICK        -  | 1.17 | 2.27     -  | 1.31 | 2.52     -  | 1.13 | 1.60
+
+== ffum (5 common spots)  OLD | R3 | R4
+FREE       0.21 | 0.27 | 0.14   0.23 | 0.31 | 0.19   0.33 | 0.70 | 0.31
+VERT       0.12 | 0.21 | 0.07   0.16 | 0.15 | 0.06   0.22 | 0.66 | 0.26
+BLOCK      0.21 | 0.34 | 0.17   0.20 | 0.26 | 0.16   0.30 | 0.83 | 0.28
+LANE_IS      -  | 0.36 | 0.14     -  | 0.39 | 0.27     -  | 0.69 | 0.43
+LANE_OS      -  | 0.45 | 0.20     -  | 0.42 | 0.36     -  | 0.65 | 0.43
+QUICK        -  | 0.09 | 0.12     -  | 0.15 | 0.16     -  | 0.20 | 0.28
+
+== arrows (5 common spots)  OLD | R3 | R4
+FREE       0.96 | 1.15 | 0.89   0.94 | 1.20 | 0.97   1.04 | 1.54 | 1.35
+VERT       0.55 | 0.80 | 0.43   0.66 | 0.78 | 0.57   0.77 | 1.41 | 1.15
+BLOCK      0.97 | 1.08 | 1.01   0.87 | 1.05 | 1.01   0.95 | 1.60 | 1.40
+LANE_IS      -  | 1.15 | 0.78     -  | 1.30 | 1.56     -  | 1.38 | 1.78
+LANE_OS      -  | 1.33 | 1.09     -  | 1.40 | 1.48     -  | 1.54 | 1.81
+QUICK        -  | 0.30 | 0.84     -  | 0.54 | 0.94     -  | 0.50 | 1.03
+
+EQUILIBRIUM
+OLD: value 0.796 offence {'BLOCK': np.float64(1.0)} defence {'FREE': np.float64(1.0)}
+NEW: value 0.676 offence {'FREE': np.float64(0.62), 'BLOCK': np.float64(0.38)} defence {'FREE': np.float64(0.26), 'BASE_ZONE': np.float64(0.74)}
+R4: value 0.560 offence {'BLOCK': np.float64(1.0)} defence {'FREE': np.float64(1.0)}
+
+END REASONS / per drive, offences FREE,VERT,BLOCK,JET all spots
+OLD 5900 pts 1.00 passes 0.44 arrows 0.72 freezefum 0.18 fp_m 20.3 {'other_turnover': 0.284, 'score': 0.279, 'out_of_bounds': 0.153, 'tackle': 0.101, 'fumble': 0.099, 'interception': 0.051, 'play_clock': 0.033}
+NEW 5900 pts 0.71 passes 0.19 arrows 0.99 freezefum 0.33 fp_m 22.6 {'other_turnover': 0.263, 'score': 0.199, 'out_of_bounds': 0.173, 'tackle': 0.148, 'fumble': 0.147, 'play_clock': 0.05, 'interception': 0.021}
+R4 5900 pts 0.80 passes 0.24 arrows 0.83 freezefum 0.15 fp_m 15.1 {'other_turnover': 0.277, 'tackle': 0.255, 'score': 0.217, 'fumble': 0.096, 'out_of_bounds': 0.081, 'play_clock': 0.044, 'interception': 0.028}
+QUICK NEW pts 0.19 passes 1.18 {'out_of_bounds': 0.76, 'other_turnover': 0.07, 'score': 0.05, 'interception': 0.05, 'fumble': 0.04}
+QUICK R4 pts 0.53 passes 2.08 {'interception': 0.22, 'other_turnover': 0.18, 'out_of_bounds': 0.16, 'score': 0.14, 'tackle': 0.14}
+LANE_IS NEW pts 0.49 passes 0.14 {'other_turnover': 0.24, 'fumble': 0.23, 'out_of_bounds': 0.19, 'score': 0.14, 'tackle': 0.14}
+LANE_IS R4 pts 0.57 passes 0.21 {'tackle': 0.31, 'other_turnover': 0.25, 'fumble': 0.17, 'score': 0.16, 'out_of_bounds': 0.07}
+LANE_OS NEW pts 0.65 passes 0.19 {'other_turnover': 0.24, 'out_of_bounds': 0.21, 'fumble': 0.21, 'score': 0.19, 'tackle': 0.08}
+LANE_OS R4 pts 0.70 passes 0.25 {'tackle': 0.26, 'other_turnover': 0.25, 'score': 0.19, 'fumble': 0.17, 'out_of_bounds': 0.09}
+
+R-opp20/R-opp10 (man/free only) pts OLD|R3|R4
+R-opp20 FREE     1.55 1.57 1.23 0.67 1.16 0.89
+R-opp20 VERT     0.91 0.85 0.75 0.66 0.49 0.59
+R-opp20 BLOCK    1.47 1.78 0.91 1.03 1.21 0.97
+R-opp20 LANE_IS   -    -   0.94 0.71 0.83 0.99
+R-opp20 LANE_OS   -    -   1.04 1.68 1.13 2.02
+R-opp20 QUICK     -    -   0.24 0.43 0.58 1.26
+R-opp10 FREE     0.71 0.67 0.72 0.73 0.68 0.69
+R-opp10 VERT     0.73 0.73 0.76 0.73 0.66 0.70
+R-opp10 BLOCK    0.67 0.84 0.53 0.94 0.77 0.57
+R-opp10 LANE_IS   -    -   0.51 0.62 0.39 0.48
+R-opp10 LANE_OS   -    -   0.52 0.62 0.51 0.85
+R-opp10 QUICK     -    -   0.18 0.29 0.68 0.55
+R-opp10 JET      1.14 1.17 0.84 0.66 0.98 1.10
