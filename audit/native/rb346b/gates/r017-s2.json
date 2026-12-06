@@ -1,0 +1,137 @@
+{
+  "config": "FINAL2_K10_CL",
+  "config_digest": "8f948ad60d3f2c0a0105e059bd5ee4b1348ac2431d0288d66e457303c824bb63",
+  "game": {
+    "id": "r017-s2",
+    "seed": 2,
+    "teams": [
+      "Priya Arpaqu",
+      "G\u2019Yanka Vanagu"
+    ]
+  },
+  "invariants": "passed",
+  "score": {
+    "A": 42,
+    "B": 108
+  },
+  "state_hash": "dbba5c394646a687ce10def5a7964d1dbaadbafc17ae0044bfe52430cb1a1c79",
+  "status": "final",
+  "steps": 31127,
+  "suppressed_body_contacts": [
+    {
+      "at_ms": 2847013,
+      "capsule_speed": 4.529417350242818,
+      "capsule_velocity": [
+        2.5413835781336047,
+        3.7492654002448944,
+        0.0
+      ],
+      "motion_speed": 4.529417350249124,
+      "motion_velocity": [
+        2.541383578139922,
+        3.7492654002482304,
+        0.0
+      ],
+      "player": "B:NBL24-08-11",
+      "prior": {
+        "ball_point": [
+          97.27,
+          52.283,
+          0.837
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          2.5414,
+          3.7493,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.3445,
+          0.3811,
+          -0.8579
+        ],
+        "player": "B:NBL24-08-11",
+        "secure_p": 0.0116,
+        "velocity_in": [
+          33.3332,
+          -48.6296,
+          -3.9025
+        ],
+        "velocity_out": [
+          20.672,
+          -34.625,
+          -35.431
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        20.671036185444535,
+        -34.62413462553904,
+        -35.44008608345773
+      ],
+      "step": 20142,
+      "x": 97.2909319320087,
+      "y": 52.24851849338899,
+      "z": 0.8014448667128357
+    },
+    {
+      "at_ms": 3554739,
+      "capsule_speed": 0.9628153742104757,
+      "capsule_velocity": [
+        0.5666681970666332,
+        0.7783961711425036,
+        0.0
+      ],
+      "motion_speed": 0.9628153742133568,
+      "motion_velocity": [
+        0.5666681970666632,
+        0.7783961711460455,
+        0.0
+      ],
+      "player": "B:NBL24-08-11",
+      "prior": {
+        "ball_point": [
+          1.957,
+          46.29,
+          0.808
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.5667,
+          0.7784,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          0.0568,
+          -0.5028,
+          -0.8625
+        ],
+        "player": "B:NBL24-08-11",
+        "secure_p": 0.016,
+        "velocity_in": [
+          -19.827,
+          53.1566,
+          -3.5118
+        ],
+        "velocity_out": [
+          -17.951,
+          36.549,
+          -32.0
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -17.950397395176402,
+        36.54789748271069,
+        -32.009319442990474
+      ],
+      "step": 25951,
+      "x": 1.9388434888995982,
+      "y": 46.326621355852886,
+      "z": 0.7759550206142621
+    }
+  ],
+  "trace_hash": "69a6caa92cdd11f94c6dd38828da5b8970d0fe9e1cefa3cdbe0606ef39a34a50"
+}

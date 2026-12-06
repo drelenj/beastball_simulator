@@ -1,0 +1,22 @@
+{
+  "config": "FINAL2_K10",
+  "config_digest": "48cd69a607828f02a303e4f98ca5a136d955d9ac15fc601f1419131535dc6c0b",
+  "game": {
+    "id": "ga-s01",
+    "seed": 1,
+    "teams": [
+      "Garvian Guardians",
+      "Ala Apex"
+    ]
+  },
+  "invariants": "passed",
+  "score": {
+    "A": 46,
+    "B": 92
+  },
+  "state_hash": "cd5d77e1466a82e616c75a609ecbdf41c13bee619b74f1526ce8fab5113ef777",
+  "status": "final",
+  "steps": 31016,
+  "suppressed_body_contacts": [],
+  "trace_hash": "7c1ad1f3004fe1785bd7cd5c32fdd5c72cea2a909808c0dbad8a529c8efbbdbe"
+}

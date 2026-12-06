@@ -1,0 +1,80 @@
+{
+  "config": "FINAL2_K10_CL",
+  "config_digest": "df9611990d74511f1a16513d9b9e196d865590d9bb1e2ca9ae861b181d343343",
+  "game": {
+    "id": "r026-s1",
+    "seed": 1,
+    "teams": [
+      "Ndomiri Sentinels",
+      "Xenar Ignite"
+    ]
+  },
+  "invariants": "passed",
+  "score": {
+    "A": 9,
+    "B": 3
+  },
+  "state_hash": "f148ac2510c05173439b3c15ed4476985c3c810d26d99dfda63a7621917d9582",
+  "status": "partial",
+  "steps": 4520,
+  "suppressed_body_contacts": [
+    {
+      "at_ms": 173222,
+      "capsule_speed": 1.3048634987769583,
+      "capsule_velocity": [
+        -1.2226647295170423,
+        -0.45580665817368526,
+        0.0
+      ],
+      "motion_speed": 1.304863498777262,
+      "motion_velocity": [
+        -1.2226647295166746,
+        -0.45580665817554106,
+        0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          4.813,
+          53.072,
+          0.865
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          -1.2227,
+          -0.4558,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          0.5198,
+          0.0622,
+          -0.852
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.0028,
+        "velocity_in": [
+          -36.0749,
+          -46.2474,
+          -4.0216
+        ],
+        "velocity_out": [
+          -23.767,
+          -44.775,
+          -24.194
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -23.766495829406136,
+        -44.773669419041326,
+        -24.203511278547488
+      ],
+      "step": 1816,
+      "x": 4.7891835718514555,
+      "y": 53.02765204977242,
+      "z": 0.8409821534397224
+    }
+  ],
+  "trace_hash": "cc2975b212197c048b01754b51d62122f03766be23c6020bd4a4c275d370c290"
+}

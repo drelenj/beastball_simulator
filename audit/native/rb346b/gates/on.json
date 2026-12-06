@@ -1,0 +1,194 @@
+{
+  "config": "FINAL2_K10_CL",
+  "config_digest": "e9f9454419b1bee3ffa8e919acad42df13382713c1871ffb92e39de0f12b6262",
+  "game": {
+    "id": "ga-s01",
+    "seed": 1,
+    "teams": [
+      "Garvian Guardians",
+      "Ala Apex"
+    ]
+  },
+  "invariants": "passed",
+  "score": {
+    "A": 61,
+    "B": 81
+  },
+  "state_hash": "b0c86e1b647f5425624feb1d45202f0868d1616194ce5b86f6e72f6ccd1bcfef",
+  "status": "final",
+  "steps": 30339,
+  "suppressed_body_contacts": [
+    {
+      "at_ms": 1410543,
+      "capsule_speed": 0.0,
+      "capsule_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "motion_speed": 0.0,
+      "motion_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "player": "A:NBL24-07-11",
+      "prior": {
+        "ball_point": [
+          95.459,
+          51.709,
+          0.879
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.4666,
+          0.1428,
+          -0.8729
+        ],
+        "player": "A:NBL24-07-11",
+        "secure_p": 0.1955,
+        "velocity_in": [
+          45.7537,
+          -36.2098,
+          -3.9791
+        ],
+        "velocity_out": [
+          31.236,
+          -31.768,
+          -31.135
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        31.2353753521802,
+        -31.76748309985773,
+        -31.144212997091287
+      ],
+      "step": 12416,
+      "x": 95.49063695647027,
+      "y": 51.67759970206708,
+      "z": 0.84738305065232
+    },
+    {
+      "at_ms": 2930661,
+      "capsule_speed": 0.16798267583733995,
+      "capsule_velocity": [
+        0.13052551741221663,
+        -0.10574151826858724,
+        0.0
+      ],
+      "motion_speed": 0.1679826758381445,
+      "motion_velocity": [
+        0.13052551741215546,
+        -0.10574151826994088,
+        0.0
+      ],
+      "player": "A:NBL24-07-11",
+      "prior": {
+        "ball_point": [
+          2.106,
+          43.703,
+          1.027
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.1305,
+          -0.1057,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          0.091,
+          -0.5406,
+          -0.8363
+        ],
+        "player": "A:NBL24-07-11",
+        "secure_p": 0.5405,
+        "velocity_in": [
+          -11.5062,
+          59.0065,
+          -3.0771
+        ],
+        "velocity_out": [
+          -7.767,
+          36.789,
+          -37.448
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -7.767023219419643,
+        36.78761386313183,
+        -37.456914551863655
+      ],
+      "step": 20429,
+      "x": 2.0980719564240684,
+      "y": 43.74020037778229,
+      "z": 0.989388625131561
+    },
+    {
+      "at_ms": 3930287,
+      "capsule_speed": 1.521698362820807,
+      "capsule_velocity": [
+        1.521342538532089,
+        0.03290574211689545,
+        0.0
+      ],
+      "motion_speed": 1.5216983628204463,
+      "motion_velocity": [
+        1.5213425385317376,
+        0.03290574211646491,
+        0.0
+      ],
+      "player": "B:NBL24-01-11",
+      "prior": {
+        "ball_point": [
+          4.931,
+          48.954,
+          0.919
+        ],
+        "deliberate": true,
+        "hand_velocity": [
+          4.1241,
+          0.5674,
+          -4.2356
+        ],
+        "kind": "parry",
+        "normal": [
+          0.5205,
+          0.1069,
+          -0.8471
+        ],
+        "player": "B:NBL24-01-11",
+        "secure_p": 0.4832,
+        "velocity_in": [
+          -39.8302,
+          27.4513,
+          -3.8377
+        ],
+        "velocity_out": [
+          -25.534,
+          30.387,
+          -27.102
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -25.533841495538898,
+        30.38652663426643,
+        -27.11137132834411
+      ],
+      "step": 29835,
+      "x": 4.905252901743273,
+      "y": 48.98476384404716,
+      "z": 0.8921641272273971
+    }
+  ],
+  "trace_hash": "24c1e3ba8868d526045ffc7c82f6d2e77b98a54043aae43a811f51323a49cad0"
+}

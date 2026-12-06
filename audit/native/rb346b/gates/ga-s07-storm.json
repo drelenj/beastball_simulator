@@ -1,0 +1,918 @@
+{
+  "at_ms": 3057310,
+  "capsule_speed": 10.930501236905835,
+  "game": {
+    "id": "ga-s07",
+    "seed": 7,
+    "teams": [
+      "Garvian Guardians",
+      "Ala Apex"
+    ]
+  },
+  "motion_speed": 10.930454478502728,
+  "motion_velocity": [
+    -10.930453229759454,
+    -0.005224812097282786,
+    0.0
+  ],
+  "player": "B:NBL24-01-11",
+  "source": "fae156f1615252215baaae5d811d4d19b0e0a69d",
+  "step": 21938,
+  "watchdog": {
+    "ball": {
+      "carrier": null,
+      "contested": [],
+      "control_time": 3054359,
+      "intended": "A:NBL24-07-04",
+      "last_releaser": "A:NBL24-07-16",
+      "last_touch": "B",
+      "mode": "passed",
+      "radius": 0.1075,
+      "release_time": 3055515,
+      "scoring": true,
+      "version": 293,
+      "vx": -4.0994953521828785,
+      "vy": 0.9944539156824828,
+      "vz": 2.0882933296721102,
+      "x": 86.51997789374722,
+      "y": 51.23769894419,
+      "z": 0.10799905474747018
+    },
+    "last_events": [
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657715,
+            2.2601325785179496,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657715,
+            2.2601325785179496,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657715,
+            2.2601325785179496,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657715,
+            2.2601325785179496,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657715,
+            2.2601325785179496,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657715,
+            2.2601325785179496,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.476942476540888
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      },
+      {
+        "actor": "B:NBL24-01-11",
+        "at": 0,
+        "data": {
+          "ball_point": [
+            86.52804877248768,
+            51.23574111370676,
+            0.11014933480805811
+          ],
+          "c1_contact": true,
+          "c4c_hand_v": [
+            -10.9305,
+            -0.0052,
+            0.0
+          ],
+          "c4c_kind": "body",
+          "c4c_normal": [
+            -0.6747,
+            0.1637,
+            -0.7197
+          ],
+          "c4c_read": false,
+          "c4c_secure_p": null,
+          "c4c_vin": [
+            -4.0995,
+            0.9945,
+            2.0883
+          ],
+          "cooldown_ms": 0,
+          "deliberate": false,
+          "generation": 293,
+          "keeper_block": false,
+          "velocity": [
+            -9.317076291657713,
+            2.260132578517949,
+            -3.4769424765408887
+          ]
+        },
+        "kind": "touch",
+        "target": null
+      }
+    ],
+    "nearest_players": [
+      {
+        "id": "B:NBL24-01-11",
+        "position": [
+          87.05193232843818,
+          51.10865765371473,
+          0.0
+        ],
+        "role": "keeper",
+        "velocity": [
+          -10.930453229759454,
+          -0.005224812097282786,
+          0.0
+        ]
+      },
+      {
+        "id": "B:NBL24-01-12",
+        "position": [
+          105.0,
+          50.0,
+          5.0
+        ],
+        "role": "archer",
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "B:NBL24-01-04",
+        "position": [
+          65.12376181534088,
+          49.3946415766778,
+          0.0
+        ],
+        "role": "field",
+        "velocity": [
+          7.822372558662968,
+          0.3248380661381226,
+          0.0
+        ]
+      },
+      {
+        "id": "B:NBL24-01-05",
+        "position": [
+          65.1229629360607,
+          53.14748628191431,
+          0.0
+        ],
+        "role": "field",
+        "velocity": [
+          8.497641239154607,
+          -0.3941868418847636,
+          0.0
+        ]
+      },
+      {
+        "id": "A:NBL24-07-04",
+        "position": [
+          60.66250850168984,
+          52.092728281429444,
+          0.0
+        ],
+        "role": "field",
+        "velocity": [
+          8.976219705919386,
+          2.3631276009247917,
+          0.0
+        ]
+      }
+    ],
+    "timestamp_ms": 3057310
+  }
+}
