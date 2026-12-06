@@ -21,7 +21,7 @@ Lead: Claude · 6 Dec 2026 · round 5 applied on codex/rb-3-46b @ 7e235fe → cl
 | LANE_OS | — \| 0.20 \| 0.29 | — \| 0.57 \| 0.88 | — \| 0.98 \| 1.33 |
 | QUICK | — \| 0.28 \| 0.53 | — \| 0.50 \| 1.06 | — \| 0.61 \| 1.06 |
 
-R5 SE 0.05–0.09. Equilibrium: OLD 0.796, R3 0.676, R4 0.560, R5 0.672 (all BLOCK v swarm except R3). Per drive (FREE/VERT/BLOCK/JET, all spots): points OLD 1.003, R4 0.797, R5 0.963; tackle-ended 10.1%, 25.5%, 14.5%; out of bounds 15.3%, 8.1%, 11.5%. QUICK R5: interceptions under 4% of drives (R4 22%). Swarm replay (16 drives): archer_cut 97 → 14, tackles 26 → 17.
+R5 SE 0.05–0.09. Equilibrium: OLD 0.796, R3 0.676, R4 0.560, R5 0.672 (all BLOCK v swarm except R3). Per drive (FREE/VERT/BLOCK/JET, all spots): points OLD 1.003, R4 0.797, R5 0.963; tackle-ended 10.1%, 25.5%, 14.5%; out of bounds 15.3%, 8.1%, 11.5%. QUICK R5: interceptions 4.8% of drives (R4 22%). Swarm replay (16 drives): archer_cut 97 → 14, tackles 26 → 17.
 
 ## League soak (per team-game, z = Δ/SE vs K10)
 
