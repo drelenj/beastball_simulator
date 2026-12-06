@@ -1,0 +1,422 @@
+{
+  "config": "FINAL3_K10",
+  "config_digest": "df9611990d74511f1a16513d9b9e196d865590d9bb1e2ca9ae861b181d343343",
+  "game": {
+    "id": "r026-s1",
+    "seed": 1,
+    "teams": [
+      "Ndomiri Sentinels",
+      "Xenar Ignite"
+    ]
+  },
+  "invariants": "passed",
+  "score": {
+    "A": 56,
+    "B": 85
+  },
+  "state_hash": "040d34d20e9c4c8b2de4399328b710988605b7c1b076f391f5a0c0080ec8d14c",
+  "status": "final",
+  "steps": 30235,
+  "suppressed_body_contacts": [
+    {
+      "at_ms": 146881,
+      "capsule_speed": 2.196815620153175,
+      "capsule_velocity": [
+        -2.082680243906232,
+        -0.6988861642582833,
+        0.0
+      ],
+      "motion_speed": 2.1968156201527074,
+      "motion_velocity": [
+        -2.0826802439063528,
+        -0.6988861642564541,
+        0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          3.51,
+          46.295,
+          0.859
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          -2.0827,
+          -0.6989,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          0.5035,
+          -0.1368,
+          -0.8531
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.0021,
+        "velocity_in": [
+          -33.834,
+          47.1395,
+          -4.282
+        ],
+        "velocity_out": [
+          -21.002,
+          43.652,
+          -26.025
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -21.00170098022841,
+        43.65106562023819,
+        -26.033613661648285
+      ],
+      "step": 1089,
+      "x": 3.4893284528548834,
+      "y": 46.338842733767905,
+      "z": 0.833125597515446
+    },
+    {
+      "at_ms": 156726,
+      "capsule_speed": 0.0,
+      "capsule_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "motion_speed": 0.0,
+      "motion_velocity": [
+        0.0,
+        0.0,
+        0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          4.731,
+          52.837,
+          0.96
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          0.5069,
+          -0.2206,
+          -0.8333
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.3242,
+        "velocity_in": [
+          -37.3466,
+          -37.5721,
+          -3.281
+        ],
+        "velocity_out": [
+          -31.933,
+          -39.928,
+          -12.179
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -31.932234453953285,
+        -39.92685191467371,
+        -12.188663772584729
+      ],
+      "step": 1195,
+      "x": 4.699032293984622,
+      "y": 52.79696520107468,
+      "z": 0.9473772242542315
+    },
+    {
+      "at_ms": 1058533,
+      "capsule_speed": 0.0,
+      "capsule_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "motion_speed": 0.0,
+      "motion_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          95.298,
+          49.221,
+          0.808
+        ],
+        "deliberate": true,
+        "hand_velocity": [
+          -2.2331,
+          -1.1994,
+          -4.3098
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.4466,
+          -0.2399,
+          -0.862
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.0001,
+        "velocity_in": [
+          50.2301,
+          -20.6088,
+          -4.1588
+        ],
+        "velocity_out": [
+          38.831,
+          -26.731,
+          -26.159
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        38.82970747494393,
+        -26.730514564017888,
+        -26.16773952606915
+      ],
+      "step": 8466,
+      "x": 95.33664226688465,
+      "y": 49.19461570249267,
+      "z": 0.7816657488131232
+    },
+    {
+      "at_ms": 2837841,
+      "capsule_speed": 1.432160088095168,
+      "capsule_velocity": [
+        0.3270983576901809,
+        1.3943059859045093,
+        0.0
+      ],
+      "motion_speed": 1.4321600880935348,
+      "motion_velocity": [
+        0.32709835769021517,
+        1.3943059859028237,
+        0.0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          1.409,
+          56.96,
+          0.986
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.3271,
+          1.3943,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.4022,
+          0.3919,
+          -0.8274
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.399,
+        "velocity_in": [
+          -5.8085,
+          -52.8184,
+          -3.0665
+        ],
+        "velocity_out": [
+          -14.629,
+          -44.224,
+          -21.209
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        -14.628340954106791,
+        -44.223142753612606,
+        -21.21846573929112
+      ],
+      "step": 20072,
+      "x": 1.3945416628963359,
+      "y": 56.91567701650943,
+      "z": 0.9650168030304482
+    },
+    {
+      "at_ms": 3323474,
+      "capsule_speed": 0.0,
+      "capsule_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "motion_speed": 0.0,
+      "motion_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          95.286,
+          51.456,
+          0.97
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.5467,
+          0.102,
+          -0.8311
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.5889,
+        "velocity_in": [
+          47.4273,
+          -17.1034,
+          -3.1891
+        ],
+        "velocity_out": [
+          28.957,
+          -13.657,
+          -31.265
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        28.95593157368341,
+        -13.656664585895927,
+        -31.274480237478713
+      ],
+      "step": 22974,
+      "x": 95.31498664450342,
+      "y": 51.44184780677833,
+      "z": 0.9387314943428225
+    },
+    {
+      "at_ms": 3330865,
+      "capsule_speed": 0.0,
+      "capsule_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "motion_speed": 0.0,
+      "motion_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          95.361,
+          48.027,
+          0.877
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.3911,
+          -0.353,
+          -0.8499
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.0183,
+        "velocity_in": [
+          41.9822,
+          32.3619,
+          -3.5293
+        ],
+        "velocity_out": [
+          28.865,
+          20.52,
+          -32.037
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        28.86385713129992,
+        20.520006825531983,
+        -32.04572596924695
+      ],
+      "step": 23055,
+      "x": 95.39011350874752,
+      "y": 48.04725639488022,
+      "z": 0.8445775140930583
+    },
+    {
+      "at_ms": 3380870,
+      "capsule_speed": 0.0,
+      "capsule_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "motion_speed": 0.0,
+      "motion_velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "player": "A:NBL24-16-11",
+      "prior": {
+        "ball_point": [
+          95.63,
+          45.672,
+          0.751
+        ],
+        "deliberate": false,
+        "hand_velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "kind": "parry",
+        "normal": [
+          -0.2309,
+          -0.434,
+          -0.8708
+        ],
+        "player": "A:NBL24-16-11",
+        "secure_p": 0.0,
+        "velocity_in": [
+          10.1966,
+          56.4683,
+          -4.522
+        ],
+        "velocity_out": [
+          3.05,
+          43.038,
+          -31.471
+        ]
+      },
+      "remaining_ms": 1,
+      "resumed_ball_velocity": [
+        3.049940448584265,
+        43.03672145259689,
+        -31.47988612258659
+      ],
+      "step": 23598,
+      "x": 95.6329540263454,
+      "y": 45.71478690523218,
+      "z": 0.719835043320106
+    }
+  ],
+  "trace_hash": "fb6aede1a2b01eff26402dba186bbf90f70a8514ffe4b7354ba48369d7df6c0a"
+}

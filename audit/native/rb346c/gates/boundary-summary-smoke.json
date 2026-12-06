@@ -1,0 +1,1 @@
+{"boundaries": {"boundary_after_attempt": 1, "boundary_after_control": 1, "boundary_after_pass": 1, "boundary_unclassified": 1}, "boundary_keep_metric": "boundary_after_pass", "config": "FINAL3_K10", "excluded": 0, "games": 1, "per_team_game": {"boundary_after_attempt": 0.5, "boundary_after_control": 0.5, "boundary_after_pass": 0.5, "boundary_unclassified": 0.5}}

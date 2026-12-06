@@ -1,0 +1,39 @@
+{
+  "full_matches": 0,
+  "parallel": [
+    {
+      "config_digest": "e9f9454419b1bee3ffa8e919acad42df13382713c1871ffb92e39de0f12b6262",
+      "live_ms": 8567,
+      "seed": 1,
+      "state_hash": "afdefd8f2ed661981357f1b57e563957bc386d180ec40683e3c48a2522e83b49",
+      "status": "partial",
+      "trace_hash": "dcc7bea6ff85926d3f2eb56566128c5b213224e52a88e94772503a486099afe4"
+    },
+    {
+      "config_digest": "e9f9454419b1bee3ffa8e919acad42df13382713c1871ffb92e39de0f12b6262",
+      "live_ms": 8567,
+      "seed": 1,
+      "state_hash": "afdefd8f2ed661981357f1b57e563957bc386d180ec40683e3c48a2522e83b49",
+      "status": "partial",
+      "trace_hash": "dcc7bea6ff85926d3f2eb56566128c5b213224e52a88e94772503a486099afe4"
+    }
+  ],
+  "plumbing_absent": {
+    "config_digest": "e9f9454419b1bee3ffa8e919acad42df13382713c1871ffb92e39de0f12b6262",
+    "live_ms": 8567,
+    "seed": 1,
+    "state_hash": "afdefd8f2ed661981357f1b57e563957bc386d180ec40683e3c48a2522e83b49",
+    "status": "partial",
+    "trace_hash": "dcc7bea6ff85926d3f2eb56566128c5b213224e52a88e94772503a486099afe4"
+  },
+  "scope": "100 physical steps only; not full-match V2",
+  "serial": {
+    "config_digest": "e9f9454419b1bee3ffa8e919acad42df13382713c1871ffb92e39de0f12b6262",
+    "live_ms": 8567,
+    "seed": 1,
+    "state_hash": "afdefd8f2ed661981357f1b57e563957bc386d180ec40683e3c48a2522e83b49",
+    "status": "partial",
+    "trace_hash": "dcc7bea6ff85926d3f2eb56566128c5b213224e52a88e94772503a486099afe4"
+  },
+  "status": "passed"
+}
