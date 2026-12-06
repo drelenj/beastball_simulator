@@ -32,23 +32,28 @@ def build_core(config):
                   ('secure=1/(1+(energy/capacity)**2)if capacity>1e-9 else 0.', f'secure=1/(1+(energy/capacity)**{exponent})if capacity>1e-9 else 0.')]
     }
     if config.version == 'native-rb/3':
-        patches['engine'].extend((
-            ("  if b.carrier is not None:return'ball_controlled'",
-             "  if _contact_clock.already_contacted(b,p.id,s.now):return'same_millisecond_contact'\n"
-             "  if b.carrier is not None:return'ball_controlled'"),
-            ("  if why is not None:return self.c1_reject(event,why)\n  cs=",
-             "  if why is not None:return self.c1_reject(event,why)\n"
-             "  _contact_clock.mark_contacts(b,s.now,(p.id,))\n  cs="),
-            ("   self.joint_control([e.actor for e in catches]);events=[e for e in events if e.kind!='acquire']",
-             "   if self.joint_control([e.actor for e in catches]) and all(e.data.get('c1_contact') for e in catches):\n"
-             "    _contact_clock.mark_contacts(self.s.ball,self.s.now,(e.actor for e in catches))\n"
-             "   events=[e for e in events if e.kind!='acquire']"),
-        ))
+        # The contact layer owns the new admission rule. Its OFF replay
+        # retains historical finite contacts, with the watchdog still active.
+        if 'contact_layer' in config.rb333:
+            patches['engine'].extend((
+                ("  if b.carrier is not None:return'ball_controlled'",
+                 "  if _contact_clock.already_contacted(b,p.id,s.now):return'same_millisecond_contact'\n"
+                 "  if b.carrier is not None:return'ball_controlled'"),
+                ("  if why is not None:return self.c1_reject(event,why)\n  cs=",
+                 "  if why is not None:return self.c1_reject(event,why)\n"
+                 "  _contact_clock.mark_contacts(b,s.now,(p.id,))\n  cs="),
+                ("   self.joint_control([e.actor for e in catches]);events=[e for e in events if e.kind!='acquire']",
+                 "   if self.joint_control([e.actor for e in catches]) and all(e.data.get('c1_contact') for e in catches):\n"
+                 "    _contact_clock.mark_contacts(self.s.ball,self.s.now,(e.actor for e in catches))\n"
+                 "   events=[e for e in events if e.kind!='acquire']"),
+            ))
+            patches['match'].extend((
+                (";fbm={c[2]:c[0]for c in bodies}",
+                 ";bodies=_contact_clock.body_candidates(self,bodies,ms);fbm={c[2]:c[0]for c in bodies}"),
+                ("   if fcon>1:continue",
+                 "   if fcon>1 or _contact_clock.already_contacted(b,p.id,s.now+int(fcon*ms)):continue"),
+            ))
         patches['match'].extend((
-            (";fbm={c[2]:c[0]for c in bodies}",
-             ";bodies=_contact_clock.body_candidates(self,bodies,ms);fbm={c[2]:c[0]for c in bodies}"),
-            ("   if fcon>1:continue",
-             "   if fcon>1 or _contact_clock.already_contacted(b,p.id,s.now+int(fcon*ms)):continue"),
             ("  order=sorted(timed)\n  while order:",
              "  order=sorted(timed);event_time=None;event_count=0;recent=[]\n  while order:"),
             ("   group=timed.pop(at);mark=len(self.e.log)",

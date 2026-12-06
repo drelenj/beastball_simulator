@@ -3,11 +3,12 @@ import json
 import pytest
 
 from native import ball_contact_clock as clock
-from .test_rb34 import live, rb3
+from .test_rb34 import live
+from .test_rb36 import rb3
 
 
-def low_rebound():
-    port = rb3()
+def low_rebound(*, contact_layer=True):
+    port = rb3(rb333=('contact_layer',) if contact_layer else ())
     state, engine, _, _ = live(port,'loose')
     state.restart = None
     ball = state.ball
@@ -37,10 +38,9 @@ def test_low_keeper_block_advances_the_clock_with_one_contact():
     assert not clock.already_contacted(state.ball,keeper.id,start+1)
 
 
-def test_same_physical_loop_storms_when_the_contact_limit_is_disabled(monkeypatch):
-    match,engine,state,keeper,before,pending = low_rebound()
+def test_same_physical_loop_storms_when_the_contact_limit_is_disabled():
+    match,engine,state,keeper,before,pending = low_rebound(contact_layer=False)
     start = state.now
-    monkeypatch.setattr(clock,'already_contacted',lambda *_:False)
     with pytest.raises(RuntimeError) as storm:
         match.process_events(pending,start,2,before)
     assert storm.value.args == ('event storm',)
@@ -54,7 +54,7 @@ def test_same_physical_loop_storms_when_the_contact_limit_is_disabled(monkeypatc
 
 
 def test_contact_witness_is_per_player_per_ball_and_ignores_course_version():
-    port = rb3()
+    port = rb3(rb333=('contact_layer',))
     state,engine,_,field = live(port,'loose')
     at = state.now
     ball = state.ball
