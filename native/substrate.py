@@ -32,6 +32,31 @@ def build_core(config):
                   ('secure=1/(1+(energy/capacity)**2)if capacity>1e-9 else 0.', f'secure=1/(1+(energy/capacity)**{exponent})if capacity>1e-9 else 0.')]
     }
     if config.version == 'native-rb/3':
+        patches['engine'].extend((
+            ("  if b.carrier is not None:return'ball_controlled'",
+             "  if _contact_clock.already_contacted(b,p.id,s.now):return'same_millisecond_contact'\n"
+             "  if b.carrier is not None:return'ball_controlled'"),
+            ("  if why is not None:return self.c1_reject(event,why)\n  cs=",
+             "  if why is not None:return self.c1_reject(event,why)\n"
+             "  _contact_clock.mark_contacts(b,s.now,(p.id,))\n  cs="),
+            ("   self.joint_control([e.actor for e in catches]);events=[e for e in events if e.kind!='acquire']",
+             "   if self.joint_control([e.actor for e in catches]) and all(e.data.get('c1_contact') for e in catches):\n"
+             "    _contact_clock.mark_contacts(self.s.ball,self.s.now,(e.actor for e in catches))\n"
+             "   events=[e for e in events if e.kind!='acquire']"),
+        ))
+        patches['match'].extend((
+            (";fbm={c[2]:c[0]for c in bodies}",
+             ";bodies=_contact_clock.body_candidates(self,bodies,ms);fbm={c[2]:c[0]for c in bodies}"),
+            ("   if fcon>1:continue",
+             "   if fcon>1 or _contact_clock.already_contacted(b,p.id,s.now+int(fcon*ms)):continue"),
+            ("  order=sorted(timed)\n  while order:",
+             "  order=sorted(timed);event_time=None;event_count=0;recent=[]\n  while order:"),
+            ("   group=timed.pop(at);mark=len(self.e.log)",
+             "   group=timed.pop(at);mark=len(self.e.log)\n"
+             "   if event_time!=at:event_time=at;event_count=0;recent=[]\n"
+             "   event_count+=len(group);recent=(recent+group[-20:])[-20:]\n"
+             "   if event_count>200:_contact_clock.event_storm(s,at,recent)"),
+        ))
         if 'mouth_boundary' in config.rb333:
             patches['match'].append(("if p.posture!='airborne'and not(0<=p.x<=100 and 0<=p.y<=100):","if p.posture!='airborne' and (not 0<=p.y<=100 or not 0<=p.x<=100 and not legal_goal(p.y,p.hand_height,b.radius)):"))
         if 'sideline_held_ball' in config.rb333:
@@ -156,6 +181,9 @@ def build_core(config):
         mod = types.ModuleType(name+'.'+part)
         mod.__package__, mod.__file__ = name, str(path)
         sys.modules[mod.__name__] = mod
+        if config.version == 'native-rb/3' and part in ('engine','match'):
+            from . import ball_contact_clock
+            mod._contact_clock = ball_contact_clock
         exec(compile(source,str(path),'exec'),mod.__dict__)
         setattr(package,part,mod)
     from .rules import install
