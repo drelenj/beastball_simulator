@@ -12,11 +12,10 @@
   "FINAL2_K10_CL": {
     "config_digest": "e9f9454419b1bee3ffa8e919acad42df13382713c1871ffb92e39de0f12b6262",
     "score": {
-      "A": 64,
-      "B": 97
+      "A": 82,
+      "B": 111
     },
-    "state_hash": "8774dd2194e3364e2c7affc42a4a5072f656a31bcb40d4efd00fd5296b58647d",
-    "trace_hash": "dc411b7a3ca5f5b1fefe4aeb8cdb7c10954c2627b9c439b430bacebe4bb10c7a",
+    "trace_hash": "cb6adef4fc27e5c28d7e9e89b0794ff1f1e5de0df70807154a095f8b41e8b06a",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
   "FINAL2_K10_RB345": {
