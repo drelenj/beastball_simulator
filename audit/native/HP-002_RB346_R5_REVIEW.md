@@ -39,3 +39,7 @@ R5 SE 0.05–0.09. Equilibrium: OLD 0.796, R3 0.676, R4 0.560, R5 0.672 (all BLO
 | Play-clock turnovers | 4.85 | 3.71 | −1.1 (−5.2) |
 | Fumble turnovers | 5.1 | 7.7 | +2.6 (+14.0) |
 | Freezes | 9.8 | 9.8 | 0 |
+
+## Owner ruling, 6 Dec 2026
+
+Contact layer ON by default. Sideline-turnover and fumble rates accepted as the nature of the sport. Lead evidence given for the ruling: boundary turnovers split by preceding event (per team-game, K10 → R5): after pass 16.3 → 14.6, after attempt 5.3 → 7.3, carrier out 4.0 → 5.3; possessions lost in contact (fumble + nth tackle + strip, control) 12.2 → 11.3, the mix shifting from tackle count to fumbles. Boundary KEEP gate becomes boundary-after-pass. Implementation: RB-3.46c (FINAL3).
