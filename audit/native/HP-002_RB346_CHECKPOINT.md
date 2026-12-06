@@ -79,3 +79,7 @@ python3.13 -m audit.native.lab46.collect /tmp/rb346-one /tmp/RB346-PILOT.md --pi
 | Workbook SHA-256 | `6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5` |
 
 [Raw reference](rb346/gates/final2-k10-cl.json) · [Standalone preflight PASS](rb346/gates/preflight-final2-k10-cl.txt) · [Soak identities](soak/identities-k10.json).
+
+## Hosted lab
+
+The full 17,500-drive lab was launched from `codex/lab-run-46-1` at `adbbd4856a9a4adf0e9f476faaf1ece4f949059d`. GitHub reported it in progress. The collector publishes raw drives and `RESULTS-46.md` to `lab-results/47607449929` when the schedule completes. [Actions run 47607449929](https://github.com/drelenj/beastball_simulator/actions/runs/47607449929)
