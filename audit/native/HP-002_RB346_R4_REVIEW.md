@@ -47,3 +47,10 @@ R3 → R4: tackles 13 → 26; first tackles as early as 2.6 s; carrier chose `ar
 ## Hang (ENGINEERING; RB-3.46b)
 
 r026-s1 and ga-s07 reproduced locally (`hang_*.txt`): a Keeper body block on a ball at z 0.11 m sends it into the turf; the same-millisecond ground bounce returns exactly the incoming velocity; the Keeper's body (moving 11–15 m/s, possibly an interpolation artefact over a 2 ms sub-step) is again in contact; body blocks have zero cooldown. 2 log events per cycle at a fixed clock. Round 3's soak finished all 210 games.
+
+## Addendum · RB-3.46b (Codex @ 7e235fe), lead check 6 Dec
+
+- Neon round 4 files byte-identical to cb01aba. Fix: an athlete may contact the same ball once per millisecond (contact_layer on, all athletes alike); event-storm watchdog (>200 events at one timestamp) everywhere on native-rb/3.
+- Lead replays: FINAL2_K10 46–92, trace 7c1ad1f3… unchanged; FINAL2_K10_CL 61–81, trace 24c1e3ba…, state and digest match Codex.
+- League soak 47673599509: 210 finished, 0 failed, 0 missing, 37 min. Versus the round-4 soak no measure moves beyond noise (points +0.3, z +0.2). Versus K10 the round-4 picture stands: points −6.2 (z −3.1), boundary turnovers +3.4 (z +6.5, gate), fumble turnovers +2.2 (z +11.8), passes −18 (z −11.1), possessions +1.6 (z +2.4).
+- Keeper body speeds at the three original loops were real (10.9–15.1 m/s, Codex: stored and capsule estimates agree). Flag for a later physics check: above an elite human sprinter's peak (~12.4 m/s), for a 3 m, 260 kg athlete.
