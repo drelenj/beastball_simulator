@@ -24,7 +24,9 @@ REFIT_ARMS = {'FINAL2_D2H': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_ha
               'FINAL2_D2P': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_vref')}
 DRILL_DIR = BOOK.parent.parent / 'drill2'
 DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/drill-v2.json'
-CONFIGS = {'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
+CONTACT_SWITCHES = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
+CONFIGS = {'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
+           'FINAL2_K10_CL': (*FINAL2, *CONTACT_SWITCHES), **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
@@ -48,8 +50,11 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10') and K10_IDENTITIES.is_file():
-        return json.loads(K10_IDENTITIES.read_text())['FINAL2_K10']
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL') and K10_IDENTITIES.is_file():
+        identities = json.loads(K10_IDENTITIES.read_text())
+        name = 'FINAL2_K10' if config_name=='FINAL2' else config_name
+        if name in identities:
+            return identities[name]
     raise ValueError(f'{config_name} has no Garvian–Ala preflight reference for workbook {digest}')
 
 

@@ -58,7 +58,7 @@ def calculate(path=BOOK):
     return dict(workbook_sha256=digest,roles=profiles)
 
 
-def build(seed,*,book=None):
+def build(seed,*,book=None,switches=()):
     medians = json.loads(MEDIANS.read_text()) if book is None else calculate(book)
     if medians['workbook_sha256'] not in (BOOK_SHA,HISTORICAL_BOOK_SHA):
         raise ValueError('unexpected median roster source')
@@ -68,7 +68,7 @@ def build(seed,*,book=None):
                 for role,n in zip(ROLES,(18,2,2),strict=True) for i in range(1,n+1)]
         roster = load_rows(rows,side)
         rosters[side] = replace(roster,display_team='MED-'+side)
-    cfg = config(rosters,FINAL2)
+    cfg = config(rosters,(*FINAL2,*switches))
     if medians['workbook_sha256'] == HISTORICAL_BOOK_SHA:
         cfg = replace(cfg,neutral_snap_hold=False)
     return Build(seed,cfg,rosters)

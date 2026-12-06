@@ -26,7 +26,7 @@ def schedule(pilot=False):
                         yield scenario,offense,defense,mirror,seed
 
 
-def drive_scene(scenario, offense, defense, mirror, seed, *, record=False, book=None):
+def drive_scene(scenario, offense, defense, mirror, seed, *, record=False, book=None, switches=()):
     spot = SCENARIOS[scenario]
     spec = dict(schema=SCHEMA,phase='dead',archer_horizon_ms=MAX_LIVE_MS,
                 state=dict(now=60000,period=1,live_ms=60000,game_ms=540000,
@@ -34,7 +34,8 @@ def drive_scene(scenario, offense, defense, mirror, seed, *, record=False, book=
                            owner='A',ends={'A':0.,'B':100.}),
                 restart=dict(team='A',x=spot,y=50.,kind='snap40' if scenario=='S40' else 'scrim',
                              reason='period_start' if scenario=='S40' else 'lab43'))
-    return scene(spec,build=build(seed,book=book),mirror=mirror,record=record,
+    match_build = build(seed,book=book,switches=switches) if switches else build(seed,book=book)
+    return scene(spec,build=match_build,mirror=mirror,record=record,
                  tactics={'A':(offense,'FREE'),'B':('FREE',defense)})
 
 
@@ -116,11 +117,13 @@ def archer_summary(rows, authority):
     return totals
 
 
-def run(scenario,offense,defense,mirror,seed,*,book=None):
+def run(scenario,offense,defense,mirror,seed,*,book=None,switches=(),observer=None):
     cpu = process_time()
-    _,driver = drive_scene(scenario,offense,defense,mirror,seed,book=book)
+    _,driver = drive_scene(scenario,offense,defense,mirror,seed,book=book,switches=switches)
     port = driver.port
     s,e = port.m.s,port.m.e
+    if observer is not None:
+        observer.attach(e)
     horizon = EventHorizon(port,'A','possession')
     origin = s.restart.x
     initial = s.live_ms
@@ -202,7 +205,8 @@ def run(scenario,offense,defense,mirror,seed,*,book=None):
                              and x['data']['restart_id']==r['data']['restart_id'])
             r['data']['motion_ms'] = r['t_ms']-formation['t_ms']
     result = driver.result()
-    return dict(scenario=scenario,offense=offense,defense=defense,mirror=mirror,seed=seed,
+    observed = {} if observer is None else observer.summary(rows)
+    return dict(**observed,scenario=scenario,offense=offense,defense=defense,mirror=mirror,seed=seed,
                 trace_hash=result['trace_hash'],state_hash=result['state_hash'],
                 config_digest=result['config_digest'],first_play=first,drive=drive,
                 snap_violations=violations,jet=jet,archer=archer_summary(rows,e.rb),cpu_s=process_time()-cpu,steps=driver.steps)
