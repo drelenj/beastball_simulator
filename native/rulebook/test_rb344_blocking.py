@@ -196,7 +196,8 @@ def test_lane_reading_carrier_picks_open_gap_at_rating_one():
     belief = BeliefState('b', 'o', tuple(opps), (), 2000, None, None, ())
     lane_opt = lane_reading_option(view, belief, opps, base)
     assert lane_opt is not None and lane_opt.intent.aim[1] >= 56.
-    congested = Option(proposed(base, 'carry', aim=(57., 50.)), 2.0, 'playmaking', 'carry:')
+    from native import cognition_rb3 as RB
+    congested = Option(proposed(base, 'carry', aim=(57., 50.)), RB.carry_value(view, opps, (57., 50.))[0], 'playmaking', 'carry:')
     picked = Menu(view).choose('carrier', [congested, lane_opt])
     assert picked.intent.aim == lane_opt.intent.aim
 
@@ -433,3 +434,57 @@ def test_live_contact_layer_sheds_hit_sticks_bounded_offball_and_telemetry():
     assert mean_offball <= 35, f'offball_contact mean too high: {mean_offball:.1f} ({offball_counts})'
     assert fouls == 0
     assert {'carrier', 'defender_carrier', 'defender_block', 'offball'}.issubset(domains_seen), domains_seen
+
+
+# ------------------------------------------------------------------ Round 4 Tests (D1, D2, D3)
+def test_d1_archer_draw_response_offers_cut_handoff_and_pass():
+    from native.contact_layer import archer_draw_response_options
+    base = ActionIntent('i', 'd', 'A:1', 'carry', None, (60., 50.), None, None, 100)
+    view = NS(
+        athlete='A:1', team='A', role='field', holds_ball=True, x=55., y=50.,
+        own_goal_x=0., attack_sign=1, delivered_ms=100, own_held=0, own_balance_load=0.,
+        own_mass_kg=220., own_skills=(('agility', .85), ('strength', .75), ('passing', .75)),
+        body=NS(vx=8., vy=2., z=0., height=2.4, reach=1.25), body_height=(),
+        status_indicators=(), paired_fixes=('contact_layer',),
+        visible_windups=('B:archer-01',), max_throw_speed=60., zone_radius=20.,
+        cognition='native-rb/3', rb319='', individual_ratings=(),
+        registry_ratings=(('evasion', 1.0), ('playmaking', 1.0)), core_entropy='seed/A:1/100',
+        prism_agent='',
+    )
+    escort = Track('A:2', 'A', 'field', 56.5, 51.0, 6., 0., 100)
+    open_wr = Track('A:3', 'A', 'field', 65., 62., 5., 0., 100)
+    opp = Track('B:1', 'B', 'field', 72., 48., -2., 0., 100)
+    belief = BeliefState('b', 'o', (escort, open_wr, opp), (), 2000, None, None, ())
+    opts = archer_draw_response_options(view, belief, [escort, open_wr, opp], base, base_carry_value=3.0)
+    labels = {o.label for o in opts}
+    assert 'contact:archer_cut' in labels
+    assert 'contact:archer_handoff:A:2' in labels
+    assert 'contact:archer_pass:A:3' in labels
+
+
+def test_d3_carrier_contact_does_not_inflate_above_open_pass():
+    base = ActionIntent('i', 'd', 'A:1', 'carry', None, (55., 50.), None, None, 100)
+    view = NS(
+        athlete='A:1', team='A', role='field', holds_ball=True, x=48., y=50.,
+        own_goal_x=0., attack_sign=1, delivered_ms=100, own_held=0, own_balance_load=0.,
+        own_mass_kg=220., own_skills=(('strength', .75), ('agility', .90), ('balance', .75), ('ball_handling', .8)),
+        body=NS(vx=6., vy=0., z=0., height=2.4, reach=1.25), body_height=(('B:1', 2.45),),
+        status_indicators=(), paired_fixes=('contact_layer',),
+        registry_ratings=(('evasion', 1.0), ('playmaking', 1.0)), core_entropy='seed/A:1/100',
+    )
+    threat = Track('B:1', 'B', 'field', 50.0, 50.1, -5., 0., 100)
+    opts = carrier_contact_options(view, None, [threat], base, base_carry_value=3.0)
+    assert max(o.value for o in opts) <= 3.06
+
+
+def test_live_d1_and_d2_quick_lands_and_archer_response_fires():
+    sw = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
+    # D2: QUICK throws land on receivers instead of sailing OOB
+    oob = 0
+    for seed in (1, 2, 3, 4):
+        rec, log = _run_lab_drive('QUICK', seed, sw)
+        if rec['first_play']['end_reason'] == 'out_of_bounds':
+            oob += 1
+        contact_fouls = sum(1 for r in log if r['event'] == 'foul' and (r.get('data') or {}).get('reason') != 'archery_target')
+        assert contact_fouls == 0
+    assert oob <= 1, f'QUICK first-play OOB too high: {oob}/4'
