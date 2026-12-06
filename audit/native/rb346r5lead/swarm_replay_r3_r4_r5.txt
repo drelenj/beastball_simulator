@@ -1,0 +1,3 @@
+r3 16 drives R-50 BLOCK v FREE: points 0 tackles 13 archer_cut 0 arrows 22
+r4 16 drives R-50 BLOCK v FREE: points 0 tackles 26 archer_cut 97 arrows 18
+r5 16 drives R-50 BLOCK v FREE: points 19 tackles 17 archer_cut 14 arrows 17

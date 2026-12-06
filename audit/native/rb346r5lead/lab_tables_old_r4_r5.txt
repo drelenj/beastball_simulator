@@ -1,0 +1,50 @@
+
+== pts (5 common spots)  OLD | R4 | R5   [R5 SE]
+FREE       0.56 | 0.36 | 0.55 [0.06]   1.12 | 0.70 | 1.11 [0.08]   1.24 | 1.24 | 1.20 [0.08]
+VERT       0.52 | 0.20 | 0.37 [0.05]   1.01 | 0.62 | 0.89 [0.07]   1.14 | 0.93 | 1.22 [0.08]
+BLOCK      0.80 | 0.56 | 0.67 [0.06]   1.20 | 0.96 | 1.06 [0.09]   1.29 | 1.54 | 1.25 [0.08]
+LANE_IS      -  | 0.13 | 0.28 [0.05]     -  | 0.41 | 0.75 [0.06]     -  | 1.08 | 1.21 [0.08]
+LANE_OS      -  | 0.20 | 0.29 [0.05]     -  | 0.57 | 0.88 [0.07]     -  | 0.98 | 1.33 [0.07]
+QUICK        -  | 0.28 | 0.53 [0.05]     -  | 0.50 | 1.06 [0.08]     -  | 0.61 | 1.06 [0.09]
+
+== passes (5 common spots)  OLD | R4 | R5   [R5 SE]
+FREE       0.52 | 0.24 | 0.46 [0.03]   0.38 | 0.18 | 0.38 [0.02]   0.65 | 0.43 | 0.63 [0.03]
+VERT       0.56 | 0.25 | 0.59 [0.03]   0.40 | 0.18 | 0.44 [0.02]   0.97 | 0.65 | 0.86 [0.03]
+BLOCK      0.46 | 0.23 | 0.46 [0.03]   0.34 | 0.14 | 0.30 [0.02]   0.54 | 0.27 | 0.53 [0.03]
+LANE_IS      -  | 0.29 | 0.58 [0.03]     -  | 0.16 | 0.38 [0.03]     -  | 0.20 | 0.39 [0.03]
+LANE_OS      -  | 0.39 | 0.44 [0.03]     -  | 0.14 | 0.21 [0.03]     -  | 0.29 | 0.35 [0.03]
+QUICK        -  | 2.27 | 0.64 [0.03]     -  | 2.52 | 0.37 [0.02]     -  | 1.60 | 0.88 [0.04]
+
+EQUILIBRIUM
+OLD 3 plays: value 0.796 offence {'BLOCK': np.float64(1.0)} defence {'FREE': np.float64(1.0)}
+NEW 6 plays: value 0.676 offence {'FREE': np.float64(0.62), 'BLOCK': np.float64(0.38)} defence {'FREE': np.float64(0.26), 'BASE_ZONE': np.float64(0.74)}
+R4 6 plays: value 0.560 offence {'BLOCK': np.float64(1.0)} defence {'FREE': np.float64(1.0)}
+R5 6 plays: value 0.672 offence {'BLOCK': np.float64(1.0)} defence {'FREE': np.float64(1.0)}
+R5 3 plays: value 0.672 offence {'BLOCK': np.float64(1.0)} defence {'FREE': np.float64(1.0)}
+
+Per drive, FREE/VERT/BLOCK/JET all spots
+OLD 5900 pts 1.003 passes 0.44 arrows 0.72 freezefum 0.18 {'other_turnover': 0.284, 'score': 0.279, 'out_of_bounds': 0.153, 'tackle': 0.101, 'fumble': 0.099, 'interception': 0.051, 'play_clock': 0.033}
+NEW 5900 pts 0.712 passes 0.19 arrows 0.99 freezefum 0.33 {'other_turnover': 0.263, 'score': 0.199, 'out_of_bounds': 0.173, 'tackle': 0.148, 'fumble': 0.147, 'play_clock': 0.05, 'interception': 0.021}
+R4 5900 pts 0.797 passes 0.24 arrows 0.83 freezefum 0.15 {'other_turnover': 0.277, 'tackle': 0.255, 'score': 0.217, 'fumble': 0.096, 'out_of_bounds': 0.081, 'play_clock': 0.044, 'interception': 0.028}
+R5 5900 pts 0.963 passes 0.43 arrows 0.92 freezefum 0.21 {'other_turnover': 0.296, 'score': 0.256, 'tackle': 0.145, 'out_of_bounds': 0.115, 'fumble': 0.111, 'interception': 0.039, 'play_clock': 0.037}
+QUICK R4 pts 0.53 passes 2.08 {'interception': 0.22, 'other_turnover': 0.18, 'out_of_bounds': 0.16, 'score': 0.14, 'tackle': 0.14}
+QUICK R5 pts 0.94 passes 0.53 {'other_turnover': 0.29, 'score': 0.25, 'out_of_bounds': 0.13, 'tackle': 0.12, 'fumble': 0.11}
+LANE_IS R4 pts 0.57 passes 0.21 {'tackle': 0.31, 'other_turnover': 0.25, 'fumble': 0.17, 'score': 0.16, 'out_of_bounds': 0.07}
+LANE_IS R5 pts 0.77 passes 0.40 {'other_turnover': 0.27, 'score': 0.21, 'tackle': 0.15, 'fumble': 0.15, 'out_of_bounds': 0.13}
+LANE_OS R4 pts 0.70 passes 0.25 {'tackle': 0.26, 'other_turnover': 0.25, 'score': 0.19, 'fumble': 0.17, 'out_of_bounds': 0.09}
+LANE_OS R5 pts 0.93 passes 0.31 {'other_turnover': 0.26, 'score': 0.25, 'fumble': 0.15, 'out_of_bounds': 0.15, 'tackle': 0.13}
+
+R-opp20/R-opp10 pts: OLD-FREE OLD-MAN R4-FREE R4-MAN R5-FREE R5-MAN
+R-opp20 FREE     1.55 1.57 1.16 0.89 1.47 1.31
+R-opp20 VERT     0.91 0.85 0.49 0.59 1.08 1.12
+R-opp20 BLOCK    1.47 1.78 1.21 0.97 1.53 1.65
+R-opp20 LANE_IS   -    -   0.83 0.99 1.04 1.12
+R-opp20 LANE_OS   -    -   1.13 2.02 1.03 2.25
+R-opp20 QUICK     -    -   0.58 1.26 1.03 1.83
+R-opp10 FREE     0.71 0.67 0.68 0.69 0.88 0.53
+R-opp10 VERT     0.73 0.73 0.66 0.70 0.98 0.58
+R-opp10 BLOCK    0.67 0.84 0.77 0.57 0.92 1.34
+R-opp10 LANE_IS   -    -   0.39 0.48 0.45 0.79
+R-opp10 LANE_OS   -    -   0.51 0.85 0.86 1.05
+R-opp10 QUICK     -    -   0.68 0.55 0.81 0.93
+R-opp10 JET      1.14 1.17 0.98 1.10 0.86 0.97
