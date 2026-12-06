@@ -2,6 +2,7 @@
 from math import sqrt
 from statistics import mean, stdev
 from .reduce import metrics
+from audit.native.soak.summary import BOUNDARY_KEEP_METRIC
 
 
 def paired_gate(values):
@@ -17,7 +18,7 @@ def possession_gap(value):
 def evaluate(rows,schedule):
     kept=[]
     decisions=[]
-    targets={'C4':'stretch_conversion','C1':'boundary','C2':'boundary','C3':'interceptions','C5':'clock'}
+    targets={'C4':'stretch_conversion','C1':BOUNDARY_KEEP_METRIC,'C2':BOUNDARY_KEEP_METRIC,'C3':'interceptions','C5':'clock'}
     for candidate,target in targets.items():
         ref='+'.join(kept) or 'E1'
         trial='+'.join([*kept,candidate])
@@ -26,7 +27,7 @@ def evaluate(rows,schedule):
         if len(games)!=12:
             decisions.append(dict(candidate=candidate,reference=ref,arm=trial,completed=len(games),decision='NOT RUN'))
             continue
-        keys=('possessions','boundary','interceptions','clock','attempt_share','strong_margin')
+        keys=('possessions',BOUNDARY_KEEP_METRIC,'interceptions','clock','attempt_share','strong_margin')
         evidence={}
         for key in keys:
             diffs=[]

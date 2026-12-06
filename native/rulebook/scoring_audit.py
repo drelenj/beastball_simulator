@@ -225,14 +225,30 @@ def legacy_hashes():
                 'trace_hash', 'state_hash', 'config_digest')), flush=True)
 
 
+def final3_hash_row(record=None):
+    from audit.native.soak.run import BOOK, DEFAULT_TEAMS, play, preflight_reference
+    arm = 'FINAL3_K10'
+    result = play(arm,DEFAULT_TEAMS,1) if record is None else json.loads(record.read_text())
+    expected = preflight_reference(arm,BOOK)
+    fields = ('trace_hash','state_hash','config_digest')
+    if (result['status']!='final' or result['invariants']!='passed'
+            or any(result[key]!=expected[key] for key in ('score',*fields))):
+        raise RuntimeError('FINAL3_K10 legacy-row mismatch')
+    print(arm,1,*(result[key] for key in fields),flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--real', action='store_true', help='use the NBL rosters in the keeper lab')
     parser.add_argument('--matches', nargs='+', metavar='DIR', help='measure completed runs from raw logs')
-    parser.add_argument('--legacy', action='store_true', help='emit six 3000-step legacy hash guards')
+    parser.add_argument('--legacy', action='store_true', help='emit six historical guards and the full FINAL3_K10 reference')
+    parser.add_argument('--six-only',action='store_true',help='emit the historical legacy rows only')
+    parser.add_argument('--final3-record',type=Path,help='verify an already completed FINAL3_K10 reference')
     args = parser.parse_args()
     if args.legacy:
         legacy_hashes()
+        if not args.six_only:
+            final3_hash_row(args.final3_record)
         return
     if args.matches:
         print(json.dumps({root: match_metrics(root) for root in args.matches}, indent=2))

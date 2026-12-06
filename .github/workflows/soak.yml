@@ -10,13 +10,13 @@ on:
     inputs:
       engine_ref:
         description: Branch or commit with the engine and audit/native/soak/run.py
-        default: claude/soak-actions
+        default: codex/rb-3-46c
         required: true
       config:
         description: Engine configuration to soak
         type: choice
-        options: [FINAL2, FINAL2_K10, FINAL2_K10_CL, E1, FINAL2_C6A, FINAL2_C6B, FINAL2_D2, FINAL2_D2V, FINAL2_D2H, FINAL2_D2P]
-        default: FINAL2
+        options: [FINAL3_K10, FINAL3, FINAL2, FINAL2_K10, FINAL2_K10_CL, E1, FINAL2_C6A, FINAL2_C6B, FINAL2_D2, FINAL2_D2V, FINAL2_D2H, FINAL2_D2P]
+        default: FINAL3_K10
       jobs:
         description: Number of parallel runners (each plays about 210 / (jobs x lanes) games per lane)
         default: '20'
@@ -115,6 +115,9 @@ jobs:
           dest="audit/native/soak/results/${{ inputs.config }}-${{ github.run_id }}"
           python -m audit.native.soak.run status "${{ inputs.config }}" out | tee status.txt
           mkdir -p "$dest" && cp -r out/games out/schedule.json status.txt "$dest"/
+          if test -f audit/native/soak/summary.py; then
+            python -m audit.native.soak.run summary "${{ inputs.config }}" out > "$dest/summary.json"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$dest"

@@ -1,5 +1,6 @@
 """Offline paired estimates, using match as the sampling unit for both team rows."""
 import csv
+from audit.native.soak.summary import BOUNDARY_METRICS
 from collections import Counter
 from math import sqrt
 from statistics import mean, median, stdev
@@ -149,7 +150,7 @@ def summary_tables(rows,schedule):
         if not pairs:
             out+=['| All measures | — | — | NOT RUN |']
             continue
-        keys=['possessions','points','interceptions','boundary','clock','attempt_share','arrows','illegal_arrows','freezes',
+        keys=['possessions','points','interceptions','boundary',*BOUNDARY_METRICS,'clock','attempt_share','arrows','illegal_arrows','freezes',
               'carrier_freezes','offball_freezes','inert_hits','budget_inert_hits','budget_spent','keeper_box','keeper_event','cpu_s']
         keys+=sorted({k for pair in pairs for m in pair for k in m if k.startswith(('scoring_','loss_','spent_minute_'))})
         for key in keys:

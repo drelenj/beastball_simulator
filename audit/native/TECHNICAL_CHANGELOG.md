@@ -1,0 +1,3 @@
+# Native technical change log
+
+**RB-3.46c · 6 December 2026.** DreLen ruled that contact is on by default and that the resulting sideline turnover and fumble rates are part of the sport. FINAL3 adds `sustained_block`, `lane_plays`, `lane_reading`, `quick_game`, and `contact_layer` to FINAL2. FINAL3_K10 is the default on the 10-foot Keeper workbook. FINAL2, FINAL2_K10, and FINAL2_K10_CL are legacy configurations whose recorded identities stay pinned to their source revisions. For future KEEP comparisons, the boundary gate measures only possessions that end at the boundary after a pass. Boundaries after an attempt or control are descriptive.

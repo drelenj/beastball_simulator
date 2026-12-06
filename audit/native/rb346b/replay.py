@@ -52,7 +52,7 @@ def replay(config_name, game, limit=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('config', choices=('FINAL2_K10','FINAL2_K10_CL'))
+    parser.add_argument('config', choices=('FINAL2_K10','FINAL2_K10_CL','FINAL3_K10'))
     parser.add_argument('game_id')
     parser.add_argument('out',type=Path)
     parser.add_argument('--max-steps',type=int)

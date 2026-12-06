@@ -7,12 +7,13 @@ import argparse
 import gzip
 import json
 
+from audit.native.soak.summary import boundary_counts, BOUNDARY_KEEP_METRIC
 from .archive import games
 from .run import HERE
 from .verification import summary_tables
 
 D1_IDS=[f'r{i:03d}-s{s}' for i in range(4) for s in (1,2)]
-KEYS=('possessions','interceptions','boundary','clock','attempt_share','strong_margin')
+KEYS=('possessions','interceptions',BOUNDARY_KEEP_METRIC,'clock','attempt_share','strong_margin')
 
 
 def average(xs):
@@ -65,7 +66,8 @@ def metrics(r,g):
     margin=r['score'][side]-r['score']['B' if side=='A' else 'A']
     raw=r.get('blitz',{})
     costs=[e for e in raw.get('budget',[]) if e['event']=='blitz_freeze_charge']
-    return dict(possessions=sumkey('possessions')/2,points=sumkey('points')/2,
+    boundary_split = {key:n/2 for key,n in boundary_counts(r['box']['possessions']).items()}
+    return dict(**boundary_split,possessions=sumkey('possessions')/2,points=sumkey('points')/2,
             interceptions=losses['interception']/2,boundary=losses['out_of_bounds']/2,clock=losses['play_clock']/2,
             attempt_share=percent(sumkey('possessions_ending_in_attempt'),sumkey('possessions')),
             strong_margin=margin,within_5=100*(abs(margin)<=5),keeper_box=percent(sumkey('saves'),sumkey('shots_faced')),
@@ -139,7 +141,7 @@ def render():
             values.append(f'{m} ({m-ref:+})' if m is not None and ref is not None else 'NOT RUN')
         out.append(f"| {gid} | {ref if ref is not None else 'NOT RUN'} | "+' | '.join(values)+' |')
     out+=['','## Paired trials and verification','',
-          '| Arm | Set | Paired games | Δ possessions/team | Δ INT/team | Δ boundary/team | Δ clock/team | Δ attempts, pp | Δ stronger margin (medium/wide) | Δ points/team |',
+          '| Arm | Set | Paired games | Δ possessions/team | Δ INT/team | Δ boundary after pass/team | Δ clock/team | Δ attempts, pp | Δ stronger margin (medium/wide) | Δ points/team |',
           '|---|---|---:|---|---|---|---|---|---|']
     from .decisions import evaluate
     _, decisions=evaluate(rows,schedule)

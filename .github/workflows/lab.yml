@@ -32,7 +32,7 @@ jobs:
           [[ "$RESUME_RUN" =~ ^[0-9]+$ ]]
           prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN" --jq '.head_sha')
           test "$prior" = "$GITHUB_SHA"
-      - run: python -m audit.native.soak.run preflight FINAL2_K10
+      - run: python -m audit.native.soak.run preflight FINAL3_K10
   drives:
     needs: preflight
     runs-on: ubuntu-latest

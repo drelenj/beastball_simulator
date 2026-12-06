@@ -1,7 +1,7 @@
 """League soak runner for GitHub Actions or any machine (Claude, 2 Dec 2026).
 
 Same balanced 210-game schedule as the A6 / E1 soaks (100 pairings x seeds 1-2 + Garvian-Ala seeds 1-10), so games
-pair one-to-one across builds. Configs: E1, FINAL2, FINAL2_C6A, FINAL2_C6B.
+pair one-to-one across builds. Configuration defaults to FINAL3_K10.
 
   python -m audit.native.soak.run preflight CONFIG
   python -m audit.native.soak.run play CONFIG OUT SHARD SHARDS      # plays games i with i % SHARDS == SHARD
@@ -25,8 +25,11 @@ REFIT_ARMS = {'FINAL2_D2H': (*FINAL2, 'drill_v2', 'drill_v2_refit', 'drill_v2_ha
 DRILL_DIR = BOOK.parent.parent / 'drill2'
 DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/drill-v2.json'
 CONTACT_SWITCHES = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
-CONFIGS = {'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
-           'FINAL2_K10_CL': (*FINAL2, *CONTACT_SWITCHES), **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
+FINAL3 = (*FINAL2, *CONTACT_SWITCHES)
+DEFAULT_CONFIG = 'FINAL3_K10'
+DEFAULT_TEAMS = ('Garvian Guardians', 'Ala Apex')
+CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
+           'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
@@ -50,9 +53,9 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10') and K10_IDENTITIES.is_file():
         identities = json.loads(K10_IDENTITIES.read_text())
-        name = 'FINAL2_K10' if config_name=='FINAL2' else config_name
+        name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10'}.get(config_name,config_name)
         if name in identities:
             return identities[name]
     raise ValueError(f'{config_name} has no Garvian–Ala preflight reference for workbook {digest}')
@@ -82,7 +85,7 @@ def schedule():
     return games
 
 
-def play(cfg_name, teams, seed, *, book=None):
+def match_inputs(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, *, book=None):
     rosters = load_nbl_workbook(book or BOOK, teams, technical='explicit')
     cfg = config(rosters, CONFIGS[cfg_name])
     if sha256(Path(book or BOOK).read_bytes()).hexdigest() == HISTORICAL_BOOK_SHA:
@@ -94,6 +97,11 @@ def play(cfg_name, teams, seed, *, book=None):
         pin = (DRILL_DIR/'artifact-v2b.sha256').read_text().strip()
         cfg = replace(cfg, drill_values_path=str(DRILL_MODEL.with_name('drill-v2b.json')),
                       drill_values_sha256=pin)
+    return cfg, rosters
+
+
+def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None):
+    cfg, rosters = match_inputs(cfg_name, teams, book=book)
     driver = Build(seed, cfg, rosters).create(record=False)
     driver.enable_stats()
     driver.play(None)
@@ -106,26 +114,40 @@ def play(cfg_name, teams, seed, *, book=None):
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--book',type=Path,default=BOOK)
-    args,argv = parser.parse_known_args(argv)
-    cmd, cfg_name = argv[0], argv[1]
+    parser.add_argument('command',choices=('preflight','play','status','summary'))
+    parser.add_argument('arguments',nargs='*',metavar='[CONFIG] [OUT] [SHARD SHARDS]')
+    args = parser.parse_intermixed_args(argv)
+    cmd = args.command
+    required = {'preflight':0,'play':3,'status':1,'summary':1}[cmd]
+    if len(args.arguments) == required+1:
+        cfg_name, *positionals = args.arguments
+    elif len(args.arguments) == required:
+        cfg_name, positionals = DEFAULT_CONFIG, args.arguments
+    else:
+        parser.error(f'wrong number of arguments for {cmd}')
     if cfg_name not in CONFIGS:
-        sys.exit(f'unknown config {cfg_name}; choose from {sorted(CONFIGS)}')
+        parser.error(f'unknown config {cfg_name}; choose from {sorted(CONFIGS)}')
     if cmd == 'preflight':
         try:
             reference = preflight_reference(cfg_name,args.book)
         except ValueError as exc:
             parser.error(str(exc))
-        row = play(cfg_name, ['Garvian Guardians', 'Ala Apex'], 1, book=args.book)
+        row = play(cfg_name, DEFAULT_TEAMS, 1, book=args.book)
         ok = row['status']=='final' and row['invariants']=='passed' and all(row[k]==v for k,v in reference.items()
                  if k in ('score','trace_hash','state_hash','config_digest'))
         print('PREFLIGHT', 'PASS' if ok else 'FAIL', row['score'], row['trace_hash'], row['config_digest'], flush=True)
         return 0 if ok else 1
-    out = Path(argv[2]); games_dir = out / 'games'; games_dir.mkdir(parents=True, exist_ok=True)
+    out = Path(positionals[0])
+    if cmd == 'summary':
+        from .summary import summarize
+        print(json.dumps(summarize(out/'games',cfg_name),sort_keys=True))
+        return 0
+    games_dir = out / 'games'; games_dir.mkdir(parents=True, exist_ok=True)
     games = schedule()
     (out / 'schedule.json').write_text(json.dumps(games, ensure_ascii=False, indent=1) + '\n')
     if cmd == 'play':
         workbook_sha = sha256(args.book.read_bytes()).hexdigest()
-        shard, shards = int(argv[3]), int(argv[4])
+        shard, shards = int(positionals[1]), int(positionals[2])
         for i, g in enumerate(games):
             if i % shards != shard:
                 continue

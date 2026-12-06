@@ -219,18 +219,25 @@ def main():
     parser.add_argument('--shard',type=int,default=0)
     parser.add_argument('--book',type=Path)
     parser.add_argument('--pilot',action='store_true')
+    parser.add_argument('--config',choices=('FINAL3_K10','FINAL2_K10'),default='FINAL3_K10')
+    from audit.native.soak.run import CONTACT_SWITCHES
     args = parser.parse_args()
     if not 0<=args.shard<args.shards:
         parser.error('invalid shard index')
     args.out.mkdir(parents=True,exist_ok=True)
+    switches = CONTACT_SWITCHES if args.config=='FINAL3_K10' else ()
+    expected_digest = build(1,book=args.book,switches=switches).config.digest
     failures = 0
     for row in list(schedule(args.pilot))[args.shard::args.shards]:
         key = '-'.join(map(str,row))
         path = args.out/(key+'.json.gz')
         if path.exists():
+            previous = json.loads(gzip.decompress(path.read_bytes()))
+            if previous['config_digest'] != expected_digest:
+                parser.error(f'{path} belongs to a different configuration')
             continue
         try:
-            result = run(*row,book=args.book)
+            result = run(*row,book=args.book,switches=switches)
             tmp = path.with_suffix('.tmp')
             tmp.write_bytes(gzip.compress(json.dumps(result,sort_keys=True).encode(),mtime=0))
             tmp.replace(path)
