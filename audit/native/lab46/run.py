@@ -3,6 +3,7 @@ import argparse
 import gzip
 import json
 from pathlib import Path
+import os
 import traceback
 
 from audit.native.lab43 import run as lab
@@ -16,7 +17,7 @@ NEW_OFFENSE = ('LANE_IS','LANE_OS','QUICK')
 def schedule(pilot=False):
     scenarios = ('R-50','R-opp10') if pilot else lab.SCENARIOS
     for scenario in scenarios:
-        for arm in SWITCHES:
+        for arm in [a for a in SWITCHES if a in os.environ.get('LAB_ARMS','OLD,NEW').split(',')]:
             offense_set = OFFENSE + (NEW_OFFENSE if arm=='NEW' else ())
             if scenario=='R-opp10':
                 offense_set += ('JET',)
