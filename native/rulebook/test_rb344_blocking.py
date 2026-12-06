@@ -229,7 +229,7 @@ def test_quick_game_routes_offered_and_chosen_over_congested_carry():
         opt = quick_pass_option(view, belief, [mate, opp], base)
         if opt is not None:
             offered += 1
-            carry_swarm = Option(proposed(base, 'carry', aim=(57., 50.)), 5.0, 'playmaking', 'carry:')
+            from native import cognition_rb3 as _RB; carry_swarm = Option(proposed(base, 'carry', aim=(57., 50.)), _RB.carry_value(view, [opp], (57., 50.))[0], 'playmaking', 'carry:')
             picked = Menu(view).choose('carrier', [carry_swarm, opt])
             if picked.intent.kind == 'pass' and picked.intent.target == target_id:
                 chosen += 1
@@ -488,3 +488,104 @@ def test_live_d1_and_d2_quick_lands_and_archer_response_fires():
         contact_fouls = sum(1 for r in log if r['event'] == 'foul' and (r.get('data') or {}).get('reason') != 'archery_target')
         assert contact_fouls == 0
     assert oob <= 1, f'QUICK first-play OOB too high: {oob}/4'
+
+
+# ------------------------------------------------------------------ Round 5 tests
+def test_r5_archer_cut_no_agility_tendency_and_economic_swarm_suppression():
+    """D4: archer_cut value must be independent of agility (quality, not tendency)
+    and strictly negative vs carry when closing swarm defenders are within reach."""
+    from native.contact_layer import archer_draw_response_options
+
+    def make_view(agility):
+        return NS(
+            athlete='A:field-01', team='A', role='field', x=65.0, y=50.0,
+            attack_sign=1, own_goal_x=0.0, holds_ball=True, own_held=False,
+            own_mass_kg=226.0, own_balance_load=0.0,
+            body=NS(vx=5.0, vy=0.0, z=0.0, height=2.39, reach=1.2, maximum_speed=10.0, acceleration=8.0, braking=9.0),
+            paired_fixes=('contact_layer',), contact_layer=True,
+            visible_windups=('B:archer-01',), status_indicators=(),
+            own_skills=(('agility', agility), ('strength', 0.7), ('balance', 0.7)),
+            body_height=(), body_reach=(), delivered_ms=10000,
+            max_throw_speed=45.0,
+        )
+
+    base = ActionIntent('i1', 'd', 'A:field-01', 'carry', None, (75.0, 50.0), None, None, 10000)
+    # Open field: no closing defenders -> archer_cut > carry_anchor, and value is identical across agility ratings
+    lo_opts = archer_draw_response_options(make_view(0.20), None, (), base, base_carry_value=3.0)
+    hi_opts = archer_draw_response_options(make_view(0.95), None, (), base, base_carry_value=3.0)
+    lo_cut = next(o for o in lo_opts if o.label == 'contact:archer_cut')
+    hi_cut = next(o for o in hi_opts if o.label == 'contact:archer_cut')
+    assert lo_cut.value == hi_cut.value, (lo_cut.value, hi_cut.value)
+    assert lo_cut.value > 3.0, lo_cut.value
+    # Agility still improves execution geometry (sharper lateral cut aim)
+    assert abs(hi_cut.intent.aim[1] - 50.0) > abs(lo_cut.intent.aim[1] - 50.0)
+
+    # Swarm: two actively closing defenders within 3.5 m -> archer_cut < carry_anchor
+    swarm = (
+        Track('B:field-01', 'B', 'field', 68.0, 51.0, -4.0, -1.0, 9900),
+        Track('B:field-02', 'B', 'field', 67.5, 48.0, -4.0, 2.0, 9900),
+    )
+    sw_opts = archer_draw_response_options(make_view(0.80), None, swarm, base, base_carry_value=3.0)
+    sw_cut = next(o for o in sw_opts if o.label == 'contact:archer_cut')
+    assert sw_cut.value < 3.0, sw_cut.value
+
+
+def test_r5_contact_dodge_steps_inboard_near_sideline():
+    """Boundary safety: dodge_aim near a sideline must step inboard, never toward OOB."""
+    from native.contact_layer import carrier_contact_options
+
+    view = NS(
+        athlete='A:field-01', team='A', role='field', x=50.0, y=95.5,
+        attack_sign=1, own_goal_x=0.0, holds_ball=True, own_held=False,
+        own_mass_kg=226.0, own_balance_load=0.0,
+        body=NS(vx=6.0, vy=0.5, z=0.0, height=2.39, reach=1.2, maximum_speed=10.0, acceleration=8.0, braking=9.0),
+        paired_fixes=('contact_layer',), contact_layer=True,
+        status_indicators=(), own_skills=(('agility', 0.8), ('strength', 0.7), ('balance', 0.7), ('ball_handling', 0.7)),
+        body_height=(), body_reach=(),
+    )
+    threat = Track('B:field-01', 'B', 'field', 52.0, 94.0, -3.0, 1.0, 9900)
+    base = ActionIntent('i2', 'd', 'A:field-01', 'carry', None, (60.0, 95.5), None, None, 10000)
+    opts = carrier_contact_options(view, None, (threat,), base, base_carry_value=2.5)
+    dodge = next(o for o in opts if o.label == 'contact:dodge')
+    assert dodge.intent.aim[1] <= 94.0, dodge.intent.aim
+    # Anchor neutrality: best contact option must not exceed plain carry_anchor
+    assert max(o.value for o in opts) <= 2.5 + 1e-6
+
+
+def test_r5_quick_pass_rejects_long_bombs_and_covered_catch_point():
+    """QUICK interception fix: reject >22m bombs and receivers running into a defender at catch point."""
+    view = NS(
+        athlete='A:field-01', team='A', role='field', x=45.0, y=50.0,
+        attack_sign=1, own_goal_x=0.0, holds_ball=True, own_held=False,
+        body=NS(vx=0.0, vy=0.0, z=0.0, height=2.39, reach=1.2, maximum_speed=10.0, acceleration=8.0, braking=9.0),
+        paired_fixes=('quick_game',), quick_game=True,
+        play_directive=('QUICK_READ', None, ('A:field-02', 'A:field-03')),
+        own_control_ms=400, status_indicators=(), delivered_ms=10000,
+        own_skills=(('ball_handling', 0.7),), max_throw_speed=55.0,
+        body_reach=(),
+    )
+    base = ActionIntent('i3', 'd', 'A:field-01', 'carry', None, (55.0, 50.0), None, None, 10000)
+    far_mate = Track('A:field-02', 'A', 'field', 71.0, 50.0, 4.0, 0.0, 9950)
+    assert quick_pass_option(view, None, (far_mate,), base) is None
+
+    short_mate = Track('A:field-03', 'A', 'field', 55.0, 55.0, 6.0, 0.0, 9950)
+    waiting_def = Track('B:field-01', 'B', 'field', 59.5, 55.0, 0.0, 0.0, 9950)
+    assert quick_pass_option(view, None, (short_mate, waiting_def), base) is None
+
+
+def test_r5_lane_reading_does_not_inflate_above_plain_carry():
+    """D3: non-called lane_reading gap ray must include baseline offset so it steers carries without inflating over passes."""
+    from native import cognition_rb3 as RB
+
+    view = NS(
+        athlete='A:field-01', team='A', role='field', x=50.0, y=50.0,
+        attack_sign=1, own_goal_x=0.0, holds_ball=True, own_held=False,
+        body=NS(vx=5.0, vy=0.0, z=0.0, height=2.39, reach=1.2, maximum_speed=10.0, acceleration=8.0, braking=9.0),
+        paired_fixes=('lane_reading',), lane_reading=True,
+        play_directive=None, cognition='native-rb/3', rb319='', body_reach=(),
+    )
+    base = ActionIntent('i4', 'd', 'A:field-01', 'carry', None, (62.0, 50.0), None, None, 10000)
+    opt = lane_reading_option(view, None, (), base)
+    assert opt is not None and opt.label == 'carry_lane_gap'
+    plain_val, _ = RB.carry_value(view, [], (62.0, 50.0))
+    assert opt.value < plain_val, (opt.value, plain_val)
