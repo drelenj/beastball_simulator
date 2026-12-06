@@ -1,0 +1,8 @@
+72 drives per arm: R-50 FREE/MAN, R-50 BLOCK/FREE, R-opp30 FREE/BASE_ZONE, 12 seeds x 2 mirrors each
+switches                                                                         pts      passes  freezes fumble%
+none                                                                      0.54±0.16  0.36±0.06     0.40   0.11
+sustained_block                                                           0.99±0.20  0.31±0.06     0.31   0.11
+lane_reading                                                              0.97±0.20  0.29±0.06     0.50   0.10
+contact_layer                                                             1.01±0.20  0.31±0.06     0.31   0.04
+lane_plays,quick_game                                                     0.54±0.16  0.36±0.06     0.40   0.11
+sustained_block,lane_plays,lane_reading,quick_game,contact_layer          0.50±0.15  0.22±0.05     0.67   0.15

@@ -1,0 +1,166 @@
+===== OLD
+-- N 1 interception 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+     409 control                car=A:field-11 ball=[45.8, 50.0, 1.5] {"player": "A:field-11"}
+    2105 c3_hold_start          car=A:field-11 ball=[56.6, 51.9, 1.5] {"actor": "B:field-11", "target": "A:field-11", "region": "lower", "release_preparation_observed": false, "start_ms": 62704.118, "pass_open_observed": false}
+    2209 handoff_start          car=A:field-11 ball=[57.2, 51.8, 1.5] {"giver": "A:field-11", "receiver": "A:field-05", "command_id": "native/62809/A:field-11/obs/259/decision/intent/command", "due_ms": 62959}
+    2559 handoff_start          car=A:field-11 ball=[58.1, 51.1, 1.5] {"giver": "A:field-11", "receiver": "A:field-05", "command_id": "native/63159/A:field-11/obs/285/decision/intent/command", "due_ms": 63309}
+    2709 block_engaged          car=A:field-11 ball=[58.2, 51.0, 1.5] {"blocker": "A:field-04", "target": "B:field-03", "intent_id": "native/63309/A:field-04/obs/293/decision/intent"}
+    2709 c3_hold_start          car=A:field-11 ball=[58.3, 51.0, 1.5] {"actor": "B:field-03", "target": "A:field-11", "region": "lower", "release_preparation_observed": false, "start_ms": 63309.0, "pass_open_observed": false}
+    2809 handoff_start          car=A:field-11 ball=[58.3, 51.0, 1.5] {"giver": "A:field-11", "receiver": "A:field-08", "command_id": "native/63409/A:field-11/obs/311/decision/intent/command", "due_ms": 63559}
+    2959 control                car=A:field-08 ball=[59.7, 49.7, 1.5] {"player": "A:field-08"}
+    2959 handoff_complete       car=A:field-08 ball=[59.7, 49.7, 1.5] {"giver": "A:field-11", "receiver": "A:field-08", "command_id": "native/63409/A:field-11/obs/311/decision/intent/command", "relative_hand_mps": 5.803000741703531, "secure_probability": 1.0, "point": [
+    3059 block_shed             car=A:field-08 ball=[60.1, 49.5, 1.5] {"blocker": "A:field-04", "target": "B:field-03", "duration_ms": 350}
+    3059 handoff_start          car=A:field-08 ball=[60.1, 49.5, 1.5] {"giver": "A:field-08", "receiver": "A:field-07", "command_id": "native/63659/A:field-08/obs/323/decision/intent/command", "due_ms": 63809}
+    3059 block_engaged          car=A:field-08 ball=[60.1, 49.5, 1.5] {"blocker": "A:field-04", "target": "B:field-03", "intent_id": "native/63659/A:field-04/obs/319/decision/intent"}
+    3159 block_shed             car=A:field-08 ball=[60.6, 49.3, 1.5] {"blocker": "A:field-04", "target": "B:field-03", "duration_ms": 100}
+    3209 block_engaged          car=A:field-08 ball=[60.9, 49.3, 1.5] {"blocker": "A:field-04", "target": "B:field-03", "intent_id": "native/63659/A:field-04/obs/319/decision/intent"}
+    3209 control                car=A:field-07 ball=[62.9, 48.7, 1.5] {"player": "A:field-07"}
+    3209 handoff_complete       car=A:field-07 ball=[62.9, 48.7, 1.5] {"giver": "A:field-08", "receiver": "A:field-07", "command_id": "native/63659/A:field-08/obs/323/decision/intent/command", "relative_hand_mps": 4.213660782988948, "secure_probability": 1.0, "point": [
+    3309 block_shed             car=A:field-07 ball=[63.1, 48.8, 1.5] {"blocker": "A:field-04", "target": "B:field-03", "duration_ms": 100}
+    3309 handoff_start          car=A:field-07 ball=[63.1, 48.8, 1.5] {"giver": "A:field-07", "receiver": "A:field-06", "command_id": "native/63909/A:field-07/obs/345/decision/intent/command", "due_ms": 64059}
+    3659 handoff_start          car=A:field-07 ball=[62.9, 49.2, 1.5] {"giver": "A:field-07", "receiver": "A:field-01", "command_id": "native/64259/A:field-07/obs/373/decision/intent/command", "due_ms": 64409}
+    3809 control                car=A:field-01 ball=[61.6, 49.9, 1.5] {"player": "A:field-01"}
+    3809 handoff_complete       car=A:field-01 ball=[61.6, 49.9, 1.5] {"giver": "A:field-07", "receiver": "A:field-01", "command_id": "native/64259/A:field-07/obs/373/decision/intent/command", "relative_hand_mps": 5.424175557288289, "secure_probability": 1.0, "point": [
+    3909 handoff_start          car=A:field-01 ball=[62.0, 49.5, 1.5] {"giver": "A:field-01", "receiver": "A:field-02", "command_id": "native/64509/A:field-01/obs/393/decision/intent/command", "due_ms": 64659}
+    4059 control                car=A:field-02 ball=[62.2, 50.1, 1.5] {"player": "A:field-02"}
+    4059 handoff_complete       car=A:field-02 ball=[62.2, 50.1, 1.5] {"giver": "A:field-01", "receiver": "A:field-02", "command_id": "native/64509/A:field-01/obs/393/decision/intent/command", "relative_hand_mps": 7.520348158347355, "secure_probability": 0.9999999999999
+    4259 handoff_start          car=A:field-02 ball=[61.8, 49.4, 1.5] {"giver": "A:field-02", "receiver": "A:field-07", "command_id": "native/64859/A:field-02/obs/420/decision/intent/command", "due_ms": 65009}
+    4409 control                car=A:field-07 ball=[63.8, 48.5, 1.5] {"player": "A:field-07"}
+    4409 handoff_complete       car=A:field-07 ball=[63.8, 48.5, 1.5] {"giver": "A:field-02", "receiver": "A:field-07", "command_id": "native/64859/A:field-02/obs/420/decision/intent/command", "relative_hand_mps": 2.156255322831877, "secure_probability": 1.0, "point": [
+    4509 handoff_start          car=A:field-07 ball=[63.9, 48.4, 1.5] {"giver": "A:field-07", "receiver": "A:field-03", "command_id": "native/65109/A:field-07/obs/451/decision/intent/command", "due_ms": 65259}
+    4859 handoff_start          car=A:field-07 ball=[63.9, 48.4, 1.5] {"giver": "A:field-07", "receiver": "A:field-10", "command_id": "native/65459/A:field-07/obs/478/decision/intent/command", "due_ms": 65609}
+    5009 control                car=A:field-10 ball=[63.7, 48.8, 1.5] {"player": "A:field-10"}
+    5009 handoff_complete       car=A:field-10 ball=[63.7, 48.8, 1.5] {"giver": "A:field-07", "receiver": "A:field-10", "command_id": "native/65459/A:field-07/obs/478/decision/intent/command", "relative_hand_mps": 3.0027398568813366, "secure_probability": 1.0, "point": 
+    5109 handoff_start          car=A:field-10 ball=[63.5, 48.8, 1.5] {"giver": "A:field-10", "receiver": "A:field-02", "command_id": "native/65709/A:field-10/obs/506/decision/intent/command", "due_ms": 65859}
+    5259 control                car=A:field-02 ball=[63.0, 47.8, 1.5] {"player": "A:field-02"}
+    5259 handoff_complete       car=A:field-02 ball=[63.0, 47.8, 1.5] {"giver": "A:field-10", "receiver": "A:field-02", "command_id": "native/65709/A:field-10/obs/506/decision/intent/command", "relative_hand_mps": 1.6528039616826913, "secure_probability": 1.0, "point": 
+    5459 handoff_start          car=A:field-02 ball=[63.0, 47.8, 1.5] {"giver": "A:field-02", "receiver": "A:field-07", "command_id": "native/66059/A:field-02/obs/525/decision/intent/command", "due_ms": 66209}
+    5609 control                car=A:field-07 ball=[63.6, 47.8, 1.5] {"player": "A:field-07"}
+    5609 handoff_complete       car=A:field-07 ball=[63.6, 47.8, 1.5] {"giver": "A:field-02", "receiver": "A:field-07", "command_id": "native/66059/A:field-02/obs/525/decision/intent/command", "relative_hand_mps": 1.9347170938947986, "secure_probability": 1.0, "point": 
+    5709 handoff_start          car=A:field-07 ball=[63.6, 47.7, 1.5] {"giver": "A:field-07", "receiver": "A:field-11", "command_id": "native/66309/A:field-07/obs/555/decision/intent/command", "due_ms": 66459}
+    5709 c3_hold_start          car=A:field-07 ball=[63.6, 47.6, 1.5] {"actor": "B:field-11", "target": "A:field-07", "region": "lower", "release_preparation_observed": false, "start_ms": 66309.0, "pass_open_observed": false}
+    5859 block_engaged          car=A:field-07 ball=[63.6, 47.6, 1.5] {"blocker": "B:field-08", "target": "A:field-02", "intent_id": "native/66459/B:field-08/obs/572/decision/intent"}
+    5859 control                car=A:field-11 ball=[63.1, 45.8, 1.5] {"player": "A:field-11"}
+    5859 handoff_complete       car=A:field-11 ball=[63.1, 45.8, 1.5] {"giver": "A:field-07", "receiver": "A:field-11", "command_id": "native/66309/A:field-07/obs/555/decision/intent/command", "relative_hand_mps": 3.140591442128248, "secure_probability": 1.0, "point": [
+    5959 block_shed             car=A:field-11 ball=[63.3, 45.5, 1.5] {"blocker": "B:field-08", "target": "A:field-02", "duration_ms": 100}
+    6359 c3_hold_start          car=A:field-11 ball=[65.7, 43.2, 1.5] {"actor": "B:field-03", "target": "A:field-11", "region": "lower", "release_preparation_observed": false, "start_ms": 66959.0, "pass_open_observed": false}
+    6459 block_engaged          car=A:field-11 ball=[65.7, 43.2, 1.5] {"blocker": "B:field-08", "target": "A:field-07", "intent_id": "native/67059/B:field-08/obs/623/decision/intent"}
+    6559 block_shed             car=A:field-11 ball=[66.2, 42.7, 1.5] {"blocker": "B:field-08", "target": "A:field-07", "duration_ms": 100}
+    7159 arrow_release          car=A:field-11 ball=[67.9, 40.0, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 1, "velocity": [-239.51739131328526, -64.27312834784644, -31.628851241545988], "origin": [105.0, 50.0, 6.71072]}
+    7359 arrow_miss             car=A:field-11 ball=[69.0, 37.4, 1.5] {"arrow": 1, "position": [33.57376599228341, 30.83317674507986, 0]}
+    7359 arrow_outcome          car=A:field-11 ball=[69.0, 37.4, 1.5] {"arrow": 1, "outcome": "miss"}
+    8709 release                car=None ball=[75.5, 25.4, 1.5] {"player": "A:field-11", "kind": "pass", "forced": false, "velocity": [37.81455111195359, 41.88131632164545, 2.2367491557139303], "target": "A:field-09", "origin": {"rule": "airborne_last_plant", "foo
+    9290 control                car=B:keeper-01 ball=[96.1, 50.0, 1.9] {"player": "B:keeper-01"}
+-- N 2 interception 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+    1941 control                car=A:field-11 ball=[36.1, 50.1, 1.5] {"player": "A:field-11"}
+    2691 release                car=None ball=[37.0, 50.7, 1.5] {"player": "A:field-11", "kind": "pass", "forced": false, "velocity": [52.403128746174325, -3.8652091423882373, 2.396382713053388], "target": "A:field-08", "origin": {"rule": "one_planted", "foot": "L
+    3176 control                car=B:field-03 ball=[56.3, 50.0, 1.5] {"player": "B:field-03"}
+    3477 handoff_start          car=B:field-03 ball=[56.3, 50.0, 1.5] {"giver": "B:field-03", "receiver": "B:field-11", "command_id": "native/64077/B:field-03/obs/361/decision/intent/command", "due_ms": 64227}
+    3627 control                car=B:field-11 ball=[57.6, 50.0, 1.5] {"player": "B:field-11"}
+    3627 handoff_complete       car=B:field-11 ball=[57.6, 50.0, 1.5] {"giver": "B:field-03", "receiver": "B:field-11", "command_id": "native/64077/B:field-03/obs/361/decision/intent/command", "relative_hand_mps": 3.5664063141477382, "secure_probability": 1.0, "point": 
+-- N 3 score 3
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+     409 control                car=A:field-11 ball=[45.8, 50.0, 1.5] {"player": "A:field-11"}
+    2109 handoff_start          car=A:field-11 ball=[53.6, 54.4, 1.5] {"giver": "A:field-11", "receiver": "A:field-04", "command_id": "native/62709/A:field-11/obs/246/decision/intent/command", "due_ms": 62859}
+    2155 c3_hold_start          car=A:field-11 ball=[54.6, 55.1, 1.5] {"actor": "B:field-11", "target": "A:field-11", "region": "lower", "release_preparation_observed": false, "start_ms": 62754.881, "pass_open_observed": false}
+    2259 control                car=A:field-04 ball=[56.5, 57.1, 1.5] {"player": "A:field-04"}
+    2259 handoff_complete       car=A:field-04 ball=[56.5, 57.1, 1.5] {"giver": "A:field-11", "receiver": "A:field-04", "command_id": "native/62709/A:field-11/obs/246/decision/intent/command", "relative_hand_mps": 3.9538519773167526, "secure_probability": 1.0, "point": 
+    3659 arrow_release          car=A:field-04 ball=[71.3, 63.1, 1.5] {"player": "B:archer-01", "target": "A:field-04", "arrow": 1, "velocity": [-227.97727776427013, 96.30336822513097, -35.38392419853483], "origin": [105.0, 50.0, 6.71072]}
+    3759 arrow_miss             car=A:field-04 ball=[74.1, 62.7, 1.5] {"arrow": 1, "position": [59.54092127419316, 69.20306462398122, 0]}
+    3759 arrow_outcome          car=A:field-04 ball=[74.1, 62.7, 1.5] {"arrow": 1, "outcome": "miss"}
+    5109 release                car=None ball=[90.4, 57.7, 1.5] {"player": "A:field-04", "kind": "shot", "forced": false, "velocity": [38.240035324662585, -41.19611072040702, -3.4209669346677796], "target": null, "origin": {"rule": "one_planted", "foot": "R", "ori
+    5439 goal                   car=None ball=[100.1, 51.5, 1.8] {"team": "A", "points": 3, "method": "release", "release_distance": 12.281586121008827, "band": "10_to20"}
+-- N 4 other_turnover 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+     409 control                car=A:field-11 ball=[45.8, 50.0, 1.5] {"player": "A:field-11"}
+    3859 release                car=None ball=[79.8, 56.3, 1.5] {"player": "A:field-11", "kind": "pass", "forced": false, "velocity": [-58.56803240568805, 6.236095785408863, 2.6544284586215423], "target": "A:field-01", "origin": {"rule": "one_planted", "foot": "R"
+===== NEW
+-- N 1 out_of_bounds 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+     409 control                car=A:field-11 ball=[45.8, 50.0, 1.5] {"player": "A:field-11"}
+    3609 arrow_release          car=A:field-11 ball=[75.3, 68.8, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 1, "velocity": [-201.48002029213964, 143.6708210818517, -35.55976086457199], "origin": [105.0, 50.0, 6.71072]}
+    3709 arrow_geometry_impact  car=A:field-11 ball=[77.3, 69.8, 1.5] {"arrow": 1, "target": "A:field-11", "panel": true}
+    3749 release                car=None ball=[77.3, 69.8, 1.5] {"player": "A:field-11", "kind": "loose", "forced": true, "velocity": [13.604752577873406, 6.8993692018473, 0.0], "target": null, "origin": {"rule": "airborne_last_plant", "foot": "L", "origin": [75.6
+    3749 freeze                 car=None ball=[77.3, 69.8, 1.5] {"player": "A:field-11", "arrow": 1, "until": 69349, "immune_until": 79349, "was_carrier": true}
+    3749 arrow_outcome          car=None ball=[77.3, 69.8, 1.5] {"arrow": 1, "shooter": "B:archer-01", "intended": "A:field-11", "struck": "A:field-11", "outcome": "hit", "late_reason": null}
+    5138 contact_decision       car=None ball=[88.8, 75.7, 0.3] {"actor": "A:field-02", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip
+    5138 contact_decision       car=None ball=[88.8, 75.7, 0.3] {"actor": "B:field-08", "team": "B", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.263, "contact:avoid": 1.282, "contact:hip
+    5438 contact_decision       car=None ball=[89.5, 76.0, 0.1] {"actor": "B:field-08", "team": "B", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.263, "contact:avoid": 1.282, "contact:hip
+    5624 control                car=A:field-04 ball=[91.7, 76.3, 1.5] {"player": "A:field-04"}
+    6575 release                car=None ball=[93.1, 81.9, 1.5] {"player": "A:field-04", "kind": "pass", "forced": false, "velocity": [4.080618487197615, -57.08760831580296, 1.5110078583618192], "target": "A:field-05", "origin": {"rule": "both_planted_nearer_goal"
+    6694 control                car=A:field-05 ball=[94.2, 75.1, 1.5] {"player": "A:field-05"}
+    8144 boundary               car=None ball=[100.4, 69.7, 1.5] {"crossing": [99.61473223203409, 69.72965126224942], "last_touch": "A", "carrier": "A:field-05"}
+-- N 2 fumble 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+    1209 contact_decision       car=None ball=[37.9, 50.0, 0.7] {"actor": "A:field-08", "team": "A", "domain": "offball", "chosen": "play:BLOCK", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey"
+    1209 contact_decision       car=None ball=[37.9, 50.0, 0.7] {"actor": "B:field-11", "team": "B", "domain": "offball", "chosen": "pursue", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey": 1.
+    1309 block_engaged          car=None ball=[37.4, 50.0, 0.6] {"blocker": "A:field-08", "target": "B:field-11", "intent_id": "native/61809/A:field-08/obs/165/decision/intent"}
+    1509 contact_decision       car=None ball=[36.3, 50.0, 0.1] {"actor": "A:field-08", "team": "A", "domain": "offball", "chosen": "play:BLOCK", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey"
+    1509 contact_decision       car=None ball=[36.3, 50.0, 0.1] {"actor": "B:field-11", "team": "B", "domain": "offball", "chosen": "play:MAN", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey": 
+    1709 block_engaged          car=None ball=[35.8, 50.0, 0.3] {"blocker": "A:field-06", "target": "B:field-09", "intent_id": "native/62109/A:field-06/obs/189/decision/intent"}
+    1809 contact_decision       car=None ball=[35.6, 50.0, 0.3] {"actor": "A:field-06", "team": "A", "domain": "offball", "chosen": "play:BLOCK", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey"
+    1809 contact_decision       car=None ball=[35.6, 50.0, 0.3] {"actor": "A:field-08", "team": "A", "domain": "offball", "chosen": "play:BLOCK", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey"
+    1809 contact_decision       car=None ball=[35.6, 50.0, 0.3] {"actor": "B:field-11", "team": "B", "domain": "offball", "chosen": "play:MAN", "offered": {"contact:offball_push": 1.276, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey": 
+    1932 block_shed             car=None ball=[35.3, 50.0, 0.1] {"blocker": "A:field-08", "target": "B:field-11", "duration_ms": 623, "outcome": "stalemate", "drive_back_m": 0.0}
+    1941 control                car=A:field-11 ball=[36.1, 50.1, 1.5] {"player": "A:field-11"}
+    2142 block_shed             car=A:field-11 ball=[35.8, 50.5, 1.5] {"blocker": "A:field-06", "target": "B:field-09", "duration_ms": 433, "outcome": "stalemate", "drive_back_m": 0.0}
+    5441 arrow_release          car=A:field-11 ball=[73.1, 72.8, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 1, "velocity": [-192.93430357959542, 155.8061302600082, -31.635490760502957], "origin": [105.0, 50.0, 6.71072]}
+    5641 arrow_miss             car=A:field-11 ball=[77.8, 74.3, 1.5] {"arrow": 1, "position": [47.46526049723366, 96.46278526485791, 0]}
+    5641 arrow_outcome          car=A:field-11 ball=[77.8, 74.3, 1.5] {"arrow": 1, "outcome": "miss"}
+    7741 arrow_release          car=A:field-11 ball=[98.1, 84.0, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 2, "velocity": [-45.75592246184383, 243.3237970802826, -34.6399384251647], "origin": [105.0, 50.0, 6.71072]}
+    7841 arrow_miss             car=A:field-11 ball=[98.5, 86.5, 1.5] {"arrow": 2, "position": [95.87618686492245, 98.51920224598979, 0]}
+    7841 arrow_outcome          car=A:field-11 ball=[98.5, 86.5, 1.5] {"arrow": 2, "outcome": "miss"}
+    9841 arrow_release          car=A:field-11 ball=[98.8, 97.2, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 3, "velocity": [-33.216706133508346, 246.45919894533253, -25.58346514577619], "origin": [105.0, 50.0, 6.71072]}
+    9941 arrow_geometry_impact  car=A:field-11 ball=[98.8, 97.1, 1.5] {"arrow": 3, "target": "B:field-03", "panel": true}
+   10025 arrow_outcome          car=A:field-11 ball=[98.8, 97.1, 1.5] {"arrow": 3, "shooter": "B:archer-01", "intended": "A:field-11", "struck": "B:field-03", "outcome": "inert", "late_reason": "teammate"}
+   10041 c3_hold_start          car=A:field-11 ball=[98.8, 97.0, 1.5] {"actor": "B:field-03", "target": "A:field-11", "region": "lower", "release_preparation_observed": false, "start_ms": 70641.0, "pass_open_observed": false}
+   12771 release                car=None ball=[98.8, 97.0, 1.5] {"player": "A:field-11", "kind": "loose", "forced": true, "velocity": [0.0, 0.0, 0], "target": null, "origin": {"rule": "both_planted_nearer_goal", "foot": "L", "origin": [98.213, 96.984], "pelvis": [
+   12771 strip                  car=None ball=[98.8, 97.0, 1.5] {"actor": "B:field-03", "target": "A:field-11"}
+   12779 control                car=A:field-11 ball=[98.8, 97.0, 1.5] {"player": "A:field-11"}
+   12780 c3_hold_start          car=A:field-11 ball=[98.8, 97.0, 1.5] {"actor": "B:field-03", "target": "A:field-11", "region": "upper", "release_preparation_observed": false, "start_ms": 73380.0, "pass_open_observed": false}
+   13379 block_engaged          car=A:field-11 ball=[98.8, 97.0, 1.5] {"blocker": "B:field-11", "target": "A:field-08", "intent_id": "native/73879/B:field-11/obs/1212/decision/intent"}
+   13579 block_shed             car=A:field-11 ball=[98.8, 97.0, 1.5] {"blocker": "B:field-11", "target": "A:field-08", "duration_ms": 200, "outcome": "overpowered", "drive_back_m": 0.0}
+   15779 arrow_release          car=A:field-11 ball=[98.8, 97.0, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 4, "velocity": [-36.8841627526993, 245.92730484866107, -25.677213008933116], "origin": [105.0, 50.0, 6.71072]}
+   15879 arrow_geometry_impact  car=A:field-11 ball=[98.8, 97.0, 1.5] {"arrow": 4, "target": "A:field-11", "panel": true}
+   15970 release                car=None ball=[98.8, 97.0, 1.5] {"player": "A:field-11", "kind": "loose", "forced": true, "velocity": [0.0, 0.0, 0.0], "target": null, "origin": {"rule": "both_planted_nearer_goal", "foot": "L", "origin": [98.213, 96.984], "pelvis":
+   15970 freeze                 car=None ball=[98.8, 97.0, 1.5] {"player": "A:field-11", "arrow": 4, "until": 81570, "immune_until": 91570, "was_carrier": true}
+   15970 arrow_outcome          car=None ball=[98.8, 97.0, 1.5] {"arrow": 4, "shooter": "B:archer-01", "intended": "A:field-11", "struck": "A:field-11", "outcome": "hit", "late_reason": null}
+   16057 control                car=B:field-03 ball=[98.0, 96.7, 1.5] {"player": "B:field-03"}
+-- N 3 fumble 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+     409 control                car=A:field-11 ball=[45.8, 50.0, 1.5] {"player": "A:field-11"}
+    1809 block_engaged          car=A:field-11 ball=[52.7, 53.1, 1.5] {"blocker": "A:field-08", "target": "B:field-11", "intent_id": "native/62409/A:field-08/obs/217/decision/intent"}
+    2109 block_shed             car=A:field-11 ball=[56.1, 55.6, 1.5] {"blocker": "A:field-08", "target": "B:field-11", "duration_ms": 300, "outcome": "stalemate", "drive_back_m": 0.0}
+    2609 block_engaged          car=A:field-11 ball=[63.4, 60.4, 1.5] {"blocker": "B:field-09", "target": "A:field-08", "intent_id": "native/63209/B:field-09/obs/286/decision/intent"}
+    2909 block_shed             car=A:field-11 ball=[67.9, 63.4, 1.5] {"blocker": "B:field-09", "target": "A:field-08", "duration_ms": 300, "outcome": "drive_back", "drive_back_m": 0.13}
+    3009 arrow_release          car=A:field-11 ball=[69.3, 64.4, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 1, "velocity": [-225.05787518430122, 103.90834613343266, -32.43467930074596], "origin": [105.0, 50.0, 6.71072]}
+    3109 arrow_geometry_impact  car=A:field-11 ball=[71.6, 65.9, 1.5] {"arrow": 1, "target": "A:field-11", "panel": true}
+    3161 release                car=None ball=[71.6, 65.9, 1.5] {"player": "A:field-11", "kind": "loose", "forced": true, "velocity": [15.357731336901935, 10.203652293311157, 0.0], "target": null, "origin": {"rule": "airborne_last_plant", "foot": "R", "origin": [6
+    3161 freeze                 car=None ball=[71.6, 65.9, 1.5] {"player": "A:field-11", "arrow": 1, "until": 68761, "immune_until": 78761, "was_carrier": true}
+    3161 arrow_outcome          car=None ball=[71.6, 65.9, 1.5] {"arrow": 1, "shooter": "B:archer-01", "intended": "A:field-11", "struck": "A:field-11", "outcome": "hit", "late_reason": null}
+    3350 contact_decision       car=None ball=[74.5, 67.8, 1.3] {"actor": "A:field-10", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip
+    4850 contact_decision       car=None ball=[85.5, 75.1, 0.1] {"actor": "A:field-10", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip
+    5150 contact_decision       car=None ball=[86.1, 75.5, 0.1] {"actor": "A:field-10", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.263, "contact:avoid": 1.282, "contact:hip
+    5450 contact_decision       car=None ball=[86.6, 75.8, 0.1] {"actor": "A:field-10", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.263, "contact:avoid": 1.282, "contact:hip
+    5696 control                car=B:field-01 ball=[86.0, 76.2, 1.5] {"player": "B:field-01"}
+-- N 4 out_of_bounds 0
+       0 restart_release        car=None ball=[50.0, 50.0, 1.5] {"taker": "A:field-08", "target": "A:field-11", "team": "A", "restart_id": "1/2", "velocity": [-12.282035255645422, 0.0, 2.324136394251182]}
+     409 control                car=A:field-11 ball=[45.8, 50.0, 1.5] {"player": "A:field-11"}
+    3609 arrow_release          car=A:field-11 ball=[77.6, 70.2, 1.5] {"player": "B:archer-01", "target": "A:field-11", "arrow": 1, "velocity": [-196.20399243642325, 150.6264455262605, -36.27212786882591], "origin": [105.0, 50.0, 6.71072]}
+    3709 arrow_geometry_impact  car=A:field-11 ball=[79.4, 70.4, 1.5] {"arrow": 1, "target": "A:field-11", "panel": true}
+    3743 release                car=None ball=[79.4, 70.4, 1.5] {"player": "A:field-11", "kind": "loose", "forced": true, "velocity": [13.913936625133125, 1.8337045505287246, 0.0], "target": null, "origin": {"rule": "airborne_last_plant", "foot": "R", "origin": [7
+    3743 freeze                 car=None ball=[79.4, 70.4, 1.5] {"player": "A:field-11", "arrow": 1, "until": 69343, "immune_until": 79343, "was_carrier": true}
+    3743 arrow_outcome          car=None ball=[79.4, 70.4, 1.5] {"arrow": 1, "shooter": "B:archer-01", "intended": "A:field-11", "struck": "A:field-11", "outcome": "hit", "late_reason": null}
+    3932 contact_decision       car=None ball=[82.0, 70.7, 1.3] {"actor": "A:field-05", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip
+    4032 contact_decision       car=None ball=[83.4, 70.9, 1.1] {"actor": "B:field-09", "team": "B", "domain": "offball", "chosen": "play:ZONE", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip_jockey":
+    4232 contact_decision       car=None ball=[86.2, 71.2, 0.3] {"actor": "A:field-05", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip
+    4532 contact_decision       car=None ball=[88.3, 71.5, 0.6] {"actor": "A:field-07", "team": "A", "domain": "offball", "chosen": "contact:offball_stab", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:h
+    4832 contact_decision       car=None ball=[90.2, 71.8, 0.3] {"actor": "A:field-07", "team": "A", "domain": "offball", "chosen": "contact:hip_jockey", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.264, "contact:avoid": 1.282, "contact:hip
+    4832 contact_decision       car=None ball=[90.2, 71.8, 0.3] {"actor": "B:field-11", "team": "B", "domain": "offball", "chosen": "contact:offball_push", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.263, "contact:avoid": 1.282, "contact:h
+    5232 contact_decision       car=None ball=[91.5, 71.9, 0.2] {"actor": "B:field-03", "team": "B", "domain": "offball", "chosen": "pursue", "offered": {"contact:offball_push": 1.275, "contact:offball_stab": 1.263, "contact:avoid": 1.282, "contact:hip_jockey": 1.
+    5559 control                car=A:field-01 ball=[93.2, 72.0, 1.5] {"player": "A:field-01"}
+    7209 release                car=None ball=[99.3, 72.3, 1.5] {"player": "A:field-01", "kind": "shot", "forced": false, "velocity": [2.7233579452645564, -56.18486594468218, -0.4886633902365085], "target": null, "origin": {"rule": "one_planted", "foot": "R", "ori
+    7309 contact_decision       car=None ball=[99.6, 66.6, 1.4] {"actor": "B:field-09", "team": "B", "domain": "defender_block", "chosen": "contact:disengage", "offered": {"contact:shed:rip": 3.03, "contact:shed:swim": 3.109, "contact:shed:spin": 3.249, "contact:f
+    7496 boundary               car=None ball=[100.1, 56.1, 0.9] {"crossing": [100.1075, 56.15555057938943], "last_touch": "A", "carrier": null}
