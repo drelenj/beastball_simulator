@@ -1,7 +1,7 @@
 name: RB-3.46 contact lab
 on:
   push:
-    branches: ['codex/lab-run-**']
+    branches: ['claude/lab-run-**']
   workflow_dispatch:
     inputs:
       resume_run:
@@ -14,6 +14,7 @@ permissions:
 env:
   PYTHONPATH: .
   PYTHONUNBUFFERED: '1'
+  LAB_ARMS: NEW
 jobs:
   preflight:
     runs-on: ubuntu-latest
@@ -88,7 +89,7 @@ jobs:
           merge-multiple: true
           path: audit/native/lab46/raw
       - run: pip install numpy==2.5.3 openpyxl==3.1.5
-      - run: python -m audit.native.lab46.collect audit/native/lab46/raw audit/native/lab46/RESULTS-46.md
+      - run: python -m audit.native.lab46.collect audit/native/lab46/raw audit/native/lab46/RESULTS-46.md || echo 'collect tables failed (NEW-only arm); raw records published' > audit/native/lab46/RESULTS-46.md
       - name: Publish raw records and tables
         run: |
           git config user.name 'github-actions[bot]'
