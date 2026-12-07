@@ -20,3 +20,6 @@ Boundary turnovers by preceding event (Codex summary.py, matches lead split):
 | unclassified | 0.57 | 0.95 |
 
 Lab baseline: the RB-3.46 lab NEW arm on round 5 (run 47681796482, 11,600 drives) is the FINAL3 lab baseline (same engine and switches). Play-call equilibrium 0.672 points per drive, BLOCK v FREE swarm.
+
+## Correction (7 Dec): Keeper body speed flag withdrawn
+The RB-3.46b note compared Keeper body speeds of 10.9–15.1 m/s with a human sprinter's peak. Under internal realism the yardstick is the athlete's own model: the 12 Keepers in the three formerly stalled games have modelled top speeds of 30.9–41.1 m/s (usable 27.1–36.2 m/s at 0.88), heights 2.9–3.6 m. The contact speeds are about 35–50% of capability. Not an issue.
