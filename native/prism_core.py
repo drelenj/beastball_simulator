@@ -386,6 +386,14 @@ def carrier(menu, view, belief, tracks, base, record):
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
+    if paired.enabled(view, 'target_first'):
+        # One pass and one handoff option compete in the carrier menu: the receiver is chosen first
+        # (same rating-scaled error), so the number of teammates cannot bias pass-vs-carry by chance.
+        for prefix in ('pass:', 'handoff:'):
+            group = [option for option in choices if option.label.startswith(prefix)]
+            if len(group) > 1:
+                pick = menu.choose('carrier_' + prefix[:-1] + '_target', group)
+                choices = [option for option in choices if not option.label.startswith(prefix) or option is pick]
     selected = menu.choose('carrier', choices)
     _record_contact_decision(record, 'carrier', choices, selected)
     picked = selected.intent
