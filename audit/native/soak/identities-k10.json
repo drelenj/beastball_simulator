@@ -38,5 +38,15 @@
     "state_hash": "8fef91420802c731655d2f4c59dcedac3accde07cefdec046f5252390a2004e5",
     "trace_hash": "9c58d15de4642bb45413dbd120f3541b25f071d38eb1ed9554724e0e804cd268",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
+  "FINAL3_K10_SL": {
+    "config_digest": "d11b6eed6c37b54acd97b60485579082027ba0da7ebbed28aec587d62bc42f75",
+    "score": {
+      "A": 79,
+      "B": 81
+    },
+    "state_hash": "4e7fbf5a31d48801e6b5bb475171b74760aee8a32ee4bc9ae3315fc1271e39f6",
+    "trace_hash": "4f76f4caf7d15cd2ea32cd366c77f20126ee5a2ae77c9cb5bd32b54538b51594",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   }
 }

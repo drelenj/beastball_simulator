@@ -190,13 +190,13 @@ def _clamp(v, lo, hi):
     return lo if v < lo else hi if v > hi else v
 
 
-def position_from_belief(view, ref_x, defending):
+def position_from_belief(view, ref_x, defending, carrier_xy=None):
     # Provenance 761dca5; Native has no role/slot anchors.
     fresh = tuple(t for t in view.tracks if view.delivered_ms-t.captured_ms<=2000)
     ball = next((t for t in fresh if t.entity==BALL),None)
     mode = 'none' if view.signals.passive_team is None else 'att' if view.signals.passive_team==view.team else 'def'
     return choose_position(view.x,view.y,view.own_goal_x,view.attack_sign,view.zone_radius,
-                           (ball.x,ball.y) if ball else None,None,mode,
+                           (ball.x,ball.y) if ball else None,carrier_xy,mode,
                            tuple((t.x,t.y) for t in fresh if t.team==view.team),
                            tuple((t.x,t.y) for t in fresh if t.team not in (view.team,'ball')),view.policy)[0]
 
@@ -502,7 +502,10 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
                 options.append(('pursue', BALL, (round(px, 3), round(py, 3)),
                                 round(4. - .05 * mine + owned_effect(view, pursuit, 1., agent=pursuit), 6)))
         elif carrier[1] == view.team:
-            aim = position_from_belief(view, ball.x, False)
+            # support_lane: the open-lane-from-the-carrier term (pos_lane) needs the carrier's believed position;
+            # the held ball is at the carrier, so the believed ball position stands for it.
+            aim = position_from_belief(view, ball.x, False,
+                                       (ball.x, ball.y) if 'support_lane' in getattr(view, 'paired_fixes', ()) else None)
             lead = owned_effect(view, 'playmaking', 5., agent='playmaking') if view.registry_ratings else 0.
             if lead:
                 aim = (_clamp(aim[0] + lead * sg, 1., 99.), aim[1])
