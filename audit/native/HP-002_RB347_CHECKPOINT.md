@@ -4,17 +4,17 @@
 
 1. Native records possession moments for the field-position table. The carrier can use expected points to compare carrying, shooting, passing and handing off. The support-lane fix has its own switch.
 2. The scenario carrier runs into open space ahead of a sideways pass and values an exchange to an equally pressured teammate below holding the ball. The observer and the two new behaviour switches are opt-in.
-3. The 210-game training fit, full-match references and lane comparison are pending.
-4. The two new configurations depend on the fitted table and its SHA-256 pin.
+3. The table is fitted from all 210 games. The two new full-match references and lane comparison are pending.
+4. The reference workflow is running the full-match gates for the two new configurations.
 5. Review the formulas and use the pinned configurations once the training and replay gates finish.
 
 | Work | Status | Evidence |
 | --- | --- | --- |
 | VALUE-1A observational records | DESIGN COMPLETE / IMPLEMENTED / TESTED | Observer scenario. Full-match identity reproduced. |
-| VALUE-1A fitting | DESIGN COMPLETE / IMPLEMENTED / TESTED | Deterministic fixture and lookup. Full training fit pending. |
+| VALUE-1A fitting | DESIGN COMPLETE / IMPLEMENTED / TESTED | Full fit from all 210 games. The independent refit is part of the reference workflow. |
 | VALUE-1B carrier menu | DESIGN COMPLETE / IMPLEMENTED / TESTED | Two controlled scenarios at 1.00 and 0.70. Full-match reference and lane checks pending. |
 | Support lane | DESIGN COMPLETE / IMPLEMENTED | Applied the two source-file changes from `84b086312788c38fd272496cbc7c57c454999102`. |
-| League fit and config references | IMPLEMENTED | Workflows running. |
+| League fit and config references | IMPLEMENTED | Training collection and fit complete. Reference games running. |
 
 Parent `78e57427ed80037f6058e281e3b16f08a5ac3833`. Local and workflow runtime CPython 3.13.5. Source branch `codex/rb-3-47`. Training run [48426733728](https://github.com/drelenj/beastball_simulator/actions/runs/48426733728). The first submission used Ubuntu 26.04 and could not install CPython 3.13.5. The training and replay jobs use Ubuntu 24.04. Replay run [48428227087](https://github.com/drelenj/beastball_simulator/actions/runs/48428227087).
 
@@ -47,7 +47,23 @@ The same league table is loaded before kickoff and stamped into the config diges
 | b. Legacy rows unchanged | Six legacy rows and the pinned FINAL3_K10 full-match identity reproduced. |
 | c. Observer identity with flag on | Passed with 1,663 samples. Exact hashes in `value/gates/observer.txt`. |
 | d. Deterministic fitter | Fixture passed. Two fits on the full schedule are required. |
-| e. Controlled carrier choices | Both passed at 1.00. At 0.70 both chose carry in these fixtures. See `value/gates/scenarios.txt`. |
-| f. Determinism, one lane vs four, two games | Waiting for the training table. |
+| e. Controlled carrier choices | Both passed at 1.00 using the fitted table. At 0.70 both chose carry. See `value/gates/fitted-scenarios.txt`. |
+| f. Determinism, one lane vs four, two games | Running with the fitted table. |
 
 No canon questions arose. Catch and reach probabilities are planning estimates. The full-match effect of using the table remains to be measured.
+
+
+## Training table
+
+All 210 games finished with invariants passed and no missing records. The 342,882 moments populated 612 cells across the four lookup levels. Singletons have no sample SE.
+
+| Fields retained | Cells | Samples per cell | SE range (points) |
+| --- | ---: | ---: | ---: |
+| Distance, tackles, lateral, clock, pressure | 324 | 1–28,666 | 0.000000–1.000000 |
+| Distance, tackles, lateral, clock | 167 | 1–36,197 | 0.000000–0.635959 |
+| Distance, tackles, lateral | 86 | 1–36,213 | 0.000000–0.143709 |
+| Distance, tackles | 35 | 1–44,344 | 0.000000–0.065239 |
+
+SHA-256 `88725071f1345dd74a6eb7c6e2ed9d1a744e47eec39291e247bcb26caa8b89c4`.
+
+The raw schedule, compressed games and fit output are under `audit/native/value/soak/` on evidence commit [b2120fb9ba64d355ce6e773a2c017a39b48ec574](https://github.com/drelenj/beastball_simulator/tree/b2120fb9ba64d355ce6e773a2c017a39b48ec574/audit/native/value/soak).

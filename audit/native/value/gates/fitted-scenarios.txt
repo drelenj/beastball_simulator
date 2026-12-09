@@ -1,0 +1,4 @@
+1.00 carry:=1.035031 pass:A1=0.739659 choice=carry
+1.00 retain:=0.624837 handoff:A1=0.294551 choice=carry
+0.70 carry:=1.035031 pass:A1=0.739659 choice=carry
+0.70 retain:=0.624837 handoff:A1=0.294551 choice=carry
