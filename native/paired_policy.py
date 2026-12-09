@@ -17,7 +17,7 @@ def opponents(view, tracks):
                  t.role in ('field', 'keeper') and t.entity not in view.signals.immune)
 
 
-def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0):
+def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, details=False):
     """Minimum anticipated horizontal separation from reachable defender discs.
 
     Use the low-arc projectile estimate; reach growth represents a possible
@@ -27,14 +27,14 @@ def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0):
     dx, dy = aim[0]-view.x, aim[1]-view.y
     distance = hypot(dx, dy)
     if distance < .05 or speed <= 0.:
-        return -1.
+        return (-1., None, None) if details else -1.
     sx, sy = dx/distance, dy/distance
     hand = .62 * view.body.height if view.body else 1.6
     dz = height-hand
     v2 = speed*speed
     det = v2*v2-GRAVITY*(GRAVITY*distance*distance+2*dz*v2)
     if det < 0.:
-        return -1.
+        return (-1., None, None) if details else -1.
     tan = (GRAVITY*distance*distance+2*dz*v2)/(distance*(v2+sqrt(det)))
     planar = speed / sqrt(1+tan*tan)
     # First-order flight time with the public quadratic drag coefficient.
@@ -48,6 +48,7 @@ def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0):
     fallback = view.body.reach if view.body else rb.ACQ_DEFAULT_REACH_M
     uncertainty = .12 + .40*(1-focus) + .30*(1-instinct)
     closest = 10.-uncertainty
+    closest_fraction = 1.
     for other in defenders:
         age = max(0., (view.delivered_ms-other.captured_ms)/1000)
         radius = sizes.get(other.entity, fallback) + rb.ACQ_RADIUS_M + rb.ACQ_EXTRA_M
@@ -66,7 +67,10 @@ def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0):
             elapsed = windup + flight*f
             reachable = radius + .5 * rb.TYPICAL_ACCEL * elapsed*elapsed
             margin = hypot(px-f*vx,py-f*vy)-reachable
-            closest = min(closest,margin)
+            if margin < closest:
+                closest, closest_fraction = margin, f
+    if details:
+        return closest, flight, (view.x + closest_fraction * dx, view.y + closest_fraction * dy)
     return closest
 
 

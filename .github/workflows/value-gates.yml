@@ -1,0 +1,82 @@
+name: VALUE-1B exact replay gates
+
+on:
+  push:
+    branches: [codex/value-check-47-1]
+
+permissions:
+  contents: write
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Retrieve training evidence and verify the fit independently
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r fit_run < audit/native/value/training-run.txt
+          gh run watch "$fit_run" --exit-status --interval 30
+          ref="codex/value-results-$fit_run"
+          git fetch --depth=1 origin "$ref"
+          git archive FETCH_HEAD audit/native/value/soak | tar xf -
+          dest=audit/native/value/soak
+          python -m audit.native.value.fit --full-schedule "$dest/games" /tmp/value_table.json | tee /tmp/fit.txt
+          cmp /tmp/value_table.json "$dest/value_table.json"
+          cp /tmp/value_table.json audit/native/value/value_table.json
+          sha256sum /tmp/value_table.json | cut -d' ' -f1 > audit/native/value/value_table.sha256
+      - name: Run named reference games and repeat the two-game schedule with four lanes
+        run: |
+          python -m audit.native.soak.run --value-moments --game ga-s01 play FINAL3_K10 out/baseline 0 1 &
+          baseline=$!
+          python -m audit.native.soak.run --game ga-s01 play FINAL3_K10_V1 out/v1 0 1 &
+          v1=$!
+          python -m audit.native.soak.run --game ga-s01 --game ga-s02 play FINAL3_K10_V1SL out/single 0 1 &
+          single=$!
+          wait "$baseline"
+          wait "$v1"
+          wait "$single"
+          pids=()
+          for lane in 0 1 2 3; do
+            python -m audit.native.soak.run --game ga-s01 --game ga-s02 play FINAL3_K10_V1SL "out/shard-$lane" "$lane" 4 &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          mkdir -p out/multi/games
+          cp out/shard-*/games/*.json.gz out/multi/games/
+          python -m audit.native.value.verify out | tee out/verify.txt
+      - name: Publish verification results
+        if: always()
+        run: |
+          mkdir -p audit/native/value/verification
+          shopt -s nullglob
+          for source in baseline v1 single multi; do
+            if test -d "out/$source"; then
+              cp -r "out/$source" audit/native/value/verification/
+            fi
+          done
+          for record in out/verify.txt out/identities.json /tmp/fit.txt; do
+            if test -f "$record"; then
+              cp "$record" audit/native/value/verification/
+            fi
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f audit/native/value/verification
+          for file in audit/native/value/value_table.json audit/native/value/value_table.sha256; do
+            if test -f "$file"; then git add "$file"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Verify VALUE-1B, run ${{ github.run_id }}"
+            git push origin "HEAD:refs/heads/codex/value-check-results-${{ github.run_id }}"
+          fi

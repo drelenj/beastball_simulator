@@ -26,10 +26,13 @@ DRILL_DIR = BOOK.parent.parent / 'drill2'
 DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/drill-v2.json'
 CONTACT_SWITCHES = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
 FINAL3 = (*FINAL2, *CONTACT_SWITCHES)
+VALUE_DIR = BOOK.parent.parent / 'value'
+VALUE_ARMS = {'FINAL3_K10_V1': (*FINAL3, 'value_carrier'),
+              'FINAL3_K10_V1SL': (*FINAL3, 'value_carrier', 'support_lane')}
 DEFAULT_CONFIG = 'FINAL3_K10'
 DEFAULT_TEAMS = ('Garvian Guardians', 'Ala Apex')
 CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
-           'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
+           'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS, **VALUE_ARMS}
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
@@ -53,7 +56,7 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10',*VALUE_ARMS) and K10_IDENTITIES.is_file():
         identities = json.loads(K10_IDENTITIES.read_text())
         name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10'}.get(config_name,config_name)
         if name in identities:
@@ -87,7 +90,11 @@ def schedule():
 
 def match_inputs(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, *, book=None):
     rosters = load_nbl_workbook(book or BOOK, teams, technical='explicit')
-    cfg = config(rosters, CONFIGS[cfg_name])
+    artifacts = {}
+    if cfg_name in VALUE_ARMS:
+        artifacts = dict(possession_values_path=str(VALUE_DIR / 'value_table.json'),
+                         possession_values_sha256=(VALUE_DIR / 'value_table.sha256').read_text().strip())
+    cfg = config(rosters, CONFIGS[cfg_name], **artifacts)
     if sha256(Path(book or BOOK).read_bytes()).hexdigest() == HISTORICAL_BOOK_SHA:
         cfg = replace(cfg, neutral_snap_hold=False)
     if cfg_name in DRILL_ARMS:
@@ -121,6 +128,7 @@ def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None, val
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--value-moments', action='store_true')
+    parser.add_argument('--game', action='append', help='play only this schedule ID; repeat to select more')
     parser.add_argument('--book',type=Path,default=BOOK)
     parser.add_argument('command',choices=('preflight','play','status','summary'))
     parser.add_argument('arguments',nargs='*',metavar='[CONFIG] [OUT] [SHARD SHARDS]')
@@ -152,6 +160,11 @@ def main(argv):
         return 0
     games_dir = out / 'games'; games_dir.mkdir(parents=True, exist_ok=True)
     games = schedule()
+    if args.game:
+        unknown = set(args.game) - {game['id'] for game in games}
+        if cmd != 'play' or unknown:
+            parser.error(f'--game is for play and requires known game IDs: {sorted(unknown)}')
+        games = [game for game in games if game['id'] in args.game]
     (out / 'schedule.json').write_text(json.dumps(games, ensure_ascii=False, indent=1) + '\n')
     if cmd == 'play':
         workbook_sha = sha256(args.book.read_bytes()).hexdigest()

@@ -52,6 +52,11 @@ class RulebookPort(NativePort):
         self.paired_fixes = tuple(name for name in ('pass_clearance','carry_finish','fresh_takedown','boundary_guard')
                                   if getattr(config, f'rb332_{name}', False))
         self.paired_fixes += getattr(config,'rb333',())
+        self.possession_values = None
+        if 'value_carrier' in self.paired_fixes:
+            from native.possession_values import read_values
+
+            self.possession_values = read_values(config.possession_values_path, config.possession_values_sha256)
         path = getattr(config,'drill_values_path',None)
         if 'drill_v2' in self.paired_fixes:
             if path is None or not config.drill_values_sha256:

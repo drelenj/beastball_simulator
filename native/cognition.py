@@ -190,13 +190,13 @@ def _clamp(v, lo, hi):
     return lo if v < lo else hi if v > hi else v
 
 
-def position_from_belief(view, ref_x, defending):
+def position_from_belief(view, ref_x, defending, carrier_xy=None):
     # Provenance 761dca5; Native has no role/slot anchors.
     fresh = tuple(t for t in view.tracks if view.delivered_ms-t.captured_ms<=2000)
     ball = next((t for t in fresh if t.entity==BALL),None)
     mode = 'none' if view.signals.passive_team is None else 'att' if view.signals.passive_team==view.team else 'def'
     return choose_position(view.x,view.y,view.own_goal_x,view.attack_sign,view.zone_radius,
-                           (ball.x,ball.y) if ball else None,None,mode,
+                           (ball.x,ball.y) if ball else None,carrier_xy,mode,
                            tuple((t.x,t.y) for t in fresh if t.team==view.team),
                            tuple((t.x,t.y) for t in fresh if t.team not in (view.team,'ball')),view.policy)[0]
 
@@ -288,7 +288,7 @@ def archer_target_legal(t, view, now):
             not in_own_zone(view.team,t.x,t.y,view) and now-t.captured_ms<=700)
 
 
-def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
+def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False, carrier_values=None):
     if belief.observation_id != view.observation_id:
         raise ValueError('belief/view provenance mismatch')
     COM.plan_hooks(view, belief)
@@ -405,7 +405,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
             options = [o for o in options if o[0] != 'carry']
             if view.cognition == 'native-rb/3':      # RB-3.12 B-5: carry and pass valued by cognition_rb3.carrier_options
                 from .cognition_rb3 import carrier_options
-                carrier_vals = carrier_options(view, fresh, carry_opt[2] if carry_opt else None, sg, belief.max_track_age_ms)
+                carrier_vals = carrier_options(view, fresh, carry_opt[2] if carry_opt else None, sg, belief.max_track_age_ms, values=carrier_values)
             else:
                 carrier_vals = _m1_options(view, fresh, carrier, 'carrier', carry_target=carry_opt[2] if carry_opt else None)
             for k, t, a, v in carrier_vals:
@@ -435,8 +435,15 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
                         tf = min(1.2, hypot(a[0] - view.x, a[1] - view.y) / 27.)
                         a = (_clamp(a[0] + rt.vx * tf, 2, 98), _clamp(a[1] + rt.vy * tf, 2, 98))
                 if k in ('carry', 'pass', 'handoff'):
-                    options.append((k, t, (round(a[0], 3), round(a[1], 3)),
-                                    round(v + (4. if view.role == 'keeper' and k == 'pass' else 0.), 6)))
+                    aim = (round(a[0], 3), round(a[1], 3))
+                    if carrier_values is not None:
+                        v = carrier_values.transfer(t, aim) if k == 'pass' else v
+                    elif view.role == 'keeper' and k == 'pass':
+                        v += 4.
+                    options.append((k, t, aim, round(v, 6)))
+            if carrier_values is not None:
+                options = [(k, t, a, carrier_values.shoot(plan) if k == 'shoot'
+                            else carrier_values.carry(None) if k == 'retain' else v) for k, t, a, v in options]
     elif view.role == 'keeper':
         gx = view.own_goal_x
         if bx is None:
@@ -502,7 +509,10 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
                 options.append(('pursue', BALL, (round(px, 3), round(py, 3)),
                                 round(4. - .05 * mine + owned_effect(view, pursuit, 1., agent=pursuit), 6)))
         elif carrier[1] == view.team:
-            aim = position_from_belief(view, ball.x, False)
+            # support_lane: the open-lane-from-the-carrier term (pos_lane) needs the carrier's believed position;
+            # the held ball is at the carrier, so the believed ball position stands for it.
+            aim = position_from_belief(view, ball.x, False,
+                                       (ball.x, ball.y) if 'support_lane' in getattr(view, 'paired_fixes', ()) else None)
             lead = owned_effect(view, 'playmaking', 5., agent='playmaking') if view.registry_ratings else 0.
             if lead:
                 aim = (_clamp(aim[0] + lead * sg, 1., 99.), aim[1])
@@ -653,12 +663,12 @@ def view_from_json(d):
     return AthleteView(**v), BeliefState(**b)
 
 
-def decide(view, belief, *, learned_values=None):
+def decide(view, belief, *, learned_values=None, possession_values=None):
     """All Native semantic commands. The view names its own decision set."""
     if view.cognition == 'native-rb/3':
         if view.core_entropy is not None:
             from . import prism_core
-            return prism_core.decide(view, belief, learned_values=learned_values)
+            return prism_core.decide(view, belief, learned_values=learned_values, possession_values=possession_values)
         from . import cognition_v3, cognition_rb3
         if view.registry_ratings:
             view = replace(view, prism_agent=PRISM.select_agent(view, belief, registry_rating))

@@ -358,13 +358,14 @@ def pass_value(view, c, opps, pressured, max_age_ms=2000, *, handoff=False):
     space = min([hypot(o.x - c.x, o.y - c.y) for o in opps] + [10.])
     v = (PASS_BASE + PASS_GAIN_W * gain + PASS_CLEAR_W * (min(margin, 10.) - PASS_CLEAR_BASE)
          + (PASS_SPACE_W + C.owned_effect(view, 'playmaking', .10, agent='playmaking')) * (space - PASS_SPACE_BASE) - PASS_DIST_W * dist
-         + (PRESSURED_BONUS if pressured and space >= PRESSURED_SPACE_M else 0.)
+         + (PRESSURED_BONUS if pressured and space >= PRESSURED_SPACE_M
+            and not paired.enabled(view, 'value_carrier') else 0.)
          - (BACKWARD_W * abs(gain) if gain < 0 and not pressured else 0.)
          - zone_clock_penalty(view, c, max_age_ms))
     return round(v, 6), gain, margin
 
 
-def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
+def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000, *, values=None):
     """RB/3 carry and pass options for the ball carrier: [(kind, target, aim, value)], in the M1 tuple form.
     carry_aim None (a Keeper) means no carry option. Pure: own belief tracks (`fresh`), own body, own feedback."""
     opps = [t for t in fresh if t.team not in (view.team, 'ball') and t.role != 'archer']
@@ -377,6 +378,14 @@ def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
     if carry_aim is not None and rb319_has(view, 'A2'):
         carry_aim = keep_in(view, carry_aim)          # RB-3.19 A2
     for c in mates:
+        if values is not None:
+            aim = (c.x, c.y)
+            distance = hypot(c.x - view.x, c.y - view.y)
+            if PASS_MIN_M <= distance <= PASS_MAX_M:
+                speed = values.speed(c.entity, distance)
+                if not rb319_has(view, 'A4') or pass_exit_s(view, c, speed) >= PASS_EXIT_MIN_S:
+                    passes.append(('pass', c.entity, aim, values.transfer(c.entity, aim)))
+            continue
         r = pass_value(view, c, opps, pressured, max_age_ms)
         if r is None:
             continue
@@ -385,7 +394,8 @@ def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
             continue
         passes.append(('pass', c.entity, (c.x, c.y), v))
     if carry_aim is not None:
-        best_aim, best_v = carry_aim, carry_value(view, opps, carry_aim)[0]
+        evaluate = values.carry if values is not None else lambda aim: carry_value(view, opps, aim)[0]
+        best_aim, best_v = carry_aim, evaluate(carry_aim)
         dx, dy = carry_aim[0] - view.x, carry_aim[1] - view.y
         L = hypot(dx, dy)
         if pressured and not passes and L > 1e-9:       # pressured with no safe pass: look for a lateral way out
@@ -400,7 +410,7 @@ def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
                 aim = (round(_clamp(view.x + (dx * c_ - dy * s_) / L * ESCAPE_LEN_M), 3), round(_clamp(view.y + (dx * s_ + dy * c_) / L * ESCAPE_LEN_M), 3))
                 if rb319_has(view, 'A2'):
                     aim = keep_in(view, aim)
-                v_ = carry_value(view, opps, aim)[0]
+                v_ = evaluate(aim)
                 key = (v_, -toward(*aim))
                 if key[0] > best_key[0] + 1e-9 or (abs(key[0] - best_key[0]) <= 1e-9 and key[1] > best_key[1] + 1e-9):
                     best_aim, best_v, best_key = aim, v_, key
@@ -419,12 +429,15 @@ def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
                 continue
             faster = view.attack_sign * (mate.vx - view.body.vx) >= HANDOFF_FASTER_MS
             backward = view.attack_sign * (mate.x - view.x) < 0
-            if not (pressured or faster) or (backward and not pressured):
+            if values is None and (not (pressured or faster) or (backward and not pressured)):
                 continue                                                  # B1 (RB-3.19, restored in RB-3.21): pressured, or the receiver is clearly faster; never back unless pressured
             hb = getattr(view, 'handed_by', None)
             if hb is not None and hb[0] == mate.entity and hb[1] < HANDBACK_MS:
                 continue                                                  # RB-3.20b: no immediate hand-back
-            value, _, _ = pass_value(view, mate, opps, pressured, max_age_ms, handoff=True)
+            if values is not None:
+                value = values.transfer(mate.entity, (mate.x, mate.y), handoff=True)
+            else:
+                value, _, _ = pass_value(view, mate, opps, pressured, max_age_ms, handoff=True)
             out.append(('handoff', mate.entity, (mate.x, mate.y), value))
     return out
 

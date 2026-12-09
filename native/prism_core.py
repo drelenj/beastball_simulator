@@ -268,7 +268,7 @@ def _record_contact_decision(record, domain, options, selected):
     )
 
 
-def carrier(menu, view, belief, tracks, base, record):
+def carrier(menu, view, belief, tracks, base, record, *, values=None):
     near = min((t for t in tracks if t.role == 'field' and t.team != view.team
                 and t.entity not in view.signals.immune),
                key=lambda t: (hypot(t.x - view.x, t.y - view.y), t.entity), default=None)
@@ -282,7 +282,9 @@ def carrier(menu, view, belief, tracks, base, record):
     choices = [exchange] if exchange is not None else []
     lane_opt = lane_reading_option(view, belief, tracks, base)
     if lane_opt is not None:
-        if routes:
+        if values is not None:
+            lane_opt = replace(lane_opt, value=values.carry(lane_opt.intent.aim))
+        elif routes:
             if paired.enabled(view, 'carry_value'):
                 lane_val = paired.continuation_points(lane_opt.value, carry_scale=view.ladder_data[1] / 5.)
             elif paired.enabled(view, 'carry_seven'):
@@ -293,7 +295,11 @@ def carrier(menu, view, belief, tracks, base, record):
         choices.append(lane_opt)
     quick_opt = quick_pass_option(view, belief, tracks, base)
     if quick_opt is not None:
-        if routes:
+        if values is not None:
+            quick_opt = replace(quick_opt, value=values.transfer(
+                quick_opt.intent.target, quick_opt.intent.aim,
+                speed=quick_opt.intent.speed, height=quick_opt.intent.height))
+        elif routes:
             if paired.enabled(view, 'carry_value'):
                 q_val = paired.continuation_points(quick_opt.value, carry_scale=view.ladder_data[1] / 5.)
             elif paired.enabled(view, 'carry_seven'):
@@ -311,8 +317,9 @@ def carrier(menu, view, belief, tracks, base, record):
         if kind == 'pass' and aim and not C.in_own_zone(view.team, view.x, view.y, view) and C.in_own_zone(view.team,*aim,view):
             continue
         intent = proposed(base, kind, target, aim)
-        value += SHOT_VALUE_OFFSET if kind == 'shoot' else 0.
-        if kind == 'pass' and pass_fix:
+        if values is None and kind == 'shoot':
+            value += SHOT_VALUE_OFFSET
+        if values is None and kind == 'pass' and pass_fix:
             speed = release_speed(hypot(aim[0]-view.x,aim[1]-view.y),view.max_throw_speed)
             if paired.enabled(view,"pass_speed"):
                 from .ladder import pass_target
@@ -322,16 +329,16 @@ def carrier(menu, view, belief, tracks, base, record):
                 continue
             value += .12 * min(6.,margin)
         if routes:
-            if paired.enabled(view, 'carry_value'):
+            if values is None and paired.enabled(view, 'carry_value'):
                 value = (paired.shot_points(view, RB.shot_plan(view, tracks), scoring_table=True)
                          if kind == 'shoot' else paired.continuation_points(
                              value, carry_scale=view.ladder_data[1] / 5.))
-            elif paired.enabled(view,'carry_seven'):
+            elif values is None and paired.enabled(view,'carry_seven'):
                 from .ladder import release_points
                 distance = hypot(100.-view.own_goal_x-view.x,50.-view.y)
                 reward = release_points(view,distance) if kind=='shoot' else view.ladder_data[1]
                 value = reward / (1+paired.exp(-max(-20.,min(20.,(value-3.)/2.))))
-            else:
+            elif values is None:
                 value = (paired.shot_points(view,RB.shot_plan(view,tracks)) if kind=='shoot'
                      else paired.continuation_points(value))
             if kind=='carry':
@@ -345,10 +352,11 @@ def carrier(menu, view, belief, tracks, base, record):
         if kind == 'carry':
             direct, _ = RB.carrier_to_goal(displayed(view), belief, intent, {})
             if direct != intent:
-                choices.append(Option(direct, value + GOAL_CARRY_VALUE, 'playmaking', 'carry_goal'))
+                direct_value = values.carry(direct.aim) if values is not None else value + GOAL_CARRY_VALUE
+                choices.append(Option(direct, direct_value, 'playmaking', 'carry_goal'))
         if kind == 'carry' and (gap < 4. or view.own_held):
-            choices.append(Option(replace(intent, technique='evade'), value + EVADE_PRESSURE_VALUE * max(0.,1-gap/4.),
-                                  'playmaking', 'evade'))
+            evasion_value = value if values is not None else value + EVADE_PRESSURE_VALUE * max(0.,1-gap/4.)
+            choices.append(Option(replace(intent, technique='evade'), evasion_value, 'playmaking', 'evade'))
     goal = 100. - view.own_goal_x
     if (view.role == 'field' and view.body and getattr(view,'rb3_carrier_moves_enabled',False)
             and abs(goal-view.x) <= view.body.reach + STRETCH_BELIEVED_RANGE_MARGIN and abs(view.y-50.) < view.goal_radius
@@ -370,7 +378,10 @@ def carrier(menu, view, belief, tracks, base, record):
         choices.extend(contact_opts)
     archer_opts = archer_draw_response_options(view, belief, tracks, base, base_carry_value=carry_anchor)
     if archer_opts:
-        choices.extend(archer_opts)
+        handback = getattr(view, 'handed_by', None) if values is not None else None
+        choices.extend(option for option in archer_opts if handback is None or
+                       option.intent.kind != 'handoff' or option.intent.target != handback[0]
+                       or handback[1] >= RB.HANDBACK_MS)
     if paired.enabled(view,'carrier_boundary'):
         from .turnovers import LOST_POSSESSION_VALUE, boundary_risk
         choices = [replace(option,value=LOST_POSSESSION_VALUE)
@@ -548,12 +559,12 @@ def future_course(belief, rating):
     return replace(belief, ball_course=replace(course, vy=course.vy * factor, vz=course.vz * factor))
 
 
-def decide(view, belief, *, selector=None, learned_values=None):
+def decide(view, belief, *, selector=None, learned_values=None, possession_values=None):
     raw_view, raw_belief = view, belief
     if paired.enabled(view,'projected_beliefs'):
         from .turnovers import planning_belief
         view, belief = planning_belief(view,belief)
-    intent, record = _decide(view,belief,selector=selector,learned_values=learned_values)
+    intent, record = _decide(view,belief,selector=selector,learned_values=learned_values, possession_values=possession_values)
     if intent.contact in ('wrap','takedown'):
         stages = {m['stage']:m['choice'] for m in record.get('core_menus',())}
         path = ('defender_baseline' if record.get('rb36') else
@@ -584,7 +595,7 @@ def directive_record(view, menu):
                 snap_flight=bool(getattr(view,'snap_flight_receiver',None)))
 
 
-def _decide(view, belief, *, selector=None, learned_values=None):
+def _decide(view, belief, *, selector=None, learned_values=None, possession_values=None):
     if view.observation_id != belief.observation_id:
         raise ValueError('belief/view provenance mismatch')
     baseline = displayed(view)
@@ -627,11 +638,16 @@ def _decide(view, belief, *, selector=None, learned_values=None):
                 Option(base,1.,'disruption','release'),
                 Option(replace(base,kind='continue_current'),ARCHER_WAIT_VALUE,'disruption','wait')]).intent
         return base, dict(record, core_menus=menu.records, prism_agent={'keeper':'goalkeeping','archer':'disruption'}.get(view.role,'playmaking'))
-    base, record = C._base_decide(baseline,belief,compact=True)
-    base = replace(base,period=view.signals.period)
     tracks = tuple(t for t in belief.tracks if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms)
+    values = None
+    if view.holds_ball and paired.enabled(view, 'value_carrier') and possession_values is not None:
+        from .value_carrier import CarrierValues
+
+        values = CarrierValues(possession_values, view, tracks)
+    base, record = C._base_decide(baseline,belief,compact=True,carrier_values=values)
+    base = replace(base,period=view.signals.period)
     if view.holds_ball:
-        intent, agent = carrier(menu,view,belief,tracks,base,record), 'playmaking'
+        intent, agent = carrier(menu,view,belief,tracks,base,record,values=values), 'playmaking'
     elif view.role == 'archer':
         eligible = {t.entity:t for t in tracks}
         options = [Option(proposed(base,k,t,a),value,'disruption',f'{k}:{t or ""}')

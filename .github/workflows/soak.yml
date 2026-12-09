@@ -15,7 +15,7 @@ on:
       config:
         description: Engine configuration to soak
         type: choice
-        options: [FINAL3_K10, FINAL3, FINAL2, FINAL2_K10, FINAL2_K10_CL, E1, FINAL2_C6A, FINAL2_C6B, FINAL2_D2, FINAL2_D2V, FINAL2_D2H, FINAL2_D2P]
+        options: [FINAL3_K10, FINAL3_K10_V1, FINAL3_K10_V1SL, FINAL3, FINAL2, FINAL2_K10, FINAL2_K10_CL, E1, FINAL2_C6A, FINAL2_C6B, FINAL2_D2, FINAL2_D2V, FINAL2_D2H, FINAL2_D2P]
         default: FINAL3_K10
       jobs:
         description: Number of parallel runners (each plays about 210 / (jobs x lanes) games per lane)

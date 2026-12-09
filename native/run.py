@@ -92,6 +92,7 @@ class MatchDriver:
             ids = (view.athlete, *remaining)
         next_dec, reaction_due = self.next_dec, self.reaction_due
         learned_values = getattr(port,'learned_values',None)
+        possession_values = getattr(port, 'possession_values', None)
         for index, pid in enumerate(ids):
             if prepared is not None and index == 0:
                 view, belief = prepared[:2]
@@ -106,7 +107,9 @@ class MatchDriver:
                 view=replace(view,release_cue=getattr(getattr(s.players[pid],'native_intent',None),'target',None),
                              release_cue_ms=release_times.get(pid))
             if select is None:
-                if learned_values is None or not (view.holds_ball or
+                if possession_values is not None and view.holds_ball:
+                    intent, record = cognition.decide(view, belief, possession_values=possession_values)
+                elif learned_values is None or not (view.holds_ball or
                         view.role == 'archer' and 'drill_v2' in port.paired_fixes):
                     intent, record = cognition.decide(view, belief)
                 else:

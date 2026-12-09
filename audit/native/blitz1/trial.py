@@ -30,7 +30,7 @@ CATCH_ARMS = {
 PARITY_ARMS = ('G2a', 'G2b', 'G3a', 'G3b')
 
 
-def config(rosters, switches=()):
+def config(rosters, switches=(), **artifacts):
     # Construct exactly the named E1 record, including its original switch ordering.
     flags=[flag for rung in match.STAGES for flag in rung]
     flags[flags.index('carry_seven')]='carry_value'
@@ -42,7 +42,7 @@ def config(rosters, switches=()):
         rotation_rhythm='PLANNED',planned_rate_scale=match.TRIAL_SCALE,rb332_pass_clearance=True,
         rb332_boundary_guard=True,rb332_fresh_takedown=True,rb332_carry_finish=True,
         rb333=tuple(flags)+tuple(switches),tackles_per_possession=3,traction_scale=1.,archer_cycle=True,
-        archer_budget='period')
+        archer_budget='period', **artifacts)
 
 
 def play(game,book,arm,switches,limit=None):
