@@ -43,7 +43,7 @@ The same league table is loaded before kickoff and stamped into the config diges
 
 | Gate | Result |
 | --- | --- |
-| a. Full suite `pytest b1 native` | Running. |
+| a. Full suite `pytest b1 native` | 1,016 passed, 23 subtests passed in 689.34 s. See `value/gates/pytest.txt`. |
 | b. Legacy rows unchanged | Six legacy rows and the pinned FINAL3_K10 full-match identity reproduced. |
 | c. Observer identity with flag on | Passed with 1,663 samples. Exact hashes in `value/gates/observer.txt`. |
 | d. Deterministic fitter | Fixture passed. Two fits on the full schedule are required. |
