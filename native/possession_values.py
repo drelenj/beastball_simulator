@@ -29,6 +29,13 @@ class PossessionValues:
     cells: MappingProxyType
     pooled_mean: float
 
+    def __reduce__(self):
+        return self.from_cells, (self.digest, dict(self.cells), self.pooled_mean)
+
+    @classmethod
+    def from_cells(cls, digest, cells, pooled_mean):
+        return cls(digest, MappingProxyType(cells), pooled_mean)
+
     def value(self, distance_m, lateral_m, tackle_count, clock_ms, nearest_opponent_m):
         if tackle_count >= TACKLE_LIMIT or clock_ms <= 0:
             return 0.
@@ -57,4 +64,4 @@ def read_values(path, expected_sha):
             type(n) is not int or n <= 0 or not isfinite(mean) or mean < 0
             for n, mean in cells.values()):
         raise ValueError('invalid possession value cells')
-    return PossessionValues(digest, MappingProxyType(cells), pooled)
+    return PossessionValues.from_cells(digest, cells, pooled)

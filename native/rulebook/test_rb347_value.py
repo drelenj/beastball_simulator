@@ -1,8 +1,9 @@
 """Belief-only carrier preferences and read-only possession observations."""
-from dataclasses import replace
+from dataclasses import fields, replace
 import gzip
 from hashlib import sha256
 import json
+import pickle
 from types import MappingProxyType, SimpleNamespace
 
 import pytest
@@ -12,6 +13,7 @@ from audit.native.value.moments import ValueMoments
 from native import cognition, prism_lab
 from native.possession_values import PossessionValues, read_values
 from native.value_carrier import CarrierValues
+from .port import RulebookView
 
 
 def scene(rating, *, pressured=False):
@@ -20,9 +22,6 @@ def scene(rating, *, pressured=False):
     other = (cognition.Track('B1', 'B', 'field', 51., 52., 0., 0., 1000),) if pressured else ()
     view = replace(view, x=50., y=50., body=replace(view.body, x=50., y=50., vx=0.),
                    signals=replace(view.signals, possession_ms=30_000), core_entropy='value-lab')
-    from .port import RulebookView
-    from dataclasses import fields
-
     view = RulebookView(**{f.name: getattr(view, f.name) for f in fields(view)},
                         rb3_handoff_block_enabled=True, paired_fixes=('value_carrier',),
                         ladder_data=(400, 7, ((10, 2), (20, 3), (None, 4)), 3., (('A1', .7),), .43))
@@ -100,6 +99,7 @@ def test_fit_and_preloaded_table(tmp_path):
         read_values(str(artifact), 'wrong')
     model = read_values(str(artifact), sha256(data).hexdigest())
     artifact.unlink()
+    model = pickle.loads(pickle.dumps(model))
     assert model.value(15., 20., 0, 1000, 1.) == 1.  # Backs off through lateral.
     assert model.value(15., 20., 3, 1000, 1.) == 0.
     assert model.value(15., 20., 0, 0, 1.) == 0.
