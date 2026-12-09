@@ -1,0 +1,78 @@
+name: VALUE-1A possession samples
+
+on:
+  push:
+    branches: [codex/value-run-47-1]
+
+permissions:
+  contents: write
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: python -m audit.native.soak.run --value-moments preflight FINAL3_K10
+  play:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: |
+          pids=()
+          for lane in 0 1 2 3; do
+            shard=$((${{ matrix.job }} * 4 + lane))
+            python -m audit.native.soak.run --value-moments play FINAL3_K10 out "$shard" 80 &
+            pids+=("$!")
+          done
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: value-games-${{ matrix.job }}
+          path: out/games/
+          retention-days: 7
+  collect:
+    needs: play
+    if: always() && needs.play.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: value-games-*
+          merge-multiple: true
+          path: audit/native/value/soak/games
+      - run: |
+          dest=audit/native/value/soak
+          python -m audit.native.soak.run status FINAL3_K10 "$dest" | tee "$dest/status.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$dest"
+          git commit -m "VALUE-1A possession samples, run ${{ github.run_id }}"
+          git push origin "HEAD:refs/heads/codex/value-results-${{ github.run_id }}"

@@ -100,19 +100,27 @@ def match_inputs(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, *, book=None):
     return cfg, rosters
 
 
-def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None):
+def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None, value_moments=False):
     cfg, rosters = match_inputs(cfg_name, teams, book=book)
     driver = Build(seed, cfg, rosters).create(record=False)
     driver.enable_stats()
+    if value_moments:
+        from audit.native.value.moments import ValueMoments
+
+        observer = ValueMoments(driver.port.m.e)
     driver.play(None)
     r = driver.result()
     keep = ('status', 'invariants', 'score', 'trace_hash', 'state_hash', 'config_digest', 'box_score', 'events',
             'boundary', 'passes', 'keeper', 'unset', 'diagnosis', 'cpu_s', 'steps')
-    return {k: r[k] for k in keep if k in r}
+    row = {k: r[k] for k in keep if k in r}
+    if value_moments:
+        row['value_moments'] = observer.finish()
+    return row
 
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--value-moments', action='store_true')
     parser.add_argument('--book',type=Path,default=BOOK)
     parser.add_argument('command',choices=('preflight','play','status','summary'))
     parser.add_argument('arguments',nargs='*',metavar='[CONFIG] [OUT] [SHARD SHARDS]')
@@ -132,7 +140,7 @@ def main(argv):
             reference = preflight_reference(cfg_name,args.book)
         except ValueError as exc:
             parser.error(str(exc))
-        row = play(cfg_name, DEFAULT_TEAMS, 1, book=args.book)
+        row = play(cfg_name, DEFAULT_TEAMS, 1, book=args.book, value_moments=args.value_moments)
         ok = row['status']=='final' and row['invariants']=='passed' and all(row[k]==v for k,v in reference.items()
                  if k in ('score','trace_hash','state_hash','config_digest'))
         print('PREFLIGHT', 'PASS' if ok else 'FAIL', row['score'], row['trace_hash'], row['config_digest'], flush=True)
@@ -155,7 +163,7 @@ def main(argv):
             if path.exists() or path.with_suffix('.failed').exists():
                 continue
             try:
-                row = play(cfg_name, g['teams'], g['seed'], book=args.book)
+                row = play(cfg_name, g['teams'], g['seed'], book=args.book, value_moments=args.value_moments)
                 row.update(game_id=g['id'], teams=g['teams'], seed=g['seed'], config=cfg_name, workbook_sha256=workbook_sha)
                 tmp = path.with_suffix('.tmp')
                 tmp.write_bytes(gzip.compress(json.dumps(row, ensure_ascii=False).encode(), mtime=0)); tmp.replace(path)
