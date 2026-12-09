@@ -13,7 +13,7 @@ env:
 
 jobs:
   preflight:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
       - run: python -m audit.native.soak.run --value-moments preflight FINAL3_K10
   play:
     needs: preflight
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -55,7 +55,7 @@ jobs:
   collect:
     needs: play
     if: always() && needs.play.result != 'skipped'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -75,4 +75,11 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -f "$dest"
           git commit -m "VALUE-1A possession samples, run ${{ github.run_id }}"
+          git push origin "HEAD:refs/heads/codex/value-results-${{ github.run_id }}"
+      - name: Fit the complete training schedule
+        run: |
+          dest=audit/native/value/soak
+          python -m audit.native.value.fit --full-schedule "$dest/games" "$dest/value_table.json" | tee "$dest/fit.txt"
+          git add -f "$dest/value_table.json" "$dest/fit.txt"
+          git commit -m 'Fit possession values from all 210 games'
           git push origin "HEAD:refs/heads/codex/value-results-${{ github.run_id }}"
