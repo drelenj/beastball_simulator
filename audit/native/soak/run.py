@@ -143,12 +143,15 @@ def main(argv):
         parser.error(f'wrong number of arguments for {cmd}')
     if cfg_name not in CONFIGS:
         parser.error(f'unknown config {cfg_name}; choose from {sorted(CONFIGS)}')
+    play_options = {'book': args.book}
+    if args.value_moments:
+        play_options['value_moments'] = True
     if cmd == 'preflight':
         try:
             reference = preflight_reference(cfg_name,args.book)
         except ValueError as exc:
             parser.error(str(exc))
-        row = play(cfg_name, DEFAULT_TEAMS, 1, book=args.book, value_moments=args.value_moments)
+        row = play(cfg_name, DEFAULT_TEAMS, 1, **play_options)
         ok = row['status']=='final' and row['invariants']=='passed' and all(row[k]==v for k,v in reference.items()
                  if k in ('score','trace_hash','state_hash','config_digest'))
         print('PREFLIGHT', 'PASS' if ok else 'FAIL', row['score'], row['trace_hash'], row['config_digest'], flush=True)
@@ -176,7 +179,7 @@ def main(argv):
             if path.exists() or path.with_suffix('.failed').exists():
                 continue
             try:
-                row = play(cfg_name, g['teams'], g['seed'], book=args.book, value_moments=args.value_moments)
+                row = play(cfg_name, g['teams'], g['seed'], **play_options)
                 row.update(game_id=g['id'], teams=g['teams'], seed=g['seed'], config=cfg_name, workbook_sha256=workbook_sha)
                 tmp = path.with_suffix('.tmp')
                 tmp.write_bytes(gzip.compress(json.dumps(row, ensure_ascii=False).encode(), mtime=0)); tmp.replace(path)
