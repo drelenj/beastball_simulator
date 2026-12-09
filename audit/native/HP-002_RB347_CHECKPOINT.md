@@ -10,13 +10,13 @@
 
 | Work | Status | Evidence |
 | --- | --- | --- |
-| VALUE-1A observational records | DESIGN COMPLETE / IMPLEMENTED / TESTED | Observer scenario. Full-match identity pending. |
+| VALUE-1A observational records | DESIGN COMPLETE / IMPLEMENTED / TESTED | Observer scenario. Full-match identity reproduced. |
 | VALUE-1A fitting | DESIGN COMPLETE / IMPLEMENTED / TESTED | Deterministic fixture and lookup. Full training fit pending. |
 | VALUE-1B carrier menu | DESIGN COMPLETE / IMPLEMENTED / TESTED | Two controlled scenarios at 1.00 and 0.70. Full-match reference and lane checks pending. |
 | Support lane | DESIGN COMPLETE / IMPLEMENTED | Applied the two source-file changes from `84b086312788c38fd272496cbc7c57c454999102`. |
 | League fit and config references | IMPLEMENTED | Workflows running. |
 
-Parent `78e57427ed80037f6058e281e3b16f08a5ac3833`. Local and workflow runtime CPython 3.13.5. Source branch `codex/rb-3-47`. Training run [48426733728](https://github.com/drelenj/beastball_simulator/actions/runs/48426733728). The first submission used Ubuntu 26.04 and could not install CPython 3.13.5. The training and replay jobs use Ubuntu 24.04. Replay run [48427447591](https://github.com/drelenj/beastball_simulator/actions/runs/48427447591).
+Parent `78e57427ed80037f6058e281e3b16f08a5ac3833`. Local and workflow runtime CPython 3.13.5. Source branch `codex/rb-3-47`. Training run [48426733728](https://github.com/drelenj/beastball_simulator/actions/runs/48426733728). The first submission used Ubuntu 26.04 and could not install CPython 3.13.5. The training and replay jobs use Ubuntu 24.04. Replay run [48428227087](https://github.com/drelenj/beastball_simulator/actions/runs/48428227087).
 
 ## Observation and fitting
 
@@ -44,8 +44,8 @@ The same league table is loaded before kickoff and stamped into the config diges
 | Gate | Result |
 | --- | --- |
 | a. Full suite `pytest b1 native` | Running. |
-| b. Legacy rows unchanged | Six legacy rows reproduced. The FINAL3_K10 full-match identity is pending. |
-| c. Observer identity with flag on | Running. |
+| b. Legacy rows unchanged | Six legacy rows and the pinned FINAL3_K10 full-match identity reproduced. |
+| c. Observer identity with flag on | Passed with 1,663 samples. Exact hashes in `value/gates/observer.txt`. |
 | d. Deterministic fitter | Fixture passed. Two fits on the full schedule are required. |
 | e. Controlled carrier choices | Both passed at 1.00. At 0.70 both chose carry in these fixtures. See `value/gates/scenarios.txt`. |
 | f. Determinism, one lane vs four, two games | Waiting for the training table. |
