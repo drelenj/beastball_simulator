@@ -1,0 +1,6 @@
+rating 1.00 open carry=1.500000 pass=1.000000 chosen=carry
+.rating 0.70 open carry=1.500000 pass=1.000000 chosen=carry
+.rating 1.00 pressured hold=1.000000 handoff=0.471405 chosen=carry
+.rating 0.70 pressured hold=1.000000 handoff=0.471405 chosen=carry
+...
+6 passed in 0.81s
