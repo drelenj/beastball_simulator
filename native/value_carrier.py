@@ -73,7 +73,7 @@ class CarrierValues:
         return (pass_target(view, receiver, distance) if paired.enabled(view, 'pass_speed')
                 else release_speed(distance, view.max_throw_speed))
 
-    def transfer(self, receiver, aim, *, handoff=False, speed=None, height=1.6):
+    def transfer(self, receiver, aim, *, handoff=False):
         view = self.view
         track = self.known.get(receiver)
         if track is None or aim is None:
@@ -97,9 +97,9 @@ class CarrierValues:
             complete = gather * self.security(receiver, hands, miss)
             return complete * self.at(spot, elapsed, pressure=pressure) + (1. - complete) * LOOSE_VALUE
         distance = hypot(aim[0] - self.start[0], aim[1] - self.start[1])
-        speed = self.speed(receiver, distance) if speed is None else speed
+        speed = self.speed(receiver, distance)
         margin, flight, interception = paired.arrival_clearance(
-            view, aim, speed, height, self.opponents, details=True)
+            view, aim, speed, 1.6, self.opponents, details=True)
         if flight is None:
             return 0.
         wing = rb.LANE_MARGIN_M

@@ -282,9 +282,7 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
     choices = [exchange] if exchange is not None else []
     lane_opt = lane_reading_option(view, belief, tracks, base)
     if lane_opt is not None:
-        if values is not None:
-            lane_opt = replace(lane_opt, value=values.carry(lane_opt.intent.aim))
-        elif routes:
+        if routes:
             if paired.enabled(view, 'carry_value'):
                 lane_val = paired.continuation_points(lane_opt.value, carry_scale=view.ladder_data[1] / 5.)
             elif paired.enabled(view, 'carry_seven'):
@@ -295,11 +293,7 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
         choices.append(lane_opt)
     quick_opt = quick_pass_option(view, belief, tracks, base)
     if quick_opt is not None:
-        if values is not None:
-            quick_opt = replace(quick_opt, value=values.transfer(
-                quick_opt.intent.target, quick_opt.intent.aim,
-                speed=quick_opt.intent.speed, height=quick_opt.intent.height))
-        elif routes:
+        if routes:
             if paired.enabled(view, 'carry_value'):
                 q_val = paired.continuation_points(quick_opt.value, carry_scale=view.ladder_data[1] / 5.)
             elif paired.enabled(view, 'carry_seven'):
