@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 env:
   PYTHONPATH: ${{ github.workspace }}
@@ -26,7 +27,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           read -r fit_run < audit/native/value/training-run.txt
-          gh run watch "$fit_run" --exit-status --interval 30
+          while :; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$fit_run" --jq '.conclusion // .status')
+            if test "$state" = success; then break; fi
+            if [[ "$state" != queued && "$state" != in_progress && "$state" != requested && "$state" != waiting ]]; then
+              echo "Training fit did not finish successfully ($state)"
+              exit 1
+            fi
+            sleep 30
+          done
           ref="codex/value-results-$fit_run"
           git fetch --depth=1 origin "$ref"
           git archive FETCH_HEAD audit/native/value/soak | tar xf -
