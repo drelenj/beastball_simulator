@@ -1,0 +1,30 @@
+games 4 moments 6853 passes+handoffs 2353
+VALUE OF POSSESSION (expected points to end of possession) by distance to goal, tackle count 0/1/2
+    0- 10 m  1.87 (n 497)   2.63 (n 106)   1.98 (n  54)
+   10- 20 m  2.11 (n 893)   1.33 (n  27)   2.23 (n  35)
+   20- 30 m  2.44 (n 637)   3.27 (n  26)   1.62 (n  24)
+   30- 40 m  2.07 (n 428)   1.70 (n  27)   1.62 (n  21)
+   40- 50 m  1.65 (n 549)   1.90 (n  39)   0.29 (n  21)
+   50- 60 m  1.85 (n 770)   1.66 (n  62)   1.93 (n  15)
+   60- 70 m  1.56 (n1054)   1.37 (n  46)   1.92 (n  13)
+   70- 80 m  1.51 (n 464)   1.48 (n  33)   0.36 (n  11)
+   80- 90 m  1.73 (n 397)   1.07 (n  15)     -          
+   90-100 m  1.20 (n 555)   1.68 (n  19)     -          
+
+PASS  n=818  per team-game 102
+  hold before release s: p25 0.85 median 1.16 p75 1.96; within 1 s 37%
+  carrier open run ahead: median 14.2 m; >=10 m open 60%; >=15 m 48%
+  nearest defender: median 7.7 m; none within 5 m 75%
+  gain to receiver: median 9.0 m; sideways or back (<2 m) 24%
+  open run >=10 m AND passed sideways/back: 11%
+  teammates reachable through an open lane: median 5; ahead of the ball median 2; zero ahead 20%
+  spot-value change (receiver spot minus release spot): mean +0.162, median +0.288, >0 59%, n=818
+
+HANDOFF  n=1535  per team-game 192
+  hold before release s: p25 0.20 median 0.60 p75 1.50; within 1 s 60%
+  carrier open run ahead: median 0.0 m; >=10 m open 7%; >=15 m 6%
+  nearest defender: median 1.8 m; none within 5 m 12%
+  gain to receiver: median 0.2 m; sideways or back (<2 m) 91%
+  open run >=10 m AND passed sideways/back: 6%
+  teammates reachable through an open lane: median 0; ahead of the ball median 0; zero ahead 86%
+  spot-value change (receiver spot minus release spot): mean +0.003, median +0.000, >0 6%, n=1535
