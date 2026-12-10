@@ -34,3 +34,6 @@ Proposals for the owner (CANON or feel targets; none applied)
 1. Passing shape: keep FINAL3_K10's; it already beats the soccer benchmark on every purpose measure.
 2. Handoffs: target a football-code rate. Proposal: in-contact handoffs at most about one per possession (≈ 118 per team-game today vs 194), with most moving the ball forward or to a clearly freer teammate. The exact rate is the owner's call; NFL data would anchor it.
 3. Off-ball support: no target change on this evidence.
+
+## Addendum (owner question, 10 Dec): offside inflates soccer's lateral passing
+Offside applies only in the opponent's half, so the data separates it: passes in the own half (offside cannot apply) are 40% sideways or back with median gain 4.2 m; in the opponent's half 56% and 0.0 m; within 25 m of goal 67%. Confounded with defensive compactness near goal, but consistent with the owner's point. The fairer soccer figure for an offside-free game is the own-half 40%; Beastball's 24% remains below it, so the conclusion stands with less margin. Basketball (no frontcourt offside, free pass direction) is the better comparator for passing direction; its SportVU sample is on GitHub.
