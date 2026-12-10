@@ -130,10 +130,14 @@ def fit(games):
     cal = report(samples_test, lambda kind, row: model.predict(kind, row['forecast']['features']))
     old = report(samples_test, lambda kind, row: row['forecast']['prediction'])
     failures = []
-    for label in ('intercepted','caught_target','complete_any'):
-        for i, bucket in enumerate(cal['pass']['metrics'][label]['deciles'], 1):
-            if bucket['n'] >= 50 and abs(bucket['predicted'] - bucket['observed']) > .03:
-                failures.append(dict(metric=label, decile=i, **bucket))
+    required = {'pass': ('intercepted', 'caught_target', 'complete_any'), 'handoff': ('complete',)}
+    for kind, metrics in required.items():
+        if kind not in cal:
+            continue
+        for label in metrics:
+            for i, bucket in enumerate(cal[kind]['metrics'][label]['deciles'], 1):
+                if bucket['n'] >= 50 and abs(bucket['predicted'] - bucket['observed']) > .03:
+                    failures.append(dict(kind=kind, metric=label, decile=i, **bucket))
     return artifact, dict(fitted=cal, in_use=old, gate_failures=failures)
 
 
