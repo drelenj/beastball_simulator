@@ -11,6 +11,7 @@ FRESH_POSSESSION_MS = 30_000
 PASS_MISS = .4  # The Native receiver-safe release model's design miss.
 PRESSURE_M = 3.
 BALL_RADIUS_M = .1075
+AIM_ROUNDING_M = .001  # Existing carrier intents round both coordinates to millimetres.
 
 
 def unit_interval(value):
@@ -53,7 +54,7 @@ class CarrierValues:
         dx, dy = aim[0] - self.start[0], aim[1] - self.start[1]
         length = hypot(dx, dy)
         body = self.view.body
-        if not length or body is None:
+        if length < AIM_ROUNDING_M or body is None:
             return self.start, self.horizon, lambda t: self.start
         ux, uy = dx / length, dy / length
         speed = body.vx * ux + body.vy * uy

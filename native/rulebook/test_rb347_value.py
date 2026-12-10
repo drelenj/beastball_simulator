@@ -114,6 +114,7 @@ def test_retain_debits_personal_decision_interval_and_carry_advances():
     assert values.horizon == pytest.approx(.288)
     assert values.retain() < values.at(values.start)
     assert values.carry((65., 50.)) > values.retain()
+    assert values.carry((view.x + .0004, view.y - .0004), 'brace') == values.retain()
 
 
 def test_contact_carry_blends_remaining_upright_and_tackled():
