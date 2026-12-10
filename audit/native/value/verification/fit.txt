@@ -1,0 +1,5 @@
+5 fields: 324 cells, n=1–28666, SE=0.000000–1.000000
+4 fields: 167 cells, n=1–36197, SE=0.000000–0.635959
+3 fields: 86 cells, n=1–36213, SE=0.000000–0.143709
+2 fields: 35 cells, n=1–44344, SE=0.000000–0.065239
+210 games, 342882 samples, SHA-256 88725071f1345dd74a6eb7c6e2ed9d1a744e47eec39291e247bcb26caa8b89c4
