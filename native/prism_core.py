@@ -271,7 +271,7 @@ def _record_contact_decision(record, domain, options, selected):
     )
 
 
-def carrier(menu, view, belief, tracks, base, record, *, values=None):
+def carrier(menu, view, belief, tracks, base, record, *, values=None, value_observations=False):
     near = min((t for t in tracks if t.role == 'field' and t.team != view.team
                 and t.entity not in view.signals.immune),
                key=lambda t: (hypot(t.x - view.x, t.y - view.y), t.entity), default=None)
@@ -405,6 +405,8 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
     selected = menu.choose('carrier', choices)
     _record_contact_decision(record, 'carrier', choices, selected)
     picked = selected.intent
+    if value_observations and values is not None:
+        record['value_forecast'] = values.describe(picked)
     finish_eta = None
     if selected.label == 'carry_mouth':
         finish_eta = min(duration for aim, _, duration in routes if aim == picked.aim)
@@ -564,12 +566,12 @@ def future_course(belief, rating):
     return replace(belief, ball_course=replace(course, vy=course.vy * factor, vz=course.vz * factor))
 
 
-def decide(view, belief, *, selector=None, learned_values=None, possession_values=None):
+def decide(view, belief, *, selector=None, learned_values=None, possession_values=None, value_observations=False):
     raw_view, raw_belief = view, belief
     if paired.enabled(view,'projected_beliefs'):
         from .turnovers import planning_belief
         view, belief = planning_belief(view,belief)
-    intent, record = _decide(view,belief,selector=selector,learned_values=learned_values, possession_values=possession_values)
+    intent, record = _decide(view,belief,selector=selector,learned_values=learned_values, possession_values=possession_values, value_observations=value_observations)
     if intent.contact in ('wrap','takedown'):
         stages = {m['stage']:m['choice'] for m in record.get('core_menus',())}
         path = ('defender_baseline' if record.get('rb36') else
@@ -600,7 +602,7 @@ def directive_record(view, menu):
                 snap_flight=bool(getattr(view,'snap_flight_receiver',None)))
 
 
-def _decide(view, belief, *, selector=None, learned_values=None, possession_values=None):
+def _decide(view, belief, *, selector=None, learned_values=None, possession_values=None, value_observations=False):
     if view.observation_id != belief.observation_id:
         raise ValueError('belief/view provenance mismatch')
     baseline = displayed(view)
@@ -652,7 +654,7 @@ def _decide(view, belief, *, selector=None, learned_values=None, possession_valu
     base, record = C._base_decide(baseline,belief,compact=True,carrier_values=values)
     base = replace(base,period=view.signals.period)
     if view.holds_ball:
-        intent, agent = carrier(menu,view,belief,tracks,base,record,values=values), 'playmaking'
+        intent, agent = carrier(menu,view,belief,tracks,base,record,values=values,value_observations=value_observations), 'playmaking'
     elif view.role == 'archer':
         eligible = {t.entity:t for t in tracks}
         options = [Option(proposed(base,k,t,a),value,'disruption',f'{k}:{t or ""}')

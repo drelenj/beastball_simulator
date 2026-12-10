@@ -240,3 +240,93 @@ class CarrierValues:
         return (complete * self.at(caught, elapsed)
                 + loose * self.loose(aim, release + flight)
                 - intercepted * self.opponent_value(interception, intercept_time))
+
+    def transfer_features(self, intent):
+        """A recorded or deployable forecast uses only the offered action and beliefs."""
+        receiver = self.known.get(intent.target)
+        if receiver is None:
+            return None
+        view = self.view
+        skills = dict(view.own_skills)
+        ratings = dict(view.individual_ratings)
+        teammates = dict(view.ladder_data[4]) if len(view.ladder_data) > 4 else {}
+        features = dict(passer_catching=skills.get('catching', .7),
+                        passer_throwing=skills.get('passing', .7),
+                        passer_touch=ratings.get('touch', .7),
+                        receiver_catching=teammates.get(intent.target, .7),
+                        receiver_throwing=.7)  # No teammate throwing rating is conveyed by the view.
+        if intent.kind == 'handoff':
+            if view.body is None:
+                return None
+            delay = self.exchange_time()
+            exchange, gathered = (projected(receiver, view, t) for t in (delay, delay + GATHER_S))
+            gap = hypot(exchange[0] - view.x - view.body.vx * delay,
+                        exchange[1] - view.y - view.body.vy * delay)
+            reach = view.body.reach + dict(view.body_reach).get(intent.target, view.body.reach)
+            hands = hypot(receiver.vx - view.body.vx, receiver.vy - view.body.vy)
+            pressure = self.nearest(gathered, delay + GATHER_S)
+            features.update(gap_m=gap, excess_gap_m=gap-reach, hand_speed=hands,
+                            pressure=20. if pressure is None else min(20., pressure))
+            gather = 1. if pressure is None else unit_interval(pressure / PRESSURE_M)
+            complete = gather * self.security(intent.target, hands, unit_interval((gap-reach)/BALL_RADIUS_M))
+            recovery = self.table.recovery(hypot(self.goal - exchange[0], exchange[1] - 50.))
+            old = {'complete': complete, 'loose_own': (1-complete)*recovery,
+                   'loose_opponent': (1-complete)*(1-recovery)}
+            return features, old, (exchange, gathered, delay)
+        if intent.aim is None:
+            return None
+        d = hypot(intent.aim[0] - view.x, intent.aim[1] - view.y)
+        jet = intent.technique == 'jet_toss'
+        speed = intent.speed if intent.technique in ('jet_toss', 'quick_led') else self.speed(intent.target, d)
+        release = self.exchange_time() if jet else rb.release_time_s(view)
+        margin, flight, interception = paired.arrival_clearance(
+            view, intent.aim, speed, intent.height, self.opponents, intent.wait_ms, details=True, windup_s=release)
+        if flight is None:
+            return None
+        release += intent.wait_ms / 1000
+        caught = projected(receiver, view, release + flight + GATHER_S)
+        pressure = self.nearest(caught, release + flight + GATHER_S)
+        features.update(lane_margin=margin, distance_m=d, flight_s=flight, height_m=intent.height,
+                        pressure=20. if pressure is None else min(20., pressure), release_speed=speed)
+        wing = rb.LANE_MARGIN_M
+        intercepted = unit_interval((wing-margin)/(2*wing))
+        complete = (1-intercepted) * self.security(intent.target, speed, PASS_MISS)
+        loose = 1-intercepted-complete
+        recovery = self.table.recovery(hypot(self.goal - intent.aim[0], intent.aim[1] - 50.))
+        old = dict(caught_target=complete, caught_teammate=0., intercepted=intercepted,
+                   loose_own=loose*recovery, loose_opponent=loose*(1-recovery), out_of_bounds=0.)
+        return features, old, (caught, interception, flight, release)
+
+    def contact_features(self, aim, mode):
+        _, time, position = self.run(aim or self.start)
+        probability, spot, elapsed, rival = self.encounter(time, position)
+        return self.contact_description(mode, probability, spot, elapsed, rival)
+
+    def contact_description(self, mode, probability, spot, elapsed, rival):
+        from .contact_layer import carrier_survival
+
+        body = self.view.body
+        skills = dict(self.view.own_skills)
+        features = dict(contact_s=elapsed if rival is not None else 2.,
+                        contact_risk=probability, held=float(bool(self.view.own_held)),
+                        balance_load=self.view.own_balance_load, speed=hypot(body.vx,body.vy) if body else 0.,
+                        strength=skills.get('strength',.7), balance=skills.get('balance',.7),
+                        handling=skills.get('ball_handling',.7), dodge=float(mode=='dodge'),
+                        drive=float(mode=='run_through'), brace=float(mode=='brace'),
+                        pressure=self.nearest(spot,elapsed))
+        if features['pressure'] is None:
+            features['pressure'] = 20.
+        q = carrier_survival(self.view, rival, mode, self.table.tackle_rate, self.opponents)
+        return features, {'continues':q, 'tackled':1-q, 'strip':0., 'fumble':0.}
+
+    def describe(self, intent):
+        contact, contact_odds = self.contact_features(intent.aim if intent.kind in ('carry','stretch') else None,
+                                                      intent.contact)
+        answer = dict(contact=dict(features=contact, prediction=contact_odds),
+                      move=intent.contact or intent.technique or intent.kind)
+        if intent.kind in ('pass', 'handoff'):
+            transfer = self.transfer_features(intent)
+            if transfer:
+                features, odds, _ = transfer
+                answer[intent.kind] = dict(features=features,prediction=odds)
+        return answer

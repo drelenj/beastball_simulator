@@ -93,6 +93,7 @@ class MatchDriver:
         next_dec, reaction_due = self.next_dec, self.reaction_due
         learned_values = getattr(port,'learned_values',None)
         possession_values = getattr(port, 'possession_values', None)
+        value_observer = getattr(self, 'value_observer', None)
         for index, pid in enumerate(ids):
             if prepared is not None and index == 0:
                 view, belief = prepared[:2]
@@ -108,7 +109,11 @@ class MatchDriver:
                              release_cue_ms=release_times.get(pid))
             if select is None:
                 if possession_values is not None and view.holds_ball:
-                    intent, record = cognition.decide(view, belief, possession_values=possession_values)
+                    if value_observer is None:
+                        intent, record = cognition.decide(view, belief, possession_values=possession_values)
+                    else:
+                        intent, record = cognition.decide(view, belief, possession_values=possession_values,
+                                                         value_observations=True)
                 elif learned_values is None or not (view.holds_ball or
                         view.role == 'archer' and 'drill_v2' in port.paired_fixes):
                     intent, record = cognition.decide(view, belief)
@@ -131,6 +136,8 @@ class MatchDriver:
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
             admission = port.submit(intent)
+            if value_observer is not None and admission['status'] == 'accepted' and record.get('value_forecast'):
+                value_observer.decision(intent, record['value_forecast'])
             if (admission['status'] == 'accepted' and intent.kind == 'draw_release'
                     and 'drill_strike_value' in record):
                 port.pending[pid]['drill_strike_value'] = record['drill_strike_value']

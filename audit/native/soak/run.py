@@ -116,7 +116,10 @@ def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None, val
     if value_moments:
         from audit.native.value.moments import ValueMoments
 
+        from audit.native.value.outcomes import OutcomeObserver
+
         observer = ValueMoments(driver.port.m.e)
+        driver.value_observer = OutcomeObserver(driver.port)
     driver.play(None)
     r = driver.result()
     keep = ('status', 'invariants', 'score', 'trace_hash', 'state_hash', 'config_digest', 'box_score', 'events',
@@ -124,6 +127,7 @@ def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None, val
     row = {k: r[k] for k in keep if k in r}
     if value_moments:
         row['value_moments'] = observer.finish()
+        row['outcome_moments'] = driver.value_observer.finish()
     return row
 
 
