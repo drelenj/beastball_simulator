@@ -30,7 +30,7 @@ V2 values a target catch at the projected target spot and a teammate catch at th
 ## Evidence and reproduction
 
 - [210-game V1 training run](https://github.com/drelenj/beastball_simulator/actions/runs/48539128396)
-- [Deterministic refit run](https://github.com/drelenj/beastball_simulator/actions/runs/48539823508)
+- [Deterministic refit run](https://github.com/drelenj/beastball_simulator/actions/runs/48540528331)
 - Extract covered games, run `python3.13 -m audit.native.value.fit --full-schedule --config FINAL3_K10_V1 <games> <table.json>` and `python3.13 -m audit.native.value.calibration fit <games> <output-dir>`.
 - To probe in-use predictions for chosen games, run the selected soak games with `--value-moments`, then `python3.13 -m audit.native.value.calibration probe <games> <output-dir>`.
 
