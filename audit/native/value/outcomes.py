@@ -4,7 +4,6 @@ from collections import Counter
 from .fit_outcomes import CONTACT_GAP_MS, team
 
 CLOSE = {'boundary', 'restart_awarded', 'period_end', 'match_complete', 'goal', 'restart_release'}
-STRIPS = {'strip', 'c3_strip_in_wind_up'}
 OUTCOMES = dict(pass_=('caught_target', 'caught_teammate', 'intercepted', 'loose_own',
                        'loose_opponent', 'out_of_bounds'),
                 handoff=('complete', 'loose_own', 'loose_opponent'),
@@ -43,6 +42,9 @@ def join(events, decisions, ground):
     holds = set()
     pending = iter(decisions)
     decision = next(pending, None)
+    # The committed strip is logged after its forced loose release. The
+    # wind-up note is a proposal and does not prove that the strip happened.
+    strips = {(row['t_ms'], row['data']['target']) for row in events if row['event'] == 'strip'}
 
     def record(kind, state, outcome, row, **extra):
         data[kind].append(dict(state, outcome=outcome, terminal_event=row['event'],
@@ -120,8 +122,11 @@ def join(events, decisions, ground):
             contact = state, row['t_ms']
         if event == 'tackle_count' and details['target'] == state['athlete']:
             label = 'tackled'
-        elif event in STRIPS and details.get('target', details.get('carrier')) == state['athlete']:
+        elif event == 'strip' and details['target'] == state['athlete']:
             label = 'strip'
+        elif (event == 'release' and details.get('kind') == 'loose'
+              and details.get('forced') and details.get('player') == state['athlete']):
+            label = 'strip' if (row['t_ms'], state['athlete']) in strips else 'fumble'
         elif event in CLOSE or event in ('control', 'release', 'handoff_fumble'):
             label = 'continues'
         elif row['carrier'] is None and row['ball_mode'] == 'loose' and event != 'c3_hold_end':

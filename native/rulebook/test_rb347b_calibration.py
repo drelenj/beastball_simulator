@@ -56,6 +56,19 @@ def test_handoff_and_contact_are_separate_witnesses():
     assert captured['handoff'][0]['decision_id'] == 'exchange'
 
 
+@pytest.mark.parametrize('committed,expected', [(True, 'strip'), (False, 'fumble')])
+def test_forced_release_in_contact_uses_committed_strip(committed, expected):
+    events = [
+        event(1, 'c3_hold_start', 'carried', 'A:1', actor='B:1', target='A:1'),
+        event(2, 'c3_strip_in_wind_up', 'carried', 'A:1', actor='B:1', target='A:1'),
+        event(3, 'release', 'loose', player='A:1', kind='loose', forced=True),
+    ]
+    if committed:
+        events.append(dict(event(4, 'strip', 'loose', actor='B:1', target='A:1'), t_ms=75))
+    episodes = join(events, [], set())['contact']
+    assert [r['outcome'] for r in episodes] == [expected]
+
+
 def test_deterministic_logistic_and_decile_accounting():
     def row(i):
         features = {name: .7 for name, _ in FEATURES['pass']}

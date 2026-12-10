@@ -1,1 +1,0 @@
-Both fits and the calibration report reproduced byte for byte.
