@@ -153,16 +153,10 @@ def eligible_reads(view, tracks, keep_aim):
         speed, past = stride(runner.vx, runner.vy, carrier.vx, carrier.vy)
         if speed < STRIDE_SHARE*top or past < PASSING_SHARE*top or runner.vx*view.attack_sign <= 0:
             continue
-        current = projected(runner, view)
         spot = projected(runner, view, seconds)
         reach, height = body_sizes(view, runner.entity)
         gap = hypot(spot[0]-own_spot[0], spot[1]-own_spot[1], .62*(height-view.body.height))
         if gap > view.body.reach + reach:
-            continue
-        # The teammate traverses the plane through the carrier normal to
-        # his running direction during the same window as hand contact.
-        if ((current[0]-view.x)*runner.vx + (current[1]-view.y)*runner.vy > 0
-                or (spot[0]-own_spot[0])*runner.vx + (spot[1]-own_spot[1])*runner.vy < 0):
             continue
         if not C.in_own_zone(view.team, *own_spot, view) and C.in_own_zone(view.team, *spot, view):
             continue

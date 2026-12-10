@@ -90,3 +90,11 @@ def test_read_run_time_uses_incoming_speed():
     view, _ = scene()
     moving = replace(view, body=replace(view.body, vx=20.))
     assert RH.carry_time(moving, 8., (1., 0.)) < RH.carry_time(view, 8., (1., 0.))
+
+
+def test_runner_can_already_be_alongside_when_he_is_pulling_past():
+    view, belief = scene(runner_speed=18.)
+    view = replace(view, body=replace(view.body, vx=8.))
+    runner, rival = belief.tracks
+    reads = RH.eligible_reads(view, (replace(runner, x=50.2), rival), (70., 50.))
+    assert reads and reads[0].runner == 'A1'
