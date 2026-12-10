@@ -103,3 +103,88 @@ def test_fit_and_preloaded_table(tmp_path):
     assert model.value(15., 20., 0, 1000, 1.) == 1.  # Backs off through lateral.
     assert model.value(15., 20., 3, 1000, 1.) == 0.
     assert model.value(15., 20., 0, 0, 1.) == 0.
+
+
+def test_retain_debits_personal_decision_interval_and_carry_advances():
+    view, belief, table = scene(1.)
+    view = replace(view, individual_ratings=(('reaction', .8),), core_decision_ms=300,
+                   signals=replace(view.signals, possession_ms=10_100))
+    table = replace(table, cells=MappingProxyType(dict(table.cells) | {'5:0:0:1:0': (30, .5)}))
+    values = CarrierValues(table, view, belief.tracks)
+    assert values.horizon == pytest.approx(.288)
+    assert values.retain() < values.at(values.start)
+    assert values.carry((65., 50.)) > values.retain()
+
+
+def test_contact_carry_blends_remaining_upright_and_tackled():
+    view, belief, table = scene(1., pressured=True)
+    opponent = replace(belief.tracks[-1], x=51., y=50.)
+    table = replace(table, tackle_rate=.35, cells=MappingProxyType(
+        dict(table.cells) | {'5:1': (30, .2), '4:1': (30, .2)}))
+    values = CarrierValues(table, view, (opponent,))
+    end, time, path = values.run((65., 50.))
+    probability, spot, elapsed, first = values.encounter(time, path)
+    assert first is opponent and probability > 0
+    no_contact = values.at(end, time)
+    tackled_contact = (1 - probability) * no_contact + probability * values.at(
+        spot, elapsed, pressure=0., next_tackle=True)
+    assert tackled_contact < values.carry((65., 50.)) < no_contact
+
+
+def test_carrier_menu_provenance_applies_to_lane_contact_and_jet(monkeypatch):
+    from native import play_options, prism_core
+
+    view, belief, table = scene(1., pressured=True)
+    belief = replace(belief, tracks=(belief.tracks[0], replace(belief.tracks[-1], y=50.)))
+    view = replace(view, paired_fixes=('value_carrier', 'contact_layer'),
+                   play_directive=('JET_EXCHANGE', 'A1', (51., 50.)))
+    intent = cognition.ActionIntent('i', 'd', 'A0', 'carry', None, (58., 51.), None, None, 1000)
+    legacy = [prism_core.Option(intent, 999., 'playmaking', 'carry_lane_gap'),
+              prism_core.Option(replace(intent, kind='pass', target='A1', aim=(50., 56.),
+                                        technique='quick_led'), 999., 'playmaking', 'play:QUICK:A1'),
+              prism_core.Option(replace(intent, kind='handoff', target='A1', aim=None,
+                                        technique='jet_handoff'), 999., 'playmaking', 'play:JET_EXCHANGE')]
+    for name, option in zip(('lane_reading_option', 'quick_pass_option', 'jet_exchange_option'), legacy):
+        monkeypatch.setattr(play_options, name, lambda *args, option=option: option)
+    _, record = cognition.decide(view, belief, possession_values=table)
+    menu = record['core_menus'][0]
+    labels = {option[0] for option in menu['options']}
+    assert all(option.label in labels for option in legacy)
+    assert any(label.startswith('contact:') for label in labels)
+    assert menu['scales'] == ['points'] * len(menu['options'])
+    assert max(option[2] for option in menu['options']) < 7.
+
+
+def test_loose_outcome_uses_pinned_recovery_and_both_possession_values():
+    view, belief, table = scene(1.)
+    table = replace(table, loose_bands=((5, .8),), loose_rate=.2)
+    values = CarrierValues(table, view, belief.tracks)
+    assert values.loose((50., 50.), .2) == pytest.approx(.8 - .2)
+    assert values.loose((45., 50.), .2) == pytest.approx(.8 - .2 * 1.5)
+
+
+def test_outcome_fitter_links_contacts_and_grounded_passes():
+    from audit.native.value.fit_outcomes import contacts, fit, recoveries
+
+    def event(id_, name, now, **data):
+        return dict(id=id_, event=name, t_ms=now, ball_mode='passed', ball=[55., 50., .1], data=data)
+
+    events = [
+        event(1, 'c3_collision', 0, a='B:1', b='A:2', carrier='A:2'),
+        event(2, 'c3_hold_start', 100, actor='B:1', target='A:2'),
+        event(3, 'c3_hold_end', 460, actor='B:1', target='A:2'),
+        event(4, 'tackle_count', 460, actor='B:1', target='A:2'),
+        event(5, 'release', 800, kind='pass', player='A:2'),
+        event(6, 'control', 1100, player='A:3'),
+        event(7, 'handoff_fumble', 1200, giver='A:3'),
+        event(8, 'boundary', 1450),
+        event(9, 'release', 1500, kind='pass', player='A:2'),
+        event(10, 'control', 1700, player='B:1'),
+    ]
+    contact = contacts(events)
+    loose = recoveries(events, {'A': 0, 'B': 100}, {'6': (60., 50.)})
+    result = fit([dict(game_id='sample', contacts=contact)], [dict(game_id='sample', loose=loose)])
+    assert result['contact'] == dict(success=1, n=1, rate=1.)
+    assert result['loose']['pooled'] == dict(success=1, n=2, rate=.5)
+    assert result['loose']['no_live_recovery'] == 1
+    assert result['loose']['bands']['4']['rate'] == .5

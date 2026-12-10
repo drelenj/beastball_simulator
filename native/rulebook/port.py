@@ -56,7 +56,9 @@ class RulebookPort(NativePort):
         if 'value_carrier' in self.paired_fixes:
             from native.possession_values import read_values
 
-            self.possession_values = read_values(config.possession_values_path, config.possession_values_sha256)
+            self.possession_values = read_values(
+                config.possession_values_path, config.possession_values_sha256,
+                config.possession_outcomes_path, config.possession_outcomes_sha256)
         path = getattr(config,'drill_values_path',None)
         if 'drill_v2' in self.paired_fixes:
             if path is None or not config.drill_values_sha256:

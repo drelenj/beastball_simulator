@@ -1,0 +1,79 @@
+name: RB-3.47a replay gates
+on:
+  push:
+    branches: [codex/value-check-347a]
+
+permissions:
+  contents: write
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  game:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [baseline, v1, single, multi]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Run exactly the selected gates
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          case "$MODE" in
+            baseline) python -m audit.native.soak.run --game ga-s01 play FINAL3_K10 out/baseline 0 1 ;;
+            v1) python -m audit.native.soak.run --game ga-s01 play FINAL3_K10_V1 out/v1 0 1 ;;
+            single)
+              mkdir -p out/single
+              for seed in ga-s01 ga-s02; do
+                python -m audit.native.value.menus FINAL3_K10_V1SL "$seed" "out/single/$seed.json.gz" --require-points 1
+              done ;;
+            multi)
+              pids=()
+              for lane in 0 1 2 3; do
+                python -m audit.native.soak.run --game ga-s01 --game ga-s02 play FINAL3_K10_V1SL "shard-$lane" "$lane" 4 &
+                pids+=("$!")
+              done
+              for pid in "${pids[@]}"; do wait "$pid"; done
+              mkdir -p out/multi/games
+              cp shard-*/games/*.json.gz out/multi/games/
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: value-347a-${{ matrix.mode }}
+          path: out/
+          retention-days: 7
+  verify:
+    needs: game
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: value-347a-*
+          merge-multiple: true
+          path: audit/native/value/rb347a/replays
+      - name: Verify and publish the raw records
+        run: |
+          dest=audit/native/value/rb347a/replays
+          python -m audit.native.value.verify_correction "$dest" | tee "$dest/results.md"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$dest"
+          git commit -m "Verify RB-3.47a, run ${{ github.run_id }}"
+          git push origin "HEAD:refs/heads/codex/value-results-347a-${{ github.run_id }}"

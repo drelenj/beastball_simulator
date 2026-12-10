@@ -98,6 +98,8 @@ class RulebookConfigV3(RulebookConfig):
     rb332_boundary_guard: bool = False
     possession_values_path: str | None = None
     possession_values_sha256: str | None = None
+    possession_outcomes_path: str | None = None
+    possession_outcomes_sha256: str | None = None
     drill_values_path: str | None = None
     drill_values_sha256: str | None = None
 
@@ -123,6 +125,9 @@ class RulebookConfigV3(RulebookConfig):
             record.pop('rb333')
         record.pop('drill_values_path')
         record.pop('possession_values_path')
+        record.pop('possession_outcomes_path')
+        if self.possession_outcomes_sha256 is None:
+            record.pop('possession_outcomes_sha256')
         if self.possession_values_sha256 is None:
             record.pop('possession_values_sha256')
         for key in ('rb332_pass_clearance','rb332_carry_finish','rb332_fresh_takedown','rb332_boundary_guard'):
@@ -177,11 +182,13 @@ class RulebookConfigV3(RulebookConfig):
             raise ValueError("unknown or repeated RB-3.33 switch")
         if 'value_carrier' in self.rb333:
             if (not self.possession_values_path or not self.possession_values_sha256
+                    or not self.possession_outcomes_path or not self.possession_outcomes_sha256
                     or self.tackles_per_possession != 3 or self.individuation != 'individuation/2'):
                 raise ValueError('VALUE carrier requires a pinned table, PRISM CORE and three tackles')
             if self.drill_values_path:
                 raise ValueError('VALUE carrier and DRILL artifacts share the carrier menu')
-        elif self.possession_values_path is not None or self.possession_values_sha256 is not None:
+        elif any(field is not None for field in (self.possession_values_path, self.possession_values_sha256,
+                                                self.possession_outcomes_path, self.possession_outcomes_sha256)):
             raise ValueError('possession values require the value_carrier switch')
         if 'drill_v2_vref' in self.rb333 and 'drill_v2' not in self.rb333:
             raise ValueError('calibrated Archer price requires DRILL v2 values')

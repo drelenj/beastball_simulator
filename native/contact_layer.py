@@ -11,7 +11,7 @@ Covers:
   B4. Off-ball hand-to-hand: PUSH, STAB, HIP_JOCKEY, AVOID (owner: playmaking / defending / pursuit)
 """
 from dataclasses import replace
-from math import hypot
+from math import exp, hypot
 
 from . import cognition as C
 
@@ -65,6 +65,62 @@ def _skill(view, name, default=.70):
 
 
 # ------------------------------------------------------------------ B1 Carrier
+def _power_ratio(view, primary, closing):
+    strength = _skill(view, 'strength')
+    own_mass = view.own_mass_kg or DEFAULT_MASS_KG
+    own_speed = hypot(view.body.vx, view.body.vy)
+    threat_mass = _est_mass(view, primary)
+    return (own_mass * (.5 + .5 * strength) * (1. + .04 * own_speed)) / max(
+        1., threat_mass * .85 * (1. + .03 * max(0., closing)))
+
+
+def _dodge_power(agility, eta, imminent_n):
+    space = 1.0 if eta >= DODGE_MIN_ETA_S else .2
+    return .75 * space * (.5 + .7 * agility) - .35 * max(0, imminent_n - 1)
+
+
+def _run_power(ratio, balance, load):
+    return .85 * (ratio - .85) + .35 * balance - .8 * load
+
+
+def carrier_survival(view, opponent, mode, tackle_rate, defenders=()):
+    """Convert the existing matchup quantities to odds relative to league contact."""
+    baseline = 1. - tackle_rate
+    if opponent is None or view.body is None or not enabled(view) or mode not in ('dodge', 'run_through', 'brace'):
+        return baseline
+
+    def timing(other):
+        dx, dy = other.x - view.x, other.y - view.y
+        distance = hypot(dx, dy)
+        closing = -((other.vx - view.body.vx) * dx + (other.vy - view.body.vy) * dy) / max(1e-6, distance)
+        gap = max(0., distance - 1.2)
+        eta = 0. if gap == 0. else gap / closing if closing > .5 else 99.
+        return distance, closing, eta
+
+    _, closing, eta = timing(opponent)
+    ratio = _power_ratio(view, opponent, closing)
+    balance = _skill(view, 'balance')
+    load = view.own_balance_load
+    if mode == 'run_through':
+        if view.own_held:
+            edge = .6 * (_skill(view, 'strength') - .70) + .4 * (balance - .70) - 1.4 * load
+        else:
+            edge = _run_power(ratio, balance - .70, load)
+    elif mode == 'dodge':
+        nearby = 0
+        for rival in defenders:
+            distance, _, rival_eta = timing(rival)
+            nearby += rival_eta <= .28 or distance <= 2.
+        edge = _dodge_power(_skill(view, 'agility'), eta, nearby) - _dodge_power(.70, DODGE_MIN_ETA_S, 1)
+    else:
+        # The brace offer's urgency grows when overmatched. Urgency is not
+        # protection: retaining control still depends on balance and handling.
+        edge = (.35 * (_skill(view, 'ball_handling') - .70)
+                + .35 * (balance - .70) - .8 * load - .45 * max(0., 1. - ratio))
+    odds = baseline * exp(max(-20., min(20., edge)))
+    return odds / (tackle_rate + odds) if odds else 0.
+
+
 def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
     """Return [Option] for DODGE / RUN_THROUGH / BRACE when carrier is threatened.
 
@@ -77,8 +133,6 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
     if not enabled(view) or not view.holds_ball or view.role != 'field' or view.body is None:
         return []
     vx, vy = view.body.vx, view.body.vy
-    own_speed = hypot(vx, vy)
-    own_mass = view.own_mass_kg or DEFAULT_MASS_KG
     strength = _skill(view, 'strength')
     agility = _skill(view, 'agility')
     balance = _skill(view, 'balance')
@@ -119,7 +173,6 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
 
     eta, dist, closing, primary = threats[0]
     imminent_n = sum(1 for t in threats if t[0] <= .28 or t[1] <= 2.0)
-    threat_mass = _est_mass(view, primary)
 
     # Ensure dodge and run-through drive upfield rather than drifting behind the line.
     ax, ay = (base.aim[0] - view.x, base.aim[1] - view.y) if base.aim else (float(view.attack_sign), 0.)
@@ -137,14 +190,12 @@ def carrier_contact_options(view, belief, tracks, base, base_carry_value=None):
         side = -side
     dodge_aim = (round(_clamp(view.x + ux * 3.8 - uy * side * DODGE_LATERAL_M, 4., 96.), 3),
                  round(_clamp(view.y + uy * 3.8 + ux * side * DODGE_LATERAL_M, 6., 94.), 3))
-    dodge_space = 1.0 if eta >= DODGE_MIN_ETA_S else .2
-    raw_dodge = .75 * dodge_space * (.5 + .7 * agility) - .35 * max(0, imminent_n - 1)
+    raw_dodge = _dodge_power(agility, eta, imminent_n)
 
     # 2. RUN_THROUGH: lower shoulder; wins on mass, momentum, Strength & Balance advantage
-    power_ratio = (own_mass * (.5 + .5 * strength) * (1. + .04 * own_speed)) / max(
-        1., threat_mass * .85 * (1. + .03 * max(0., closing)))
+    power_ratio = _power_ratio(view, primary, closing)
     run_aim = (round(_clamp(view.x + ux * 6.0, 4., 96.), 3), round(_clamp(view.y + uy * 6.0, 6., 94.), 3))
-    raw_run = .85 * (power_ratio - .85) + .35 * balance - .8 * load
+    raw_run = _run_power(power_ratio, balance, load)
 
     # 3. BRACE: protect ball and absorb hit; best when outnumbered, outmatched, or off-balance
     raw_brace = .20 + .55 * max(0, imminent_n - 1) + .80 * max(0., load - .2) + .45 * max(0., 1.0 - power_ratio)

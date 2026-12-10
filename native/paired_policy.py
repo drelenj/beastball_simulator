@@ -17,7 +17,7 @@ def opponents(view, tracks):
                  t.role in ('field', 'keeper') and t.entity not in view.signals.immune)
 
 
-def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, details=False):
+def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, details=False, windup_s=None):
     """Minimum anticipated horizontal separation from reachable defender discs.
 
     Use the low-arc projectile estimate; reach growth represents a possible
@@ -41,7 +41,7 @@ def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, details
     material = getattr(view,'ball_material',None)
     drag = material[0] if material else .015
     flight = distance / planar * (1+.5*drag*distance)
-    windup = rb.release_time_s(view) + wait_ms / 1000
+    windup = (rb.release_time_s(view) if windup_s is None else windup_s) + wait_ms / 1000
     rating = dict(view.registry_ratings)
     focus, instinct = rating.get('focus',.7), rating.get('instinct',.7)
     sizes = dict(getattr(view, 'body_reach', ()))

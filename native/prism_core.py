@@ -51,6 +51,7 @@ class Option:
     value: float
     owner: str
     label: str
+    scale: str | None = None
 
 
 class Menu:
@@ -99,6 +100,8 @@ class Menu:
             'options': [(option.label, option.owner, option.value, believed)
                         for believed, _, option in ranked],
         })
+        if any(option.scale is not None for option in options):
+            self.records[-1]['scales'] = [option.scale for option in options]
         return best
 
 
@@ -282,7 +285,7 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
     choices = [exchange] if exchange is not None else []
     lane_opt = lane_reading_option(view, belief, tracks, base)
     if lane_opt is not None:
-        if routes:
+        if values is None and routes:
             if paired.enabled(view, 'carry_value'):
                 lane_val = paired.continuation_points(lane_opt.value, carry_scale=view.ladder_data[1] / 5.)
             elif paired.enabled(view, 'carry_seven'):
@@ -293,7 +296,7 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
         choices.append(lane_opt)
     quick_opt = quick_pass_option(view, belief, tracks, base)
     if quick_opt is not None:
-        if routes:
+        if values is None and routes:
             if paired.enabled(view, 'carry_value'):
                 q_val = paired.continuation_points(quick_opt.value, carry_scale=view.ladder_data[1] / 5.)
             elif paired.enabled(view, 'carry_seven'):
@@ -346,7 +349,7 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
         if kind == 'carry':
             direct, _ = RB.carrier_to_goal(displayed(view), belief, intent, {})
             if direct != intent:
-                direct_value = values.carry(direct.aim) if values is not None else value + GOAL_CARRY_VALUE
+                direct_value = value if values is not None else value + GOAL_CARRY_VALUE
                 choices.append(Option(direct, direct_value, 'playmaking', 'carry_goal'))
         if kind == 'carry' and (gap < 4. or view.own_held):
             evasion_value = value if values is not None else value + EVADE_PRESSURE_VALUE * max(0.,1-gap/4.)
@@ -376,21 +379,29 @@ def carrier(menu, view, belief, tracks, base, record, *, values=None):
         choices.extend(option for option in archer_opts if handback is None or
                        option.intent.kind != 'handoff' or option.intent.target != handback[0]
                        or handback[1] >= RB.HANDBACK_MS)
-    if paired.enabled(view,'carrier_boundary'):
+    boundary_enabled = paired.enabled(view, 'carrier_boundary')
+    if boundary_enabled:
         from .turnovers import LOST_POSSESSION_VALUE, boundary_risk
-        choices = [replace(option,value=LOST_POSSESSION_VALUE)
-                   if option.intent.kind == 'carry' and boundary_risk(view,option.intent.aim)
-                   else option for option in choices]
+        if values is None:
+            choices = [replace(option,value=LOST_POSSESSION_VALUE)
+                       if option.intent.kind == 'carry' and boundary_risk(view,option.intent.aim)
+                       else option for option in choices]
         if view.body and boundary_risk(view,(view.x,view.y)) and RB.is_pressured(view,threats):
             # The two reactions use the current best continuation value.
             # No bonus rewards an edge approach or penalizes accepting contact.
             value = max((option.value for option in choices if option.intent.kind == 'carry'
                          and not boundary_risk(view,option.intent.aim)), default=0.)
             inside = (min(95.,max(5.,view.x)),min(95.,max(5.,view.y)))
+            brace = proposed(base,'carry',aim=(view.x,view.y))
+            if values is not None:
+                brace = replace(brace, contact='brace')
             choices.extend((Option(proposed(base,'carry',aim=inside),value,'playmaking','cut_inside'),
-                            Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
+                            Option(brace,value,'playmaking','brace')))
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
+    if values is not None:
+        choices = [replace(option, scale='points', value=values.option(
+            option.intent, boundary=boundary_enabled)) for option in choices]
     selected = menu.choose('carrier', choices)
     _record_contact_decision(record, 'carrier', choices, selected)
     picked = selected.intent

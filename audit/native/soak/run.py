@@ -93,7 +93,9 @@ def match_inputs(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, *, book=None):
     artifacts = {}
     if cfg_name in VALUE_ARMS:
         artifacts = dict(possession_values_path=str(VALUE_DIR / 'value_table.json'),
-                         possession_values_sha256=(VALUE_DIR / 'value_table.sha256').read_text().strip())
+                         possession_values_sha256=(VALUE_DIR / 'value_table.sha256').read_text().strip(),
+                         possession_outcomes_path=str(VALUE_DIR / 'outcome_rates.json'),
+                         possession_outcomes_sha256=(VALUE_DIR / 'outcome_rates.sha256').read_text().strip())
     cfg = config(rosters, CONFIGS[cfg_name], **artifacts)
     if sha256(Path(book or BOOK).read_bytes()).hexdigest() == HISTORICAL_BOOK_SHA:
         cfg = replace(cfg, neutral_snap_hold=False)

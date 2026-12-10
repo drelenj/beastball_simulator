@@ -10,6 +10,7 @@ from types import MappingProxyType
 SCHEMA = 'native-possession-value/1'
 MIN_SAMPLES = 30
 TACKLE_LIMIT = 3
+OUTCOME_SCHEMA = "native-possession-outcomes/1"
 
 
 def bins(distance_m, lateral_m, tackle_count, clock_ms, nearest_opponent_m):
@@ -28,13 +29,21 @@ class PossessionValues:
     digest: str
     cells: MappingProxyType
     pooled_mean: float
+    tackle_rate: float = .5
+    loose_bands: tuple = ()
+    loose_rate: float = .5
 
     def __reduce__(self):
-        return self.from_cells, (self.digest, dict(self.cells), self.pooled_mean)
+        return self.from_cells, (self.digest, dict(self.cells), self.pooled_mean,
+                                 self.tackle_rate, self.loose_bands, self.loose_rate)
 
     @classmethod
-    def from_cells(cls, digest, cells, pooled_mean):
-        return cls(digest, MappingProxyType(cells), pooled_mean)
+    def from_cells(cls, digest, cells, pooled_mean, *outcomes):
+        return cls(digest, MappingProxyType(cells), pooled_mean, *outcomes)
+
+    def recovery(self, distance):
+        band = int(distance // 10)
+        return next((rate for key, rate in self.loose_bands if key == band), self.loose_rate)
 
     def value(self, distance_m, lateral_m, tackle_count, clock_ms, nearest_opponent_m):
         if tackle_count >= TACKLE_LIMIT or clock_ms <= 0:
@@ -50,7 +59,7 @@ class PossessionValues:
 
 
 @lru_cache(maxsize=8)
-def read_values(path, expected_sha):
+def read_values(path, expected_sha, outcomes_path=None, outcomes_sha=None):
     raw = Path(path).read_bytes()
     digest = sha256(raw).hexdigest()
     if digest != expected_sha:
@@ -64,4 +73,19 @@ def read_values(path, expected_sha):
             type(n) is not int or n <= 0 or not isfinite(mean) or mean < 0
             for n, mean in cells.values()):
         raise ValueError('invalid possession value cells')
-    return PossessionValues.from_cells(digest, cells, pooled)
+    outcomes = ()
+    if outcomes_path is not None:
+        outcome_bytes = Path(outcomes_path).read_bytes()
+        if sha256(outcome_bytes).hexdigest() != outcomes_sha:
+            raise ValueError('possession outcome rates hash mismatch')
+        fit = json.loads(outcome_bytes)
+        if fit['schema'] != OUTCOME_SCHEMA:
+            raise ValueError('unsupported possession outcomes')
+        rate = fit['contact']['rate']
+        recovery = tuple((int(key), row['rate']) for key, row in fit['loose']['bands'].items()
+                         if row['n'] >= MIN_SAMPLES)
+        loose = fit['loose']['pooled']['rate']
+        if not all(0 <= p <= 1 for p in [rate, loose, *(p for _, p in recovery)]):
+            raise ValueError('invalid possession outcome rates')
+        outcomes = rate, recovery, loose
+    return PossessionValues.from_cells(digest, cells, pooled, *outcomes)
