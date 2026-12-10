@@ -268,8 +268,8 @@ class RulebookPort(NativePort):
                 extra['neutral_line'] = (snap.x if v.team==snap.team else snap.x+sign*zone,
                                          -sign if v.team==snap.team else sign)
             play = getattr(self,'active_play',None)
-            if (play is not None and play.jet and play.jet_stage != 'freelance'
-                    and play.attack == v.team and 'read_handoff' in self.paired_fixes):
+            if ('read_handoff' in self.paired_fixes and play is not None and play.jet
+                    and play.jet_stage != 'freelance' and play.attack == v.team):
                 extra['paired_fixes'] = tuple(flag for flag in self.paired_fixes if flag != 'read_handoff')
             if play is not None and v.role=='field':
                 if r is not None and play.restart_id == r.native_id and play.jet:

@@ -206,6 +206,10 @@ def run(scenario,offense,defense,mirror,seed,*,book=None,switches=(),observer=No
             r['data']['motion_ms'] = r['t_ms']-formation['t_ms']
     result = driver.result()
     observed = {} if observer is None else observer.summary(rows)
+    if 'read_handoff' in switches:
+        from audit.native.rh48.evidence import collect
+
+        observed['read_handoff'] = collect(rows)
     return dict(**observed,scenario=scenario,offense=offense,defense=defense,mirror=mirror,seed=seed,
                 trace_hash=result['trace_hash'],state_hash=result['state_hash'],
                 config_digest=result['config_digest'],first_play=first,drive=drive,
@@ -219,13 +223,15 @@ def main():
     parser.add_argument('--shard',type=int,default=0)
     parser.add_argument('--book',type=Path)
     parser.add_argument('--pilot',action='store_true')
-    parser.add_argument('--config',choices=('FINAL3_K10','FINAL2_K10'),default='FINAL3_K10')
+    parser.add_argument('--config',choices=('FINAL3_K10','FINAL2_K10','FINAL3_K10_RH'),default='FINAL3_K10')
     from audit.native.soak.run import CONTACT_SWITCHES
     args = parser.parse_args()
     if not 0<=args.shard<args.shards:
         parser.error('invalid shard index')
     args.out.mkdir(parents=True,exist_ok=True)
-    switches = CONTACT_SWITCHES if args.config=='FINAL3_K10' else ()
+    switches = () if args.config=='FINAL2_K10' else CONTACT_SWITCHES
+    if args.config=='FINAL3_K10_RH':
+        switches = (*switches, 'read_handoff')
     expected_digest = build(1,book=args.book,switches=switches).config.digest
     failures = 0
     for row in list(schedule(args.pilot))[args.shard::args.shards]:

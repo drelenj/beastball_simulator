@@ -32,3 +32,5 @@ do
 done
 python3.13 -m audit.native.rh48.evidence one four
 ```
+
+The soak workflow accepts `FINAL3_K10_RH`. The median-team lab also accepts `python3.13 -m audit.native.lab43.run OUT --config FINAL3_K10_RH` and includes the same read and exchange events in its drive records.
