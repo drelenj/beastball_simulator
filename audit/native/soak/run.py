@@ -29,6 +29,7 @@ FINAL3 = (*FINAL2, *CONTACT_SWITCHES)
 DEFAULT_CONFIG = 'FINAL3_K10'
 DEFAULT_TEAMS = ('Garvian Guardians', 'Ala Apex')
 CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
+           'FINAL3_K10_RH': (*FINAL3, 'read_handoff'),
            'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
@@ -53,7 +54,7 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH') and K10_IDENTITIES.is_file():
         identities = json.loads(K10_IDENTITIES.read_text())
         name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10'}.get(config_name,config_name)
         if name in identities:
@@ -108,12 +109,18 @@ def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None):
     r = driver.result()
     keep = ('status', 'invariants', 'score', 'trace_hash', 'state_hash', 'config_digest', 'box_score', 'events',
             'boundary', 'passes', 'keeper', 'unset', 'diagnosis', 'cpu_s', 'steps')
-    return {k: r[k] for k in keep if k in r}
+    row = {k: r[k] for k in keep if k in r}
+    if 'read_handoff' in cfg.rb333:
+        from audit.native.rh48 import evidence
+
+        row['read_handoff'] = evidence.collect(driver.port.m.e.log)
+    return row
 
 
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--book',type=Path,default=BOOK)
+    parser.add_argument('--game', action='append', help='play only a selected schedule ID, repeat to select more')
     parser.add_argument('command',choices=('preflight','play','status','summary'))
     parser.add_argument('arguments',nargs='*',metavar='[CONFIG] [OUT] [SHARD SHARDS]')
     args = parser.parse_intermixed_args(argv)
@@ -144,6 +151,10 @@ def main(argv):
         return 0
     games_dir = out / 'games'; games_dir.mkdir(parents=True, exist_ok=True)
     games = schedule()
+    if args.game:
+        if cmd != 'play' or set(args.game) - {g['id'] for g in games}:
+            parser.error('--game requires play and a known schedule ID')
+        games = [g for g in games if g['id'] in args.game]
     (out / 'schedule.json').write_text(json.dumps(games, ensure_ascii=False, indent=1) + '\n')
     if cmd == 'play':
         workbook_sha = sha256(args.book.read_bytes()).hexdigest()

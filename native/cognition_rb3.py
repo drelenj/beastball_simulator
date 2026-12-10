@@ -265,10 +265,11 @@ def typical_time_to(o, px, py, reach, view=None):
     return t0 + (vmax - v0) / a + (D - d1) / vmax
 
 
-def free_run_m(view, opps, aim):
+def free_run_m(view, opps, aim, *, travel=None):
     """RB-3.14: distance the carrier covers along (x,y)->aim before the first believed opponent can reach his path, minus
     CARRY_CONTACT_BUFFER_M, clamped [0, CARRY_FREE_MAX_M]. The carrier's time uses his own body; an opponent's time is
     typical-athlete kinematics from his believed velocity, to within his own acquisition reach."""
+    travel = time_to_cover if travel is None else travel
     dx, dy = aim[0] - view.x, aim[1] - view.y
     L = hypot(dx, dy)
     if L < 1e-9:
@@ -282,15 +283,15 @@ def free_run_m(view, opps, aim):
         if sdist > top + 1e-9:
             return round(top, 6)
         px, py = view.x + ux * sdist, view.y + uy * sdist
-        t_me = time_to_cover(view, sdist, (ux, uy))
+        t_me = travel(view, sdist, (ux, uy))
         for o, radius in denials:
             if typical_time_to(o, px, py, radius, view) <= t_me:
                 return round(max(0., min(CARRY_FREE_MAX_M, sdist - CARRY_CONTACT_BUFFER_M)), 6)
         k += 1
 
 
-def carry_value(view, opps, aim):
-    fr = free_run_m(view, opps, aim)
+def carry_value(view, opps, aim, *, travel=None):
+    fr = free_run_m(view, opps, aim, travel=travel)
     near = min((hypot(o.x - view.x, o.y - view.y) for o in opps), default=99.)
     gx = view.own_goal_x + view.attack_sign * 100.
     v = CARRY_BASE + CARRY_FREE_W * fr - (CARRY_CLOSE_PENALTY if near < CARRY_CLOSE_M else 0.)
@@ -407,6 +408,7 @@ def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
         out.append(('carry', None, best_aim, best_v))
     out.extend(passes)
     if (view.cognition == 'native-rb/3' and getattr(view, 'rb3_handoff_block_enabled', False)
+            and 'read_handoff' not in getattr(view, 'paired_fixes', ())
             and not getattr(view, 'snap_hold', False) and view.body):
         arm_reach = dict(getattr(view, 'body_reach', ()))
         frozen = {pid for pid, light in getattr(view, 'status_indicators', ()) if light == 'red'}

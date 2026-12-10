@@ -127,7 +127,20 @@ class MatchDriver:
                          **record['contact_decision'])
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
+            read = record.get('read_handoff')
+            if read:
+                m.e.emit('read_handoff_decision','RB-3.48',actor=pid,team=view.team,
+                         issued_kind=intent.kind,**read)
+                if read['choice'] == 'give' and intent.kind == 'handoff':
+                    port.rb317.read_witness = next(r for r in read['reads'] if r['runner'] == intent.target)
             admission = port.submit(intent)
+            if read:
+                port.rb317.read_witness = None
+            support = record.get('read_handoff_support')
+            if support:
+                m.e.emit('read_handoff_support','RB-3.48',actor=pid,team=view.team,**support,
+                         intent_id=intent.intent_id, issued_kind=intent.kind, admission=admission['status'],
+                         reason=admission.get('reason'))
             if (admission['status'] == 'accepted' and intent.kind == 'draw_release'
                     and 'drill_strike_value' in record):
                 port.pending[pid]['drill_strike_value'] = record['drill_strike_value']

@@ -115,6 +115,9 @@ class HandoffBlock:
         self.engine = self.match.e
         self.blocks = {}
         self.last_handoff = {}        # RB-3.20b: receiver id -> (giver id, time); read as the receiver's own memory
+        if 'read_handoff' in port.paired_fixes:
+            self.read_gives = {}
+            self.read_witness = None
         self.engaged = {}
         self.sustained = {}           # RB-3.44: (blocker_id, target_id) -> engagement physics state
         self.shed_cooldown = {}       # RB-3.44: (blocker_id, target_id) -> until_ms
@@ -188,8 +191,21 @@ class HandoffBlock:
         p.command_log.append(command)
         if intent.kind == 'handoff':
             p.pending[actor.id] = dict(cmd=command, due=release, period=s.period, version=s.ball.version)
+            witness = {}
+            if 'read_handoff' in p.paired_fixes:
+                from native.read_handoff import stride
+
+                speed, past = stride(target.vx, target.vy, actor.vx, actor.vy)
+                read = self.read_witness if intent.technique == 'read_handoff' else None
+                witness = dict(receiver_speed_share=speed/target.a.maximum_speed,
+                               receiver_top_speed=target.a.maximum_speed,
+                               receiver_forward_mps=target.vx*s.attack_sign(actor.team),
+                               relative_past_mps=past, read_choice='give' if read else None,
+                               conflict_defender=read['conflict_defender'] if read else None,
+                               assignment=read['assignment'] if read else None,
+                               scripted=intent.technique == 'jet_handoff')
             self.engine.emit('handoff_start', 'RB-3.17', giver=actor.id, receiver=target.id,
-                             command_id=command.command_id, due_ms=release)
+                             command_id=command.command_id, due_ms=release, **witness)
         else:
             self.blocks[actor.id] = (intent, s.period)
         return {'status': 'accepted', 'command': command}
@@ -239,6 +255,8 @@ class HandoffBlock:
             self.match.c3_reconcile()
             e.emit('handoff_complete', 'RB-3.17', **data)
             self.last_handoff[receiver.id] = (giver.id, s.now)
+            if 'read_handoff' in p.paired_fixes and command.intent.technique == 'read_handoff':
+                self.read_gives[giver.id] = receiver.id, s.now
             p.resolve(giver.id, 'handoff_complete')
             if zone_entry:
                 e.emit('handoff_zone_entry', 'ZR-T', giver=giver.id, receiver=receiver.id)

@@ -23,6 +23,7 @@ AREA_DISTANCE_WEIGHT = .045
 AREA_INSIDE_VALUE = .85
 BLOCK_DISTANCE_M = 3.
 BLOCK_VALUE = .8
+SUPPORT_BLOCK_VALUE = 1.3
 PASS_WAIT_COST = .22
 PASS_ARC_COST = .25
 PASS_BOUNCE_COST = .65
@@ -302,6 +303,23 @@ def carrier(menu, view, belief, tracks, base, record):
                 q_val = paired.continuation_points(quick_opt.value)
             quick_opt = replace(quick_opt, value=q_val)
         choices.append(quick_opt)
+    reads = ()
+    if paired.enabled(view, 'read_handoff') and exchange is None:
+        from .read_handoff import eligible_reads
+
+        keep_aim = next((aim for kind, _, aim, _ in record['options'] if kind == 'carry'), None)
+        reads = eligible_reads(view, tracks, keep_aim)
+        if reads:
+            if routes:
+                scale = view.ladder_data[1]/5. if paired.enabled(view, 'carry_value') else 1.
+                reads = tuple(replace(read, keep=paired.continuation_points(read.keep, carry_scale=scale),
+                                      give=paired.continuation_points(read.give, carry_scale=scale))
+                              for read in reads)
+            reference = max(reads, key=lambda read: read.give)
+            for read in reads:
+                choices.append(Option(proposed(base, 'handoff', read.runner, read.spot,
+                                               technique='read_handoff'), read.give,
+                                      'playmaking', f'read_give:{read.runner}'))
     if routes:
         for aim, value, _ in routes:
             choices.append(Option(proposed(base,'carry',aim=aim),value,'playmaking','carry_mouth'))
@@ -334,6 +352,9 @@ def carrier(menu, view, belief, tracks, base, record):
             else:
                 value = (paired.shot_points(view,RB.shot_plan(view,tracks)) if kind=='shoot'
                      else paired.continuation_points(value))
+            if kind == 'carry' and reads:
+                choices.append(Option(intent, reference.keep, 'playmaking', 'read_keep'))
+                continue
             if kind=='carry':
                 # Keep the prior diversion or Evasion option available at the
                 # value of continuing, while full mouth routes use points.
@@ -341,6 +362,9 @@ def carrier(menu, view, belief, tracks, base, record):
                 if gap < 4. or view.own_held:
                     choices.append(Option(replace(intent,technique='evade'),value,'playmaking','evade'))
                 continue
+        if reads and (kind == 'carry' or kind == 'retain' and keep_aim is None):
+            choices.append(Option(intent, reference.keep, 'playmaking', 'read_keep'))
+            continue
         choices.append(Option(intent, value, 'playmaking', f'{kind}:{target or ""}'))
         if kind == 'carry':
             direct, _ = RB.carrier_to_goal(displayed(view), belief, intent, {})
@@ -363,7 +387,7 @@ def carrier(menu, view, belief, tracks, base, record):
     from .contact_layer import archer_draw_response_options, carrier_contact_options
     # D3/D4: anchor contact and Archer responses on plain carry (not boosted evade/carry_goal) so they never suppress passes.
     plain_carries = [c.value for c in choices if c.intent.kind == 'carry'
-                     and c.label in ('carry:', 'carry_diversion', 'carry_lane_called', 'carry_lane_gap')]
+                     and c.label in ('carry:', 'carry_diversion', 'carry_lane_called', 'carry_lane_gap', 'read_keep')]
     carry_anchor = max(plain_carries, default=max((c.value for c in choices if c.intent.kind == 'carry'), default=2.0))
     contact_opts = carrier_contact_options(view, belief, tracks, base, base_carry_value=carry_anchor)
     if contact_opts:
@@ -387,6 +411,12 @@ def carrier(menu, view, belief, tracks, base, record):
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)
+    if reads:
+        read_choice = ('keep' if selected.label == 'read_keep' else
+                       'give' if selected.label.startswith('read_give:') else 'other')
+        record['read_handoff'] = dict(reads=[read.evidence() for read in reads],
+                                      keep_runner=reference.runner, choice=read_choice,
+                                      selected=selected.label)
     _record_contact_decision(record, 'carrier', choices, selected)
     picked = selected.intent
     finish_eta = None
@@ -680,9 +710,25 @@ def _decide(view, belief, *, selector=None, learned_values=None):
     else:
         agent = 'playmaking'
         choices = [Option(proposed(base,k,t,a),v,agent,k) for k,t,a,v in record['options']]
-        blocked, _ = RB.choose_block(baseline,belief,base,record)
-        if blocked != base:
-            choices.append(Option(blocked,1.3,agent,'block'))
+        screen = None
+        if paired.enabled(view, 'read_handoff'):
+            from . import read_handoff
+
+            carrier_id = record['believed_carrier'][0]
+            teammate = next((t for t in tracks if t.entity == carrier_id and t.team == view.team), None)
+            if teammate is not None:
+                screen = read_handoff.screen(view, tracks, teammate)
+                support = read_handoff.support(view, tracks, teammate)
+                if support:
+                    aim, value = support
+                    choices.append(Option(proposed(base, 'support', teammate.entity, aim), value, agent, 'run_by'))
+        if screen:
+            choices.append(Option(proposed(base, 'block', *screen, technique='read_handoff_screen'),
+                                  SUPPORT_BLOCK_VALUE, agent, 'block'))
+        else:
+            blocked, _ = RB.choose_block(baseline,belief,base,record)
+            if blocked != base:
+                choices.append(Option(blocked,SUPPORT_BLOCK_VALUE,agent,'block'))
         if getattr(view,'play_directive',None):
             from .play_options import directive_option
             option,_ = directive_option(view,belief,tracks,base,record)
@@ -693,6 +739,8 @@ def _decide(view, belief, *, selector=None, learned_values=None):
         choices.extend(offball_hand_options(view, belief, tracks, base, owner='playmaking',
                                             base_value=1.0, contest=False, has_block_option=has_blk))
         selected = menu.choose('support',choices)
+        if paired.enabled(view, 'read_handoff') and (screen or selected.label == 'run_by'):
+            record['read_handoff_support'] = dict(screen=screen[0] if screen else None, selected=selected.label)
         _record_contact_decision(record, 'offball', choices, selected)
         intent = selected.intent
     if getattr(view,'play_directive',None):
