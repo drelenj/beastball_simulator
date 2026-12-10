@@ -1,0 +1,26 @@
+RB-3.47b — VALUE-1B: calibrate the outcome odds the carrier uses (pass, handoff, contact) against measured outcomes
+
+ROLE AND RULES
+You are Codex, builder for Beastball (repo drelenj/beastball_simulator). Claude is lead and independent reviewer; DreLen owns the sport and is the only one who ACCEPTS. Push only to codex/ branches. OWNER BRIEFING first (1 accomplished, 2 what Native can do now, 3 unimplemented or unproven, 4 blocking, 5 recommended action). Use DESIGN COMPLETE / IMPLEMENTED / TESTED strictly. Do not judge keeps.
+Standing principles: internal realism; any change to a physical or cognitive ability applies to all athletes scaled by ability; decision ratings measure QUALITY (error width 0.75 x (1 - r)); cognition reads beliefs only; plays and contact choices go through prism_core.Menu.
+
+LEAD FINDINGS ON RB-3.47a (codex/rb-3-47a @ 12f0ec7)
+Implementation follows the block. Lead replays reproduce both references (V1 39–74, V1SL 64–59). The scale fix works: carrier menus over one period now hold carry-type options at about 0.7–1.3 points; no unconverted option dominates; retain is chosen 29% (FINAL3_K10 26%).
+- League soak FINAL3_K10_V1 (run 48513545096, 210/210), per team-game vs FINAL3_K10: points 90.9 → 55.7; possessions 117.7 → 128.8; passes +82 (+33%); handoffs −86 (−55%); interception turnovers +13; tackle turnovers +5; zone turnovers +3.4; attempt share 40.5% → 31.7%; play-clock turnovers −1.3; parity slope 4.5 → 2.4.
+- Cause, measured (lead probe calib.py, Garvian–Ala seed 1, two periods): for the 142 passes the carrier chose, the value model predicted mean P(intercepted) 0.002 and P(complete) 0.981 (P(intercepted) exactly 0 for 96% of them; median lane margin 2.1 m). Of the 136 passes released: 50% caught by the target, 20% by another teammate, 24% intercepted, 7% out of bounds. The interception term in value_carrier._transfer, unit_interval((LANE_MARGIN_M − margin) / (2 × LANE_MARGIN_M)), is a ramp that was never measured against outcomes; once passes are valued in points it makes passing look almost free.
+
+BASE
+codex/rb-3-47b from codex/rb-3-47a @ 12f0ec74ff2464ce36d2d63194ecfbbed410df34. FINAL3_K10 stays byte-identical. Only `value_carrier` behaviour changes.
+
+TASKS (all under `value_carrier`)
+1. Outcome records (ENGINEERING, observational, no hash change): for every pass release, handoff and carrier contact episode in a soak run with `--value-moments`, record the features the carrier's value model used at the decision (from the deciding athlete's beliefs: lane margin, pass distance, flight time, release height, receiver's believed pressure at the catch, passer and receiver catching/throwing ratings as the passer believes them, handoff gap and hand speed, time to first contact, contact move chosen) and the true outcome (pass: caught by target / caught by other teammate / intercepted / loose recovered by own team / loose recovered by opponent / out of bounds; handoff: complete / loose own / loose opponent; contact: carrier continues / tackled / fumble / strip).
+2. Fit outcome models from a FINAL3_K10_V1 soak run with records on (you run it; 210 games): multinomial logistic for the pass outcomes and handoff outcomes, logistic for contact survival, on the features above. Deterministic fit, report coefficients, n, and a calibration table (predicted vs observed by decile; Brier score). Store as `audit/native/value/outcome_models.json` with sha256 pinned in the config like the value table. These are league knowledge of how plays turn out, the same for every athlete; each athlete applies them to his own beliefs. Decision quality still comes only from the menu's rating-scaled error.
+3. CarrierValues uses the fitted models for P(complete), P(caught by other teammate), P(intercepted), P(out of bounds), P(loose own/opponent), handoff completion and contact survival, replacing the margin ramp, PASS_MISS and the RB-3.47a contact fallback. Value a catch by another teammate at that teammate's projected spot; out of bounds as the opponent's possession at the boundary spot.
+4. One round of policy iteration: refit the value table (RB-3.47 fitter, unchanged) from the same FINAL3_K10_V1 records-on soak, so V reflects the value-carrier policy. Pin it as a second table; configs FINAL3_K10_V2 = FINAL3_K10 + value_carrier with the refitted table and outcome models; FINAL3_K10_V2SL adds support_lane.
+5. Lead instrumentation: the lead's probe `calib.py` logic as `audit/native/value/calibration.py`: for a sample of games, predicted vs observed pass and handoff outcomes by decile, using the models in use.
+
+GATES
+a) Full suite `pytest b1 native`; b) legacy rows unchanged, FINAL3_K10 70–105, trace 9c58d15d… unchanged; c) outcome records leave traces and states unchanged; d) fitter deterministic; e) held-out calibration (fit on seeds 1–5 games, test on the rest): predicted vs observed P(intercepted) and P(complete) within 3 percentage points in every decile with n ≥ 50, Brier score reported; f) scenario tests from RB-3.47a still pass; g) determinism 1 vs 4 lanes on a 2-game soak of FINAL3_K10_V2SL.
+
+DELIVERY
+Push codex/rb-3-47b with checkpoint; report the calibration tables, Brier scores, coefficients summary, both table/model shas, gate table and FINAL3_K10_V2 and V2SL references. Do not run the evaluation soak; the lead will. Do not interpret.
