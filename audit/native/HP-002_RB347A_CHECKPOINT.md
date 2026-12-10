@@ -5,7 +5,7 @@
 1. The optional VALUE carrier menu now scores every offer in expected possession points. The possession-value table is unchanged.
 2. Native can debit waiting time, distinguish contact from a counted tackle and price a loose ball using measured recovery rates. It records each carrier menu for review.
 3. League-wide effects of the corrected configurations remain unmeasured. The original training archive omitted the event sequence needed to fit outcomes across all 210 games.
-4. The full suite and replay gates are in progress.
+4. The full suite and historical replays passed. The two-game lane comparison is running.
 5. Use the corrected pinned configurations for the lead’s review once their replay gates finish.
 
 | Task | Status | Evidence |
@@ -58,7 +58,7 @@ Outcome artifact SHA-256 `ae86c5a5f8c99e329a299d155f16100c75e82f34b1b770fd1498b9
 
 | Gate | Evidence |
 | --- | --- |
-| a. Full suite | Running. |
+| a. Full suite | 1,021 passed, 23 subtests passed in 836.54 s. See `value/rb347a/pytest.txt`. |
 | b. Legacy and FINAL3_K10 identity | Six legacy rows match. Full seed-1 preflight passed 70–105, trace `9c58d15de4642bb45413dbd120f3541b25f071d38eb1ed9554724e0e804cd268`. The preflight also checks pinned state and config digest. |
 | c. Every observed carrier offer is in points | Full-game gate running. Specialty-option scenario passed. |
 | d. Carrier scenarios | Passed with the fitted artifacts. Open carry 1.035031, sideways pass and retain 0.739659. Pressured retain 0.624837, handoff 0.190747. A 0.300 s debit at 10.10 s remaining moved retain from 0.739659 to 0.605263. The one-defender carry was 0.561635 between the certain-tackle 0.410014 and clear 0.676505 predictions. |
