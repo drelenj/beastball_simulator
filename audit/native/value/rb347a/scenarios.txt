@@ -1,0 +1,6 @@
+rating=1.00 pressured=False chose=carry options={'retain:': 0.739659195361663, 'carry:': 1.035030988951765, 'pass:A1': 0.7396591953295025}
+rating=1.00 pressured=True chose=carry options={'retain:': 0.6248373948486688, 'carry:': 0.6608568848544063, 'evade': 0.6608568848544063, 'handoff:A1': 0.19074693144138574}
+rating=0.70 pressured=False chose=carry options={'retain:': 0.739659195361663, 'carry:': 1.035030988951765, 'pass:A1': 0.7396591953295025}
+rating=0.70 pressured=True chose=carry options={'retain:': 0.6248373948486688, 'carry:': 0.6608568848544063, 'evade': 0.6608568848544063, 'handoff:A1': 0.19074693144138574}
+Retain clock debit 0.3 0.739659195361663 0.6052631578947368
+Contact blend 0.4100140056022409 0.5616349468285611 0.6765048892078586
