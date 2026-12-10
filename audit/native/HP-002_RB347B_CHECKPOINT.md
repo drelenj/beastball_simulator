@@ -22,7 +22,7 @@ Base `12f0ec74ff2464ce36d2d63194ecfbbed410df34`. CPython 3.13.5. The local outco
 
 ## Fit and policy
 
-The pass and handoff models use multinomial logistic regression, with standardized inputs and fixed hinge terms at zero or small lane margins, short pass range, pressure distance and excess handoff reach. The contact model uses a binary logistic survival forecast. A conditional multinomial model divides contact losses into tackles, fumbles and strips. Every class has a half-count intercept prior, with L2 penalty 2 on standardized slopes. Warnings or failed optimization stop the fit. The artifact records the exact feature order, normalization, coefficients and training counts.
+The pass and handoff models use multinomial logistic regression, with standardized inputs and fixed hinge terms at zero or small lane margins, short pass range, pressure distance and excess handoff reach. Each outcome probability is its exponentiated linear score divided by the sum across outcomes. The contact model uses a binary logistic survival forecast. A conditional multinomial model divides contact losses into tackles, fumbles and strips. Each of those probabilities is multiplied by the probability of a contact loss. Every class has a half-count intercept prior, with L2 penalty 2 on standardized slopes. Failed optimization stops the fit. The artifact records the exact feature order, normalization, coefficients and training counts.
 
 Seeds 1–5 train the models across 205 games. Seeds 6–10 are the five held-out Garvian–Ala games because the random league pairs use seeds 1 and 2. The policy-value table uses all 210 V1 games with the unchanged binning, statistics and back-off rules. It has a separate SHA-256 pin. Calibration uses equal-count prediction deciles and the mean sum of squared class errors for the multiclass Brier score. Interceptions and direct completions exclude loose-ball recoveries. The historical box ledger can credit the next player to secure a released pass, including after a loose phase, so its interception and completion totals use a different definition.
 
@@ -31,7 +31,7 @@ V2 values a target catch at the projected target spot and a teammate catch at th
 ## Evidence and reproduction
 
 - [210-game V1 training run with corrected contact attribution](https://github.com/drelenj/beastball_simulator/actions/runs/48547184806)
-- [Deterministic refit run](https://github.com/drelenj/beastball_simulator/actions/runs/48547244557)
+- [Deterministic refit run](https://github.com/drelenj/beastball_simulator/actions/runs/48551854642)
 - Extract covered games, run `python3.13 -m audit.native.value.fit --full-schedule --config FINAL3_K10_V1 <games> <table.json>` and `python3.13 -m audit.native.value.calibration fit <games> <output-dir>`.
 - To probe in-use predictions for chosen games, run the selected soak games with `--value-moments`, then `python3.13 -m audit.native.value.calibration probe <games> <output-dir>`.
 
