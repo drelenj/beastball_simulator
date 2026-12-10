@@ -1,0 +1,22 @@
+{
+  "FINAL3_K10_V2": {
+    "config_digest": "c1c5040a2d55f7813219c16d6afb75a6bb484588e60943e4384185fea360538c",
+    "score": {
+      "A": 160,
+      "B": 204
+    },
+    "state_hash": "a1c578aa4ad5a81c01da1e28e2d85d39650f8b26acfc0384cc4a0d15d4226788",
+    "trace_hash": "8c9e981febe0401cd39002c56d684c913784b8c966692c06cb800f75041e3ca0",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
+  "FINAL3_K10_V2SL": {
+    "config_digest": "2bc4d4378651319f4a649e8756bc9672f90c1bf515dec8dd66ab5b470a0951c0",
+    "score": {
+      "A": 109,
+      "B": 198
+    },
+    "state_hash": "81e214d35712251cebd2cb91c3a213d943879c811238c32f44e784e1a5053997",
+    "trace_hash": "c3834eea4fb86a68404451219ac986441b754c7cbb72279f1a255c804754581a",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  }
+}
