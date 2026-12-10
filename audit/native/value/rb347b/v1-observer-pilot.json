@@ -1,7 +1,9 @@
 {
-  "counts": {
+  "covered_outcome_counts": {
     "contact": {
-      "continues": 304,
+      "continues": 269,
+      "fumble": 16,
+      "strip": 19,
       "tackled": 191
     },
     "handoff": {
@@ -16,7 +18,7 @@
       "out_of_bounds": 33
     }
   },
-  "exclusions": {
+  "excluded": {
     "contact/unlinked": 3,
     "pass_/unresolved": 5
   },
@@ -30,9 +32,24 @@
     "trace_hash": "2ba8255a6b3b26a2fbbfddfe33cd1e42bc9b6bea1461169648487c4d711fba19",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
-  "unlinked_or_censored": {
-    "contact": 498,
-    "handoff": 148,
-    "pass_": 360
+  "raw_outcome_records": {
+    "contact": {
+      "continues": 272,
+      "fumble": 16,
+      "strip": 19,
+      "tackled": 191
+    },
+    "handoff": {
+      "complete": 148
+    },
+    "pass_": {
+      "None": 5,
+      "caught_target": 164,
+      "caught_teammate": 27,
+      "intercepted": 23,
+      "loose_opponent": 43,
+      "loose_own": 65,
+      "out_of_bounds": 33
+    }
   }
 }
