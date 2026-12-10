@@ -65,7 +65,7 @@ The V2 field table covers 332,350 moments in 210 games, with 333 full-resolution
 | d) Fitter deterministic | PASS | Outcome models, field table and calibration report reproduced byte for byte |
 | e) Held-out calibration | FAIL | 12 pass deciles missed the three-percentage-point threshold |
 | f) RB-3.47a scenarios | PASS on inherited fixtures. Supplemental fitted contact check missed the old bound | Open carry beat a lateral pass and retain using the fitted artifacts at 1.00 and 0.70. Equal-pressure retain beat handoff. The one-defender fitted value was 0.241501, compared with 0.286954 for certain tackle and 0.312441 without contact |
-| g) One versus four lanes, V2SL two-game soak | Pending | Run 48558398196 |
+| g) One versus four lanes, V2SL two-game soak | PASS | Garvian–Ala seeds 1 and 2 matched scores, traces, states and config digests. The one-lane games recorded outcome telemetry |
 
 Gate files. [Full suite](value/rb347b/pytest.txt) · [Six legacy hashes](value/rb347b/legacy.txt) · [FINAL3 telemetry preflight](value/rb347b/final3-observer-preflight.txt) · [Corrected V1 telemetry](value/rb347b/v1-observer-pilot.json) · [Fitted-artifact scenario values](value/rb347b/fitted-scenarios.txt)
 
@@ -73,5 +73,31 @@ Gate files. [Full suite](value/rb347b/pytest.txt) · [Six legacy hashes](value/r
 | --- | --- |
 | Outcome telemetry | DESIGN COMPLETE / IMPLEMENTED / TESTED in unit scenarios, full-game identity and the training run |
 | Logistic outcome and field-position fits | DESIGN COMPLETE / IMPLEMENTED / TESTED on 210 records, with the held-out gate failure above |
-| V2 consumption | DESIGN COMPLETE / IMPLEMENTED / TESTED in scenarios, full-match reference checks in progress |
-| Calibration probe | DESIGN COMPLETE / IMPLEMENTED / TESTED in fixtures, full-game sample pending |
+| V2 consumption | DESIGN COMPLETE / IMPLEMENTED / TESTED in scenarios and reference games |
+| Calibration probe | DESIGN COMPLETE / IMPLEMENTED / TESTED in fixtures and two V2SL games |
+
+## V2 full-match references
+
+Garvian Guardians (A) vs Ala Apex (B), seed 1, CPython 3.13.5.
+
+**FINAL3_K10_V2** scored 160–204.
+
+- Trace `8c9e981febe0401cd39002c56d684c913784b8c966692c06cb800f75041e3ca0`
+- State `a1c578aa4ad5a81c01da1e28e2d85d39650f8b26acfc0384cc4a0d15d4226788`
+- Config `c1c5040a2d55f7813219c16d6afb75a6bb484588e60943e4384185fea360538c`
+
+**FINAL3_K10_V2SL** scored 109–198.
+
+- Trace `c3834eea4fb86a68404451219ac986441b754c7cbb72279f1a255c804754581a`
+- State `81e214d35712251cebd2cb91c3a213d943879c811238c32f44e784e1a5053997`
+- Config `2bc4d4378651319f4a649e8756bc9672f90c1bf515dec8dd66ab5b470a0951c0`
+
+The in-use calibration probe on the two V2SL games recorded the counts and multiclass Brier scores below. These games are replay and telemetry checks. The held-out gate is reported above.
+
+| Outcome | n | In-use Brier |
+| --- | ---: | ---: |
+| contact | 1,014 | 0.514328838 |
+| handoff | 586 | 0.000143581 |
+| pass | 488 | 0.797896066 |
+
+[Raw replay records and identities](https://github.com/drelenj/beastball_simulator/tree/8b3aa1b835554aafc21dc4dc820183858bcccc05/audit/native/value/rb347b/replays) · [Exact replay comparisons](value/rb347b/replays.txt) · [In-use calibration deciles](value/rb347b/probe.json)
