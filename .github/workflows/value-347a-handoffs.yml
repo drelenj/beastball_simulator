@@ -1,0 +1,63 @@
+name: RB-3.47a handoff outcome witnesses
+on:
+  push:
+    branches: [codex/value-handoffs-347a]
+
+permissions:
+  contents: write
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  game:
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [r003-s2, r011-s1, r042-s1, r048-s1, r067-s2, r075-s1, r079-s1, r086-s1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - name: Replay one candidate from the frozen training schedule
+        env:
+          GAME: ${{ matrix.game }}
+        run: |
+          git fetch --depth=1 origin codex/value-results-48426733728
+          git show "FETCH_HEAD:audit/native/value/soak/games/$GAME.json.gz" > "/tmp/$GAME.json.gz"
+          python -m audit.native.value.fit_outcomes replay "$GAME" "/tmp/$GAME.json.gz" "$GAME.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ['GAME'] + '.json')
+          row = json.loads(path.read_text())
+          row.pop('contacts')
+          row['loose'] = [x for x in row['loose'] if x['source'] == 'handoff']
+          path.write_text(json.dumps(row, sort_keys=True, separators=(',', ':')) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: handoff-${{ matrix.game }}
+          path: ${{ matrix.game }}.json
+  collect:
+    needs: game
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: handoff-*
+          merge-multiple: true
+          path: audit/native/value/rb347a/handoffs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audit/native/value/rb347a/handoffs
+          git commit -m "Record training handoff outcomes, run ${{ github.run_id }}"
+          git push origin "HEAD:refs/heads/codex/value-handoffs-results-347a-${{ github.run_id }}"
