@@ -1,0 +1,7 @@
+rating=1.00  pressured=False  chosen=carry  {'retain:': 0.365919, 'carry:': 0.37894, 'pass:A1': 0.260243}  current_spot=0.417238
+rating=1.00  pressured=True  chosen=carry  {'retain:': 0.365919, 'carry:': 0.373266, 'handoff:A1': 0.365905}  current_spot=0.285995
+rating=0.70  pressured=False  chosen=carry  {'retain:': 0.365919, 'carry:': 0.37894, 'pass:A1': 0.260243}  current_spot=0.417238
+rating=0.70  pressured=True  chosen=carry  {'retain:': 0.365919, 'carry:': 0.373266, 'handoff:A1': 0.365905}  current_spot=0.285995
+contact: certain=0.286954 fitted=0.241501 no_contact=0.312441 in_range=False
+contact odds: {'continues': 0.36933287642318274, 'tackled': 0.5284252411868113, 'fumble': 0.06874091428262898, 'strip': 0.03350096810737695}
+points by contact outcome: {'continues': 0.28599467264825457, 'tackled': 0.28695362028695365, 'fumble': -0.08988403997516571, 'strip': -0.28599467264825457}
