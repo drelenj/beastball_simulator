@@ -1,0 +1,20 @@
+NBA 8 games (2015-16 SportVU): 3479 passes, 431 handoffs; league median top speed 6.4 m/s (wall-clock, 99.9th pct of 1-s windows, 3 games)
+PASSES                                              NBA   Soccer  Beastball
+median hold, field-crossing times                   0.4      0.1        0.4
+median open run ahead, s of running                 0.0      0.2        0.4
+median nearest defender, s to arrive                0.3      0.5        0.2
+median gain toward goal, % of field length          4.5      2.0        9.0
+sideways or back, %                                58.5     47.9       24.3
+share of passes with open run >= 0.25 s, %         16.3     47.2       63.0
+sideways/back when open run >= 0.25 s, %           18.7     40.1       17.5
+share of passes with open run >= 0.5 s, %          11.0     33.0       42.9
+sideways/back when open run >= 0.5 s, %            14.3     39.7       21.2
+no reachable teammate ahead, %                     87.2     51.7       19.9
+
+HANDOFFS                                            NBA  Beastball
+receiver speed, median % of top speed              29.1       10.1
+receiver >= 50% of top speed, %                    24.6        0.0
+receiver passing giver >= 25% of top, %            68.0        9.5
+receiver toward goal >= 25% of top, %              14.2        0.7
+nearest defender to giver, median m                 1.3        1.7
+n                                                 431.0      147.0
