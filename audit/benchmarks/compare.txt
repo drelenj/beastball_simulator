@@ -1,0 +1,42 @@
+--- SOCCER (Metrica, 2 games) passes
+  n                                                    1763
+  median hold, s                                          1.04
+  median hold, in field-crossing times                    0.08
+  median open run ahead, s of running                     0.22
+  median nearest defender, s to arrive                    0.53
+  median gain, % of field length                          2.00
+  sideways or back, %                                    47.93
+  sideways/back when open run >= 0.25 s, %               40.14
+  share of passes with open run >= 0.25 s, %             47.19
+  sideways/back when open run >= 0.5 s, %                39.69
+  share of passes with open run >= 0.5 s, %              33.01
+  sideways/back when nearest defender >= 0.4 s away, %   42.75
+  zero teammates reachable ahead, %                      51.67
+--- BEASTBALL FINAL3_K10 (4 games) passes
+  n                                                    826
+  median hold, s                                          1.16
+  median hold, in field-crossing times                    0.41
+  median open run ahead, s of running                     0.40
+  median nearest defender, s to arrive                    0.22
+  median gain, % of field length                          9.00
+  sideways or back, %                                    24.33
+  sideways/back when open run >= 0.25 s, %               17.50
+  share of passes with open run >= 0.25 s, %             62.95
+  sideways/back when open run >= 0.5 s, %                21.19
+  share of passes with open run >= 0.5 s, %              42.86
+  sideways/back when nearest defender >= 0.4 s away, %    0.40
+  zero teammates reachable ahead, %                      19.85
+--- BEASTBALL FINAL3_K10 (4 games) handoffs
+  n                                                    1554
+  median hold, s                                          0.60
+  median hold, in field-crossing times                    0.21
+  median open run ahead, s of running                     0.00
+  median nearest defender, s to arrive                    0.05
+  median gain, % of field length                          0.23
+  sideways or back, %                                    90.67
+  sideways/back when open run >= 0.25 s, %               94.92
+  share of passes with open run >= 0.25 s, %              7.59
+  sideways/back when open run >= 0.5 s, %                94.12
+  share of passes with open run >= 0.5 s, %               5.47
+  sideways/back when nearest defender >= 0.4 s away, % None
+  zero teammates reachable ahead, %                      85.59
