@@ -17,6 +17,10 @@ def opponents(view, tracks):
                  t.role in ('field', 'keeper') and t.entity not in view.signals.immune)
 
 
+def pass_release_height(body_height):
+    return .62 * body_height if body_height is not None else 1.6
+
+
 def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, details=False, windup_s=None):
     """Minimum anticipated horizontal separation from reachable defender discs.
 
@@ -29,7 +33,7 @@ def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, details
     if distance < .05 or speed <= 0.:
         return (-1., None, None) if details else -1.
     sx, sy = dx/distance, dy/distance
-    hand = .62 * view.body.height if view.body else 1.6
+    hand = pass_release_height(view.body.height if view.body else None)
     dz = height-hand
     v2 = speed*speed
     det = v2*v2-GRAVITY*(GRAVITY*distance*distance+2*dz*v2)

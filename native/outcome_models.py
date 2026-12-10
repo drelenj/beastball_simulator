@@ -19,7 +19,8 @@ FEATURES = {
     'pass': (
         ('lane_margin', None), ('lane_margin', 0.), ('lane_margin', 2.),
         ('distance_m', None), ('distance_m', 15.), ('flight_s', None),
-        ('height_m', None), ('release_speed', None), ('pressure', None), ('pressure', 3.),
+        ('height_m', None), ('release_height_m', None), ('release_speed', None),
+        ('pressure', None), ('pressure', 3.),
         ('passer_catching', None), ('passer_throwing', None), ('passer_touch', None),
         ('receiver_catching', None), ('receiver_throwing', None)),
     'handoff': (

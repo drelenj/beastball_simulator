@@ -8,10 +8,39 @@ from math import fsum
 from pathlib import Path
 
 from native.outcome_models import FEATURES, LABELS, SCHEMA, decode, feature_values
+from native.paired_policy import pass_release_height
 from .outcomes import OUTCOMES
 
 
-def load(paths):
+def complete_release_heights(games, book):
+    """Recover the exact self-body estimate in pre-height training records."""
+    missing = [
+        (game, row, forecast['features'])
+        for game in games for row in game['outcome_moments']['pass_']
+        if (forecast := row['forecast']) is not None and 'release_height_m' not in forecast['features']
+    ]
+    if not missing:
+        return
+
+    from openpyxl import load_workbook
+
+    book_sha = sha256(book.read_bytes()).hexdigest()
+    if any(game['workbook_sha256'] != book_sha for game, _, _ in missing):
+        raise ValueError('release height reconstruction requires the original ratings workbook')
+    workbook = load_workbook(book, data_only=True, read_only=True)
+    try:
+        rows = workbook['All 712 Players'].values
+        columns = {label: i for i, label in enumerate(next(rows))}
+        ids, heights = columns['Player ID'], columns['Height (m)']
+        release = {str(row[ids]): pass_release_height(float(row[heights]))
+                   for row in rows if row[ids] is not None}
+    finally:
+        workbook.close()
+    for _, row, features in missing:
+        features['release_height_m'] = release[row['athlete'].split(':', 1)[1]]
+
+
+def load(paths, book):
     games = []
     for path in sorted(paths):
         row = json.loads(gzip.decompress(path.read_bytes()))
@@ -20,6 +49,7 @@ def load(paths):
         games.append(row)
     if not games or len({row['game_id'] for row in games}) != len(games):
         raise ValueError('empty or duplicated games')
+    complete_release_heights(games, book)
     return games
 
 
@@ -147,12 +177,15 @@ def write(path, body):
 
 
 def main():
+    from audit.native.soak.run import BOOK
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('fit','probe'))
     parser.add_argument('games', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--book', type=Path, default=BOOK)
     args = parser.parse_args()
-    rows = load(args.games.glob('*.json.gz'))
+    rows = load(args.games.glob('*.json.gz'), args.book)
     args.output.mkdir(parents=True,exist_ok=True)
     if args.command == 'fit':
         if len(rows) != 210 or any(g['config'] != 'FINAL3_K10_V1' for g in rows):

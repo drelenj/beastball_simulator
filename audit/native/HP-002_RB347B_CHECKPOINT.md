@@ -18,6 +18,7 @@ Base `12f0ec74ff2464ce36d2d63194ecfbbed410df34`. CPython 3.13.5. The local outco
 - A handoff follows its committed completion or fumble to the next secure control. A stoppage without one is retained as unresolved.
 - A carrier contact episode combines opposing collisions, hit-stick contact and wraps. A 300 ms gap closes it when no wrap remains. Tackle counts, strips and fumbles classify the end. A surviving carrier can leave the episode through a legal exchange or shot. The engine emits the forced loose release before the committed strip at the same timestamp. The observer joins both events to distinguish strips from other forced releases. A wind-up strip note alone carries no outcome.
 - The raw records preserve rows without a carrier forecast and rows that end without an outcome in the requested classes. The fits exclude these and count them. Catching knowledge comes from the view’s teammate Catching estimates and the passer's own skill. The passer knows his own throwing skill. Teammate throwing is unavailable in this view and uses the fixed 0.70 prior.
+- The pass fit distinguishes the height of the aimed catch from the estimated release height. Release height comes from the same own-body calculation as the low-arc lane forecast, 0.62 times body height. The fitter reconstructs that feature for earlier training records from the recorded workbook and passer ID, after checking the workbook digest. New records log it directly from the athlete’s view.
 
 ## Fit and policy
 

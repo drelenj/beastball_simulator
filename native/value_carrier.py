@@ -334,6 +334,7 @@ class CarrierValues:
         caught = projected(receiver, view, release + flight + GATHER_S)
         pressure = self.nearest(caught, release + flight + GATHER_S)
         features.update(lane_margin=margin, distance_m=d, flight_s=flight, height_m=height,
+                        release_height_m=paired.pass_release_height(view.body.height if view.body else None),
                         pressure=20. if pressure is None else min(20., pressure), release_speed=speed)
         if self.table.models is not None:
             return features, self.table.models.predict('pass',features), (caught,interception,flight,release)

@@ -1,11 +1,12 @@
 """VALUE outcome telemetry, calibration, and consumer checks."""
 from dataclasses import replace
+from hashlib import sha256
 import json
 from math import isclose
 
 import pytest
 
-from audit.native.value.calibration import fit_stage, report
+from audit.native.value.calibration import complete_release_heights, fit_stage, report
 from audit.native.value.outcomes import join
 from native import cognition
 from native.outcome_models import FEATURES, LABELS, Logistic
@@ -67,6 +68,26 @@ def test_forced_release_in_contact_uses_committed_strip(committed, expected):
         events.append(dict(event(4, 'strip', 'loose', actor='B:1', target='A:1'), t_ms=75))
     episodes = join(events, [], set())['contact']
     assert [r['outcome'] for r in episodes] == [expected]
+
+
+def test_pre_height_records_use_the_original_workbook(tmp_path):
+    from openpyxl import Workbook
+
+    book = tmp_path/'training.xlsx'
+    source = Workbook()
+    sheet = source.active
+    sheet.title = 'All 712 Players'
+    sheet.append(['Player ID', 'Height (m)'])
+    sheet.append(['test-player', 2.4])
+    source.save(book)
+    features = {'height_m': 1.6}
+    row = dict(athlete='B:test-player', forecast=dict(features=features))
+    game = dict(workbook_sha256='wrong', outcome_moments=dict(pass_=[row]))
+    with pytest.raises(ValueError, match='original ratings workbook'):
+        complete_release_heights([game], book)
+    game['workbook_sha256'] = sha256(book.read_bytes()).hexdigest()
+    complete_release_heights([game], book)
+    assert features == {'height_m': 1.6, 'release_height_m': .62*2.4}
 
 
 def test_deterministic_logistic_and_decile_accounting():
