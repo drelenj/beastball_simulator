@@ -4,17 +4,17 @@
 
 1. Native records possession moments for the field-position table. The carrier can use expected points to compare carrying, shooting, passing and handing off. The support-lane fix has its own switch.
 2. The scenario carrier runs into open space ahead of a sideways pass and values an exchange to an equally pressured teammate below holding the ball. The observer and the two new behaviour switches are opt-in.
-3. The table is fitted from all 210 games and both new full-match references are pinned. The two-game lane comparison is running.
-4. The replay workflow is finishing the independent full-match checks.
-5. Review the formulas and use the pinned configurations once the training and replay gates finish.
+3. Broader playing effects of the two optional configurations remain unmeasured. The training soak measured FINAL3_K10.
+4. All delivery gates passed.
+5. Use the pinned configurations for the lead’s lab and soak review.
 
 | Work | Status | Evidence |
 | --- | --- | --- |
 | VALUE-1A observational records | DESIGN COMPLETE / IMPLEMENTED / TESTED | Observer scenario. Full-match identity reproduced. |
 | VALUE-1A fitting | DESIGN COMPLETE / IMPLEMENTED / TESTED | Full fit from all 210 games. The reference workflow independently reproduced the table bytes. |
-| VALUE-1B carrier menu | DESIGN COMPLETE / IMPLEMENTED / TESTED | Two controlled scenarios at 1.00 and 0.70. Full-match reference and lane checks pending. |
-| Support lane | DESIGN COMPLETE / IMPLEMENTED | Applied the two source-file changes from `84b086312788c38fd272496cbc7c57c454999102`. |
-| League fit and config references | IMPLEMENTED | The local reference games finished with invariants passed. The remote repeat is running. |
+| VALUE-1B carrier menu | DESIGN COMPLETE / IMPLEMENTED / TESTED | Two controlled scenarios at 1.00 and 0.70, full-match references and exact lane checks. |
+| Support lane | DESIGN COMPLETE / IMPLEMENTED / TESTED | Exact replay with the switch enabled. Applied the two source-file changes from `84b086312788c38fd272496cbc7c57c454999102`. |
+| League fit and config references | DESIGN COMPLETE / IMPLEMENTED / TESTED | 210 complete games, two byte-identical fits and two local references reproduced on Actions. |
 
 Parent `78e57427ed80037f6058e281e3b16f08a5ac3833`. Local and workflow runtime CPython 3.13.5. Source branch `codex/rb-3-47`. Training run [48426733728](https://github.com/drelenj/beastball_simulator/actions/runs/48426733728). The first submission used Ubuntu 26.04 and could not install CPython 3.13.5. The training and replay jobs use Ubuntu 24.04. Replay run [48428227087](https://github.com/drelenj/beastball_simulator/actions/runs/48428227087).
 
@@ -48,7 +48,7 @@ The same league table is loaded before kickoff and stamped into the config diges
 | c. Observer identity with flag on | Passed with 1,663 samples. Exact hashes in `value/gates/observer.txt`. |
 | d. Deterministic fitter | Passed. The replay workflow recomputed the full table and compared it byte for byte against the collector fit. |
 | e. Controlled carrier choices | Both passed at 1.00 using the fitted table. At 0.70 both chose carry. See `value/gates/fitted-scenarios.txt`. |
-| f. Determinism, one lane vs four, two games | Running with the fitted table. |
+| f. Determinism, one lane vs four, two games | Passed. Garvian–Ala seeds 1 and 2 matched exactly on one and four lanes with FINAL3_K10_V1SL. See `value/gates/lanes.txt`. |
 
 No canon questions arose. Catch and reach probabilities are planning estimates. The full-match effect of using the table remains to be measured.
 
@@ -75,3 +75,5 @@ The raw schedule, compressed games and fit output are under `audit/native/value/
 | --- | --- | --- | --- | --- |
 | `FINAL3_K10_V1` | 56–36 | `bc97ea544a29029ca2a10b9897d2f392ba5db3b2c21e362701f0fcf474f78905` | `a949c0e7e548d738f0d64457606dbb9397f142247ec2cbb60069425d3a041f9c` | `2dbbc6690dfcc7fb2d0a08a36cd832f58d921a7a8fcd971dc386b3202fc3c7b7` |
 | `FINAL3_K10_V1SL` | 46–45 | `a301b39c55b1c4e25d9a0b3cf9a251f3ea6a9f3cd1f1c88eb7441bd1847085aa` | `1e617f1fbc2a4a8d33a971a97dc20ddc9d3fa2fa75abab0268c9ce6ee567b0b2` | `a98de753f37db14949b2b98c63e3c1f27d5872959d9f7d25042d5d6fe4f8b468` |
+
+Both signatures matched between the local CPython 3.13.5 runs and the independent Actions runs. The one-lane and four-lane runs also matched each other for Garvian–Ala seeds 1 and 2 at FINAL3_K10_V1SL. The raw records and box scores are on replay commit [18fa12a71292c5bf77117a9d6a49e797c189b6ee](https://github.com/drelenj/beastball_simulator/tree/18fa12a71292c5bf77117a9d6a49e797c189b6ee/audit/native/value/verification).
