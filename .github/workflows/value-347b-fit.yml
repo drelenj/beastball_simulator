@@ -1,0 +1,65 @@
+name: RB-3.47b fit outcome models and possession values
+on:
+  push:
+    branches: [codex/value-fit-347b]
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  PYTHONPATH: ${{ github.workspace }}
+  PYTHONUNBUFFERED: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: pip install numpy==2.2.4 scipy==1.15.3 openpyxl==3.1.5
+      - name: Retrieve the complete training archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          read -r training < audit/native/value/rb347b/training-run.txt
+          while :; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$training" --jq '.conclusion // .status')
+            case "$state" in
+              success) break ;;
+              queued|in_progress|requested|waiting|pending) sleep 30 ;;
+              *) echo "Training run ended with $state"; exit 1 ;;
+            esac
+          done
+          git fetch --depth=1 origin "codex/value-training-347b-$training"
+          git archive FETCH_HEAD audit/native/value/soak | tar xf -
+          test "$(find audit/native/value/soak/games -name '*.json.gz' | wc -l)" = 210
+          test "$(find audit/native/value/soak/games -name '*.failed' | wc -l)" = 0
+          git rev-parse FETCH_HEAD > audit/native/value/rb347b/training-commit.txt
+      - name: Fit twice and compare exact bytes
+        run: |
+          set -o pipefail
+          source=audit/native/value/soak/games
+          out=audit/native/value/rb347b/fit
+          mkdir -p "$out" /tmp/refit
+          python -m audit.native.value.calibration fit "$source" "$out"
+          python -m audit.native.value.calibration fit "$source" /tmp/refit
+          python -m audit.native.value.fit --full-schedule --config FINAL3_K10_V1 "$source" "$out/policy_value_table.json" | tee "$out/field-table-fit.txt"
+          python -m audit.native.value.fit --full-schedule --config FINAL3_K10_V1 "$source" /tmp/refit/policy_value_table.json
+          for item in outcome_models.json outcome_models.sha256 calibration.json policy_value_table.json; do
+            cmp "$out/$item" "/tmp/refit/$item"
+          done
+          sha256sum "$out/policy_value_table.json" | cut -d' ' -f1 > "$out/policy_value_table.sha256"
+          printf '%s\n' 'Both fits and the calibration report reproduced byte for byte.' > "$out/determinism.txt"
+      - name: Publish the pinned artifacts
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add audit/native/value/rb347b/fit audit/native/value/rb347b/training-commit.txt
+          git commit -m "RB-3.47b outcome and possession fit, run ${{ github.run_id }}"
+          git push origin "HEAD:refs/heads/codex/value-fit-results-347b-${{ github.run_id }}"

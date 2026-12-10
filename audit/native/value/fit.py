@@ -16,7 +16,7 @@ def summary(points):
     return dict(n=n, mean=mean(points), se=stdev(points) / sqrt(n) if n > 1 else None)
 
 
-def fit(paths, expected_ids=None):
+def fit(paths, expected_ids=None, *, config='FINAL3_K10'):
     cells = defaultdict(list)
     pooled = []
     games = {}
@@ -24,7 +24,7 @@ def fit(paths, expected_ids=None):
         row = json.loads(gzip.decompress(path.read_bytes()))
         game_id = row['game_id']
         if (row['status'] != 'final' or row['invariants'] != 'passed'
-                or row['config'] != 'FINAL3_K10' or game_id in games
+                or row['config'] != config or game_id in games
                 or not row.get('value_moments')):
             raise ValueError(f'ineligible training record {path}')
         games[game_id] = {key: row[key] for key in ('trace_hash', 'state_hash', 'config_digest', 'workbook_sha256')}
@@ -51,13 +51,14 @@ def main():
     parser.add_argument('games', type=Path)
     parser.add_argument('out', type=Path)
     parser.add_argument('--full-schedule', action='store_true')
+    parser.add_argument('--config', default='FINAL3_K10')
     args = parser.parse_args()
     expected = None
     if args.full_schedule:
         from audit.native.soak.run import schedule
 
         expected = [game['id'] for game in schedule()]
-    table = fit(args.games.glob('*.json.gz'), expected)
+    table = fit(args.games.glob('*.json.gz'), expected, config=args.config)
     raw = (json.dumps(table, indent=1, sort_keys=True) + '\n').encode()
     args.out.write_bytes(raw)
     digest = sha256(raw).hexdigest()

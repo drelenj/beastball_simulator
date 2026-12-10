@@ -29,6 +29,9 @@ FINAL3 = (*FINAL2, *CONTACT_SWITCHES)
 VALUE_DIR = BOOK.parent.parent / 'value'
 VALUE_ARMS = {'FINAL3_K10_V1': (*FINAL3, 'value_carrier'),
               'FINAL3_K10_V1SL': (*FINAL3, 'value_carrier', 'support_lane')}
+VALUE_V2 = ('FINAL3_K10_V2', 'FINAL3_K10_V2SL')
+VALUE_ARMS.update({VALUE_V2[0]:VALUE_ARMS['FINAL3_K10_V1'],
+                   VALUE_V2[1]:VALUE_ARMS['FINAL3_K10_V1SL']})
 DEFAULT_CONFIG = 'FINAL3_K10'
 DEFAULT_TEAMS = ('Garvian Guardians', 'Ala Apex')
 CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
@@ -92,10 +95,14 @@ def match_inputs(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, *, book=None):
     rosters = load_nbl_workbook(book or BOOK, teams, technical='explicit')
     artifacts = {}
     if cfg_name in VALUE_ARMS:
-        artifacts = dict(possession_values_path=str(VALUE_DIR / 'value_table.json'),
-                         possession_values_sha256=(VALUE_DIR / 'value_table.sha256').read_text().strip(),
+        table = 'policy_value_table' if cfg_name in VALUE_V2 else 'value_table'
+        artifacts = dict(possession_values_path=str(VALUE_DIR / f'{table}.json'),
+                         possession_values_sha256=(VALUE_DIR / f'{table}.sha256').read_text().strip(),
                          possession_outcomes_path=str(VALUE_DIR / 'outcome_rates.json'),
                          possession_outcomes_sha256=(VALUE_DIR / 'outcome_rates.sha256').read_text().strip())
+    if cfg_name in VALUE_V2:
+        artifacts.update(possession_models_path=str(VALUE_DIR / 'outcome_models.json'),
+                         possession_models_sha256=(VALUE_DIR / 'outcome_models.sha256').read_text().strip())
     cfg = config(rosters, CONFIGS[cfg_name], **artifacts)
     if sha256(Path(book or BOOK).read_bytes()).hexdigest() == HISTORICAL_BOOK_SHA:
         cfg = replace(cfg, neutral_snap_hold=False)

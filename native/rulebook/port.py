@@ -59,6 +59,13 @@ class RulebookPort(NativePort):
             self.possession_values = read_values(
                 config.possession_values_path, config.possession_values_sha256,
                 config.possession_outcomes_path, config.possession_outcomes_sha256)
+            if config.possession_models_path is not None:
+                from native.outcome_models import read_models
+
+                self.possession_values = dataclass_replace(
+                    self.possession_values, models=read_models(
+                        config.possession_models_path, config.possession_models_sha256))
+
         path = getattr(config,'drill_values_path',None)
         if 'drill_v2' in self.paired_fixes:
             if path is None or not config.drill_values_sha256:

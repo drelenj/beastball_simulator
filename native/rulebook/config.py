@@ -100,6 +100,8 @@ class RulebookConfigV3(RulebookConfig):
     possession_values_sha256: str | None = None
     possession_outcomes_path: str | None = None
     possession_outcomes_sha256: str | None = None
+    possession_models_path: str | None = None
+    possession_models_sha256: str | None = None
     drill_values_path: str | None = None
     drill_values_sha256: str | None = None
 
@@ -126,6 +128,9 @@ class RulebookConfigV3(RulebookConfig):
         record.pop('drill_values_path')
         record.pop('possession_values_path')
         record.pop('possession_outcomes_path')
+        record.pop('possession_models_path')
+        if self.possession_models_sha256 is None:
+            record.pop('possession_models_sha256')
         if self.possession_outcomes_sha256 is None:
             record.pop('possession_outcomes_sha256')
         if self.possession_values_sha256 is None:
@@ -180,6 +185,10 @@ class RulebookConfigV3(RulebookConfig):
             raise ValueError('the tackle count must be 2, 3, or 4')
         if set(self.rb333) - SWITCHES or len(set(self.rb333)) != len(self.rb333):
             raise ValueError("unknown or repeated RB-3.33 switch")
+        if (self.possession_models_path is None) != (self.possession_models_sha256 is None):
+            raise ValueError('VALUE outcome models require a path and fingerprint')
+        if self.possession_models_path is not None and 'value_carrier' not in self.rb333:
+            raise ValueError('VALUE outcome models require value_carrier')
         if 'value_carrier' in self.rb333:
             if (not self.possession_values_path or not self.possession_values_sha256
                     or not self.possession_outcomes_path or not self.possession_outcomes_sha256

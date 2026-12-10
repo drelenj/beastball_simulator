@@ -119,6 +119,9 @@ class CarrierValues:
         probability, spot, elapsed, opponent = self.encounter(time, position)
         if not probability:
             return continues
+        if self.table.models is not None:
+            return (1. - probability)*continues + probability*self.contact_points(
+                contact, probability, spot, elapsed, opponent)
         survival = carrier_survival(self.view, opponent, contact, self.table.tackle_rate, self.opponents)
         after_contact = self.at(spot, elapsed, pressure=0.)
         tackled = self.at(spot, elapsed, next_tackle=True, pressure=0.)
@@ -139,6 +142,8 @@ class CarrierValues:
 
         survival = carrier_survival(self.view, opponent, None, self.table.tackle_rate)
         reward = self.view.ladder_data[1]
+        if self.table.models is not None:
+            return (1. - contact)*reward + contact*self.contact_points(None, contact, spot, elapsed, opponent)
         return (1. - contact) * reward + contact * (
             survival * self.at(spot, elapsed, pressure=0.)
             + (1. - survival) * self.at(spot, elapsed, next_tackle=True, pressure=0.))
@@ -202,6 +207,32 @@ class CarrierValues:
         return handoff_delay_ms(dict(self.view.own_skills).get('ball_handling', .7)) / 1000
 
     def _transfer(self, receiver, aim, handoff, speed, height, wait_ms, jet_toss):
+        if self.table.models is not None:
+            forecast = self.delivery_description(receiver, aim, handoff, speed, height, wait_ms, jet_toss)
+            if forecast is None:
+                return 0.
+            _, odds, points = forecast
+            if handoff:
+                exchange, gathered, delay = points
+                return (odds['complete']*self.at(gathered,delay+GATHER_S)
+                        + odds['loose_own']*self.at(exchange,delay)
+                        - odds['loose_opponent']*self.opponent_value(exchange,delay))
+            caught, interception, flight, release = points
+            arrival = release+flight
+            catch_time = arrival+GATHER_S
+            other = min((projected(t,self.view,catch_time) for t in self.known.values()
+                         if t.team == self.view.team and t.role != 'archer'
+                         and t.entity not in (receiver,self.view.athlete)),
+                        key=lambda p: hypot(p[0]-aim[0],p[1]-aim[1]), default=caught)
+            distance = hypot(aim[0]-self.view.x,aim[1]-self.view.y)
+            intercept_time = release+flight*hypot(interception[0]-self.view.x,interception[1]-self.view.y)/distance
+            boundary, fraction = self.boundary_spot(aim)
+            return (odds['caught_target']*self.at(caught,catch_time)
+                    + odds['caught_teammate']*self.at(other,catch_time)
+                    - odds['intercepted']*self.opponent_value(interception,intercept_time)
+                    + odds['loose_own']*self.at(aim,arrival)
+                    - odds['loose_opponent']*self.opponent_value(aim,arrival)
+                    - odds['out_of_bounds']*self.opponent_value(boundary,release+flight*fraction))
         view = self.view
         track = self.known.get(receiver)
         if track is None or (aim is None and not handoff):
@@ -241,9 +272,24 @@ class CarrierValues:
                 + loose * self.loose(aim, release + flight)
                 - intercepted * self.opponent_value(interception, intercept_time))
 
+    def boundary_spot(self, aim):
+        """First field edge along the offered release ray."""
+        direction = tuple(b-a for a,b in zip(self.start,aim))
+        fractions = [((100. if delta > 0 else 0.) - start)/delta
+                     for start,delta in zip(self.start,direction) if abs(delta) > 1e-9]
+        frac = max(0.,min(fractions,default=1.))
+        return tuple(max(0.,min(100.,start+frac*delta))
+                     for start,delta in zip(self.start,direction)), frac
+
     def transfer_features(self, intent):
+        return self.delivery_description(
+            intent.target, intent.aim, intent.kind == 'handoff',
+            intent.speed if intent.technique in ('jet_toss','quick_led') else None,
+            intent.height, intent.wait_ms, intent.technique == 'jet_toss')
+
+    def delivery_description(self, target, aim, handoff, speed, height, wait_ms, jet):
         """A recorded or deployable forecast uses only the offered action and beliefs."""
-        receiver = self.known.get(intent.target)
+        receiver = self.known.get(target)
         if receiver is None:
             return None
         view = self.view
@@ -253,46 +299,49 @@ class CarrierValues:
         features = dict(passer_catching=skills.get('catching', .7),
                         passer_throwing=skills.get('passing', .7),
                         passer_touch=ratings.get('touch', .7),
-                        receiver_catching=teammates.get(intent.target, .7),
+                        receiver_catching=teammates.get(target, .7),
                         receiver_throwing=.7)  # No teammate throwing rating is conveyed by the view.
-        if intent.kind == 'handoff':
+        if handoff:
             if view.body is None:
                 return None
             delay = self.exchange_time()
             exchange, gathered = (projected(receiver, view, t) for t in (delay, delay + GATHER_S))
             gap = hypot(exchange[0] - view.x - view.body.vx * delay,
                         exchange[1] - view.y - view.body.vy * delay)
-            reach = view.body.reach + dict(view.body_reach).get(intent.target, view.body.reach)
+            reach = view.body.reach + dict(view.body_reach).get(target, view.body.reach)
             hands = hypot(receiver.vx - view.body.vx, receiver.vy - view.body.vy)
             pressure = self.nearest(gathered, delay + GATHER_S)
             features.update(gap_m=gap, excess_gap_m=gap-reach, hand_speed=hands,
                             pressure=20. if pressure is None else min(20., pressure))
+            if self.table.models is not None:
+                return features, self.table.models.predict('handoff',features), (exchange,gathered,delay)
             gather = 1. if pressure is None else unit_interval(pressure / PRESSURE_M)
-            complete = gather * self.security(intent.target, hands, unit_interval((gap-reach)/BALL_RADIUS_M))
+            complete = gather * self.security(target, hands, unit_interval((gap-reach)/BALL_RADIUS_M))
             recovery = self.table.recovery(hypot(self.goal - exchange[0], exchange[1] - 50.))
             old = {'complete': complete, 'loose_own': (1-complete)*recovery,
                    'loose_opponent': (1-complete)*(1-recovery)}
             return features, old, (exchange, gathered, delay)
-        if intent.aim is None:
+        if aim is None:
             return None
-        d = hypot(intent.aim[0] - view.x, intent.aim[1] - view.y)
-        jet = intent.technique == 'jet_toss'
-        speed = intent.speed if intent.technique in ('jet_toss', 'quick_led') else self.speed(intent.target, d)
+        d = hypot(aim[0] - view.x, aim[1] - view.y)
+        speed = self.speed(target,d) if speed is None else speed
         release = self.exchange_time() if jet else rb.release_time_s(view)
         margin, flight, interception = paired.arrival_clearance(
-            view, intent.aim, speed, intent.height, self.opponents, intent.wait_ms, details=True, windup_s=release)
+            view, aim, speed, height, self.opponents, wait_ms, details=True, windup_s=release)
         if flight is None:
             return None
-        release += intent.wait_ms / 1000
+        release += wait_ms / 1000
         caught = projected(receiver, view, release + flight + GATHER_S)
         pressure = self.nearest(caught, release + flight + GATHER_S)
-        features.update(lane_margin=margin, distance_m=d, flight_s=flight, height_m=intent.height,
+        features.update(lane_margin=margin, distance_m=d, flight_s=flight, height_m=height,
                         pressure=20. if pressure is None else min(20., pressure), release_speed=speed)
+        if self.table.models is not None:
+            return features, self.table.models.predict('pass',features), (caught,interception,flight,release)
         wing = rb.LANE_MARGIN_M
         intercepted = unit_interval((wing-margin)/(2*wing))
-        complete = (1-intercepted) * self.security(intent.target, speed, PASS_MISS)
+        complete = (1-intercepted) * self.security(target, speed, PASS_MISS)
         loose = 1-intercepted-complete
-        recovery = self.table.recovery(hypot(self.goal - intent.aim[0], intent.aim[1] - 50.))
+        recovery = self.table.recovery(hypot(self.goal - aim[0], aim[1] - 50.))
         old = dict(caught_target=complete, caught_teammate=0., intercepted=intercepted,
                    loose_own=loose*recovery, loose_opponent=loose*(1-recovery), out_of_bounds=0.)
         return features, old, (caught, interception, flight, release)
@@ -316,8 +365,17 @@ class CarrierValues:
                         pressure=self.nearest(spot,elapsed))
         if features['pressure'] is None:
             features['pressure'] = 20.
+        if self.table.models is not None:
+            return features, self.table.models.predict('contact',features)
         q = carrier_survival(self.view, rival, mode, self.table.tackle_rate, self.opponents)
         return features, {'continues':q, 'tackled':1-q, 'strip':0., 'fumble':0.}
+
+    def contact_points(self, mode, probability, spot, elapsed, rival):
+        _, odds = self.contact_description(mode, probability, spot, elapsed, rival)
+        return (odds['continues']*self.at(spot,elapsed,pressure=0.)
+                + odds['tackled']*self.at(spot,elapsed,next_tackle=True,pressure=0.)
+                + odds['fumble']*self.loose(spot,elapsed)
+                - odds['strip']*self.opponent_value(spot,elapsed))
 
     def describe(self, intent):
         contact, contact_odds = self.contact_features(intent.aim if intent.kind in ('carry','stretch') else None,

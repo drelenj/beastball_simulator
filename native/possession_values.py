@@ -7,6 +7,8 @@ from math import isfinite
 from pathlib import Path
 from types import MappingProxyType
 
+from .outcome_models import OutcomeModels
+
 SCHEMA = 'native-possession-value/1'
 MIN_SAMPLES = 30
 TACKLE_LIMIT = 3
@@ -32,10 +34,11 @@ class PossessionValues:
     tackle_rate: float = .5
     loose_bands: tuple = ()
     loose_rate: float = .5
+    models: OutcomeModels | None = None
 
     def __reduce__(self):
         return self.from_cells, (self.digest, dict(self.cells), self.pooled_mean,
-                                 self.tackle_rate, self.loose_bands, self.loose_rate)
+                                 self.tackle_rate, self.loose_bands, self.loose_rate, self.models)
 
     @classmethod
     def from_cells(cls, digest, cells, pooled_mean, *outcomes):
