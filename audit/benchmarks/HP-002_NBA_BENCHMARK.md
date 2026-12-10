@@ -1,6 +1,6 @@
 # HP-002 · Basketball benchmark (NBA SportVU) vs soccer and Beastball
 
-Lead: Claude · 10 Dec 2026 · data: NBA SportVU 2015-16 sample (github.com/linouk23/NBA-Player-Movements), 8 games spread over the season: 0021500010, …091, …166, …251, …345, …428, …492 and one more (see nba_x list in nba_compare.txt); 25 fps positions of all players and the ball, no pass events.
+Lead: Claude · 10 Dec 2026 · data: NBA SportVU 2015-16 sample (github.com/linouk23/NBA-Player-Movements), 8 games spread over the season: 0021500010, …091, …166, …251, …345, …428, …492, …573; 25 fps positions of all players and the ball, no pass events.
 
 Method (nba_purpose.py): holder = player within 3.5 ft of the ball with the ball below 9 ft, debounced to 3 consecutive frames; pass = change of holder between teammates after ≥ 5 frames without a holder and > 2 m apart; handoff = change of holder between teammates within ≤ 4 frames and < 1.5 m apart. Gain = reduction in distance to the attacked basket. Purpose features as the Beastball and Metrica probes. Top speed: league median 6.4 m/s (99.9th percentile of 1-s wall-clock windows, 64 players, 3 games); a first estimate that used game-clock time (15.4 m/s) was contaminated by dead-ball jumps and discarded. Court length 28.65 m. Inferred events: approximate, typical of SportVU pass inference.
 
