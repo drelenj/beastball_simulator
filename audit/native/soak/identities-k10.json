@@ -40,23 +40,23 @@
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
   "FINAL3_K10_V1": {
-    "config_digest": "2dbbc6690dfcc7fb2d0a08a36cd832f58d921a7a8fcd971dc386b3202fc3c7b7",
+    "config_digest": "7b485162d8dc6a137828973478311f0582c5f39c9eea501dd72499f8d91d48b7",
     "score": {
-      "A": 56,
-      "B": 36
+      "A": 39,
+      "B": 74
     },
-    "state_hash": "a949c0e7e548d738f0d64457606dbb9397f142247ec2cbb60069425d3a041f9c",
-    "trace_hash": "bc97ea544a29029ca2a10b9897d2f392ba5db3b2c21e362701f0fcf474f78905",
+    "state_hash": "81e961a562e25301b2beb2c185a4c043fb93ca4b9ced640588ee32d716db8175",
+    "trace_hash": "2ba8255a6b3b26a2fbbfddfe33cd1e42bc9b6bea1461169648487c4d711fba19",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
   "FINAL3_K10_V1SL": {
-    "config_digest": "a98de753f37db14949b2b98c63e3c1f27d5872959d9f7d25042d5d6fe4f8b468",
+    "config_digest": "0b4e9fd63d4e0e3bfcc5b56f54f0e54c879c4a64cdd60d43e955627ac4cbb87e",
     "score": {
-      "A": 46,
-      "B": 45
+      "A": 64,
+      "B": 59
     },
-    "state_hash": "1e617f1fbc2a4a8d33a971a97dc20ddc9d3fa2fa75abab0268c9ce6ee567b0b2",
-    "trace_hash": "a301b39c55b1c4e25d9a0b3cf9a251f3ea6a9f3cd1f1c88eb7441bd1847085aa",
+    "state_hash": "84a51fa15b1a0c7aab30f62495bbe1ee55fcff6b5242020cedc3c2ad421cb4ef",
+    "trace_hash": "78b6940ee2c1dcf3bf814b0f7392d1bcc416e9de9da7c90c234a674175c6dbbb",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   }
 }

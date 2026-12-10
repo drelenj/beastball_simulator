@@ -5,16 +5,16 @@
 1. The optional VALUE carrier menu now scores every offer in expected possession points. The possession-value table is unchanged.
 2. Native can debit waiting time, distinguish contact from a counted tackle and price a loose ball using measured recovery rates. It records each carrier menu for review.
 3. League-wide effects of the corrected configurations remain unmeasured. The original training archive omitted the event sequence needed to fit outcomes across all 210 games.
-4. The full suite and historical replays passed. The two-game lane comparison is running.
-5. Use the corrected pinned configurations for the lead’s review once their replay gates finish.
+4. All six delivery gates passed.
+5. Use the corrected pinned configurations for the lead’s lab and soak review.
 
 | Task | Status | Evidence |
 | --- | --- | --- |
-| One scale | DESIGN COMPLETE / IMPLEMENTED | Final carrier-menu valuation and scale provenance. Special-play scenario test passed. |
+| One scale | DESIGN COMPLETE / IMPLEMENTED / TESTED | All offers in 10,954 full-game carrier menus carried the points tag. The specialty-option scenario also passed. |
 | Hold time | DESIGN COMPLETE / IMPLEMENTED / TESTED | Personal re-decision interval and clock-band scenario passed with the fitted table. |
-| Contact outcomes | DESIGN COMPLETE / IMPLEMENTED | Belief-only contact forecast and three-branch valuation. Contact blend scenario passed with the fitted table. |
-| Loose-ball recovery | DESIGN COMPLETE / IMPLEMENTED | Exact training replays supply the fit. The loose-outcome fixture and artifact reproduction passed. |
-| Menu observer | DESIGN COMPLETE / IMPLEMENTED | Full-game sample pending. |
+| Contact outcomes | DESIGN COMPLETE / IMPLEMENTED / TESTED | Belief-only contact forecast and three-branch valuation. Contact blend scenario passed with the fitted table. |
+| Loose-ball recovery | DESIGN COMPLETE / IMPLEMENTED / TESTED | Exact training replays supply the fit. The loose-outcome fixture and artifact reproduction passed. |
+| Menu observer | DESIGN COMPLETE / IMPLEMENTED / TESTED | Two full games and one-versus-four-lane trace/state equality. |
 
 Base commit `2b1d829ed5ac70fe059571fe9712b373afd3cafb`. Runtime CPython 3.13.5. Value-table SHA-256 `88725071f1345dd74a6eb7c6e2ed9d1a744e47eec39291e247bcb26caa8b89c4`. The outcome-rate artifact has a separate digest in the effective config. Rating error remains `0.75 × (1 − rating)`.
 
@@ -52,17 +52,30 @@ The archived 210-game table input has moment rows and box scores. Those records 
 
 Outcome artifact SHA-256 `ae86c5a5f8c99e329a299d155f16100c75e82f34b1b770fd1498b9f8d175cded`. Refitting the committed witnesses reproduced the artifact byte for byte.
 
-[Original training evidence](https://github.com/drelenj/beastball_simulator/tree/b2120fb9ba64d355ce6e773a2c017a39b48ec574/audit/native/value/soak) · [Handoff replay run](https://github.com/drelenj/beastball_simulator/actions/runs/48487549432) · [Final replay gates](https://github.com/drelenj/beastball_simulator/actions/runs/48488594586)
+[Original training evidence](https://github.com/drelenj/beastball_simulator/tree/b2120fb9ba64d355ce6e773a2c017a39b48ec574/audit/native/value/soak) · [Handoff replay run](https://github.com/drelenj/beastball_simulator/actions/runs/48487549432) · [Final replay gates](https://github.com/drelenj/beastball_simulator/actions/runs/48488874351)
 
 ## Gates
 
 | Gate | Evidence |
 | --- | --- |
-| a. Full suite | 1,021 passed, 23 subtests passed in 836.54 s. See `value/rb347a/pytest.txt`. |
+| a. Full suite | 1,021 passed, 23 subtests passed in 719.24 s. See `value/rb347a/pytest.txt`. |
 | b. Legacy and FINAL3_K10 identity | Six legacy rows match. Full seed-1 preflight passed 70–105, trace `9c58d15de4642bb45413dbd120f3541b25f071d38eb1ed9554724e0e804cd268`. The preflight also checks pinned state and config digest. |
-| c. Every observed carrier offer is in points | Full-game gate running. Specialty-option scenario passed. |
+| c. Every observed carrier offer is in points | Passed. All offers in 10,954 carrier menus in the two-game sample carried the points tag. |
 | d. Carrier scenarios | Passed with the fitted artifacts. Open carry 1.035031, sideways pass and retain 0.739659. Pressured retain 0.624837, handoff 0.190747. A 0.300 s debit at 10.10 s remaining moved retain from 0.739659 to 0.605263. The one-defender carry was 0.561635 between the certain-tackle 0.410014 and clear 0.676505 predictions. |
-| e. Two-game menu counts and medians | Running. |
-| f. Two games one lane vs four | Running. |
+| e. Two-game menu counts and medians | Garvian–Ala seeds 1 and 2 on `FINAL3_K10_V1SL`. Full chosen counts and median offered value per label in `value/rb347a/menu-results.md`. |
+| f. Two games one lane vs four | Identical score, trace, state and config digests for both seeds. |
 
 Run `python3.13 -m audit.native.value.menus FINAL3_K10_V1SL ga-s01 menus.json.gz --require-points 2000` for the full carrier-menu log. Each decision includes the team, period, athlete, labels, values, scale and chosen label.
+
+
+## Pinned Garvian–Ala seed-1 references
+
+| Config | Score | Trace hash | State hash | Config digest |
+| --- | ---: | --- | --- | --- |
+| `FINAL3_K10_V1` | 39–74 | `2ba8255a6b3b26a2fbbfddfe33cd1e42bc9b6bea1461169648487c4d711fba19` | `81e961a562e25301b2beb2c185a4c043fb93ca4b9ced640588ee32d716db8175` | `7b485162d8dc6a137828973478311f0582c5f39c9eea501dd72499f8d91d48b7` |
+| `FINAL3_K10_V1SL` | 64–59 | `78b6940ee2c1dcf3bf814b0f7392d1bcc416e9de9da7c90c234a674175c6dbbb` | `84a51fa15b1a0c7aab30f62495bbe1ee55fcff6b5242020cedc3c2ad421cb4ef` | `0b4e9fd63d4e0e3bfcc5b56f54f0e54c879c4a64cdd60d43e955627ac4cbb87e` |
+
+- `ga-s01` recorded 5,559 carrier menus.
+- `ga-s02` recorded 5,395 carrier menus.
+
+[Raw menus, lane replays and named box scores](https://github.com/drelenj/beastball_simulator/tree/2da865922f9d36d6fda6f3bcdae8114169bbd2d2/audit/native/value/rb347a/replays)

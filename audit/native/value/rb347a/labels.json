@@ -1,0 +1,932 @@
+{
+  "ga-s01": {
+    "decisions": 5559,
+    "identity": {
+      "config_digest": "0b4e9fd63d4e0e3bfcc5b56f54f0e54c879c4a64cdd60d43e955627ac4cbb87e",
+      "score": {
+        "A": 64,
+        "B": 59
+      },
+      "state_hash": "84a51fa15b1a0c7aab30f62495bbe1ee55fcff6b5242020cedc3c2ad421cb4ef",
+      "trace_hash": "78b6940ee2c1dcf3bf814b0f7392d1bcc416e9de9da7c90c234a674175c6dbbb",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "labels": {
+      "brace": {
+        "chosen": 0,
+        "median": 0.2013474186971699,
+        "offered": 3
+      },
+      "carry:": {
+        "chosen": 946,
+        "median": 0.7360745876165431,
+        "offered": 4476
+      },
+      "carry_diversion": {
+        "chosen": 114,
+        "median": 1.1445086705202312,
+        "offered": 1043
+      },
+      "carry_goal": {
+        "chosen": 21,
+        "median": 1.542639469157041,
+        "offered": 138
+      },
+      "carry_lane_gap": {
+        "chosen": 939,
+        "median": 0.739659195361663,
+        "offered": 5519
+      },
+      "carry_mouth": {
+        "chosen": 344,
+        "median": 1.0475420268673346,
+        "offered": 5215
+      },
+      "commit_scoring_attempt": {
+        "chosen": 0,
+        "median": 0.2938933767811203,
+        "offered": 5
+      },
+      "contact:brace": {
+        "chosen": 219,
+        "median": 0.549485928283417,
+        "offered": 2161
+      },
+      "contact:dodge": {
+        "chosen": 80,
+        "median": 0.5438578371247234,
+        "offered": 827
+      },
+      "contact:run_through": {
+        "chosen": 195,
+        "median": 0.5476981685309912,
+        "offered": 2161
+      },
+      "cut_inside": {
+        "chosen": 0,
+        "median": 0.19865390657601026,
+        "offered": 3
+      },
+      "evade": {
+        "chosen": 347,
+        "median": 0.6076132354032665,
+        "offered": 2709
+      },
+      "handoff:A:NBL24-07-01": {
+        "chosen": 10,
+        "median": 0.5898025685259728,
+        "offered": 63
+      },
+      "handoff:A:NBL24-07-02": {
+        "chosen": 7,
+        "median": 0.5016034192084876,
+        "offered": 63
+      },
+      "handoff:A:NBL24-07-03": {
+        "chosen": 5,
+        "median": 0.25026563620433717,
+        "offered": 43
+      },
+      "handoff:A:NBL24-07-04": {
+        "chosen": 2,
+        "median": 0.5023023183752078,
+        "offered": 20
+      },
+      "handoff:A:NBL24-07-06": {
+        "chosen": 7,
+        "median": 0.5854865173605988,
+        "offered": 50
+      },
+      "handoff:A:NBL24-07-07": {
+        "chosen": 1,
+        "median": 0.5277124446527228,
+        "offered": 15
+      },
+      "handoff:A:NBL24-07-08": {
+        "chosen": 10,
+        "median": 0.5483500717360115,
+        "offered": 61
+      },
+      "handoff:A:NBL24-07-09": {
+        "chosen": 5,
+        "median": 0.5901067466685271,
+        "offered": 46
+      },
+      "handoff:A:NBL24-07-10": {
+        "chosen": 6,
+        "median": 0.2586262280632535,
+        "offered": 24
+      },
+      "handoff:A:NBL24-07-11": {
+        "chosen": 0,
+        "median": 0.2571428571428571,
+        "offered": 1
+      },
+      "handoff:A:NBL24-07-13": {
+        "chosen": 12,
+        "median": 0.5658821028503968,
+        "offered": 70
+      },
+      "handoff:A:NBL24-07-16": {
+        "chosen": 2,
+        "median": 0.6666666666666666,
+        "offered": 12
+      },
+      "handoff:A:NBL24-07-17": {
+        "chosen": 7,
+        "median": 0.43344192186927266,
+        "offered": 53
+      },
+      "handoff:A:NBL24-07-18": {
+        "chosen": 6,
+        "median": 0.7019524727772899,
+        "offered": 63
+      },
+      "handoff:A:NBL24-07-20": {
+        "chosen": 4,
+        "median": 0.38449272440100213,
+        "offered": 26
+      },
+      "handoff:A:NBL24-07-22": {
+        "chosen": 2,
+        "median": 0.42001266275660615,
+        "offered": 15
+      },
+      "handoff:A:NBL24-15-03": {
+        "chosen": 7,
+        "median": 0.23901309243575125,
+        "offered": 71
+      },
+      "handoff:A:NBL25-D06": {
+        "chosen": 5,
+        "median": 0.5483500717360115,
+        "offered": 39
+      },
+      "handoff:A:NBL25-D28": {
+        "chosen": 0,
+        "median": 0.3673870758590879,
+        "offered": 6
+      },
+      "handoff:B:NBL24-01-01": {
+        "chosen": 17,
+        "median": 0.3290141784850209,
+        "offered": 99
+      },
+      "handoff:B:NBL24-01-03": {
+        "chosen": 10,
+        "median": 0.4027591653436182,
+        "offered": 69
+      },
+      "handoff:B:NBL24-01-04": {
+        "chosen": 12,
+        "median": 0.4273665734708258,
+        "offered": 69
+      },
+      "handoff:B:NBL24-01-05": {
+        "chosen": 10,
+        "median": 0.2800332163478744,
+        "offered": 107
+      },
+      "handoff:B:NBL24-01-06": {
+        "chosen": 5,
+        "median": 0.3005600970079383,
+        "offered": 30
+      },
+      "handoff:B:NBL24-01-07": {
+        "chosen": 10,
+        "median": 0.535253696685075,
+        "offered": 73
+      },
+      "handoff:B:NBL24-01-08": {
+        "chosen": 6,
+        "median": 0.1074648093274958,
+        "offered": 43
+      },
+      "handoff:B:NBL24-01-09": {
+        "chosen": 10,
+        "median": 0.36132876918780504,
+        "offered": 93
+      },
+      "handoff:B:NBL24-01-10": {
+        "chosen": 6,
+        "median": 0.4452454838946791,
+        "offered": 54
+      },
+      "handoff:B:NBL24-01-11": {
+        "chosen": 0,
+        "median": 0.2645667897170052,
+        "offered": 2
+      },
+      "handoff:B:NBL24-01-13": {
+        "chosen": 3,
+        "median": 0.29951365335401525,
+        "offered": 33
+      },
+      "handoff:B:NBL24-01-14": {
+        "chosen": 5,
+        "median": 0.4776312945752588,
+        "offered": 43
+      },
+      "handoff:B:NBL24-01-17": {
+        "chosen": 4,
+        "median": 0.3933682449771668,
+        "offered": 51
+      },
+      "handoff:B:NBL24-01-19": {
+        "chosen": 5,
+        "median": 0.5616360537776937,
+        "offered": 25
+      },
+      "handoff:B:NBL24-01-20": {
+        "chosen": 4,
+        "median": 0.39650530295319475,
+        "offered": 38
+      },
+      "handoff:B:NBL24-01-21": {
+        "chosen": 8,
+        "median": 0.40067057837384745,
+        "offered": 83
+      },
+      "handoff:B:NBL24-01-22": {
+        "chosen": 14,
+        "median": 0.6215442128971691,
+        "offered": 62
+      },
+      "handoff:B:UFA26-BB-05": {
+        "chosen": 4,
+        "median": 0.5401579609792625,
+        "offered": 26
+      },
+      "handoff:B:UFA26-BB-45": {
+        "chosen": 0,
+        "median": 0.02594122708791946,
+        "offered": 4
+      },
+      "pass:A:NBL24-07-01": {
+        "chosen": 10,
+        "median": -0.5189309576837416,
+        "offered": 294
+      },
+      "pass:A:NBL24-07-02": {
+        "chosen": 19,
+        "median": -0.48389513108614235,
+        "offered": 344
+      },
+      "pass:A:NBL24-07-03": {
+        "chosen": 14,
+        "median": -0.5189309576837416,
+        "offered": 312
+      },
+      "pass:A:NBL24-07-04": {
+        "chosen": 5,
+        "median": -0.48389513108614235,
+        "offered": 172
+      },
+      "pass:A:NBL24-07-06": {
+        "chosen": 13,
+        "median": -0.5189309576837416,
+        "offered": 393
+      },
+      "pass:A:NBL24-07-07": {
+        "chosen": 3,
+        "median": -0.6248373948486688,
+        "offered": 117
+      },
+      "pass:A:NBL24-07-08": {
+        "chosen": 3,
+        "median": -0.48389513108614235,
+        "offered": 282
+      },
+      "pass:A:NBL24-07-09": {
+        "chosen": 11,
+        "median": -0.5108198719902469,
+        "offered": 271
+      },
+      "pass:A:NBL24-07-10": {
+        "chosen": 8,
+        "median": -0.5633284241531664,
+        "offered": 141
+      },
+      "pass:A:NBL24-07-11": {
+        "chosen": 3,
+        "median": 0.4760674226283389,
+        "offered": 36
+      },
+      "pass:A:NBL24-07-13": {
+        "chosen": 8,
+        "median": -0.48389513108614235,
+        "offered": 285
+      },
+      "pass:A:NBL24-07-16": {
+        "chosen": 7,
+        "median": -0.48389513108614235,
+        "offered": 149
+      },
+      "pass:A:NBL24-07-17": {
+        "chosen": 10,
+        "median": -0.5189309576837416,
+        "offered": 316
+      },
+      "pass:A:NBL24-07-18": {
+        "chosen": 7,
+        "median": -0.5189309576837416,
+        "offered": 255
+      },
+      "pass:A:NBL24-07-20": {
+        "chosen": 4,
+        "median": -0.6169571045576407,
+        "offered": 173
+      },
+      "pass:A:NBL24-07-22": {
+        "chosen": 7,
+        "median": -0.30809128630705396,
+        "offered": 98
+      },
+      "pass:A:NBL24-15-03": {
+        "chosen": 12,
+        "median": -0.48389513108614235,
+        "offered": 475
+      },
+      "pass:A:NBL25-D06": {
+        "chosen": 8,
+        "median": -0.5189309576837416,
+        "offered": 317
+      },
+      "pass:A:NBL25-D28": {
+        "chosen": 1,
+        "median": -0.6248373948486688,
+        "offered": 35
+      },
+      "pass:B:NBL24-01-01": {
+        "chosen": 19,
+        "median": -0.48389513108614235,
+        "offered": 427
+      },
+      "pass:B:NBL24-01-03": {
+        "chosen": 15,
+        "median": -0.48389513108614235,
+        "offered": 370
+      },
+      "pass:B:NBL24-01-04": {
+        "chosen": 12,
+        "median": -0.5189309576837416,
+        "offered": 484
+      },
+      "pass:B:NBL24-01-05": {
+        "chosen": 14,
+        "median": -0.5108198719902469,
+        "offered": 361
+      },
+      "pass:B:NBL24-01-06": {
+        "chosen": 5,
+        "median": -0.5189309576837416,
+        "offered": 182
+      },
+      "pass:B:NBL24-01-07": {
+        "chosen": 24,
+        "median": -0.48389513108614235,
+        "offered": 546
+      },
+      "pass:B:NBL24-01-08": {
+        "chosen": 10,
+        "median": -0.5148754148369943,
+        "offered": 356
+      },
+      "pass:B:NBL24-01-09": {
+        "chosen": 21,
+        "median": -0.48389513108614235,
+        "offered": 403
+      },
+      "pass:B:NBL24-01-10": {
+        "chosen": 16,
+        "median": -0.48389513108614235,
+        "offered": 457
+      },
+      "pass:B:NBL24-01-11": {
+        "chosen": 1,
+        "median": -0.06097447934939436,
+        "offered": 37
+      },
+      "pass:B:NBL24-01-13": {
+        "chosen": 8,
+        "median": -0.61003861003861,
+        "offered": 189
+      },
+      "pass:B:NBL24-01-14": {
+        "chosen": 19,
+        "median": -0.5568862275449101,
+        "offered": 425
+      },
+      "pass:B:NBL24-01-17": {
+        "chosen": 7,
+        "median": -0.48389513108614235,
+        "offered": 189
+      },
+      "pass:B:NBL24-01-19": {
+        "chosen": 6,
+        "median": -0.5568862275449101,
+        "offered": 194
+      },
+      "pass:B:NBL24-01-20": {
+        "chosen": 7,
+        "median": -0.48389513108614235,
+        "offered": 219
+      },
+      "pass:B:NBL24-01-21": {
+        "chosen": 16,
+        "median": -0.5108198719902469,
+        "offered": 499
+      },
+      "pass:B:NBL24-01-22": {
+        "chosen": 15,
+        "median": -0.5189309576837416,
+        "offered": 507
+      },
+      "pass:B:UFA26-BB-05": {
+        "chosen": 3,
+        "median": -0.5568862275449101,
+        "offered": 154
+      },
+      "pass:B:UFA26-BB-45": {
+        "chosen": 2,
+        "median": -0.48389513108614235,
+        "offered": 122
+      },
+      "retain:": {
+        "chosen": 1641,
+        "median": 0.739659195361663,
+        "offered": 5559
+      },
+      "shoot:": {
+        "chosen": 109,
+        "median": 1.2503259391195818,
+        "offered": 682
+      }
+    }
+  },
+  "ga-s02": {
+    "decisions": 5395,
+    "identity": {
+      "config_digest": "0b4e9fd63d4e0e3bfcc5b56f54f0e54c879c4a64cdd60d43e955627ac4cbb87e",
+      "score": {
+        "A": 27,
+        "B": 41
+      },
+      "state_hash": "c9a97cd04976961ec037f7eb50589de747553eb44ee00d2ba24db6d7e675762d",
+      "trace_hash": "8233062cfe681d1f9ba96cc74a42cc28f6afebbc37bfbd1da378779a7d5d1bca",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "labels": {
+      "brace": {
+        "chosen": 0,
+        "median": 0.06627484062582982,
+        "offered": 6
+      },
+      "carry:": {
+        "chosen": 826,
+        "median": 0.7061844568108462,
+        "offered": 4214
+      },
+      "carry_diversion": {
+        "chosen": 109,
+        "median": 1.3358974358974358,
+        "offered": 1113
+      },
+      "carry_goal": {
+        "chosen": 12,
+        "median": 1.542639469157041,
+        "offered": 73
+      },
+      "carry_lane_gap": {
+        "chosen": 880,
+        "median": 0.739659195361663,
+        "offered": 5327
+      },
+      "carry_mouth": {
+        "chosen": 406,
+        "median": 1.1445086705202312,
+        "offered": 5565
+      },
+      "commit_scoring_attempt": {
+        "chosen": 0,
+        "median": 0.5980085221879636,
+        "offered": 1
+      },
+      "contact:brace": {
+        "chosen": 236,
+        "median": 0.5406703706544389,
+        "offered": 2288
+      },
+      "contact:dodge": {
+        "chosen": 75,
+        "median": 0.5322375125367589,
+        "offered": 777
+      },
+      "contact:run_through": {
+        "chosen": 257,
+        "median": 0.5445258435915425,
+        "offered": 2288
+      },
+      "cut_inside": {
+        "chosen": 0,
+        "median": 0.0651663334246157,
+        "offered": 6
+      },
+      "evade": {
+        "chosen": 298,
+        "median": 0.5901067466685271,
+        "offered": 2779
+      },
+      "handoff:A:NBL24-07-01": {
+        "chosen": 6,
+        "median": 0.5901067466685271,
+        "offered": 47
+      },
+      "handoff:A:NBL24-07-02": {
+        "chosen": 9,
+        "median": 0.3306255877773494,
+        "offered": 58
+      },
+      "handoff:A:NBL24-07-03": {
+        "chosen": 3,
+        "median": 0.45248987040341515,
+        "offered": 64
+      },
+      "handoff:A:NBL24-07-04": {
+        "chosen": 5,
+        "median": 0.5042449083610092,
+        "offered": 35
+      },
+      "handoff:A:NBL24-07-06": {
+        "chosen": 5,
+        "median": 0.4700601803075074,
+        "offered": 54
+      },
+      "handoff:A:NBL24-07-07": {
+        "chosen": 2,
+        "median": 0.7704339051463168,
+        "offered": 15
+      },
+      "handoff:A:NBL24-07-08": {
+        "chosen": 9,
+        "median": 0.306077228106779,
+        "offered": 115
+      },
+      "handoff:A:NBL24-07-09": {
+        "chosen": 5,
+        "median": 0.3558611703460013,
+        "offered": 56
+      },
+      "handoff:A:NBL24-07-10": {
+        "chosen": 5,
+        "median": 0.839313988446908,
+        "offered": 33
+      },
+      "handoff:A:NBL24-07-11": {
+        "chosen": 0,
+        "median": 0.3139552577516592,
+        "offered": 2
+      },
+      "handoff:A:NBL24-07-13": {
+        "chosen": 12,
+        "median": 0.4898203894155107,
+        "offered": 77
+      },
+      "handoff:A:NBL24-07-16": {
+        "chosen": 5,
+        "median": 0.5735766029609053,
+        "offered": 42
+      },
+      "handoff:A:NBL24-07-17": {
+        "chosen": 7,
+        "median": 0.431836513603459,
+        "offered": 45
+      },
+      "handoff:A:NBL24-07-18": {
+        "chosen": 7,
+        "median": 0.5467849006019478,
+        "offered": 75
+      },
+      "handoff:A:NBL24-07-20": {
+        "chosen": 4,
+        "median": 0.3458611917227632,
+        "offered": 22
+      },
+      "handoff:A:NBL24-07-22": {
+        "chosen": 3,
+        "median": 0.6926538230645531,
+        "offered": 10
+      },
+      "handoff:A:NBL24-15-03": {
+        "chosen": 6,
+        "median": 0.4873341375150784,
+        "offered": 60
+      },
+      "handoff:A:NBL25-D06": {
+        "chosen": 8,
+        "median": 0.3617512945632061,
+        "offered": 53
+      },
+      "handoff:A:NBL25-D28": {
+        "chosen": 0,
+        "median": -0.06552864735087487,
+        "offered": 6
+      },
+      "handoff:B:NBL24-01-01": {
+        "chosen": 8,
+        "median": 0.5076351027481559,
+        "offered": 58
+      },
+      "handoff:B:NBL24-01-03": {
+        "chosen": 8,
+        "median": 0.5599694376668184,
+        "offered": 42
+      },
+      "handoff:B:NBL24-01-04": {
+        "chosen": 4,
+        "median": 0.3898585849256995,
+        "offered": 57
+      },
+      "handoff:B:NBL24-01-05": {
+        "chosen": 9,
+        "median": 0.5655845509579733,
+        "offered": 84
+      },
+      "handoff:B:NBL24-01-06": {
+        "chosen": 0,
+        "median": 0.49829010709514165,
+        "offered": 41
+      },
+      "handoff:B:NBL24-01-07": {
+        "chosen": 11,
+        "median": 0.2571428571428571,
+        "offered": 77
+      },
+      "handoff:B:NBL24-01-08": {
+        "chosen": 7,
+        "median": 0.5443761529919982,
+        "offered": 60
+      },
+      "handoff:B:NBL24-01-09": {
+        "chosen": 10,
+        "median": 0.38476249062571655,
+        "offered": 99
+      },
+      "handoff:B:NBL24-01-10": {
+        "chosen": 6,
+        "median": 0.37361128840020696,
+        "offered": 55
+      },
+      "handoff:B:NBL24-01-11": {
+        "chosen": 0,
+        "median": 0.4776312945753188,
+        "offered": 1
+      },
+      "handoff:B:NBL24-01-13": {
+        "chosen": 3,
+        "median": 0.9672834520939246,
+        "offered": 23
+      },
+      "handoff:B:NBL24-01-14": {
+        "chosen": 5,
+        "median": 0.4148042440726216,
+        "offered": 51
+      },
+      "handoff:B:NBL24-01-17": {
+        "chosen": 4,
+        "median": 0.5898025685259728,
+        "offered": 28
+      },
+      "handoff:B:NBL24-01-19": {
+        "chosen": 1,
+        "median": 0.32444875474926527,
+        "offered": 34
+      },
+      "handoff:B:NBL24-01-20": {
+        "chosen": 0,
+        "median": 0.7719343254577098,
+        "offered": 5
+      },
+      "handoff:B:NBL24-01-21": {
+        "chosen": 6,
+        "median": 0.31427872018710634,
+        "offered": 44
+      },
+      "handoff:B:NBL24-01-22": {
+        "chosen": 10,
+        "median": 0.3712525177063394,
+        "offered": 72
+      },
+      "handoff:B:UFA26-BB-05": {
+        "chosen": 3,
+        "median": 0.5493336162827426,
+        "offered": 14
+      },
+      "handoff:B:UFA26-BB-45": {
+        "chosen": 0,
+        "median": -0.062425004083364155,
+        "offered": 1
+      },
+      "pass:A:NBL24-07-01": {
+        "chosen": 8,
+        "median": -0.48389513108614235,
+        "offered": 259
+      },
+      "pass:A:NBL24-07-02": {
+        "chosen": 9,
+        "median": -0.48389513108614235,
+        "offered": 316
+      },
+      "pass:A:NBL24-07-03": {
+        "chosen": 14,
+        "median": -0.5568862275449101,
+        "offered": 390
+      },
+      "pass:A:NBL24-07-04": {
+        "chosen": 8,
+        "median": -0.61003861003861,
+        "offered": 252
+      },
+      "pass:A:NBL24-07-06": {
+        "chosen": 19,
+        "median": -0.5070984915705412,
+        "offered": 393
+      },
+      "pass:A:NBL24-07-07": {
+        "chosen": 2,
+        "median": -0.5108198719902469,
+        "offered": 171
+      },
+      "pass:A:NBL24-07-08": {
+        "chosen": 16,
+        "median": -0.5189309576837416,
+        "offered": 368
+      },
+      "pass:A:NBL24-07-09": {
+        "chosen": 16,
+        "median": -0.5189309576837416,
+        "offered": 338
+      },
+      "pass:A:NBL24-07-10": {
+        "chosen": 5,
+        "median": -0.42937100213219614,
+        "offered": 206
+      },
+      "pass:A:NBL24-07-11": {
+        "chosen": 1,
+        "median": -0.2799313893653516,
+        "offered": 39
+      },
+      "pass:A:NBL24-07-13": {
+        "chosen": 11,
+        "median": -0.48389513108614235,
+        "offered": 350
+      },
+      "pass:A:NBL24-07-16": {
+        "chosen": 7,
+        "median": -0.5189309576837416,
+        "offered": 215
+      },
+      "pass:A:NBL24-07-17": {
+        "chosen": 10,
+        "median": -0.5633284241531664,
+        "offered": 358
+      },
+      "pass:A:NBL24-07-18": {
+        "chosen": 10,
+        "median": -0.5189309576837416,
+        "offered": 356
+      },
+      "pass:A:NBL24-07-20": {
+        "chosen": 9,
+        "median": -0.5189309576837416,
+        "offered": 266
+      },
+      "pass:A:NBL24-07-22": {
+        "chosen": 4,
+        "median": -0.5189309576837416,
+        "offered": 148
+      },
+      "pass:A:NBL24-15-03": {
+        "chosen": 10,
+        "median": -0.48389513108614235,
+        "offered": 458
+      },
+      "pass:A:NBL25-D06": {
+        "chosen": 9,
+        "median": -0.5189309576837416,
+        "offered": 276
+      },
+      "pass:A:NBL25-D28": {
+        "chosen": 5,
+        "median": -0.45350114835375743,
+        "offered": 62
+      },
+      "pass:B:NBL24-01-01": {
+        "chosen": 11,
+        "median": -0.6000726783535686,
+        "offered": 390
+      },
+      "pass:B:NBL24-01-03": {
+        "chosen": 13,
+        "median": -0.5189309576837416,
+        "offered": 426
+      },
+      "pass:B:NBL24-01-04": {
+        "chosen": 13,
+        "median": -0.5901067466685271,
+        "offered": 315
+      },
+      "pass:B:NBL24-01-05": {
+        "chosen": 21,
+        "median": -0.5601073258490383,
+        "offered": 240
+      },
+      "pass:B:NBL24-01-06": {
+        "chosen": 9,
+        "median": -0.5189309576837416,
+        "offered": 192
+      },
+      "pass:B:NBL24-01-07": {
+        "chosen": 20,
+        "median": -0.5767175854108468,
+        "offered": 340
+      },
+      "pass:B:NBL24-01-08": {
+        "chosen": 20,
+        "median": -0.5189309576837416,
+        "offered": 384
+      },
+      "pass:B:NBL24-01-09": {
+        "chosen": 13,
+        "median": -0.5633284241531664,
+        "offered": 324
+      },
+      "pass:B:NBL24-01-10": {
+        "chosen": 18,
+        "median": -0.6169571045576407,
+        "offered": 311
+      },
+      "pass:B:NBL24-01-11": {
+        "chosen": 0,
+        "median": -1.0012836970474968,
+        "offered": 28
+      },
+      "pass:B:NBL24-01-13": {
+        "chosen": 6,
+        "median": -0.45350114835375743,
+        "offered": 152
+      },
+      "pass:B:NBL24-01-14": {
+        "chosen": 10,
+        "median": -0.5633284241531664,
+        "offered": 296
+      },
+      "pass:B:NBL24-01-17": {
+        "chosen": 6,
+        "median": -0.6027503509517897,
+        "offered": 174
+      },
+      "pass:B:NBL24-01-19": {
+        "chosen": 10,
+        "median": -0.5189309576837416,
+        "offered": 174
+      },
+      "pass:B:NBL24-01-20": {
+        "chosen": 5,
+        "median": -0.5568862275449101,
+        "offered": 92
+      },
+      "pass:B:NBL24-01-21": {
+        "chosen": 22,
+        "median": -0.5189309576837416,
+        "offered": 385
+      },
+      "pass:B:NBL24-01-22": {
+        "chosen": 21,
+        "median": -0.5568862275449101,
+        "offered": 372
+      },
+      "pass:B:UFA26-BB-05": {
+        "chosen": 5,
+        "median": -0.6169571045576407,
+        "offered": 123
+      },
+      "pass:B:UFA26-BB-45": {
+        "chosen": 0,
+        "median": -0.30809128630705396,
+        "offered": 56
+      },
+      "retain:": {
+        "chosen": 1576,
+        "median": 0.739659195361663,
+        "offered": 5395
+      },
+      "shoot:": {
+        "chosen": 128,
+        "median": 1.2899244338050142,
+        "offered": 736
+      }
+    }
+  }
+}
