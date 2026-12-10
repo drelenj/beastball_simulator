@@ -1,0 +1,4 @@
+closes on carrier {'runner': 'A1', 'conflict_defender': 'B1', 'assignment': 'carrier', 'keep': -2.0, 'give': 11.0}
+choice: give
+widens to runner {'runner': 'A1', 'conflict_defender': 'B1', 'assignment': 'runner', 'keep': 11.0, 'give': 2.3}
+choice: keep
