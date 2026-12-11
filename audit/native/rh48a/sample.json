@@ -1,0 +1,113 @@
+{
+  "ga-s01": {
+    "counts": {
+      "choice_give": 17,
+      "choice_keep": 25,
+      "choice_other": 16,
+      "complete_in_stride": 5,
+      "eligible_runs": 11,
+      "handoff_complete": 16,
+      "handoff_starts": 17,
+      "not_completed": 1,
+      "run_by": 394,
+      "run_by_runs": 386,
+      "screen_admitted": 25,
+      "screen_engaged": 1,
+      "screen_offered": 26,
+      "screen_selected": 25,
+      "scripted_starts": 0,
+      "starts_in_stride": 6
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 63,
+        "B": 79
+      },
+      "state_hash": "55d926927dd6c53c3c1663322de99131c761802de6aabf6b35f288f57343fa47",
+      "trace_hash": "325ac9251948747c9df2f1be300113e56cf4441d4e6e2c39df92c38d2fa1ecd5",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        2.2204103422503967,
+        5.433579593545547,
+        10.394497189444852
+      ],
+      "relative_mps": [
+        0.9188562413850571,
+        6.910709888702035,
+        12.150750555943537
+      ],
+      "speed_share": [
+        0.02894631970928025,
+        0.23221817203978196,
+        0.38232287457229575
+      ]
+    }
+  },
+  "ga-s02": {
+    "counts": {
+      "choice_give": 21,
+      "choice_keep": 28,
+      "choice_other": 13,
+      "complete_in_stride": 8,
+      "eligible_runs": 14,
+      "handoff_complete": 15,
+      "handoff_starts": 20,
+      "not_completed": 5,
+      "run_by": 423,
+      "run_by_runs": 415,
+      "screen_admitted": 31,
+      "screen_engaged": 3,
+      "screen_offered": 31,
+      "screen_selected": 31,
+      "scripted_starts": 0,
+      "starts_in_stride": 10
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 77,
+        "B": 107
+      },
+      "state_hash": "d6583f6d3119978292690aee16c8f40facf835bd8f56d2bbca2b1d6b190209ea",
+      "trace_hash": "4a217fa7f16cf8ba019ebabea06c7aab4b673925b07ecc63e99027a93bdca4f1",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        2.2674641665846864,
+        5.606795550803619,
+        10.916107646226815
+      ],
+      "relative_mps": [
+        0.9944256932522175,
+        6.558222615811639,
+        11.947886729571607
+      ],
+      "speed_share": [
+        0.030056384240760306,
+        0.2224835119515892,
+        0.39685087840306266
+      ]
+    }
+  },
+  "pooled_run_by_distribution": {
+    "distance_m": [
+      2.2672037227497426,
+      5.55713828408183,
+      10.6191576982159
+    ],
+    "relative_mps": [
+      0.9703738257825101,
+      6.794197823869142,
+      12.08494423542105
+    ],
+    "speed_share": [
+      0.02937082661126901,
+      0.2263873605416952,
+      0.39576458935933995
+    ]
+  }
+}

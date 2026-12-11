@@ -1,0 +1,2 @@
+Own run commitment survives view serialization
+R-opp10 JET MAN N seed 1: first scripted exchange and snap checks match
