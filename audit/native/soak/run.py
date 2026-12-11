@@ -108,7 +108,7 @@ def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None):
     driver.play(None)
     r = driver.result()
     keep = ('status', 'invariants', 'score', 'trace_hash', 'state_hash', 'config_digest', 'box_score', 'events',
-            'boundary', 'passes', 'keeper', 'unset', 'diagnosis', 'cpu_s', 'steps')
+            'boundary', 'passes', 'keeper', 'unset', 'diagnosis', 'cpu_s', 'steps', 'run_by_runs')
     row = {k: r[k] for k in keep if k in r}
     if 'read_handoff' in cfg.rb333:
         from audit.native.rh48 import evidence

@@ -5,7 +5,7 @@ import gzip
 import json
 from pathlib import Path
 
-from native.read_handoff import PASSING_SHARE, STRIDE_SHARE
+from native.read_handoff import PASSING_SHARE
 
 
 def collect(events):
@@ -30,7 +30,7 @@ def identity(game):
     return {key: game[key] for key in ('score', 'trace_hash', 'state_hash', 'config_digest', 'workbook_sha256')}
 
 
-def tally(rows):
+def tally(rows, *, minimum_speed_share=.50):
     outcomes = {r['command_id']: r['event'] for r in rows
                 if r['event'] in ('handoff_complete', 'handoff_fumble')}
     counts = Counter()
@@ -38,7 +38,7 @@ def tally(rows):
         event = row['event']
         if event == 'handoff_start':
             counts['handoff_starts'] += 1
-            stride = (row['receiver_speed_share'] >= STRIDE_SHARE
+            stride = (row['receiver_speed_share'] >= minimum_speed_share
                       and row['receiver_forward_mps'] > 0
                       and row['relative_past_mps'] >= PASSING_SHARE*row['receiver_top_speed'])
             counts['starts_in_stride'] += int(stride)
@@ -70,12 +70,41 @@ def main():
     parser.add_argument('four', type=Path)
     args = parser.parse_args()
     result = {}
+    pooled = []
+    has_run_records = False
     for game in ('ga-s01', 'ga-s02'):
         one, four = read(args.one, game), read(args.four, game)
         assert identity(one) == identity(four), game
         assert one['read_handoff'] == four['read_handoff'], game
-        result[game] = dict(identity=identity(one), counts=tally(one['read_handoff']))
+        runs = one.get('run_by_runs')
+        assert runs == four.get('run_by_runs'), game
+        counts = tally(one['read_handoff'],minimum_speed_share=.50 if runs is None else 0.)
+        result[game] = dict(identity=identity(one), counts=counts)
+        if runs is not None:
+            has_run_records = True
+            pooled.extend(runs)
+            counts.update(run_by_runs=len(runs), eligible_runs=sum(row['eligible'] for row in runs))
+            result[game]['run_by_distribution'] = distribution(runs)
+    if has_run_records:
+        result['pooled_run_by_distribution'] = distribution(pooled)
     print(json.dumps(result, indent=2, sort_keys=True))
+
+
+def distribution(runs):
+    def percentiles(values):
+        if not values:
+            return None
+        points = sorted(values)
+        out = []
+        for fraction in (.10,.50,.90):
+            index = fraction*(len(points)-1)
+            lower = int(index)
+            upper = min(lower+1,len(points)-1)
+            out.append(points[lower]+(index-lower)*(points[upper]-points[lower]))
+        return out
+
+    return {key:percentiles([row['closest'][key] for row in runs])
+            for key in ('speed_share','relative_mps','distance_m')}
 
 
 if __name__ == '__main__':

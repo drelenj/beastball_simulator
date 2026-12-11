@@ -21,12 +21,13 @@ def main():
     witness = dict(conflict_defender=defender.id, assignment='carrier')
     port.rb317.read_witness = witness
     admission = port.submit(C.ActionIntent('read','probe',giver.id,'handoff',runner.id,(51.2,50.),None,None,
-                                          s.now,technique='read_handoff'))
+                                          s.now,wait_ms=50,technique='read_handoff'))
     assert admission['status']=='accepted'
     port.rb317.read_witness = None
     s.now = admission['command'].release_ms
-    giver.x += .75
-    runner.x += 2.7
+    assert s.now == 60050
+    giver.x += .25
+    runner.x += .9
     port.ball_motor()
     assert s.ball.carrier == runner.id
     assert port.rb317.read_gives[giver.id] == (runner.id,s.now)

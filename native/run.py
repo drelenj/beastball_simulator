@@ -92,6 +92,7 @@ class MatchDriver:
             ids = (view.athlete, *remaining)
         next_dec, reaction_due = self.next_dec, self.reaction_due
         learned_values = getattr(port,'learned_values',None)
+        run_by_log = getattr(port,'run_by_log',None)
         for index, pid in enumerate(ids):
             if prepared is not None and index == 0:
                 view, belief = prepared[:2]
@@ -133,7 +134,21 @@ class MatchDriver:
                          issued_kind=intent.kind,**read)
                 if read['choice'] == 'give' and intent.kind == 'handoff':
                     port.rb317.read_witness = next(r for r in read['reads'] if r['runner'] == intent.target)
+                if run_by_log is not None:
+                    run_by_log.decision(pid, read, intent.target)
             admission = port.submit(intent)
+            if run_by_log is not None:
+                plan = record.get('run_by_plan')
+                if reason := record.get('run_by_end'):
+                    port.run_bys.pop(pid, None)
+                    run_by_log.close(pid, now, reason)
+                if plan is not None and intent.kind == 'support' and admission['status'] == 'accepted':
+                    if pid not in port.run_bys:
+                        run_by_log.start(s, intent, plan)
+                    port.run_bys[pid] = plan
+                elif pid in port.run_bys:
+                    del port.run_bys[pid]
+                    run_by_log.close(pid, now, 'command_ended')
             if read:
                 port.rb317.read_witness = None
             support = record.get('read_handoff_support')
@@ -166,7 +181,10 @@ class MatchDriver:
                 reaction_due.pop(pid, None)
                 next_dec[pid] = now + port.prism_decision_interval_ms(pid, intent)
         m.pending_break = []
+        witness_start = len(m.e.log) if run_by_log is not None and run_by_log.active else None
         port.step()
+        if witness_start is not None:
+            run_by_log.observe(s, m.e.log[witness_start:])
         self.steps += 1
         if progress and s.live_ms-self.last_progress >= 60000:
             self.last_progress = s.live_ms
@@ -256,6 +274,10 @@ class MatchDriver:
         ledger = getattr(self, 'stats_ledger', None)
         if ledger is not None:
             result['box_score'] = ledger.build(result)
+        if hasattr(port, 'run_by_log'):
+            state['run_bys'] = port.run_bys
+            result['state_hash'] = digest(state)
+            result['run_by_runs'] = port.run_by_log.result(s.now)
         return result
 
 

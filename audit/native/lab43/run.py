@@ -210,6 +210,7 @@ def run(scenario,offense,defense,mirror,seed,*,book=None,switches=(),observer=No
         from audit.native.rh48.evidence import collect
 
         observed['read_handoff'] = collect(rows)
+        observed['run_by_runs'] = result['run_by_runs']
     return dict(**observed,scenario=scenario,offense=offense,defense=defense,mirror=mirror,seed=seed,
                 trace_hash=result['trace_hash'],state_hash=result['state_hash'],
                 config_digest=result['config_digest'],first_play=first,drive=drive,

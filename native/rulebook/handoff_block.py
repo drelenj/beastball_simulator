@@ -177,7 +177,10 @@ class HandoffBlock:
             reason = self.handoff_reason(actor, target)
             if actor.id in p.pending:
                 reason = reason or 'resource_busy'
-            release = s.now + handoff_delay_ms(actor.a.ball_handling)
+            delay = handoff_delay_ms(actor.a.ball_handling)
+            if 'read_handoff' in p.paired_fixes and intent.technique == 'read_handoff':
+                delay = min(delay, max(0, intent.wait_ms))
+            release = s.now + delay
             resource = 'ball'
         else:
             reason = self.block_reason(actor, target)

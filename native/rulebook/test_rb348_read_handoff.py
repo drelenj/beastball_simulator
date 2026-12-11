@@ -47,14 +47,14 @@ def test_stride_read_is_owned_by_playmaking(defender, assignment, give_wins):
     assert (options['read_give:A1'] < options['read_keep']) != give_wins
 
 
-def test_no_immediate_handback_and_needs_reach_on_due():
+def test_no_immediate_handback_and_needs_reach_during_window():
     view, belief = scene()
     assert RH.eligible_reads(view, belief.tracks, (70., 50.))
     assert not RH.eligible_reads(replace(view, handed_by=('A1', 1999)), belief.tracks, (70., 50.))
     runner, rival = belief.tracks
     assert not RH.eligible_reads(view, (replace(runner, y=54.), rival), (70., 50.))
     quicker = replace(view, read_team_speeds=(('A1', 46.),))
-    assert not RH.eligible_reads(quicker, belief.tracks, (70., 50.))
+    assert not RH.eligible_reads(quicker, (replace(runner, vx=13.), rival), (70., 50.))
 
 
 def test_run_by_aims_through_the_exchange_away_from_defender():
@@ -65,8 +65,8 @@ def test_run_by_aims_through_the_exchange_away_from_defender():
                           body=replace(view.body, x=42., y=47., vx=18.))
     option = RH.support(runner_view, (carrier, rival), carrier)
     assert option
-    assert option[0][0] > carrier.x
-    assert option[0][1] > 50.  # defender is on the other side
+    assert option[0].aim[0] > carrier.x
+    assert option[0].aim[1] > 50.  # defender is on the other side
 
 
 def test_screen_targets_nearest_legal_perceived_pursuer():
@@ -98,3 +98,65 @@ def test_runner_can_already_be_alongside_when_he_is_pulling_past():
     runner, rival = belief.tracks
     reads = RH.eligible_reads(view, (replace(runner, x=50.2), rival), (70., 50.))
     assert reads and reads[0].runner == 'A1'
+
+
+def test_runner_at_thirty_percent_can_exchange_mid_window():
+    view, belief = scene(runner_speed=9.)
+    view = replace(view, body=replace(view.body, vx=-30.))
+    runner, rival = belief.tracks
+    runner = replace(runner, x=47.1, y=50.)
+    window = RH.exchange_seconds(view)
+    end = RH.projected(runner, view, window)
+    reach = view.body.reach*2
+    assert view.x-runner.x > reach
+    assert end[0]-(view.x-30.*window) > reach
+    result, = RH.eligible_reads(view, (runner,rival), (70.,50.))
+    assert 0. < result.exchange_s < window
+    assert result.gap_m < reach
+
+
+def committed_view():
+    view, belief = scene()
+    carrier = RH.own_track(view)
+    runner = replace(view, athlete='A1', holds_ball=False, x=42., y=47.,
+                     signals=replace(view.signals, ball_status='carried'),
+                     body=replace(view.body, x=42., y=47., vx=18.))
+    rival = belief.tracks[1]
+    plan, _ = RH.support(runner, (carrier,rival), carrier)
+    deadline = runner.delivered_ms + round(1000*(plan.travel_s+RH.exchange_seconds(runner)))
+    return replace(runner,read_run=RH.RunCommit(carrier.entity,deadline,plan)), carrier, rival, belief
+
+
+def test_committed_runner_reaims_without_reentering_support_menu():
+    view, carrier, rival, belief = committed_view()
+    carrier = replace(carrier, y=51.)
+    ball = C.Track(C.BALL,'ball','ball',carrier.x,carrier.y,0.,0.,1000)
+    intent, record = C.decide(view, replace(belief, tracks=(carrier,rival,ball)))
+    assert intent.kind == 'support' and intent.technique == 'run_by'
+    assert intent.aim != view.read_run.plan.aim
+    assert not record['core_menus']
+    assert record['run_by_plan'].deadline_ms == view.read_run.deadline_ms
+    assert record['run_by_plan'].plan.side == view.read_run.plan.side
+
+
+@pytest.mark.parametrize('reason', ['ball_released','carrier_changed','deadline','exchange_point_passed'])
+def test_run_ends_on_first_applicable_condition(reason):
+    view, carrier, _, _ = committed_view()
+    holder = carrier.entity
+    if reason == 'ball_released':
+        view = replace(view,signals=replace(view.signals,ball_status='pass_in_flight'))
+    elif reason == 'carrier_changed':
+        holder = 'A:elsewhere'
+    elif reason == 'deadline':
+        view = replace(view,delivered_ms=view.read_run.deadline_ms)
+    else:
+        view = replace(view,x=view.read_run.plan.exchange[0]+1.,y=view.read_run.plan.exchange[1])
+    assert RH.continue_run(view,view.read_run,holder,(carrier,)) == (None,reason)
+
+
+def test_closest_telemetry_samples_inside_the_physics_step():
+    from .run_by import closest
+
+    record = closest((1000, (-2.,1.,0.), (6.,0.,0.,0.)),
+                     (1100, (2.,1.,0.), (12.,0.,0.,0.)), 1100, 30., 1.)
+    assert record == dict(t_ms=1050.,distance_m=1.,speed_share=.30,relative_mps=9.,forward_mps=9.)

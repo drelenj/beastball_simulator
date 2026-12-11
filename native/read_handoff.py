@@ -1,13 +1,13 @@
 """RB-3.48 exchange planning from self knowledge and perceived tracks."""
 from dataclasses import dataclass, replace
 from math import hypot, sqrt
+from typing import NamedTuple
 
 from . import cognition as C, cognition_rb3 as RB
 from .paired_policy import enabled, opponents
 from .turnovers import projected
 
-# Fractions of the runner's individual top speed, from the read-handoff brief.
-STRIDE_SHARE = .50
+# Relative speed as a fraction of the runner's individual top speed.
 PASSING_SHARE = .25
 APPROACH_EXTRA_S = 1.
 
@@ -20,10 +20,27 @@ class Read:
     assignment: str | None
     keep: float
     give: float
+    exchange_s: float
+    gap_m: float
 
     def evidence(self):
         return dict(runner=self.runner, conflict_defender=self.defender,
-                    assignment=self.assignment, keep=self.keep, give=self.give)
+                    assignment=self.assignment, keep=self.keep, give=self.give,
+                    exchange_s=self.exchange_s, gap_m=self.gap_m)
+
+
+class RunPlan(NamedTuple):
+    aim: tuple
+    exchange: tuple
+    heading: tuple
+    side: int
+    travel_s: float
+
+
+class RunCommit(NamedTuple):
+    carrier: str
+    deadline_ms: int
+    plan: RunPlan
 
 
 def exchange_seconds(view):
@@ -47,6 +64,13 @@ def stride(vx, vy, giver_vx, giver_vy):
     speed = hypot(vx, vy)
     past_speed = (speed * speed - vx*giver_vx - vy*giver_vy) / speed if speed else 0.
     return speed, past_speed
+
+
+def closest_time(separation, relative_velocity, duration):
+    speed_squared = sum(v*v for v in relative_velocity)
+    if not speed_squared:
+        return 0.
+    return max(0., min(duration, -sum(d*v for d, v in zip(separation, relative_velocity))/speed_squared))
 
 
 def body_sizes(view, athlete):
@@ -126,8 +150,10 @@ def read(view, carrier, runner, carrier_spot, runner_spot, keep_aim, travel, thr
         else:
             give = common - max(0., give - carry_value(give_view, future, give_aim))
             keep = common
+    gap = hypot(runner_spot[0]-carrier_spot[0], runner_spot[1]-carrier_spot[1],
+                .62*(give_view.body.height-keep_view.body.height))
     return Read(runner.entity, runner_spot, conflict.entity if conflict else None, assignment,
-                round(keep, 6), round(give, 6))
+                round(keep, 6), round(give, 6), travel, gap)
 
 
 def eligible_reads(view, tracks, keep_aim):
@@ -136,11 +162,6 @@ def eligible_reads(view, tracks, keep_aim):
         return ()
     carrier = own_track(view)
     seconds = exchange_seconds(view)
-    own_spot = (view.x + view.body.vx*seconds, view.y + view.body.vy*seconds)
-    if keep_aim is None:
-        # A menu with only retain keeps the current line of motion.
-        heading = RB._unit(0., 0., carrier.vx, carrier.vy) or (view.attack_sign, 0.)
-        keep_aim = ahead(own_spot, heading)
     threats = opponents(view, tracks)
     rows = []
     for runner in sorted(tracks, key=lambda t: t.entity):
@@ -150,17 +171,25 @@ def eligible_reads(view, tracks, keep_aim):
         if view.handed_by and view.handed_by[0] == runner.entity and view.handed_by[1] < RB.HANDBACK_MS:
             continue
         top = top_speed(view, runner)
-        speed, past = stride(runner.vx, runner.vy, carrier.vx, carrier.vy)
-        if speed < STRIDE_SHARE*top or past < PASSING_SHARE*top or runner.vx*view.attack_sign <= 0:
+        _, past = stride(runner.vx, runner.vy, carrier.vx, carrier.vy)
+        if past < PASSING_SHARE*top or runner.vx*view.attack_sign <= 0:
             continue
-        spot = projected(runner, view, seconds)
+        start = projected(runner, view)
+        end = projected(runner, view, seconds)
+        motion = ((end[0]-start[0])/seconds, (end[1]-start[1])/seconds)
+        exchange = closest_time((start[0]-view.x,start[1]-view.y),
+                                (motion[0]-carrier.vx,motion[1]-carrier.vy),seconds)
+        own_spot = view.x + carrier.vx*exchange, view.y + carrier.vy*exchange
+        spot = start[0]+motion[0]*exchange, start[1]+motion[1]*exchange
         reach, height = body_sizes(view, runner.entity)
         gap = hypot(spot[0]-own_spot[0], spot[1]-own_spot[1], .62*(height-view.body.height))
         if gap > view.body.reach + reach:
             continue
         if not C.in_own_zone(view.team, *own_spot, view) and C.in_own_zone(view.team, *spot, view):
             continue
-        rows.append(read(view, carrier, runner, own_spot, spot, keep_aim, seconds, threats))
+        # A menu with only retain keeps its current line of motion.
+        aim = keep_aim or ahead(own_spot, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
+        rows.append(read(view, carrier, runner, own_spot, spot, aim, exchange, threats))
     return tuple(rows)
 
 
@@ -180,21 +209,7 @@ def approach(body, distance, heading):
     return time - reverse/body.braking, arrival
 
 
-def support(view, tracks, carrier):
-    if view.body is None or view.role != 'field':
-        return None
-    prior = view.read_handoff_given
-    if prior and prior[0] == carrier.entity and prior[1] < RB.HANDBACK_MS:
-        return None
-    seconds = exchange_seconds(view) + APPROACH_EXTRA_S
-    current = projected(carrier, view)
-    if (hypot(current[0]-view.x, current[1]-view.y) > view.body.maximum_speed*seconds
-            or view.attack_sign*(current[0]-view.x) <= 0):
-        return None
-    threats = opponents(view, tracks)
-    nearest = min(threats, key=lambda o: (hypot(o.x-current[0], o.y-current[1]),o.entity), default=None)
-    side = -1 if nearest and nearest.y >= current[1] else 1
-    # Half of combined reach leaves room for a body screen and a hand exchange.
+def route(view, carrier, side, seconds):
     offset = .5*(view.body.reach + body_sizes(view,carrier.entity)[0])
     travel = 0.
     for _ in range(3):
@@ -208,15 +223,54 @@ def support(view, tracks, carrier):
         travel, speed = approach(view.body, hypot(exchange[0]-view.x, exchange[1]-view.y), heading)
         if travel > seconds:
             return None
-    # Keep running through the exchange; don't stop at the hands.
-    aim = RB.keep_in(view, ahead(exchange, heading))
-    if (speed < STRIDE_SHARE*view.body.maximum_speed
-            or stride(speed*heading[0],speed*heading[1],carrier.vx,carrier.vy)[1]
-            < PASSING_SHARE*view.body.maximum_speed):
+    return RunPlan(RB.keep_in(view, ahead(exchange, heading)), exchange, heading, side, travel), spot, speed
+
+
+def support(view, tracks, carrier):
+    if view.body is None or view.role != 'field' or not view.rb3_handoff_block_enabled:
+        return None
+    prior = view.read_handoff_given
+    if prior and prior[0] == carrier.entity and prior[1] < RB.HANDBACK_MS:
+        return None
+    seconds = exchange_seconds(view) + APPROACH_EXTRA_S
+    current = projected(carrier, view)
+    if (hypot(current[0]-view.x, current[1]-view.y) > view.body.maximum_speed*seconds
+            or view.attack_sign*(current[0]-view.x) <= 0):
+        return None
+    threats = opponents(view, tracks)
+    nearest = min(threats, key=lambda o: (hypot(o.x-current[0], o.y-current[1]),o.entity), default=None)
+    side = -1 if nearest and nearest.y >= current[1] else 1
+    planned = route(view, carrier, side, seconds)
+    if planned is None:
+        return None
+    plan, spot, speed = planned
+    heading = plan.heading
+    if stride(speed*heading[0],speed*heading[1],carrier.vx,carrier.vy)[1] < PASSING_SHARE*view.body.maximum_speed:
         return None
     runner = replace(own_track(view), vx=speed*heading[0], vy=speed*heading[1])
-    value = read(view, carrier, runner, spot, exchange, ahead(spot, (view.attack_sign,0.)), travel, threats)
-    return aim, value.give
+    value = read(view, carrier, runner, spot, plan.exchange, ahead(spot, (view.attack_sign,0.)),
+                 plan.travel_s, threats)
+    return plan, value.give
+
+
+def continue_run(view, commitment, believed_holder, tracks):
+    """Re-aim an admitted movement command using only its owner's beliefs."""
+    if view.signals.ball_status in ('pass_in_flight', 'shot_in_flight', 'loose'):
+        return None, 'ball_released'
+    if (view.holds_ball or view.signals.passive_team not in (None,view.team)
+            or believed_holder and believed_holder != commitment.carrier):
+        return None, 'carrier_changed'
+    if view.delivered_ms >= commitment.deadline_ms:
+        return None, 'deadline'
+    plan = commitment.plan
+    if sum((own-point)*u for own, point, u in zip((view.x,view.y),plan.exchange,plan.heading)) >= 0.:
+        return None, 'exchange_point_passed'
+    carrier = next((t for t in tracks if t.entity == commitment.carrier and t.team == view.team),None)
+    if carrier is not None:
+        updated = route(view,carrier,plan.side,(commitment.deadline_ms-view.delivered_ms)/1000)
+        if updated is not None:
+            return commitment._replace(plan=updated[0]), None
+    return commitment, None
 
 
 def screen(view, tracks, carrier):

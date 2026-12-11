@@ -318,7 +318,7 @@ def carrier(menu, view, belief, tracks, base, record):
             reference = max(reads, key=lambda read: read.give)
             for read in reads:
                 choices.append(Option(proposed(base, 'handoff', read.runner, read.spot,
-                                               technique='read_handoff'), read.give,
+                                               technique='read_handoff', wait_ms=round(1000*read.exchange_s)), read.give,
                                       'playmaking', f'read_give:{read.runner}'))
     if routes:
         for aim, value, _ in routes:
@@ -660,6 +660,18 @@ def _decide(view, belief, *, selector=None, learned_values=None):
     base, record = C._base_decide(baseline,belief,compact=True)
     base = replace(base,period=view.signals.period)
     tracks = tuple(t for t in belief.tracks if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms)
+    commitment = getattr(view, 'read_run', None)
+    if commitment is not None and paired.enabled(view, 'read_handoff'):
+        from .read_handoff import continue_run
+
+        holder = (record.get('believed_carrier') or (None,))[0]
+        active, reason = continue_run(view, commitment, holder, tracks)
+        if active is not None:
+            intent = proposed(base, 'support', active.carrier, active.plan.aim, technique='run_by')
+            intent, _ = RB.zone_behavior(baseline, belief, intent, {})
+            return intent, dict(record, prism_agent='playmaking', core_menus=[], run_by_plan=active,
+                                final_selection=[intent.kind,intent.target,intent.aim,intent.contact])
+        record['run_by_end'] = reason
     if view.holds_ball:
         intent, agent = carrier(menu,view,belief,tracks,base,record), 'playmaking'
     elif view.role == 'archer':
@@ -720,8 +732,9 @@ def _decide(view, belief, *, selector=None, learned_values=None):
                 screen = read_handoff.screen(view, tracks, teammate)
                 support = read_handoff.support(view, tracks, teammate)
                 if support:
-                    aim, value = support
-                    choices.append(Option(proposed(base, 'support', teammate.entity, aim), value, agent, 'run_by'))
+                    plan, value = support
+                    choices.append(Option(proposed(base, 'support', teammate.entity, plan.aim, technique='run_by'),
+                                          value, agent, 'run_by'))
         if screen:
             choices.append(Option(proposed(base, 'block', *screen, technique='read_handoff_screen'),
                                   SUPPORT_BLOCK_VALUE, agent, 'block'))
@@ -741,6 +754,9 @@ def _decide(view, belief, *, selector=None, learned_values=None):
         selected = menu.choose('support',choices)
         if paired.enabled(view, 'read_handoff') and (screen or selected.label == 'run_by'):
             record['read_handoff_support'] = dict(screen=screen[0] if screen else None, selected=selected.label)
+            if selected.label == 'run_by':
+                deadline = view.delivered_ms + round(1000*(plan.travel_s + read_handoff.exchange_seconds(view)))
+                record['run_by_plan'] = read_handoff.RunCommit(teammate.entity, deadline, plan)
         _record_contact_decision(record, 'offball', choices, selected)
         intent = selected.intent
     if getattr(view,'play_directive',None):
