@@ -1,0 +1,22 @@
+# HP-002 lead review — RB-3.48a (codex/rb-3-48a @ ac31c83)
+
+Status: IMPLEMENTED / TESTED by Codex; lead-verified. Not a KEEP yet (behaviour target not met).
+
+## Verification
+- Diff scope: read_handoff.py, run_by.py (telemetry), prism_core commitment hook, handoff_block wait, port/run plumbing, tests, soak pin.
+- Full suite (lead rerun): 1,026 passed, 23 subtests.
+- FINAL3_K10_RH seed-1 replay: 63–79, trace 325ac925…, state 55d92692…, config 09a6fee7… — identical.
+
+## League soak (210 games; FINAL3_K10 47750277981 vs FINAL3_K10_RH 48883025588)
+See soak_final3_vs_RH48a.txt. Handoffs 155.1 → 7.8; passes 249.9 → 244.2; points 90.9 → 85.8 (z −2.5); possessions 117.7 → 116.4; shot-clock turnovers 3.7 → 6.1 (z +9.6); carry attempts 56.7 → 49.1; tackles attempted 237 → 200; fumbles +1.8, strips +2.2; parity slope 4.5 → 4.0 (z −0.9).
+
+## Run-by probe (rbprobe.py, seed 1 full game; Codex run records seeds 1–2)
+- 801 runs, carrier saw runner eligible on 25 (3%).
+- Seed 1 end reasons: carrier_changed 199, deadline 92, ball_released 68, exchange_point_passed 21, command_ended 6. Median run 0.3 s vs planned 1.1 s.
+- Full-length runs (deadline + passed, 113): closest approach median 4.3 m; 37 within 2.7 m; 5 seen eligible.
+
+## Against the NBA benchmark
+1 handoff per 31 passes (NBA ~1 per 8); 43% of starts in stride (NBA 68%).
+
+## Conclusion
+Pressure handoffs are gone without passing taking their place — the hot-potato defect is fixed. The read handoff itself barely happens because the exchange is one-sided: the carrier ignores the runner until the last 0.14 s. Next block: RB-3.48b (mesh).
