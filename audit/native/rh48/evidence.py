@@ -106,6 +106,7 @@ def main():
             for field in ('mesh_runs', 'read_gives', 'box_score'):
                 assert one[field] == four[field], (game, field)
             assert len(one['mesh_runs']) == counts.get('mesh_chosen', 0), game
+            verify_exchanges(one)
             pooled_gives.extend(one['read_gives'])
             result[game].update(mesh_summary=mesh_summary(one['mesh_runs']),
                                 exchange_summary=exchange_summary(one['read_gives']))
@@ -131,6 +132,23 @@ def mesh_summary(records):
                 ends_by_reason=Counter(row['end_reason'] for row in records),
                 read_minus_scheduled_ms=percentiles(
                     [row['actual_read_ms']-row['scheduled_read_ms'] for row in realized]))
+
+
+def verify_exchanges(game):
+    events = {(row['event'], row['command_id']): row for row in game['read_handoff']
+              if row['event'] in ('handoff_start', 'handoff_complete')}
+    for exchange in game['read_gives']:
+        command = exchange['command_id']
+        for stage in ('start', 'complete'):
+            event = events.get(('handoff_' + stage, command))
+            sample = exchange.get(stage)
+            assert (sample is None) == (event is None), (command, stage)
+            if sample is not None:
+                assert sample['t_ms'] == event['t_ms'], (command, stage)
+    for mesh in game['mesh_runs']:
+        actual = mesh['actual_read_ms']
+        if actual is not None:
+            assert mesh['scheduled_read_ms'] <= actual <= mesh['forecast_meet_ms'], mesh
 
 
 def exchange_summary(gives):
