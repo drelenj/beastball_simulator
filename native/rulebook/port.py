@@ -404,7 +404,7 @@ class RulebookPort(NativePort):
         read_speeds = tuple(tuple(row) for row in data['view'].pop('read_team_speeds', ()))
         read_run = freeze_tuple(data['view'].pop('read_run', None))
         read_mesh = data['view'].pop('read_mesh', None)
-        raw_calls = data['view'].pop('read_run_calls', ())
+        raw_calls = tuple(data['view'].pop('read_run_calls', ()))
         raw_answer = data['view'].pop('read_mesh_answer', None)
         if raw_calls or raw_answer:
             from .run_calls import RunSignal

@@ -589,6 +589,9 @@ def view_to_json(view, belief):
         result['view'].pop('ladder_data',None)
     if not result['view'].get('paired_fixes'):
         result['view'].pop('paired_fixes', None)
+    for key in ('read_run_calls', 'read_mesh_answer'):
+        if not result['view'].get(key):
+            result['view'].pop(key, None)
     if view.core_entropy is None:
         result['view'].pop('core_entropy')
         result['view'].pop('core_decision_ms')
