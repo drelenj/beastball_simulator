@@ -26,3 +26,9 @@ Verified: suite 1,030 passed; seed-1 replay 76–98, trace 3de461c0… identical
 Soak 48921791581 (soak_final3_vs_RH48a_RH48b.txt): handoffs 6.5 per team-game (48a 7.8); points 85.1; shot-clock turnovers 6.2. No gain.
 Mesh runs (18 in sample): 11 within 2.7 m, so geometry works; 10 of 18 had no read. Carrier decisions ~300 ms apart vs ~140 ms exchange window; carrier re-chooses off the mesh; runner deadline expires at the meet (14 of 18 ended 'deadline', 11 with closest approach within 10 ms of the end).
 Next block: RB-3.48c (scheduled read, carrier mesh commitment, runner deadline follows the meet).
+
+# RB-3.48c (codex/rb-3-48c @ 4e18a56)
+Verified: seed-1 replay 82–86, trace 3f835e00… identical. Soak 48978068572: handoffs 7.1, points 85.8, shot-clock turnovers 6.2 — no change from 48b.
+Scheduled reads fire on time. 61 of 75 meshes paired the carrier with a teammate not on a committed run (20 reached a read); 14 with committed runners (11 reached a read).
+Aftermath (3 games): after-handoff gain median 5.2 m (48b 7.1 m); in-stride 6.4 m (48b 13.6 m), n=21, wide spread — not distinguishable at this sample size.
+Next block: RB-3.48d (run call; mesh only with called runners). Adds a communication primitive next to comms.pass_call — owner decision.

@@ -1,0 +1,28 @@
+
+RH48c: 3 games, scores 82-86; 100-98; 106-99
+  after handoff                n=  55 (  9.2/team-game)  gain med   5.2 m  p25   0.5  p75  16.6  >=5 m  51%  held med 2.34s  speed@start med 0.21  nearest def med  6.6 m  poss pts 2.11
+      ends: downed 38%, loose 20%, pass 16%, lost 15%
+    receiver moving >=25% top  n=  21 (  3.5/team-game)  gain med   6.4 m  p25   3.4  p75  27.8  >=5 m  57%  held med 2.85s  speed@start med 0.33  nearest def med  8.4 m  poss pts 3.40
+      ends: downed 33%, lost 24%, pass 19%, loose 19%
+    receiver slower            n=  34 (  5.7/team-game)  gain med   3.5 m  p25  -1.0  p75  12.6  >=5 m  47%  held med 2.02s  speed@start med 0.17  nearest def med  5.4 m  poss pts 1.35
+      ends: downed 41%, loose 21%, pass 15%, lost 9%
+  after pass caught            n= 445 ( 74.2/team-game)  gain med   5.5 m  p25   0.3  p75  22.9  >=5 m  53%  held med 2.42s  speed@start med 0.13  nearest def med  8.9 m  poss pts 2.68
+      ends: pass 33%, downed 29%, shot 18%, loose 9%
+  other gains of the ball      n=1137 (189.5/team-game)  gain med   2.7 m  p25   0.0  p75  11.6  >=5 m  39%  held med 1.77s  speed@start med 0.03  nearest def med 10.5 m  poss pts 2.43
+      ends: pass 42%, downed 23%, shot 19%, lost 6%
+  read give: n=49 gain from the read to end of spell med 5.5 m (p25 1.9, p75 20.1), poss pts 2.10
+  read keep: n=69 gain from the read to end of spell med 6.0 m (p25 0.8, p75 22.2), poss pts 2.72
+
+RH48b: 3 games, scores 76-98; 54-106; 71-116
+  after handoff                n=  60 ( 10.0/team-game)  gain med   7.1 m  p25   2.0  p75  19.7  >=5 m  57%  held med 2.28s  speed@start med 0.18  nearest def med  5.5 m  poss pts 2.55
+      ends: downed 25%, pass 25%, shot 18%, loose 17%
+    receiver moving >=25% top  n=  18 (  3.0/team-game)  gain med  13.6 m  p25   4.2  p75  19.8  >=5 m  72%  held med 1.94s  speed@start med 0.34  nearest def med  5.8 m  poss pts 2.44
+      ends: pass 28%, lost 17%, shot 17%, downed 17%
+    receiver slower            n=  42 (  7.0/team-game)  gain med   4.2 m  p25   0.9  p75  15.6  >=5 m  50%  held med 2.43s  speed@start med 0.13  nearest def med  4.7 m  poss pts 2.60
+      ends: downed 29%, pass 24%, loose 19%, shot 19%
+  after pass caught            n= 464 ( 77.3/team-game)  gain med   5.3 m  p25   0.6  p75  18.1  >=5 m  51%  held med 2.34s  speed@start med 0.15  nearest def med  8.4 m  poss pts 2.52
+      ends: pass 32%, downed 28%, shot 19%, lost 8%
+  other gains of the ball      n=1103 (183.8/team-game)  gain med   2.3 m  p25  -0.0  p75   9.2  >=5 m  36%  held med 1.85s  speed@start med 0.02  nearest def med 10.5 m  poss pts 2.11
+      ends: pass 45%, downed 23%, shot 16%, loose 8%
+  read give: n=52 gain from the read to end of spell med 6.8 m (p25 1.5, p75 19.2), poss pts 2.64
+  read keep: n=60 gain from the read to end of spell med 5.6 m (p25 0.6, p75 19.1), poss pts 2.38
