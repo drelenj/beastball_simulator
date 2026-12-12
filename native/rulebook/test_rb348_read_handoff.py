@@ -198,3 +198,12 @@ def test_runner_does_not_offer_or_continue_a_caught_carrier_mesh():
     assert RH.support(view,(carrier,rival),carrier) is not None
     assert RH.support(view,(carrier,threatened),carrier) is None
     assert RH.continue_run(view,view.read_run,carrier.entity,(carrier,threatened)) == (None,'carrier_caught')
+
+
+def test_freeze_immunity_does_not_exclude_a_defender_from_the_mesh_check():
+    view, belief = mesh_scene(caught=True)
+    view = replace(view, signals=replace(view.signals, immune=('B1',)),
+                   status_indicators=(('B1','amber'),))
+    assert 'mesh:A1' not in carrier_menu(view, belief)[0]
+    frozen = replace(view, status_indicators=(('B1','red'),))
+    assert 'mesh:A1' in carrier_menu(frozen, belief)[0]

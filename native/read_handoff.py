@@ -207,22 +207,28 @@ def diagnosis(view, runner):
     return dict(first_failure=failed or 'none', closest_s=distant.seconds, closest_m=distant.gap)
 
 
-def carrier_caught(view, start, end, seconds, threats):
+def carrier_caught(view, start, end, seconds, tracks):
     """Apply the existing free-run arrival model along the projected carrier path."""
-    if not threats or seconds <= 0.:
+    if seconds <= 0.:
+        return False
+    frozen = {entity for entity, status in view.status_indicators if status == 'red'}
+    # Freeze immunity alone does not prevent a defender from reaching the carrier.
+    denials = [(replace(track, x=x, y=y), RB.opp_reach(view, track))
+               for track in tracks
+               if track.team != view.team and track.role in ('field', 'keeper') and track.entity not in frozen
+               for x, y in (projected(track, view),)]
+    if not denials:
         return False
     dx, dy = end[0]-start[0], end[1]-start[1]
     steps = max(ceil(hypot(dx,dy)/RB.CARRY_PATH_STEP_M), ceil(seconds/RB.PURSUIT_STEP_S))
-    denials = tuple((replace(other,x=x,y=y), RB.opp_reach(view,other))
-                    for other in threats for x,y in (projected(other,view),))
     for index in range(steps+1):
         fraction = index/steps
         elapsed = fraction*seconds
         x, y = start[0]+fraction*dx, start[1]+fraction*dy
-        if any(arrival <= elapsed and arrival < seconds
-               for other, reach in denials
-               for arrival in (RB.typical_time_to(other,x,y,reach,view),)):
-            return True
+        for other, reach in denials:
+            arrival = RB.typical_time_to(other, x, y, reach, view)
+            if arrival <= elapsed and arrival < seconds:
+                return True
     return False
 
 
@@ -239,9 +245,9 @@ def exchange_options(view, tracks, keep_aim, *, mesh=False):
         if stride_failure(view, runner):
             continue
         meet = forecast_meet(view, runner, horizon)
-        if mesh and meet.seconds <= window or exchange_failure(view, runner, meet):
+        if (mesh and meet.seconds <= window) or exchange_failure(view, runner, meet):
             continue
-        if mesh and carrier_caught(view, (view.x,view.y), meet.carrier, meet.seconds, threats):
+        if mesh and carrier_caught(view, (view.x,view.y), meet.carrier, meet.seconds, tracks):
             continue
         aim = keep_aim or ahead(meet.carrier, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
         pair = read(view, carrier, runner, meet.carrier, meet.runner, aim, meet.seconds, threats)
@@ -309,7 +315,7 @@ def support(view, tracks, carrier):
     if planned is None:
         return None
     plan, spot, speed = planned
-    if carrier_caught(view, current, spot, plan.travel_s, threats):
+    if carrier_caught(view, current, spot, plan.travel_s, tracks):
         return None
     heading = plan.heading
     if stride(speed*heading[0],speed*heading[1],carrier.vx,carrier.vy)[1] < PASSING_SHARE*view.body.maximum_speed:
@@ -341,7 +347,7 @@ def continue_run(view, commitment, believed_holder, tracks):
                                                           plan.exchange[1]-view.y), plan.heading)[0]))
         start = projected(carrier,view)
         end = projected(carrier,view,travel)
-        if carrier_caught(view,start,end,travel,opponents(view,tracks)):
+        if carrier_caught(view,start,end,travel,tracks):
             return None, 'carrier_caught'
         if updated is not None:
             return commitment._replace(plan=updated[0]), None
