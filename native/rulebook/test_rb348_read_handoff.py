@@ -278,3 +278,48 @@ def test_mesh_answer_holds_the_runner_past_the_previous_deadline():
     keep, reason = RH.continue_run(replace(view,read_mesh_answer=answer),commit,carrier.entity,(carrier,rival))
     assert keep is not None and reason is None
     assert RH.run_deadline(commit,answer,now) == now+340
+
+
+def test_mesh_uses_a_called_acceleration_forecast_and_read_uses_observed_speed():
+    view, belief = mesh_scene()
+    runner = replace(belief.tracks[0], x=46.4, y=50., vx=3.)
+    call = replace(view.read_run_calls[0], exchange=(50., 50.))
+    view = replace(view, read_run_calls=(call,), read_team_drive=(('A1',(10.,10.)),),
+                   body=replace(view.body, vx=0.))
+    belief = replace(belief, tracks=(runner,))
+    forecast = RH.forecast_call(view, call, runner, belief.tracks)
+    assert runner.vx / RH.top_speed(view, runner) == pytest.approx(.1)
+    assert forecast.meet.seconds == pytest.approx(.6)
+    assert forecast.speed_share == pytest.approx(.3)
+    assert forecast.relative_mps == pytest.approx(9.)
+    assert forecast.meet.gap == pytest.approx(0.)
+    menu, record = carrier_menu(view, belief)
+    assert 'mesh:A1' in menu and record['read_handoff_mesh']['meet_in_ms'] == 600
+    assert 'mesh:A1' not in carrier_menu(replace(view, read_run_calls=()), belief)[0]
+
+    commit = RH.schedule_mesh(view, 'A1', 600, call.run_id)
+    at_read = replace(view, delivered_ms=commit.read_ms, read_mesh=commit)
+    slow = replace(runner, x=50., captured_ms=commit.read_ms)
+    menu, record = carrier_menu(at_read, replace(belief, tracks=(slow,)))
+    assert record['mesh_end'] == 'read_due'
+    assert 'read_give:A1' not in menu
+    assert 'read_handoff' not in record
+
+
+@pytest.mark.parametrize(('technique','kind'), [('jet_handoff','planned'), ('read_handoff','opportunity')])
+def test_completion_keeps_kind_for_pending_exchanges_without_saved_tag(technique, kind):
+    from .test_rb317 import live
+
+    port, giver, receiver, _ = live()
+    port.paired_fixes = ('read_handoff',)
+    port.rb317.read_gives = {}
+    port.rb317.read_witness = None
+    intent = C.ActionIntent(giver.id+'/'+technique, 'forced', giver.id, 'handoff', receiver.id,
+                            None, None, None, port.m.s.now, technique=technique, wait_ms=135)
+    command = port.submit(intent)['command']
+    del port.pending[giver.id]['handoff_kind']
+    port.m.s.now = command.release_ms
+    port.ball_motor()
+    events = [(row['event'], row['data']['kind']) for row in port.m.e.log
+              if row['event'] in ('handoff_start', 'handoff_complete')]
+    assert events == [('handoff_start',kind), ('handoff_complete',kind)]

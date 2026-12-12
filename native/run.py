@@ -360,6 +360,7 @@ class MatchDriver:
             result['run_by_runs'] = port.run_by_log.result(s.now)
             result['mesh_runs'] = port.run_by_log.finished_meshes
             result['run_call_events'] = port.run_calls.audit
+            result['called_forecasts'] = port.run_by_log.called_forecasts
             result['read_gives'] = port.run_by_log.finished_gives + [
                 dict(give, end_reason='sample_end') for give in port.run_by_log.gives.values()
             ]

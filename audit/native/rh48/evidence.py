@@ -76,6 +76,7 @@ def main():
     pooled = []
     pooled_gives = []
     pooled_calls = []
+    pooled_forecasts = []
     has_mesh_records = False
     has_run_records = False
     for game in ('ga-s01', 'ga-s02'):
@@ -116,12 +117,21 @@ def main():
             pooled_calls.extend(one['run_call_events'])
             result[game].update(run_calls=call_summary(one['run_call_events']),
                                 coordination=coordination_summary(one))
+        if 'called_forecasts' in one:
+            records = one['called_forecasts']
+            assert records == four['called_forecasts'], game
+            assert sum(row['mesh_offered'] for row in records) == counts.get('mesh_offered',0), game
+            assert sum(row['mesh_chosen'] for row in records) == counts.get('mesh_chosen',0), game
+            pooled_forecasts.extend(records)
+            result[game]['called_forecasts'] = forecast_summary(records)
     if has_run_records:
         result['pooled_run_by_distribution'] = distribution(pooled)
     if has_mesh_records:
         result['pooled_exchange_summary'] = exchange_summary(pooled_gives)
     if pooled_calls:
         result['pooled_run_calls'] = call_summary(pooled_calls)
+    if pooled_forecasts:
+        result['pooled_called_forecasts'] = forecast_summary(pooled_forecasts)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
@@ -171,6 +181,17 @@ def call_summary(events):
             assert event['t_ms'] == event['due_ms'] == event['sent_ms'] + event['latency_ms']
             latency.append(event['latency_ms'])
     return dict(sent=sent, delivered=delivered, latency_ms=percentiles(latency))
+
+
+def forecast_summary(records):
+    assert all(not row['mesh_offered'] or row['first_failure'] == 'none' for row in records)
+    return dict(
+        decisions=len(records),
+        distinct_runs=len({row['call_id'] for row in records}),
+        failures=Counter(row['first_failure'] for row in records),
+        **{key: percentiles([row[key] for row in records if row[key] is not None])
+           for key in ('speed_share', 'relative_mps', 'gap_m')},
+    )
 
 
 def coordination_summary(game):

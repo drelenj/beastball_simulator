@@ -245,8 +245,9 @@ class HandoffBlock:
         secure = 1 / (1 + (energy / capacity) ** exponent) if capacity > 1e-9 else 0.
         data = dict(giver=giver.id, receiver=receiver.id, command_id=command.command_id,
                     relative_hand_mps=speed, secure_probability=secure, point=point)
-        if 'handoff_kind' in pending:
-            data['kind'] = pending['handoff_kind']
+        if 'read_handoff' in p.paired_fixes:
+            default_kind = 'planned' if command.intent.technique == 'jet_handoff' else 'opportunity'
+            data['kind'] = pending.get('handoff_kind') or default_kind
         if self.match.rng['ball'].random() < secure:
             if command.intent.technique == 'read_handoff' and hasattr(p, 'run_by_log'):
                 p.run_by_log.exchange_sample(p, giver.id, 'complete')

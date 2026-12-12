@@ -263,25 +263,73 @@ def carrier_caught(view, start, end, seconds, tracks):
     return False
 
 
+class CalledForecast(NamedTuple):
+    runner: C.Track | None
+    meet: Meet | None
+    speed_share: float | None
+    relative_mps: float | None
+    failure: str | None
+
+
+def forecast_call(view, call, runner, tracks):
+    """Use the called position and time, with the same run-up model as the runner."""
+    if view.body is None or runner is None:
+        return CalledForecast(None, None, None, None, 'unobserved')
+    seconds = (call.exchange_ms - view.delivered_ms) / 1000
+    if seconds < 0:
+        return CalledForecast(None, None, None, None, 'called_time_passed')
+    start = projected(runner, view)
+    carrier = view.x + view.body.vx*seconds, view.y + view.body.vy*seconds
+    _, height = body_sizes(view, runner.entity)
+    gap = hypot(call.exchange[0]-carrier[0], call.exchange[1]-carrier[1], .62*(height-view.body.height))
+    meet = Meet(seconds, carrier, call.exchange, gap)
+    heading = RB._unit(*start, *call.exchange)
+    if heading is None:
+        return CalledForecast(None, meet, None, None, 'no_path')
+    top = top_speed(view, runner)
+    acceleration, braking = dict(view.read_team_drive).get(
+        runner.entity, (RB.TYPICAL_ACCEL, view.typical_braking or RB.TYPICAL_ACCEL))
+    body = replace(view.body, vx=runner.vx, vy=runner.vy, maximum_speed=top,
+                   acceleration=acceleration, braking=braking)
+    _, v = approach(body, hypot(call.exchange[0]-start[0], call.exchange[1]-start[1]), heading)
+    arrival = replace(runner, vx=v*heading[0], vy=v*heading[1])
+    _, past = stride(arrival.vx, arrival.vy, view.body.vx, view.body.vy)
+    failure = stride_failure(view, arrival) or exchange_failure(view, arrival, meet)
+    if failure is None and carrier_caught(view, (view.x, view.y), carrier, seconds, tracks):
+        failure = 'carrier_caught'
+    return CalledForecast(arrival, meet, v/top, past, failure)
+
+
+def call_offer_failure(view, forecast):
+    if forecast.failure is not None:
+        return forecast.failure
+    if forecast.meet.seconds <= exchange_seconds(view):
+        return 'inside_window'
+    return None
+
+
 def exchange_options(view, tracks, keep_aim, *, mesh=False):
     if (not enabled(view, 'read_handoff') or not view.rb3_handoff_block_enabled
             or view.snap_hold or view.body is None):
         return ()
     carrier = own_track(view)
-    window = exchange_seconds(view)
-    horizon = window + APPROACH_EXTRA_S if mesh else window
     threats = opponents(view, tracks)
     rows = []
     for runner in sorted(tracks, key=lambda t: t.entity):
-        if stride_failure(view, runner):
-            continue
-        if mesh and current_call(view, runner.entity) is None:
-            continue
-        meet = forecast_meet(view, runner, horizon)
-        if (mesh and meet.seconds <= window) or exchange_failure(view, runner, meet):
-            continue
-        if mesh and carrier_caught(view, (view.x,view.y), meet.carrier, meet.seconds, tracks):
-            continue
+        if mesh:
+            call = current_call(view, runner.entity)
+            if call is None:
+                continue
+            forecast = forecast_call(view, call, runner, tracks)
+            if call_offer_failure(view, forecast) is not None:
+                continue
+            runner, meet = forecast.runner, forecast.meet
+        else:
+            if stride_failure(view, runner):
+                continue
+            meet = forecast_meet(view, runner, exchange_seconds(view))
+            if exchange_failure(view, runner, meet):
+                continue
         aim = keep_aim or ahead(meet.carrier, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
         pair = read(view, carrier, runner, meet.carrier, meet.runner, aim, meet.seconds, threats)
         rows.append((pair, meet.carrier) if mesh else pair)
@@ -305,17 +353,12 @@ def continue_mesh(view, commit, tracks):
     if view.delivered_ms >= commit.read_ms:
         return None, 'read_due'
     runner = next((track for track in tracks if track.entity == commit.runner), None)
-    if runner is None or stride_failure(view, runner):
-        return None, 'runner_unavailable'
-    remaining = (commit.meet_ms - view.delivered_ms) / 1000
-    if remaining <= 0:
-        return None, 'meet_passed'
-    meet = forecast_meet(view, runner, remaining + exchange_seconds(view))
-    if exchange_failure(view, runner, meet):
-        return None, 'runner_left_route'
-    if carrier_caught(view, (view.x, view.y), meet.carrier, meet.seconds, tracks):
-        return None, 'carrier_caught'
-    return meet.carrier, None
+    forecast = forecast_call(view, call, runner, tracks)
+    if forecast.failure is not None:
+        ends = {'unobserved': 'runner_unavailable', 'unavailable': 'runner_unavailable',
+                'called_time_passed': 'meet_passed', 'carrier_caught': 'carrier_caught'}
+        return None, ends.get(forecast.failure, 'runner_left_route')
+    return forecast.meet.carrier, None
 
 
 def approach(body, distance, heading):

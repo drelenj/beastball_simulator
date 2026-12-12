@@ -1,7 +1,7 @@
 """Observation-only witnesses for admitted run-by commands."""
 from math import hypot
 
-from native.read_handoff import closest_time, diagnosis, stride
+from native.read_handoff import call_offer_failure, closest_time, diagnosis, forecast_call, stride
 
 
 def sample(state, runner, carrier):
@@ -32,6 +32,7 @@ class RunByLog:
         self.gives = {}
         self.finished_gives = []
         self.movements = {}
+        self.called_forecasts = []
 
     def start_mesh(self, carrier, commit):
         self.meshes[carrier] = dict(carrier=carrier, runner=commit.runner,
@@ -120,11 +121,22 @@ class RunByLog:
 
     def mesh_decision(self, view, belief, mesh):
         directed = [run for run in self.active.values() if run['carrier'] == view.athlete]
-        if not directed:
+        calls = view.read_run_calls
+        if not directed and not calls:
             return
         fresh = {t.entity:t for t in belief.tracks
                  if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms}
         offered = mesh.get('offered', ())
+        tracks = tuple(fresh.values())
+        for call in calls:
+            prediction = forecast_call(view, call, fresh.get(call.runner), tracks)
+            self.called_forecasts.append(dict(
+                t_ms=view.delivered_ms, carrier=view.athlete, runner=call.runner, call_id=call.run_id,
+                called_ms=call.exchange_ms, speed_share=prediction.speed_share,
+                relative_mps=prediction.relative_mps, gap_m=prediction.meet.gap if prediction.meet else None,
+                first_failure=call_offer_failure(view, prediction) or 'none',
+                mesh_offered=call.runner in offered, mesh_chosen=mesh.get('chosen') == call.runner,
+            ))
         for run in directed:
             receiver = run['runner']
             track = fresh.get(receiver)

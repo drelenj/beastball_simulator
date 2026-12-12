@@ -23,6 +23,7 @@ class RulebookView(C.AthleteView):
     handed_by: tuple | None = None            # RB-3.20b own memory: (teammate who handed me the ball I hold, ms ago)
     read_handoff_given: tuple | None = None    # Own completed read exchange (receiver, age in ms).
     read_team_speeds: tuple = ()               # Nominal team scouting speeds for perceived teammates.
+    read_team_drive: tuple = ()                # Nominal teammate acceleration and braking.
     read_run: tuple | None = None             # Own admitted run-by movement commitment.
     read_mesh: tuple | None = None            # Own admitted carrier mesh and read deadline.
     read_run_calls: tuple = ()               # Received teammate shouts addressed to me.
@@ -78,6 +79,7 @@ class RulebookPort(NativePort):
             from .run_calls import RunCalls
 
             self.team_run_speeds = {p.id:p.a.maximum_speed for p in self.m.s.players.values()}
+            self.team_run_drive = {p.id:(p.a.acceleration,p.a.braking) for p in self.m.s.players.values()}
             self.run_bys = {}
             self.read_meshes = {}
             self.run_by_log = RunByLog()
@@ -265,6 +267,9 @@ class RulebookPort(NativePort):
                 extra['read_team_speeds'] = tuple((t.entity, self.team_run_speeds[t.entity])
                                                   for t in b.tracks if t.team == v.team
                                                   and t.entity in self.team_run_speeds)
+                if extra['read_run_calls']:
+                    extra['read_team_drive'] = tuple(
+                        (who, self.team_run_drive[who]) for who, _ in extra['read_team_speeds'])
                 given = hb_.read_gives.get(pid) if hb_ is not None else None
                 if given:
                     extra['read_handoff_given'] = given[0], now - given[1]
@@ -402,6 +407,7 @@ class RulebookPort(NativePort):
         hby = data['view'].pop('handed_by', None)
         read_given = data['view'].pop('read_handoff_given', None)
         read_speeds = tuple(tuple(row) for row in data['view'].pop('read_team_speeds', ()))
+        read_drive = freeze_tuple(data['view'].pop('read_team_drive', ()))
         read_run = freeze_tuple(data['view'].pop('read_run', None))
         read_mesh = data['view'].pop('read_mesh', None)
         raw_calls = tuple(data['view'].pop('read_run_calls', ()))
@@ -439,6 +445,7 @@ class RulebookPort(NativePort):
         return RulebookView(**{f.name:getattr(v,f.name) for f in fields(C.AthleteView)},play_directive=play,jet_wait=jet_wait,neutral_line=tuple(neutral_line) if neutral_line is not None else None,snap_flight_receiver=tuple(snap_receiver) if snap_receiver is not None else None,pending_strike_value=tuple(strike_value) if strike_value is not None else None,status_indicators=tuple(tuple(x) for x in status),freezes_left=freezes_left,officials=tuple(officials),
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
                             rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None,
-                            read_team_speeds=read_speeds,read_handoff_given=tuple(read_given) if read_given is not None else None,
+                            read_team_speeds=read_speeds,read_team_drive=read_drive,
+                            read_handoff_given=tuple(read_given) if read_given is not None else None,
                             read_run=read_run,read_mesh=read_mesh,read_run_calls=raw_calls,
                             read_mesh_answer=raw_answer),b
