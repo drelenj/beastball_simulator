@@ -129,6 +129,7 @@ class MatchDriver:
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
             mesh = record.get('read_handoff_mesh', {})
+            mesh_commit = None
             if mesh:
                 m.e.emit('read_handoff_mesh','RB-3.48b',actor=pid,team=view.team,**mesh)
             if run_by_log is not None and view.holds_ball:
@@ -139,10 +140,37 @@ class MatchDriver:
                          issued_kind=intent.kind,**read)
                 if read['choice'] == 'give' and intent.kind == 'handoff':
                     port.rb317.read_witness = next(r for r in read['reads'] if r['runner'] == intent.target)
+                    if run_by_log is not None:
+                        run_by_log.start_give(port, view, belief, intent)
                 if run_by_log is not None:
                     run_by_log.decision(pid, read, intent.target)
             admission = port.submit(intent)
             if run_by_log is not None:
+                run_by_log.movement_admitted(port, intent, admission)
+                if (read and read['choice'] == 'give' and intent.kind == 'handoff'
+                        and admission['status'] != 'accepted'):
+                    run_by_log.finish_give(pid, 'rejected_' + admission.get('reason', 'admission'))
+                active_mesh = port.read_meshes.get(pid)
+                reason = record.get('mesh_end')
+                if active_mesh is not None:
+                    if not reason and not record.get('mesh_continue'):
+                        reason = 'read_due' if now >= active_mesh.read_ms else 'command_ended'
+                    if not reason and admission['status'] != 'accepted':
+                        reason = 'not_admitted'
+                    if reason:
+                        port.read_meshes.pop(pid)
+                        run_by_log.end_mesh(pid, now, reason, read, intent.target)
+                    else:
+                        mesh_commit = active_mesh
+                if mesh.get('chosen') is not None:
+                    from .read_handoff import schedule_mesh
+
+                    plan_mesh = schedule_mesh(view, mesh['chosen'], mesh['meet_in_ms'])
+                    run_by_log.start_mesh(pid, plan_mesh)
+                    if intent.technique == 'mesh' and admission['status'] == 'accepted':
+                        mesh_commit = port.read_meshes[pid] = plan_mesh
+                    else:
+                        run_by_log.end_mesh(pid, now, 'not_admitted')
                 plan = record.get('run_by_plan')
                 if reason := record.get('run_by_end'):
                     port.run_bys.pop(pid, None)
@@ -150,6 +178,8 @@ class MatchDriver:
                 if plan is not None and intent.kind == 'support' and admission['status'] == 'accepted':
                     if pid not in port.run_bys:
                         run_by_log.start(s, intent, plan)
+                    else:
+                        run_by_log.renew(pid, plan)
                     port.run_bys[pid] = plan
                 elif pid in port.run_bys:
                     del port.run_bys[pid]
@@ -177,7 +207,10 @@ class MatchDriver:
                 if child and (child != 'takedown' or view.own_hold_target is None) and admission['status'] == 'accepted':
                     port.prism_commits.append(dict(athlete=pid, action=intent.kind, parent=parent,
                                                   commit_ms=now, subagent=child, intent_id=intent.intent_id))
-            if port.prism_core and child not in ('evasion', 'takedown'):
+            if mesh_commit is not None:
+                reaction_due.pop(pid, None)
+                next_dec[pid] = mesh_commit.read_ms
+            elif port.prism_core and child not in ('evasion', 'takedown'):
                 reaction = dict(view.individual_ratings).get('reaction', .70)
                 interval = port.config.decision_ms * (1 + .4 * (.70 - reaction))
                 due = reaction_deadline(now, reaction_due.get(pid), interval)
@@ -190,6 +223,15 @@ class MatchDriver:
         port.step()
         if witness_start is not None:
             run_by_log.observe(s, m.e.log[witness_start:])
+        if run_by_log is not None and port.read_meshes:
+            for pid in tuple(port.read_meshes):
+                reason = ('carrier_changed' if s.ball.carrier != pid else
+                          'dead_ball' if s.phase != port.types.Phase.LIVE else
+                          'carrier_unavailable' if not s.players[pid].eligible(s.now) else
+                          'meet_passed' if s.now > port.read_meshes[pid].meet_ms else None)
+                if reason:
+                    port.read_meshes.pop(pid)
+                    run_by_log.end_mesh(pid, s.now, reason)
         self.steps += 1
         if progress and s.live_ms-self.last_progress >= 60000:
             self.last_progress = s.live_ms
@@ -281,8 +323,13 @@ class MatchDriver:
             result['box_score'] = ledger.build(result)
         if hasattr(port, 'run_by_log'):
             state['run_bys'] = port.run_bys
+            state['read_meshes'] = port.read_meshes
             result['state_hash'] = digest(state)
             result['run_by_runs'] = port.run_by_log.result(s.now)
+            result['mesh_runs'] = port.run_by_log.finished_meshes
+            result['read_gives'] = port.run_by_log.finished_gives + [
+                dict(give, end_reason='sample_end') for give in port.run_by_log.gives.values()
+            ]
         return result
 
 

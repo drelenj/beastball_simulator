@@ -209,6 +209,8 @@ class HandoffBlock:
                                scripted=intent.technique == 'jet_handoff')
             self.engine.emit('handoff_start', 'RB-3.17', giver=actor.id, receiver=target.id,
                              command_id=command.command_id, due_ms=release, **witness)
+            if intent.technique == 'read_handoff' and hasattr(p, 'run_by_log'):
+                p.run_by_log.exchange_sample(p, actor.id, 'start')
         else:
             self.blocks[actor.id] = (intent, s.period)
         return {'status': 'accepted', 'command': command}
@@ -241,6 +243,8 @@ class HandoffBlock:
         data = dict(giver=giver.id, receiver=receiver.id, command_id=command.command_id,
                     relative_hand_mps=speed, secure_probability=secure, point=point)
         if self.match.rng['ball'].random() < secure:
+            if command.intent.technique == 'read_handoff' and hasattr(p, 'run_by_log'):
+                p.run_by_log.exchange_sample(p, giver.id, 'complete')
             saved = vars(ball).copy()
             previous_inside = e.possession.carry_inside
             own_zone = s.own_zone(giver.team)
@@ -250,6 +254,10 @@ class HandoffBlock:
             ball.carrier = ball.last_releaser = None
             ball.x, ball.y, ball.z = point
             if not e.acquire(receiver.id):
+                if command.intent.technique == 'read_handoff' and hasattr(p, 'run_by_log'):
+                    give = p.run_by_log.gives.get(giver.id)
+                    if give is not None:
+                        give.pop('complete', None)
                 vars(ball).clear()
                 vars(ball).update(saved)
                 e.possession.carry_inside = previous_inside

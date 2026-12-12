@@ -655,6 +655,8 @@ class NativePort:
             if getattr(self.config,'archer_cycle',False) and p['cmd'].intent.kind=='draw_release':
                 self.m.s.players[pid].rb_archer_cycle = None
             intent = p['cmd'].intent
+            if intent.kind == 'handoff' and intent.technique == 'read_handoff' and hasattr(self, 'run_by_log'):
+                self.run_by_log.finish_give(pid, status)
             if intent.technique in ('jet_handoff','jet_toss') and (status.startswith('rejected') or status=='interrupted'):
                 self.m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=status)
             cmd=p['cmd'];o=C.PhysicalOutcome(cmd.command_id+'/outcome',cmd.command_id,status,self.m.s.now)
@@ -874,6 +876,9 @@ class NativePort:
             self.ball_motor()
         elif s.phase!=P.FINAL:
             span=min(self.config.dt_ms,max(1,e.next_deadline()-s.now))
+            meshes = getattr(self, 'read_meshes', None)
+            if meshes and (mesh := meshes.get(s.ball.carrier)) and mesh.read_ms > s.now:
+                span = min(span, mesh.read_ms - s.now)
             if self.config.version == 'native-rb/3':
                 # Do not round a scheduled throw up to the next physics tick.
                 throw = self.pending.get(s.ball.carrier)

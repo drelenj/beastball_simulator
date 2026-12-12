@@ -43,6 +43,22 @@ class RunCommit(NamedTuple):
     plan: RunPlan
 
 
+class MeshCommit(NamedTuple):
+    runner: str
+    chosen_ms: int
+    meet_ms: int
+    read_ms: int
+
+
+def schedule_mesh(view, runner, wait_ms):
+    from .prism_registry import reflex_seconds
+
+    reflex_ms = round(1000 * reflex_seconds(dict(view.registry_ratings).get('reflex', .70)))
+    now = view.delivered_ms
+    read_ms = now + max(reflex_ms, wait_ms - round(1000 * exchange_seconds(view)))
+    return MeshCommit(runner, now, now + wait_ms, read_ms)
+
+
 def exchange_seconds(view):
     from .rulebook.handoff_block import handoff_delay_ms
 
@@ -263,6 +279,25 @@ def mesh_options(view, tracks, keep_aim):
     return exchange_options(view, tracks, keep_aim, mesh=True)
 
 
+def continue_mesh(view, commit, tracks):
+    if view.delivered_ms > commit.meet_ms:
+        return None, 'meet_passed'
+    if view.delivered_ms >= commit.read_ms:
+        return None, 'read_due'
+    runner = next((track for track in tracks if track.entity == commit.runner), None)
+    if runner is None or stride_failure(view, runner):
+        return None, 'runner_unavailable'
+    remaining = (commit.meet_ms - view.delivered_ms) / 1000
+    if remaining <= 0:
+        return None, 'meet_passed'
+    meet = forecast_meet(view, runner, remaining + exchange_seconds(view))
+    if exchange_failure(view, runner, meet):
+        return None, 'runner_left_route'
+    if carrier_caught(view, (view.x, view.y), meet.carrier, meet.seconds, tracks):
+        return None, 'carrier_caught'
+    return meet.carrier, None
+
+
 def approach(body, distance, heading):
     """Forecast run-up time and speed along a proposed line from own motion."""
     along = body.vx*heading[0] + body.vy*heading[1]
@@ -341,7 +376,7 @@ def continue_run(view, commitment, believed_holder, tracks):
     carrier = next((t for t in tracks if t.entity == commitment.carrier and t.team == view.team),None)
     if carrier is not None:
         remaining = (commitment.deadline_ms-view.delivered_ms)/1000
-        updated = route(view,carrier,plan.side,remaining)
+        updated = route(view,carrier,plan.side,exchange_seconds(view) + APPROACH_EXTRA_S)
         travel = (updated[0].travel_s if updated is not None else
                   min(remaining, approach(view.body, hypot(plan.exchange[0]-view.x,
                                                           plan.exchange[1]-view.y), plan.heading)[0]))
@@ -350,7 +385,9 @@ def continue_run(view, commitment, believed_holder, tracks):
         if carrier_caught(view,start,end,travel,tracks):
             return None, 'carrier_caught'
         if updated is not None:
-            return commitment._replace(plan=updated[0]), None
+            plan = updated[0]
+            deadline = view.delivered_ms + round(1000*(plan.travel_s + exchange_seconds(view)))
+            return commitment._replace(plan=plan, deadline_ms=deadline), None
     return commitment, None
 
 

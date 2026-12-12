@@ -135,7 +135,9 @@ def test_committed_runner_reaims_without_reentering_support_menu():
     assert intent.kind == 'support' and intent.technique == 'run_by'
     assert intent.aim != view.read_run.plan.aim
     assert not record['core_menus']
-    assert record['run_by_plan'].deadline_ms == view.read_run.deadline_ms
+    renewed = record['run_by_plan']
+    expected = view.delivered_ms + round(1000 * (renewed.plan.travel_s + RH.exchange_seconds(view)))
+    assert renewed.deadline_ms == expected != view.read_run.deadline_ms
     assert record['run_by_plan'].plan.side == view.read_run.plan.side
 
 
@@ -207,3 +209,29 @@ def test_freeze_immunity_does_not_exclude_a_defender_from_the_mesh_check():
     assert 'mesh:A1' not in carrier_menu(view, belief)[0]
     frozen = replace(view, status_indicators=(('B1','red'),))
     assert 'mesh:A1' in carrier_menu(frozen, belief)[0]
+
+
+def test_mesh_read_is_scheduled_at_meet_minus_window_with_reflex_floor():
+    view, belief = mesh_scene()
+    intent, record = C.decide(view, belief)
+    assert record['core_menus'][0]['choice'] == 'mesh:A1'
+    assert intent.technique == 'mesh' and intent.wait_ms == 600
+    commit = RH.schedule_mesh(view, intent.target, intent.wait_ms)
+    assert commit.read_ms == commit.meet_ms - round(1000 * RH.exchange_seconds(view))
+    assert RH.schedule_mesh(view, intent.target, 160).read_ms == view.delivered_ms + 305
+
+
+def test_intermediate_decision_keeps_mesh_until_threat_or_read():
+    view, belief = mesh_scene()
+    mesh = RH.schedule_mesh(view, 'A1', 600)
+    view = replace(view, read_mesh=mesh, delivered_ms=view.delivered_ms + 90)
+    intent, record = C.decide(view, belief)
+    assert (intent.kind, intent.technique, intent.target) == ('carry', 'mesh', 'A1')
+    assert record['mesh_continue'] and not record['core_menus']
+    threat = C.Track('B1', 'B', 'field', view.x, view.y+1., 0., 0., view.delivered_ms)
+    _, record = C.decide(view, replace(belief, tracks=(*belief.tracks, threat)))
+    assert record['mesh_end'] == 'carrier_caught'
+    scheduled = replace(view, delivered_ms=mesh.read_ms)
+    _, record = C.decide(scheduled, belief)
+    assert record['mesh_end'] == 'read_due'
+    assert record['core_menus'][0]['stage'] == 'carrier'

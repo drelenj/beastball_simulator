@@ -74,6 +74,8 @@ def main():
     args = parser.parse_args()
     result = {}
     pooled = []
+    pooled_gives = []
+    has_mesh_records = False
     has_run_records = False
     for game in ('ga-s01', 'ga-s02'):
         one, four = read(args.one, game), read(args.four, game)
@@ -99,8 +101,18 @@ def main():
                                                  for decision in row['carrier_decisions']),
                     shot_clock_turnovers_by_team=clock,
                 )
+        if 'mesh_runs' in one:
+            has_mesh_records = True
+            for field in ('mesh_runs', 'read_gives', 'box_score'):
+                assert one[field] == four[field], (game, field)
+            assert len(one['mesh_runs']) == counts.get('mesh_chosen', 0), game
+            pooled_gives.extend(one['read_gives'])
+            result[game].update(mesh_summary=mesh_summary(one['mesh_runs']),
+                                exchange_summary=exchange_summary(one['read_gives']))
     if has_run_records:
         result['pooled_run_by_distribution'] = distribution(pooled)
+    if has_mesh_records:
+        result['pooled_exchange_summary'] = exchange_summary(pooled_gives)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
@@ -112,19 +124,61 @@ def shot_clock_turnovers(game):
     return counts
 
 
-def distribution(runs):
-    def percentiles(values):
-        if not values:
-            return None
-        points = sorted(values)
-        out = []
-        for fraction in (.10,.50,.90):
-            index = fraction*(len(points)-1)
-            lower = int(index)
-            upper = min(lower+1,len(points)-1)
-            out.append(points[lower]+(index-lower)*(points[upper]-points[lower]))
-        return out
+def mesh_summary(records):
+    realized = [row for row in records if row['actual_read_ms'] is not None]
+    return dict(choices=len(records), reads=len(realized),
+                outcomes=Counter(row['outcome'] for row in records),
+                ends_by_reason=Counter(row['end_reason'] for row in records),
+                read_minus_scheduled_ms=percentiles(
+                    [row['actual_read_ms']-row['scheduled_read_ms'] for row in realized]))
 
+
+def exchange_summary(gives):
+    result = dict(gives=len(gives), outcomes=Counter(g['end_reason'] for g in gives))
+    completed = [g for g in gives if 'complete' in g]
+    result['completed_with_movement_change'] = sum(bool(g['movement_changes']) for g in completed)
+    result['movement_changes_to_kind'] = Counter(change['command']['kind'] for g in completed
+                                                 for change in g['movement_changes'])
+    for stage in ('read', 'start', 'complete'):
+        samples = [g[stage] for g in gives if stage in g]
+        true = [row['true'] for row in samples]
+        result[stage] = dict(
+            n=len(samples),
+            in_stride=sum(s['forward_mps'] > 0 and s['relative_mps'] >= PASSING_SHARE * s['top_speed']
+                          for s in true),
+        )
+        for witness in ('believed', 'true'):
+            values = [row[witness] for row in samples if row[witness] is not None]
+            result[stage][witness] = dict(
+                n=len(values),
+                **{k: percentiles([sample[k] for sample in values])
+                   for k in ('speed_share', 'relative_mps')},
+            )
+    for witness in ('believed', 'true'):
+        for stage in ('read', 'start'):
+            values = [g[stage][witness] for g in completed if g[stage][witness] is not None]
+            result[stage][witness + '_completions'] = dict(
+                n=len(values),
+                **{k: percentiles([sample[k] for sample in values])
+                   for k in ('speed_share', 'relative_mps')},
+            )
+    return result
+
+
+def percentiles(values):
+    if not values:
+        return None
+    points = sorted(values)
+    out = []
+    for fraction in (.10,.50,.90):
+        index = fraction*(len(points)-1)
+        lower = int(index)
+        upper = min(lower+1,len(points)-1)
+        out.append(points[lower]+(index-lower)*(points[upper]-points[lower]))
+    return out
+
+
+def distribution(runs):
     return {key:percentiles([row['closest'][key] for row in runs])
             for key in ('speed_share','relative_mps','distance_m')}
 

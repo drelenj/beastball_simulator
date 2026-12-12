@@ -27,6 +27,84 @@ class RunByLog:
     def __init__(self):
         self.active = {}
         self.finished = []
+        self.meshes = {}
+        self.finished_meshes = []
+        self.gives = {}
+        self.finished_gives = []
+        self.movements = {}
+
+    def start_mesh(self, carrier, commit):
+        self.meshes[carrier] = dict(carrier=carrier, runner=commit.runner,
+                                    chosen_ms=commit.chosen_ms, forecast_meet_ms=commit.meet_ms,
+                                    scheduled_read_ms=commit.read_ms)
+
+    def end_mesh(self, carrier, now, reason, read=None, target=None):
+        mesh = self.meshes.pop(carrier)
+        at_read = reason == 'read_due'
+        matched = at_read and read and any(pair['runner'] == mesh['runner'] for pair in read['reads'])
+        outcome = read['choice'] if matched else 'none'
+        if outcome == 'give' and target != mesh['runner']:
+            outcome = 'other'
+        self.finished_meshes.append(dict(mesh, end_ms=now, actual_read_ms=now if matched else None,
+                                        read_decision_ms=now if at_read else None, outcome=outcome,
+                                        end_reason='read_unavailable' if at_read and not matched else reason))
+
+    def start_give(self, port, view, belief, intent):
+        giver, receiver = view.athlete, intent.target
+        command = intent.intent_id + '/command'
+        track = next(t for t in belief.tracks if t.entity == receiver)
+        self.gives[giver] = dict(giver=giver, receiver=receiver, command_id=command,
+                                 movement_at_read=self.movements.get(receiver),
+                                 movement_changes=[])
+        self.exchange_sample(port, giver, 'read', track, belief.max_track_age_ms)
+
+    def movement_admitted(self, port, intent, admission):
+        command = admission.get('command')
+        if command is None or command.resource != 'locomotion':
+            return
+        after = dict(kind=intent.kind, target=intent.target, aim=intent.aim, technique=intent.technique)
+        self.movements[intent.athlete] = after
+        for give in self.gives.values():
+            if give['receiver'] != intent.athlete:
+                continue
+            changes = give['movement_changes']
+            before = changes[-1]['command'] if changes else give['movement_at_read']
+            if before != after:
+                changes.append(dict(t_ms=port.m.s.now, command=after))
+
+    def exchange_sample(self, port, giver, stage, track=None, max_age_ms=None):
+        record = self.gives.get(giver)
+        if record is None:
+            return
+        state = port.m.s
+        first, second = (state.players[record[key]] for key in ('giver', 'receiver'))
+        speed, relative = stride(second.vx, second.vy, first.vx, first.vy)
+        if stage == 'read':
+            record['max_age_ms'] = max_age_ms
+        else:
+            # Access the carrier's last delivered frame without consuming a new view.
+            frame = next((f for f in reversed(port.frames.get(giver, ()))
+                          if f.captured_ms <= state.now - port.config.latency_ms), None)
+            fresh = next((t for t in frame.tracks if t.entity == second.id), None) if frame else None
+            remembered = port.memory.get(giver, {}).get(second.id)
+            track = max((t for t in (fresh, remembered) if t is not None),
+                        key=lambda t: t.captured_ms, default=None)
+        believed = None
+        age = state.now - track.captured_ms if track is not None else None
+        if age is not None and 0 <= age <= record['max_age_ms']:
+            vs, past = stride(track.vx, track.vy, first.vx, first.vy)
+            believed = dict(speed_share=vs/port.team_run_speeds[second.id], relative_mps=past,
+                            track_age_ms=age)
+        record[stage] = dict(t_ms=state.now, believed=believed,
+                             true=dict(speed_share=speed/second.a.maximum_speed, relative_mps=relative,
+                                       forward_mps=second.vx*state.attack_sign(first.team),
+                                       top_speed=second.a.maximum_speed))
+
+    def finish_give(self, giver, result):
+        give = self.gives.pop(giver, None)
+        if give is not None:
+            give.pop('max_age_ms')
+            self.finished_gives.append(dict(give, end_reason=result))
 
     def start(self, state, intent, plan):
         athlete, carrier = intent.athlete, plan.carrier
@@ -76,6 +154,10 @@ class RunByLog:
         run = self.active.pop(athlete, None)
         if run is not None:
             self.finished.append(self.record(run, now, reason))
+
+    def renew(self, athlete, commit):
+        if athlete in self.active:
+            self.active[athlete]['deadline_ms'] = commit.deadline_ms
 
     def observe(self, state, events):
         if not self.active:

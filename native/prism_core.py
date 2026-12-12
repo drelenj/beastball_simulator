@@ -310,13 +310,15 @@ def carrier(menu, view, belief, tracks, base, record):
 
         keep_aim = next((aim for kind, _, aim, _ in record['options'] if kind == 'carry'), None)
         reads = eligible_reads(view, tracks, keep_aim)
-        meshes = mesh_options(view, tracks, keep_aim)
+        if record.get('mesh_end') != 'read_due':
+            meshes = mesh_options(view, tracks, keep_aim)
         scale = view.ladder_data[1]/5. if routes and paired.enabled(view, 'carry_value') else 1.
         for pair, aim in meshes:
             value = max(pair.give, pair.keep)
             if routes:
                 value = paired.continuation_points(value, carry_scale=scale)
-            choices.append(Option(proposed(base, 'carry', pair.runner, aim, technique='mesh'),
+            choices.append(Option(proposed(base, 'carry', pair.runner, aim, technique='mesh',
+                                           wait_ms=round(1000*pair.exchange_s)),
                                   value, 'playmaking', f'mesh:{pair.runner}'))
         if reads:
             if routes:
@@ -420,8 +422,10 @@ def carrier(menu, view, belief, tracks, base, record):
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)
     if meshes:
+        chose_mesh = selected.label.startswith('mesh:')
         record['read_handoff_mesh'] = dict(offered=[pair.runner for pair, _ in meshes],
-                                           chosen=selected.intent.target if selected.label.startswith('mesh:') else None)
+                                           chosen=selected.intent.target if chose_mesh else None,
+                                           meet_in_ms=selected.intent.wait_ms if chose_mesh else None)
     if reads:
         read_choice = ('keep' if selected.label == 'read_keep' else
                        'give' if selected.label.startswith('read_give:') else 'other')
@@ -671,6 +675,22 @@ def _decide(view, belief, *, selector=None, learned_values=None):
     base, record = C._base_decide(baseline,belief,compact=True)
     base = replace(base,period=view.signals.period)
     tracks = tuple(t for t in belief.tracks if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms)
+    mesh = getattr(view, 'read_mesh', None)
+    if mesh is not None and view.holds_ball and paired.enabled(view, 'read_handoff'):
+        from .read_handoff import continue_mesh
+
+        aim, reason = continue_mesh(view, mesh, tracks)
+        if aim is not None:
+            intent = proposed(base, 'carry', mesh.runner, aim, technique='mesh')
+            intent, _ = RB.zone_behavior(baseline, belief, intent, {})
+            if paired.enabled(view, 'boundary_guard') and intent.aim is not None:
+                aim = (RB.keep_in(view, intent.aim) if paired.enabled(view, 'braking') else
+                       paired.boundary_aim(view, intent.aim))
+                intent = replace(intent, aim=aim)
+            if intent.kind == 'carry' and intent.technique == 'mesh':
+                return intent, dict(record, prism_agent='playmaking', core_menus=[], mesh_continue=True)
+            reason = 'zone_exit'
+        record['mesh_end'] = reason
     commitment = getattr(view, 'read_run', None)
     if commitment is not None and paired.enabled(view, 'read_handoff'):
         from .read_handoff import continue_run

@@ -24,6 +24,7 @@ class RulebookView(C.AthleteView):
     read_handoff_given: tuple | None = None    # Own completed read exchange (receiver, age in ms).
     read_team_speeds: tuple = ()               # Nominal team scouting speeds for perceived teammates.
     read_run: tuple | None = None             # Own admitted run-by movement commitment.
+    read_mesh: tuple | None = None            # Own admitted carrier mesh and read deadline.
     rb319: str = ''                           # RB-3.19 public team instruction: enabled ball-in-play steps ('' = off)
     status_indicators: tuple = ()
     freezes_left: int | None = None
@@ -75,6 +76,7 @@ class RulebookPort(NativePort):
 
             self.team_run_speeds = {p.id:p.a.maximum_speed for p in self.m.s.players.values()}
             self.run_bys = {}
+            self.read_meshes = {}
             self.run_by_log = RunByLog()
         self.setup={p.id:(abs(p.x-self.m.s.ends[p.team]),p.y) for p in self.m.s.players.values()}
         self.last_reset_period=1
@@ -252,6 +254,7 @@ class RulebookPort(NativePort):
             extra['handed_by'] = (got_[0], self.m.s.now - got_[1]) if got_ and self.m.s.ball.carrier == pid else None
             if 'read_handoff' in self.paired_fixes and v.role != 'archer':
                 extra['read_run'] = self.run_bys.get(pid)
+                extra['read_mesh'] = self.read_meshes.get(pid)
                 extra['read_team_speeds'] = tuple((t.entity, self.team_run_speeds[t.entity])
                                                   for t in b.tracks if t.team == v.team
                                                   and t.entity in self.team_run_speeds)
@@ -393,6 +396,11 @@ class RulebookPort(NativePort):
         read_given = data['view'].pop('read_handoff_given', None)
         read_speeds = tuple(tuple(row) for row in data['view'].pop('read_team_speeds', ()))
         read_run = freeze_tuple(data['view'].pop('read_run', None))
+        read_mesh = data['view'].pop('read_mesh', None)
+        if read_mesh is not None:
+            from native.read_handoff import MeshCommit
+
+            read_mesh = MeshCommit(*read_mesh)
         if read_run is not None:
             from native.read_handoff import RunCommit, RunPlan
 
@@ -415,4 +423,4 @@ class RulebookPort(NativePort):
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
                             rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None,
                             read_team_speeds=read_speeds,read_handoff_given=tuple(read_given) if read_given is not None else None,
-                            read_run=read_run),b
+                            read_run=read_run,read_mesh=read_mesh),b
