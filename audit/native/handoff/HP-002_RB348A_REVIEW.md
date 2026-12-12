@@ -39,3 +39,10 @@ Aftermath (3 games, aftermath_rh48d.txt): after-handoff gain 6.5 m, poss pts 2.4
 Called runs: 75% of carrier checks fail passing_speed — runner still accelerating; call latency 200 ms vs 300 ms median run.
 League play has no play calls: port.tactics stays {'A': None, 'B': None}, so no scripted scrimmage play (lane, quick, JET) runs in league games; 'planned' handoffs are structurally zero.
 Next block: RB-3.48e (called mesh judged on the call's forecast). Play calling: owner question.
+
+# RB-3.48e (codex/rb-3-48e @ e70975a)
+Verified: seed-1 replay 62–119, trace 643b3746… identical. Soak 49022700192: handoffs 7.2, points 84.8, shot-clock turnovers 6.2, parity slope 4.16 — no league change.
+Aftermath (seeds 2–3, aftermath_rh48e.txt): after-handoff gain 9.5 m, poss pts 2.82 (pass catch 6.0 m, 2.36); coordinated 4 (8.6 m), opportunity 37 (9.7 m).
+Called meshes 56 chosen, 10 read. Losses: meet_passed 10 (scheduled read after the meet in all 10 — reflex floor), run ended ball_released at mesh choice 9, read_unavailable 14 (forecast optimistic; correct refusal).
+The lead's 8 'untagged' were a lead-side artefact (Codex join by command ID matches all).
+Next block: RB-3.48f (feasible meshes only; stale ball-status investigation; forecast accuracy).
