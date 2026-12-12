@@ -20,3 +20,9 @@ See soak_final3_vs_RH48a.txt. Handoffs 155.1 → 7.8; passes 249.9 → 244.2; po
 
 ## Conclusion
 Pressure handoffs are gone without passing taking their place — the hot-potato defect is fixed. The read handoff itself barely happens because the exchange is one-sided: the carrier ignores the runner until the last 0.14 s. Next block: RB-3.48b (mesh).
+
+# RB-3.48b (codex/rb-3-48b @ dda97ab)
+Verified: suite 1,030 passed; seed-1 replay 76–98, trace 3de461c0… identical.
+Soak 48921791581 (soak_final3_vs_RH48a_RH48b.txt): handoffs 6.5 per team-game (48a 7.8); points 85.1; shot-clock turnovers 6.2. No gain.
+Mesh runs (18 in sample): 11 within 2.7 m, so geometry works; 10 of 18 had no read. Carrier decisions ~300 ms apart vs ~140 ms exchange window; carrier re-chooses off the mesh; runner deadline expires at the meet (14 of 18 ended 'deadline', 11 with closest approach within 10 ms of the end).
+Next block: RB-3.48c (scheduled read, carrier mesh commitment, runner deadline follows the meet).
