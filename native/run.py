@@ -141,7 +141,9 @@ class MatchDriver:
                 if read['choice'] == 'give' and intent.kind == 'handoff':
                     port.rb317.read_witness = next(r for r in read['reads'] if r['runner'] == intent.target)
                     if run_by_log is not None:
-                        run_by_log.start_give(port, view, belief, intent)
+                        coordinated = read['path'] == 'called' and view.read_mesh.runner == intent.target
+                        port.rb317.read_witness['kind'] = 'coordinated' if coordinated else 'opportunity'
+                        run_by_log.start_give(port, view, belief, intent, port.rb317.read_witness['kind'])
                 if run_by_log is not None:
                     run_by_log.decision(pid, read, intent.target)
             admission = port.submit(intent)
@@ -163,27 +165,37 @@ class MatchDriver:
                     else:
                         mesh_commit = active_mesh
                 if mesh.get('chosen') is not None:
-                    from .read_handoff import schedule_mesh
+                    from .read_handoff import exchange_seconds, schedule_mesh
 
-                    plan_mesh = schedule_mesh(view, mesh['chosen'], mesh['meet_in_ms'])
+                    plan_mesh = schedule_mesh(view, mesh['chosen'], mesh['meet_in_ms'], mesh['call_id'])
                     run_by_log.start_mesh(pid, plan_mesh)
                     if intent.technique == 'mesh' and admission['status'] == 'accepted':
                         mesh_commit = port.read_meshes[pid] = plan_mesh
+                        port.run_calls.send('answer', view.team, plan_mesh.runner, pid, plan_mesh.call_id,
+                                            now, plan_mesh.read_ms + round(1000*exchange_seconds(view)),
+                                            read_ms=plan_mesh.read_ms)
                     else:
                         run_by_log.end_mesh(pid, now, 'not_admitted')
                 plan = record.get('run_by_plan')
+                old_run = port.run_bys.get(pid)
                 if reason := record.get('run_by_end'):
                     port.run_bys.pop(pid, None)
                     run_by_log.close(pid, now, reason)
                 if plan is not None and intent.kind == 'support' and admission['status'] == 'accepted':
+                    meet_ms = now + round(1000*plan.plan.travel_s)
+                    plan = plan._replace(call_id=old_run.call_id if old_run and not reason else intent.intent_id)
                     if pid not in port.run_bys:
                         run_by_log.start(s, intent, plan)
                     else:
                         run_by_log.renew(pid, plan)
+                    port.run_calls.send('run', view.team, pid, plan.carrier, plan.call_id, now,
+                                        plan.deadline_ms, exchange=plan.plan.exchange, exchange_ms=meet_ms)
                     port.run_bys[pid] = plan
                 elif pid in port.run_bys:
                     del port.run_bys[pid]
                     run_by_log.close(pid, now, 'command_ended')
+                if old_run is not None and (reason or pid not in port.run_bys):
+                    port.run_calls.send('cancel', view.team, pid, old_run.carrier, old_run.call_id, now, now)
             if read:
                 port.rb317.read_witness = None
             support = record.get('read_handoff_support')
@@ -221,8 +233,27 @@ class MatchDriver:
         m.pending_break = []
         witness_start = len(m.e.log) if run_by_log is not None and run_by_log.active else None
         port.step()
+        closed_runs = []
+        if run_by_log is not None:
+            from .read_handoff import run_deadline
+
+            port.run_calls.advance(s.now)
+            for pid, commit in tuple(port.run_bys.items()):
+                answer = port.run_calls.answers.get(commit.call_id)
+                deadline = run_deadline(commit, answer, s.now)
+                run_by_log.renew(pid, commit._replace(deadline_ms=deadline))
+                player = s.players[pid]
+                reason = ('deadline' if s.now >= deadline else
+                          'dead_ball' if s.phase != port.types.Phase.LIVE else
+                          'runner_unavailable' if not player.eligible(s.now) else None)
+                if reason:
+                    port.run_bys.pop(pid)
+                    port.run_calls.send('cancel', player.team, pid, commit.carrier, commit.call_id, s.now, s.now)
+                    closed_runs.append((pid, reason))
         if witness_start is not None:
             run_by_log.observe(s, m.e.log[witness_start:])
+        for pid, reason in closed_runs:
+            run_by_log.close(pid, s.now, reason)
         if run_by_log is not None and port.read_meshes:
             for pid in tuple(port.read_meshes):
                 reason = ('carrier_changed' if s.ball.carrier != pid else
@@ -324,9 +355,11 @@ class MatchDriver:
         if hasattr(port, 'run_by_log'):
             state['run_bys'] = port.run_bys
             state['read_meshes'] = port.read_meshes
+            state['run_calls'] = port.run_calls.state()
             result['state_hash'] = digest(state)
             result['run_by_runs'] = port.run_by_log.result(s.now)
             result['mesh_runs'] = port.run_by_log.finished_meshes
+            result['run_call_events'] = port.run_calls.audit
             result['read_gives'] = port.run_by_log.finished_gives + [
                 dict(give, end_reason='sample_end') for give in port.run_by_log.gives.values()
             ]

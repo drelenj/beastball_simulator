@@ -19,6 +19,7 @@ COUNTS = (
 )
 GROUPS = ('goals_by_method', 'shot_attempts_by_band', 'turnovers_by_type',
           'goals_against_by_band', 'attempted_by_target', 'completed_by_target')
+HANDOFF_KINDS = ('handoffs_planned', 'handoffs_coordinated', 'handoffs_opportunity')
 
 
 class PlayerLine:
@@ -40,7 +41,7 @@ class PlayerLine:
         self.breakdown = {key: Counter() for key in GROUPS}
         self.changes = []
 
-    def record(self):
+    def record(self, counts=COUNTS):
         cutoff = .8 * self.peak
         return dict(player=self.id, player_name=self.player_name, team=self.team, team_name=self.team_name,
                     legacy_position=self.legacy_position, role=self.role, starter=self.starter,
@@ -50,7 +51,7 @@ class PlayerLine:
                     distance_m=self.distance_m, top_speed_mps=self.peak,
                     above_80pct_ms=sum(dt for v, dt in zip(self.speeds,self.intervals) if v > cutoff),
                     lowest_energy=self.energy, substitutions=self.changes,
-                    **{k: self.counts[k] for k in COUNTS}, **self.breakdown)
+                    **{k: self.counts[k] for k in counts}, **self.breakdown)
 
 
 class StatsLedger:
@@ -313,6 +314,8 @@ class StatsLedger:
                 close_flight()
             elif event=='handoff_complete':
                 self.add(d['giver'],'handoffs')
+                if 'kind' in d:
+                    self.add(d['giver'], 'handoffs_' + d['kind'])
             elif event=='handoff_fumble':
                 self.add(d['giver'],'fumbles')
                 lost=(d['giver'],'fumble')
@@ -442,17 +445,20 @@ class StatsLedger:
         possessions,off_points=self.possessions(scored,blame)
         from .rb31_soak import measure
         reference = measure(self.port, [(t,team) for t,_,team in self.carries])['possessions']
-        lines=[l.record() for l in self.players.values()]
-        unattributed=[l.record() for l in self.team_only.values()]
+        categories = COUNTS + HANDOFF_KINDS if hasattr(self.port, 'run_calls') else COUNTS
+        lines=[l.record(categories) for l in self.players.values()]
+        unattributed=[l.record(categories) for l in self.team_only.values()]
         totals=[]
         for team in 'AB':
             counts=Counter()
             groups=defaultdict(Counter)
             for line in (*lines,*unattributed):
                 if line['team']==team:
-                    counts.update({key:line[key] for key in COUNTS})
+                    counts.update({key:line[key] for key in categories})
                     for key in GROUPS:
                         groups[key].update(line[key])
+            if HANDOFF_KINDS[0] in categories:
+                assert counts['handoffs'] == sum(counts[kind] for kind in HANDOFF_KINDS)
             npos=sum(r['team']==team for r in possessions)
             goals=sum(v for k,v in groups['goals_by_method'].items() if k!='half_goal')
             stats=result['team_stats'][team]

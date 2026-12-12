@@ -5,6 +5,7 @@ import pytest
 
 from native import cognition as C, prism_lab, read_handoff as RH
 from .port import RulebookView
+from .run_calls import RunCalls
 
 
 def scene(runner_speed=22., defender=(53., 49., -9., 0.)):
@@ -171,6 +172,10 @@ def mesh_scene(caught=False):
     # Set a 600 ms meet using the same linear forecast as the carrier.
     displacement = RH.projected(runner,view,.6)[0]-runner.x
     runner = replace(runner,x=view.x+view.body.vx*.6-displacement)
+    calls = RunCalls(200)
+    calls.send('run', 'A', runner.entity, view.athlete, 'test-run', 800, 1740,
+               exchange_ms=1600, exchange=(53., 51.4))
+    view = replace(view, read_run_calls=calls.heard('A', view.athlete, 1000)[0])
     if caught:
         reach = RH.RB.opp_reach(view,rival)
         rival = replace(rival,x=view.x+view.body.vx*.3,
@@ -223,7 +228,7 @@ def test_mesh_read_is_scheduled_at_meet_minus_window_with_reflex_floor():
 
 def test_intermediate_decision_keeps_mesh_until_threat_or_read():
     view, belief = mesh_scene()
-    mesh = RH.schedule_mesh(view, 'A1', 600)
+    mesh = RH.schedule_mesh(view, 'A1', 600, 'test-run')
     view = replace(view, read_mesh=mesh, delivered_ms=view.delivered_ms + 90)
     intent, record = C.decide(view, belief)
     assert (intent.kind, intent.technique, intent.target) == ('carry', 'mesh', 'A1')
@@ -235,3 +240,41 @@ def test_intermediate_decision_keeps_mesh_until_threat_or_read():
     _, record = C.decide(scheduled, belief)
     assert record['mesh_end'] == 'read_due'
     assert record['core_menus'][0]['stage'] == 'carrier'
+
+
+def test_uncalled_runner_has_only_the_immediate_opportunity_path():
+    view, belief = mesh_scene()
+    assert 'mesh:A1' in carrier_menu(view, belief)[0]
+    view = replace(view, read_run_calls=())
+    assert 'mesh:A1' not in carrier_menu(view, belief)[0]
+    runner = replace(belief.tracks[0], x=view.x-1.)
+    options, record = carrier_menu(view, replace(belief, tracks=(runner,)))
+    assert 'read_give:A1' in options
+    assert record['read_handoff']['path'] == 'immediate'
+
+
+def test_call_respects_delivery_cancel_and_expiry():
+    view, belief = mesh_scene()
+    calls = RunCalls(200)
+    calls.send('run', 'A', 'A1', view.athlete, 'r', 800, 1800, exchange_ms=1660, exchange=(54.,50.))
+    calls.send('cancel', 'A', 'A1', view.athlete, 'r', 810, 810)
+    for now, offered in ((999, False), (1000, True), (1009, True), (1010, False)):
+        delivered, _ = calls.heard('A', view.athlete, now)
+        menu, _ = carrier_menu(replace(view, delivered_ms=now, read_run_calls=delivered), belief)
+        assert ('mesh:A1' in menu) is offered
+    expired = replace(view.read_run_calls[0], expires_ms=view.delivered_ms - 1)
+    assert 'mesh:A1' not in carrier_menu(replace(view, read_run_calls=(expired,)), belief)[0]
+    assert not calls.heard('B', view.athlete, 1010)[0]
+
+
+def test_mesh_answer_holds_the_runner_past_the_previous_deadline():
+    view, carrier, rival, _ = committed_view()
+    now = view.delivered_ms
+    commit = view.read_run._replace(call_id='r', deadline_ms=now)
+    calls = RunCalls(200)
+    calls.send('answer', 'A', view.athlete, carrier.entity, 'r', now-210, now+340, read_ms=now+200)
+    _, answer = calls.heard('A',view.athlete,now,'r')
+    assert RH.continue_run(view,commit,carrier.entity,(carrier,rival)) == (None,'deadline')
+    keep, reason = RH.continue_run(replace(view,read_mesh_answer=answer),commit,carrier.entity,(carrier,rival))
+    assert keep is not None and reason is None
+    assert RH.run_deadline(commit,answer,now) == now+340

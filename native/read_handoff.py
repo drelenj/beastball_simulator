@@ -41,6 +41,7 @@ class RunCommit(NamedTuple):
     carrier: str
     deadline_ms: int
     plan: RunPlan
+    call_id: str | None = None
 
 
 class MeshCommit(NamedTuple):
@@ -48,15 +49,29 @@ class MeshCommit(NamedTuple):
     chosen_ms: int
     meet_ms: int
     read_ms: int
+    call_id: str | None = None
 
 
-def schedule_mesh(view, runner, wait_ms):
+def schedule_mesh(view, runner, wait_ms, call_id=None):
     from .prism_registry import reflex_seconds
 
     reflex_ms = round(1000 * reflex_seconds(dict(view.registry_ratings).get('reflex', .70)))
     now = view.delivered_ms
     read_ms = now + max(reflex_ms, wait_ms - round(1000 * exchange_seconds(view)))
-    return MeshCommit(runner, now, now + wait_ms, read_ms)
+    return MeshCommit(runner, now, now + wait_ms, read_ms, call_id)
+
+
+def current_call(view, runner):
+    return next((call for call in getattr(view, 'read_run_calls', ())
+                 if call.runner == runner and call.carrier == view.athlete and call.team == view.team
+                 and call.due_ms <= view.delivered_ms <= call.expires_ms), None)
+
+
+def run_deadline(commit, answer, now):
+    if (answer is not None and answer.run_id == commit.call_id and answer.carrier == commit.carrier
+            and answer.due_ms <= min(now, commit.deadline_ms) and now <= answer.expires_ms):
+        return max(commit.deadline_ms, answer.expires_ms)
+    return commit.deadline_ms
 
 
 def exchange_seconds(view):
@@ -260,6 +275,8 @@ def exchange_options(view, tracks, keep_aim, *, mesh=False):
     for runner in sorted(tracks, key=lambda t: t.entity):
         if stride_failure(view, runner):
             continue
+        if mesh and current_call(view, runner.entity) is None:
+            continue
         meet = forecast_meet(view, runner, horizon)
         if (mesh and meet.seconds <= window) or exchange_failure(view, runner, meet):
             continue
@@ -282,6 +299,9 @@ def mesh_options(view, tracks, keep_aim):
 def continue_mesh(view, commit, tracks):
     if view.delivered_ms > commit.meet_ms:
         return None, 'meet_passed'
+    call = current_call(view, commit.runner)
+    if call is None or call.run_id != commit.call_id:
+        return None, 'run_call_ended'
     if view.delivered_ms >= commit.read_ms:
         return None, 'read_due'
     runner = next((track for track in tracks if track.entity == commit.runner), None)
@@ -368,14 +388,15 @@ def continue_run(view, commitment, believed_holder, tracks):
     if (view.holds_ball or view.signals.passive_team not in (None,view.team)
             or believed_holder and believed_holder != commitment.carrier):
         return None, 'carrier_changed'
-    if view.delivered_ms >= commitment.deadline_ms:
+    deadline_ms = run_deadline(commitment, getattr(view, 'read_mesh_answer', None), view.delivered_ms)
+    if view.delivered_ms >= deadline_ms:
         return None, 'deadline'
     plan = commitment.plan
     if sum((own-point)*u for own, point, u in zip((view.x,view.y),plan.exchange,plan.heading)) >= 0.:
         return None, 'exchange_point_passed'
     carrier = next((t for t in tracks if t.entity == commitment.carrier and t.team == view.team),None)
     if carrier is not None:
-        remaining = (commitment.deadline_ms-view.delivered_ms)/1000
+        remaining = (deadline_ms-view.delivered_ms)/1000
         updated = route(view,carrier,plan.side,exchange_seconds(view) + APPROACH_EXTRA_S)
         travel = (updated[0].travel_s if updated is not None else
                   min(remaining, approach(view.body, hypot(plan.exchange[0]-view.x,

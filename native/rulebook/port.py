@@ -25,6 +25,8 @@ class RulebookView(C.AthleteView):
     read_team_speeds: tuple = ()               # Nominal team scouting speeds for perceived teammates.
     read_run: tuple | None = None             # Own admitted run-by movement commitment.
     read_mesh: tuple | None = None            # Own admitted carrier mesh and read deadline.
+    read_run_calls: tuple = ()               # Received teammate shouts addressed to me.
+    read_mesh_answer: object | None = None   # Received answer to my own run call.
     rb319: str = ''                           # RB-3.19 public team instruction: enabled ball-in-play steps ('' = off)
     status_indicators: tuple = ()
     freezes_left: int | None = None
@@ -73,11 +75,13 @@ class RulebookPort(NativePort):
             self.team_catching = {p.id:p.a.catching for p in self.m.s.players.values()}
         if 'read_handoff' in self.paired_fixes:
             from .run_by import RunByLog
+            from .run_calls import RunCalls
 
             self.team_run_speeds = {p.id:p.a.maximum_speed for p in self.m.s.players.values()}
             self.run_bys = {}
             self.read_meshes = {}
             self.run_by_log = RunByLog()
+            self.run_calls = RunCalls(self.config.latency_ms)
         self.setup={p.id:(abs(p.x-self.m.s.ends[p.team]),p.y) for p in self.m.s.players.values()}
         self.last_reset_period=1
         self.m.e.rb_port=self
@@ -255,6 +259,9 @@ class RulebookPort(NativePort):
             if 'read_handoff' in self.paired_fixes and v.role != 'archer':
                 extra['read_run'] = self.run_bys.get(pid)
                 extra['read_mesh'] = self.read_meshes.get(pid)
+                own = extra['read_run']
+                extra['read_run_calls'], extra['read_mesh_answer'] = self.run_calls.heard(
+                    v.team, pid, now, own.call_id if own else None)
                 extra['read_team_speeds'] = tuple((t.entity, self.team_run_speeds[t.entity])
                                                   for t in b.tracks if t.team == v.team
                                                   and t.entity in self.team_run_speeds)
@@ -397,6 +404,16 @@ class RulebookPort(NativePort):
         read_speeds = tuple(tuple(row) for row in data['view'].pop('read_team_speeds', ()))
         read_run = freeze_tuple(data['view'].pop('read_run', None))
         read_mesh = data['view'].pop('read_mesh', None)
+        raw_calls = data['view'].pop('read_run_calls', ())
+        raw_answer = data['view'].pop('read_mesh_answer', None)
+        if raw_calls or raw_answer:
+            from .run_calls import RunSignal
+
+            def signal(raw):
+                return RunSignal(**(raw | {'exchange': freeze_tuple(raw['exchange'])}))
+
+            raw_calls = tuple(signal(raw) for raw in raw_calls)
+            raw_answer = signal(raw_answer) if raw_answer else None
         if read_mesh is not None:
             from native.read_handoff import MeshCommit
 
@@ -404,7 +421,7 @@ class RulebookPort(NativePort):
         if read_run is not None:
             from native.read_handoff import RunCommit, RunPlan
 
-            read_run = RunCommit(read_run[0], read_run[1], RunPlan(*read_run[2]))
+            read_run = RunCommit(read_run[0], read_run[1], RunPlan(*read_run[2]), *read_run[3:])
         bmat = data['view'].pop('ball_material', None)
         cue = data['view'].pop('release_cue',None)
         cue_ms = data['view'].pop('release_cue_ms',None)
@@ -423,4 +440,5 @@ class RulebookPort(NativePort):
                             defender_baseline=tuple(baseline) if baseline is not None else None,own_zone_exit_ms_ago=exit_ago,formation=tuple(form) if form is not None else None,own_control_ms=ctl,snap_hold=sh,pass_release_ms=prm,own_release_ms=own_release,body_height=tuple(tuple(x) for x in bh),body_reach=tuple(tuple(x) for x in br),mate_zone_ms=tuple(tuple(x) for x in mz),rb3_handoff_block_enabled=actions,
                             rb3_carrier_moves_enabled=moves,paired_fixes=fixes,ladder_data=ladder,release_cue=cue,release_cue_ms=cue_ms,rb319=r319,handed_by=tuple(hby) if hby is not None else None,ball_material=tuple(bmat) if bmat is not None else None,
                             read_team_speeds=read_speeds,read_handoff_given=tuple(read_given) if read_given is not None else None,
-                            read_run=read_run,read_mesh=read_mesh),b
+                            read_run=read_run,read_mesh=read_mesh,read_run_calls=raw_calls,
+                            read_mesh_answer=raw_answer),b

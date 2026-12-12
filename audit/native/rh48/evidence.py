@@ -75,6 +75,7 @@ def main():
     result = {}
     pooled = []
     pooled_gives = []
+    pooled_calls = []
     has_mesh_records = False
     has_run_records = False
     for game in ('ga-s01', 'ga-s02'):
@@ -110,10 +111,17 @@ def main():
             pooled_gives.extend(one['read_gives'])
             result[game].update(mesh_summary=mesh_summary(one['mesh_runs']),
                                 exchange_summary=exchange_summary(one['read_gives']))
+        if 'run_call_events' in one:
+            assert one['run_call_events'] == four['run_call_events'], game
+            pooled_calls.extend(one['run_call_events'])
+            result[game].update(run_calls=call_summary(one['run_call_events']),
+                                coordination=coordination_summary(one))
     if has_run_records:
         result['pooled_run_by_distribution'] = distribution(pooled)
     if has_mesh_records:
         result['pooled_exchange_summary'] = exchange_summary(pooled_gives)
+    if pooled_calls:
+        result['pooled_run_calls'] = call_summary(pooled_calls)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
@@ -149,6 +157,46 @@ def verify_exchanges(game):
         actual = mesh['actual_read_ms']
         if actual is not None:
             assert mesh['scheduled_read_ms'] <= actual <= mesh['forecast_meet_ms'], mesh
+
+
+def call_summary(events):
+    sent = Counter()
+    delivered = Counter()
+    latency = []
+    for event in events:
+        if event['event'] == 'sent':
+            sent[event['kind']] += 1
+        else:
+            delivered[event['kind']] += 1
+            assert event['t_ms'] == event['due_ms'] == event['sent_ms'] + event['latency_ms']
+            latency.append(event['latency_ms'])
+    return dict(sent=sent, delivered=delivered, latency_ms=percentiles(latency))
+
+
+def coordination_summary(game):
+    starts = Counter(row['kind'] for row in game['read_handoff'] if row['event'] == 'handoff_start')
+    completes = Counter(row['kind'] for row in game['read_handoff'] if row['event'] == 'handoff_complete')
+    reads = Counter(row['choice'] for row in game['read_handoff']
+                    if row['event'] == 'read_handoff_decision' and row['path'] == 'immediate')
+    meshes = game['mesh_runs']
+    split = {path: mesh_summary([row for row in meshes if row['path'] == path])
+             for path in ('called', 'immediate')}
+    answers = {(row['run_id'], row['sent_ms']): row for row in game['run_call_events']
+               if row['event'] == 'delivered' and row['kind'] == 'answer'}
+    answered = sum((row['call_id'], row['chosen_ms']) in answers and
+                   answers[row['call_id'], row['chosen_ms']]['t_ms'] < row['scheduled_read_ms']
+                   for row in meshes)
+    events = {row['command_id']: row['kind'] for row in game['read_handoff']
+              if row['event'] == 'handoff_start'}
+    assert all(events[row['command_id']] == row['kind'] for row in game['read_handoff']
+               if row['event'] == 'handoff_complete')
+    for kind in ('planned', 'coordinated', 'opportunity'):
+        ledger = sum(row[f'handoffs_{kind}'] for row in game['box_score']['teams'])
+        assert ledger == completes[kind], kind
+    return dict(starts_by_kind=starts, completions_by_kind=completes, mesh_paths=split,
+                answers_before_read=answered, scheduled_meshes=sum(
+                    row['end_reason'] != 'not_admitted' for row in meshes),
+                immediate_read_outcomes=reads)
 
 
 def exchange_summary(gives):

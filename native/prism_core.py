@@ -306,7 +306,7 @@ def carrier(menu, view, belief, tracks, base, record):
     reads = ()
     meshes = ()
     if paired.enabled(view, 'read_handoff') and exchange is None:
-        from .read_handoff import eligible_reads, mesh_options
+        from .read_handoff import eligible_reads, mesh_options, current_call
 
         keep_aim = next((aim for kind, _, aim, _ in record['options'] if kind == 'carry'), None)
         reads = eligible_reads(view, tracks, keep_aim)
@@ -425,13 +425,16 @@ def carrier(menu, view, belief, tracks, base, record):
         chose_mesh = selected.label.startswith('mesh:')
         record['read_handoff_mesh'] = dict(offered=[pair.runner for pair, _ in meshes],
                                            chosen=selected.intent.target if chose_mesh else None,
-                                           meet_in_ms=selected.intent.wait_ms if chose_mesh else None)
+                                           meet_in_ms=selected.intent.wait_ms if chose_mesh else None,
+                                           call_id=current_call(view, selected.intent.target).run_id if chose_mesh else None)
     if reads:
         read_choice = ('keep' if selected.label == 'read_keep' else
                        'give' if selected.label.startswith('read_give:') else 'other')
         record['read_handoff'] = dict(reads=[read.evidence() for read in reads],
                                       keep_runner=reference.runner, choice=read_choice,
-                                      selected=selected.label)
+                                      selected=selected.label,
+                                      path='called' if record.get('mesh_end') == 'read_due' and
+                                      any(read.runner == view.read_mesh.runner for read in reads) else 'immediate')
     _record_contact_decision(record, 'carrier', choices, selected)
     picked = selected.intent
     finish_eta = None

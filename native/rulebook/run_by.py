@@ -36,7 +36,8 @@ class RunByLog:
     def start_mesh(self, carrier, commit):
         self.meshes[carrier] = dict(carrier=carrier, runner=commit.runner,
                                     chosen_ms=commit.chosen_ms, forecast_meet_ms=commit.meet_ms,
-                                    scheduled_read_ms=commit.read_ms)
+                                    scheduled_read_ms=commit.read_ms, call_id=commit.call_id,
+                                    path='called' if commit.call_id else 'immediate')
 
     def end_mesh(self, carrier, now, reason, read=None, target=None):
         mesh = self.meshes.pop(carrier)
@@ -49,11 +50,11 @@ class RunByLog:
                                         read_decision_ms=now if at_read else None, outcome=outcome,
                                         end_reason='read_unavailable' if at_read and not matched else reason))
 
-    def start_give(self, port, view, belief, intent):
+    def start_give(self, port, view, belief, intent, kind):
         giver, receiver = view.athlete, intent.target
         command = intent.intent_id + '/command'
         track = next(t for t in belief.tracks if t.entity == receiver)
-        self.gives[giver] = dict(giver=giver, receiver=receiver, command_id=command,
+        self.gives[giver] = dict(giver=giver, receiver=receiver, command_id=command, kind=kind,
                                  movement_at_read=self.movements.get(receiver),
                                  movement_changes=[])
         self.exchange_sample(port, giver, 'read', track, belief.max_track_age_ms)

@@ -207,6 +207,9 @@ class HandoffBlock:
                                conflict_defender=read['conflict_defender'] if read else None,
                                assignment=read['assignment'] if read else None,
                                scripted=intent.technique == 'jet_handoff')
+                witness['kind'] = ('planned' if witness['scripted'] else
+                                   read.get('kind', 'opportunity') if read else 'opportunity')
+                p.pending[actor.id]['handoff_kind'] = witness['kind']
             self.engine.emit('handoff_start', 'RB-3.17', giver=actor.id, receiver=target.id,
                              command_id=command.command_id, due_ms=release, **witness)
             if intent.technique == 'read_handoff' and hasattr(p, 'run_by_log'):
@@ -242,6 +245,8 @@ class HandoffBlock:
         secure = 1 / (1 + (energy / capacity) ** exponent) if capacity > 1e-9 else 0.
         data = dict(giver=giver.id, receiver=receiver.id, command_id=command.command_id,
                     relative_hand_mps=speed, secure_probability=secure, point=point)
+        if 'handoff_kind' in pending:
+            data['kind'] = pending['handoff_kind']
         if self.match.rng['ball'].random() < secure:
             if command.intent.technique == 'read_handoff' and hasattr(p, 'run_by_log'):
                 p.run_by_log.exchange_sample(p, giver.id, 'complete')
