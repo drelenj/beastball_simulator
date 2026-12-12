@@ -1,0 +1,158 @@
+{
+  "ga-s01": {
+    "counts": {
+      "choice_give": 18,
+      "choice_keep": 20,
+      "choice_other": 25,
+      "complete_in_stride": 5,
+      "eligible_runs": 12,
+      "handoff_complete": 14,
+      "handoff_starts": 18,
+      "mesh_chosen": 46,
+      "mesh_offered": 75,
+      "mesh_runs": 11,
+      "not_completed": 4,
+      "run_by": 205,
+      "run_by_runs": 205,
+      "screen_admitted": 29,
+      "screen_engaged": 2,
+      "screen_offered": 40,
+      "screen_selected": 31,
+      "scripted_starts": 0,
+      "shot_clock_turnovers": 10,
+      "starts_in_stride": 7
+    },
+    "eligibility_failures": {
+      "forward": 8,
+      "none": 13,
+      "passing_speed": 165,
+      "reach_in_window": 43,
+      "unobserved": 1
+    },
+    "ends_by_reason": {
+      "ball_released": 53,
+      "carrier_caught": 16,
+      "carrier_changed": 84,
+      "command_ended": 1,
+      "deadline": 40,
+      "exchange_point_passed": 11
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 76,
+        "B": 98
+      },
+      "state_hash": "96e22a8dc5e1a144ae7eb24e57c3ffbb8a080312d24373aee4e48f8281191535",
+      "trace_hash": "3de461c019cd7c12f396713820bf2990ad9ab7c389cd967030a07ce2f92a4098",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        1.8568138534470946,
+        4.949265469560692,
+        10.120137076780406
+      ],
+      "relative_mps": [
+        1.0012192358607217,
+        6.1787343392521175,
+        12.040722229966352
+      ],
+      "speed_share": [
+        0.02802322005978449,
+        0.22800754180094368,
+        0.38566863416944946
+      ]
+    },
+    "shot_clock_turnovers_by_team": {
+      "A": 4,
+      "B": 6
+    }
+  },
+  "ga-s02": {
+    "counts": {
+      "choice_give": 16,
+      "choice_keep": 22,
+      "choice_other": 15,
+      "complete_in_stride": 10,
+      "eligible_runs": 12,
+      "handoff_complete": 13,
+      "handoff_starts": 15,
+      "mesh_chosen": 43,
+      "mesh_offered": 67,
+      "mesh_runs": 7,
+      "not_completed": 2,
+      "run_by": 194,
+      "run_by_runs": 189,
+      "screen_admitted": 29,
+      "screen_engaged": 2,
+      "screen_offered": 36,
+      "screen_selected": 31,
+      "scripted_starts": 0,
+      "shot_clock_turnovers": 19,
+      "starts_in_stride": 11
+    },
+    "eligibility_failures": {
+      "forward": 6,
+      "none": 14,
+      "passing_speed": 168,
+      "reach_in_window": 34
+    },
+    "ends_by_reason": {
+      "ball_released": 43,
+      "carrier_caught": 13,
+      "carrier_changed": 71,
+      "command_ended": 1,
+      "deadline": 40,
+      "exchange_point_passed": 21
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 54,
+        "B": 106
+      },
+      "state_hash": "5736b23505758ee178a44648488bd5c85bce1cbb00a162a6313af9cbabb868e2",
+      "trace_hash": "c8520fb6870716a70b083e1aa4eba85b7b673b69dd91c8a45b137bea1613ec87",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        1.78094378658809,
+        4.867589657214343,
+        11.01461312824095
+      ],
+      "relative_mps": [
+        1.1615992585502228,
+        5.604965720553423,
+        13.98064611105689
+      ],
+      "speed_share": [
+        0.029297822481497794,
+        0.25587743582982253,
+        0.4667303082865885
+      ]
+    },
+    "shot_clock_turnovers_by_team": {
+      "A": 11,
+      "B": 8
+    }
+  },
+  "pooled_run_by_distribution": {
+    "distance_m": [
+      1.8143800488880997,
+      4.901741598206758,
+      10.709234900088378
+    ],
+    "relative_mps": [
+      1.0346405993648966,
+      5.93350962328494,
+      12.540860713225873
+    ],
+    "speed_share": [
+      0.02811051058775823,
+      0.2401789231306953,
+      0.42286149554541347
+    ]
+  }
+}
