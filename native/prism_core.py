@@ -304,14 +304,22 @@ def carrier(menu, view, belief, tracks, base, record):
             quick_opt = replace(quick_opt, value=q_val)
         choices.append(quick_opt)
     reads = ()
+    meshes = ()
     if paired.enabled(view, 'read_handoff') and exchange is None:
-        from .read_handoff import eligible_reads
+        from .read_handoff import eligible_reads, mesh_options
 
         keep_aim = next((aim for kind, _, aim, _ in record['options'] if kind == 'carry'), None)
         reads = eligible_reads(view, tracks, keep_aim)
+        meshes = mesh_options(view, tracks, keep_aim)
+        scale = view.ladder_data[1]/5. if routes and paired.enabled(view, 'carry_value') else 1.
+        for pair, aim in meshes:
+            value = max(pair.give, pair.keep)
+            if routes:
+                value = paired.continuation_points(value, carry_scale=scale)
+            choices.append(Option(proposed(base, 'carry', pair.runner, aim, technique='mesh'),
+                                  value, 'playmaking', f'mesh:{pair.runner}'))
         if reads:
             if routes:
-                scale = view.ladder_data[1]/5. if paired.enabled(view, 'carry_value') else 1.
                 reads = tuple(replace(read, keep=paired.continuation_points(read.keep, carry_scale=scale),
                                       give=paired.continuation_points(read.give, carry_scale=scale))
                               for read in reads)
@@ -411,6 +419,9 @@ def carrier(menu, view, belief, tracks, base, record):
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     selected = menu.choose('carrier', choices)
+    if meshes:
+        record['read_handoff_mesh'] = dict(offered=[pair.runner for pair, _ in meshes],
+                                           chosen=selected.intent.target if selected.label.startswith('mesh:') else None)
     if reads:
         read_choice = ('keep' if selected.label == 'read_keep' else
                        'give' if selected.label.startswith('read_give:') else 'other')

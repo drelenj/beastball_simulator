@@ -128,6 +128,11 @@ class MatchDriver:
                          **record['contact_decision'])
             if getattr(port,'reaction_clock',None):
                 port.reaction_clock.perceive(view)
+            mesh = record.get('read_handoff_mesh', {})
+            if mesh:
+                m.e.emit('read_handoff_mesh','RB-3.48b',actor=pid,team=view.team,**mesh)
+            if run_by_log is not None and view.holds_ball:
+                run_by_log.mesh_decision(view, belief, mesh)
             read = record.get('read_handoff')
             if read:
                 m.e.emit('read_handoff_decision','RB-3.48',actor=pid,team=view.team,

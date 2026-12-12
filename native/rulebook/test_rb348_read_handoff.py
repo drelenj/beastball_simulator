@@ -58,7 +58,7 @@ def test_no_immediate_handback_and_needs_reach_during_window():
 
 
 def test_run_by_aims_through_the_exchange_away_from_defender():
-    view, belief = scene()
+    view, belief = scene(defender=(65., 49., 0., 0.))
     carrier = RH.own_track(view)
     runner, rival = belief.tracks
     runner_view = replace(view, athlete=runner.entity, holds_ball=False, x=42., y=47.,
@@ -116,7 +116,7 @@ def test_runner_at_thirty_percent_can_exchange_mid_window():
 
 
 def committed_view():
-    view, belief = scene()
+    view, belief = scene(defender=(80., 49., 0., 0.))
     carrier = RH.own_track(view)
     runner = replace(view, athlete='A1', holds_ball=False, x=42., y=47.,
                      signals=replace(view.signals, ball_status='carried'),
@@ -160,3 +160,41 @@ def test_closest_telemetry_samples_inside_the_physics_step():
     record = closest((1000, (-2.,1.,0.), (6.,0.,0.,0.)),
                      (1100, (2.,1.,0.), (12.,0.,0.,0.)), 1100, 30., 1.)
     assert record == dict(t_ms=1050.,distance_m=1.,speed_share=.30,relative_mps=9.,forward_mps=9.)
+
+
+def mesh_scene(caught=False):
+    view, belief = scene(runner_speed=15.)
+    view = replace(view, body=replace(view.body,vx=5.))
+    runner, rival = belief.tracks
+    # Set a 600 ms meet using the same linear forecast as the carrier.
+    displacement = RH.projected(runner,view,.6)[0]-runner.x
+    runner = replace(runner,x=view.x+view.body.vx*.6-displacement)
+    if caught:
+        reach = RH.RB.opp_reach(view,rival)
+        rival = replace(rival,x=view.x+view.body.vx*.3,
+                        y=view.y+reach+.5*RH.RB.TYPICAL_ACCEL*.3**2,vx=0.,vy=0.)
+        return view, replace(belief,tracks=(runner,rival))
+    return view, replace(belief,tracks=(runner,))
+
+
+@pytest.mark.parametrize('caught', [False,True])
+def test_mesh_choice_respects_defender_arrival(caught):
+    view, belief = mesh_scene(caught)
+    runner = belief.tracks[0]
+    assert RH.forecast_meet(view,runner,RH.exchange_seconds(view)+RH.APPROACH_EXTRA_S).seconds == pytest.approx(.6)
+    menu, record = carrier_menu(view,belief)
+    assert ('mesh:A1' in menu) is not caught
+    assert 'read_give:A1' not in menu
+    if not caught:
+        pair, aim = RH.mesh_options(view,belief.tracks,None)[0]
+        assert aim == pytest.approx((53.,50.))
+        assert menu['mesh:A1'] == max(pair.give,pair.keep)
+        assert record['read_handoff_mesh']['offered'] == ['A1']
+
+
+def test_runner_does_not_offer_or_continue_a_caught_carrier_mesh():
+    view, carrier, rival, _ = committed_view()
+    threatened = replace(rival,x=51.,y=49.,vx=-9.)
+    assert RH.support(view,(carrier,rival),carrier) is not None
+    assert RH.support(view,(carrier,threatened),carrier) is None
+    assert RH.continue_run(view,view.read_run,carrier.entity,(carrier,threatened)) == (None,'carrier_caught')

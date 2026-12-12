@@ -1,7 +1,7 @@
 """Observation-only witnesses for admitted run-by commands."""
 from math import hypot
 
-from native.read_handoff import closest_time, stride
+from native.read_handoff import closest_time, diagnosis, stride
 
 
 def sample(state, runner, carrier):
@@ -36,7 +36,25 @@ class RunByLog:
         self.active[athlete] = dict(id=intent.intent_id, runner=athlete, carrier=carrier,
                                     team=player.team, start_ms=state.now, deadline_ms=plan.deadline_ms,
                                     eligible=False, read=None, frame=frame, top=top, sign=sign,
+                                    mesh_chosen=False, carrier_decisions=[],
                                     closest=closest(frame,frame,state.now,top,sign))
+
+    def mesh_decision(self, view, belief, mesh):
+        directed = [run for run in self.active.values() if run['carrier'] == view.athlete]
+        if not directed:
+            return
+        fresh = {t.entity:t for t in belief.tracks
+                 if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms}
+        offered = mesh.get('offered', ())
+        for run in directed:
+            receiver = run['runner']
+            track = fresh.get(receiver)
+            measured = (diagnosis(view, track) if track is not None and view.body is not None else
+                        dict(first_failure='unobserved', closest_s=None, closest_m=None))
+            chosen = mesh.get('chosen') == receiver
+            run['mesh_chosen'] |= chosen
+            run['carrier_decisions'].append(dict(t_ms=view.delivered_ms, mesh_offered=receiver in offered,
+                                                 mesh_chosen=chosen, **measured))
 
     def decision(self, actor, read, target):
         for pair in read['reads']:

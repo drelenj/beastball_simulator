@@ -13,7 +13,7 @@ def collect(events):
                if row['event'] == 'read_handoff_support' and row['data']['screen']
                and row['data']['selected'] == row['data']['issued_kind'] == 'block'}
     names = {'handoff_start', 'handoff_complete', 'handoff_fumble',
-             'read_handoff_decision', 'read_handoff_support'}
+             'read_handoff_decision', 'read_handoff_support', 'read_handoff_mesh'}
     return [dict(event=row['event'], live_ms=row['live_ms'], t_ms=row['t_ms'], **row['data'])
             for row in events if row['event'] in names or (
                 row['event'] in ('foul', 'block_engaged') and row['data'].get('intent_id') in screens)]
@@ -49,6 +49,9 @@ def tally(rows, *, minimum_speed_share=.50):
                 counts['complete_in_stride'] += int(stride)
         elif event == 'read_handoff_decision':
             counts['choice_'+row['choice']] += 1
+        elif event == 'read_handoff_mesh':
+            counts['mesh_offered'] += len(row['offered'])
+            counts['mesh_chosen'] += int(row['chosen'] is not None)
         elif event == 'read_handoff_support':
             counts['run_by'] += int(row['selected'] == 'run_by')
             if row['screen']:
@@ -85,9 +88,28 @@ def main():
             pooled.extend(runs)
             counts.update(run_by_runs=len(runs), eligible_runs=sum(row['eligible'] for row in runs))
             result[game]['run_by_distribution'] = distribution(runs)
+            if any('carrier_decisions' in row for row in runs):
+                clock = shot_clock_turnovers(one)
+                assert clock == shot_clock_turnovers(four), game
+                counts.update(mesh_runs=sum(row['mesh_chosen'] for row in runs),
+                              shot_clock_turnovers=sum(clock.values()))
+                result[game].update(
+                    ends_by_reason=Counter(row['end_reason'] for row in runs),
+                    eligibility_failures=Counter(decision['first_failure'] for row in runs
+                                                 for decision in row['carrier_decisions']),
+                    shot_clock_turnovers_by_team=clock,
+                )
     if has_run_records:
         result['pooled_run_by_distribution'] = distribution(pooled)
     print(json.dumps(result, indent=2, sort_keys=True))
+
+
+def shot_clock_turnovers(game):
+    counts = {'A': 0, 'B': 0}
+    for possession in game['box_score']['possessions']:
+        if possession['end_reason'] == 'possession_expiry':
+            counts[possession['team']] += 1
+    return counts
 
 
 def distribution(runs):

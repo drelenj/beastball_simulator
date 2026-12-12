@@ -1,6 +1,6 @@
 """RB-3.48 exchange planning from self knowledge and perceived tracks."""
 from dataclasses import dataclass, replace
-from math import hypot, sqrt
+from math import ceil, hypot, sqrt
 from typing import NamedTuple
 
 from . import cognition as C, cognition_rb3 as RB
@@ -156,41 +156,105 @@ def read(view, carrier, runner, carrier_spot, runner_spot, keep_aim, travel, thr
                 round(keep, 6), round(give, 6), travel, gap)
 
 
-def eligible_reads(view, tracks, keep_aim):
+class Meet(NamedTuple):
+    seconds: float
+    carrier: tuple
+    runner: tuple
+    gap: float
+
+
+def forecast_meet(view, runner, horizon):
+    start = projected(runner, view)
+    end = projected(runner, view, horizon)
+    motion = ((end[0]-start[0])/horizon, (end[1]-start[1])/horizon)
+    vx, vy = view.body.vx, view.body.vy
+    time = closest_time((start[0]-view.x, start[1]-view.y),
+                        (motion[0]-vx, motion[1]-vy), horizon)
+    carrier = view.x+vx*time, view.y+vy*time
+    spot = start[0]+motion[0]*time, start[1]+motion[1]*time
+    _, height = body_sizes(view, runner.entity)
+    gap = hypot(spot[0]-carrier[0], spot[1]-carrier[1], .62*(height-view.body.height))
+    return Meet(time, carrier, spot, gap)
+
+
+def stride_failure(view, runner):
+    if (runner.team != view.team or runner.entity == view.athlete or runner.role == 'archer'
+            or (runner.entity, 'red') in view.status_indicators):
+        return 'unavailable'
+    _, past = stride(runner.vx, runner.vy, view.body.vx, view.body.vy)
+    if past < PASSING_SHARE*top_speed(view, runner):
+        return 'passing_speed'
+    if runner.vx*view.attack_sign <= 0:
+        return 'forward'
+    return None
+
+
+def exchange_failure(view, runner, meet):
+    reach, _ = body_sizes(view, runner.entity)
+    if meet.gap > view.body.reach + reach:
+        return 'reach_in_window'
+    if not C.in_own_zone(view.team, *meet.carrier, view) and C.in_own_zone(view.team, *meet.runner, view):
+        return 'zone'
+    if view.handed_by and view.handed_by[0] == runner.entity and view.handed_by[1] < RB.HANDBACK_MS:
+        return 'handback'
+    return None
+
+
+def diagnosis(view, runner):
+    window = exchange_seconds(view)
+    distant = forecast_meet(view, runner, window + APPROACH_EXTRA_S)
+    failed = stride_failure(view, runner) or exchange_failure(view, runner, forecast_meet(view, runner, window))
+    return dict(first_failure=failed or 'none', closest_s=distant.seconds, closest_m=distant.gap)
+
+
+def carrier_caught(view, start, end, seconds, threats):
+    """Apply the existing free-run arrival model along the projected carrier path."""
+    if not threats or seconds <= 0.:
+        return False
+    dx, dy = end[0]-start[0], end[1]-start[1]
+    steps = max(ceil(hypot(dx,dy)/RB.CARRY_PATH_STEP_M), ceil(seconds/RB.PURSUIT_STEP_S))
+    denials = tuple((replace(other,x=x,y=y), RB.opp_reach(view,other))
+                    for other in threats for x,y in (projected(other,view),))
+    for index in range(steps+1):
+        fraction = index/steps
+        elapsed = fraction*seconds
+        x, y = start[0]+fraction*dx, start[1]+fraction*dy
+        if any(arrival <= elapsed and arrival < seconds
+               for other, reach in denials
+               for arrival in (RB.typical_time_to(other,x,y,reach,view),)):
+            return True
+    return False
+
+
+def exchange_options(view, tracks, keep_aim, *, mesh=False):
     if (not enabled(view, 'read_handoff') or not view.rb3_handoff_block_enabled
             or view.snap_hold or view.body is None):
         return ()
     carrier = own_track(view)
-    seconds = exchange_seconds(view)
+    window = exchange_seconds(view)
+    horizon = window + APPROACH_EXTRA_S if mesh else window
     threats = opponents(view, tracks)
     rows = []
     for runner in sorted(tracks, key=lambda t: t.entity):
-        if (runner.team != view.team or runner.entity == view.athlete or runner.role == 'archer'
-                or (runner.entity, 'red') in view.status_indicators):
+        if stride_failure(view, runner):
             continue
-        if view.handed_by and view.handed_by[0] == runner.entity and view.handed_by[1] < RB.HANDBACK_MS:
+        meet = forecast_meet(view, runner, horizon)
+        if mesh and meet.seconds <= window or exchange_failure(view, runner, meet):
             continue
-        top = top_speed(view, runner)
-        _, past = stride(runner.vx, runner.vy, carrier.vx, carrier.vy)
-        if past < PASSING_SHARE*top or runner.vx*view.attack_sign <= 0:
+        if mesh and carrier_caught(view, (view.x,view.y), meet.carrier, meet.seconds, threats):
             continue
-        start = projected(runner, view)
-        end = projected(runner, view, seconds)
-        motion = ((end[0]-start[0])/seconds, (end[1]-start[1])/seconds)
-        exchange = closest_time((start[0]-view.x,start[1]-view.y),
-                                (motion[0]-carrier.vx,motion[1]-carrier.vy),seconds)
-        own_spot = view.x + carrier.vx*exchange, view.y + carrier.vy*exchange
-        spot = start[0]+motion[0]*exchange, start[1]+motion[1]*exchange
-        reach, height = body_sizes(view, runner.entity)
-        gap = hypot(spot[0]-own_spot[0], spot[1]-own_spot[1], .62*(height-view.body.height))
-        if gap > view.body.reach + reach:
-            continue
-        if not C.in_own_zone(view.team, *own_spot, view) and C.in_own_zone(view.team, *spot, view):
-            continue
-        # A menu with only retain keeps its current line of motion.
-        aim = keep_aim or ahead(own_spot, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
-        rows.append(read(view, carrier, runner, own_spot, spot, aim, exchange, threats))
+        aim = keep_aim or ahead(meet.carrier, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
+        pair = read(view, carrier, runner, meet.carrier, meet.runner, aim, meet.seconds, threats)
+        rows.append((pair, meet.carrier) if mesh else pair)
     return tuple(rows)
+
+
+def eligible_reads(view, tracks, keep_aim):
+    return exchange_options(view, tracks, keep_aim)
+
+
+def mesh_options(view, tracks, keep_aim):
+    return exchange_options(view, tracks, keep_aim, mesh=True)
 
 
 def approach(body, distance, heading):
@@ -223,7 +287,8 @@ def route(view, carrier, side, seconds):
         travel, speed = approach(view.body, hypot(exchange[0]-view.x, exchange[1]-view.y), heading)
         if travel > seconds:
             return None
-    return RunPlan(RB.keep_in(view, ahead(exchange, heading)), exchange, heading, side, travel), spot, speed
+    return (RunPlan(RB.keep_in(view, ahead(exchange, heading)), exchange, heading, side, travel),
+            projected(carrier,view,travel), speed)
 
 
 def support(view, tracks, carrier):
@@ -244,6 +309,8 @@ def support(view, tracks, carrier):
     if planned is None:
         return None
     plan, spot, speed = planned
+    if carrier_caught(view, current, spot, plan.travel_s, threats):
+        return None
     heading = plan.heading
     if stride(speed*heading[0],speed*heading[1],carrier.vx,carrier.vy)[1] < PASSING_SHARE*view.body.maximum_speed:
         return None
@@ -267,7 +334,15 @@ def continue_run(view, commitment, believed_holder, tracks):
         return None, 'exchange_point_passed'
     carrier = next((t for t in tracks if t.entity == commitment.carrier and t.team == view.team),None)
     if carrier is not None:
-        updated = route(view,carrier,plan.side,(commitment.deadline_ms-view.delivered_ms)/1000)
+        remaining = (commitment.deadline_ms-view.delivered_ms)/1000
+        updated = route(view,carrier,plan.side,remaining)
+        travel = (updated[0].travel_s if updated is not None else
+                  min(remaining, approach(view.body, hypot(plan.exchange[0]-view.x,
+                                                          plan.exchange[1]-view.y), plan.heading)[0]))
+        start = projected(carrier,view)
+        end = projected(carrier,view,travel)
+        if carrier_caught(view,start,end,travel,opponents(view,tracks)):
+            return None, 'carrier_caught'
         if updated is not None:
             return commitment._replace(plan=updated[0]), None
     return commitment, None
