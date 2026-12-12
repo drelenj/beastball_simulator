@@ -1,0 +1,1 @@
+PASS: mesh commitment and next cognition intent survived view/belief JSON round trip
