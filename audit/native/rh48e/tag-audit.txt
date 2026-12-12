@@ -1,0 +1,3 @@
+native/rulebook/handoff_block.py:273:            e.emit('handoff_complete', 'RB-3.17', **data)
+RB-3.48d ga-s01 16 completions {'coordinated': 3, 'opportunity': 13} 16 matched start by command id
+RB-3.48d ga-s02 13 completions {'opportunity': 13} 13 matched start by command id

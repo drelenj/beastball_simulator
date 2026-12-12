@@ -42,11 +42,11 @@
   "FINAL3_K10_RH": {
     "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
     "score": {
-      "A": 78,
-      "B": 116
+      "A": 62,
+      "B": 119
     },
-    "state_hash": "a243b35400366dc066948f0f295879a2051691810ecd83da739c7f1b52c6db0c",
-    "trace_hash": "c77b09016e7d133571a32c26aaaa966df9130b11d9ee5c576eefcd527a047558",
+    "state_hash": "f917388b9ad9b91fe3eaf7711c360d57b0bc65120ea80f8ee739c3e39c46ce44",
+    "trace_hash": "643b3746d4fa0d5827e2de7c3a3b2ffb4937315cfaab5724d46ccdc446ad1a69",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   }
 }
