@@ -46,12 +46,17 @@ for arg in sys.argv[1:]:
         sp = d['spells']
         for i, s in enumerate(sp):
             prev = sp[i-1] if i and sp[i-1]['team'] == s['team'] else None
-            if prev and prev['end'] == 'handoff': H.append(s)
+            if prev and prev['end'] == 'handoff':
+                hc = [e for e in d.get('read_handoff', []) if e['event'] == 'handoff_complete' and e['receiver'] == s['holder'] and abs(e['live_ms'] - s['t']) <= 300]
+                s['kind'] = hc[0].get('kind', 'untagged') if hc else 'untagged'
+                H.append(s)
             elif prev and prev['end'] == 'pass': after_pass.append(s)
             else: other.append(s)
     summary('after handoff', H, len(G))
     summary('  receiver moving >=25% top', [s for s in H if s['speed_share'] >= .25], len(G))
     summary('  receiver slower', [s for s in H if s['speed_share'] < .25], len(G))
+    for kind in sorted({s.get('kind') for s in H}):
+        summary(f'  kind: {kind}', [s for s in H if s.get('kind') == kind], len(G))
     summary('after pass caught', after_pass, len(G))
     summary('other gains of the ball', other, len(G))
     R = score_reads(G)

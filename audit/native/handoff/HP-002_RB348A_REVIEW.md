@@ -32,3 +32,10 @@ Verified: seed-1 replay 82–86, trace 3f835e00… identical. Soak 48978068572: 
 Scheduled reads fire on time. 61 of 75 meshes paired the carrier with a teammate not on a committed run (20 reached a read); 14 with committed runners (11 reached a read).
 Aftermath (3 games): after-handoff gain median 5.2 m (48b 7.1 m); in-stride 6.4 m (48b 13.6 m), n=21, wide spread — not distinguishable at this sample size.
 Next block: RB-3.48d (run call; mesh only with called runners). Adds a communication primitive next to comms.pass_call — owner decision.
+
+# RB-3.48d (codex/rb-3-48d @ cd68609)
+Verified: seed-1 replay 78–116, trace c77b0901… identical. Soak 48994460889: handoffs 6.8, points 85.2, shot-clock turnovers 6.2, parity slope 4.48 — no league change from 48c.
+Aftermath (3 games, aftermath_rh48d.txt): after-handoff gain 6.5 m, poss pts 2.40 (pass catch 5.5 m, 1.98); coordinated 3, opportunity 35, untagged 8.
+Called runs: 75% of carrier checks fail passing_speed — runner still accelerating; call latency 200 ms vs 300 ms median run.
+League play has no play calls: port.tactics stays {'A': None, 'B': None}, so no scripted scrimmage play (lane, quick, JET) runs in league games; 'planned' handoffs are structurally zero.
+Next block: RB-3.48e (called mesh judged on the call's forecast). Play calling: owner question.

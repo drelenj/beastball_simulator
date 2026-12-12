@@ -1,0 +1,20 @@
+
+RH48d: 3 games, scores 78-116; 51-84; 43-91
+  after handoff                n=  46 (  7.7/team-game)  gain med   6.5 m  p25   2.8  p75  17.7  >=5 m  63%  held med 2.52s  speed@start med 0.20  nearest def med  6.9 m  poss pts 2.40
+      ends: pass 28%, downed 28%, shot 24%, loose 15%
+    receiver moving >=25% top  n=  19 (  3.2/team-game)  gain med   9.1 m  p25   4.9  p75  16.0  >=5 m  74%  held med 1.63s  speed@start med 0.30  nearest def med  7.9 m  poss pts 2.89
+      ends: pass 47%, shot 26%, downed 11%, lost 11%
+    receiver slower            n=  27 (  4.5/team-game)  gain med   5.6 m  p25   2.7  p75  20.0  >=5 m  56%  held med 3.14s  speed@start med 0.13  nearest def med  6.2 m  poss pts 2.07
+      ends: downed 41%, shot 22%, loose 22%, pass 15%
+    kind: coordinated          n=   3 (  0.5/team-game)  gain med   9.6 m  p25   0.9  p75   9.6  >=5 m  67%  held med 4.04s  speed@start med 0.31  nearest def med  6.0 m  poss pts 4.00
+      ends: downed 67%, pass 33%
+    kind: opportunity          n=  35 (  5.8/team-game)  gain med   6.8 m  p25   2.7  p75  16.0  >=5 m  63%  held med 1.73s  speed@start med 0.23  nearest def med  6.2 m  poss pts 2.15
+      ends: pass 31%, shot 26%, downed 20%, loose 17%
+    kind: untagged             n=   8 (  1.3/team-game)  gain med   5.6 m  p25   3.5  p75  38.4  >=5 m  62%  held med 3.56s  speed@start med 0.01  nearest def med 10.4 m  poss pts 2.88
+      ends: downed 50%, shot 25%, loose 12%, pass 12%
+  after pass caught            n= 459 ( 76.5/team-game)  gain med   5.5 m  p25   0.2  p75  20.9  >=5 m  52%  held med 2.35s  speed@start med 0.15  nearest def med  8.8 m  poss pts 1.98
+      ends: pass 31%, downed 29%, shot 19%, loose 9%
+  other gains of the ball      n=1136 (189.3/team-game)  gain med   2.5 m  p25   0.0  p75   9.6  >=5 m  36%  held med 1.84s  speed@start med 0.03  nearest def med 10.5 m  poss pts 1.83
+      ends: pass 43%, downed 24%, shot 16%, loose 8%
+  read give: n=37 gain from the read to end of spell med 7.8 m (p25 1.7, p75 18.6), poss pts 2.36
+  read keep: n=52 gain from the read to end of spell med 7.6 m (p25 1.1, p75 20.2), poss pts 2.17

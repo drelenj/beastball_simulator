@@ -2,6 +2,7 @@
 usage: python3 export_replay.py ENGINE_ROOT CONFIG 'TEAM A' 'TEAM B' SEED STEPS EVERY_MS OUT.json"""
 import sys, json
 root, cfg, ta, tb, seed, steps, every, out = sys.argv[1:9]
+clips = [int(x) for x in sys.argv[9].split(",")] if len(sys.argv) > 9 else []  # optional engine t_ms centres: one file per clip, -8 s .. +6 s
 sys.path.insert(0, root)
 from native.run import MatchDriver
 from audit.native.soak import run as R
@@ -44,6 +45,12 @@ for f in m.trace:
                        role=(p.role if p else 'field'), carrier=(pid == carrier),
                        height=body(p, 'height', 2.55) if p else 2.55, mass=body(p, 'mass', 230) if p else 230)
     frames.append(dict(f, players=pl, score=dict(score), carrier=carrier))
+for c in clips:
+    fr = [f for f in frames if c - 8000 <= f['t_ms'] <= c + 6000]
+    evc = [e for e in ev if c - 8000 <= e['t_ms'] <= c + 6000]
+    json.dump(dict(teams={'A': ta, 'B': tb}, trace=fr, events=evc), open(out.replace('.json', f'_t{c}.json'), 'w'), separators=(',', ':'))
+if clips:
+    raise SystemExit(f'wrote {len(clips)} clips')
 json.dump(dict(teams={'A': ta, 'B': tb}, trace=frames, events=sorted(ev[:400], key=lambda e: e['t_ms'])), open(out, 'w'), separators=(',', ':'))
 print('handoffs at (mm:ss of clip):', [f"{(e['t_ms']-m.trace[0]['t_ms'])//60000}:{(e['t_ms']-m.trace[0]['t_ms'])//1000%60:02d}" for e in hs if e['event']=='handoff_complete'])
 print('frames', len(m.trace), 't', m.trace[0]['t_ms'], '->', m.trace[-1]['t_ms'], 'handoff events', len(hs))
