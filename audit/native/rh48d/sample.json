@@ -1,0 +1,797 @@
+{
+  "ga-s01": {
+    "coordination": {
+      "answers_before_read": 7,
+      "completions_by_kind": {
+        "coordinated": 3,
+        "opportunity": 13
+      },
+      "immediate_read_outcomes": {
+        "give": 14,
+        "keep": 14,
+        "other": 10
+      },
+      "mesh_paths": {
+        "called": {
+          "choices": 7,
+          "ends_by_reason": {
+            "meet_passed": 1,
+            "read_due": 3,
+            "read_unavailable": 2,
+            "run_call_ended": 1
+          },
+          "outcomes": {
+            "give": 3,
+            "none": 4
+          },
+          "read_minus_scheduled_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reads": 3
+        },
+        "immediate": {
+          "choices": 0,
+          "ends_by_reason": {},
+          "outcomes": {},
+          "read_minus_scheduled_ms": null,
+          "reads": 0
+        }
+      },
+      "scheduled_meshes": 7,
+      "starts_by_kind": {
+        "coordinated": 3,
+        "opportunity": 14
+      }
+    },
+    "counts": {
+      "choice_give": 17,
+      "choice_keep": 14,
+      "choice_other": 10,
+      "complete_in_stride": 7,
+      "eligible_runs": 12,
+      "handoff_complete": 16,
+      "handoff_starts": 17,
+      "mesh_chosen": 7,
+      "mesh_offered": 10,
+      "mesh_runs": 6,
+      "not_completed": 1,
+      "run_by": 187,
+      "run_by_runs": 186,
+      "screen_admitted": 38,
+      "screen_engaged": 5,
+      "screen_offered": 48,
+      "screen_selected": 42,
+      "scripted_starts": 0,
+      "shot_clock_turnovers": 11,
+      "starts_in_stride": 8
+    },
+    "eligibility_failures": {
+      "forward": 8,
+      "none": 15,
+      "passing_speed": 185,
+      "reach_in_window": 45,
+      "unobserved": 1
+    },
+    "ends_by_reason": {
+      "ball_released": 44,
+      "carrier_caught": 34,
+      "carrier_changed": 71,
+      "command_ended": 2,
+      "deadline": 19,
+      "exchange_point_passed": 16
+    },
+    "exchange_summary": {
+      "complete": {
+        "believed": {
+          "n": 16,
+          "relative_mps": [
+            8.523406725317074,
+            10.458457207209456,
+            14.455694376522628
+          ],
+          "speed_share": [
+            0.15910667854699626,
+            0.26072264534440737,
+            0.4013286907775283
+          ]
+        },
+        "in_stride": 7,
+        "n": 16,
+        "true": {
+          "n": 16,
+          "relative_mps": [
+            2.8082652419751613,
+            8.880155503157392,
+            13.880991229097301
+          ],
+          "speed_share": [
+            0.08751309122909237,
+            0.26383077428427915,
+            0.38807593190568634
+          ]
+        }
+      },
+      "completed_with_movement_change": 3,
+      "gives": 17,
+      "movement_changes_to_kind": {
+        "position": 1,
+        "pursue": 1,
+        "support": 1
+      },
+      "outcomes": {
+        "handoff_complete": 16,
+        "rejected_out_of_reach": 1
+      },
+      "read": {
+        "believed": {
+          "n": 17,
+          "relative_mps": [
+            8.936818317864988,
+            10.936349012337876,
+            17.771842056846623
+          ],
+          "speed_share": [
+            0.18426987070330547,
+            0.2791884814035186,
+            0.42993956834002
+          ]
+        },
+        "believed_completions": {
+          "n": 16,
+          "relative_mps": [
+            8.859685953655266,
+            10.728770826607303,
+            16.815828539520222
+          ],
+          "speed_share": [
+            0.1837350538879461,
+            0.27758640472939566,
+            0.43198757095717155
+          ]
+        },
+        "in_stride": 8,
+        "n": 17,
+        "true": {
+          "n": 17,
+          "relative_mps": [
+            5.800343918416314,
+            9.843555630024818,
+            15.382326735024897
+          ],
+          "speed_share": [
+            0.07638775740185764,
+            0.2424531418205481,
+            0.3814932389428852
+          ]
+        },
+        "true_completions": {
+          "n": 16,
+          "relative_mps": [
+            5.5081069928275515,
+            8.934467831250972,
+            14.688579768577892
+          ],
+          "speed_share": [
+            0.07603412211399013,
+            0.26279394330893546,
+            0.3848085048248626
+          ]
+        }
+      },
+      "start": {
+        "believed": {
+          "n": 17,
+          "relative_mps": [
+            8.936818317864988,
+            10.936349012337876,
+            17.771842056846623
+          ],
+          "speed_share": [
+            0.18426987070330547,
+            0.2791884814035186,
+            0.42993956834002
+          ]
+        },
+        "believed_completions": {
+          "n": 16,
+          "relative_mps": [
+            8.859685953655266,
+            10.728770826607303,
+            16.815828539520222
+          ],
+          "speed_share": [
+            0.1837350538879461,
+            0.27758640472939566,
+            0.43198757095717155
+          ]
+        },
+        "in_stride": 8,
+        "n": 17,
+        "true": {
+          "n": 17,
+          "relative_mps": [
+            5.800343918416314,
+            9.843555630024818,
+            15.382326735024897
+          ],
+          "speed_share": [
+            0.07638775740185764,
+            0.2424531418205481,
+            0.3814932389428852
+          ]
+        },
+        "true_completions": {
+          "n": 16,
+          "relative_mps": [
+            5.5081069928275515,
+            8.934467831250972,
+            14.688579768577892
+          ],
+          "speed_share": [
+            0.07603412211399013,
+            0.26279394330893546,
+            0.3848085048248626
+          ]
+        }
+      }
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 78,
+        "B": 116
+      },
+      "state_hash": "a243b35400366dc066948f0f295879a2051691810ecd83da739c7f1b52c6db0c",
+      "trace_hash": "c77b09016e7d133571a32c26aaaa966df9130b11d9ee5c576eefcd527a047558",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "mesh_summary": {
+      "choices": 7,
+      "ends_by_reason": {
+        "meet_passed": 1,
+        "read_due": 3,
+        "read_unavailable": 2,
+        "run_call_ended": 1
+      },
+      "outcomes": {
+        "give": 3,
+        "none": 4
+      },
+      "read_minus_scheduled_ms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reads": 3
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        1.7078878886837023,
+        4.944958989676685,
+        9.445125038635366
+      ],
+      "relative_mps": [
+        1.0216101619682036,
+        5.910857863892232,
+        11.776483783505512
+      ],
+      "speed_share": [
+        0.02755304321769712,
+        0.22955694918485514,
+        0.41128155984416526
+      ]
+    },
+    "run_calls": {
+      "delivered": {
+        "answer": 7,
+        "cancel": 186,
+        "run": 357
+      },
+      "latency_ms": [
+        200.0,
+        200.0,
+        200.0
+      ],
+      "sent": {
+        "answer": 7,
+        "cancel": 186,
+        "run": 357
+      }
+    },
+    "shot_clock_turnovers_by_team": {
+      "A": 6,
+      "B": 5
+    }
+  },
+  "ga-s02": {
+    "coordination": {
+      "answers_before_read": 3,
+      "completions_by_kind": {
+        "opportunity": 13
+      },
+      "immediate_read_outcomes": {
+        "give": 19,
+        "keep": 18,
+        "other": 14
+      },
+      "mesh_paths": {
+        "called": {
+          "choices": 3,
+          "ends_by_reason": {
+            "read_due": 1,
+            "run_call_ended": 2
+          },
+          "outcomes": {
+            "keep": 1,
+            "none": 2
+          },
+          "read_minus_scheduled_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reads": 1
+        },
+        "immediate": {
+          "choices": 0,
+          "ends_by_reason": {},
+          "outcomes": {},
+          "read_minus_scheduled_ms": null,
+          "reads": 0
+        }
+      },
+      "scheduled_meshes": 3,
+      "starts_by_kind": {
+        "opportunity": 18
+      }
+    },
+    "counts": {
+      "choice_give": 19,
+      "choice_keep": 19,
+      "choice_other": 14,
+      "complete_in_stride": 8,
+      "eligible_runs": 13,
+      "handoff_complete": 13,
+      "handoff_starts": 18,
+      "mesh_chosen": 3,
+      "mesh_offered": 6,
+      "mesh_runs": 2,
+      "not_completed": 5,
+      "run_by": 175,
+      "run_by_runs": 174,
+      "screen_admitted": 20,
+      "screen_engaged": 2,
+      "screen_offered": 22,
+      "screen_selected": 20,
+      "scripted_starts": 0,
+      "shot_clock_turnovers": 17,
+      "starts_in_stride": 10
+    },
+    "eligibility_failures": {
+      "forward": 6,
+      "none": 14,
+      "passing_speed": 153,
+      "reach_in_window": 30,
+      "unobserved": 1
+    },
+    "ends_by_reason": {
+      "ball_released": 39,
+      "carrier_caught": 40,
+      "carrier_changed": 70,
+      "command_ended": 1,
+      "deadline": 15,
+      "exchange_point_passed": 9
+    },
+    "exchange_summary": {
+      "complete": {
+        "believed": {
+          "n": 13,
+          "relative_mps": [
+            7.390272917773821,
+            12.206824730453043,
+            15.049123994726482
+          ],
+          "speed_share": [
+            0.2095588189816557,
+            0.26976632172756776,
+            0.33242001848873143
+          ]
+        },
+        "in_stride": 6,
+        "n": 13,
+        "true": {
+          "n": 13,
+          "relative_mps": [
+            4.925810584741085,
+            11.351888228504098,
+            16.641228694487243
+          ],
+          "speed_share": [
+            0.08895253095862328,
+            0.2730478576525374,
+            0.33552795441701894
+          ]
+        }
+      },
+      "completed_with_movement_change": 3,
+      "gives": 18,
+      "movement_changes_to_kind": {
+        "block": 2,
+        "support": 1
+      },
+      "outcomes": {
+        "handoff_complete": 13,
+        "rejected_out_of_reach": 5
+      },
+      "read": {
+        "believed": {
+          "n": 18,
+          "relative_mps": [
+            9.032628221270041,
+            10.913599665310308,
+            15.069218131728318
+          ],
+          "speed_share": [
+            0.15934197564084027,
+            0.28205661540021043,
+            0.3434254606407613
+          ]
+        },
+        "believed_completions": {
+          "n": 13,
+          "relative_mps": [
+            9.29510045987979,
+            10.81167751121473,
+            15.071743666499959
+          ],
+          "speed_share": [
+            0.2095588189816557,
+            0.27377812664388806,
+            0.3405377183266317
+          ]
+        },
+        "in_stride": 10,
+        "n": 18,
+        "true": {
+          "n": 18,
+          "relative_mps": [
+            5.776417486981039,
+            10.774246854584511,
+            14.88451739389023
+          ],
+          "speed_share": [
+            0.07932536632327691,
+            0.23602098529673604,
+            0.3276710551018525
+          ]
+        },
+        "true_completions": {
+          "n": 13,
+          "relative_mps": [
+            7.978796225841391,
+            11.351888228504098,
+            15.601408074004661
+          ],
+          "speed_share": [
+            0.08895253095862328,
+            0.2730478576525374,
+            0.3340527975296837
+          ]
+        }
+      },
+      "start": {
+        "believed": {
+          "n": 18,
+          "relative_mps": [
+            9.032628221270041,
+            10.913599665310308,
+            15.069218131728318
+          ],
+          "speed_share": [
+            0.15934197564084027,
+            0.28205661540021043,
+            0.3434254606407613
+          ]
+        },
+        "believed_completions": {
+          "n": 13,
+          "relative_mps": [
+            9.29510045987979,
+            10.81167751121473,
+            15.071743666499959
+          ],
+          "speed_share": [
+            0.2095588189816557,
+            0.27377812664388806,
+            0.3405377183266317
+          ]
+        },
+        "in_stride": 10,
+        "n": 18,
+        "true": {
+          "n": 18,
+          "relative_mps": [
+            5.776417486981039,
+            10.774246854584511,
+            14.88451739389023
+          ],
+          "speed_share": [
+            0.07932536632327691,
+            0.23602098529673604,
+            0.3276710551018525
+          ]
+        },
+        "true_completions": {
+          "n": 13,
+          "relative_mps": [
+            7.978796225841391,
+            11.351888228504098,
+            15.601408074004661
+          ],
+          "speed_share": [
+            0.08895253095862328,
+            0.2730478576525374,
+            0.3340527975296837
+          ]
+        }
+      }
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 51,
+        "B": 84
+      },
+      "state_hash": "520efa927761129291219112d3262a590dbfd14e2131cb8499e5ab489ab7763a",
+      "trace_hash": "9ba3e5d963abd89459447feb2ce3c7fad3411e94a6e067ef5e8f79bcf837d441",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "mesh_summary": {
+      "choices": 3,
+      "ends_by_reason": {
+        "read_due": 1,
+        "run_call_ended": 2
+      },
+      "outcomes": {
+        "keep": 1,
+        "none": 2
+      },
+      "read_minus_scheduled_ms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reads": 1
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        1.494939788310334,
+        4.984358209399131,
+        9.829160810369903
+      ],
+      "relative_mps": [
+        1.0952484839653815,
+        6.5593564873349,
+        12.292736271607827
+      ],
+      "speed_share": [
+        0.07181564088958187,
+        0.23249004856946204,
+        0.375066736559572
+      ]
+    },
+    "run_calls": {
+      "delivered": {
+        "answer": 3,
+        "cancel": 174,
+        "run": 305
+      },
+      "latency_ms": [
+        200.0,
+        200.0,
+        200.0
+      ],
+      "sent": {
+        "answer": 3,
+        "cancel": 174,
+        "run": 305
+      }
+    },
+    "shot_clock_turnovers_by_team": {
+      "A": 7,
+      "B": 10
+    }
+  },
+  "pooled_exchange_summary": {
+    "complete": {
+      "believed": {
+        "n": 29,
+        "relative_mps": [
+          8.084673224204801,
+          10.521192640876729,
+          14.993387546309926
+        ],
+        "speed_share": [
+          0.172279253305488,
+          0.2652851268783734,
+          0.38907737052119706
+        ]
+      },
+      "in_stride": 13,
+      "n": 29,
+      "true": {
+        "n": 29,
+        "relative_mps": [
+          3.9070807833185865,
+          9.85982396444813,
+          16.076430433159633
+        ],
+        "speed_share": [
+          0.08061423912044055,
+          0.27149275744841145,
+          0.38009059050824845
+        ]
+      }
+    },
+    "completed_with_movement_change": 6,
+    "gives": 35,
+    "movement_changes_to_kind": {
+      "block": 2,
+      "position": 1,
+      "pursue": 1,
+      "support": 2
+    },
+    "outcomes": {
+      "handoff_complete": 29,
+      "rejected_out_of_reach": 6
+    },
+    "read": {
+      "believed": {
+        "n": 35,
+        "relative_mps": [
+          8.963776402227921,
+          10.936349012337876,
+          16.683893836347593
+        ],
+        "speed_share": [
+          0.17518099503895584,
+          0.2791884814035186,
+          0.42093574321083116
+        ]
+      },
+      "believed_completions": {
+        "n": 29,
+        "relative_mps": [
+          8.975988858771062,
+          10.81167751121473,
+          16.33847552714092
+        ],
+        "speed_share": [
+          0.18533950433402427,
+          0.27377812664388806,
+          0.4258435631057168
+        ]
+      },
+      "in_stride": 18,
+      "n": 35,
+      "true": {
+        "n": 35,
+        "relative_mps": [
+          5.054654716938201,
+          10.06098804247706,
+          15.539052686427656
+        ],
+        "speed_share": [
+          0.07568048682612263,
+          0.2424531418205481,
+          0.3681834259452211
+        ]
+      },
+      "true_completions": {
+        "n": 29,
+        "relative_mps": [
+          6.910198916241363,
+          10.46602193872206,
+          15.232732734985591
+        ],
+        "speed_share": [
+          0.07709502797759264,
+          0.2730478576525374,
+          0.3748627071789304
+        ]
+      }
+    },
+    "start": {
+      "believed": {
+        "n": 35,
+        "relative_mps": [
+          8.963776402227921,
+          10.936349012337876,
+          16.683893836347593
+        ],
+        "speed_share": [
+          0.17518099503895584,
+          0.2791884814035186,
+          0.42093574321083116
+        ]
+      },
+      "believed_completions": {
+        "n": 29,
+        "relative_mps": [
+          8.975988858771062,
+          10.81167751121473,
+          16.33847552714092
+        ],
+        "speed_share": [
+          0.18533950433402427,
+          0.27377812664388806,
+          0.4258435631057168
+        ]
+      },
+      "in_stride": 18,
+      "n": 35,
+      "true": {
+        "n": 35,
+        "relative_mps": [
+          5.054654716938201,
+          10.06098804247706,
+          15.539052686427656
+        ],
+        "speed_share": [
+          0.07568048682612263,
+          0.2424531418205481,
+          0.3681834259452211
+        ]
+      },
+      "true_completions": {
+        "n": 29,
+        "relative_mps": [
+          6.910198916241363,
+          10.46602193872206,
+          15.232732734985591
+        ],
+        "speed_share": [
+          0.07709502797759264,
+          0.2730478576525374,
+          0.3748627071789304
+        ]
+      }
+    }
+  },
+  "pooled_run_by_distribution": {
+    "distance_m": [
+      1.583224478938589,
+      4.949558642600207,
+      9.678010141903055
+    ],
+    "relative_mps": [
+      1.0688107780428744,
+      6.134568102845595,
+      12.288781740248634
+    ],
+    "speed_share": [
+      0.02868028135140738,
+      0.23190346130189265,
+      0.3839074347799023
+    ]
+  },
+  "pooled_run_calls": {
+    "delivered": {
+      "answer": 10,
+      "cancel": 360,
+      "run": 662
+    },
+    "latency_ms": [
+      200.0,
+      200.0,
+      200.0
+    ],
+    "sent": {
+      "answer": 10,
+      "cancel": 360,
+      "run": 662
+    }
+  }
+}

@@ -1,0 +1,5 @@
+PASS planned [('handoff_start', 'planned'), ('handoff_complete', 'planned')]
+PASS coordinated [('handoff_start', 'coordinated'), ('handoff_complete', 'coordinated')]
+PASS opportunity [('handoff_start', 'opportunity'), ('handoff_complete', 'opportunity')]
+PASS call JSON round-trip and identical decision
+PASS inactive run-call fields absent from serialized views
