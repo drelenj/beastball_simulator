@@ -14,7 +14,7 @@ Mesh runs (18 in the two sample games, from your carrier_decisions telemetry):
 - The runner's deadline (travel + window, fixed at admission) expires at the meet itself: 14 of 18 mesh runs ended 'deadline'; in 11 of them the closest approach was within 10 ms of the run's end (so the runner was still closing when his commitment expired); 10 of 18 mesh runs had no read at all.
 Diagnosis: decision cadence (~300 ms) is coarser than the exchange (~140 ms), and neither side holds the mesh until it happens.
 Owner direction (DreLen): what matters is that the read handoff works and is useful when it is set up; freelance volume is not a target (it may matter most in scripted plays from scrimmage, a later block).
-Lead aftermath probe (3 RB-3.48b games, 60 handoffs): receivers moving at ≥ 25% of top speed at the catch gained a median 13.6 m; slower receivers 4.2 m (pass catch 5.3 m). 42 of 60 receivers were below 25% at the catch, although the carrier's read believed the runner in stride.
+Lead aftermath probe (3 RB-3.48b games, 60 handoffs): receivers moving at ≥ 25% of top speed at the catch gained a median 13.6 m; slower receivers 4.2 m (pass catch 5.3 m). 42 of 60 receivers were below 25% at the catch, although a give is only chosen when the carrier believes the runner is in stride.
 
 BASE
 codex/rb-3-48c from codex/rb-3-48b @ dda97abeeffb2a5eb8acd167d95b4e24bdc5a35d. FINAL3_K10 stays byte-identical; only `read_handoff` behaviour changes (re-pin FINAL3_K10_RH).
