@@ -55,7 +55,7 @@ def samples(game):
         yield call['bucket'], points, handover(i)
 
 
-def build(games):
+def build(games, source_run=None):
     targets = defaultdict(list)
     calls = []
     next_snaps = []
@@ -83,6 +83,7 @@ def build(games):
                 matrix[i,keys.index(after)] += 1/len(targets[b])
     values = dict(zip(keys,map(float,np.linalg.solve(matrix,rhs))))
     rewards = defaultdict(list)
+    joint = defaultdict(list)
     for row, following in zip(calls,next_snaps,strict=True):
         b, result, team = row['bucket'], row['result'], row['team']
         points = result['points']
@@ -91,14 +92,64 @@ def build(games):
         # in this period. Never carry a value over an intermission.
         if following and following['restart_id'].split('/')[0]==row['restart_id'].split('/')[0]:
             reward += (1 if following['team']==team else -1)*values[following['bucket']]
+        if source_run:
+            joint[b,tuple(row['offence'][:2]),tuple(row['defence'])].append(reward)
         for side in ('offence','defence'):
             rewards[b,side,tuple(row[side])].append(reward)
-    return dict(schema='atlas-league/1', games=sorted(ids), snaps=len(calls),
+    table = dict(schema='atlas-league/1', games=sorted(ids), snaps=len(calls),
                 epv={b:dict(n=len(targets[b]), epv=values[b], net_points=rhs[i])
                      for i,b in enumerate(keys)},
                 rewards=[dict(bucket=b,side=side,call=call,n=len(xs),mean=mean(xs),
                               variance=variance(xs) if len(xs)>1 else None)
                          for (b,side,call),xs in sorted(rewards.items())])
+
+
+    if source_run:
+        table.update(schema='atlas-league/2', source_run=str(source_run),
+                     pool_weight=POOL, joint=matchups(joint))
+    return table
+
+
+POOL = 5
+
+
+def matchups(joint):
+    """Independent marginal multipliers on exp(reward), then back to points."""
+    buckets = defaultdict(list)
+    bands = defaultdict(list)
+    cells = defaultdict(list)
+    for (b,o,d), xs in sorted(joint.items()):
+        band = b.rsplit('/',1)[0]
+        for key in ((None,None),(o,None),(None,d)):
+            buckets[b,key].extend(xs)
+            bands[band,key].extend(xs)
+        cells[band,o,d].extend(xs)
+
+    def blend(xs, base):
+        return (sum(xs)+POOL*base)/(len(xs)+POOL)
+
+    rows = []
+    for b in sorted({key[0] for key in joint}):
+        band = b.rsplit('/',1)[0]
+        population = bands[band,(None,None)]
+        band_var = variance(population) if len(population)>1 else 0.
+        def marginal(key):
+            group = bands[band,key]
+            return blend(buckets[b,key], mean(group or population))
+        base = marginal((None,None))
+        for o in sorted({o for g,o,d in cells if g==band}):
+            for d in sorted({d for g,a,d in cells if g==band}):
+                xs = joint.get((b,o,d),[])
+                n = len(xs)
+                independent = marginal((o,None)) + marginal((None,d)) - base
+                raw_var = variance(xs) if n>1 else None
+                df = max(n-1,0)
+                obs_var = (df*(raw_var or 0.)+POOL*band_var)/(df+POOL)
+                rows.append(dict(bucket=b,offence=o,defence=d,n=n,
+                                 mean=mean(xs) if n else None,variance=raw_var,
+                                 independent=independent,prior=blend(xs,independent),
+                                 observation_variance=obs_var))
+    return rows
 
 
 def read(folder):
@@ -111,5 +162,6 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--source-run',help='produce a v2 matchup prior with this source run ID')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(build(read(args.folder)),indent=2,sort_keys=True)+'\n')
+    args.output.write_text(json.dumps(build(read(args.folder),args.source_run),indent=2,sort_keys=True)+'\n')

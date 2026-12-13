@@ -94,7 +94,7 @@ class RulebookPort(NativePort):
         self.m.e.rb_port=self
         if 'play_calls' in self.paired_fixes:
             from .atlas import Atlas
-            self.atlas = Atlas(seed)
+            self.atlas = Atlas(seed, self.paired_fixes)
         if self.attr:
             self.m.e.rb_designated={team:{role:tuple(q.id for q in self.m.s.players.values() if q.team==team and q.role==role)
                                          for role in ('keeper','archer')} for team in ('A','B')}
@@ -187,6 +187,8 @@ class RulebookPort(NativePort):
             rotation.advance(now, live, active)
             rotation.rotate()
         atlas = getattr(self,'atlas',None)
+        if atlas and atlas.deferred:
+            atlas.end_period(s)
         if atlas and atlas.pending:
             atlas.advance(e)
             if atlas.pending is None:

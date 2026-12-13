@@ -96,7 +96,7 @@ def end_reason(reason, points, changed):
 
 
 class Atlas:
-    def __init__(self, seed):
+    def __init__(self, seed, switches=()):
         self.coaches = {t:RandomCoach() for t in TEAMS}
         self.streams = {t:stream(seed,t) for t in TEAMS}
         self.mirrors = dict.fromkeys(TEAMS, 'N')
@@ -104,11 +104,43 @@ class Atlas:
         self.records = []
         self.pending = None
         self.arrows = {}
+        self.adaptive = 'atlas_adaptive' in switches
+        self.deferred = None
+        if self.adaptive:
+            from .adaptive import AdaptiveCoach, load
+            cells, self.epv = load()
+            adaptive_side = 'A' if seed%2 else 'B'
+            for t in TEAMS:
+                if 'atlas_split' not in switches or t==adaptive_side:
+                    self.coaches[t] = AdaptiveCoach(cells)
+
+    def settle(self, following=None):
+        """The reward after a toss becomes public at the next snap or period end."""
+        row, views = self.deferred
+        self.deferred = None
+        team = row['team']
+        points = row['result']['points']
+        reward = points[team]-points['B' if team=='A' else 'A']-self.epv[row['bucket']]
+        if following and following['period']==row['period']:
+            reward += (1 if following['team']==team else -1)*self.epv[following['bucket']]
+        row['reward'] = reward
+        cell = row['bucket'],row['offence'][:2],row['defence']
+        for t in TEAMS:
+            role = 'offence' if t==team else 'defence'
+            self.coaches[t].observe(views[t],row[role],dict(cell=cell,reward=reward))
+
+    def end_period(self, state):
+        if self.deferred and (state.period!=self.deferred[0]['period'] or state.phase.value=='final'):
+            self.settle()
+
 
     def start(self, e, attackers, defenders, sid, rid, half):
         s, r = e.s, e.s.restart
         team, other = r.team, s.other(r.team)
         sides = (team, other)
+        if self.deferred:
+            self.settle(dict(period=s.period,team=team,
+                             bucket=bucket(r.kind,abs(s.attack_goal(team)-r.x),s.tackle_count)))
         self.views = {t:public_state(e,t,self.history) for t in sides}
         v = self.views[team]
         legal = book.legal_calls(r.kind,v.distance,e.rb_port.paired_fixes)
@@ -139,6 +171,16 @@ class Atlas:
                             offence=attack, defence=defence,
                             codex_proposed=dict(offence=book.OFFENCE[attack[1]].codex_proposed,
                                                 defence=book.DEFENCE[defence[0]].codex_proposed))
+        if self.adaptive:
+            cell = self.pending['bucket'],attack[:2],defence
+            coaching = self.pending['coaching'] = {}
+            for t in sides:
+                coach = self.coaches[t]
+                if isinstance(coach,RandomCoach):
+                    coaching[t] = dict(policy='random')
+                else:
+                    post = coach.cells[cell]
+                    coaching[t] = dict(coach.last,posterior_mean=post.mean,n=post.n)
         self.cursor = len(e.log)
         self.ledger_cursor = len(e.possession.ledger)
         self.loss = None
@@ -184,7 +226,13 @@ class Atlas:
                               end_reason(reason,points,nxt and nxt['team']!=team)))
         row['result'] = result
         self.records.append(row)
-        self.history.append(json.dumps(row,sort_keys=True,separators=(',',':')))
-        for t, role in ((team,'offence'),(s.other(team),'defence')):
-            self.coaches[t].observe(self.views[t],row[role],json.loads(self.history[-1])['result'])
+        public = {k:v for k,v in row.items() if k!='coaching'}
+        self.history.append(json.dumps(public,sort_keys=True,separators=(',',':')))
+        if self.adaptive:
+            self.deferred = row,self.views
+            if not nxt or nxt['bucket']:
+                self.settle(dict(nxt,period=row['period']) if nxt else None)
+        else:
+            for t, role in ((team,'offence'),(s.other(team),'defence')):
+                self.coaches[t].observe(self.views[t],row[role],json.loads(self.history[-1])['result'])
         self.pending = None
