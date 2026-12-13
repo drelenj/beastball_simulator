@@ -31,12 +31,13 @@ Bands: > 60 m, 40–60, 20–40, 10–20, ≤ 10 m. Tackle count 0/1/2. Snap-40 
 Late-game score/clock state is NOT in v0 (the objective is points, not win probability; see §8).
 
 ## 5. How a call is scored (reward)
-Expected points (EPV), the gridiron standard. A league EPV table gives the expected net points of the
-team snapping from a bucket (its own next points minus the opponent's until possession returns is too
-long a horizon; v0 uses the possessing team's points to the end of the possession, minus the opponent's
-EPV of the possession it hands over). Reward of a call =
-  points scored on the play + EPV(state of the offence's next snap, if it keeps the ball)
-  − EPV(opponent's next snap, if possession changes) − EPV(state at this snap).
+Expected points (EPV), the gridiron standard. A league table gives EPV(bucket): the mean net points
+of the team snapping from that bucket, counted to the end of its possession, minus the EPV of the
+possession it then hands the opponent. Reward of a call =
+  points scored on the play
+  + EPV(offence's next snap)            if the offence keeps the ball
+  − EPV(opponent's next snap)           if possession changes
+  − EPV(this snap).
 The defence's reward is the negative. Per-play credit, not per-drive, so a good call in a failed drive
 still learns.
 
