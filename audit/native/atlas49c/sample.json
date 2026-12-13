@@ -1,0 +1,383 @@
+{
+  "ar": {
+    "different": {
+      "defence": 50,
+      "offence": 138
+    },
+    "score": {
+      "A": 86,
+      "B": 73
+    },
+    "seed": 1,
+    "snaps": 213
+  },
+  "eb": [
+    {
+      "different": {
+        "defence": 55,
+        "offence": 129
+      },
+      "score": {
+        "A": 58,
+        "B": 84
+      },
+      "seed": 1,
+      "snaps": 212
+    },
+    {
+      "different": {
+        "defence": 41,
+        "offence": 109
+      },
+      "score": {
+        "A": 58,
+        "B": 85
+      },
+      "seed": 2,
+      "snaps": 199
+    }
+  ],
+  "one_and_four_sha256": {
+    "1": "0ecbc287cbc7698fef4ecd3ad6947ebffccb90978ed9ae8eaf728c5cea33fb7b",
+    "2": "3e943c3a7172147860269dbd178e8d4f253a0d46ebbaaa2279ee9db1be5c880f",
+    "3": "14da50911d00532647a9a6db44d2a468a1c393908f6758f92d6b91652b5e4186",
+    "4": "10c54a34b3777623038c8ffee33869f36b3612d30e63a2c7a22d306767c69b0a"
+  },
+  "pc": [
+    {
+      "counts": {
+        "BLOCK": 19,
+        "CROSS": 10,
+        "FLOOD": 12,
+        "FREE": 22,
+        "JET": 4,
+        "LANE_IS": 23,
+        "LANE_IW": 13,
+        "LANE_OS": 13,
+        "LANE_OW": 18,
+        "QUICK": 11,
+        "READ": 14,
+        "VERT": 16,
+        "clock": 17,
+        "def_BASE_ZONE": 29,
+        "def_FREE": 60,
+        "def_MAN": 52,
+        "def_ZONE_DROP": 34,
+        "give": 6,
+        "handoffs_coordinated": 1,
+        "handoffs_opportunity": 28,
+        "handoffs_planned": 10,
+        "keep": 5,
+        "mesh": 14,
+        "on_time": 14,
+        "other": 3,
+        "planned_complete": 6,
+        "planned_start": 6,
+        "read_decision": 14,
+        "secure": 14
+      },
+      "fallbacks": {
+        "BASE_ZONE/ARCHER_DEFAULT/unavailable_slots": 1,
+        "BUNCH/CROSS/N/unavailable_slots": 1,
+        "BUNCH/FLOOD/M/unavailable_slots": 1,
+        "BUNCH/FREE/M/unavailable_slots": 1,
+        "BUNCH/LANE_OS/M/unavailable_slots": 1,
+        "BUNCH/LANE_OW/M/unavailable_slots": 1,
+        "BUNCH/QUICK/M/unavailable_slots": 2,
+        "BUNCH/READ/M/unavailable_slots": 1,
+        "BUNCH/VERT/M/unavailable_slots": 1,
+        "FREE/ARCHER_DEFAULT/unavailable_slots": 1,
+        "MAN/ARCHER_DEFAULT/unavailable_slots": 6,
+        "ZONE_DROP/ARCHER_DEFAULT/unavailable_slots": 1
+      },
+      "score": {
+        "A": 57,
+        "B": 86
+      },
+      "seed": 1,
+      "snaps": 175
+    },
+    {
+      "counts": {
+        "BLOCK": 15,
+        "CROSS": 18,
+        "FLOOD": 22,
+        "FREE": 19,
+        "JET": 2,
+        "LANE_IS": 19,
+        "LANE_IW": 19,
+        "LANE_OS": 17,
+        "LANE_OW": 18,
+        "QUICK": 19,
+        "READ": 15,
+        "VERT": 10,
+        "clock": 18,
+        "def_BASE_ZONE": 30,
+        "def_FREE": 57,
+        "def_MAN": 63,
+        "def_ZONE_DROP": 43,
+        "give": 6,
+        "handoffs_coordinated": 2,
+        "handoffs_opportunity": 22,
+        "handoffs_planned": 7,
+        "keep": 5,
+        "mesh": 15,
+        "on_time": 15,
+        "other": 4,
+        "planned_complete": 6,
+        "planned_start": 6,
+        "read_decision": 15,
+        "secure": 15
+      },
+      "fallbacks": {},
+      "score": {
+        "A": 51,
+        "B": 91
+      },
+      "seed": 2,
+      "snaps": 193
+    },
+    {
+      "counts": {
+        "BLOCK": 18,
+        "CROSS": 17,
+        "FLOOD": 22,
+        "FREE": 23,
+        "JET": 4,
+        "LANE_IS": 19,
+        "LANE_IW": 18,
+        "LANE_OS": 15,
+        "LANE_OW": 16,
+        "QUICK": 23,
+        "READ": 14,
+        "VERT": 15,
+        "clock": 14,
+        "def_BASE_ZONE": 38,
+        "def_FREE": 63,
+        "def_MAN": 64,
+        "def_ZONE_DROP": 39,
+        "give": 5,
+        "handoffs_coordinated": 2,
+        "handoffs_opportunity": 23,
+        "handoffs_planned": 8,
+        "keep": 5,
+        "mesh": 14,
+        "on_time": 14,
+        "other": 4,
+        "planned_complete": 5,
+        "planned_start": 5,
+        "read_decision": 14,
+        "secure": 14
+      },
+      "fallbacks": {},
+      "score": {
+        "A": 59,
+        "B": 95
+      },
+      "seed": 3,
+      "snaps": 204
+    },
+    {
+      "counts": {
+        "BLOCK": 17,
+        "CROSS": 20,
+        "FLOOD": 14,
+        "FREE": 24,
+        "JET": 4,
+        "LANE_IS": 16,
+        "LANE_IW": 18,
+        "LANE_OS": 16,
+        "LANE_OW": 16,
+        "QUICK": 15,
+        "READ": 9,
+        "VERT": 18,
+        "clock": 14,
+        "def_BASE_ZONE": 23,
+        "def_FREE": 70,
+        "def_MAN": 68,
+        "def_ZONE_DROP": 26,
+        "give": 7,
+        "handoffs_coordinated": 1,
+        "handoffs_opportunity": 24,
+        "handoffs_planned": 11,
+        "keep": 1,
+        "mesh": 9,
+        "on_time": 9,
+        "other": 1,
+        "planned_complete": 7,
+        "planned_start": 7,
+        "read_decision": 9,
+        "secure": 9
+      },
+      "fallbacks": {
+        "BASE_ZONE/ARCHER_DEFAULT/unavailable_slots": 3,
+        "BUNCH/BLOCK/N/unavailable_slots": 1,
+        "BUNCH/CROSS/M/unavailable_slots": 1,
+        "BUNCH/CROSS/N/unavailable_slots": 1,
+        "BUNCH/FREE/N/unavailable_slots": 1,
+        "BUNCH/LANE_IS/M/unavailable_slots": 1,
+        "BUNCH/LANE_IS/N/unavailable_slots": 1,
+        "BUNCH/LANE_OS/N/unavailable_slots": 1,
+        "BUNCH/QUICK/M/unavailable_slots": 1,
+        "BUNCH/READ/N/unavailable_slots": 1,
+        "BUNCH/VERT/M/unavailable_slots": 2,
+        "FREE/ARCHER_DEFAULT/unavailable_slots": 4,
+        "MAN/ARCHER_DEFAULT/unavailable_slots": 2,
+        "ZONE_DROP/ARCHER_DEFAULT/unavailable_slots": 2
+      },
+      "score": {
+        "A": 77,
+        "B": 74
+      },
+      "seed": 4,
+      "snaps": 187
+    }
+  ],
+  "per_team_game": {
+    "BLOCK": {
+      "mean": 8.625,
+      "se": 0.42695628191498325,
+      "total": 69
+    },
+    "CROSS": {
+      "mean": 8.125,
+      "se": 1.087332362558324,
+      "total": 65
+    },
+    "FLOOD": {
+      "mean": 8.75,
+      "se": 1.3149778198382918,
+      "total": 70
+    },
+    "FREE": {
+      "mean": 11.0,
+      "se": 0.5400617248673217,
+      "total": 88
+    },
+    "JET": {
+      "mean": 1.75,
+      "se": 0.25,
+      "total": 14
+    },
+    "LANE_IS": {
+      "mean": 9.625,
+      "se": 0.7180703308172536,
+      "total": 77
+    },
+    "LANE_IW": {
+      "mean": 8.5,
+      "se": 0.67700320038633,
+      "total": 68
+    },
+    "LANE_OS": {
+      "mean": 7.625,
+      "se": 0.42695628191498325,
+      "total": 61
+    },
+    "LANE_OW": {
+      "mean": 8.5,
+      "se": 0.28867513459481287,
+      "total": 68
+    },
+    "QUICK": {
+      "mean": 8.5,
+      "se": 1.2909944487358056,
+      "total": 68
+    },
+    "READ": {
+      "mean": 6.5,
+      "se": 0.67700320038633,
+      "total": 52
+    },
+    "VERT": {
+      "mean": 7.375,
+      "se": 0.8508574106942557,
+      "total": 59
+    },
+    "clock": {
+      "mean": 7.875,
+      "se": 0.5153882032022076,
+      "total": 63
+    },
+    "def_BASE_ZONE": {
+      "mean": 15.0,
+      "se": 1.541103500742244,
+      "total": 120
+    },
+    "def_FREE": {
+      "mean": 31.25,
+      "se": 1.3919410907075054,
+      "total": 250
+    },
+    "def_MAN": {
+      "mean": 30.875,
+      "se": 1.7123935490028765,
+      "total": 247
+    },
+    "def_ZONE_DROP": {
+      "mean": 17.75,
+      "se": 1.8314384146529925,
+      "total": 142
+    },
+    "give": {
+      "mean": 3.0,
+      "se": 0.2041241452319315,
+      "total": 24
+    },
+    "handoffs_coordinated": {
+      "mean": 0.75,
+      "se": 0.14433756729740643,
+      "total": 6
+    },
+    "handoffs_opportunity": {
+      "mean": 12.125,
+      "se": 0.6574889099191459,
+      "total": 97
+    },
+    "handoffs_planned": {
+      "mean": 4.5,
+      "se": 0.45643546458763845,
+      "total": 36
+    },
+    "keep": {
+      "mean": 2.0,
+      "se": 0.5,
+      "total": 16
+    },
+    "mesh": {
+      "mean": 6.5,
+      "se": 0.67700320038633,
+      "total": 52
+    },
+    "on_time": {
+      "mean": 6.5,
+      "se": 0.67700320038633,
+      "total": 52
+    },
+    "other": {
+      "mean": 1.5,
+      "se": 0.3535533905932738,
+      "total": 12
+    },
+    "planned_complete": {
+      "mean": 3.0,
+      "se": 0.2041241452319315,
+      "total": 24
+    },
+    "planned_start": {
+      "mean": 3.0,
+      "se": 0.2041241452319315,
+      "total": 24
+    },
+    "read_decision": {
+      "mean": 6.5,
+      "se": 0.67700320038633,
+      "total": 52
+    },
+    "secure": {
+      "mean": 6.5,
+      "se": 0.67700320038633,
+      "total": 52
+    }
+  }
+}

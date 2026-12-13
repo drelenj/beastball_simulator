@@ -79,6 +79,26 @@
     "trace_hash": "beef7e3406474559f640c75e661321f5a60fb3c94f974ce5e0683b193a4180ef",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
+  "FINAL4_K10_ATLAS_EB": {
+    "config_digest": "10a164b47bda3d64ce07cb7b1e646bf0b132aa7ef78588c7c7befb498dcae418",
+    "score": {
+      "A": 58,
+      "B": 84
+    },
+    "state_hash": "48922caab1b5d0e7738520a5705da32d3c6e31d8040d5a3e4137da5b86fee3a0",
+    "trace_hash": "6f9714ad77a3cf41a158e0881b83e2ecc1a2fa129736ffe05be8ac11a0210ee6",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
+  "FINAL4_K10_ATLAS_EB_AR": {
+    "config_digest": "2e8998275ce17959ea43c2a389b38a7157bfe6b7c33fdf7e6e5b3ec4035d85b2",
+    "score": {
+      "A": 86,
+      "B": 73
+    },
+    "state_hash": "27b6e5e00b396e6287e8a68b00ab21db277b13ab9a46fa928f7c6c067e05e556",
+    "trace_hash": "3955780ad06fdcd1e4d8f8f73badf0cc4a480ad01608ebc4ae8fdb20b69fa781",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
   "FINAL4_K10_PC": {
     "config_digest": "c6852696b06e11632a4fa7bcc1b726c876b7e6f4b2b826ec854b3702f7a71076",
     "score": {
@@ -87,6 +107,16 @@
     },
     "state_hash": "533b956fad9487bac7097012d2bc38a66c0c38164a7ee119b344be8ee7d79dc6",
     "trace_hash": "53debe5786b8fa0716234382ac9cedbe2627dfb76de81cd9ab0659d3fae5684c",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
+  "FINAL4_K10_PC2": {
+    "config_digest": "ca4d510ee6c24122cfb849bab6600e67c786f00999ee24ba2036695a3213ae89",
+    "score": {
+      "A": 57,
+      "B": 86
+    },
+    "state_hash": "10951284493a978cdaa6c38bf887e9b2cb641a9334111a2ebb7a44b375803b3a",
+    "trace_hash": "ebf32e27357a4ede183063e0a5f852a262ccdd9eb6b66744d468cdaff8ccd5c1",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   }
 }
