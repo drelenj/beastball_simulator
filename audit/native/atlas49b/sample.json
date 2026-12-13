@@ -1,0 +1,146 @@
+{
+  "games": [
+    {
+      "arrows_fired": 28,
+      "calls": 194,
+      "config_digest": "82515339b78121a848700db656502d28683f2ac8208a9c8f215b9037198e5f28",
+      "defence_different": 80,
+      "fallbacks": 0,
+      "freezes": 20,
+      "handoffs": 28,
+      "handoffs_coordinated": 2,
+      "handoffs_opportunity": 22,
+      "handoffs_planned": 4,
+      "invariants": "passed",
+      "offence_different": 162,
+      "play_clock": 18,
+      "score": {
+        "A": 51,
+        "B": 54
+      },
+      "seed": 1,
+      "state_hash": "c3bc79eb9adeae608d3a845af00adb8bbf63ab5c3d42f4767166d26987a66564",
+      "status": "final",
+      "steps": 31410,
+      "trace_hash": "f496ffef4dbb4b09f63022e40b35ee99b6582ac5c7052951ac6fe05dc407318e"
+    },
+    {
+      "arrows_fired": 41,
+      "calls": 223,
+      "config_digest": "82515339b78121a848700db656502d28683f2ac8208a9c8f215b9037198e5f28",
+      "defence_different": 98,
+      "fallbacks": 0,
+      "freezes": 21,
+      "handoffs": 15,
+      "handoffs_coordinated": 0,
+      "handoffs_opportunity": 15,
+      "handoffs_planned": 0,
+      "invariants": "passed",
+      "offence_different": 182,
+      "play_clock": 17,
+      "score": {
+        "A": 64,
+        "B": 71
+      },
+      "seed": 2,
+      "state_hash": "234d3d3bb6a4b8691b87802e3b1c4471333a677f2fd78dcf9d60d58a2b93e4dc",
+      "status": "final",
+      "steps": 30729,
+      "trace_hash": "db312c6993f4b7ea951b91d55e2b864dac83149bcf9b82ec64e433b095ef3c79"
+    },
+    {
+      "arrows_fired": 35,
+      "calls": 203,
+      "config_digest": "82515339b78121a848700db656502d28683f2ac8208a9c8f215b9037198e5f28",
+      "defence_different": 98,
+      "fallbacks": 0,
+      "freezes": 18,
+      "handoffs": 15,
+      "handoffs_coordinated": 0,
+      "handoffs_opportunity": 13,
+      "handoffs_planned": 2,
+      "invariants": "passed",
+      "offence_different": 168,
+      "play_clock": 17,
+      "score": {
+        "A": 37,
+        "B": 75
+      },
+      "seed": 3,
+      "state_hash": "df2f4f6fb87aaa2f2a2b2938290eb7cde1430b693c0fe70e83b5c27e2592abb2",
+      "status": "final",
+      "steps": 30447,
+      "trace_hash": "aac3ef10ade03ae7b45641ccc9fc2909ede24c71c308c6d51bb919baf1021afc"
+    },
+    {
+      "arrows_fired": 35,
+      "calls": 228,
+      "config_digest": "82515339b78121a848700db656502d28683f2ac8208a9c8f215b9037198e5f28",
+      "defence_different": 118,
+      "fallbacks": 0,
+      "freezes": 20,
+      "handoffs": 28,
+      "handoffs_coordinated": 2,
+      "handoffs_opportunity": 23,
+      "handoffs_planned": 3,
+      "invariants": "passed",
+      "offence_different": 180,
+      "play_clock": 17,
+      "score": {
+        "A": 59,
+        "B": 120
+      },
+      "seed": 4,
+      "state_hash": "58eeaa99d5c2fe6cc203fc8a17ad9dd1168e92f76cb6e04ea8e6fc7df70cb8fd",
+      "status": "final",
+      "steps": 31011,
+      "trace_hash": "b0dc431abbf3fd837d9f6c39bbe0bc56ab9d7665379c9ffcece71fad20d90f3f"
+    }
+  ],
+  "per_team_game": {
+    "arrows_fired": {
+      "mean": 17.375,
+      "se": 1.3287682265918312
+    },
+    "calls": {
+      "mean": 106.0,
+      "se": 4.036293679437445
+    },
+    "defence_different": {
+      "mean": 49.25,
+      "se": 3.881043674065006
+    },
+    "fallbacks": {
+      "mean": 0.0,
+      "se": 0.0
+    },
+    "freezes": {
+      "mean": 9.875,
+      "se": 0.3145764348029479
+    },
+    "handoffs": {
+      "mean": 10.75,
+      "se": 1.8763883748662837
+    },
+    "handoffs_coordinated": {
+      "mean": 0.5,
+      "se": 0.28867513459481287
+    },
+    "handoffs_opportunity": {
+      "mean": 9.125,
+      "se": 1.2479149276559949
+    },
+    "handoffs_planned": {
+      "mean": 1.125,
+      "se": 0.42695628191498325
+    },
+    "offence_different": {
+      "mean": 86.5,
+      "se": 2.3979157616563596
+    },
+    "play_clock": {
+      "mean": 8.625,
+      "se": 0.125
+    }
+  }
+}
