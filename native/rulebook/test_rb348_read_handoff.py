@@ -306,6 +306,47 @@ def test_mesh_uses_a_called_acceleration_forecast_and_read_uses_observed_speed()
     assert 'read_handoff' not in record
 
 
+def test_called_mesh_is_not_offered_if_reflex_time_exceeds_time_to_meet():
+    view, belief = mesh_scene()
+    call = replace(view.read_run_calls[0], exchange_ms=1250, exchange=(51.25,50.))
+    view = replace(view, read_run_calls=(call,))
+    forecast = RH.forecast_call(view, call, belief.tracks[0], belief.tracks)
+    assert forecast.failure is None
+    assert RH.schedule_mesh(view,'A1',250).read_ms > call.exchange_ms
+    menu,_ = carrier_menu(view,belief)
+    assert 'mesh:A1' not in menu
+    assert RH.call_offer_failure(view,forecast) == 'read_after_meet'
+
+
+def test_run_uses_delivered_catch_cue_and_still_ends_on_the_next_release():
+    from types import SimpleNamespace
+    from .read_ball import ReadBallSignals
+
+    view, carrier, rival, _ = committed_view()
+    view = replace(view,signals=replace(view.signals,ball_status='pass_in_flight'))
+    commit = view.read_run
+    signals = ReadBallSignals(200)
+    frame = SimpleNamespace(captured_ms=750,read_ball=('passed',None))
+    log = [
+        dict(id=1,event='release',t_ms=720,ball_mode='passed',carrier=None),
+        dict(id=2,event='control',t_ms=800,ball_mode='carried',carrier=carrier.entity),
+        dict(id=3,event='release',t_ms=850,ball_mode='passed',carrier=None),
+    ]
+    signals.advance(log,999)
+    before_delivery = replace(view,delivered_ms=999,read_ball_cue=signals.cue(frame))
+    assert RH.continue_run(before_delivery,commit,carrier.entity,(carrier,rival)) == (None,'ball_released')
+    signals.advance(log,1000)
+    after_catch = replace(view,read_ball_cue=signals.cue(frame))
+    kept,reason = RH.continue_run(after_catch,commit,carrier.entity,(carrier,rival))
+    assert kept is not None and reason is None
+    # A frame during the direct-possession threshold can still say "pass".
+    threshold_frame = SimpleNamespace(captured_ms=810,read_ball=('carried',carrier.entity))
+    assert RH.run_release_status(replace(view,read_ball_cue=signals.cue(threshold_frame)),commit) == 'superseded'
+    signals.advance(log,1050)
+    after_release = replace(view,delivered_ms=1050,read_ball_cue=signals.cue(frame))
+    assert RH.continue_run(after_release,commit,carrier.entity,(carrier,rival)) == (None,'ball_released')
+
+
 @pytest.mark.parametrize(('technique','kind'), [('jet_handoff','planned'), ('read_handoff','opportunity')])
 def test_completion_keeps_kind_for_pending_exchanges_without_saved_tag(technique, kind):
     from .test_rb317 import live

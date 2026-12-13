@@ -77,6 +77,8 @@ def main():
     pooled_gives = []
     pooled_calls = []
     pooled_forecasts = []
+    pooled_read_samples = []
+    pooled_release_records = []
     has_mesh_records = False
     has_run_records = False
     for game in ('ga-s01', 'ga-s02'):
@@ -124,6 +126,13 @@ def main():
             assert sum(row['mesh_chosen'] for row in records) == counts.get('mesh_chosen',0), game
             pooled_forecasts.extend(records)
             result[game]['called_forecasts'] = forecast_summary(records)
+        if 'run_ball_status' in one:
+            assert one['run_ball_status'] == four['run_ball_status'], game
+            releases = one['run_ball_status']
+            reads = mesh_read_samples(one['mesh_runs'])
+            result[game].update(run_ball_status=release_summary(releases), mesh_read_samples=reads)
+            pooled_read_samples.extend(reads)
+            pooled_release_records.extend(releases)
     if has_run_records:
         result['pooled_run_by_distribution'] = distribution(pooled)
     if has_mesh_records:
@@ -132,6 +141,10 @@ def main():
         result['pooled_run_calls'] = call_summary(pooled_calls)
     if pooled_forecasts:
         result['pooled_called_forecasts'] = forecast_summary(pooled_forecasts)
+    if pooled_read_samples:
+        result['pooled_mesh_read_accuracy'] = read_accuracy(pooled_read_samples)
+    if pooled_release_records:
+        result['pooled_run_ball_status'] = release_summary(pooled_release_records)
     print(json.dumps(result, indent=2, sort_keys=True))
 
 
@@ -192,6 +205,56 @@ def forecast_summary(records):
         **{key: percentiles([row[key] for row in records if row[key] is not None])
            for key in ('speed_share', 'relative_mps', 'gap_m')},
     )
+
+
+def mesh_read_samples(meshes):
+    rows = []
+    for mesh in meshes:
+        assert mesh['scheduled_read_ms'] <= mesh['forecast_meet_ms'], mesh
+        if mesh['read_decision_ms'] is None:
+            continue
+        sample = mesh['at_read']
+        assert sample['t_ms'] == mesh['read_decision_ms'], mesh
+        rows.append(dict(carrier=mesh['carrier'], runner=mesh['runner'], call_id=mesh['call_id'],
+                         outcome=mesh['outcome'], eligible=mesh['actual_read_ms'] is not None,
+                         scheduled_ms=mesh['scheduled_read_ms'], forecast=mesh['forecast_at_read'],
+                         **sample))
+    return rows
+
+
+def read_accuracy(rows):
+    result = {}
+    for witness in ('forecast','believed','true'):
+        result[witness] = {}
+        for metric in ('speed_share','relative_mps','gap_m'):
+            values = [row[witness][metric] for row in rows
+                      if row[witness] is not None and row[witness][metric] is not None]
+            result[witness][metric] = dict(n=len(values), p10_p50_p90=percentiles(values))
+    return result
+
+
+def release_summary(rows):
+    counts = Counter()
+    for row in rows:
+        if row['true_ball_mode'] in ('passed','shot','loose'):
+            evidence = 'genuine_flight_or_loose'
+        elif row['true_holder'] == row['carrier']:
+            signal = row['signal']
+            captured = signal['captured_ms'] if signal else None
+            due = signal['delivery_due_ms'] if signal else None
+            secured = row['true_control_ms']
+            if None in (captured, due, secured):
+                evidence = 'held_timing_unknown'
+            elif secured + due - captured > row['t_ms']:
+                evidence = 'catch_within_latency'
+            elif secured > captured:
+                evidence = 'catch_after_frame'
+            else:
+                evidence = 'already_held_at_frame'
+        else:
+            evidence = 'other_ball_state'
+        counts[f"{row['source']}/{row['outcome']}/{evidence}"] += 1
+    return dict(records=len(rows), categories=counts)
 
 
 def coordination_summary(game):

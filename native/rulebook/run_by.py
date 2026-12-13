@@ -1,7 +1,9 @@
 """Observation-only witnesses for admitted run-by commands."""
 from math import hypot
 
-from native.read_handoff import call_offer_failure, closest_time, diagnosis, forecast_call, stride
+from native.read_handoff import (body_sizes, call_offer_failure, called_motion, closest_time,
+                                 current_call, diagnosis, forecast_call, stride, top_speed)
+from native.turnovers import projected
 
 
 def sample(state, runner, carrier):
@@ -33,12 +35,58 @@ class RunByLog:
         self.finished_gives = []
         self.movements = {}
         self.called_forecasts = []
+        self.ball_status_records = []
 
-    def start_mesh(self, carrier, commit):
-        self.meshes[carrier] = dict(carrier=carrier, runner=commit.runner,
+    def start_mesh(self, view, belief, commit):
+        call = current_call(view, commit.runner)
+        runner = self.fresh_tracks(view, belief).get(commit.runner)
+        forecast = called_motion(view, call, runner, commit.read_ms)
+        self.meshes[view.athlete] = dict(carrier=view.athlete, runner=commit.runner,
                                     chosen_ms=commit.chosen_ms, forecast_meet_ms=commit.meet_ms,
                                     scheduled_read_ms=commit.read_ms, call_id=commit.call_id,
-                                    path='called' if commit.call_id else 'immediate')
+                                    path='called', forecast_at_read=dict(
+                                        speed_share=forecast.speed_share,
+                                        relative_mps=forecast.relative_mps,
+                                        gap_m=forecast.meet.gap if forecast.meet else None))
+
+    @staticmethod
+    def fresh_tracks(view, belief):
+        return {t.entity:t for t in belief.tracks
+                if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms}
+
+    def mesh_read_sample(self, state, view, belief):
+        mesh = self.meshes[view.athlete]
+        runner = self.fresh_tracks(view, belief).get(mesh['runner'])
+        believed = None
+        if runner is not None and view.body is not None:
+            x, y = projected(runner, view)
+            _, height = body_sizes(view, runner.entity)
+            gap = hypot(x-view.x, y-view.y, .62*(height-view.body.height))
+            speed, relative = stride(runner.vx, runner.vy, view.body.vx, view.body.vy)
+            believed = dict(speed_share=speed/top_speed(view,runner), relative_mps=relative, gap_m=gap)
+        _, gap, motion = sample(state, mesh['runner'], view.athlete)
+        speed, relative = stride(*motion)
+        mesh['at_read'] = dict(
+            t_ms=state.now, believed=believed, true=dict(
+                speed_share=speed/state.players[mesh['runner']].a.maximum_speed,
+                relative_mps=relative, gap_m=hypot(*gap)),
+        )
+
+    def runner_view(self, state, view, commit, outcome, last_event):
+        signal = dict(status=view.signals.ball_status, captured_ms=view.read_ball_frame_ms,
+                      delivery_due_ms=view.read_ball_due_ms, view_delivered_ms=view.delivered_ms,
+                      cue=view.read_ball_cue)
+        if view.athlete in self.active:
+            self.active[view.athlete]['last_signal'] = signal
+        if outcome:
+            ball = state.ball
+            self.ball_status_records.append(dict(
+                source='decision', outcome=outcome, run_id=commit.call_id,
+                runner=view.athlete, carrier=commit.carrier, t_ms=state.now,
+                signal=signal, true_ball_mode=ball.mode.value, true_holder=ball.carrier,
+                true_control_ms=ball.control_time if ball.carrier else None,
+                last_ball_event=last_event,
+            ))
 
     def end_mesh(self, carrier, now, reason, read=None, target=None):
         mesh = self.meshes.pop(carrier)
@@ -124,8 +172,7 @@ class RunByLog:
         calls = view.read_run_calls
         if not directed and not calls:
             return
-        fresh = {t.entity:t for t in belief.tracks
-                 if 0 <= view.delivered_ms-t.captured_ms <= belief.max_track_age_ms}
+        fresh = self.fresh_tracks(view, belief)
         offered = mesh.get('offered', ())
         tracks = tuple(fresh.values())
         for call in calls:
@@ -175,17 +222,25 @@ class RunByLog:
     def observe(self, state, events):
         if not self.active:
             return
-        releases = {row['data']['player']:row['t_ms'] for row in events if row['event']=='release'}
+        releases = {row['data']['player']:row for row in events if row['event']=='release'}
         for athlete, run in tuple(self.active.items()):
             carrier = run['carrier']
-            end = min(state.now,run['deadline_ms'],releases.get(carrier,state.now))
+            release = releases.get(carrier)
+            end = min(state.now,run['deadline_ms'],release['t_ms'] if release else state.now)
             if state.phase.value == 'live':
                 frame = sample(state,athlete,carrier)
                 point = closest(run['frame'],frame,end,run['top'],run['sign'])
                 if point['distance_m'] < run['closest']['distance_m']:
                     run['closest'] = point
                 run['frame'] = frame
-            if carrier in releases:
+            if release:
+                self.ball_status_records.append(dict(
+                    source='physics', outcome='ball_released', run_id=run['id'], runner=athlete,
+                    carrier=carrier, t_ms=release['t_ms'], signal=run.get('last_signal'),
+                    true_ball_mode=release['ball_mode'], true_holder=release['carrier'],
+                    true_control_ms=None, last_ball_event={
+                        k:release[k] for k in ('id','event','t_ms','ball_mode','carrier')},
+                ))
                 self.close(athlete,end,'ball_released')
             elif state.ball.carrier != carrier:
                 self.close(athlete,end,'carrier_changed')

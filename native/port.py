@@ -38,6 +38,7 @@ class ObservationFrame:
     hunt_cleared: bool
     recognized_ball: str | None = None
     visible_windups: tuple = ()
+    read_ball: tuple | None = None
 
 
 def body(p, fatigue=False):
@@ -342,6 +343,8 @@ class NativePort:
                           tuple(q.id for q in ps if q.frozen(now) or now<=q.immune_until),call[:4] if call and call[4]>=now and call[0]!=pid else None,
                           tackle_count=s.tackle_count)
             frame=ObservationFrame(f'native/{now}/{pid}',now,pid,tuple(tracks),course,sig,restart,e.hunt_claims.get(p.team),s.phase==self.types.Phase.OPENING and not e.hunt_cleared,e.hunt_cleared,recognized)
+            if hasattr(self, 'read_ball_signals'):
+                frame = replace(frame, read_ball=(b.mode.value, b.carrier))
             if 'keeper_plant' in getattr(self.config,'rb333',()) and p.role == 'keeper':
                 visible = {t.entity for t in tracks}
                 windups = tuple(q.id for q in ps if q.team != p.team and q.id in visible and (

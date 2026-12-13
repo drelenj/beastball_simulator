@@ -592,6 +592,9 @@ def view_to_json(view, belief):
     for key in ('read_run_calls', 'read_mesh_answer', 'read_team_drive'):
         if not result['view'].get(key):
             result['view'].pop(key, None)
+    for key in ('read_ball_cue', 'read_ball_frame_ms', 'read_ball_due_ms'):
+        if result['view'].get(key) is None:
+            result['view'].pop(key, None)
     if view.core_entropy is None:
         result['view'].pop('core_entropy')
         result['view'].pop('core_decision_ms')

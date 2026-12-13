@@ -28,6 +28,9 @@ class RulebookView(C.AthleteView):
     read_mesh: tuple | None = None            # Own admitted carrier mesh and read deadline.
     read_run_calls: tuple = ()               # Received teammate shouts addressed to me.
     read_mesh_answer: object | None = None   # Received answer to my own run call.
+    read_ball_cue: tuple | None = None         # Delivered public custody cue (sample ms, mode, holder).
+    read_ball_frame_ms: int | None = None     # Capture timestamp of the coarse rules status.
+    read_ball_due_ms: int | None = None       # Perception delivery timestamp of the coarse status.
     rb319: str = ''                           # RB-3.19 public team instruction: enabled ball-in-play steps ('' = off)
     status_indicators: tuple = ()
     freezes_left: int | None = None
@@ -77,6 +80,7 @@ class RulebookPort(NativePort):
         if 'read_handoff' in self.paired_fixes:
             from .run_by import RunByLog
             from .run_calls import RunCalls
+            from .read_ball import ReadBallSignals
 
             self.team_run_speeds = {p.id:p.a.maximum_speed for p in self.m.s.players.values()}
             self.team_run_drive = {p.id:(p.a.acceleration,p.a.braking) for p in self.m.s.players.values()}
@@ -84,6 +88,7 @@ class RulebookPort(NativePort):
             self.read_meshes = {}
             self.run_by_log = RunByLog()
             self.run_calls = RunCalls(self.config.latency_ms)
+            self.read_ball_signals = ReadBallSignals(self.config.latency_ms)
         self.setup={p.id:(abs(p.x-self.m.s.ends[p.team]),p.y) for p in self.m.s.players.values()}
         self.last_reset_period=1
         self.m.e.rb_port=self
@@ -262,6 +267,12 @@ class RulebookPort(NativePort):
                 extra['read_run'] = self.run_bys.get(pid)
                 extra['read_mesh'] = self.read_meshes.get(pid)
                 own = extra['read_run']
+                if own is not None:
+                    self.read_ball_signals.advance(self.m.e.log, now)
+                    extra['read_ball_cue'] = self.read_ball_signals.cue(f)
+                if f is not None:
+                    extra['read_ball_frame_ms'] = f.captured_ms
+                    extra['read_ball_due_ms'] = f.captured_ms + self.config.latency_ms
                 extra['read_run_calls'], extra['read_mesh_answer'] = self.run_calls.heard(
                     v.team, pid, now, own.call_id if own else None)
                 extra['read_team_speeds'] = tuple((t.entity, self.team_run_speeds[t.entity])
@@ -412,6 +423,9 @@ class RulebookPort(NativePort):
         read_mesh = data['view'].pop('read_mesh', None)
         raw_calls = tuple(data['view'].pop('read_run_calls', ()))
         raw_answer = data['view'].pop('read_mesh_answer', None)
+        ball_cue = freeze_tuple(data['view'].pop('read_ball_cue', None))
+        ball_frame_ms = data['view'].pop('read_ball_frame_ms', None)
+        ball_due_ms = data['view'].pop('read_ball_due_ms', None)
         if raw_calls or raw_answer:
             from .run_calls import RunSignal
 
@@ -448,4 +462,5 @@ class RulebookPort(NativePort):
                             read_team_speeds=read_speeds,read_team_drive=read_drive,
                             read_handoff_given=tuple(read_given) if read_given is not None else None,
                             read_run=read_run,read_mesh=read_mesh,read_run_calls=raw_calls,
-                            read_mesh_answer=raw_answer),b
+                            read_mesh_answer=raw_answer,read_ball_cue=ball_cue,
+                            read_ball_frame_ms=ball_frame_ms,read_ball_due_ms=ball_due_ms),b

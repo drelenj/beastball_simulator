@@ -107,6 +107,8 @@ def compact_histories(graph, port):
     """Rollouts start new result histories while retaining active witnesses."""
     engine, match = port.m.e, port.m
     indices = [max(0, len(engine.log) - 8), engine.native_seen, match.last_log_seen]
+    if hasattr(port, 'read_ball_signals'):
+        indices.append(port.read_ball_signals.cursor)
     if engine.review_snapshot:
         indices.append(engine.review_snapshot[2])
     if getattr(engine, 'rb310_hold', None):

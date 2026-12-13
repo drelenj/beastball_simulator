@@ -271,18 +271,21 @@ class CalledForecast(NamedTuple):
     failure: str | None
 
 
-def forecast_call(view, call, runner, tracks):
-    """Use the called position and time, with the same run-up model as the runner."""
+def called_motion(view, call, runner, at_ms):
+    """Project a time on the called path using the runner's run-up model."""
     if view.body is None or runner is None:
         return CalledForecast(None, None, None, None, 'unobserved')
-    seconds = (call.exchange_ms - view.delivered_ms) / 1000
+    seconds = (at_ms - view.delivered_ms) / 1000
     if seconds < 0:
         return CalledForecast(None, None, None, None, 'called_time_passed')
     start = projected(runner, view)
+    duration = call.exchange_ms - view.delivered_ms
+    progress = 1. if duration == 0 else min(1., (at_ms-view.delivered_ms)/duration)
+    spot = tuple(x + (y-x)*progress for x,y in zip(start,call.exchange))
     carrier = view.x + view.body.vx*seconds, view.y + view.body.vy*seconds
     _, height = body_sizes(view, runner.entity)
-    gap = hypot(call.exchange[0]-carrier[0], call.exchange[1]-carrier[1], .62*(height-view.body.height))
-    meet = Meet(seconds, carrier, call.exchange, gap)
+    gap = hypot(spot[0]-carrier[0], spot[1]-carrier[1], .62*(height-view.body.height))
+    meet = Meet(seconds, carrier, spot, gap)
     heading = RB._unit(*start, *call.exchange)
     if heading is None:
         return CalledForecast(None, meet, None, None, 'no_path')
@@ -291,13 +294,24 @@ def forecast_call(view, call, runner, tracks):
         runner.entity, (RB.TYPICAL_ACCEL, view.typical_braking or RB.TYPICAL_ACCEL))
     body = replace(view.body, vx=runner.vx, vy=runner.vy, maximum_speed=top,
                    acceleration=acceleration, braking=braking)
-    _, v = approach(body, hypot(call.exchange[0]-start[0], call.exchange[1]-start[1]), heading)
+    if progress > 0.:
+        _, v = approach(body, hypot(spot[0]-start[0], spot[1]-start[1]), heading)
+    else:
+        v = min(top, max(0., runner.vx*heading[0]+runner.vy*heading[1]))
     arrival = replace(runner, vx=v*heading[0], vy=v*heading[1])
     _, past = stride(arrival.vx, arrival.vy, view.body.vx, view.body.vy)
-    failure = stride_failure(view, arrival) or exchange_failure(view, arrival, meet)
-    if failure is None and carrier_caught(view, (view.x, view.y), carrier, seconds, tracks):
+    return CalledForecast(arrival, meet, v/top, past, None)
+
+
+def forecast_call(view, call, runner, tracks):
+    forecast = called_motion(view, call, runner, call.exchange_ms)
+    if forecast.failure is not None:
+        return forecast
+    meet = forecast.meet
+    failure = stride_failure(view, forecast.runner) or exchange_failure(view, forecast.runner, meet)
+    if failure is None and carrier_caught(view, (view.x, view.y), meet.carrier, meet.seconds, tracks):
         failure = 'carrier_caught'
-    return CalledForecast(arrival, meet, v/top, past, failure)
+    return forecast._replace(failure=failure)
 
 
 def call_offer_failure(view, forecast):
@@ -305,6 +319,9 @@ def call_offer_failure(view, forecast):
         return forecast.failure
     if forecast.meet.seconds <= exchange_seconds(view):
         return 'inside_window'
+    timing = schedule_mesh(view, forecast.runner.entity, round(1000*forecast.meet.seconds))
+    if timing.read_ms > timing.meet_ms:
+        return 'read_after_meet'
     return None
 
 
@@ -424,9 +441,21 @@ def support(view, tracks, carrier):
     return plan, value.give
 
 
+RELEASE_STATUSES = ('pass_in_flight', 'shot_in_flight', 'loose')
+
+
+def run_release_status(view, commitment):
+    if view.signals.ball_status not in RELEASE_STATUSES:
+        return None
+    cue = getattr(view, 'read_ball_cue', None)
+    if cue is not None and cue[1] == 'carried' and cue[2] == commitment.carrier:
+        return 'superseded'
+    return 'ball_released'
+
+
 def continue_run(view, commitment, believed_holder, tracks):
     """Re-aim an admitted movement command using only its owner's beliefs."""
-    if view.signals.ball_status in ('pass_in_flight', 'shot_in_flight', 'loose'):
+    if run_release_status(view, commitment) == 'ball_released':
         return None, 'ball_released'
     if (view.holds_ball or view.signals.passive_team not in (None,view.team)
             or believed_holder and believed_holder != commitment.carrier):

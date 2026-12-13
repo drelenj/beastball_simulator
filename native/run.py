@@ -161,6 +161,8 @@ class MatchDriver:
                         reason = 'not_admitted'
                     if reason:
                         port.read_meshes.pop(pid)
+                        if reason == 'read_due':
+                            run_by_log.mesh_read_sample(s, view, belief)
                         run_by_log.end_mesh(pid, now, reason, read, intent.target)
                     else:
                         mesh_commit = active_mesh
@@ -168,7 +170,7 @@ class MatchDriver:
                     from .read_handoff import exchange_seconds, schedule_mesh
 
                     plan_mesh = schedule_mesh(view, mesh['chosen'], mesh['meet_in_ms'], mesh['call_id'])
-                    run_by_log.start_mesh(pid, plan_mesh)
+                    run_by_log.start_mesh(view, belief, plan_mesh)
                     if intent.technique == 'mesh' and admission['status'] == 'accepted':
                         mesh_commit = port.read_meshes[pid] = plan_mesh
                         port.run_calls.send('answer', view.team, plan_mesh.runner, pid, plan_mesh.call_id,
@@ -178,6 +180,13 @@ class MatchDriver:
                         run_by_log.end_mesh(pid, now, 'not_admitted')
                 plan = record.get('run_by_plan')
                 old_run = port.run_bys.get(pid)
+                if old_run is not None:
+                    from .read_handoff import run_release_status
+
+                    outcome = ('ball_released' if record.get('run_by_end') == 'ball_released' else
+                               'superseded' if plan and run_release_status(view,old_run) == 'superseded'
+                               else None)
+                    run_by_log.runner_view(s, view, old_run, outcome, port.read_ball_signals.latest)
                 if reason := record.get('run_by_end'):
                     port.run_bys.pop(pid, None)
                     run_by_log.close(pid, now, reason)
@@ -186,6 +195,7 @@ class MatchDriver:
                     plan = plan._replace(call_id=old_run.call_id if old_run and not reason else intent.intent_id)
                     if pid not in port.run_bys:
                         run_by_log.start(s, intent, plan)
+                        run_by_log.runner_view(s, view, plan, None, None)
                     else:
                         run_by_log.renew(pid, plan)
                     port.run_calls.send('run', view.team, pid, plan.carrier, plan.call_id, now,
@@ -238,6 +248,7 @@ class MatchDriver:
             from .read_handoff import run_deadline
 
             port.run_calls.advance(s.now)
+            port.read_ball_signals.advance(m.e.log, s.now)
             for pid, commit in tuple(port.run_bys.items()):
                 answer = port.run_calls.answers.get(commit.call_id)
                 deadline = run_deadline(commit, answer, s.now)
@@ -356,11 +367,14 @@ class MatchDriver:
             state['run_bys'] = port.run_bys
             state['read_meshes'] = port.read_meshes
             state['run_calls'] = port.run_calls.state()
+            ball_signals = port.read_ball_signals
+            state['read_ball_signal'] = (ball_signals.delivered, list(ball_signals.pending))
             result['state_hash'] = digest(state)
             result['run_by_runs'] = port.run_by_log.result(s.now)
             result['mesh_runs'] = port.run_by_log.finished_meshes
             result['run_call_events'] = port.run_calls.audit
             result['called_forecasts'] = port.run_by_log.called_forecasts
+            result['run_ball_status'] = port.run_by_log.ball_status_records
             result['read_gives'] = port.run_by_log.finished_gives + [
                 dict(give, end_reason='sample_end') for give in port.run_by_log.gives.values()
             ]
