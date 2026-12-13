@@ -1,0 +1,3101 @@
+{
+  "epv": {
+    "live": {
+      "epv": 0.40654260138830206,
+      "n": 361,
+      "net_points": 0.7811634349030471
+    },
+    "scrim/10-20/0": {
+      "epv": 1.1808731421781786,
+      "n": 10,
+      "net_points": 1.5
+    },
+    "scrim/10-20/1": {
+      "epv": 0.6168319651345797,
+      "n": 28,
+      "net_points": 1
+    },
+    "scrim/10-20/2": {
+      "epv": 0.5764217969771084,
+      "n": 28,
+      "net_points": 0.9642857142857143
+    },
+    "scrim/20-40/0": {
+      "epv": 0.15796828605956117,
+      "n": 8,
+      "net_points": 0.5
+    },
+    "scrim/20-40/1": {
+      "epv": 0.40394205543552075,
+      "n": 47,
+      "net_points": 0.7659574468085106
+    },
+    "scrim/20-40/2": {
+      "epv": 0.32853969280735124,
+      "n": 19,
+      "net_points": 0.6842105263157895
+    },
+    "scrim/40-60/0": {
+      "epv": 0.3176643059927589,
+      "n": 88,
+      "net_points": 0.6477272727272727
+    },
+    "scrim/40-60/1": {
+      "epv": 0.33633796802330246,
+      "n": 62,
+      "net_points": 0.6935483870967742
+    },
+    "scrim/40-60/2": {
+      "epv": 0.07971439818531137,
+      "n": 20,
+      "net_points": 0.4
+    },
+    "scrim/<=10/0": {
+      "epv": 0.6977454940548745,
+      "n": 27,
+      "net_points": 1.0740740740740742
+    },
+    "scrim/<=10/1": {
+      "epv": 0.6169128036723897,
+      "n": 94,
+      "net_points": 0.9680851063829787
+    },
+    "scrim/<=10/2": {
+      "epv": -0.007464753117503909,
+      "n": 28,
+      "net_points": 0.32142857142857145
+    },
+    "scrim/>60/0": {
+      "epv": -0.3223389022423856,
+      "n": 8,
+      "net_points": 0
+    },
+    "scrim/>60/1": {
+      "epv": 0.14472779079276202,
+      "n": 94,
+      "net_points": 0.48936170212765956
+    },
+    "scrim/>60/2": {
+      "epv": 0.4687051118072662,
+      "n": 23,
+      "net_points": 0.8260869565217391
+    },
+    "snap40": {
+      "epv": 0.4580462911110085,
+      "n": 204,
+      "net_points": 0.7990196078431373
+    },
+    "toss": {
+      "epv": 0.21162550213103928,
+      "n": 220,
+      "net_points": 0.5772727272727273
+    }
+  },
+  "games": [
+    "ga-s01",
+    "ga-s02",
+    "ga-s03",
+    "ga-s04"
+  ],
+  "rewards": [
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.3400835026318646,
+      "n": 4,
+      "side": "defence",
+      "variance": 3.5049304510088004
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.2727124250689319,
+      "n": 6,
+      "side": "defence",
+      "variance": 2.6675077349086775
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 1.3610805667108128,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": -0.6704861318931283,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.02266105682583674
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": -1.7977859458505683,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 0.8985196948336069,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.278168607892425
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": 2.361080566710813,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": 0.8985196948336069,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.278168607892425
+    },
+    {
+      "bucket": "scrim/10-20/0",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -1.1808731421781786,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.5412093937870243,
+      "n": 18,
+      "side": "defence",
+      "variance": 1.7214064953091965
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.38706660416551775,
+      "n": 10,
+      "side": "defence",
+      "variance": 0.14973492969824265
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": 0.6417611402766772,
+      "n": 3,
+      "side": "offence",
+      "variance": 1.2352608289190512
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -0.38523286418684366,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.3567080750908947
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": 1.9251217437544117,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 8.083853780993522e-05,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.2882922723272285,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": 0.4201382857816189,
+      "n": 3,
+      "side": "offence",
+      "variance": 1.7839622824241559
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": -0.04041016815747134,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": 1.8539837383938649,
+      "n": 3,
+      "side": "offence",
+      "variance": 3.442009879583312
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": -0.9344962711273386,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.47210417434181773,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": -0.5289898650679462,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.0560450724116996
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.25625717124964453,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.09317985748774525
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.0201646648098307,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0008197608115986564
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -0.8480280135273401,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.014953519144759373
+    },
+    {
+      "bucket": "scrim/10-20/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": 1.9251217437544117,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.28264490701742306,
+      "n": 11,
+      "side": "defence",
+      "variance": 2.4282559120747225
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.26230116084217503,
+      "n": 17,
+      "side": "defence",
+      "variance": 5.830925027640711
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -0.7211495877698704,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 0.6221911620710064,
+      "n": 2,
+      "side": "offence",
+      "variance": 3.6091287403660983
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": 1.9655319119118833,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": -1.084126697000925,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.07223085475935462
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": 1.0357229044710081,
+      "n": 2,
+      "side": "offence",
+      "variance": 7.4483256103998725
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": -0.8940861029698672,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 2.9655319119118833,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -2.076421796977108,
+      "n": 2,
+      "side": "offence",
+      "variance": 50.84259440515891
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": -0.07228323622457226,
+      "n": 7,
+      "side": "offence",
+      "variance": 1.9620450399954217
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": -0.7211495877698704,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": 1.0357229044710081,
+      "n": 2,
+      "side": "offence",
+      "variance": 7.4483256103998725
+    },
+    {
+      "bucket": "scrim/10-20/2",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": -0.32216249999351715,
+      "n": 5,
+      "side": "offence",
+      "variance": 1.6354830382072487
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.4974105441885543,
+      "n": 4,
+      "side": "defence",
+      "variance": 3.7196711936310316
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.37947084206323295,
+      "n": 2,
+      "side": "defence",
+      "variance": 0.012606445137559914
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.45886367907501857,
+      "n": 2,
+      "side": "defence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": 0.3000780050514473,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 0.45886367907501857,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": 1.9214245509522243,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.278168607892424
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": -0.4756325920523201,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.6160145771705696,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/0",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": 0.07808380111134769,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.2899866309240562
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.5098232843632786,
+      "n": 5,
+      "side": "defence",
+      "variance": 0.26054606734498936
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.17293671023651813,
+      "n": 18,
+      "side": "defence",
+      "variance": 2.044665857304231
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.2702917530363328,
+      "n": 13,
+      "side": "defence",
+      "variance": 0.16584066810171558
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 1.1109238562043944,
+      "n": 11,
+      "side": "defence",
+      "variance": 3.254774564771221
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": 1.0783630107889628,
+      "n": 3,
+      "side": "offence",
+      "variance": 3.196975782814218
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -0.8078841108710415,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.03541864397238087,
+      "n": 5,
+      "side": "offence",
+      "variance": 3.2093533734849604
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 1.0193766020132438,
+      "n": 4,
+      "side": "offence",
+      "variance": 1.7334169031509583
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": 0.2331415900804707,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.007359719736308779
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": 0.9059516627742767,
+      "n": 6,
+      "side": "offence",
+      "variance": 3.1107775972245597
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": -0.21966022896090548,
+      "n": 4,
+      "side": "offence",
+      "variance": 0.03054416667528784
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": -0.3107815093389989,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.26481082447988963
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 1.5690058267267353,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.923558568604892
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": 0.17257237675503223,
+      "n": 6,
+      "side": "offence",
+      "variance": 2.1728556472125082
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.42418755878316144,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.7120237345536486
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -1.3664625080438217,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.9892188220908515
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -0.2472828052763975,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.1816682969074667
+    },
+    {
+      "bucket": "scrim/20-40/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": -0.20817632750495388,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.21306918419278723
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.6462039988001101,
+      "n": 4,
+      "side": "defence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.06870050492032745,
+      "n": 4,
+      "side": "defence",
+      "variance": 2.0443537977590607
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.05410353266644157,
+      "n": 8,
+      "side": "defence",
+      "variance": 3.571632294691692
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.36023401280487255,
+      "n": 3,
+      "side": "defence",
+      "variance": 2.5820827981042864
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -1.7583487002482263,
+      "n": 2,
+      "side": "offence",
+      "variance": 2.4737316739182393
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.6462039988001101,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": -0.6462039988001101,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": 2.2134140160816402,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 2.2134140160816402,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.17891544396753586,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.4367171869550316
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": 0.36023401280487255,
+      "n": 3,
+      "side": "offence",
+      "variance": 2.5820827981042864
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": 1.3700732662407635,
+      "n": 2,
+      "side": "offence",
+      "variance": 6.795810240047851
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.6462039988001101,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -0.6462039988001101,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/20-40/2",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": -0.6462039988001101,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.1684713013370768,
+      "n": 19,
+      "side": "defence",
+      "variance": 1.3942242778296097
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.33817496090702254,
+      "n": 31,
+      "side": "defence",
+      "variance": 1.4375302509197438
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.05163331576094413,
+      "n": 17,
+      "side": "defence",
+      "variance": 0.7892675821921926
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.6954914483873036,
+      "n": 21,
+      "side": "defence",
+      "variance": 4.082233807095327
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -0.457841812067044,
+      "n": 11,
+      "side": "offence",
+      "variance": 1.378243079444112
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 0.5656963181605715,
+      "n": 12,
+      "side": "offence",
+      "variance": 3.3346955090278354
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": 3.1557508226076694,
+      "n": 3,
+      "side": "offence",
+      "variance": 9.630939833560982
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": -0.6668036126214071,
+      "n": 7,
+      "side": "offence",
+      "variance": 2.0721742524742273
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.3577544064281281,
+      "n": 6,
+      "side": "offence",
+      "variance": 0.22993373507309617
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": -0.14949532198110768,
+      "n": 4,
+      "side": "offence",
+      "variance": 0.05167183186318367
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": 0.873906351810394,
+      "n": 5,
+      "side": "offence",
+      "variance": 3.035685386205862
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": 0.08627774944276184,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": -0.04815664569178222,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.14837381630700297
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 1.2617689502879317,
+      "n": 2,
+      "side": "offence",
+      "variance": 1.852891243378577
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": 0.5457002752721231,
+      "n": 5,
+      "side": "offence",
+      "variance": 2.4006328489460524
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.6166141114027703,
+      "n": 8,
+      "side": "offence",
+      "variance": 0.36365645012274506
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": -0.4638413824634642,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.3034304394972703
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.28394616408766205,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.25179423021456326
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": 0.17720561830259574,
+      "n": 5,
+      "side": "offence",
+      "variance": 1.5686256689568558
+    },
+    {
+      "bucket": "scrim/40-60/0",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": 0.21102041279610978,
+      "n": 8,
+      "side": "offence",
+      "variance": 0.8411925497195496
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.025857500448004004,
+      "n": 12,
+      "side": "defence",
+      "variance": 3.5040393951772573
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.19420529189114316,
+      "n": 14,
+      "side": "defence",
+      "variance": 1.159717470137397
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.0693508222204172,
+      "n": 18,
+      "side": "defence",
+      "variance": 1.0478683276353764
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.24767257028859166,
+      "n": 18,
+      "side": "defence",
+      "variance": 0.48126270179734904
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -0.008112672033378787,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.06167963413764742
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 1.4346388864211934,
+      "n": 2,
+      "side": "offence",
+      "variance": 6.272718037956242
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.47089798894363577,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.2788972634091649
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 0.4373577331248414,
+      "n": 4,
+      "side": "offence",
+      "variance": 3.5232237566214573
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.6624526297400234,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.06670238927104781
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": -0.25662356983799106,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": 0.07849811510128418,
+      "n": 7,
+      "side": "offence",
+      "variance": 0.9970370807929787
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": 0.6687581647309074,
+      "n": 7,
+      "side": "offence",
+      "variance": 2.1275830075255766
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 0.5686254400063604,
+      "n": 3,
+      "side": "offence",
+      "variance": 2.0632545466230643
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.08828204701049473,
+      "n": 3,
+      "side": "offence",
+      "variance": 4.025988111769328
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.33489071753123106,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.008425038463254384
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": -0.28850932911211563,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.08349090765815056
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.7823389401987659,
+      "n": 5,
+      "side": "offence",
+      "variance": 1.5425024023296972
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -0.24849586795666892,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.056045072411699606
+    },
+    {
+      "bucket": "scrim/40-60/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": -1.1836558709862994,
+      "n": 3,
+      "side": "offence",
+      "variance": 2.254753497346694
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.43332118919023765,
+      "n": 3,
+      "side": "defence",
+      "variance": 0.032722827547225
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.38208511719405647,
+      "n": 8,
+      "side": "defence",
+      "variance": 0.003475582809580778
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.5675257995423673,
+      "n": 4,
+      "side": "defence",
+      "variance": 3.724162805199936
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.5605395888529239,
+      "n": 5,
+      "side": "defence",
+      "variance": 2.7351491536462267
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -0.3268675252267432,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.015907871721923112
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 1.523093472247533,
+      "n": 2,
+      "side": "offence",
+      "variance": 7.520573165603586
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.2740477141870754,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.1364325180994151
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 1.5324303032628048,
+      "n": 2,
+      "side": "offence",
+      "variance": 7.448325610399872
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": -0.3973787041780703,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.3973787041780703,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": -0.3973787041780703,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.2244421889780734,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.46756969673719506,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.009853550872870213
+    },
+    {
+      "bucket": "scrim/40-60/2",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -0.2244421889780734,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.10943670574053554,
+      "n": 15,
+      "side": "defence",
+      "variance": 0.7552468197285355
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.038714178567220044,
+      "n": 12,
+      "side": "defence",
+      "variance": 0.9374876792619297
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -1.0785253720185455,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.11144117571548477
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -0.08083269038248486,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.0809135289202948,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": -0.6977454940548745,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.04189226685550696
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "JET",
+        "M"
+      ],
+      "mean": -0.0809135289202948,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "JET",
+        "N"
+      ],
+      "mean": -0.22816006036639186,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0433630820458129
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.0809135289202948,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": 1.381647342956911,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.278168607892424
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": -0.22116052747593343,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.039338441207730605
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": -0.29380343861935376,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": -0.5530177032621125,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 1.109002967878887,
+      "n": 3,
+      "side": "offence",
+      "variance": 1.6215802654515006
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": -0.0809135289202948,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -1.034083462078177,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": -0.29380343861935376,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.4616529876150607,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.2900481975686148
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.23603193409757406,
+      "n": 38,
+      "side": "defence",
+      "variance": 1.974225255290462
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.12174476892265994,
+      "n": 56,
+      "side": "defence",
+      "variance": 1.764562095874375
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -0.04049100669528127,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -0.15727341798343544,
+      "n": 7,
+      "side": "offence",
+      "variance": 0.961523744977888
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": 0.11603289079529679,
+      "n": 6,
+      "side": "offence",
+      "variance": 0.8690801719764873
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 0.06115806438184944,
+      "n": 7,
+      "side": "offence",
+      "variance": 1.7432313477170087
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "JET",
+        "M"
+      ],
+      "mean": -0.46779504037254327,
+      "n": 6,
+      "side": "offence",
+      "variance": 0.10234163961397424
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "JET",
+        "N"
+      ],
+      "mean": -0.20684473754815516,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.06600030552641563
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": 0.2998658492821639,
+      "n": 6,
+      "side": "offence",
+      "variance": 1.6466956783452573
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": 0.9988240595016346,
+      "n": 12,
+      "side": "offence",
+      "variance": 4.059738050112093
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": 0.563960338505789,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": -0.530019228692383,
+      "n": 7,
+      "side": "offence",
+      "variance": 0.08333044991378775
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 0.9736600761219557,
+      "n": 6,
+      "side": "offence",
+      "variance": 2.209443849357674
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 0.6615711411066435,
+      "n": 8,
+      "side": "offence",
+      "variance": 4.72617223060907
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": 0.36282492038559827,
+      "n": 5,
+      "side": "offence",
+      "variance": 2.2143542263375924
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.12032792990019339,
+      "n": 4,
+      "side": "offence",
+      "variance": 1.8944393728596252
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": -0.3894203618168418,
+      "n": 7,
+      "side": "offence",
+      "variance": 1.1037924518325346
+    },
+    {
+      "bucket": "scrim/<=10/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.12254897667975068,
+      "n": 6,
+      "side": "offence",
+      "variance": 1.069683808299766
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.18053930515510835,
+      "n": 21,
+      "side": "defence",
+      "variance": 1.3320559717681044
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.292786282171799,
+      "n": 7,
+      "side": "defence",
+      "variance": 1.1205238181293842
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": 0.9517915296570902,
+      "n": 4,
+      "side": "offence",
+      "variance": 3.195709783852465
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -0.310199552875255,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.3533384275966359,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0037219250244539957
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": -0.310199552875255,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "JET",
+        "M"
+      ],
+      "mean": -0.310199552875255,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "JET",
+        "N"
+      ],
+      "mean": -0.310199552875255,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.22373129527525656,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.014953519144759383
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": -0.310199552875255,
+      "n": 3,
+      "side": "offence",
+      "variance": 0.0
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": -0.22373129527525656,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.014953519144759383
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 1.1196094545656203,
+      "n": 2,
+      "side": "offence",
+      "variance": 4.088707595518121
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 2.5494184620064955,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": 0.3298036553598895,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.310199552875255,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/<=10/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": 0.26172405010109506,
+      "n": 5,
+      "side": "offence",
+      "variance": 1.6354830382072487
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.16965680520538276,
+      "n": 3,
+      "side": "defence",
+      "variance": 0.09088160169460373
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.08160315319313516,
+      "n": 1,
+      "side": "defence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.1880885273115696,
+      "n": 2,
+      "side": "defence",
+      "variance": 0.0226782698022859
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.8598184496340846,
+      "n": 2,
+      "side": "defence",
+      "variance": 0.012619284406707742
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 0.9392517059147752,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 0.4670666930351476,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": -0.13570738886862288,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.08160315319313516,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": 0.7803851933533941,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": -0.29457390143000406,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.08160315319313516,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/0",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": 0.17761111144962358,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.4510389073141427,
+      "n": 27,
+      "side": "defence",
+      "variance": 2.6635733320886006
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.09331551927805516,
+      "n": 26,
+      "side": "defence",
+      "variance": 0.24187024651357616
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.046052566714039976,
+      "n": 22,
+      "side": "defence",
+      "variance": 0.24072690366641894
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.6445244915956876,
+      "n": 19,
+      "side": "defence",
+      "variance": 3.1334737519333022
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": 1.005102663465894,
+      "n": 8,
+      "side": "offence",
+      "variance": 2.2669632463611578
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 0.32397732101450416,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.04467483626089849,
+      "n": 4,
+      "side": "offence",
+      "variance": 0.2620874604797593
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": -0.3702281025916126,
+      "n": 7,
+      "side": "offence",
+      "variance": 0.32713864398042736
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": 0.0356988486026512,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.19199331140471734
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": 0.4402602451481388,
+      "n": 5,
+      "side": "offence",
+      "variance": 1.2503805540541364
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": 0.8095847351768428,
+      "n": 8,
+      "side": "offence",
+      "variance": 1.8242181504330925
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": 0.2628324212539303,
+      "n": 12,
+      "side": "offence",
+      "variance": 3.8917358556330623
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 0.7192626708229096,
+      "n": 8,
+      "side": "offence",
+      "variance": 5.6962115275628005
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": 0.09149291659637768,
+      "n": 6,
+      "side": "offence",
+      "variance": 0.10766833449624856
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": -0.3465454638075501,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.3631104958602798
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.06119777141505637,
+      "n": 7,
+      "side": "offence",
+      "variance": 0.7827472079054694
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": 0.07962693925510633,
+      "n": 4,
+      "side": "offence",
+      "variance": 0.1441021566858664
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.2033148873243391,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.23259703787397218
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": -0.26384331564879615,
+      "n": 4,
+      "side": "offence",
+      "variance": 0.2451516672307625
+    },
+    {
+      "bucket": "scrim/>60/1",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": 0.19823673861340607,
+      "n": 5,
+      "side": "offence",
+      "variance": 0.016617360227697133
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 1.8962853589097683,
+      "n": 3,
+      "side": "defence",
+      "variance": 13.26270672870046
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.8933801506697976,
+      "n": 9,
+      "side": "defence",
+      "variance": 1.0011276523003296
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.6405755792489289,
+      "n": 7,
+      "side": "defence",
+      "variance": 2.9159325571476766
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.08351478890488362,
+      "n": 4,
+      "side": "defence",
+      "variance": 4.004772932673314
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": -0.8726471672427869,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": -0.6266733978668274,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": -0.06476305637174545,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": -0.19219626017620997,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.35488061784098346
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": -0.47255756181917447,
+      "n": 4,
+      "side": "offence",
+      "variance": 6.531554918112782
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": -1.6495782539854449,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": 0.09645336949693159,
+      "n": 5,
+      "side": "offence",
+      "variance": 3.00441673384367
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.2786645177762084,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.5155285310163874
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": 3.0732485970817254,
+      "n": 1,
+      "side": "offence",
+      "variance": null
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.31908086296745086,
+      "n": 2,
+      "side": "offence",
+      "variance": 0.4367171869550316
+    },
+    {
+      "bucket": "scrim/>60/2",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": 1.864927630360007,
+      "n": 3,
+      "side": "offence",
+      "variance": 13.432584195018254
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BASE_ZONE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.21475449163641763,
+      "n": 42,
+      "side": "defence",
+      "variance": 1.486336406707398
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "FREE",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.22493142566867896,
+      "n": 46,
+      "side": "defence",
+      "variance": 0.9980496976364648
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "MAN",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": -0.402326130641191,
+      "n": 55,
+      "side": "defence",
+      "variance": 0.7031706881544573
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "ZONE_DROP",
+        "ARCHER_DEFAULT"
+      ],
+      "mean": 0.8013734291923289,
+      "n": 61,
+      "side": "defence",
+      "variance": 3.439558243600514
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "M"
+      ],
+      "mean": 0.26833779891478016,
+      "n": 12,
+      "side": "offence",
+      "variance": 1.3250544487516507
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "BLOCK",
+        "N"
+      ],
+      "mean": 0.371414605059701,
+      "n": 20,
+      "side": "offence",
+      "variance": 3.067021884877466
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "M"
+      ],
+      "mean": 0.04400563316710773,
+      "n": 13,
+      "side": "offence",
+      "variance": 1.5847501563117288
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "FREE",
+        "N"
+      ],
+      "mean": 0.3671613931088096,
+      "n": 15,
+      "side": "offence",
+      "variance": 2.9815987061944873
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "M"
+      ],
+      "mean": 0.47564612694913866,
+      "n": 9,
+      "side": "offence",
+      "variance": 1.5107429368377474
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_IS",
+        "N"
+      ],
+      "mean": -0.43919432627453625,
+      "n": 13,
+      "side": "offence",
+      "variance": 0.2750470007584646
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "M"
+      ],
+      "mean": 0.6326472041041997,
+      "n": 12,
+      "side": "offence",
+      "variance": 2.28936273907919
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_IW",
+        "N"
+      ],
+      "mean": 0.3106218588571668,
+      "n": 10,
+      "side": "offence",
+      "variance": 2.3029850091927986
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "M"
+      ],
+      "mean": -0.8006871535321508,
+      "n": 9,
+      "side": "offence",
+      "variance": 1.5824936492085915
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_OS",
+        "N"
+      ],
+      "mean": -0.055484339927495886,
+      "n": 15,
+      "side": "offence",
+      "variance": 1.4927314818112394
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "M"
+      ],
+      "mean": 0.14598427102098352,
+      "n": 13,
+      "side": "offence",
+      "variance": 0.8856546167051997
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "LANE_OW",
+        "N"
+      ],
+      "mean": -0.4705029957646879,
+      "n": 18,
+      "side": "offence",
+      "variance": 1.2818874363638348
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "M"
+      ],
+      "mean": 0.08116462250603498,
+      "n": 11,
+      "side": "offence",
+      "variance": 3.4108994742067864
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "QUICK",
+        "N"
+      ],
+      "mean": -0.20839685246618134,
+      "n": 13,
+      "side": "offence",
+      "variance": 0.28599345544360494
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "M"
+      ],
+      "mean": 0.3121523464235031,
+      "n": 11,
+      "side": "offence",
+      "variance": 2.056752277259951
+    },
+    {
+      "bucket": "snap40",
+      "call": [
+        "BUNCH",
+        "VERT",
+        "N"
+      ],
+      "mean": 1.242395161369443,
+      "n": 10,
+      "side": "offence",
+      "variance": 4.48250619346531
+    }
+  ],
+  "schema": "atlas-league/1",
+  "snaps": 788
+}
