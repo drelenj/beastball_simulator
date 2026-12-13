@@ -51,3 +51,6 @@ Next block: RB-3.48f (feasible meshes only; stale ball-status investigation; for
 Verified: seed-1 replay 68–141, trace db557342… identical. Soak 49062315384: handoffs 7.1, points 88.4 (48e 84.8; FINAL3 90.9), shot-clock turnovers 6.0, fumbles 24.6, parity slope 3.74.
 Aftermath, 6 games (seeds 2–7), 108 handoffs (aftermath_rh48f.txt): all handoffs gain 5.7 m, poss pts 2.48 (pass catch 6.3 m, 2.60); receiver at ≥25% top speed 38 (3.2/team-game) gain 12.3 m, 84% ≥5 m; slower receivers 3.1 m; coordinated 7 gain 26.1 m; opportunity 88 gain 5.7 m. Give 7.2 m vs keep 4.5 m from the read.
 Lead recommendation: open-play read handoff function complete; FINAL3_K10_RH offered to DreLen for acceptance as the handoff build.
+
+# ACCEPTED
+DreLen, 13 Dec 2026: FINAL3_K10_RH (codex/rb-3-48f @ de1386f) accepted as the new default. Promotion to FINAL4 / FINAL4_K10 is task 0 of RB-3.49a.
