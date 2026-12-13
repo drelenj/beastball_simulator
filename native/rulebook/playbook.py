@@ -32,6 +32,12 @@ OFFENCE = {
        for name in LANE_OFFSETS_M if name != 'LANE'},
     'QUICK': Entry(('widest four:QUICK_ROUTE', 'rest:BLOCK', 'carrier:QUICK_READ'),
                    'snap, early pass window', 'short routes', 'quick_game'),
+    'READ': Entry(('widest strong:diagonal mesh', 'receiver:READ_EXCHANGE', 'others:BLOCK'),
+                  'pre-snap motion, read on secure', 'conflict defender', 'playbook2'),
+    'FLOOD': Entry(('strong three:QUICK_ROUTE', 'others:BLOCK', 'carrier:QUICK_READ'),
+                   'early pass window', 'three-level sideline stretch', 'playbook2', True),
+    'CROSS': Entry(('inner pair:QUICK_ROUTE', 'wide pair:clear', 'others:BLOCK', 'carrier:QUICK_READ'),
+                   'early pass window', 'crossing underneath', 'playbook2', True),
     'JET': Entry(('widest strong:JET_CROSS', 'receiver:JET_EXCHANGE', 'others:BLOCK'),
                  'pre-snap motion', 'handoff, stride toss or keep'),
 }
@@ -49,6 +55,7 @@ def legal_calls(kind, distance, switches):
         return (), ()
     attack = tuple((form, name, side) for form in FORMATIONS for name, entry in OFFENCE.items()
                    if (not entry.requires or entry.requires in switches)
+                   and (name != 'READ' or kind == 'scrim')
                    and (name != 'JET' or (kind == 'scrim' and distance == 10))
                    and (name != 'VERT' or distance > 10)
                    for side in ('N', 'M'))

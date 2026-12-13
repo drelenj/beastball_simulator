@@ -269,7 +269,34 @@ def _record_contact_decision(record, domain, options, selected):
     )
 
 
+def planned_read(menu, view, tracks, base, record):
+    from .read_handoff import eligible_reads, diagnosis
+    target = view.play_directive[1]
+    aim = next((a for k,_,a,_ in record['options'] if k=='carry' and a),
+               (100.-view.own_goal_x, 50.))
+    pair = next((r for r in eligible_reads(view,tracks,aim) if r.runner==target),None)
+    if pair is None:
+        track = next((t for t in tracks if t.entity==target),None)
+        reason = diagnosis(view,track)['first_failure'] if track else 'unseen'
+        record['planned_read'] = dict(choice='other',runner=target,reason=reason)
+        return None
+    options = [Option(proposed(base,'carry',aim=aim),pair.keep,'playmaking','play:READ_KEEP'),
+               Option(proposed(base,'handoff',target,pair.spot,technique='read_handoff',
+                               wait_ms=round(1000*pair.exchange_s)),pair.give,'playmaking','play:READ_GIVE')]
+    intent = menu.choose('carrier',options).intent
+    choice = 'give' if intent.kind=='handoff' else 'keep'
+    record['planned_read'] = dict(choice=choice, **pair.evidence())
+    record['read_handoff'] = dict(choice=choice,reads=[pair.evidence()],keep_runner=target,
+                                  selected=menu.records[-1]['choice'],path='planned')
+    return intent
+
+
 def carrier(menu, view, belief, tracks, base, record):
+    job = getattr(view,'play_directive',None)
+    if job and job[0]=='READ_EXCHANGE' and paired.enabled(view,'playbook2'):
+        selection = planned_read(menu,view,tracks,base,record)
+        if selection is not None:
+            return selection
     near = min((t for t in tracks if t.role == 'field' and t.team != view.team
                 and t.entity not in view.signals.immune),
                key=lambda t: (hypot(t.x - view.x, t.y - view.y), t.entity), default=None)

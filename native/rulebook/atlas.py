@@ -108,10 +108,17 @@ class Atlas:
         self.deferred = None
         if self.adaptive:
             from .adaptive import AdaptiveCoach, load
-            cells, self.epv = load()
+            eb = 'atlas_eb' in switches
+            if eb:
+                cells, self.epv, weights = load(eb=True)
+            else:
+                cells, self.epv = load()
+                weights = None
             adaptive_side = 'A' if seed%2 else 'B'
             for t in TEAMS:
                 if 'atlas_split' not in switches or t==adaptive_side:
+                    self.coaches[t] = AdaptiveCoach(cells,weights=weights)
+                elif eb:
                     self.coaches[t] = AdaptiveCoach(cells)
 
     def settle(self, following=None):
@@ -171,6 +178,10 @@ class Atlas:
                             offence=attack, defence=defence,
                             codex_proposed=dict(offence=book.OFFENCE[attack[1]].codex_proposed,
                                                 defence=book.DEFENCE[defence[0]].codex_proposed))
+        if 'playbook2' in e.rb_port.paired_fixes:
+            self.pending['version'] = 'atlas/2'
+            if attack[1]=='READ':
+                self.pending['read'] = dict(mesh=None,meet=None,decision=None,handoff=None)
         if self.adaptive:
             cell = self.pending['bucket'],attack[:2],defence
             coaching = self.pending['coaching'] = {}
@@ -180,7 +191,8 @@ class Atlas:
                     coaching[t] = dict(policy='random')
                 else:
                     post = coach.cells[cell]
-                    coaching[t] = dict(coach.last,posterior_mean=post.mean,n=post.n)
+                    mean = post.weighted_mean(coach.last['n0']) if 'n0' in coach.last else post.mean
+                    coaching[t] = dict(coach.last,posterior_mean=mean,n=post.n)
         self.cursor = len(e.log)
         self.ledger_cursor = len(e.possession.ledger)
         self.loss = None
@@ -188,11 +200,28 @@ class Atlas:
         self.usage = {t:dict(arrows=0,freezes=0) for t in TEAMS}
         return None if problem else (attack,defence)
 
+    @staticmethod
+    def record_read(read, event):
+        kind, data = event['event'],event['data']
+        key = {'planned_mesh':'mesh','planned_meet':'meet','planned_read':'decision'}.get(kind)
+        if key:
+            read[key] = dict(t_ms=event['t_ms'],**data)
+        elif kind=='planned_rejected':
+            read['rejection'] = dict(t_ms=event['t_ms'],**data)
+        elif kind=='handoff_start' and data.get('kind')=='planned':
+            read['handoff'] = dict(start_ms=event['t_ms'],command_id=data['command_id'])
+        elif (kind in ('handoff_complete','handoff_fumble') and read['handoff']
+              and read['handoff']['command_id']==data['command_id']):
+            read['handoff'].update(outcome=kind,end_ms=event['t_ms'],
+                                   catch_speed_mps=data.get('catch_speed_mps'))
+
     def advance(self, e):
         s = e.s
         row = self.pending
         for event in e.log[self.cursor:]:
             kind, data = event['event'], event['data']
+            if 'read' in row:
+                self.record_read(row['read'],event)
             if kind in ('release', 'restart_release'):
                 self.loss = {'pass':'interception','shot':'shot_recovery','loose':'fumble'}.get(data.get('kind'))
             elif kind in ('strip','c3_strip_in_wind_up','handoff_fumble'):
@@ -226,7 +255,7 @@ class Atlas:
                               end_reason(reason,points,nxt and nxt['team']!=team)))
         row['result'] = result
         self.records.append(row)
-        public = {k:v for k,v in row.items() if k!='coaching'}
+        public = {k:v for k,v in row.items() if k not in ('coaching','read')}
         self.history.append(json.dumps(public,sort_keys=True,separators=(',',':')))
         if self.adaptive:
             self.deferred = row,self.views

@@ -113,6 +113,17 @@ def assign_quick_routes(attackers, snapper, receiver, spots, line_x, sign, goal_
     return routes
 
 
+def concept_routes(name, lanes, line, sign, mirror):
+    # Coordinates are (depth from the line, offset toward strength).
+    # The near-goal version flattens the routes before the end line.
+    side = -1 if mirror=='M' else 1
+    offsets = {round(side*(y-50)):pid for pid,y in lanes.items() if y!=50.}
+    routes = ({9:(12,18), 11:(7,23), 13:(2,28)} if name=='FLOOD' else
+              {5:(3,-8), -5:(6,8), 13:(12,17), -11:(12,-17)})
+    return {offsets[start]:(min(98.,max(2.,line+sign*depth)),50.+side*y)
+            for start,(depth,y) in routes.items()}
+
+
 @lru_cache(maxsize=256)
 def assignment(spots, anchors):
     """Minimize total Euclidean travel, breaking ties by anchor order."""
@@ -229,7 +240,8 @@ class Play:
         # reaches the centreline. The bodies can be level while his hands
         # remain on the approach side at the receiver's secure instant.
         desired = max(clearance,speed*(secure_s+JET_CLEARANCE_PAD_S))
-        return (self.jet_stage == 'staging' and speed > 0. and abs(player.x-x) <= JET_STAGING_TOLERANCE_M
+        return (self.jet_stage == 'staging' and speed > 0.
+                and (self.offense == 'READ' or abs(player.x-x) <= JET_STAGING_TOLERANCE_M)
                 and clearance-JET_RELEASE_TOLERANCE_M <= offset <= desired+JET_RELEASE_TOLERANCE_M)
 
     def jet_timing_step(self, player, span):
@@ -239,6 +251,11 @@ class Play:
 
     def cross_aim(self):
         x, y = self.jet_lane
+        if self.offense == 'READ':
+            sign = 1 if self.receiver_spot[0] > x else -1
+            # Run from 2.5 m behind the receiver to 2.5 m beyond
+            # and through the mesh. The aim stays behind scrimmage.
+            return x+5.*sign, 50. - (3. if y>50. else -3.)
         return x, 50. - (JET_RUN_THROUGH_M if y > 50. else -JET_RUN_THROUGH_M)
 
     def presnap(self, pid):
@@ -293,10 +310,24 @@ class Play:
                                 lateral_m=runner.y-receiver.y,secure_ms=row['t_ms'])
                     # A receiver who feels his own catch may act on the already
                     # called exchange without waiting for a new deliberation cycle.
+                    if self.offense == 'READ':
+                        from native.read_handoff import stride
+                        speed,past = stride(runner.vx,runner.vy,receiver.vx,receiver.vy)
+                        engine.emit('planned_meet','RB-3.49c',runner=self.jet,carrier=self.receiver,
+                                    secure_ms=row['t_ms'],scheduled_read_ms=s.now,
+                                    speed_mps=speed,speed_share=speed/runner.a.maximum_speed,
+                                    forward_mps=sign*runner.vx,relative_share=past/runner.a.maximum_speed)
                     engine.rb_port.reflex_pending[self.receiver] = (row['t_ms']-1,'jet_snap_secure')
                 else:
                     self.jet_stage = 'freelance'
                     self.exchange_event(engine,'snap_other_control',row,player=data.get('player'))
+            elif self.jet_stage == 'snap' and event == 'planned_read':
+                if data['choice'] != 'give':
+                    self.jet_stage = 'freelance'
+                    if data['choice'] == 'keep':
+                        self.jet = None
+                        self.offense = 'BLOCK'
+                        return
             elif self.jet_stage == 'snap' and event == 'play_directive_decision' and data.get('job') == 'JET_EXCHANGE':
                 if not data['chosen']:
                     self.jet_stage = 'freelance'
@@ -314,7 +345,7 @@ class Play:
                 else:
                     self.jet_stage = 'freelance'
                     self.exchange_event(engine,'fallback',row,reason='ball_released_before_exchange')
-            elif self.jet_stage in ('snap','exchange') and event == 'jet_exchange_rejected' and data.get('player') == self.receiver:
+            elif self.jet_stage in ('snap','exchange') and event in ('jet_exchange_rejected','planned_rejected') and data.get('player') == self.receiver:
                 self.jet_stage = 'freelance'
                 self.exchange_event(engine,'fallback',row,reason=data['reason'])
             elif self.jet_stage == 'exchange':
@@ -417,7 +448,7 @@ class Play:
                 return 'JET_CROSS', None, self.cross_aim()
             if pid == self.receiver and self.jet_stage == 'snap':
                 if carrier == pid:
-                    return 'JET_EXCHANGE', self.jet, ()
+                    return ('READ_EXCHANGE' if self.offense=='READ' else 'JET_EXCHANGE'), self.jet, ()
                 if self.snap_in_flight:
                     return 'JET_RECEIVE', self.jet, self.receiver_spot
         if pid in self.ended:

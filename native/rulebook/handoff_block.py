@@ -206,7 +206,7 @@ class HandoffBlock:
                                relative_past_mps=past, read_choice='give' if read else None,
                                conflict_defender=read['conflict_defender'] if read else None,
                                assignment=read['assignment'] if read else None,
-                               scripted=intent.technique == 'jet_handoff')
+                               scripted=intent.technique == 'jet_handoff' or bool(read and read.get('kind')=='planned'))
                 witness['kind'] = ('planned' if witness['scripted'] else
                                    read.get('kind', 'opportunity') if read else 'opportunity')
                 p.pending[actor.id]['handoff_kind'] = witness['kind']
@@ -270,6 +270,8 @@ class HandoffBlock:
                 p.resolve(giver.id, 'rejected_acquisition')
                 return
             self.match.c3_reconcile()
+            if data.get('kind')=='planned' and command.intent.technique=='read_handoff':
+                data['catch_speed_mps'] = receiver.speed
             e.emit('handoff_complete', 'RB-3.17', **data)
             self.last_handoff[receiver.id] = (giver.id, s.now)
             if 'read_handoff' in p.paired_fixes and command.intent.technique == 'read_handoff':

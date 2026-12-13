@@ -10,20 +10,25 @@ from .atlas import Coach, bucket
 
 PRIOR = Path(__file__).resolve().parents[2] / 'audit/native/atlas49b/prior.json'
 SHA = 'f7878139ba1fdb2733cff2b684154d906c6d7acb276627e02583407d149fec1f'
+EB_PRIOR = PRIOR.parents[1] / 'atlas49c/prior.json'
+EB_SHA = 'f956010de1096aa7ef244535074159cb6ce259865290e9ca3b1bc3faa22c336d'
 N0 = 5
 MIX_WEIGHT = 2
 
 
-def load():
-    data = PRIOR.read_bytes()
-    if sha256(data).hexdigest()!=SHA:
+def load(eb=False):
+    data = (EB_PRIOR if eb else PRIOR).read_bytes()
+    if sha256(data).hexdigest()!=(EB_SHA if eb else SHA):
         raise ValueError('ATLAS prior checksum mismatch')
     table = json.loads(data)
-    if table['schema']!='atlas-league/2':
+    if table['schema']!=('atlas-league/3' if eb else 'atlas-league/2'):
         raise ValueError('unsupported ATLAS table')
     cells = {(r['bucket'],tuple(r['offence']),tuple(r['defence'])):
              (r['prior'],r['observation_variance']) for r in table['joint']}
-    return cells, {key:r['epv'] for key,r in table['epv'].items()}
+    prior = cells, {key:r['epv'] for key,r in table['epv'].items()}
+    if eb:
+        return (*prior, {side:r['n0'] for side,r in table['eb'].items()})
+    return prior
 
 
 @dataclass
@@ -35,10 +40,17 @@ class Posterior:
 
     @property
     def mean(self):
-        return (N0*self.prior+self.total)/(N0+self.n)
+        return self.weighted_mean(N0)
 
-    def draw(self, rng):
-        return rng.gauss(self.mean,sqrt(self.variance/(N0+self.n)))
+    def weighted_mean(self, weight):
+        if weight is None:
+            return self.prior
+        return (weight*self.prior+self.total)/(weight+self.n)
+
+    def draw(self, rng, weight=N0):
+        if weight is None:
+            return self.prior
+        return rng.gauss(self.weighted_mean(weight),sqrt(self.variance/(weight+self.n)))
 
     def update(self, reward):
         self.n += 1
@@ -55,11 +67,13 @@ def name(call):
 
 
 class AdaptiveCoach(Coach):
-    def __init__(self, cells, offence_rating=100, defence_rating=100):
+    def __init__(self, cells, offence_rating=100, defence_rating=100, *, weights=None):
         super().__init__(offence_rating, defence_rating)
         self.cells = {key:Posterior(*params) for key,params in cells.items()}
         self.counts = Counter()
         self.last = None
+        if weights is not None:
+            self.weights = weights
 
     def concentration(self, b, opponent, options):
         # Uniform prior of total mass two, plus up to two plays of evidence
@@ -82,7 +96,9 @@ class AdaptiveCoach(Coach):
         rating = self.offence_rating if attack else self.defence_rating
         def cell(x,y):
             return self.cells[b,x,y] if attack else self.cells[b,y,x]
-        draws = {(x,y):cell(x,y).draw(rng) for x in own for y in other}
+        side = 'offence' if attack else 'defence'
+        weight = getattr(self,'weights',{}).get(side,N0)
+        draws = {(x,y):cell(x,y).draw(rng,weight) for x in own for y in other}
         alpha = self.concentration(b,'defence' if attack else 'offence',other)
         gamma = {y:rng.gammavariate(alpha[y],1.) for y in other}
         total = sum(gamma.values())
@@ -94,6 +110,8 @@ class AdaptiveCoach(Coach):
         self.last = dict(policy='adaptive',rating=rating,prior_best=name(best),
                          differed=chosen!=best,values={name(x):v for x,v in values.items()},
                          opponent_mix={name(y):p for y,p in mix.items()})
+        if hasattr(self,'weights'):
+            self.last.update(policy='adaptive_eb', n0=weight)
         return rng.choice([c for c in legal_calls if c[:2]==chosen]) if attack else chosen
 
     def observe(self, public_state, call, result):

@@ -192,13 +192,18 @@ def install(co, cfg):
                 play.lane_jobs = assign_lane_jobs(attackers, sid, rid, layout, x0, sg, lane_y)
             if 'quick_game' in switches and is_quick_play(offense):
                 play.quick_routes = assign_quick_routes(attackers, sid, rid, layout, x0, sg, goal)
-            if offense == 'JET' and abs(goal-x0) == 10. and r.kind == 'scrim':
+            expanded = 'playbook2' in switches
+            if expanded and offense in ('FLOOD','CROSS'):
+                from .plays import concept_routes
+                play.quick_routes = concept_routes(offense, lanes, x0, sg, mirror)
+            read = expanded and offense == 'READ'
+            if (read or offense == 'JET' and abs(goal-x0) == 10.) and r.kind == 'scrim':
                 side = -1 if mirror == 'M' else 1
                 play.jet = max(layout.keys() & set(attackers), key=lambda pid: side*(lanes[pid]-50.))
-                play.jet_lane = rx+sg*JET_RECEIVER_OFFSET_M, 50.+side*(half+JET_LANE_BUFFER_M)
+                play.jet_lane = rx+sg*(-2.5 if read else JET_RECEIVER_OFFSET_M), 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
                 r.clock_runs = True
-            elif offense == 'JET':
+            elif offense in ('JET','READ','FLOOD','CROSS') and not play.quick_routes:
                 play.offense = 'FREE'
                 play.rails = {}
         if cfg.neutral_snap_hold:
@@ -369,6 +374,9 @@ def install(co, cfg):
                 # hands-set signal for the called snap.
                 port.m.pass_signal = (play.receiver,r.ready_at if r.ready_at is not None else self.s.now)
             play.on_snap(self)
+            if play.offense == 'READ':
+                self.emit('planned_mesh','RB-3.49c',carrier=play.receiver,runner=play.jet,
+                          forecast_secure_ms=self.s.now+round(secure_s*1000))
         if ok and f:
             self.rb310_hold = dict(origin=(f['line_x'], 50.), restart_id=r.native_id, receiver=f['receiver'], snapper=f['snapper'], receiver_xy=f['receiver_xy'], log_index=len(self.log),
                                    live_ms=self.s.live_ms)

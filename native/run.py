@@ -123,6 +123,8 @@ class MatchDriver:
             if 'play_directive' in record:
                 m.e.emit('play_directive_decision','RB-3.43',player=pid,team=view.team,
                          restart_id=port.active_play.restart_id,**record['play_directive'])
+            if 'planned_read' in record:
+                m.e.emit('planned_read','RB-3.49c',actor=pid,**record['planned_read'])
             if 'contact_decision' in record:
                 m.e.emit('contact_decision','RB-3.45',actor=pid,team=view.team,
                          **record['contact_decision'])
@@ -140,9 +142,12 @@ class MatchDriver:
                          issued_kind=intent.kind,**read)
                 if read['choice'] == 'give' and intent.kind == 'handoff':
                     port.rb317.read_witness = next(r for r in read['reads'] if r['runner'] == intent.target)
-                    if run_by_log is not None:
+                    if read['path']=='planned':
+                        port.rb317.read_witness['kind'] = 'planned'
+                    elif run_by_log is not None:
                         coordinated = read['path'] == 'called' and view.read_mesh.runner == intent.target
                         port.rb317.read_witness['kind'] = 'coordinated' if coordinated else 'opportunity'
+                    if run_by_log is not None:
                         run_by_log.start_give(port, view, belief, intent, port.rb317.read_witness['kind'])
                 if run_by_log is not None:
                     run_by_log.decision(pid, read, intent.target)
@@ -217,6 +222,8 @@ class MatchDriver:
                     and 'drill_strike_value' in record):
                 port.pending[pid]['drill_strike_value'] = record['drill_strike_value']
             if admission['status'] == 'rejected':
+                if record.get('planned_read',{}).get('choice')=='give':
+                    m.e.emit('planned_rejected','RB-3.49c',player=pid,reason=admission.get('reason','admission'))
                 if intent.technique in ('jet_handoff','jet_toss'):
                     m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=admission.get('reason','admission'))
                 port.feedback.setdefault(pid, []).append(

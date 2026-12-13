@@ -55,7 +55,31 @@ def samples(game):
         yield call['bucket'], points, handover(i)
 
 
-def build(games, source_run=None):
+def empirical_bayes(samples, minimum=30):
+    """One observation per snap. Pool mirrors, then weight eligible groups equally."""
+    strata = defaultdict(list)
+    for team, bucket, call, reward in samples:
+        strata[bucket,call].append(reward)
+    centres = {key:mean(xs) for key,xs in strata.items()}
+    groups = defaultdict(list)
+    for team, bucket, call, reward in samples:
+        groups[team,call].append(reward-centres[bucket,call])
+    eligible = [xs for xs in groups.values() if len(xs)>=minimum]
+    between = variance(mean(xs) for xs in eligible)
+    noise = mean(variance(xs)/len(xs) for xs in eligible)
+    tau2 = max(0.,between-noise)
+    play_var = variance(row[-1] for row in samples)
+    # None denotes a degenerate, fully pooled prior (no detectable spread).
+    return dict(play_variance=play_var, groups=len(eligible), minimum=minimum,
+                group_variance=between, sampling_variance=noise, tau2=tau2,
+                n0=play_var/tau2 if tau2 else None)
+
+
+def build(games, source_run=None, eb=False):
+    if eb and not source_run:
+        raise ValueError('EB requires the source run')
+    teams = []
+    observations = defaultdict(list)
     targets = defaultdict(list)
     calls = []
     next_snaps = []
@@ -68,6 +92,8 @@ def build(games, source_run=None):
         for bucket, points, after in samples(game):
             targets[bucket].append((points,after))
         rows = game['play_calls']
+        if eb:
+            teams.extend([game['teams']]*len(rows))
         calls.extend(rows)
         next_snaps.extend([*rows[1:],None])
     if not calls:
@@ -84,7 +110,7 @@ def build(games, source_run=None):
     values = dict(zip(keys,map(float,np.linalg.solve(matrix,rhs))))
     rewards = defaultdict(list)
     joint = defaultdict(list)
-    for row, following in zip(calls,next_snaps,strict=True):
+    for index,(row, following) in enumerate(zip(calls,next_snaps,strict=True)):
         b, result, team = row['bucket'], row['result'], row['team']
         points = result['points']
         reward = points[team]-points['B' if team=='A' else 'A']-values[b]
@@ -96,6 +122,9 @@ def build(games, source_run=None):
             joint[b,tuple(row['offence'][:2]),tuple(row['defence'])].append(reward)
         for side in ('offence','defence'):
             rewards[b,side,tuple(row[side])].append(reward)
+            if eb:
+                member = int((team=='B') != (side=='defence'))
+                observations[side].append((teams[index][member], b, tuple(row[side][:2]), reward))
     table = dict(schema='atlas-league/1', games=sorted(ids), snaps=len(calls),
                 epv={b:dict(n=len(targets[b]), epv=values[b], net_points=rhs[i])
                      for i,b in enumerate(keys)},
@@ -107,6 +136,8 @@ def build(games, source_run=None):
     if source_run:
         table.update(schema='atlas-league/2', source_run=str(source_run),
                      pool_weight=POOL, joint=matchups(joint))
+    if eb:
+        table.update(schema='atlas-league/3', eb={s:empirical_bayes(xs) for s,xs in observations.items()})
     return table
 
 
@@ -163,5 +194,6 @@ if __name__=='__main__':
     parser.add_argument('folder', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--source-run',help='produce a v2 matchup prior with this source run ID')
+    parser.add_argument('--eb', action='store_true', help='include empirical prior weights')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(build(read(args.folder),args.source_run),indent=2,sort_keys=True)+'\n')
+    args.output.write_text(json.dumps(build(read(args.folder),args.source_run,args.eb),indent=2,sort_keys=True)+'\n')

@@ -311,7 +311,8 @@ class RulebookPort(NativePort):
                                          -sign if v.team==snap.team else sign)
             play = getattr(self,'active_play',None)
             if ('read_handoff' in self.paired_fixes and play is not None and play.jet
-                    and play.jet_stage != 'freelance' and play.attack == v.team):
+                    and play.jet_stage != 'freelance' and play.attack == v.team
+                    and not (play.offense=='READ' and pid==play.receiver and v.holds_ball)):
                 extra['paired_fixes'] = tuple(flag for flag in self.paired_fixes if flag != 'read_handoff')
             if play is not None and v.role=='field':
                 if r is not None and play.restart_id == r.native_id and play.jet:
@@ -320,7 +321,7 @@ class RulebookPort(NativePort):
                         extra['jet_wait'] = play.jet_stage == 'set'
                 else:
                     job = play.directive(pid,sb.carrier)
-                    exchange = job is not None and job[0]=='JET_EXCHANGE' and v.holds_ball
+                    exchange = job is not None and job[0] in ('JET_EXCHANGE','READ_EXCHANGE') and v.holds_ball
                     if exchange:
                         # Own control establishes live play. The catch reaction
                         # can use its current sighting of the assigned runner.

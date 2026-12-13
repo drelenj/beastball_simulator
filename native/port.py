@@ -660,6 +660,9 @@ class NativePort:
             intent = p['cmd'].intent
             if intent.kind == 'handoff' and intent.technique == 'read_handoff' and hasattr(self, 'run_by_log'):
                 self.run_by_log.finish_give(pid, status)
+            if (intent.technique=='read_handoff' and p.get('handoff_kind')=='planned'
+                    and (status.startswith('rejected') or status=='interrupted')):
+                self.m.e.emit('planned_rejected','RB-3.49c',player=pid,reason=status)
             if intent.technique in ('jet_handoff','jet_toss') and (status.startswith('rejected') or status=='interrupted'):
                 self.m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=status)
             cmd=p['cmd'];o=C.PhysicalOutcome(cmd.command_id+'/outcome',cmd.command_id,status,self.m.s.now)
