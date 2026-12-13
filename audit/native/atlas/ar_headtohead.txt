@@ -1,0 +1,6 @@
+games 210 pairings with both directions 99
+adaptive margin per game: mean 20.97, paired SE 1.65, z 12.73
+adaptive wins 163 of 210 (77.6%)
+points: adaptive 90.1, random 69.7
+random offence: mean play reward -0.130 ± 0.008 (n 21587)
+adaptive offence: mean play reward +0.064 ± 0.010 (n 20854)

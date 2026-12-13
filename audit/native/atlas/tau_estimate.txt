@@ -1,0 +1,4 @@
+plays 31007 per-play reward variance 2.48
+offence team x offence call: groups 224, tau^2 = 0.0035, tau = 0.059, implied N0 = 712
+defence team x defence call: groups 104, tau^2 = 0.0056, tau = 0.075, implied N0 = 440
+offence team x call vs specific opponent: groups 36, tau^2 = 0.0035, tau = 0.059, implied N0 = 706
