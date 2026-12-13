@@ -1,0 +1,1 @@
+PASS: compact resume retained delayed ball-signal state and matched state hash after 20 ticks

@@ -1,0 +1,1587 @@
+{
+  "ga-s01": {
+    "called_forecasts": {
+      "decisions": 263,
+      "distinct_runs": 104,
+      "failures": {
+        "called_time_passed": 14,
+        "carrier_caught": 1,
+        "forward": 13,
+        "inside_window": 5,
+        "none": 27,
+        "passing_speed": 130,
+        "reach_in_window": 66,
+        "read_after_meet": 6,
+        "unobserved": 1
+      },
+      "gap_m": [
+        1.4303605452141401,
+        3.685098707312193,
+        7.763604723870844
+      ],
+      "relative_mps": [
+        2.038298921918628,
+        8.471149005914507,
+        18.632237328686273
+      ],
+      "speed_share": [
+        0.24059426007132614,
+        0.37288214568629396,
+        0.54245347420373
+      ]
+    },
+    "coordination": {
+      "answers_before_read": 14,
+      "completions_by_kind": {
+        "coordinated": 2,
+        "opportunity": 12
+      },
+      "immediate_read_outcomes": {
+        "give": 16,
+        "keep": 17,
+        "other": 17
+      },
+      "mesh_paths": {
+        "called": {
+          "choices": 16,
+          "ends_by_reason": {
+            "not_admitted": 2,
+            "read_due": 5,
+            "read_unavailable": 6,
+            "run_call_ended": 3
+          },
+          "outcomes": {
+            "give": 3,
+            "keep": 2,
+            "none": 11
+          },
+          "read_minus_scheduled_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reads": 5
+        },
+        "immediate": {
+          "choices": 0,
+          "ends_by_reason": {},
+          "outcomes": {},
+          "read_minus_scheduled_ms": null,
+          "reads": 0
+        }
+      },
+      "scheduled_meshes": 14,
+      "starts_by_kind": {
+        "coordinated": 3,
+        "opportunity": 15
+      }
+    },
+    "counts": {
+      "choice_give": 19,
+      "choice_keep": 19,
+      "choice_other": 17,
+      "complete_in_stride": 10,
+      "eligible_runs": 8,
+      "handoff_complete": 14,
+      "handoff_starts": 18,
+      "mesh_chosen": 16,
+      "mesh_offered": 21,
+      "mesh_runs": 11,
+      "not_completed": 4,
+      "run_by": 192,
+      "run_by_runs": 191,
+      "screen_admitted": 32,
+      "screen_engaged": 1,
+      "screen_offered": 38,
+      "screen_selected": 32,
+      "scripted_starts": 0,
+      "shot_clock_turnovers": 9,
+      "starts_in_stride": 11
+    },
+    "eligibility_failures": {
+      "forward": 9,
+      "none": 10,
+      "passing_speed": 205,
+      "reach_in_window": 66,
+      "unobserved": 3
+    },
+    "ends_by_reason": {
+      "ball_released": 26,
+      "carrier_caught": 44,
+      "carrier_changed": 86,
+      "command_ended": 4,
+      "deadline": 21,
+      "exchange_point_passed": 10
+    },
+    "exchange_summary": {
+      "complete": {
+        "believed": {
+          "n": 14,
+          "relative_mps": [
+            7.292244653705819,
+            12.218634382440946,
+            13.996768163257002
+          ],
+          "speed_share": [
+            0.15033034983165555,
+            0.27926297021613833,
+            0.39577059130790665
+          ]
+        },
+        "in_stride": 7,
+        "n": 14,
+        "true": {
+          "n": 14,
+          "relative_mps": [
+            5.222842842453205,
+            9.901511402520095,
+            15.42815746650575
+          ],
+          "speed_share": [
+            0.11182307530098029,
+            0.2254454375056178,
+            0.4184400038402784
+          ]
+        }
+      },
+      "completed_with_movement_change": 5,
+      "gives": 18,
+      "movement_changes_to_kind": {
+        "mark": 1,
+        "position": 1,
+        "pursue": 1,
+        "support": 2
+      },
+      "outcomes": {
+        "handoff_complete": 14,
+        "rejected_out_of_reach": 4
+      },
+      "read": {
+        "believed": {
+          "n": 18,
+          "relative_mps": [
+            9.369303146715183,
+            11.876791025546773,
+            17.04364188436507
+          ],
+          "speed_share": [
+            0.1737963905101175,
+            0.26911091897933115,
+            0.43600972332327015
+          ]
+        },
+        "believed_completions": {
+          "n": 14,
+          "relative_mps": [
+            9.513817103293276,
+            11.876791025546773,
+            15.656473628308701
+          ],
+          "speed_share": [
+            0.18204882969598557,
+            0.2712775166176258,
+            0.4123723201739081
+          ]
+        },
+        "in_stride": 11,
+        "n": 18,
+        "true": {
+          "n": 18,
+          "relative_mps": [
+            5.464739907017706,
+            10.595437569936829,
+            16.233140357005425
+          ],
+          "speed_share": [
+            0.0979282815842257,
+            0.2344357676828436,
+            0.38243010448034576
+          ]
+        },
+        "true_completions": {
+          "n": 14,
+          "relative_mps": [
+            6.664545513509879,
+            11.111527878505509,
+            15.42815746650575
+          ],
+          "speed_share": [
+            0.1225817673932601,
+            0.24888421244692477,
+            0.433180495823411
+          ]
+        }
+      },
+      "start": {
+        "believed": {
+          "n": 18,
+          "relative_mps": [
+            9.369303146715183,
+            11.876791025546773,
+            17.04364188436507
+          ],
+          "speed_share": [
+            0.1737963905101175,
+            0.26911091897933115,
+            0.43600972332327015
+          ]
+        },
+        "believed_completions": {
+          "n": 14,
+          "relative_mps": [
+            9.513817103293276,
+            11.876791025546773,
+            15.656473628308701
+          ],
+          "speed_share": [
+            0.18204882969598557,
+            0.2712775166176258,
+            0.4123723201739081
+          ]
+        },
+        "in_stride": 11,
+        "n": 18,
+        "true": {
+          "n": 18,
+          "relative_mps": [
+            5.464739907017706,
+            10.595437569936829,
+            16.233140357005425
+          ],
+          "speed_share": [
+            0.0979282815842257,
+            0.2344357676828436,
+            0.38243010448034576
+          ]
+        },
+        "true_completions": {
+          "n": 14,
+          "relative_mps": [
+            6.664545513509879,
+            11.111527878505509,
+            15.42815746650575
+          ],
+          "speed_share": [
+            0.1225817673932601,
+            0.24888421244692477,
+            0.433180495823411
+          ]
+        }
+      }
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 68,
+        "B": 141
+      },
+      "state_hash": "b4231828c03da0123e2efbab61cc4c19ecf293421f1c36acce8ddc57b58b328f",
+      "trace_hash": "db557342cbf17a9497cd8fd0d4cd8d707c1d7bb876aeff1286c4c2c657a339ef",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "mesh_read_samples": [
+      {
+        "believed": {
+          "gap_m": 11.271488545197936,
+          "relative_mps": 9.072130860206254,
+          "speed_share": 0.5030881776266197
+        },
+        "call_id": "native/35980/A:NBL24-15-03/obs/3218/decision/intent",
+        "carrier": "A:NBL24-07-03",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.149541110743893,
+          "relative_mps": 10.883712686145259,
+          "speed_share": 0.5785251706454145
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-15-03",
+        "scheduled_ms": 38688,
+        "t_ms": 38688,
+        "true": {
+          "gap_m": 9.057924985994733,
+          "relative_mps": 4.9794063476357255,
+          "speed_share": 0.3853862043743065
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.545785769329555,
+          "relative_mps": 9.531333779968065,
+          "speed_share": 0.37695525014005316
+        },
+        "call_id": "native/35980/A:NBL24-15-03/obs/3218/decision/intent",
+        "carrier": "A:NBL24-07-03",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 2.084016243937231,
+          "relative_mps": 9.4089634014696,
+          "speed_share": 0.5040552250988413
+        },
+        "outcome": "keep",
+        "runner": "A:NBL24-15-03",
+        "scheduled_ms": 39307,
+        "t_ms": 39307,
+        "true": {
+          "gap_m": 3.9105062693157233,
+          "relative_mps": 6.131131311509385,
+          "speed_share": 0.29280000556646046
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 5.6660169113163015,
+          "relative_mps": 1.7605153439325583,
+          "speed_share": 0.1260087626923692
+        },
+        "call_id": "native/130527/B:NBL24-01-21/obs/11630/decision/intent",
+        "carrier": "B:NBL24-01-07",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 3.0264345042751306,
+          "relative_mps": 8.94016971618861,
+          "speed_share": 0.3012378478052806
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-21",
+        "scheduled_ms": 131078,
+        "t_ms": 131078,
+        "true": {
+          "gap_m": 4.686428242425758,
+          "relative_mps": 7.06294709898242,
+          "speed_share": 0.23012340809171403
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 1.9766576862160616,
+          "relative_mps": 5.152569420129298,
+          "speed_share": 0.22572639779815853
+        },
+        "call_id": "native/627484/A:NBL24-07-07/obs/51656/decision/intent",
+        "carrier": "A:NBL24-07-04",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 1.7095195216805676,
+          "relative_mps": 7.638293139369036,
+          "speed_share": 0.28040269479424323
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-07-07",
+        "scheduled_ms": 628204,
+        "t_ms": 628204,
+        "true": {
+          "gap_m": 1.0568210638679572,
+          "relative_mps": 9.387221561473574,
+          "speed_share": 0.3434295798387461
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 0.8989953372622415,
+          "relative_mps": 9.648860753280792,
+          "speed_share": 0.2323790095042805
+        },
+        "call_id": "native/992091/B:NBL24-01-13/obs/69237/decision/intent",
+        "carrier": "B:NBL24-01-07",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 1.1330421293410575,
+          "relative_mps": 8.596230469671895,
+          "speed_share": 0.19005927386085714
+        },
+        "outcome": "give",
+        "runner": "B:NBL24-01-13",
+        "scheduled_ms": 993261,
+        "t_ms": 993261,
+        "true": {
+          "gap_m": 0.47682615938323925,
+          "relative_mps": 7.0424597105760425,
+          "speed_share": 0.18869849082108286
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 2.882927927943374,
+          "relative_mps": 5.0080185702531095,
+          "speed_share": 0.13336450584620926
+        },
+        "call_id": "native/1220026/A:NBL24-15-03/obs/89374/decision/intent",
+        "carrier": "A:NBL24-07-06",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.0835243387192013,
+          "relative_mps": 10.787284650242334,
+          "speed_share": 0.27963937284324386
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-15-03",
+        "scheduled_ms": 1220983,
+        "t_ms": 1220983,
+        "true": {
+          "gap_m": 2.579389783435634,
+          "relative_mps": 5.174859121797888,
+          "speed_share": 0.137807502093077
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 4.94379023370769,
+          "relative_mps": 10.595069871066418,
+          "speed_share": 0.25252268369107456
+        },
+        "call_id": "native/1357802/A:NBL24-07-01/obs/101313/decision/intent",
+        "carrier": "A:NBL24-07-09",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 3.1726746134946344,
+          "relative_mps": 14.064633477062696,
+          "speed_share": 0.39549936924701756
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-07-01",
+        "scheduled_ms": 1358524,
+        "t_ms": 1358524,
+        "true": {
+          "gap_m": 4.473773484507973,
+          "relative_mps": 9.43199401057354,
+          "speed_share": 0.2446300205457105
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 1.6389889364095604,
+          "relative_mps": 16.32118549585805,
+          "speed_share": 0.4194152092798116
+        },
+        "call_id": "native/3310668/B:NBL24-01-19/obs/194621/decision/intent",
+        "carrier": "B:NBL24-01-20",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 0.950735169926087,
+          "relative_mps": 20.8294916256316,
+          "speed_share": 0.4267730944219918
+        },
+        "outcome": "give",
+        "runner": "B:NBL24-01-19",
+        "scheduled_ms": 3311242,
+        "t_ms": 3311242,
+        "true": {
+          "gap_m": 1.3884943236756162,
+          "relative_mps": 17.865762671603967,
+          "speed_share": 0.4712432893307098
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.4795802412680055,
+          "relative_mps": 9.16714756468715,
+          "speed_share": 0.17304991622269578
+        },
+        "call_id": "native/3416921/B:NBL24-01-03/obs/204020/decision/intent",
+        "carrier": "B:UFA26-BB-05",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 0.8031967713070599,
+          "relative_mps": 18.318340761184736,
+          "speed_share": 0.26018960068724317
+        },
+        "outcome": "give",
+        "runner": "B:NBL24-01-03",
+        "scheduled_ms": 3417486,
+        "t_ms": 3417486,
+        "true": {
+          "gap_m": 4.01912689809983,
+          "relative_mps": 4.795391880862659,
+          "speed_share": 0.096659131850336
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 2.1771316391526083,
+          "relative_mps": 10.845865361989647,
+          "speed_share": 0.2642511928065214
+        },
+        "call_id": "native/3568621/B:NBL24-01-01/obs/217418/decision/intent",
+        "carrier": "B:NBL24-01-07",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 2.268632896395643,
+          "relative_mps": 18.440231020488966,
+          "speed_share": 0.29254298587909694
+        },
+        "outcome": "keep",
+        "runner": "B:NBL24-01-01",
+        "scheduled_ms": 3569225,
+        "t_ms": 3569225,
+        "true": {
+          "gap_m": 2.204981514546443,
+          "relative_mps": 10.015828983525845,
+          "speed_share": 0.30649563956819925
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 5.268628327234533,
+          "relative_mps": 10.527001783443806,
+          "speed_share": 0.18513366354646177
+        },
+        "call_id": "native/3882773/A:NBL24-07-08/obs/245373/decision/intent",
+        "carrier": "A:NBL24-07-04",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 3.1693803345211196,
+          "relative_mps": 17.34825037487635,
+          "speed_share": 0.28163337592408305
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-07-08",
+        "scheduled_ms": 3883668,
+        "t_ms": 3883668,
+        "true": {
+          "gap_m": 5.810468044456654,
+          "relative_mps": 9.648894584662662,
+          "speed_share": 0.09434702595924996
+        }
+      }
+    ],
+    "mesh_summary": {
+      "choices": 16,
+      "ends_by_reason": {
+        "not_admitted": 2,
+        "read_due": 5,
+        "read_unavailable": 6,
+        "run_call_ended": 3
+      },
+      "outcomes": {
+        "give": 3,
+        "keep": 2,
+        "none": 11
+      },
+      "read_minus_scheduled_ms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reads": 5
+    },
+    "run_ball_status": {
+      "categories": {
+        "decision/ball_released/genuine_flight_or_loose": 18,
+        "decision/ball_released/other_ball_state": 52,
+        "decision/superseded/already_held_at_frame": 20,
+        "decision/superseded/catch_after_frame": 1,
+        "decision/superseded/genuine_flight_or_loose": 2,
+        "physics/ball_released/genuine_flight_or_loose": 26
+      },
+      "records": 119
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        1.375726971826385,
+        4.9515869542728135,
+        9.964599277918472
+      ],
+      "relative_mps": [
+        1.0379784369987244,
+        6.374177496710838,
+        12.2015132731468
+      ],
+      "speed_share": [
+        0.0280589028303684,
+        0.226534168967943,
+        0.41548346457802443
+      ]
+    },
+    "run_calls": {
+      "delivered": {
+        "answer": 14,
+        "cancel": 190,
+        "run": 433
+      },
+      "latency_ms": [
+        200.0,
+        200.0,
+        200.0
+      ],
+      "sent": {
+        "answer": 14,
+        "cancel": 191,
+        "run": 433
+      }
+    },
+    "shot_clock_turnovers_by_team": {
+      "A": 5,
+      "B": 4
+    }
+  },
+  "ga-s02": {
+    "called_forecasts": {
+      "decisions": 271,
+      "distinct_runs": 126,
+      "failures": {
+        "called_time_passed": 17,
+        "carrier_caught": 5,
+        "forward": 14,
+        "inside_window": 6,
+        "none": 25,
+        "passing_speed": 115,
+        "reach_in_window": 77,
+        "read_after_meet": 12
+      },
+      "gap_m": [
+        1.199610298599941,
+        3.448396758292572,
+        7.744534278305903
+      ],
+      "relative_mps": [
+        2.7905023609129316,
+        9.624680120791737,
+        17.259291183349845
+      ],
+      "speed_share": [
+        0.22574184764429686,
+        0.3570769676623081,
+        0.5234198395119476
+      ]
+    },
+    "coordination": {
+      "answers_before_read": 17,
+      "completions_by_kind": {
+        "opportunity": 17
+      },
+      "immediate_read_outcomes": {
+        "give": 20,
+        "keep": 18,
+        "other": 19
+      },
+      "mesh_paths": {
+        "called": {
+          "choices": 17,
+          "ends_by_reason": {
+            "read_due": 2,
+            "read_unavailable": 11,
+            "run_call_ended": 4
+          },
+          "outcomes": {
+            "keep": 2,
+            "none": 15
+          },
+          "read_minus_scheduled_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reads": 2
+        },
+        "immediate": {
+          "choices": 0,
+          "ends_by_reason": {},
+          "outcomes": {},
+          "read_minus_scheduled_ms": null,
+          "reads": 0
+        }
+      },
+      "scheduled_meshes": 17,
+      "starts_by_kind": {
+        "opportunity": 20
+      }
+    },
+    "counts": {
+      "choice_give": 20,
+      "choice_keep": 20,
+      "choice_other": 19,
+      "complete_in_stride": 11,
+      "eligible_runs": 16,
+      "handoff_complete": 17,
+      "handoff_starts": 20,
+      "mesh_chosen": 17,
+      "mesh_offered": 21,
+      "mesh_runs": 14,
+      "not_completed": 3,
+      "run_by": 227,
+      "run_by_runs": 224,
+      "screen_admitted": 31,
+      "screen_engaged": 1,
+      "screen_offered": 38,
+      "screen_selected": 31,
+      "scripted_starts": 0,
+      "shot_clock_turnovers": 13,
+      "starts_in_stride": 12
+    },
+    "eligibility_failures": {
+      "forward": 6,
+      "none": 20,
+      "passing_speed": 218,
+      "reach_in_window": 63,
+      "unobserved": 1
+    },
+    "ends_by_reason": {
+      "ball_released": 30,
+      "carrier_caught": 42,
+      "carrier_changed": 104,
+      "command_ended": 2,
+      "deadline": 22,
+      "exchange_point_passed": 24
+    },
+    "exchange_summary": {
+      "complete": {
+        "believed": {
+          "n": 17,
+          "relative_mps": [
+            7.785075907394585,
+            10.0654757598487,
+            13.129123729791036
+          ],
+          "speed_share": [
+            0.15821155012715538,
+            0.2196176338290419,
+            0.3706543048081971
+          ]
+        },
+        "in_stride": 11,
+        "n": 17,
+        "true": {
+          "n": 17,
+          "relative_mps": [
+            6.8421595147285625,
+            9.511194079903477,
+            14.968203535379233
+          ],
+          "speed_share": [
+            0.14569432518922643,
+            0.1891864832192867,
+            0.4002541194349831
+          ]
+        }
+      },
+      "completed_with_movement_change": 7,
+      "gives": 20,
+      "movement_changes_to_kind": {
+        "block": 3,
+        "position": 1,
+        "support": 3
+      },
+      "outcomes": {
+        "handoff_complete": 17,
+        "rejected_out_of_reach": 3
+      },
+      "read": {
+        "believed": {
+          "n": 20,
+          "relative_mps": [
+            9.326110652286307,
+            10.797343908713309,
+            13.868545055736805
+          ],
+          "speed_share": [
+            0.16107247087715648,
+            0.2360072620683503,
+            0.4023882429962531
+          ]
+        },
+        "believed_completions": {
+          "n": 17,
+          "relative_mps": [
+            8.845123164347202,
+            10.783010306211889,
+            13.112497800206464
+          ],
+          "speed_share": [
+            0.15821155012715538,
+            0.2196176338290419,
+            0.37259070575174297
+          ]
+        },
+        "in_stride": 12,
+        "n": 20,
+        "true": {
+          "n": 20,
+          "relative_mps": [
+            6.246668273579141,
+            10.075210600860238,
+            14.75977906559359
+          ],
+          "speed_share": [
+            0.15563626883972864,
+            0.22958213161084867,
+            0.40766345263095044
+          ]
+        },
+        "true_completions": {
+          "n": 17,
+          "relative_mps": [
+            6.5453888909033475,
+            10.165125502500603,
+            13.846595090565225
+          ],
+          "speed_share": [
+            0.15205193729981129,
+            0.22427856400109217,
+            0.3829502060258067
+          ]
+        }
+      },
+      "start": {
+        "believed": {
+          "n": 20,
+          "relative_mps": [
+            9.326110652286307,
+            10.797343908713309,
+            13.868545055736805
+          ],
+          "speed_share": [
+            0.16107247087715648,
+            0.2360072620683503,
+            0.4023882429962531
+          ]
+        },
+        "believed_completions": {
+          "n": 17,
+          "relative_mps": [
+            8.845123164347202,
+            10.783010306211889,
+            13.112497800206464
+          ],
+          "speed_share": [
+            0.15821155012715538,
+            0.2196176338290419,
+            0.37259070575174297
+          ]
+        },
+        "in_stride": 12,
+        "n": 20,
+        "true": {
+          "n": 20,
+          "relative_mps": [
+            6.246668273579141,
+            10.075210600860238,
+            14.75977906559359
+          ],
+          "speed_share": [
+            0.15563626883972864,
+            0.22958213161084867,
+            0.40766345263095044
+          ]
+        },
+        "true_completions": {
+          "n": 17,
+          "relative_mps": [
+            6.5453888909033475,
+            10.165125502500603,
+            13.846595090565225
+          ],
+          "speed_share": [
+            0.15205193729981129,
+            0.22427856400109217,
+            0.3829502060258067
+          ]
+        }
+      }
+    },
+    "identity": {
+      "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf",
+      "score": {
+        "A": 85,
+        "B": 92
+      },
+      "state_hash": "3154b54debf11a4dce8faab21e3f1d8003c5c1e6314aaa1ce2d1e994024c8066",
+      "trace_hash": "167f9975aabbfc593269cd07563d31c9d12701364f7d4c9b7433b92a03cc405c",
+      "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+    },
+    "mesh_read_samples": [
+      {
+        "believed": {
+          "gap_m": 2.336429144809303,
+          "relative_mps": 11.09538607155651,
+          "speed_share": 0.47484949078978284
+        },
+        "call_id": "native/354038/B:NBL24-01-05/obs/27568/decision/intent",
+        "carrier": "B:NBL24-01-22",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 2.422514630590272,
+          "relative_mps": 7.614020859965563,
+          "speed_share": 0.46755657424764774
+        },
+        "outcome": "keep",
+        "runner": "B:NBL24-01-05",
+        "scheduled_ms": 354904,
+        "t_ms": 354904,
+        "true": {
+          "gap_m": 2.2103612511888993,
+          "relative_mps": 12.300200395857214,
+          "speed_share": 0.5504689615131658
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.4985636876393724,
+          "relative_mps": 8.362525176610566,
+          "speed_share": 0.16521343799229427
+        },
+        "call_id": "native/828358/B:NBL24-01-01/obs/61460/decision/intent",
+        "carrier": "B:NBL24-01-19",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 1.3030898280920378,
+          "relative_mps": 17.243925292375362,
+          "speed_share": 0.2844432223019025
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-01",
+        "scheduled_ms": 828904,
+        "t_ms": 828904,
+        "true": {
+          "gap_m": 3.288643949860838,
+          "relative_mps": 9.28404333100022,
+          "speed_share": 0.22100397541473044
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 4.108416048592387,
+          "relative_mps": 8.142056179317477,
+          "speed_share": 0.24043926524325204
+        },
+        "call_id": "native/1095651/A:NBL24-07-22/obs/74474/decision/intent",
+        "carrier": "A:NBL24-07-16",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.528026472775026,
+          "relative_mps": 9.848775513488638,
+          "speed_share": 0.2941295776637228
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-07-22",
+        "scheduled_ms": 1096377,
+        "t_ms": 1096377,
+        "true": {
+          "gap_m": 4.315755935631849,
+          "relative_mps": 8.839840521443216,
+          "speed_share": 0.26400647385809023
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.695237552631516,
+          "relative_mps": 14.306471929950908,
+          "speed_share": 0.40984980870853127
+        },
+        "call_id": "native/1219414/B:NBL24-01-07/obs/85400/decision/intent",
+        "carrier": "B:NBL24-01-08",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.736046662586567,
+          "relative_mps": 13.752667832812422,
+          "speed_share": 0.49031690767416797
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-07",
+        "scheduled_ms": 1220316,
+        "t_ms": 1220316,
+        "true": {
+          "gap_m": 4.107696293876549,
+          "relative_mps": 11.082947410889116,
+          "speed_share": 0.31905546593265083
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 4.4441603055129955,
+          "relative_mps": 9.876081233509145,
+          "speed_share": 0.2785636964329069
+        },
+        "call_id": "native/1458331/A:NBL24-07-18/obs/102708/decision/intent",
+        "carrier": "A:NBL24-07-09",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 3.4274387442045224,
+          "relative_mps": 9.245204673726887,
+          "speed_share": 0.2891339890895969
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-07-18",
+        "scheduled_ms": 1459233,
+        "t_ms": 1459233,
+        "true": {
+          "gap_m": 4.2479570415098085,
+          "relative_mps": 12.040241031251405,
+          "speed_share": 0.3399433620850482
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.7996151095385606,
+          "relative_mps": 13.76892442803509,
+          "speed_share": 0.3561371651824203
+        },
+        "call_id": "native/2324811/B:NBL24-01-08/obs/126383/decision/intent",
+        "carrier": "B:NBL24-01-04",
+        "eligible": true,
+        "forecast": {
+          "gap_m": 3.486104778579829,
+          "relative_mps": 14.994116221453748,
+          "speed_share": 0.3694175544011492
+        },
+        "outcome": "keep",
+        "runner": "B:NBL24-01-08",
+        "scheduled_ms": 2325253,
+        "t_ms": 2325253,
+        "true": {
+          "gap_m": 3.7941200698864592,
+          "relative_mps": 13.42894877126006,
+          "speed_share": 0.31909719519609336
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 2.6334236407347396,
+          "relative_mps": 9.048627556671537,
+          "speed_share": 0.3034852170341548
+        },
+        "call_id": "native/2328453/B:NBL24-01-14/obs/126706/decision/intent",
+        "carrier": "B:NBL24-01-04",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.351066708892948,
+          "relative_mps": 8.210828855012519,
+          "speed_share": 0.3336341751780158
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-14",
+        "scheduled_ms": 2328895,
+        "t_ms": 2328895,
+        "true": {
+          "gap_m": 2.1273957121700944,
+          "relative_mps": 10.230056040282554,
+          "speed_share": 0.37525547699032874
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.815765483803907,
+          "relative_mps": 9.6791322318332,
+          "speed_share": 0.30152365095725353
+        },
+        "call_id": "native/2927229/B:NBL24-01-19/obs/168045/decision/intent",
+        "carrier": "B:NBL24-01-10",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.4180626862529673,
+          "relative_mps": 12.571416201057101,
+          "speed_share": 0.39444052585950085
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-19",
+        "scheduled_ms": 2928204,
+        "t_ms": 2928204,
+        "true": {
+          "gap_m": 4.222178025734625,
+          "relative_mps": 12.154995896373181,
+          "speed_share": 0.37834712206360577
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.3243754773765066,
+          "relative_mps": 5.851052927214376,
+          "speed_share": 0.33046319531320867
+        },
+        "call_id": "native/3066911/B:NBL24-01-05/obs/180269/decision/intent",
+        "carrier": "B:UFA26-BB-05",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 1.8321329749953121,
+          "relative_mps": 9.647891161096403,
+          "speed_share": 0.46446408781491144
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-05",
+        "scheduled_ms": 3067748,
+        "t_ms": 3067748,
+        "true": {
+          "gap_m": 3.214804981484465,
+          "relative_mps": 4.037873984670239,
+          "speed_share": 0.29207071317077565
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 0.4950711669751865,
+          "relative_mps": 8.157149819763895,
+          "speed_share": 0.23984116777850664
+        },
+        "call_id": "native/3650986/B:NBL24-01-07/obs/217232/decision/intent",
+        "carrier": "B:NBL24-01-04",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 1.8973158972881692,
+          "relative_mps": 10.188045634917014,
+          "speed_share": 0.28052420587676413
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-07",
+        "scheduled_ms": 3651814,
+        "t_ms": 3651814,
+        "true": {
+          "gap_m": 0.4821834499508353,
+          "relative_mps": 7.6817351815355055,
+          "speed_share": 0.22512272110246595
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 2.6090228894421514,
+          "relative_mps": 7.7247018147382835,
+          "speed_share": 0.18548102141862283
+        },
+        "call_id": "native/3747399/A:NBL24-15-03/obs/225815/decision/intent",
+        "carrier": "A:NBL24-07-18",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 1.3679880641211866,
+          "relative_mps": 8.047072415608103,
+          "speed_share": 0.21774954377043768
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-15-03",
+        "scheduled_ms": 3748086,
+        "t_ms": 3748086,
+        "true": {
+          "gap_m": 3.1023030785911225,
+          "relative_mps": 11.111597957492243,
+          "speed_share": 0.26933367680852693
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 2.598540512740768,
+          "relative_mps": 5.342166435576609,
+          "speed_share": 0.14663468406563512
+        },
+        "call_id": "native/4015590/A:NBL24-15-03/obs/249714/decision/intent",
+        "carrier": "A:NBL24-07-01",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.107197157529466,
+          "relative_mps": 9.237566632503933,
+          "speed_share": 0.23071243517713064
+        },
+        "outcome": "none",
+        "runner": "A:NBL24-15-03",
+        "scheduled_ms": 4016440,
+        "t_ms": 4016440,
+        "true": {
+          "gap_m": 2.3587086101138683,
+          "relative_mps": 5.629233540004241,
+          "speed_share": 0.1555100613022175
+        }
+      },
+      {
+        "believed": {
+          "gap_m": 3.3568968483202326,
+          "relative_mps": 8.045806903575146,
+          "speed_share": 0.4628125587795611
+        },
+        "call_id": "native/4039486/B:NBL24-01-10/obs/251846/decision/intent",
+        "carrier": "B:NBL24-01-21",
+        "eligible": false,
+        "forecast": {
+          "gap_m": 2.0784384377525082,
+          "relative_mps": 10.430636152471825,
+          "speed_share": 0.5309986509085484
+        },
+        "outcome": "none",
+        "runner": "B:NBL24-01-10",
+        "scheduled_ms": 4040482,
+        "t_ms": 4040482,
+        "true": {
+          "gap_m": 2.1184070790823086,
+          "relative_mps": 12.82996216905719,
+          "speed_share": 0.5765002937897578
+        }
+      }
+    ],
+    "mesh_summary": {
+      "choices": 17,
+      "ends_by_reason": {
+        "read_due": 2,
+        "read_unavailable": 11,
+        "run_call_ended": 4
+      },
+      "outcomes": {
+        "keep": 2,
+        "none": 15
+      },
+      "read_minus_scheduled_ms": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reads": 2
+    },
+    "run_ball_status": {
+      "categories": {
+        "decision/ball_released/catch_within_latency": 3,
+        "decision/ball_released/genuine_flight_or_loose": 35,
+        "decision/ball_released/other_ball_state": 49,
+        "decision/superseded/already_held_at_frame": 38,
+        "decision/superseded/catch_after_frame": 2,
+        "physics/ball_released/genuine_flight_or_loose": 30
+      },
+      "records": 157
+    },
+    "run_by_distribution": {
+      "distance_m": [
+        1.1399343453453594,
+        4.85428098908903,
+        10.514762178774191
+      ],
+      "relative_mps": [
+        1.3829373156500229,
+        6.783568415623004,
+        13.37316926209768
+      ],
+      "speed_share": [
+        0.08695775844823651,
+        0.2575900751352893,
+        0.4361882990822912
+      ]
+    },
+    "run_calls": {
+      "delivered": {
+        "answer": 17,
+        "cancel": 224,
+        "run": 461
+      },
+      "latency_ms": [
+        200.0,
+        200.0,
+        200.0
+      ],
+      "sent": {
+        "answer": 17,
+        "cancel": 224,
+        "run": 461
+      }
+    },
+    "shot_clock_turnovers_by_team": {
+      "A": 8,
+      "B": 5
+    }
+  },
+  "pooled_called_forecasts": {
+    "decisions": 534,
+    "distinct_runs": 230,
+    "failures": {
+      "called_time_passed": 31,
+      "carrier_caught": 6,
+      "forward": 27,
+      "inside_window": 11,
+      "none": 52,
+      "passing_speed": 245,
+      "reach_in_window": 143,
+      "read_after_meet": 18,
+      "unobserved": 1
+    },
+    "gap_m": [
+      1.286975374449524,
+      3.558106164087378,
+      7.795471493880503
+    ],
+    "relative_mps": [
+      2.2527793275094887,
+      8.995976994312407,
+      18.31298988009757
+    ],
+    "speed_share": [
+      0.23140530116533528,
+      0.36601623451413245,
+      0.5317756227734953
+    ]
+  },
+  "pooled_exchange_summary": {
+    "complete": {
+      "believed": {
+        "n": 31,
+        "relative_mps": [
+          7.427754987749708,
+          10.58410842464752,
+          13.887004891401451
+        ],
+        "speed_share": [
+          0.1524897086271531,
+          0.23486981896449916,
+          0.39658334607834006
+        ]
+      },
+      "in_stride": 18,
+      "n": 31,
+      "true": {
+        "n": 31,
+        "relative_mps": [
+          6.121871301021484,
+          9.511194079903477,
+          15.67297335459601
+        ],
+        "speed_share": [
+          0.12898924394351444,
+          0.21916446022430255,
+          0.47134983696625765
+        ]
+      }
+    },
+    "completed_with_movement_change": 12,
+    "gives": 38,
+    "movement_changes_to_kind": {
+      "block": 3,
+      "mark": 1,
+      "position": 2,
+      "pursue": 1,
+      "support": 5
+    },
+    "outcomes": {
+      "handoff_complete": 31,
+      "rejected_out_of_reach": 7
+    },
+    "read": {
+      "believed": {
+        "n": 38,
+        "relative_mps": [
+          9.369303146715183,
+          10.818601432100035,
+          14.770191138242906
+        ],
+        "speed_share": [
+          0.1697427746940341,
+          0.23835346906488475,
+          0.41356886860332503
+        ]
+      },
+      "believed_completions": {
+        "n": 31,
+        "relative_mps": [
+          9.455941253298626,
+          10.81167751121473,
+          14.105479270693545
+        ],
+        "speed_share": [
+          0.16202611112715687,
+          0.23956223295756807,
+          0.40142434843720476
+        ]
+      },
+      "in_stride": 23,
+      "n": 38,
+      "true": {
+        "n": 38,
+        "relative_mps": [
+          5.638817523053738,
+          10.308511374974426,
+          15.101736282385405
+        ],
+        "speed_share": [
+          0.12766116244598888,
+          0.23440759741989123,
+          0.41639466536240083
+        ]
+      },
+      "true_completions": {
+        "n": 31,
+        "relative_mps": [
+          6.502582286195809,
+          10.494438009496417,
+          14.85692039429514
+        ],
+        "speed_share": [
+          0.14488327421997657,
+          0.23488569922060518,
+          0.4469539099224766
+        ]
+      }
+    },
+    "start": {
+      "believed": {
+        "n": 38,
+        "relative_mps": [
+          9.369303146715183,
+          10.818601432100035,
+          14.770191138242906
+        ],
+        "speed_share": [
+          0.1697427746940341,
+          0.23835346906488475,
+          0.41356886860332503
+        ]
+      },
+      "believed_completions": {
+        "n": 31,
+        "relative_mps": [
+          9.455941253298626,
+          10.81167751121473,
+          14.105479270693545
+        ],
+        "speed_share": [
+          0.16202611112715687,
+          0.23956223295756807,
+          0.40142434843720476
+        ]
+      },
+      "in_stride": 23,
+      "n": 38,
+      "true": {
+        "n": 38,
+        "relative_mps": [
+          5.638817523053738,
+          10.308511374974426,
+          15.101736282385405
+        ],
+        "speed_share": [
+          0.12766116244598888,
+          0.23440759741989123,
+          0.41639466536240083
+        ]
+      },
+      "true_completions": {
+        "n": 31,
+        "relative_mps": [
+          6.502582286195809,
+          10.494438009496417,
+          14.85692039429514
+        ],
+        "speed_share": [
+          0.14488327421997657,
+          0.23488569922060518,
+          0.4469539099224766
+        ]
+      }
+    }
+  },
+  "pooled_mesh_read_accuracy": {
+    "believed": {
+      "gap_m": {
+        "n": 24,
+        "p10_p50_p90": [
+          1.7402895613515108,
+          3.418238544794119,
+          5.17117689917648
+        ]
+      },
+      "relative_mps": {
+        "n": 24,
+        "p10_p50_p90": [
+          5.209448524763491,
+          9.119639212446703,
+          12.966862921091515
+        ]
+      },
+      "speed_share": {
+        "n": 24,
+        "p10_p50_p90": [
+          0.15220831024363288,
+          0.258386938248798,
+          0.4497933539296362
+        ]
+      }
+    },
+    "forecast": {
+      "gap_m": {
+        "n": 24,
+        "p10_p50_p90": [
+          1.1840564389663517,
+          2.1283691341366797,
+          3.17168632980258
+        ]
+      },
+      "relative_mps": {
+        "n": 24,
+        "p10_p50_p90": [
+          8.096199347429428,
+          10.309340893694419,
+          18.02731364529222
+        ]
+      },
+      "speed_share": {
+        "n": 24,
+        "p10_p50_p90": [
+          0.2395555848301644,
+          0.29768371273450167,
+          0.49993372987143925
+        ]
+      }
+    },
+    "true": {
+      "gap_m": {
+        "n": 24,
+        "p10_p50_p90": [
+          1.156323041810255,
+          3.2517244656726514,
+          4.622631815050422
+        ]
+      },
+      "relative_mps": {
+        "n": 24,
+        "p10_p50_p90": [
+          5.038042179884374,
+          9.409607786023557,
+          12.671033637097196
+        ]
+      },
+      "speed_share": {
+        "n": 24,
+        "p10_p50_p90": [
+          0.14311826985581916,
+          0.2924353593686181,
+          0.44548616384378875
+        ]
+      }
+    }
+  },
+  "pooled_run_ball_status": {
+    "categories": {
+      "decision/ball_released/catch_within_latency": 3,
+      "decision/ball_released/genuine_flight_or_loose": 53,
+      "decision/ball_released/other_ball_state": 101,
+      "decision/superseded/already_held_at_frame": 58,
+      "decision/superseded/catch_after_frame": 3,
+      "decision/superseded/genuine_flight_or_loose": 2,
+      "physics/ball_released/genuine_flight_or_loose": 56
+    },
+    "records": 276
+  },
+  "pooled_run_by_distribution": {
+    "distance_m": [
+      1.2006112072261386,
+      4.881094681546075,
+      10.258943862175167
+    ],
+    "relative_mps": [
+      1.1418668044173483,
+      6.522542436334862,
+      12.780682623325328
+    ],
+    "speed_share": [
+      0.029563990011691153,
+      0.2460507077625922,
+      0.43227892805593393
+    ]
+  },
+  "pooled_run_calls": {
+    "delivered": {
+      "answer": 31,
+      "cancel": 414,
+      "run": 894
+    },
+    "latency_ms": [
+      200.0,
+      200.0,
+      200.0
+    ],
+    "sent": {
+      "answer": 31,
+      "cancel": 415,
+      "run": 894
+    }
+  }
+}
