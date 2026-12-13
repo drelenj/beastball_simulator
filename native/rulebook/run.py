@@ -43,7 +43,7 @@ def run_match(seed=1,config=None,max_steps=None,progress=None,plumbing=True,poli
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--seed',type=int,default=1);ap.add_argument('--max-steps',type=int);ap.add_argument('--out',required=True)
- ap.add_argument('--config',help='named league configuration (default FINAL3_K10) or native-rb/2');ap.add_argument('--nbl-a');ap.add_argument('--nbl-b');ap.add_argument('--book',type=Path)
+ ap.add_argument('--config',help='named league configuration (default FINAL4_K10) or native-rb/2');ap.add_argument('--nbl-a');ap.add_argument('--nbl-b');ap.add_argument('--book',type=Path)
  a=ap.parse_args()
  if bool(a.nbl_a)!=bool(a.nbl_b):ap.error('both --nbl-a and --nbl-b are required together')
  from audit.native.soak.run import CONFIGS, DEFAULT_CONFIG, DEFAULT_TEAMS, match_inputs

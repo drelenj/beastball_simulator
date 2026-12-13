@@ -1,0 +1,190 @@
+"""ATLAS random policy and the boundary between public coaching and the engine."""
+from dataclasses import dataclass
+import json
+import random
+
+from native.blitz_archery import PRIOR_POSSESSION_MS, PublicBudget
+from . import playbook as book
+
+TEAMS = ('A', 'B')
+
+
+@dataclass(frozen=True, slots=True)
+class PublicState:
+    score: tuple
+    period: int
+    clock_ms: int
+    play_ms: int
+    restart: str
+    distance: float
+    tackles: int
+    possession: str
+    budget: PublicBudget
+    frozen: tuple
+    immune: tuple
+    on_field: tuple
+    history: tuple  # Immutable JSON results, never engine or box score objects.
+
+
+@dataclass
+class Coach:
+    offence_rating: int = 100
+    defence_rating: int = 100
+
+    def choose(self, public_state, legal_calls, rng):
+        raise NotImplementedError
+
+    def observe(self, public_state, call, result):
+        pass
+
+
+class RandomCoach(Coach):
+    def choose(self, public_state, legal_calls, rng):
+        return rng.choice(legal_calls)
+
+
+def stream(seed, team):
+    return random.Random(f'beastball/atlas/1/{seed}/{team}')
+
+
+def bucket(kind, distance, tackles):
+    if kind == 'snap40':
+        return kind
+    if kind != 'scrim':
+        return None
+    band = next(label for limit, label in ((10,'<=10'), (20,'10-20'), (40,'20-40'),
+                                           (60,'40-60'), (100,'>60')) if distance <= limit)
+    return f'scrim/{band}/{tackles}'
+
+
+def public_state(e, team, history):
+    s = e.s
+    r = s.restart
+    elapsed, count = getattr(e, 'rb_possession_durations', {}).get(team, (PRIOR_POSSESSION_MS, 1))
+    budget = PublicBudget(max(0, s.game_ms), tuple((t, *e.rb.remaining(t)) for t in TEAMS), elapsed/count)
+    active = sorted((p for p in s.players.values() if p.active), key=lambda p:p.id)
+    return PublicState(tuple(sorted(s.score.items())), s.period, s.game_ms, s.possession_ms,
+                       r.kind, abs(s.attack_goal(r.team)-r.x), s.tackle_count, r.team, budget,
+                       tuple(p.id for p in active if p.frozen(s.now)),
+                       tuple(p.id for p in active if s.now <= p.immune_until),
+                       tuple((p.team,p.id) for p in active), tuple(history))
+
+
+def next_restart(s):
+    r = s.restart
+    if r is None:
+        return None
+    x = max(10., min(90., r.x)) if r.kind == 'scrim' else r.x
+    d = abs(s.attack_goal(r.team)-x)
+    return dict(restart_id=r.native_id, team=r.team, kind=r.kind, reason=r.reason,
+                spot=[x,r.y if r.kind=='toss' else 50.], distance=d, tackles=s.tackle_count,
+                bucket=bucket(r.kind,d,s.tackle_count))
+
+
+def end_reason(reason, points, changed):
+    if reason in ('period_end','match_end'):
+        return reason
+    if 'minor' in reason or 'foul' in reason or 'offside' in reason or reason.startswith('ZR-'):
+        return 'foul/'+reason
+    if reason == 'possession_expiry':
+        return 'clock'
+    if reason == 'goal' or any(points.values()):
+        return 'score'
+    if reason in ('first_tackle','retained_tackle'):
+        return 'tackle'
+    return ('turnover/' if changed else '') + reason
+
+
+class Atlas:
+    def __init__(self, seed):
+        self.coaches = {t:RandomCoach() for t in TEAMS}
+        self.streams = {t:stream(seed,t) for t in TEAMS}
+        self.mirrors = dict.fromkeys(TEAMS, 'N')
+        self.history = []
+        self.records = []
+        self.pending = None
+        self.arrows = {}
+
+    def start(self, e, attackers, defenders, sid, rid, half):
+        s, r = e.s, e.s.restart
+        team, other = r.team, s.other(r.team)
+        sides = (team, other)
+        self.views = {t:public_state(e,t,self.history) for t in sides}
+        v = self.views[team]
+        legal = book.legal_calls(r.kind,v.distance,e.rb_port.paired_fixes)
+        requested = tuple(self.coaches[t].choose(self.views[t], choices, self.streams[t])
+                          for t,choices in zip(sides,legal))
+        attack, defence = requested
+        failures = {}
+        if attack not in legal[0]:
+            failures['offence'] = 'illegal_call'
+            attack = legal[0][0]
+        if defence not in legal[1]:
+            failures['defence'] = 'illegal_call'
+            defence = legal[1][0]
+        problem = None
+        if len(attackers)!=11 or len(defenders)!=11 or sid not in attackers or rid not in attackers or sid==rid:
+            problem = 'unavailable_slots'
+        elif half > min(abs(y-50.) for y in book.STRONG+book.WEAK):
+            problem = 'snap_lane'
+        if problem:
+            failures.update(offence=problem, defence=problem)
+            attack, defence = legal[0][0], legal[1][0]
+        self.mirrors[team] = attack[2]
+        self.pending = dict(version=book.VERSION, restart_id=r.native_id, team=team,
+                            t_ms=s.now, period=s.period, spot=[r.x,r.y], kind=r.kind,
+                            distance=v.distance, tackles=s.tackle_count,
+                            bucket=bucket(r.kind,v.distance,s.tackle_count),
+                            requested=requested, fallbacks=failures, adjustments=[],
+                            offence=attack, defence=defence,
+                            codex_proposed=dict(offence=book.OFFENCE[attack[1]].codex_proposed,
+                                                defence=book.DEFENCE[defence[0]].codex_proposed))
+        self.cursor = len(e.log)
+        self.ledger_cursor = len(e.possession.ledger)
+        self.loss = None
+        self.changes = []
+        self.usage = {t:dict(arrows=0,freezes=0) for t in TEAMS}
+        return None if problem else (attack,defence)
+
+    def advance(self, e):
+        s = e.s
+        row = self.pending
+        for event in e.log[self.cursor:]:
+            kind, data = event['event'], event['data']
+            if kind in ('release', 'restart_release'):
+                self.loss = {'pass':'interception','shot':'shot_recovery','loose':'fumble'}.get(data.get('kind'))
+            elif kind in ('strip','c3_strip_in_wind_up','handoff_fumble'):
+                self.loss = 'strip' if 'strip' in kind else 'fumble'
+            elif kind == 'control' and s.players[data['player']].team == row['team']:
+                self.loss = None
+            if kind == 'arrow_release':
+                t = self.arrows[data['arrow']] = s.players[data['player']].team
+                self.usage[t]['arrows'] += 1
+            elif kind == 'freeze':
+                t = self.arrows.get(data.get('arrow'), s.other(s.players[data['player']].team))
+                self.usage[t]['freezes'] += 1
+        self.cursor = len(e.log)
+        for entry in e.possession.ledger[self.ledger_cursor:]:
+            if entry['event']=='passive_possession' and entry.get('previous'):
+                self.changes.append(dict(team=entry['team'], t_ms=entry['t_ms'],
+                                         reason=self.loss or 'opponent_control'))
+                self.loss = None
+        self.ledger_cursor = len(e.possession.ledger)
+        ended = s.period != row['period'] or s.phase.value == 'final'
+        if not ended and (s.restart is None or s.restart.native_id == row['restart_id']):
+            return
+        nxt = None if ended else next_restart(s)
+        team = row['team']
+        before = dict(self.views[team].score)
+        points = {t:s.score[t]-before[t] for t in TEAMS}
+        reason = nxt['reason'] if nxt else 'period_end'
+        result = dict(points=points, end_ms=s.now, next_restart=nxt, archers=self.usage,
+                      changes=self.changes,
+                      reason=('turnover/'+self.changes[0]['reason'] if self.changes else
+                              end_reason(reason,points,nxt and nxt['team']!=team)))
+        row['result'] = result
+        self.records.append(row)
+        self.history.append(json.dumps(row,sort_keys=True,separators=(',',':')))
+        for t, role in ((team,'offence'),(s.other(team),'defence')):
+            self.coaches[t].observe(self.views[t],row[role],json.loads(self.history[-1])['result'])
+        self.pending = None

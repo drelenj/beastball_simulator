@@ -10,11 +10,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from math import dist, hypot, sqrt
 
-DURATION_MS = 4000
-VERT_STOP_M = 21.
+from .playbook import (BASE_ZONE, DURATION_MS, FORMATIONS, LANE_OFFSETS_M,
+                       QUICK_WINDOW_MS, STRONG, VERT_STOP_M, WEAK, ZONE_DROP)
 MARGIN_M = 1.
-STRONG = (55., 57., 59., 61., 63.)
-WEAK = (45., 43., 41., 39.)
 JET_RECEIVER_OFFSET_M = 1.
 JET_LANE_BUFFER_M = .5
 JET_STAGING_TOLERANCE_M = .2
@@ -26,25 +24,15 @@ JET_TOSS_AIM_S = .24
 JET_CLEARANCE_PAD_S = .12
 JET_RUN_THROUGH_M = 2.5
 OFFENSE = ('FREE', 'VERT', 'BLOCK')
-BASE_ZONE = 'BASE_ZONE'
-ZONE_DROP = 'ZONE_DROP'
 DEFENSE = ('FREE', 'MAN', BASE_ZONE)
 
 # RB-3.44 Run Lanes: lateral offset from snap spot (y=50) before mirror flip.
-LANE_OFFSETS_M = {
-    'LANE': 4.0,       # Default alias -> inside strong
-    'LANE_IS': 4.0,    # Inside strong
-    'LANE_OS': 12.0,   # Outside strong
-    'LANE_IW': -4.0,   # Inside weak
-    'LANE_OW': -12.0,  # Outside weak
-}
 LANE_WIDTH_M = 4.0
 LANE_LEAD_DEPTH_M = 10.0
 LANE_OFFENSES = tuple(LANE_OFFSETS_M)
 
 # RB-3.44 Quick Passing Game: short timed routes (3-8 m) breaking away from ball swarm.
 QUICK_OFFENSE = 'QUICK'
-QUICK_WINDOW_MS = 1500
 QUICK_ROUTE_DEPTH_M = (4.5, 6.5, 5.5, 7.5)
 QUICK_ROUTE_BREAK_M = (4.0, -4.0, 6.0, -6.0)
 
@@ -156,13 +144,14 @@ def outside_zone(x, y, goal, radius, *, center_side=1):
     return x,y
 
 
-def setup_positions(attackers, snapper, receiver, line, sign, mirror):
+def setup_positions(attackers, snapper, receiver, line, sign, mirror, formation='BUNCH'):
     spots = {}
-    lanes = STRONG + WEAK
+    spec = FORMATIONS[formation]
+    lanes = spec['strong'] + spec['weak']
     if mirror == 'M':
         lanes = tuple(100.-y for y in lanes)
     for pid, y in zip((p for p in attackers if p not in (snapper,receiver)),lanes):
-        spots[pid] = (line-sign,y)
+        spots[pid] = (line-sign*spec['behind_m'],y)
     attack_y = {pid:spots.get(pid,(line,50.))[1] for pid in attackers}
     return spots, attack_y
 

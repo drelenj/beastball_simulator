@@ -10,13 +10,13 @@ on:
     inputs:
       engine_ref:
         description: Branch or commit with the engine and audit/native/soak/run.py
-        default: codex/rb-3-46c
+        default: codex/rb-3-49a
         required: true
       config:
         description: Engine configuration to soak
         type: choice
-        options: [FINAL3_K10, FINAL3_K10_RH, FINAL3, FINAL2, FINAL2_K10, FINAL2_K10_CL, E1, FINAL2_C6A, FINAL2_C6B, FINAL2_D2, FINAL2_D2V, FINAL2_D2H, FINAL2_D2P]
-        default: FINAL3_K10
+        options: [FINAL4_K10, FINAL4, FINAL4_K10_PC, FINAL3_K10, FINAL3_K10_RH, FINAL3, FINAL2, FINAL2_K10, FINAL2_K10_CL, E1, FINAL2_C6A, FINAL2_C6B, FINAL2_D2, FINAL2_D2V, FINAL2_D2H, FINAL2_D2P]
+        default: FINAL4_K10
       jobs:
         description: Number of parallel runners (each plays about 210 / (jobs x lanes) games per lane)
         default: '20'

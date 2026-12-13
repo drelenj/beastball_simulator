@@ -378,6 +378,11 @@ class MatchDriver:
             result['read_gives'] = port.run_by_log.finished_gives + [
                 dict(give, end_reason='sample_end') for give in port.run_by_log.gives.values()
             ]
+        if hasattr(port,'atlas'):
+            result['play_calls'] = port.atlas.records
+            state['atlas'] = (port.atlas.records, port.atlas.pending,
+                              {t:rng.getstate() for t,rng in port.atlas.streams.items()})
+            result['state_hash'] = digest(state)
         return result
 
 
@@ -394,7 +399,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--seed',type=int,default=1);ap.add_argument('--out');ap.add_argument('--max-steps',type=int);ap.add_argument('--progress',action='store_true');ap.add_argument('--plumbing-absent',action='store_true')
     ap.add_argument('--config-version',choices=('native-v0/2','native-v0/3','attr-map/1'));ap.add_argument('--arrow-speed-ratio',type=float)
     ap.add_argument('--roster-a');ap.add_argument('--roster-b')
-    ap.add_argument('--config',help='named league configuration (default FINAL3_K10)')
+    ap.add_argument('--config',help='named league configuration (default FINAL4_K10)')
     ap.add_argument('--nbl-a');ap.add_argument('--nbl-b');ap.add_argument('--book',type=Path)
     a=ap.parse_args()
     config=None

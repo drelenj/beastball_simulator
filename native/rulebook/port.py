@@ -92,6 +92,9 @@ class RulebookPort(NativePort):
         self.setup={p.id:(abs(p.x-self.m.s.ends[p.team]),p.y) for p in self.m.s.players.values()}
         self.last_reset_period=1
         self.m.e.rb_port=self
+        if 'play_calls' in self.paired_fixes:
+            from .atlas import Atlas
+            self.atlas = Atlas(seed)
         if self.attr:
             self.m.e.rb_designated={team:{role:tuple(q.id for q in self.m.s.players.values() if q.team==team and q.role==role)
                                          for role in ('keeper','archer')} for team in ('A','B')}
@@ -183,6 +186,11 @@ class RulebookPort(NativePort):
         if rotation:
             rotation.advance(now, live, active)
             rotation.rotate()
+        atlas = getattr(self,'atlas',None)
+        if atlas and atlas.pending:
+            atlas.advance(e)
+            if atlas.pending is None:
+                self.active_play = None
         if self.config.version=='native-rb/3':e.rb_form_restart() # RB-3.9a scrimmage formation
 
     def fill_cover(self):

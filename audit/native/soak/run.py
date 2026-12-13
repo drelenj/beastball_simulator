@@ -1,7 +1,7 @@
 """League soak runner for GitHub Actions or any machine (Claude, 2 Dec 2026).
 
 Same balanced 210-game schedule as the A6 / E1 soaks (100 pairings x seeds 1-2 + Garvian-Ala seeds 1-10), so games
-pair one-to-one across builds. Configuration defaults to FINAL3_K10.
+pair one-to-one across builds. Configuration defaults to FINAL4_K10.
 
   python -m audit.native.soak.run preflight CONFIG
   python -m audit.native.soak.run play CONFIG OUT SHARD SHARDS      # plays games i with i % SHARDS == SHARD
@@ -26,10 +26,12 @@ DRILL_DIR = BOOK.parent.parent / 'drill2'
 DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/drill-v2.json'
 CONTACT_SWITCHES = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
 FINAL3 = (*FINAL2, *CONTACT_SWITCHES)
-DEFAULT_CONFIG = 'FINAL3_K10'
+FINAL4 = (*FINAL3, 'read_handoff')
+DEFAULT_CONFIG = 'FINAL4_K10'
 DEFAULT_TEAMS = ('Garvian Guardians', 'Ala Apex')
 CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
            'FINAL3_K10_RH': (*FINAL3, 'read_handoff'),
+           'FINAL4': FINAL4, 'FINAL4_K10': FINAL4, 'FINAL4_K10_PC': (*FINAL4, 'play_calls'),
            'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
@@ -54,9 +56,9 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH','FINAL4','FINAL4_K10','FINAL4_K10_PC') and K10_IDENTITIES.is_file():
         identities = json.loads(K10_IDENTITIES.read_text())
-        name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10'}.get(config_name,config_name)
+        name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10', 'FINAL4':'FINAL4_K10'}.get(config_name,config_name)
         if name in identities:
             return identities[name]
     raise ValueError(f'{config_name} has no Garvian–Ala preflight reference for workbook {digest}')
@@ -109,7 +111,7 @@ def play(cfg_name=DEFAULT_CONFIG, teams=DEFAULT_TEAMS, seed=1, *, book=None):
     r = driver.result()
     keep = ('status', 'invariants', 'score', 'trace_hash', 'state_hash', 'config_digest', 'box_score', 'events',
             'boundary', 'passes', 'keeper', 'unset', 'diagnosis', 'cpu_s', 'steps', 'run_by_runs',
-            'mesh_runs', 'read_gives', 'run_call_events', 'called_forecasts', 'run_ball_status')
+            'mesh_runs', 'read_gives', 'run_call_events', 'called_forecasts', 'run_ball_status', 'play_calls')
     row = {k: r[k] for k in keep if k in r}
     if 'read_handoff' in cfg.rb333:
         from audit.native.rh48 import evidence

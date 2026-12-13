@@ -138,17 +138,27 @@ def install(co, cfg):
         layout = {}
         slots = getattr(port, 'tactics', {})
         attacking, defending = slots.get(team), slots.get(other)
+        atlas = getattr(port, 'atlas', None)
+        mirror = getattr(port, 'play_mirror', 'N')
+        formation = 'BUNCH'
+        if atlas or attacking or defending:
+            attackers = [p.id for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,team)]
+            defenders = {p.id:p.y for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,other)}
+        if atlas:
+            calls = atlas.start(self,attackers,defenders,sid,rid,half)
+            attacking = defending = None
+            if calls:
+                (formation, offense, mirror), (scheme, _) = calls
+                attacking, defending = (offense, None), (None, scheme)
         if attacking or defending:
             from .plays import (BASE_ZONE, JET_RECEIVER_OFFSET_M, JET_LANE_BUFFER_M, VERT_STOP_M,
                                 ZONE_DROP, Play, assignment, base_zone_anchors,
                                 defense_positions, setup_positions, zone_anchors)
-            attackers = [p.id for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,team)]
-            defenders = {p.id:p.y for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,other)}
             goal, radius = s.ends[other], s.keeper_zone_radius
             offense = attacking[0] if attacking else 'FREE'
             scheme = defending[1] if defending else 'FREE'
             if attacking:
-                layout, lanes = setup_positions(attackers,sid,rid,x0,sg,port.play_mirror)
+                layout, lanes = setup_positions(attackers,sid,rid,x0,sg,mirror,formation)
             else:
                 lanes = {pid:(50. if pid in (sid,rid) else P[pid].y) for pid in attackers}
             marks, anchors = {}, {}
@@ -177,13 +187,13 @@ def install(co, cfg):
             from .plays import (LANE_WIDTH_M, assign_lane_jobs, assign_quick_routes, is_lane_play,
                                 is_quick_play, lane_center_y)
             if 'lane_plays' in switches and is_lane_play(offense):
-                lane_y = lane_center_y(offense, port.play_mirror)
+                lane_y = lane_center_y(offense, mirror)
                 play.lane_call = (x0, lane_y, sg, LANE_WIDTH_M)
                 play.lane_jobs = assign_lane_jobs(attackers, sid, rid, layout, x0, sg, lane_y)
             if 'quick_game' in switches and is_quick_play(offense):
                 play.quick_routes = assign_quick_routes(attackers, sid, rid, layout, x0, sg, goal)
             if offense == 'JET' and abs(goal-x0) == 10. and r.kind == 'scrim':
-                side = -1 if port.play_mirror == 'M' else 1
+                side = -1 if mirror == 'M' else 1
                 play.jet = max(layout.keys() & set(attackers), key=lambda pid: side*(lanes[pid]-50.))
                 play.jet_lane = rx+sg*JET_RECEIVER_OFFSET_M, 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
