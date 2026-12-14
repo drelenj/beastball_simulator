@@ -296,6 +296,8 @@ class Play:
 
     def on_snap(self, engine):
         self.snap_in_flight = self.receiver is not None
+        if hasattr(self,'script'):
+            self.script.snap=engine.s.now
         if not self.jet:
             return
         p = engine.s.players[self.jet]
@@ -428,6 +430,8 @@ class Play:
                     self.motion_started_ms = s.now
                 if hasattr(self,'motion_record') and (s.possession_ms<=JET_TIMING_STEP_MS or
                        s.now-getattr(self,'motion_started_ms',s.now)>=DURATION_MS):
+                    if hasattr(self,'script'):
+                        self.script.stop(self,engine,'late_motion')
                     self.motion_record['fallbacks']['offence']='late_motion'
                     self.motion_record['offence']=(self.motion_record['formation'],'FREE',self.motion_record['mirror'])
                     self.motion_record['offence_name']=self.motion_record['display_formation']+' Free'
@@ -435,6 +439,10 @@ class Play:
                     self.offense = 'FREE'
                     self.rails = {}
             return
+        if hasattr(self,'script') and not self.attack_ended:
+            self.script.update(self,engine,events)
+            if not self.attack_ended:
+                return
         if self.jet:
             self.update_jet(engine, events)
         reason = None

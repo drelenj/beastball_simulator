@@ -335,7 +335,7 @@ def carrier(menu, view, belief, tracks, base, record):
         choices.append(quick_opt)
     reads = ()
     meshes = ()
-    if paired.enabled(view, 'read_handoff') and exchange is None:
+    if paired.enabled(view, 'read_handoff') and exchange is None and not (job and job[0]=='ATTACK'):
         from .read_handoff import eligible_reads, mesh_options, current_call
 
         keep_aim = next((aim for kind, _, aim, _ in record['options'] if kind == 'carry'), None)
@@ -450,7 +450,11 @@ def carrier(menu, view, belief, tracks, base, record):
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
-    selected = menu.choose('carrier', choices)
+    if job and job[0]=='ATTACK':
+        from .attack_options import select
+        selected = select(menu,view,tracks,base,record,choices)
+    else:
+        selected = menu.choose('carrier', choices)
     if meshes:
         chose_mesh = selected.label.startswith('mesh:')
         record['read_handoff_mesh'] = dict(offered=[pair.runner for pair, _ in meshes],
@@ -576,6 +580,10 @@ def defender(menu, view, belief, tracks, base, record):
 def keeper_options(menu, view, base, belief=None):
     original = base.auxiliary
     center = (view.own_goal_x + view.attack_sign * 2., 50.)
+    if getattr(view,'play_directive',None) and view.play_directive[0]=='CENTRAL_RETURN' and original.kind!='save':
+        cover=replace(base,auxiliary=replace(original,kind='position',target=center))
+        return menu.choose('keeper',[Option(cover,KEEPER_SET_VALUE,'goalkeeping','play:CENTRAL_RETURN'),
+                                     Option(base,0.,'goalkeeping','position')]).intent
     if original.kind == 'save':
         window = (original.intercept_window_ms[1]-view.delivered_ms)/1000.
         poised = replace(original, kind='position', target=center, course=())

@@ -123,6 +123,9 @@ class MatchDriver:
             if 'play_directive' in record:
                 m.e.emit('play_directive_decision','RB-3.43',player=pid,team=view.team,
                          restart_id=port.active_play.restart_id,**record['play_directive'])
+            if 'attack_read' in record:
+                port.active_play.script.decision(record['attack_read'])
+                m.e.emit('attack_read','RB-3.50b',actor=pid,**record['attack_read'])
             if 'planned_read' in record:
                 m.e.emit('planned_read','RB-3.49c',actor=pid,**record['planned_read'])
             if 'contact_decision' in record:

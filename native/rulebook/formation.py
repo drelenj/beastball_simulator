@@ -267,6 +267,14 @@ def install(co, cfg):
                 from .manual import bind
                 bind(play, lanes, sid, rid, mirror, x0, sg, atlas.pending)
             read = expanded and offense == 'READ'
+            if 'playbook22_attacks' in switches:
+                from .attacks import CARDS,Script
+                if offense in CARDS:
+                    play.script = Script(atlas.pending,x0,sg,flank)
+                    atlas.pending['owner_manual']['offence']='p'+str(play.script.card.page)
+                    read = play.script.card.motion
+                    if read:
+                        play.offense='READ'  # the established staging and crossing jobs
             if (read or offense == 'JET' and abs(goal-x0) == 10.) and (r.kind == 'scrim' or sheets):
                 side = -1 if mirror == 'M' else 1
                 strong, _ = role_slots(lanes,sid,rid,mirror)
@@ -485,6 +493,8 @@ def install(co, cfg):
             play = getattr(port, 'active_play', None)
             if play is not None and play.restart_id==h['restart_id'] and why!='not_live':
                 play.start_ms = s.live_ms
+                if hasattr(play,'script'):
+                    play.script.release = s.now
                 play.update(self,())
             self.emit('snap_hold_released', 'RB-3.10', restart_id=h['restart_id'], trigger=why,
                       travelled_m=round(travelled, 2), hold_live_ms=s.live_ms - h['live_ms'])

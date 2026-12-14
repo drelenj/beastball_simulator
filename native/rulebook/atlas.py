@@ -110,7 +110,7 @@ class Atlas:
             from .adaptive import AdaptiveCoach, load
             eb = 'atlas_eb' in switches
             if eb:
-                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches, v4='atlas_eb4' in switches)
+                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches, v4='atlas_eb4' in switches, v5='atlas_eb5' in switches)
             else:
                 cells, self.epv = load()
                 weights = None
@@ -280,8 +280,10 @@ class Atlas:
                       reason=('turnover/'+self.changes[0]['reason'] if self.changes else
                               end_reason(reason,points,nxt and nxt['team']!=team)))
         row['result'] = result
+        if 'attack_card' in row and not row['attack_card']['end']:
+            row['attack_card']['end']=result['reason']
         self.records.append(row)
-        public = {k:v for k,v in row.items() if k not in ('coaching','read')}
+        public = {k:v for k,v in row.items() if k not in ('coaching','read','attack_card')}
         self.history.append(json.dumps(public,sort_keys=True,separators=(',',':')))
         if self.adaptive:
             self.deferred = row,self.views

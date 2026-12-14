@@ -64,6 +64,9 @@ def legal(kind, distance, switches):
     attacks.extend(('45 Bunch',p,m) for _,p,m in old if p in book.MANUAL)
     calls = [(SET if a=='SET' else a,s,p) for a,s,p in defence]
     calls.extend((a,'CHECK','ARCHER_DEFAULT') for a in ('BASE','STRENGTH'))
+    if 'playbook22_attacks' in switches:
+        from .attacks import CARDS
+        attacks.extend((card.form,name,m) for name,card in CARDS.items() for m in 'NM')
     return tuple(attacks),tuple(calls)
 
 

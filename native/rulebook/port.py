@@ -172,7 +172,7 @@ class RulebookPort(NativePort):
             actions.update_blocks()
         play = getattr(self,'active_play',None)
         event_start = len(e.log) if play is not None else None
-        if play is not None and play.jet:
+        if play is not None and (play.jet or hasattr(play,'script')):
             event_start = play.observed_to if play.observed_to is not None else event_start
         super().step()
         if play is not None:
@@ -180,7 +180,7 @@ class RulebookPort(NativePort):
                 from .manual import deliver
                 deliver(play.card,self.m.s.now)
             play.update(e,e.log[event_start:])
-            if play.jet:
+            if play.jet or hasattr(play,'script'):
                 play.observed_to = len(e.log)
         if actions:
             actions.update_blocks(steer=False)
@@ -317,6 +317,10 @@ class RulebookPort(NativePort):
                     and play.jet_stage != 'freelance' and play.attack == v.team
                     and not (play.offense=='READ' and pid==play.receiver and v.holds_ball)):
                 extra['paired_fixes'] = tuple(flag for flag in self.paired_fixes if flag != 'read_handoff')
+            script = getattr(play,'script',None)
+            if (script and v.team==play.attack and v.signals.phase=='live' and
+                    v.signals.passive_team==v.team and v.role in ('keeper','archer')):
+                extra['play_directive']=('CENTRAL_RETURN' if v.role=='keeper' else 'SAVE_BUDGET',None,())
             if (v.role=='archer' and play and v.team!=play.attack and v.signals.phase=='live'
                     and getattr(play,'front',None) and play.front not in ('OPEN','10-1-0 Set')):
                 extra['play_directive'] = ('ARCHER_FRONT',play.front,(play.flank,
@@ -338,7 +342,12 @@ class RulebookPort(NativePort):
                         elif job[0]=='MAN' and getattr(play,'front',None) not in ('OPEN','10-1-0 Set',None):
                             from .book22 import front_job
                             job = front_job(play,pid,v,b.tracks)
-                    exchange = job is not None and job[0] in ('JET_EXCHANGE','READ_EXCHANGE') and v.holds_ball
+                    if script and v.team==play.attack:
+                        job = script.job(play,v,b,now,self.decision_interval_ms(pid))
+                        if job and job[0]=='ATTACK':
+                            extra['paired_fixes']=tuple(self.paired_fixes)
+                    exchange = (job is not None and job[0] in ('JET_EXCHANGE','READ_EXCHANGE','ATTACK')
+                                and job[1] is not None and v.holds_ball)
                     if exchange:
                         # Own control establishes live play. The catch reaction
                         # can use its current sighting of the assigned runner.

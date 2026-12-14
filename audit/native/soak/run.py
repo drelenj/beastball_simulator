@@ -36,6 +36,8 @@ CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, '
            'FINAL4_K10_PC2': (*FINAL4,'play_calls','playbook2'),
            'FINAL4_K10_ATLAS_EB': (*FINAL4,'play_calls','atlas_adaptive','atlas_eb'),
            'FINAL4_K10_ATLAS_EB_AR': (*FINAL4,'play_calls','atlas_adaptive','atlas_eb','atlas_split'),
+           'FINAL4_K10_PC6': (*FINAL4,'play_calls','playbook2','playbook3','playbook4','playbook22','zone_pursuit','playbook22_attacks'),
+           'FINAL4_K10_ATLAS_EB5': (*FINAL4,'play_calls','playbook2','playbook3','playbook4','playbook22','zone_pursuit','atlas_adaptive','atlas_eb','atlas_eb3','atlas_eb4','atlas_eb5'),
            'FINAL4_K10_PC5': (*FINAL4,'play_calls','playbook2','playbook3','playbook4','playbook22','zone_pursuit'),
            'FINAL4_K10_ATLAS_EB4': (*FINAL4,'play_calls','playbook2','playbook3','playbook4','atlas_adaptive','atlas_eb','atlas_eb3','atlas_eb4'),
            'FINAL4_K10_PC4': (*FINAL4,'play_calls','playbook2','playbook3','playbook4'),
@@ -67,7 +69,7 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH','FINAL4','FINAL4_K10','FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_ATLAS_AR','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR','FINAL4_K10_PC3','FINAL4_K10_ATLAS_EB2','FINAL4_K10_PC4','FINAL4_K10_ATLAS_EB3','FINAL4_K10_PC5','FINAL4_K10_ATLAS_EB4') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH','FINAL4','FINAL4_K10','FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_ATLAS_AR','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR','FINAL4_K10_PC3','FINAL4_K10_ATLAS_EB2','FINAL4_K10_PC4','FINAL4_K10_ATLAS_EB3','FINAL4_K10_PC5','FINAL4_K10_ATLAS_EB4','FINAL4_K10_PC6','FINAL4_K10_ATLAS_EB5') and K10_IDENTITIES.is_file():
         identities = json.loads(K10_IDENTITIES.read_text())
         name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10', 'FINAL4':'FINAL4_K10'}.get(config_name,config_name)
         if name in identities:
