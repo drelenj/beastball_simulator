@@ -1,0 +1,3 @@
+games 210, pairings both ways 99
+adaptive-EB margin vs adaptive-49b: +11.79 per game (paired SE 1.58, z +7.48); adaptive-EB wins 145 of 210 (69.0%)
+points: adaptive-EB 75.7, adaptive-49b 63.4

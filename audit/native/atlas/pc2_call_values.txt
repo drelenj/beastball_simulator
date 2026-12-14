@@ -1,0 +1,32 @@
+['epv', 'games', 'rewards', 'schema', 'snaps']
+offence
+  FREE         n  4776 mean +0.085 ± 0.021
+  BLOCK        n  4002 mean +0.065 ± 0.023
+  CROSS        n  3143 mean +0.058 ± 0.026
+  LANE_OS      n  3667 mean +0.050 ± 0.024
+  LANE_IS      n  3988 mean +0.041 ± 0.023
+  VERT         n  3066 mean +0.034 ± 0.025
+  QUICK        n  3737 mean +0.032 ± 0.024
+  FLOOD        n  3407 mean +0.015 ± 0.024
+  LANE_OW      n  4100 mean +0.012 ± 0.022
+  LANE_IW      n  3299 mean -0.007 ± 0.025
+  READ         n  2736 mean -0.018 ± 0.025
+  JET          n   546 mean -0.037 ± 0.065
+defence
+  ZONE_DROP    n  8235 mean +0.439 ± 0.019
+  BASE_ZONE    n  6505 mean +0.090 ± 0.019
+  MAN          n 12860 mean -0.070 ± 0.011
+  FREE         n 12867 mean -0.145 ± 0.011
+offence call vs defence call: mean reward ± se (n)
+  BLOCK    FREE -0.14±0.04  MAN -0.01±0.04  BASE_ZONE +0.54±0.10  ZONE_DROP +1.13±0.08
+  CROSS    FREE +0.02±0.05  MAN +0.08±0.05  BASE_ZONE +0.48±0.12  ZONE_DROP +0.88±0.10
+  FLOOD    FREE -0.02±0.05  MAN +0.06±0.04  BASE_ZONE +0.30±0.10  ZONE_DROP +0.84±0.09
+  FREE     FREE +0.02±0.04  MAN +0.05±0.04  BASE_ZONE +0.57±0.09  ZONE_DROP +1.04±0.08
+  JET      FREE -0.09±0.08  MAN +0.14±0.12
+  LANE_IS  FREE -0.08±0.04  MAN -0.01±0.04  BASE_ZONE +0.47±0.09  ZONE_DROP +0.86±0.08
+  LANE_IW  FREE -0.06±0.04  MAN -0.08±0.04  BASE_ZONE +0.29±0.10  ZONE_DROP +0.87±0.09
+  LANE_OS  FREE +0.03±0.05  MAN -0.02±0.05  BASE_ZONE +0.55±0.10  ZONE_DROP +0.93±0.09
+  LANE_OW  FREE -0.06±0.04  MAN +0.07±0.04  BASE_ZONE +0.44±0.08  ZONE_DROP +0.63±0.09
+  QUICK    FREE -0.13±0.05  MAN +0.00±0.04  BASE_ZONE +0.55±0.10  ZONE_DROP +1.00±0.09
+  READ     FREE -0.12±0.04  MAN -0.07±0.04  BASE_ZONE +0.24±0.10  ZONE_DROP +0.68±0.10
+  VERT     FREE -0.28±0.04  MAN -0.08±0.04  BASE_ZONE +0.46±0.11  ZONE_DROP +0.94±0.09
