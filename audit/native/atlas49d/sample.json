@@ -1,0 +1,728 @@
+{
+  "eb": {
+    "config": "FINAL4_K10_ATLAS_EB2",
+    "games": [
+      {
+        "counts": {
+          "alignment/SET": 212,
+          "clock": 13,
+          "fallbacks": 0,
+          "formation/BUNCH": 212,
+          "handoffs/coordinated": 1,
+          "handoffs/opportunity": 19,
+          "handoffs/planned": 5,
+          "play/BLOCK": 9,
+          "play/CROSS": 23,
+          "play/FLOOD": 17,
+          "play/FREE": 46,
+          "play/LANE_IS": 20,
+          "play/LANE_IW": 21,
+          "play/LANE_OS": 47,
+          "play/LANE_OW": 12,
+          "play/QUICK": 5,
+          "play/READ": 6,
+          "play/VERT": 6,
+          "scheme/BASE_ZONE": 1,
+          "scheme/FREE": 138,
+          "scheme/MAN": 73
+        },
+        "file_sha256": "09d329fbbbac42dac664d8989e257a56736dd7ca3cec8964c00be314e92852f4",
+        "reasons": {},
+        "requested": {
+          "alignment/SET": 212,
+          "formation/BUNCH": 212,
+          "play/BLOCK": 9,
+          "play/CROSS": 23,
+          "play/FLOOD": 17,
+          "play/FREE": 46,
+          "play/LANE_IS": 20,
+          "play/LANE_IW": 21,
+          "play/LANE_OS": 47,
+          "play/LANE_OW": 12,
+          "play/QUICK": 5,
+          "play/READ": 6,
+          "play/VERT": 6,
+          "scheme/BASE_ZONE": 1,
+          "scheme/FREE": 138,
+          "scheme/MAN": 73
+        },
+        "score": {
+          "A": 61,
+          "B": 80
+        },
+        "seed": 1,
+        "snaps": 212
+      },
+      {
+        "counts": {
+          "alignment/SET": 212,
+          "clock": 20,
+          "fallbacks": 0,
+          "formation/BUNCH": 212,
+          "handoffs/coordinated": 1,
+          "handoffs/opportunity": 12,
+          "handoffs/planned": 2,
+          "play/BLOCK": 9,
+          "play/CROSS": 25,
+          "play/FLOOD": 18,
+          "play/FREE": 35,
+          "play/LANE_IS": 28,
+          "play/LANE_IW": 19,
+          "play/LANE_OS": 43,
+          "play/LANE_OW": 21,
+          "play/QUICK": 4,
+          "play/READ": 3,
+          "play/VERT": 7,
+          "scheme/FREE": 138,
+          "scheme/MAN": 74
+        },
+        "file_sha256": "0facc5ce43d8b037a151eb9c70368998a37e9f799d8727be5e1a5ddc8d7de7d6",
+        "reasons": {},
+        "requested": {
+          "alignment/SET": 212,
+          "formation/BUNCH": 212,
+          "play/BLOCK": 9,
+          "play/CROSS": 25,
+          "play/FLOOD": 18,
+          "play/FREE": 35,
+          "play/LANE_IS": 28,
+          "play/LANE_IW": 19,
+          "play/LANE_OS": 43,
+          "play/LANE_OW": 21,
+          "play/QUICK": 4,
+          "play/READ": 3,
+          "play/VERT": 7,
+          "scheme/FREE": 138,
+          "scheme/MAN": 74
+        },
+        "score": {
+          "A": 24,
+          "B": 70
+        },
+        "seed": 2,
+        "snaps": 212
+      }
+    ],
+    "metrics": {
+      "alignment/OPEN": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "requested": 0,
+        "se": 0.0,
+        "share": 0.0
+      },
+      "alignment/SET": {
+        "n": 424,
+        "per_team_game": 106.0,
+        "requested": 424,
+        "se": 0.0,
+        "share": 1.0
+      },
+      "clock": {
+        "n": 33,
+        "per_team_game": 8.25,
+        "se": 1.7499999999999998
+      },
+      "fallbacks": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "se": 0.0
+      },
+      "formation/BUNCH": {
+        "n": 424,
+        "per_team_game": 106.0,
+        "requested": 424,
+        "se": 0.0,
+        "share": 1.0
+      },
+      "formation/OPEN": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "requested": 0,
+        "se": 0.0,
+        "share": 0.0
+      },
+      "formation/SPREAD": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "requested": 0,
+        "se": 0.0,
+        "share": 0.0
+      },
+      "formation/TRIPS": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "requested": 0,
+        "se": 0.0,
+        "share": 0.0
+      },
+      "handoffs/coordinated": {
+        "n": 2,
+        "per_team_game": 0.5,
+        "se": 0.0
+      },
+      "handoffs/opportunity": {
+        "n": 31,
+        "per_team_game": 7.75,
+        "se": 1.7499999999999998
+      },
+      "handoffs/planned": {
+        "n": 7,
+        "per_team_game": 1.75,
+        "se": 0.7499999999999999
+      },
+      "play/BLOCK": {
+        "n": 18,
+        "per_team_game": 4.5,
+        "requested": 18,
+        "se": 0.0,
+        "share": 0.04245283018867924
+      },
+      "play/CROSS": {
+        "n": 48,
+        "per_team_game": 12.0,
+        "requested": 48,
+        "se": 0.5,
+        "share": 0.11320754716981132
+      },
+      "play/FLOOD": {
+        "n": 35,
+        "per_team_game": 8.75,
+        "requested": 35,
+        "se": 0.25,
+        "share": 0.08254716981132075
+      },
+      "play/FREE": {
+        "n": 81,
+        "per_team_game": 20.25,
+        "requested": 81,
+        "se": 2.7499999999999996,
+        "share": 0.19103773584905662
+      },
+      "play/JET": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "requested": 0,
+        "se": 0.0,
+        "share": 0.0
+      },
+      "play/LANE_IS": {
+        "n": 48,
+        "per_team_game": 12.0,
+        "requested": 48,
+        "se": 2.0,
+        "share": 0.11320754716981132
+      },
+      "play/LANE_IW": {
+        "n": 40,
+        "per_team_game": 10.0,
+        "requested": 40,
+        "se": 0.5,
+        "share": 0.09433962264150944
+      },
+      "play/LANE_OS": {
+        "n": 90,
+        "per_team_game": 22.5,
+        "requested": 90,
+        "se": 1.0,
+        "share": 0.21226415094339623
+      },
+      "play/LANE_OW": {
+        "n": 33,
+        "per_team_game": 8.25,
+        "requested": 33,
+        "se": 2.25,
+        "share": 0.07783018867924528
+      },
+      "play/QUICK": {
+        "n": 9,
+        "per_team_game": 2.25,
+        "requested": 9,
+        "se": 0.25,
+        "share": 0.02122641509433962
+      },
+      "play/READ": {
+        "n": 9,
+        "per_team_game": 2.25,
+        "requested": 9,
+        "se": 0.7499999999999999,
+        "share": 0.02122641509433962
+      },
+      "play/VERT": {
+        "n": 13,
+        "per_team_game": 3.25,
+        "requested": 13,
+        "se": 0.25,
+        "share": 0.030660377358490566
+      },
+      "scheme/BASE_ZONE": {
+        "n": 1,
+        "per_team_game": 0.25,
+        "requested": 1,
+        "se": 0.25,
+        "share": 0.0023584905660377358
+      },
+      "scheme/FREE": {
+        "n": 276,
+        "per_team_game": 69.0,
+        "requested": 276,
+        "se": 0.0,
+        "share": 0.6509433962264151
+      },
+      "scheme/MAN": {
+        "n": 147,
+        "per_team_game": 36.75,
+        "requested": 147,
+        "se": 0.25,
+        "share": 0.3466981132075472
+      },
+      "scheme/ZONE_DROP": {
+        "n": 0,
+        "per_team_game": 0.0,
+        "requested": 0,
+        "se": 0.0,
+        "share": 0.0
+      }
+    },
+    "snaps": 424
+  },
+  "pc": {
+    "config": "FINAL4_K10_PC3",
+    "games": [
+      {
+        "counts": {
+          "alignment/OPEN": 103,
+          "alignment/SET": 87,
+          "clock": 18,
+          "fallbacks": 11,
+          "formation/BUNCH": 55,
+          "formation/OPEN": 56,
+          "formation/SPREAD": 44,
+          "formation/TRIPS": 35,
+          "handoffs/coordinated": 0,
+          "handoffs/opportunity": 29,
+          "handoffs/planned": 7,
+          "play/BLOCK": 17,
+          "play/CROSS": 13,
+          "play/FLOOD": 15,
+          "play/FREE": 27,
+          "play/JET": 5,
+          "play/LANE_IS": 23,
+          "play/LANE_IW": 14,
+          "play/LANE_OS": 20,
+          "play/LANE_OW": 22,
+          "play/QUICK": 11,
+          "play/READ": 7,
+          "play/VERT": 16,
+          "scheme/BASE_ZONE": 40,
+          "scheme/FREE": 67,
+          "scheme/MAN": 59,
+          "scheme/ZONE_DROP": 24
+        },
+        "file_sha256": "9221ced42f0eabcd7f1165548ce8d41e317225b2db58829bd3659939a79195bd",
+        "reasons": {
+          "unavailable_slots": 11
+        },
+        "requested": {
+          "alignment/OPEN": 96,
+          "alignment/SET": 94,
+          "formation/BUNCH": 58,
+          "formation/OPEN": 48,
+          "formation/SPREAD": 46,
+          "formation/TRIPS": 38,
+          "play/BLOCK": 20,
+          "play/CROSS": 13,
+          "play/FLOOD": 15,
+          "play/FREE": 18,
+          "play/JET": 6,
+          "play/LANE_IS": 23,
+          "play/LANE_IW": 16,
+          "play/LANE_OS": 20,
+          "play/LANE_OW": 24,
+          "play/QUICK": 11,
+          "play/READ": 7,
+          "play/VERT": 17,
+          "scheme/BASE_ZONE": 41,
+          "scheme/FREE": 58,
+          "scheme/MAN": 64,
+          "scheme/ZONE_DROP": 27
+        },
+        "score": {
+          "A": 62,
+          "B": 79
+        },
+        "seed": 1,
+        "snaps": 190
+      },
+      {
+        "counts": {
+          "alignment/OPEN": 99,
+          "alignment/SET": 106,
+          "clock": 10,
+          "fallbacks": 0,
+          "formation/BUNCH": 48,
+          "formation/OPEN": 44,
+          "formation/SPREAD": 62,
+          "formation/TRIPS": 51,
+          "handoffs/coordinated": 2,
+          "handoffs/opportunity": 25,
+          "handoffs/planned": 8,
+          "play/BLOCK": 23,
+          "play/CROSS": 17,
+          "play/FLOOD": 23,
+          "play/FREE": 14,
+          "play/JET": 2,
+          "play/LANE_IS": 24,
+          "play/LANE_IW": 17,
+          "play/LANE_OS": 17,
+          "play/LANE_OW": 21,
+          "play/QUICK": 17,
+          "play/READ": 11,
+          "play/VERT": 19,
+          "scheme/BASE_ZONE": 41,
+          "scheme/FREE": 62,
+          "scheme/MAN": 56,
+          "scheme/ZONE_DROP": 46
+        },
+        "file_sha256": "17c4fe993eb3c7704514074fbd9512b9ff1da1419a5e763d2cd48f01a49e2b78",
+        "reasons": {},
+        "requested": {
+          "alignment/OPEN": 99,
+          "alignment/SET": 106,
+          "formation/BUNCH": 48,
+          "formation/OPEN": 44,
+          "formation/SPREAD": 62,
+          "formation/TRIPS": 51,
+          "play/BLOCK": 23,
+          "play/CROSS": 17,
+          "play/FLOOD": 23,
+          "play/FREE": 14,
+          "play/JET": 2,
+          "play/LANE_IS": 24,
+          "play/LANE_IW": 17,
+          "play/LANE_OS": 17,
+          "play/LANE_OW": 21,
+          "play/QUICK": 17,
+          "play/READ": 11,
+          "play/VERT": 19,
+          "scheme/BASE_ZONE": 41,
+          "scheme/FREE": 62,
+          "scheme/MAN": 56,
+          "scheme/ZONE_DROP": 46
+        },
+        "score": {
+          "A": 99,
+          "B": 108
+        },
+        "seed": 2,
+        "snaps": 205
+      },
+      {
+        "counts": {
+          "alignment/OPEN": 101,
+          "alignment/SET": 113,
+          "clock": 13,
+          "fallbacks": 0,
+          "formation/BUNCH": 51,
+          "formation/OPEN": 35,
+          "formation/SPREAD": 65,
+          "formation/TRIPS": 63,
+          "handoffs/coordinated": 0,
+          "handoffs/opportunity": 17,
+          "handoffs/planned": 11,
+          "play/BLOCK": 24,
+          "play/CROSS": 22,
+          "play/FLOOD": 18,
+          "play/FREE": 16,
+          "play/JET": 6,
+          "play/LANE_IS": 21,
+          "play/LANE_IW": 28,
+          "play/LANE_OS": 16,
+          "play/LANE_OW": 10,
+          "play/QUICK": 21,
+          "play/READ": 19,
+          "play/VERT": 13,
+          "scheme/BASE_ZONE": 32,
+          "scheme/FREE": 72,
+          "scheme/MAN": 65,
+          "scheme/ZONE_DROP": 45
+        },
+        "file_sha256": "c5bf5e93f5652e72478b4e8a5f27be39a32c9c50aff6a667bb87bb3d3dd2a173",
+        "reasons": {},
+        "requested": {
+          "alignment/OPEN": 101,
+          "alignment/SET": 113,
+          "formation/BUNCH": 51,
+          "formation/OPEN": 35,
+          "formation/SPREAD": 65,
+          "formation/TRIPS": 63,
+          "play/BLOCK": 24,
+          "play/CROSS": 22,
+          "play/FLOOD": 18,
+          "play/FREE": 16,
+          "play/JET": 6,
+          "play/LANE_IS": 21,
+          "play/LANE_IW": 28,
+          "play/LANE_OS": 16,
+          "play/LANE_OW": 10,
+          "play/QUICK": 21,
+          "play/READ": 19,
+          "play/VERT": 13,
+          "scheme/BASE_ZONE": 32,
+          "scheme/FREE": 72,
+          "scheme/MAN": 65,
+          "scheme/ZONE_DROP": 45
+        },
+        "score": {
+          "A": 98,
+          "B": 117
+        },
+        "seed": 3,
+        "snaps": 214
+      },
+      {
+        "counts": {
+          "alignment/OPEN": 77,
+          "alignment/SET": 114,
+          "clock": 20,
+          "fallbacks": 0,
+          "formation/BUNCH": 41,
+          "formation/OPEN": 50,
+          "formation/SPREAD": 50,
+          "formation/TRIPS": 50,
+          "handoffs/coordinated": 0,
+          "handoffs/opportunity": 20,
+          "handoffs/planned": 5,
+          "play/BLOCK": 27,
+          "play/CROSS": 15,
+          "play/FLOOD": 18,
+          "play/FREE": 14,
+          "play/LANE_IS": 17,
+          "play/LANE_IW": 17,
+          "play/LANE_OS": 22,
+          "play/LANE_OW": 24,
+          "play/QUICK": 18,
+          "play/READ": 9,
+          "play/VERT": 10,
+          "scheme/BASE_ZONE": 35,
+          "scheme/FREE": 60,
+          "scheme/MAN": 70,
+          "scheme/ZONE_DROP": 26
+        },
+        "file_sha256": "9b6432bdeb505a229b8080cc8aa4d3bfe24b229b99ce78e4c3bba1d6e84b6be0",
+        "reasons": {},
+        "requested": {
+          "alignment/OPEN": 77,
+          "alignment/SET": 114,
+          "formation/BUNCH": 41,
+          "formation/OPEN": 50,
+          "formation/SPREAD": 50,
+          "formation/TRIPS": 50,
+          "play/BLOCK": 27,
+          "play/CROSS": 15,
+          "play/FLOOD": 18,
+          "play/FREE": 14,
+          "play/LANE_IS": 17,
+          "play/LANE_IW": 17,
+          "play/LANE_OS": 22,
+          "play/LANE_OW": 24,
+          "play/QUICK": 18,
+          "play/READ": 9,
+          "play/VERT": 10,
+          "scheme/BASE_ZONE": 35,
+          "scheme/FREE": 60,
+          "scheme/MAN": 70,
+          "scheme/ZONE_DROP": 26
+        },
+        "score": {
+          "A": 72,
+          "B": 96
+        },
+        "seed": 4,
+        "snaps": 191
+      }
+    ],
+    "metrics": {
+      "alignment/OPEN": {
+        "n": 380,
+        "per_team_game": 47.5,
+        "requested": 373,
+        "se": 3.0276503540974917,
+        "share": 0.475
+      },
+      "alignment/SET": {
+        "n": 420,
+        "per_team_game": 52.5,
+        "requested": 427,
+        "se": 3.129163892586431,
+        "share": 0.525
+      },
+      "clock": {
+        "n": 61,
+        "per_team_game": 7.625,
+        "se": 1.143368561167687
+      },
+      "fallbacks": {
+        "n": 11,
+        "per_team_game": 1.375,
+        "se": 1.375
+      },
+      "formation/BUNCH": {
+        "n": 195,
+        "per_team_game": 24.375,
+        "requested": 198,
+        "se": 1.4772581584363198,
+        "share": 0.24375
+      },
+      "formation/OPEN": {
+        "n": 185,
+        "per_team_game": 23.125,
+        "requested": 177,
+        "se": 2.2395591083961146,
+        "share": 0.23125
+      },
+      "formation/SPREAD": {
+        "n": 221,
+        "per_team_game": 27.625,
+        "requested": 223,
+        "se": 2.478028450199876,
+        "share": 0.27625
+      },
+      "formation/TRIPS": {
+        "n": 199,
+        "per_team_game": 24.875,
+        "requested": 202,
+        "se": 2.867744467928294,
+        "share": 0.24875
+      },
+      "handoffs/coordinated": {
+        "n": 2,
+        "per_team_game": 0.25,
+        "se": 0.25
+      },
+      "handoffs/opportunity": {
+        "n": 91,
+        "per_team_game": 11.375,
+        "se": 1.3287682265918312
+      },
+      "handoffs/planned": {
+        "n": 31,
+        "per_team_game": 3.875,
+        "se": 0.625
+      },
+      "play/BLOCK": {
+        "n": 91,
+        "per_team_game": 11.375,
+        "requested": 94,
+        "se": 1.0483121354507603,
+        "share": 0.11375
+      },
+      "play/CROSS": {
+        "n": 67,
+        "per_team_game": 8.375,
+        "requested": 67,
+        "se": 0.9655525188547056,
+        "share": 0.08375
+      },
+      "play/FLOOD": {
+        "n": 74,
+        "per_team_game": 9.25,
+        "requested": 74,
+        "se": 0.82915619758885,
+        "share": 0.0925
+      },
+      "play/FREE": {
+        "n": 71,
+        "per_team_game": 8.875,
+        "requested": 62,
+        "se": 1.5595806060177417,
+        "share": 0.08875
+      },
+      "play/JET": {
+        "n": 13,
+        "per_team_game": 1.625,
+        "requested": 14,
+        "se": 0.6884463184107628,
+        "share": 0.01625
+      },
+      "play/LANE_IS": {
+        "n": 85,
+        "per_team_game": 10.625,
+        "requested": 85,
+        "se": 0.773923984208613,
+        "share": 0.10625
+      },
+      "play/LANE_IW": {
+        "n": 76,
+        "per_team_game": 9.5,
+        "requested": 78,
+        "se": 1.541103500742244,
+        "share": 0.095
+      },
+      "play/LANE_OS": {
+        "n": 75,
+        "per_team_game": 9.375,
+        "requested": 75,
+        "se": 0.6884463184107628,
+        "share": 0.09375
+      },
+      "play/LANE_OW": {
+        "n": 77,
+        "per_team_game": 9.625,
+        "requested": 79,
+        "se": 1.5728821740147396,
+        "share": 0.09625
+      },
+      "play/QUICK": {
+        "n": 67,
+        "per_team_game": 8.375,
+        "requested": 67,
+        "se": 1.0483121354507603,
+        "share": 0.08375
+      },
+      "play/READ": {
+        "n": 46,
+        "per_team_game": 5.75,
+        "requested": 46,
+        "se": 1.3149778198382918,
+        "share": 0.0575
+      },
+      "play/VERT": {
+        "n": 58,
+        "per_team_game": 7.25,
+        "requested": 59,
+        "se": 0.9682458365518543,
+        "share": 0.0725
+      },
+      "scheme/BASE_ZONE": {
+        "n": 148,
+        "per_team_game": 18.5,
+        "requested": 149,
+        "se": 1.0606601717798212,
+        "share": 0.185
+      },
+      "scheme/FREE": {
+        "n": 261,
+        "per_team_game": 32.625,
+        "requested": 252,
+        "se": 1.3443554837418066,
+        "share": 0.32625
+      },
+      "scheme/MAN": {
+        "n": 250,
+        "per_team_game": 31.25,
+        "requested": 255,
+        "se": 1.5612494995995996,
+        "share": 0.3125
+      },
+      "scheme/ZONE_DROP": {
+        "n": 141,
+        "per_team_game": 17.625,
+        "requested": 144,
+        "se": 2.967708150520645,
+        "share": 0.17625
+      }
+    },
+    "snaps": 800
+  }
+}
