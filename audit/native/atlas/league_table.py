@@ -124,7 +124,8 @@ def build(games, source_run=None, eb=False):
             rewards[b,side,tuple(row[side])].append(reward)
             if eb:
                 member = int((team=='B') != (side=='defence'))
-                observations[side].append((teams[index][member], b, tuple(row[side][:2]), reward))
+                call = row[side][:2] if side=='offence' else row[side]
+                observations[side].append((teams[index][member], b, tuple(call), reward))
     table = dict(schema='atlas-league/1', games=sorted(ids), snaps=len(calls),
                 epv={b:dict(n=len(targets[b]), epv=values[b], net_points=rhs[i])
                      for i,b in enumerate(keys)},

@@ -12,19 +12,28 @@ PRIOR = Path(__file__).resolve().parents[2] / 'audit/native/atlas49b/prior.json'
 SHA = 'f7878139ba1fdb2733cff2b684154d906c6d7acb276627e02583407d149fec1f'
 EB_PRIOR = PRIOR.parents[1] / 'atlas49c/prior.json'
 EB_SHA = 'f956010de1096aa7ef244535074159cb6ce259865290e9ca3b1bc3faa22c336d'
+EB2_PRIOR = PRIOR.parents[1] / 'atlas49d/prior-v2.json'
+EB2_SHA = '6d5e6af3946d2f80cc69b8192b9adb1fd84e6da6376b66313146bfe24fe39fb6'
 N0 = 5
 MIX_WEIGHT = 2
 
 
-def load(eb=False):
-    data = (EB_PRIOR if eb else PRIOR).read_bytes()
-    if sha256(data).hexdigest()!=(EB_SHA if eb else SHA):
+def load(eb=False, *, v2=False):
+    path, expected = (EB_PRIOR, EB_SHA) if eb else (PRIOR, SHA)
+    if v2:
+        eb = True
+        path, expected = EB2_PRIOR, EB2_SHA
+    data = path.read_bytes()
+    if sha256(data).hexdigest()!=expected:
         raise ValueError('ATLAS prior checksum mismatch')
     table = json.loads(data)
     if table['schema']!=('atlas-league/3' if eb else 'atlas-league/2'):
         raise ValueError('unsupported ATLAS table')
     cells = {(r['bucket'],tuple(r['offence']),tuple(r['defence'])):
              (r['prior'],r['observation_variance']) for r in table['joint']}
+    if v2:
+        # The PC2 source has only man-aligned (SET) defences.
+        cells = {(b,o,('SET',*d)):params for (b,o,d),params in cells.items()}
     prior = cells, {key:r['epv'] for key,r in table['epv'].items()}
     if eb:
         return (*prior, {side:r['n0'] for side,r in table['eb'].items()})
@@ -89,8 +98,8 @@ class AdaptiveCoach(Coach):
     def choose(self, public_state, legal_calls, rng):
         v = public_state
         b = bucket(v.restart,v.distance,v.tackles)
-        attack = len(legal_calls[0])==3
-        own = tuple(dict.fromkeys(c[:2] for c in legal_calls))
+        attack = legal_calls[0][-1] in ('N','M')
+        own = tuple(dict.fromkeys(c[:2] for c in legal_calls)) if attack else legal_calls
         other = sorted({key[2 if attack else 1] for key in self.cells if key[0]==b})
         sign = 1 if attack else -1
         rating = self.offence_rating if attack else self.defence_rating
@@ -117,7 +126,7 @@ class AdaptiveCoach(Coach):
     def observe(self, public_state, call, result):
         b,o,d = result['cell']
         self.cells[b,o,d].update(result['reward'])
-        if len(call)==3:
+        if call[-1] in ('N','M'):
             self.counts[b,'defence',d] += 1
         else:
             self.counts[b,'offence',o] += 1

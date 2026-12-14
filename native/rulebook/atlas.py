@@ -110,7 +110,7 @@ class Atlas:
             from .adaptive import AdaptiveCoach, load
             eb = 'atlas_eb' in switches
             if eb:
-                cells, self.epv, weights = load(eb=True)
+                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches)
             else:
                 cells, self.epv = load()
                 weights = None
@@ -164,11 +164,16 @@ class Atlas:
         problem = None
         if len(attackers)!=11 or len(defenders)!=11 or sid not in attackers or rid not in attackers or sid==rid:
             problem = 'unavailable_slots'
-        elif half > min(abs(y-50.) for y in book.STRONG+book.WEAK):
+        elif attack[0]!='OPEN' and half > min(abs(y-50.) for side in ('strong','weak')
+                                                for y in book.FORMATIONS[attack[0]][side]):
             problem = 'snap_lane'
         if problem:
             failures.update(offence=problem, defence=problem)
             attack, defence = legal[0][0], legal[1][0]
+            if 'playbook3' in e.rb_port.paired_fixes:
+                # No placement or binding on a personnel fallback.
+                attack = ('OPEN','FREE',attack[2])
+                defence = ('OPEN','FREE','ARCHER_DEFAULT')
         self.mirrors[team] = attack[2]
         self.pending = dict(version=book.VERSION, restart_id=r.native_id, team=team,
                             t_ms=s.now, period=s.period, spot=[r.x,r.y], kind=r.kind,
@@ -177,11 +182,14 @@ class Atlas:
                             requested=requested, fallbacks=failures, adjustments=[],
                             offence=attack, defence=defence,
                             codex_proposed=dict(offence=book.OFFENCE[attack[1]].codex_proposed,
-                                                defence=book.DEFENCE[defence[0]].codex_proposed))
+                                                defence=book.DEFENCE[defence[-2]].codex_proposed))
         if 'playbook2' in e.rb_port.paired_fixes:
             self.pending['version'] = 'atlas/2'
             if attack[1]=='READ':
                 self.pending['read'] = dict(mesh=None,meet=None,decision=None,handoff=None)
+        if len(defence)==3:
+            self.pending.update(version='atlas/3', formation=attack[0], alignment=defence[0])
+            self.pending['codex_proposed']['formation'] = book.FORMATIONS[attack[0]].get('codex_proposed',False)
         if self.adaptive:
             cell = self.pending['bucket'],attack[:2],defence
             coaching = self.pending['coaching'] = {}

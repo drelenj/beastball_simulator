@@ -10,8 +10,18 @@ VERT_STOP_M = 21.
 BASE_ZONE = 'BASE_ZONE'
 ZONE_DROP = 'ZONE_DROP'
 LANE_OFFSETS_M = {'LANE': 4., 'LANE_IS': 4., 'LANE_OS': 12., 'LANE_IW': -4., 'LANE_OW': -12.}
-FORMATIONS = {'BUNCH': dict(strong=STRONG, weak=WEAK, behind_m=1., corridor='clear',
-                            defence='man alignment, neutral edge + 0.5, receiver mark + 1.5')}
+# Ordered inside to outside, five strong and four weak. Motion entries
+# name the wing whose rail is 13 m from centre, preserving the timed run.
+FORMATIONS = {
+    'BUNCH': dict(strong=STRONG, weak=WEAK, behind_m=1., motion_slot=4),
+    'OPEN': dict(placement='rules'),
+    'SPREAD': dict(strong=(55.,63.,71.,80.,90.), weak=(45.,36.,24.,10.),
+                   behind_m=1., motion_slot=1, codex_proposed=True),
+    'TRIPS': dict(strong=(55.,63.,77.,80.,83.), weak=(45.,42.,39.,13.),
+                  behind_m=1., motion_slot=1, codex_proposed=True),
+}
+ALIGNMENTS = ('SET','OPEN')
+MOTION_PLAYS = ('JET','READ')
 
 
 @dataclass(frozen=True)
@@ -32,13 +42,13 @@ OFFENCE = {
        for name in LANE_OFFSETS_M if name != 'LANE'},
     'QUICK': Entry(('widest four:QUICK_ROUTE', 'rest:BLOCK', 'carrier:QUICK_READ'),
                    'snap, early pass window', 'short routes', 'quick_game'),
-    'READ': Entry(('widest strong:diagonal mesh', 'receiver:READ_EXCHANGE', 'others:BLOCK'),
+    'READ': Entry(('motion wing:diagonal mesh', 'receiver:READ_EXCHANGE', 'others:BLOCK'),
                   'pre-snap motion, read on secure', 'conflict defender', 'playbook2'),
     'FLOOD': Entry(('strong three:QUICK_ROUTE', 'others:BLOCK', 'carrier:QUICK_READ'),
                    'early pass window', 'three-level sideline stretch', 'playbook2', True),
     'CROSS': Entry(('inner pair:QUICK_ROUTE', 'wide pair:clear', 'others:BLOCK', 'carrier:QUICK_READ'),
                    'early pass window', 'crossing underneath', 'playbook2', True),
-    'JET': Entry(('widest strong:JET_CROSS', 'receiver:JET_EXCHANGE', 'others:BLOCK'),
+    'JET': Entry(('motion wing:JET_CROSS', 'receiver:JET_EXCHANGE', 'others:BLOCK'),
                  'pre-snap motion', 'handoff, stride toss or keep'),
 }
 DEFENCE = {
@@ -53,12 +63,17 @@ ARCHER = {'ARCHER_DEFAULT': Entry(('archer:ARCHERY',), 'live', 'existing budget 
 def legal_calls(kind, distance, switches):
     if kind not in ('scrim', 'snap40'):
         return (), ()
-    attack = tuple((form, name, side) for form in FORMATIONS for name, entry in OFFENCE.items()
-                   if (not entry.requires or entry.requires in switches)
+    forms = FORMATIONS if 'playbook3' in switches else ('BUNCH',)
+    attack = tuple((form, name, side) for form in forms for name, entry in OFFENCE.items()
+                   if (form!='OPEN' or name not in MOTION_PLAYS)
+                   and (not entry.requires or entry.requires in switches)
                    and (name != 'READ' or kind == 'scrim')
                    and (name != 'JET' or (kind == 'scrim' and distance == 10))
                    and (name != 'VERT' or distance > 10)
                    for side in ('N', 'M'))
     defence = tuple((scheme, plan) for scheme in DEFENCE for plan in ARCHER
                     if distance > 20 or scheme in ('FREE', 'MAN'))
+    if 'playbook3' in switches or 'atlas_eb2' in switches:
+        alignments = ALIGNMENTS if 'playbook3' in switches else ('SET',)
+        defence = tuple((alignment,*call) for alignment in alignments for call in defence)
     return attack, defence

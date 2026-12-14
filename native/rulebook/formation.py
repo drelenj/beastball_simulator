@@ -135,12 +135,31 @@ def install(co, cfg):
         half = max([LANE_MIN_HALF_WIDTH_M] + [acquisition_radius(p) + LANE_EXTRA_M for p in P.values() if p.active and p.role != 'archer'])
         a_, b_ = x0, rx - sg * LANE_BEYOND_RECEIVER_M
         lo, hi = min(a_, b_), max(a_, b_)
+
+        def required_spot(p):
+            # Single placement path for OPEN and the no-call engine.
+            if p.id==sid:
+                return x0,50.
+            if p.id==rid:
+                return rx,50.
+            if p.id==tackler:
+                return edge,50.
+            x,y = p.x,p.y
+            if p.team==team:
+                if sg*(x-x0)>-OFFENSE_BEHIND_M:
+                    x = x0-sg*OFFENSE_BEHIND_M
+            elif sg*(x-x0)<zone+DEFENSE_MARGIN_M:
+                x = edge
+            if lo<=x<=hi and abs(y-50.)<half:
+                y = 50.+(half if y>=50. else -half)
+            return x,y
+
         layout = {}
         slots = getattr(port, 'tactics', {})
         attacking, defending = slots.get(team), slots.get(other)
         atlas = getattr(port, 'atlas', None)
         mirror = getattr(port, 'play_mirror', 'N')
-        formation = 'BUNCH'
+        formation, alignment = 'BUNCH', 'SET'
         if atlas or attacking or defending:
             attackers = [p.id for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,team)]
             defenders = {p.id:p.y for p in sorted(P.values(),key=lambda p:p.id) if eligible_field(s,p,other)}
@@ -148,23 +167,33 @@ def install(co, cfg):
             calls = atlas.start(self,attackers,defenders,sid,rid,half)
             attacking = defending = None
             if calls:
-                (formation, offense, mirror), (scheme, _) = calls
-                attacking, defending = (offense, None), (None, scheme)
+                (formation, offense, mirror), defence_call = calls
+                scheme = defence_call[-2]
+                if len(defence_call)==3:
+                    alignment = defence_call[0]
+                if (formation,offense,alignment,scheme)!=('OPEN','FREE','OPEN','FREE'):
+                    attacking, defending = (offense, None), (None, scheme)
         if attacking or defending:
-            from .plays import (BASE_ZONE, JET_RECEIVER_OFFSET_M, JET_LANE_BUFFER_M, VERT_STOP_M,
+            from .plays import (BASE_ZONE, FORMATIONS, JET_RECEIVER_OFFSET_M, JET_LANE_BUFFER_M, VERT_STOP_M,
                                 ZONE_DROP, Play, assignment, base_zone_anchors,
                                 defense_positions, setup_positions, zone_anchors)
             goal, radius = s.ends[other], s.keeper_zone_radius
             offense = attacking[0] if attacking else 'FREE'
             scheme = defending[1] if defending else 'FREE'
-            if attacking:
+            if formation=='OPEN':
+                lanes = {pid:required_spot(P[pid])[1] for pid in attackers}
+            elif attacking:
                 layout, lanes = setup_positions(attackers,sid,rid,x0,sg,mirror,formation)
             else:
                 lanes = {pid:(50. if pid in (sid,rid) else P[pid].y) for pid in attackers}
             marks, anchors = {}, {}
             if defending:
-                defense, marks = defense_positions(defenders,lanes,rid,edge,sg)
-                layout.update(defense)
+                if alignment=='OPEN':
+                    defense = {pid:required_spot(P[pid]) for pid in defenders}
+                    _, marks = defense_positions({pid:y for pid,(_,y) in defense.items()},lanes,rid,edge,sg)
+                else:
+                    defense, marks = defense_positions(defenders,lanes,rid,edge,sg)
+                    layout.update(defense)
                 if scheme in (BASE_ZONE,ZONE_DROP) and abs(goal-x0)<=radius:
                     scheme = 'MAN'
                 if scheme == BASE_ZONE:
@@ -178,28 +207,37 @@ def install(co, cfg):
                 if zone_defenders:
                     indices = assignment(tuple(defense[pid] for pid in zone_defenders), targets)
                     anchors = {pid:targets[j] for pid,j in zip(zone_defenders,indices,strict=True)}
+            # Jobs use the actual restart spots, even if the coach placed nobody.
+            job_spots = dict(layout)
+            if formation=='OPEN':
+                job_spots.update({pid:required_spot(P[pid]) for pid in attackers})
+            if alignment=='OPEN':
+                job_spots.update(defense)
             rails = ({pid:lanes[pid] for pid in attackers} if offense!='FREE' else {})
-            play = port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,layout,
+            play = port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,job_spots,
                                            vert_limit=1. if abs(goal-x0)==20. else VERT_STOP_M,
                                            receiver=rid,receiver_spot=(rx,50.))
             # RB-3.44 (Neon) lane and quick plays, wired by the lead; inert unless the switches are on
             switches = set(getattr(cfg, 'rb333', ()) or ())
-            from .plays import (LANE_WIDTH_M, assign_lane_jobs, assign_quick_routes, is_lane_play,
+            from .plays import (LANE_WIDTH_M, role_slots, assign_lane_jobs, assign_quick_routes, is_lane_play,
                                 is_quick_play, lane_center_y)
             if 'lane_plays' in switches and is_lane_play(offense):
                 lane_y = lane_center_y(offense, mirror)
                 play.lane_call = (x0, lane_y, sg, LANE_WIDTH_M)
-                play.lane_jobs = assign_lane_jobs(attackers, sid, rid, layout, x0, sg, lane_y)
+                play.lane_jobs = assign_lane_jobs(attackers, sid, rid, job_spots, x0, sg, lane_y)
             if 'quick_game' in switches and is_quick_play(offense):
-                play.quick_routes = assign_quick_routes(attackers, sid, rid, layout, x0, sg, goal)
+                play.quick_routes = assign_quick_routes(
+                    attackers, sid, rid, job_spots, x0, sg, goal,
+                    origin=play.receiver_spot if formation!='BUNCH' else None)
             expanded = 'playbook2' in switches
             if expanded and offense in ('FLOOD','CROSS'):
                 from .plays import concept_routes
-                play.quick_routes = concept_routes(offense, lanes, x0, sg, mirror)
+                play.quick_routes = concept_routes(offense, role_slots(lanes,sid,rid,mirror), x0, sg, mirror)
             read = expanded and offense == 'READ'
             if (read or offense == 'JET' and abs(goal-x0) == 10.) and r.kind == 'scrim':
                 side = -1 if mirror == 'M' else 1
-                play.jet = max(layout.keys() & set(attackers), key=lambda pid: side*(lanes[pid]-50.))
+                strong, _ = role_slots(lanes,sid,rid,mirror)
+                play.jet = strong[FORMATIONS[formation]['motion_slot']]
                 play.jet_lane = rx+sg*(-2.5 if read else JET_RECEIVER_OFFSET_M), 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
                 r.clock_runs = True
@@ -215,21 +253,16 @@ def install(co, cfg):
         for p in sorted(P.values(), key=lambda p: p.id):
             if not p.active or p.role == 'archer':
                 continue
-            if p.id == sid: place(self, p, x0, 50., spots); continue
-            if p.id == rid: place(self, p, rx, 50., spots); continue
-            if p.id == tackler and p.id not in layout: place(self, p, edge, 50., spots); continue
-            if p.id in layout:
-                x,y = layout[p.id]
-                along = sg * (x - x0)
-                if p.team == team:
-                    along = min(along, -OFFENSE_BEHIND_M)
-                else:
-                    along = max(along, zone + DEFENSE_MARGIN_M)
-                x = x0 + sg * along
-            elif p.team == team: x = x0 - sg * OFFENSE_BEHIND_M if sg * (p.x - x0) > -OFFENSE_BEHIND_M else p.x
-            else: x = edge if sg * (p.x - x0) < zone + DEFENSE_MARGIN_M else p.x
             if p.id not in layout:
-                y = p.y
+                place(self,p,*required_spot(p),spots)
+                continue
+            x,y = layout[p.id]
+            along = sg * (x - x0)
+            if p.team == team:
+                along = min(along, -OFFENSE_BEHIND_M)
+            else:
+                along = max(along, zone + DEFENSE_MARGIN_M)
+            x = x0 + sg * along
             if lo <= x <= hi and abs(y - 50.) < half:                         # keep the snap corridor clear
                 y = 50. + (half if y >= 50. else -half)
             place(self, p, x, y, spots)

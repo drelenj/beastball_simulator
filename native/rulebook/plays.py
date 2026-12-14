@@ -87,7 +87,7 @@ def assign_lane_jobs(attackers, snapper, receiver, spots, line_x, sign, lane_y):
     return jobs
 
 
-def assign_quick_routes(attackers, snapper, receiver, spots, line_x, sign, goal_x, radius=20.0):
+def assign_quick_routes(attackers, snapper, receiver, spots, line_x, sign, goal_x, radius=20.0, *, origin=None):
     """Assign short 3-8 m timed routes breaking into space away from the ball swarm.
 
     4 outer attackers run QUICK_ROUTE waypoints; remaining non-carrier attackers
@@ -98,7 +98,12 @@ def assign_quick_routes(attackers, snapper, receiver, spots, line_x, sign, goal_
         return {}
     # Pick the 4 widest attackers from y=50 to break into quick space; interior players block.
     by_width = sorted(elig, key=lambda pid: (-abs(spots.get(pid, (line_x, 50.))[1] - 50.0), pid))
-    route_runners = by_width[:min(4, len(by_width))]
+    if origin is not None:
+        # Wide and OPEN sets can start beyond the quick-pass envelope.
+        # Prefer the widest slots in range of the receiver at the snap.
+        from native.play_options import QUICK_MAX_DIST_M
+        by_width.sort(key=lambda pid:dist(origin,spots[pid])>QUICK_MAX_DIST_M)
+    route_runners = by_width[:4]
     routes = {}
     for idx, pid in enumerate(route_runners):
         px, py = spots.get(pid, (line_x - sign, 50.0))
@@ -113,15 +118,24 @@ def assign_quick_routes(attackers, snapper, receiver, spots, line_x, sign, goal_
     return routes
 
 
-def concept_routes(name, lanes, line, sign, mirror):
+def role_slots(lanes, snapper, receiver, mirror):
+    # Rank the actual nine rails, including coincident rails in OPEN.
+    # S1..S5 and W1..W4 are inside-to-outside on the authored sets.
+    side = -1 if mirror=='M' else 1
+    ids = sorted((p for p in lanes if p not in (snapper,receiver)),
+                 key=lambda p:(side*(lanes[p]-50.),p))
+    return tuple(ids[4:]), tuple(reversed(ids[:4]))
+
+
+def concept_routes(name, slots, line, sign, mirror):
     # Coordinates are (depth from the line, offset toward strength).
     # The near-goal version flattens the routes before the end line.
     side = -1 if mirror=='M' else 1
-    offsets = {round(side*(y-50)):pid for pid,y in lanes.items() if y!=50.}
-    routes = ({9:(12,18), 11:(7,23), 13:(2,28)} if name=='FLOOD' else
-              {5:(3,-8), -5:(6,8), 13:(12,17), -11:(12,-17)})
-    return {offsets[start]:(min(98.,max(2.,line+sign*depth)),50.+side*y)
-            for start,(depth,y) in routes.items()}
+    strong, weak = slots
+    routes = ({strong[2]:(12,18), strong[3]:(7,23), strong[4]:(2,28)} if name=='FLOOD' else
+              {strong[0]:(3,-8), weak[0]:(6,8), strong[4]:(12,17), weak[3]:(12,-17)})
+    return {pid:(min(98.,max(2.,line+sign*depth)),50.+side*y)
+            for pid,(depth,y) in routes.items()}
 
 
 @lru_cache(maxsize=256)

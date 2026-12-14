@@ -36,6 +36,8 @@ CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, '
            'FINAL4_K10_PC2': (*FINAL4,'play_calls','playbook2'),
            'FINAL4_K10_ATLAS_EB': (*FINAL4,'play_calls','atlas_adaptive','atlas_eb'),
            'FINAL4_K10_ATLAS_EB_AR': (*FINAL4,'play_calls','atlas_adaptive','atlas_eb','atlas_split'),
+           'FINAL4_K10_PC3': (*FINAL4,'play_calls','playbook2','playbook3'),
+           'FINAL4_K10_ATLAS_EB2': (*FINAL4,'play_calls','playbook2','atlas_adaptive','atlas_eb','atlas_eb2'),
            'FINAL4_K10_ATLAS_AR': (*FINAL4,'play_calls','atlas_adaptive','atlas_split'),
            'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
@@ -61,7 +63,7 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH','FINAL4','FINAL4_K10','FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_ATLAS_AR','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH','FINAL4','FINAL4_K10','FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_ATLAS_AR','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR','FINAL4_K10_PC3','FINAL4_K10_ATLAS_EB2') and K10_IDENTITIES.is_file():
         identities = json.loads(K10_IDENTITIES.read_text())
         name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10', 'FINAL4':'FINAL4_K10'}.get(config_name,config_name)
         if name in identities:
