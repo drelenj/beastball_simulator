@@ -40,4 +40,4 @@ GATES
 a) Full suite; b) all existing references unchanged; c) unit tests: each of the 11 formations aligns to its table on both mirrors for both attack directions; staggered depths; timed runner per sheet; snap-40 alignments; each front's coordinates on both mirrors incl. snap-40 depths and the CHECK-short compression at 10 m (6.33 / 7.67 / 9 m); BASE/STRENGTH resolves to the right front for each family; naming round-trips (45 vs 54 from both attack directions); d) 4-game sample (Garvian–Ala seeds 1–4) on FINAL4_K10_PC5: calls by formation, front and play per team-game, staging outcomes, fallbacks by reason, scores; e) determinism 1 vs 4 lanes; f) no hang.
 
 DELIVERY
-Push codex/rb-3-50a with checkpoint; gate table, d) numbers, every place the engine could not follow the manual (page, what was asked, what was built), and the PC5 seed-1 reference. Facts first; proposals in their own section.
+Push codex/rb-3-50a with checkpoint; gate table, d) numbers, every place the engine could not follow the manual (page, what was asked, what was built), the N0 per side for prior v4, and the EB4 and PC5 seed-1 references. Facts first; proposals in their own section.
