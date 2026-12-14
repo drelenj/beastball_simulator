@@ -319,6 +319,9 @@ def carrier(menu, view, belief, tracks, base, record):
                 lane_val = paired.continuation_points(lane_opt.value)
             lane_opt = replace(lane_opt, value=lane_val)
         choices.append(lane_opt)
+    if job and job[0]=='COUNTER':
+        from .play_options import counter_option
+        choices.append(counter_option(view,tracks,base))
     quick_opt = quick_pass_option(view, belief, tracks, base)
     if quick_opt is not None:
         if routes:

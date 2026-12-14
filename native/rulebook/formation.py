@@ -168,7 +168,8 @@ def install(co, cfg):
             attacking = defending = None
             if calls:
                 (formation, offense, mirror), defence_call = calls
-                scheme = defence_call[-2]
+                from .playbook import GRID
+                scheme = 'BASE_ZONE' if defence_call[-2]==GRID else defence_call[-2]
                 if len(defence_call)==3:
                     alignment = defence_call[0]
                 if (formation,offense,alignment,scheme)!=('OPEN','FREE','OPEN','FREE'):
@@ -193,6 +194,9 @@ def install(co, cfg):
                     _, marks = defense_positions({pid:y for pid,(_,y) in defense.items()},lanes,rid,edge,sg)
                 else:
                     defense, marks = defense_positions(defenders,lanes,rid,edge,sg)
+                    if 'playbook4' in port.paired_fixes:
+                        defense = {pid:(x0+sg*(zone+(4 if mark==rid else 1)),lanes[mark])
+                                   for pid,mark in marks.items()}
                     layout.update(defense)
                 if scheme in (BASE_ZONE,ZONE_DROP) and abs(goal-x0)<=radius:
                     scheme = 'MAN'
@@ -233,6 +237,9 @@ def install(co, cfg):
             if expanded and offense in ('FLOOD','CROSS'):
                 from .plays import concept_routes
                 play.quick_routes = concept_routes(offense, role_slots(lanes,sid,rid,mirror), x0, sg, mirror)
+            if 'playbook4' in switches:
+                from .manual import bind
+                bind(play, lanes, sid, rid, mirror, x0, sg, atlas.pending)
             read = expanded and offense == 'READ'
             if (read or offense == 'JET' and abs(goal-x0) == 10.) and r.kind == 'scrim':
                 side = -1 if mirror == 'M' else 1

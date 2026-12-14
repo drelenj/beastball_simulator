@@ -18,11 +18,18 @@ N0 = 5
 MIX_WEIGHT = 2
 
 
-def load(eb=False, *, v2=False):
+EB3_PRIOR = PRIOR.parents[1] / 'atlas49e/prior-v3.json'
+EB3_SHA = '051b436d4f0d4cca41cf62654a481c92b6bf1fabb953d8cb46e26cce58e8d095'
+
+
+def load(eb=False, *, v2=False, v3=False):
     path, expected = (EB_PRIOR, EB_SHA) if eb else (PRIOR, SHA)
     if v2:
         eb = True
         path, expected = EB2_PRIOR, EB2_SHA
+    if v3:
+        eb = True
+        path, expected = EB3_PRIOR, EB3_SHA
     data = path.read_bytes()
     if sha256(data).hexdigest()!=expected:
         raise ValueError('ATLAS prior checksum mismatch')

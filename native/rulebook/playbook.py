@@ -76,4 +76,19 @@ def legal_calls(kind, distance, switches):
     if 'playbook3' in switches or 'atlas_eb2' in switches:
         alignments = ALIGNMENTS if 'playbook3' in switches else ('SET',)
         defence = tuple((alignment,*call) for alignment in alignments for call in defence)
+    if 'playbook4' in switches:
+        concepts = (LEVELS,COUNTER) if kind=='scrim' else (LEVELS,)
+        attack += tuple(('BUNCH',name,m) for pair in concepts for name,m in zip(pair,'NM'))
+        defence = tuple((a, GRID if a=='SET' and s==BASE_ZONE else s, ar)
+                        for a,s,ar in defence)
+        if distance>20:
+            defence += tuple(('SET',name,'ARCHER_DEFAULT') for name in CARDS[1:])
     return attack, defence
+
+
+LEVELS = ('45 Bunch Levels Return', '54 Bunch Levels Return')
+COUNTER = ('45 Bunch Stretch Counter', '54 Bunch Stretch Counter')
+GRID, SWITCH, CLOUD, EXCHANGE, ROBBER = CARDS = tuple(
+    '10-1-0 Set '+name for name in ('Grid','Switch','Cloud','Exchange','Robber'))
+MANUAL = {**{name:'S9' for name in LEVELS}, **{name:'S10' for name in COUNTER},
+          **dict(zip(CARDS, ('D2','D4','D5','D6','D7'), strict=True))}

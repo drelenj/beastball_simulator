@@ -110,7 +110,7 @@ class Atlas:
             from .adaptive import AdaptiveCoach, load
             eb = 'atlas_eb' in switches
             if eb:
-                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches)
+                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches)
             else:
                 cells, self.epv = load()
                 weights = None
@@ -181,8 +181,8 @@ class Atlas:
                             bucket=bucket(r.kind,v.distance,s.tackle_count),
                             requested=requested, fallbacks=failures, adjustments=[],
                             offence=attack, defence=defence,
-                            codex_proposed=dict(offence=book.OFFENCE[attack[1]].codex_proposed,
-                                                defence=book.DEFENCE[defence[-2]].codex_proposed))
+                            codex_proposed=dict(offence=attack[1] in book.OFFENCE and book.OFFENCE[attack[1]].codex_proposed,
+                                                defence=defence[-2] in book.DEFENCE and book.DEFENCE[defence[-2]].codex_proposed))
         if 'playbook2' in e.rb_port.paired_fixes:
             self.pending['version'] = 'atlas/2'
             if attack[1]=='READ':
@@ -190,6 +190,10 @@ class Atlas:
         if len(defence)==3:
             self.pending.update(version='atlas/3', formation=attack[0], alignment=defence[0])
             self.pending['codex_proposed']['formation'] = book.FORMATIONS[attack[0]].get('codex_proposed',False)
+        if 'playbook4' in e.rb_port.paired_fixes:
+            self.pending.update(version='atlas/4',switch_calls=[],
+                                owner_manual=dict(offence=book.MANUAL.get(attack[1]),
+                                                  defence=book.MANUAL.get(defence[1])))
         if self.adaptive:
             cell = self.pending['bucket'],attack[:2],defence
             coaching = self.pending['coaching'] = {}

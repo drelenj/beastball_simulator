@@ -24,6 +24,7 @@ PRIMITIVES = {
     'cognition.m1_delegation': 'PRIMITIVE: carry-vs-pass and defender pursuit/lane sub-decisions are delegated to Base A core.decide with its provisional values; shoot, support, mark, pursue, restart and role logic remain Round 1 rule scoring.',
     'cognition.pass_lead': 'PRIMITIVE: the semantic pass aim is the believed receiver position advanced by believed velocity over a nominal flight time.',
     'comms.pass_call': 'PRIMITIVE: a passer shout (passer, target, aim) reaches teammates losslessly after their perception latency.',
+    'comms.switch_call': 'PRIMITIVE: a take confirmation reaches the paired marker losslessly after perception latency.',
     'comms.run_call': 'PRIMITIVE: a run call, cancellation or mesh answer reaches teammates losslessly after their perception latency.',
     'motor.pass_release': 'Base A pass-release-v1 (draft engineering contract): fixed 27 m/s admission, direction recomputed to the fixed aim, 60 degree bound, rejected_geometry feedback. PRIMITIVE in the match: engine wind-up timing is used for the release instant.',
     'match.regulation_profile': 'PRIMITIVE: B0-P4-DEFAULT profile (2 x 120 s) with ruleset switched to 1.0.2 for the B1 instance; not the 4 x 600 s league profile.',

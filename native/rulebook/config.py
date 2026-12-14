@@ -172,7 +172,11 @@ class RulebookConfigV3(RulebookConfig):
             raise ValueError("unknown or repeated RB-3.33 switch")
         if 'atlas_adaptive' in self.rb333 and 'play_calls' not in self.rb333:
             raise ValueError('adaptive coaching requires play calls')
-        if 'playbook3' in self.rb333 and 'atlas_adaptive' in self.rb333:
+        if 'atlas_eb3' in self.rb333 and not {'atlas_adaptive','atlas_eb','playbook2','playbook3'} <= set(self.rb333):
+            raise ValueError('EB3 requires adaptive EB on playbook3')
+        if 'playbook4' in self.rb333 and ('playbook3' not in self.rb333 or 'atlas_adaptive' in self.rb333):
+            raise ValueError('PC4 requires random calls and playbook3')
+        if 'playbook3' in self.rb333 and 'atlas_adaptive' in self.rb333 and 'atlas_eb3' not in self.rb333:
             raise ValueError('adaptive coaching has no prior for the PC3 formation set')
         if 'atlas_eb2' in self.rb333 and not {'atlas_adaptive','atlas_eb','playbook2'} <= set(self.rb333):
             raise ValueError('EB2 requires adaptive EB coaching on playbook2')

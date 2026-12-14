@@ -31,6 +31,7 @@ Experimental evidence only. **Nothing is ACCEPTED; M1 itself is not accepted (H3
 | `cognition.pass_lead` | PRIMITIVE: the semantic pass aim is the believed receiver position advanced by believed velocity over a nominal flight time. | Lead quality is not validated. |
 | `comms.pass_call` | PRIMITIVE: a passer shout (passer, target, aim) reaches teammates losslessly after their perception latency. | Uses the lossless team shout channel. |
 | `comms.run_call` | PRIMITIVE: a Native run call, cancellation or mesh answer reaches teammates losslessly after their perception latency. | Available only with `read_handoff`. |
+| `comms.switch_call` | PRIMITIVE. A take shout reaches the paired marker losslessly after perception latency. | PC4 Set Switch requires both deliveries and a visible crossing. |
 | `motor.pass_release` | Base A pass-release-v1 (draft engineering contract): fixed 27 m/s admission, direction recomputed to the fixed aim, 60 degree bound, rejected_geometry feedback. PRIMITIVE in the match: engine wind-up timing is used for the release instant. | With moving receivers most passes in the seed-1 match did not reach a teammate; the fixed admission speed and missing engine pass planning are the suspected cause (NOT shown). |
 | `match.regulation_profile` | PRIMITIVE: B0-P4-DEFAULT profile (2 x 120 s) with ruleset switched to 1.0.2 for the B1 instance; not the 4 x 600 s league profile. | "Regulation" is the 2 x 120 s B0 default profile. |
 

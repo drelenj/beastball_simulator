@@ -176,6 +176,9 @@ class RulebookPort(NativePort):
             event_start = play.observed_to if play.observed_to is not None else event_start
         super().step()
         if play is not None:
+            if getattr(play,'card',None):
+                from .manual import deliver
+                deliver(play.card,self.m.s.now)
             play.update(e,e.log[event_start:])
             if play.jet:
                 play.observed_to = len(e.log)
@@ -321,6 +324,9 @@ class RulebookPort(NativePort):
                         extra['jet_wait'] = play.jet_stage == 'set'
                 else:
                     job = play.directive(pid,sb.carrier)
+                    if getattr(play,'card',None) and v.signals.phase=='live' and not extra['snap_hold']:
+                        from .manual import assignment
+                        job = assignment(play,pid,v,b,job,now,c.latency_ms,states)
                     exchange = job is not None and job[0] in ('JET_EXCHANGE','READ_EXCHANGE') and v.holds_ball
                     if exchange:
                         # Own control establishes live play. The catch reaction

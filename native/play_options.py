@@ -153,12 +153,19 @@ def quick_pass_option(view, belief, tracks, base):
     if not switch_enabled(view, 'quick_game') or not view.holds_ball or view.role != 'field':
         return None
     directive = getattr(view, 'play_directive', None)
-    if not directive or directive[0] != 'QUICK_READ':
+    if not directive or directive[0] not in ('QUICK_READ','LEVELS','COUNTER'):
         return None
     held_ms = getattr(view, 'own_control_ms', None)
     if held_ms is not None and held_ms > QUICK_WINDOW_MS:
         return None
-    route_ids = set(directive[2] or ())
+    if directive[0]=='LEVELS':
+        line,side,b,c,f = directive[2]
+        order = levels_order(view,tracks,line,side,b,c,f)
+    elif directive[0]=='COUNTER':
+        order = (directive[2][-1],) if counter_direction(view,tracks)=='strong' else ()
+    else:
+        order = directive[2]
+    route_ids = set(order or ())
     if not route_ids:
         return None
     opps = [t for t in tracks if t.team not in (view.team, 'ball') and t.role != 'archer']
@@ -217,6 +224,8 @@ def quick_pass_option(view, belief, tracks, base):
         val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
         score = val + QUICK_TIMING_BONUS + .10 * min(3.0, aim_sep - QUICK_MIN_OPEN_M)
         key = (round(score, 6), round(sep, 6), mate.entity)
+        if directive[0]=='LEVELS':
+            key = (-order.index(mate.entity),*key)
         if best_key is None or key > best_key:
             best_key = key
             best = Option(proposed(base, 'pass', mate.entity, led_aim, speed=round(speed, 3), height=1.5, technique='quick_led'),
@@ -316,7 +325,7 @@ def directive_option(view, belief, tracks, base, record):
     if not directive:
         return None, True
     job, mark, position = directive
-    if job in ('LANE_CARRY', 'QUICK_READ'):
+    if job in ('LANE_CARRY', 'QUICK_READ','COUNTER','LEVELS'):
         return None, True  # Handled in carrier() menu via lane_reading_option / quick_pass_option
     if job in ('LANE_LEAD', 'LANE_SEAL_IN', 'LANE_SEAL_OUT', 'LANE_DOUBLE'):
         if not switch_enabled(view, 'lane_plays'):
@@ -381,11 +390,15 @@ def directive_option(view, belief, tracks, base, record):
             or status is None and view.recognized_ball == 'loose'
             or belief is not None and pass_nearby(view,belief,tracks)):
         return None, True
-    if job == 'MAN':
+    if job in ('READER','COVER'):
+        return Option(proposed(base,'position',aim=position),DIRECTIVE_VALUE,'zone_coverage','play:READER'),False
+    if job in ('MAN','CAP','LOCK'):
         target = next((t for t in rivals if t.entity==mark),None)
-        if carrier_id == mark or carrier is not None and hypot(carrier.x-view.x,carrier.y-view.y)<=MAN_HELP_M:
+        if carrier_id == mark or job=='MAN' and carrier is not None and hypot(carrier.x-view.x,carrier.y-view.y)<=MAN_HELP_M:
             return None, True
         aim = goal_side(view,target) if target is not None else position
+        if job=='CAP' and target:
+            aim=(max(1.,min(99.,target.x-view.attack_sign*2*MAN_STANDOFF_M)),target.y)
         return Option(proposed(base,'mark',mark,aim),
                       DIRECTIVE_VALUE,'defending','play:MAN'), False
     ax,ay = position
@@ -401,3 +414,36 @@ def directive_option(view, belief, tracks, base, record):
                            target.entity if nearby else None,
                            goal_side(view,target) if nearby else position),
                   DIRECTIVE_VALUE,'zone_coverage','play:ZONE'), False
+
+
+def levels_order(view,tracks,line,side,b,c,f):
+    """Inside helper steps up or stays deep. Require two separate windows."""
+    by_id={t.entity:t for t in tracks}
+    if b in by_id and c in by_id and abs(by_id[b].x-by_id[c].x)<1. and (
+            view.own_control_ms or 0)>QUICK_WINDOW_MS/2:
+        return (f,)
+    helper=min((t for t in tracks if t.team!=view.team and t.role=='field'),
+               key=lambda t:hypot(t.y-50-side*15,t.x-line-view.attack_sign*6.5),default=None)
+    step=helper and (view.attack_sign*helper.vx<0 or view.attack_sign*(helper.x-line)<6.5)
+    return (c,b,f) if step else (b,c,f)
+
+
+def counter_direction(view,tracks):
+    line,side,f,g,d=view.play_directive[2]
+    if view.signals.possession_ms<QUICK_WINDOW_MS:
+        return 'inside'
+    if side*(view.y-50)<1 and (view.own_control_ms or 0)<QUICK_WINDOW_MS/2:
+        return 'show'
+    weak=min((t for t in tracks if t.team!=view.team and t.role=='field'),
+             key=lambda t:hypot(t.x-line-view.attack_sign*5,t.y-50+side*10),default=None)
+    frozen=any(i in (f,g) and light=='red' for i,light in view.status_indicators)
+    return 'weak' if not weak or (not frozen and side*weak.vy>0) else 'strong'
+
+
+def counter_option(view,tracks,base):
+    from .prism_core import Option, proposed
+    direction=counter_direction(view,tracks)
+    width={'show':5.,'inside':4.,'weak':-10.,'strong':12.}[direction]
+    line,side,*_=view.play_directive[2]
+    aim=RB.keep_in(view,(line+view.attack_sign*(1 if direction=='show' else 7),50+side*width))
+    return Option(proposed(base,'carry',aim=aim),DIRECTIVE_VALUE,'playmaking','play:COUNTER:'+direction)
