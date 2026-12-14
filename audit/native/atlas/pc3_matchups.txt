@@ -1,0 +1,31 @@
+plays 28708
+offence formation
+  TRIPS                                    +0.283 ± 0.021  (n 6659)
+  OPEN                                     +0.278 ± 0.020  (n 6835)
+  SPREAD                                   +0.270 ± 0.020  (n 7515)
+  BUNCH                                    +0.244 ± 0.019  (n 7699)
+defence alignment
+  OPEN                                     +0.353 ± 0.015  (n 14323)
+  SET                                      +0.183 ± 0.013  (n 14385)
+offence formation x defence alignment
+  ('BUNCH', 'OPEN')                        +0.405 ± 0.029  (n 3725)
+  ('TRIPS', 'OPEN')                        +0.339 ± 0.030  (n 3276)
+  ('OPEN', 'OPEN')                         +0.337 ± 0.029  (n 3550)
+  ('SPREAD', 'OPEN')                       +0.330 ± 0.029  (n 3772)
+  ('TRIPS', 'SET')                         +0.229 ± 0.028  (n 3383)
+  ('OPEN', 'SET')                          +0.214 ± 0.027  (n 3285)
+  ('SPREAD', 'SET')                        +0.210 ± 0.026  (n 3743)
+  ('BUNCH', 'SET')                         +0.094 ± 0.026  (n 3974)
+defence alignment x scheme
+  ('OPEN', 'ZONE_DROP')                    +0.936 ± 0.037  (n 2756)
+  ('SET', 'ZONE_DROP')                     +0.796 ± 0.040  (n 2337)
+  ('SET', 'BASE_ZONE')                     +0.471 ± 0.039  (n 2307)
+  ('OPEN', 'BASE_ZONE')                    +0.436 ± 0.040  (n 2361)
+  ('OPEN', 'MAN')                          +0.228 ± 0.024  (n 4662)
+  ('OPEN', 'FREE')                         +0.085 ± 0.022  (n 4544)
+  ('SET', 'MAN')                           +0.037 ± 0.021  (n 4870)
+  ('SET', 'FREE')                          -0.101 ± 0.019  (n 4871)
+vs ('SET', 'FREE'): best TRIPS/QUICK +0.22(82), SPREAD/FREE +0.17(88), OPEN/BLOCK +0.16(147), TRIPS/CROSS +0.14(94)  | worst OPEN/VERT -0.31, BUNCH/JET -0.35
+vs ('SET', 'MAN'): best OPEN/FLOOD +0.51(64), OPEN/VERT +0.46(83), SPREAD/CROSS +0.34(105), TRIPS/LANE_OS +0.30(112)  | worst BUNCH/READ -0.22, BUNCH/CROSS -0.28
+vs ('OPEN', 'FREE'): best SPREAD/LANE_IW +0.36(101), BUNCH/BLOCK +0.36(156), TRIPS/VERT +0.33(76), SPREAD/LANE_OW +0.30(87)  | worst SPREAD/VERT -0.15, SPREAD/LANE_OS -0.32
+vs ('OPEN', 'MAN'): best SPREAD/VERT +0.55(79), OPEN/LANE_OW +0.55(79), TRIPS/QUICK +0.54(89), TRIPS/READ +0.52(71)  | worst BUNCH/VERT -0.10, OPEN/CROSS -0.11
