@@ -1,0 +1,4 @@
+formation: TRIPS 35%, SPREAD 25%, OPEN 22%, BUNCH 18%
+offence play: VERT 21%, FREE 10%, READ 9%, QUICK 9%, LANE_OW 9%, CROSS 8%, LANE_IW 6%, LANE_IS 6%
+defence alignment: SET 74%, OPEN 26%
+defence scheme: FREE 62%, MAN 19%, 10-1-0 Set Exchange 9%, 10-1-0 Set Robber 5%, 10-1-0 Set Cloud 2%, BASE_ZONE 2%, 10-1-0 Set Switch 1%, 10-1-0 Set Grid 0%
