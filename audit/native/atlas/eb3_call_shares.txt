@@ -1,0 +1,4 @@
+formation: TRIPS 34%, OPEN 34%, SPREAD 23%, BUNCH 9%
+offence play: BLOCK 22%, CROSS 17%, FLOOD 13%, FREE 12%, LANE_IW 10%, VERT 8%, QUICK 6%, READ 4%, LANE_OS 3%, LANE_OW 3%, LANE_IS 3%
+defence alignment: SET 70%, OPEN 30%
+defence scheme: FREE 73%, MAN 26%, BASE_ZONE 2%, ZONE_DROP 0%

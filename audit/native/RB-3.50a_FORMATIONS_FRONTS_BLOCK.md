@@ -16,6 +16,13 @@ Offensive name = alignment number XY + spacing + concept (e.g. "54 Trips Flood")
 BASE
 codex/rb-3-50a from codex/rb-3-49e @ 8fe9efa9ab647af2c813344e93bb22759c838827. All existing references unchanged (the rename is presentational: identical behaviour under existing configs, or new configs only).
 
+LEAD FINDINGS ON RB-3.49e (codex/rb-3-49e @ 8fe9efa)
+Verified: FINAL4_K10_ATLAS_EB3 seed 1 50–122, trace 962f267d… replays identically; SET 6/9 m depths are gated to playbook4 (PC4) only.
+- EB3 both adaptive on prior v3 (soak 49311696241): points 78.3 per team-game (EB 66.5), possessions 113.5, scoring attempts 44.3, handoffs 10.2; formations TRIPS 34%, OPEN 34%, SPREAD 23%, BUNCH 9%; defence SET 70% / OPEN 30%, FREE 73% / MAN 26%.
+- PC4 random (soak 49311671244): points 95.2. Play reward relative to the mean (± se): S10 Stretch Counter −0.33 (54) / −0.40 (45); S9 Levels Return −0.19 (45) / +0.05 (54) — check the 45 mirror; Set Exchange −0.23, Set Robber −0.22, Set Switch −0.13 (all better for the defence than MAN −0.16 except Switch; FREE −0.33 best); Set Cloud +0.01; Set Grid +0.24; ZONE_DROP +0.59.
+
+TASK 0 — Prior v4. Build the league table from the lead's PC4 soak (soak-results/FINAL4_K10_PC4-49311671244, all 210 games), commit as prior v4 with source run id and N0 per side; config FINAL4_K10_ATLAS_EB4 = both adaptive on prior v4 with the playbook4 entries legal. Pin it. Also report whether 45 and 54 Bunch Levels Return are exact mirrors (assignments and landmarks).
+
 TASKS (new switch `playbook22`)
 1. Offensive formations: all eleven sheets — 45/54 Bunch, Spread, Trips, Stack, Split (pp. 9, 12, 15, 18, 21) and 36/63 Bunch, Spread, Trips, Stack, Split, Twin (pp. 24, 27, 30, 33, 36, 39) — with every lettered player's y and depth behind the line from the tables, and each sheet's timed runner.
 2. Capabilities the formations need (page 43 builder decisions; build these, test each):
