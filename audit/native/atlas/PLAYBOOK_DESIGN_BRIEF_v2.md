@@ -32,3 +32,28 @@ FIELD AND RULES TO DESIGN AROUND
 
 WHAT THE PLAYS MUST BEAT
 The defences that hold up are a SET alignment (each defender lined up across from an attacker beyond the neutral zone) playing FREE (defenders on their own reads) or MAN. Zone schemes currently fail, so do not design against them. Measured so far: against a set defence, Spread and Trips (+0.21 to +0.23 points per play) beat Bunch (+0.09).
+
+ADDENDUM — DEFENSIVE FORMATIONS AND PLAYS TO COUNTER
+
+Also design the defence's answers to every formation family above.
+
+LABELS AND NAMING (proposed; the owner may rename)
+- Defenders are numbered by their initial mark, as in the 13v13 Field Manual: 1 marks S, 2 marks R, then the strong side inside to outside, then the weak side inside to outside.
+  · Against 45/54: 3–7 mark A–E, 8–11 mark F G H J.
+  · Against 36/63: 3–8 mark A–F, 9–11 mark G H J.
+  K = Keeper, Ar = Archer.
+- Defensive name = front + alignment name + scheme, where the front counts defenders by depth row at the snap, near-middle-deep (e.g. "5-3-3 Match Cloud", "4-4-3 Over Robber"). Use the same name in every card.
+
+RULES FOR THE DEFENCE
+- 11 field defenders plus K and Ar. Before the snap every defender stays outside the neutral zone (beyond 5 m from the ball line; 20 m on a snap-40); being in it at tackle count 0 is offside. Otherwise the defence may line up anywhere, at any depth and width; lining up across from each attacker ("SET") is today's default, not a rule.
+- Defenders may not cross into the neutral zone until the snap has travelled 5 m or is touched.
+- The defence calls at the same time as the offence and does not know the offensive play; it does see the offensive formation when it lines up. Pre-snap checks (adjusting to the formation, e.g. "if 63, rotate to strength") are allowed in your designs: mark each as a CHECK so it can be built with the pre-snap adjustment layer.
+- Defensive signals between defenders are allowed (e.g. a "take" call to exchange marks), received after normal reaction delay.
+- Off-ball contact: hands and shoulders between the neck and the hip are legal; pushing and stabbing yes, pulling and gripping no. Tackling the carrier: wrap and grip from the neck down.
+- The Keeper defends his 20 m Keeper Zone (defending field players may stay unmarked in their own zone only 5 s). The Archer can freeze any attacker outside the Keeper Zones while the opponent has the ball, from a limited budget of arrows and freezes: treat him as a defensive weapon (who to freeze, when to save the budget) and say how each defence uses him.
+
+WHAT TO DELIVER
+1. Fronts and alignments: for each offensive family (45/54 and 36/63), at least two defensive alignments with the starting position of every numbered defender (relative to the ball: metres beyond the ball line and y), including one base and one built for the family's strength (e.g. against 36/63, how the defence handles the 6-on-3 overload without giving up the 3-man side).
+2. Defensive plays: 2–3 per offensive family, plus one targeted counter for each offensive play you designed in this brief (name which play it answers, the cue that triggers it and what it gives up). Card format as in the manual: Assignments, First read, Counter & exit, K / Ar, Practice test.
+3. Coverage that holds: the engine's current zones (an even grid of zones, or three rows dropping) concede badly to every play. Design at least one zone-family coverage that matches routes once they enter (pattern-match, as in modern gridiron Cover 3 Match or Quarters), with explicit rules for who takes a receiver entering, who passes him on, and who protects depth.
+4. For every defence: the real-football inspiration (gridiron fronts/coverages, rugby line defence and blitz, Aussie-rules zones, basketball help rules, handball 6-0 / 5-1 / 3-2-1), the Beastball rule or asset it exploits, and anything you are unsure the engine can do.
