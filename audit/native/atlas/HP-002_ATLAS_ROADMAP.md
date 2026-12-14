@@ -14,6 +14,17 @@ HP-002_ATLAS0_DESIGN.md; that file's reward and selection design (§3, §5, §6)
   Archer as a weapon and the opponent's Archer as a threat.
 - The read handoff (FINAL3_K10_RH) is the new default (FINAL4).
 
+## Owner decisions on coaching magnitude (DreLen, 13 Dec 2026)
+- Coaching = 15% of real (non-luck) team-strength variance. In this league (team OVR sd 3.2 × ~3.6 margin points per OVR ≈ 11.5 points of talent sd): coach sd ≈ 4.8 points of margin; best vs worst coach in a 26-team league ≈ 18 points per game ≈ 5 OVR points. Ceiling measured: rating-100 coach vs random caller = +21.0 (FINAL4_K10_ATLAS_AR 49161583003).
+- Matchups: coaching edge is additive (coach A's main effect minus coach B's); interaction effects (e.g. a strong adjuster punishing a predictable caller) are allowed to emerge, not designed.
+- Mechanism: coach rating sets decision-error width like athletes (0.75 × (1 − r)) at the RB-3.49b seam; the league's coach-rating range is calibrated to hit the 15% share.
+- Defensive coaching weighs more than offensive (as in real sports; already true in the engine): keep, no forcing.
+- Coaching effect by roster strength (college-vs-pro effect): let it emerge.
+- Preparation vs in-game: preparation dominates; the in-game lever is scouting the opponent's call mix (team-specific call effects are tiny, tau ≈ 0.03–0.06).
+- Consistency/variance effect of coaching: let it emerge.
+- Scoring target 75–90 per team applies to a league of typical coaches, not to rating-100 coaches on both sides.
+- Playbook source: owner-supplied 13v13 Field Manual (audit/native/atlas/Beastball-13v13-Field-Manual.pdf). Scrimmage additions S9, S10, D4–D7, D2 slide go into a playbook round after RB-3.49d; freelance sets F1–F6 / L1–L6 need a live continuation layer, scheduled after pre-snap adjustments and Archer plans.
+
 ## Fixed rules of the frame (not negotiable inside ATLAS blocks)
 1. Coaches read public state only. Athletes, including a receiver making an audible, read beliefs only.
 2. Every call, adjustment and outcome is recorded; every game replays deterministically (own RNG
