@@ -27,7 +27,6 @@ def table(labels,rows):
     print('|'+' --- |'*len(labels))
     for row in rows:
         print('| '+' | '.join(str(s) for s in row)+' |')
-    print()
 
 
 def zones():
@@ -68,11 +67,11 @@ def main():
             for k,v in c['fallbacks'].items():
                 count['fallbacks',k+' '+v]+=1
         counts.append(count)
-    print('### Calls per team-game\n')
+    print('\n### Calls per team-game\n')
     table(['Dimension','Entry','Total','Mean ± SE'],
           [(*key,sum(c[key] for c in counts),estimate([c[key]/2 for c in counts]))
            for key in sorted(set().union(*counts))])
-    print('### Zone pursuit\n')
+    print('\n### Zone pursuit\n')
     table(['Pursuit','Scheme','Snaps','Anchor share','Breaks','Seconds','Metres','Unclaimed / catches'],zones())
 
 
