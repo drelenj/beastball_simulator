@@ -1,4 +1,4 @@
-RB-3.49e — ATLAS: prior v3 (formations), playbook round 2 from the owner's 13v13 Field Manual, and a zone diagnosis
+RB-3.49e — ATLAS: prior v3 (formations), the V1 calls from the owner's Playbook V2.2, and a zone diagnosis
 
 ROLE AND RULES
 You are Codex, builder for Beastball (repo drelenj/beastball_simulator). Claude is lead and independent reviewer; DreLen owns the sport and is the only one who ACCEPTS. Push only to codex/ branches. OWNER BRIEFING first (1 accomplished, 2 what Native can do now, 3 unimplemented or unproven, 4 blocking, 5 recommended action). Use DESIGN COMPLETE / IMPLEMENTED / TESTED strictly. Do not judge keeps.
@@ -6,7 +6,7 @@ Standing principles: internal realism; any change to a physical or cognitive abi
 
 ATLAS FRAME (unchanged)
 Coaches read public state only; everything recorded and deterministic; canon holds with FREE fallback; coach quality from Offence/Defence ratings, built at 100; entries you add are tagged codex_proposed (or owner_manual for entries specified by the owner's manual) with inspiration, exploited rule, targeted defence and scene test.
-Owner decisions since 49d (DreLen, 13 Dec 2026): coaching = 15% of real team-strength variance (best vs worst coach ≈ 18 points per game); coaching edges are additive, interactions emerge; defensive coaching may weigh more; the 75–90 scoring target applies to a league of typical coaches, not rating-100 coaches on both sides. Owner-supplied playbook source: "Beastball 13v13 Field Manual" at audit/native/atlas/Beastball-13v13-Field-Manual.pdf on branch claude/hp002-audit (read it from there; pages 10–22 and 35–36 are relevant to this block).
+Owner decisions since 49d (DreLen, 13 Dec 2026): coaching = 15% of real team-strength variance (best vs worst coach ≈ 18 points per game); coaching edges are additive, interactions emerge; defensive coaching may weigh more; the 75–90 scoring target applies to a league of typical coaches, not rating-100 coaches on both sides. Owner-supplied playbook source: "Beastball 13v13 Field Manual V2.2" at audit/native/atlas/Beastball-Playbook-v2.2.pdf on branch claude/hp002-audit (read it from there). It supersedes the earlier 13v13 Field Manual. Owner naming convention (14 Dec 2026): offensive name = alignment number XY + spacing + concept, X = attackers left of the snap lane and Y = right, from the offence's view (S and R in the lane, X + Y = 9, higher number = strong side, 45/54 mirrors); labels S, R, K, Ar and A–J (no I), strong side inside to outside then weak side; defenders 1–11 by initial mark; defensive name = front (near-middle-deep counts) + name. Use these names for every entry you add in this block (the full rename of existing entries comes in RB-3.50a).
 
 LEAD FINDINGS ON RB-3.49d (codex/rb-3-49d @ c8f07c8)
 Verified: FINAL4_K10_PC3 seed 1 62–79, trace cd1f3f56… replays identically.
@@ -20,16 +20,16 @@ codex/rb-3-49e from codex/rb-3-49d @ c8f07c8b3b535031d7428589de918f7994488cf3. A
 
 TASKS
 1. Prior v3. Build the league table (joint cells, pooling, N0 estimator) from the lead's PC3 soak (soak-results/FINAL4_K10_PC3-49206048137, all 210 games); commit as prior v3 with source run id; report N0 per side. Config FINAL4_K10_ATLAS_EB3 = both adaptive on prior v3 (formations and alignments now learnable). Pin it.
-2. Playbook round 2 (owner_manual entries). Implement from the manual, adapting to engine reality where the manual's geometry does not fit and stating every adaptation:
-   - S9 LEVELS (p.14): two receivers at 4 m and 9 m depth in the same channel 15 m strong, E clears wide, F weak return; read the helper.
-   - S10 COUNTER (p.15): R shows strong and bends weak; D/E sell width, F/G lead weak, B folds behind the snap lane once clear.
-   - D2 SLIDE (p.17): BASE_ZONE variant where the middle neighbour slides one lane toward an overloaded column while the far player protects centre.
-   - D4 SWITCH (p.19): MAN with an exchange of crossing runners only on a confirmed "take" call between the two defenders; without confirmation both trail original marks. The call uses the same delivery model as comms.pass_call / comms.run_call (shout, received after perception latency); add `comms.switch_call` to the registry. (Owner has approved signalled exchanges between teammates as realistic; flag this entry in your report.)
-   - D5 CLOUD (p.20): shallow edge defender on the flat, middle helper between the first two throws, cap above the deepest route; weak side split short/deep.
-   - D6 EXCHANGE (p.21): separate responsibility for carrier, motion runner and cutback against READ/COUNTER; read control, not the fake.
-   - D7 ROBBER (p.22): one direct mark (on S) becomes an underneath reader; nearest of the adjacent markers takes S if he releases.
-   Each with a scene test from the manual's "Practice test" line where feasible, both mirrors, and legality checks. List the legal (formation/alignment, play/scheme) pairs.
-2b. Formation-specific plays for SPREAD and TRIPS are being designed by the owner's playbook designer (plain-English specs) and will arrive in a later block; do not design them here.
+2. V1 calls (owner_manual entries), from Playbook V2.2 pages 96 and 114–131. Implement as written, respecting each card's own restriction (e.g. "beyond 20 m only"), adapting to engine reality only where needed and stating every adaptation:
+   - S9 → 45/54 Bunch Levels Return (pp. 114–115).
+   - S10 → 45/54 Bunch Stretch Counter (pp. 116–117).
+   - D2 → 10-1-0 Set Grid (pp. 120–121): this is today's BASE_ZONE; rename it, build nothing new unless the card differs, and report any difference.
+   - D4 → 10-1-0 Set Switch (pp. 124–125): exchange of crossing runners only on a confirmed "take" call between the two defenders; without confirmation both trail original marks. The call uses the same delivery model as comms.pass_call / comms.run_call (shout, received after perception latency); add `comms.switch_call` to the registry. (Owner has approved signalled exchanges between teammates; flag this entry in your report.)
+   - D5 → 10-1-0 Set Cloud (pp. 126–127).
+   - D6 → 10-1-0 Set Exchange (pp. 128–129).
+   - D7 → 10-1-0 Set Robber (pp. 130–131).
+   All start from the page-96 picture: CHECK against 45/54 Bunch, match the y of each original mark, ten defenders 6 m beyond the line and 2 at 9 m (snap-40: 21 and 24 m where space permits). Each with a scene test from the card's "Practice test" line where feasible, both mirrors, and legality checks. List the legal (formation/alignment, play/scheme) pairs.
+2b. The rest of Playbook V2.2 (11 formations, 4 fronts, 22 paired calls) is RB-3.50a onward; do not build it here.
 3. Zone diagnosis (no behaviour change). For BASE_ZONE and ZONE_DROP in the PC3 records or a fresh 4-game sample, report where the zones lose: time and distance from snap to the first reception or carry past the first zone row; the share of plays where a receiver inside a zone is unclaimed at the catch; carrier yards after first contact; and whether zone defenders hold anchors while the carrier runs (anchor-holding time after the carrier crosses the line). Facts only.
 4. Configs. FINAL4_K10_PC4 = random calls over every formation, alignment, play and scheme incl. round 2 (for the lead's next table soak). Pin it.
 
