@@ -66,3 +66,9 @@ legally, and its tag `codex_proposed` so its results can be separated.
 | Later | Season memory and scouting; MENTOR offline play discovery. |
 
 Each slice: lead soak against the previous default, per-call evidence, owner acceptance.
+
+## Owner naming convention for offensive plays (DreLen, 14 Dec 2026)
+- Name = alignment number XY + spacing name + concept, e.g. "54 Trips Flood".
+- X = attackers left of the snap lane, Y = attackers right of it (S and R are in the lane, so X + Y = 9); left/right from the offence's view facing the goal it attacks. The higher number is the strong side; 45 and 54 are mirrors of the same formation.
+- Labels: S = snapper, R = receiver, K = Keeper; the nine others A–J (no I) from the strong side to the weak side, inside to outside on each side (the Field Manual's lettering; in a 5/4 set A–E strong, F–J weak).
+- Current formations in this notation: 45/54 Bunch, 45/54 Spread, 45/54 Trips (all five strong / four weak; they differ only in spacing); OPEN has no fixed count.
