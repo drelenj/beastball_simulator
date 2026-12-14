@@ -1,0 +1,625 @@
+{
+ "1/1": {
+  "scheme": "ZONE_DROP",
+  "row": 25.125,
+  "catches": [],
+  "hold_ms": 0,
+  "defender_ms": 0,
+  "snap": 800,
+  "last": 6703
+ },
+ "1/5": {
+  "scheme": "ZONE_DROP",
+  "row": 25.125,
+  "catches": [],
+  "hold_ms": 103595,
+  "defender_ms": 141295,
+  "snap": 110948,
+  "last": 126346,
+  "breakthrough": [
+   3838,
+   25.707773825698368,
+   "A:NBL24-15-03"
+  ],
+  "contact": [
+   "A:NBL24-15-03",
+   33.292686072074446
+  ],
+  "after_m": 0.0,
+  "lost": true
+ },
+ "1/7": {
+  "scheme": "ZONE_DROP",
+  "row": 19.58806047288398,
+  "catches": [],
+  "hold_ms": 92649,
+  "defender_ms": 118492,
+  "snap": 133410,
+  "last": 146407,
+  "breakthrough": [
+   3559,
+   20.694196227087538,
+   "B:NBL24-01-03"
+  ],
+  "pass": false
+ },
+ "1/12": {
+  "scheme": "ZONE_DROP",
+  "row": 21.375,
+  "catches": [],
+  "hold_ms": 49033,
+  "defender_ms": 74151,
+  "snap": 206462,
+  "last": 214718,
+  "breakthrough": [
+   3104,
+   21.627686120168406,
+   "B:NBL24-01-03"
+  ],
+  "contact": [
+   "B:NBL24-01-03",
+   32.7099321656226
+  ],
+  "after_m": 9.411646510575167,
+  "lost": true
+ },
+ "1/15": {
+  "scheme": "ZONE_DROP",
+  "row": 19.12083740962666,
+  "catches": [],
+  "hold_ms": 116650,
+  "defender_ms": 145365,
+  "snap": 250144,
+  "last": 264862,
+  "breakthrough": [
+   4203,
+   19.694429829471638,
+   "B:NBL24-01-07"
+  ],
+  "pass": false
+ },
+ "1/24": {
+  "scheme": "ZONE_DROP",
+  "row": 10.83661037176762,
+  "catches": [],
+  "hold_ms": 8600,
+  "defender_ms": 11000,
+  "snap": 351850,
+  "last": 354631,
+  "contact": [
+   "A:NBL24-07-18",
+   0.8473306142417769
+  ],
+  "after_m": 2.8357592173095654,
+  "lost": true
+ },
+ "1/26": {
+  "scheme": "ZONE_DROP",
+  "row": 13.875,
+  "catches": [],
+  "hold_ms": 65500,
+  "defender_ms": 97900,
+  "snap": 361736,
+  "last": 372433,
+  "breakthrough": [
+   2997,
+   14.4722269136889,
+   "B:NBL24-01-07"
+  ]
+ },
+ "1/31": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 13.5,
+  "catches": [
+   {
+    "ms": 410405,
+    "player": "B:NBL24-01-03",
+    "marked": false,
+    "nearest": 2.4202360113099783
+   }
+  ],
+  "hold_ms": 155811,
+  "defender_ms": 227331,
+  "snap": 407948,
+  "last": 437948,
+  "contact": [
+   "B:NBL24-01-03",
+   9.594678538236174
+  ],
+  "after_m": 25.476308227570435,
+  "breakthrough": [
+   23157,
+   13.537107257368504,
+   "B:NBL24-01-03"
+  ],
+  "lost": true
+ },
+ "1/32": {
+  "scheme": "BASE_ZONE",
+  "row": 13.5,
+  "catches": [
+   {
+    "ms": 442283,
+    "player": "A:NBL24-07-18",
+    "marked": true,
+    "nearest": 5.8311591867697565
+   }
+  ],
+  "hold_ms": 12377,
+  "defender_ms": 24039,
+  "snap": 439048,
+  "last": 443814,
+  "breakthrough": [
+   2912,
+   14.157080885936978,
+   "A:NBL24-07-01"
+  ],
+  "pass": false
+ },
+ "1/58": {
+  "scheme": "BASE_ZONE",
+  "row": 8.086149442804818,
+  "catches": [],
+  "hold_ms": 0,
+  "defender_ms": 0,
+  "snap": 762882,
+  "last": 765841,
+  "pass": true
+ },
+ "2/63": {
+  "scheme": "ZONE_DROP",
+  "row": 25.125,
+  "catches": [],
+  "hold_ms": 24997,
+  "defender_ms": 29106,
+  "snap": 934139,
+  "last": 939781,
+  "breakthrough": [
+   4504,
+   41.29098255266737,
+   "B:NBL24-01-08"
+  ],
+  "reception": true,
+  "pass": false
+ },
+ "2/66": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 7.651836237393351,
+  "catches": [],
+  "hold_ms": 25200,
+  "defender_ms": 54900,
+  "snap": 967096,
+  "last": 975021,
+  "breakthrough": [
+   2807,
+   7.676694083740987,
+   "A:NBL24-07-02"
+  ],
+  "contact": [
+   "A:NBL24-07-02",
+   34.07810649449203
+  ],
+  "after_m": 0.5252150692982696,
+  "lost": true
+ },
+ "2/87": {
+  "scheme": "ZONE_DROP",
+  "row": 25.125,
+  "catches": [],
+  "hold_ms": 22800,
+  "defender_ms": 31900,
+  "snap": 1164976,
+  "last": 1169923,
+  "breakthrough": [
+   3461,
+   25.92352473922891,
+   "B:NBL24-01-03"
+  ],
+  "contact": [
+   "B:NBL24-01-03",
+   32.29220513793622
+  ],
+  "after_m": 1.2195675253024376,
+  "lost": true
+ },
+ "2/93": {
+  "scheme": "ZONE_DROP",
+  "row": 6.089975255630623,
+  "catches": [],
+  "hold_ms": 1100,
+  "defender_ms": 19800,
+  "snap": 1210331,
+  "last": 1215282,
+  "breakthrough": [
+   4033,
+   11.4568060725354,
+   "A:NBL24-07-13"
+  ],
+  "contact": [
+   "A:NBL24-07-13",
+   12.117857527155898
+  ],
+  "after_m": 0.1364640357361715,
+  "lost": true
+ },
+ "2/101": {
+  "scheme": "ZONE_DROP",
+  "row": 21.375,
+  "catches": [],
+  "hold_ms": 61057,
+  "defender_ms": 73205,
+  "snap": 1283384,
+  "last": 1297850,
+  "breakthrough": [
+   7526,
+   61.96376965461319,
+   "A:NBL24-07-02"
+  ],
+  "reception": true,
+  "pass": false
+ },
+ "2/103": {
+  "scheme": "BASE_ZONE",
+  "row": 17.428420415360733,
+  "catches": [
+   {
+    "ms": 1318235,
+    "player": "B:NBL24-01-09",
+    "marked": true,
+    "nearest": 3.7126602879485353
+   }
+  ],
+  "hold_ms": 47508,
+  "defender_ms": 64863,
+  "snap": 1314332,
+  "last": 1323729,
+  "breakthrough": [
+   3006,
+   17.730305486702456,
+   "B:NBL24-01-04"
+  ],
+  "contact": [
+   "B:NBL24-01-04",
+   17.730305486702456
+  ],
+  "after_m": 4.041334517042074,
+  "lost": true,
+  "pass": false
+ },
+ "2/112": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 13.5,
+  "catches": [],
+  "hold_ms": 11208,
+  "defender_ms": 12159,
+  "snap": 1426490,
+  "last": 1431065,
+  "pass": true
+ },
+ "2/122": {
+  "scheme": "ZONE_DROP",
+  "row": 9.514165414649682,
+  "catches": [],
+  "hold_ms": 22600,
+  "defender_ms": 38500,
+  "snap": 1535527,
+  "last": 1548346,
+  "contact": [
+   "A:NBL24-07-04",
+   -5.165625307574622
+  ],
+  "after_m": 12.675212536941437,
+  "lost": true
+ },
+ "3/136": {
+  "scheme": "BASE_ZONE",
+  "row": 21.0,
+  "catches": [],
+  "hold_ms": 69759,
+  "defender_ms": 80622,
+  "snap": 2291834,
+  "last": 2307229,
+  "breakthrough": [
+   6578,
+   70.60416115046026,
+   "A:NBL25-D06"
+  ],
+  "reception": true,
+  "contact": [
+   "A:NBL25-D06",
+   85.42088279498772
+  ],
+  "after_m": 0.24672554771207444,
+  "lost": true
+ },
+ "3/143": {
+  "scheme": "ZONE_DROP",
+  "row": 25.125,
+  "catches": [],
+  "hold_ms": 20974,
+  "defender_ms": 27819,
+  "snap": 2367719,
+  "last": 2372834,
+  "breakthrough": [
+   3807,
+   25.873927874573532,
+   "B:NBL24-01-10"
+  ],
+  "pass": false
+ },
+ "3/146": {
+  "scheme": "BASE_ZONE",
+  "row": 24.75,
+  "catches": [],
+  "hold_ms": 0,
+  "defender_ms": 0,
+  "snap": 2391218,
+  "last": 2393200,
+  "pass": true
+ },
+ "3/161": {
+  "scheme": "ZONE_DROP",
+  "row": 4.984325026725131,
+  "catches": [],
+  "hold_ms": 0,
+  "defender_ms": 0,
+  "snap": 2586183,
+  "last": 2589408,
+  "pass": false
+ },
+ "3/169": {
+  "scheme": "ZONE_DROP",
+  "row": 12.098920471762199,
+  "catches": [],
+  "hold_ms": 34300,
+  "defender_ms": 58300,
+  "snap": 2743073,
+  "last": 2751956,
+  "contact": [
+   "A:NBL25-D06",
+   6.709692417357566
+  ],
+  "after_m": 3.4874101012881553,
+  "lost": true
+ },
+ "3/171": {
+  "scheme": "ZONE_DROP",
+  "row": 5.921566529953822,
+  "catches": [
+   {
+    "ms": 2774921,
+    "player": "B:NBL24-01-20",
+    "marked": false,
+    "nearest": 6.644173915374428
+   }
+  ],
+  "hold_ms": 7224,
+  "defender_ms": 13244,
+  "snap": 2762127,
+  "last": 2776509,
+  "contact": [
+   "B:NBL24-01-09",
+   -2.0777361542871127
+  ],
+  "after_m": -1.1024652560856367,
+  "lost": true,
+  "breakthrough": [
+   13494,
+   6.213922602970161,
+   "B:NBL24-01-20"
+  ],
+  "pass": false
+ },
+ "3/175": {
+  "scheme": "BASE_ZONE",
+  "row": 24.75,
+  "catches": [],
+  "hold_ms": 11641,
+  "defender_ms": 18513,
+  "snap": 2853767,
+  "last": 2857791
+ },
+ "3/179": {
+  "scheme": "ZONE_DROP",
+  "row": 25.125,
+  "catches": [],
+  "hold_ms": 0,
+  "defender_ms": 0,
+  "snap": 2889911,
+  "last": 2892742,
+  "pass": true
+ },
+ "3/190": {
+  "scheme": "BASE_ZONE",
+  "row": 13.5,
+  "catches": [],
+  "hold_ms": 31980,
+  "defender_ms": 48870,
+  "snap": 3043938,
+  "last": 3054600,
+  "breakthrough": [
+   3799,
+   14.024068428180229,
+   "B:NBL24-01-04"
+  ],
+  "pass": true
+ },
+ "3/192": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 10.47707128621635,
+  "catches": [],
+  "hold_ms": 12810,
+  "defender_ms": 16470,
+  "snap": 3086357,
+  "last": 3096054,
+  "breakthrough": [
+   7072,
+   22.29901196059314,
+   "B:NBL24-01-10"
+  ],
+  "reception": true,
+  "pass": true
+ },
+ "3/194": {
+  "scheme": "ZONE_DROP",
+  "row": 21.375,
+  "catches": [],
+  "hold_ms": 104672,
+  "defender_ms": 138622,
+  "snap": 3111473,
+  "last": 3126503,
+  "breakthrough": [
+   3410,
+   21.729484351045816,
+   "A:NBL24-15-03"
+  ],
+  "pass": false
+ },
+ "4/205": {
+  "scheme": "ZONE_DROP",
+  "row": 19.609686946932545,
+  "catches": [],
+  "hold_ms": 55872,
+  "defender_ms": 72732,
+  "snap": 3344323,
+  "last": 3352544,
+  "breakthrough": [
+   3408,
+   20.789224804878796,
+   "B:NBL24-01-03"
+  ]
+ },
+ "4/212": {
+  "scheme": "ZONE_DROP",
+  "row": 9.426837392817212,
+  "catches": [],
+  "hold_ms": 71331,
+  "defender_ms": 113795,
+  "snap": 3413477,
+  "last": 3425968,
+  "breakthrough": [
+   2707,
+   10.141098728575948,
+   "A:NBL24-07-16"
+  ],
+  "contact": [
+   "A:NBL24-07-16",
+   13.824900706987172
+  ],
+  "after_m": 17.168719551996688,
+  "pass": false,
+  "lost": true
+ },
+ "4/218": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 24.75,
+  "catches": [],
+  "hold_ms": 10231,
+  "defender_ms": 16695,
+  "snap": 3463844,
+  "last": 3470855,
+  "breakthrough": [
+   4897,
+   24.914616867794017,
+   "A:NBL24-07-02"
+  ],
+  "pass": true
+ },
+ "4/227": {
+  "scheme": "BASE_ZONE",
+  "row": 18.446413985473782,
+  "catches": [],
+  "hold_ms": 34173,
+  "defender_ms": 52272,
+  "snap": 3549253,
+  "last": 3559704,
+  "breakthrough": [
+   3699,
+   44.858295070230575,
+   "A:NBL24-07-20"
+  ],
+  "reception": true,
+  "contact": [
+   "A:NBL24-07-22",
+   78.43683411581833
+  ],
+  "after_m": 0.14146235794925133,
+  "lost": true
+ },
+ "4/229": {
+  "scheme": "BASE_ZONE",
+  "row": 13.5,
+  "catches": [],
+  "hold_ms": 64358,
+  "defender_ms": 82089,
+  "snap": 3565354,
+  "last": 3576295,
+  "breakthrough": [
+   2972,
+   13.795023549841517,
+   "B:NBL24-01-09"
+  ],
+  "pass": false
+ },
+ "4/240": {
+  "scheme": "BASE_ZONE",
+  "row": 24.75,
+  "catches": [],
+  "hold_ms": 0,
+  "defender_ms": 0,
+  "snap": 3709044,
+  "last": 3714766,
+  "pass": true
+ },
+ "4/241": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 24.75,
+  "catches": [],
+  "hold_ms": 34901,
+  "defender_ms": 45000,
+  "snap": 3726046,
+  "last": 3733806,
+  "breakthrough": [
+   4557,
+   25.507300400725228,
+   "B:NBL24-01-10"
+  ],
+  "pass": false
+ },
+ "4/250": {
+  "scheme": "10-1-0 Set Grid",
+  "row": 24.75,
+  "catches": [],
+  "hold_ms": 31065,
+  "defender_ms": 38745,
+  "snap": 3848795,
+  "last": 3855185,
+  "breakthrough": [
+   4505,
+   25.421951967714094,
+   "B:NBL24-01-05"
+  ],
+  "pass": false
+ },
+ "4/255": {
+  "scheme": "BASE_ZONE",
+  "row": 18.42137251551649,
+  "catches": [],
+  "hold_ms": 73555,
+  "defender_ms": 89154,
+  "snap": 3907518,
+  "last": 3919891,
+  "breakthrough": [
+   3497,
+   26.771111718887862,
+   "B:NBL24-01-19"
+  ],
+  "reception": true,
+  "contact": [
+   "B:NBL24-01-19",
+   78.11629413182017
+  ],
+  "after_m": -6.4113184411102395,
+  "lost": true
+ }
+}

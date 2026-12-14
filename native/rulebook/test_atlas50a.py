@@ -159,7 +159,8 @@ def test_legacy_defence_uses_six_rail_labels(monkeypatch):
     monkeypatch.setattr(scenes,'PC3',PC5)
     p=scenes.restart('36 Trips','BLOCK','N',book.SET,SWITCH).port
     row=p.atlas.pending
-    assert row['labels']==row['slots']
+    assert row['labels']['attack']==row['slots']['attack']
+    assert row['labels']['defence']==row['slots']['defense']
     assert row['defence_name']==SWITCH
 
 
