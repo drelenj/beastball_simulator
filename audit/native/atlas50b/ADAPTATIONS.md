@@ -1,0 +1,43 @@
+# Field Manual V2.2 attack implementation
+
+Source is the owner PDF on claude/hp002-audit at c71105b2a6809ef2727108301f7492681e5e7f7e. The implementation uses pp. 2 and 43 and the written attack halves. No rust defensive answers were added.
+
+## Shared implementation choices
+
+- **Placement and motion, p. 2.** All cards use the matching 50a sheet on both restarts and both mirrors. The five motion cards reuse the existing behind-R READ runway and legal in-stride exchange checks. Their timing uses the sheet's assigned letter, including F for Sweep. An expired play clock can stop the play before staging. No extra time is granted.
+- **Jobs and timing, p. 2.** The snap starts a four-second maximum. Field jobs use the existing neutral-strip hold, then PRISM support, block, lead, seal and double options. A step or delay is one personal decision interval measured from hold release. Quick reads use 1,500 ms from snap for Mesh, Stick, Mirror, Glance and Scissors. An unresolved cue can be rescanned up to that limit. A quick window limits the decision, not flight completion. S aims two metres behind perceived R, shaded five metres weak on Flood and Sail. K uses the existing central two-metre cover position unless saving. Ar waits or lets down while the attack owns the ball. The clock on the scripted field jobs does not suspend protection against a turnover.
+- **Recognition and pressure, pp. 2, 43.** In place of human recognition, relative order models trail, signed velocity models closing, retreat and widening, and inside leverage uses distance to the central axis. Relative proximity is a proxy for following a mark. These cues use the handler's tracks with the original public mark numbers. A missing track cannot identify a matching defender. Pressure invokes the exit when minimum believed time to contact is less than release time, plus one own decision interval if still waiting for a cue. A public red indicator on the named job invokes the exit. Other frozen targets are skipped. If a frozen job is itself the only exit, the handler protects.
+- **Open path and points, p. 2.** A route is a sequence of targets. A straight clear aims through the available depth. Landmarks are clipped to 1–99 in x and 5–95 in y before normal locomotion. Unspecified shallow routes, widths and bends are explicit coordinates in Script.wing. A pass uses the perceived target led over release and flight, requiring legal range, own-zone legality and nonnegative arrival clearance. Carries check boundary risk and free run. With no safe action the menu includes protection. On tackle count two, available positive-value shot, stretch and mouth options worth at least the score deficit get priority in the menu. This uses the rulebook scoring band rather than predicting future releases. Ratings still determine menu error.
+- **Continuation, pp. 2, 43.** The ordinary script ends at release, loss, loose ball, dead ball or timeout. Four explicit links survive a first pass only to the named player. R becomes a central outlet two metres behind the line. The next handler receives no scripted read until control. A different catch or turnover terminates the chain. Subsequent release ends it. This is a bounded continuation, not an arbitrary sequence of later possessions.
+- **Practice limits, p. 43.** The median scenes log control, release and handoff times, observed gap to the nearest active opponent and body speed at the step containing control. They do not impose a numerical definition of a clean turn, free step or coverage win. Defender reactions in full scenes remain autonomous. Specific leverage changes are tested with constructed perceptions where feasible. No defender counter tags, forced defender behaviour, human practice success rates or delayed defensive exchanges are included.
+
+## Card entries and approximations
+
+Widths below are signed metres from centre toward strength. The role-to-slot mapping reflects with the offence. Depth is measured from scrimmage. Each row describes an implementation choice on that card, including qualitative instructions with no coordinate in the text.
+
+|Page and card|Line and request|Implemented representation|
+|---|---|---|
+|10 · 45 Bunch Mesh|Assignments and counter, stagger the crossing and turn under a trade|A and F aim to opposite inside widths at depths 3 and 6. Two proximity comparisons stand in for a trade. Underneath is the centre, then S.|
+|11 · 45 Bunch Orbit|First read and exit, read 8 and wait for A to finish protection|E runs the timed exchange. Closing without widening licenses a give only through the stride test. A breaks at 3 m on a keep.|
+|13 · 45 Spread Stick|Assignments and counter, settle B and continue C into the flat|B holds at 5 m and C aims at width 40 at 2 m. A blocked flat uses the strong inside channel or S.|
+|14 · 45 Spread Dagger|Assignments and read, clear before the dig, short B curl|D stems vertically to 11 m before cutting to width 13. B turns back at 4 m to depth 2. Retreat by 5 proxies the clear.|
+|16 · 45 Trips Flood|First read and exit, clear C depth and return toward J|The three specified levels are literal. Trailing 5 and pass clearance proxy open depth. The S link reads J only on control. The old FLOOD key remains distinct from Flood.|
+|17 · 45 Trips Return|Assignments and counter, inside screens and J's return|F and G use legal inside seals. J returns to 4 m after reaching 11 m. H is available when 11 drives.|
+|19 · 45 Stack Switch|Assignments and first read, delayed seam and two defenders following C|D delays one interval. C and D split to widths 38 and 22. Relative proximity distinguishes chasing from trading.|
+|20 · 45 Stack Leak|Assignments and counter, J pauses and turns underneath|J holds at depth −4 for one interval and cuts inside at 3 m. The strong fallback uses width 15.|
+|22 · 45 Split Divide|Assignments, cross safely behind R and cancel on retreat|F waits for a possession cue and aims behind perceived R before folding. Retreat behind R's original depth cancels the fold.|
+|23 · 45 Split Wheel|Assignments and first read, curved swing and upfield lead|F uses two linear legs with the upfield turn near weak width 18. The pass leads current motion, without assuming a future turn.|
+|25 · 36 Bunch Wedge|Assignments, one shared seal then D releases|C and D use the same DOUBLE target job. D releases on observed engagement. G opens on R control as a weak outlet.|
+|26 · 36 Bunch Sweep|First read and counter, late 8 and E returning|8 still on the strong side and 9 closing proxy the give cue. E can turn back at 7 m after the keep.|
+|28 · 36 Spread Seam|First read and exit, retreat above D and recycle via G|Retreat by a deep marker with 6 trailing permits the cross. G offers a return after one protection interval.|
+|29 · 36 Spread Mirror|First read and K/Ar, change sides and identify nearest return|R waits an own interval from control for the strong scan. The nearer perceived A or G is the vulnerable outlet.|
+|31 · 36 Trips Sail|Assignments and exit, fourth option inside and recycle through S|C sets at width 21 under the three prescribed levels. F runs the flat. The S link can continue to J.|
+|32 · 36 Trips Glance|First read and counter, quick glance after declining the give|A keep precedes the J window. No late scripted diagonal after 1.5 s. Inside leverage sends R back to width 5.|
+|34 · 36 Stack Scissors|Assignments and exit, two staggered exchanges and avoid a late diagonal|D and F each wait their own interval. The inner cuts use widths 20 and 32 at depths 7 and 11.|
+|35 · 36 Stack Screen|Assignments and exit, time support to F control and recycle under pressure|D and E switch from short routes to legal seals only on perceived F possession. F takes a live turn unless 7 or pressure calls for S.|
+|37 · 36 Split Power|Assignments and counter, stagger the second lead and wait for G to clear R|A leads at width 18 and D delays one interval to width 27. The G exit waits for G to cross the centre.|
+|38 · 36 Split Boot|Assignments and exit, separate rollout and runner|A starts four metres deep. R's rollout targets width 14 opposite motion. B and C occupy depth 2 and 9 on width 20.|
+|40 · 36 Twin Channel|First read and exit, beat help to the opening|R compares own arrival at depth 4 and width 19 with the earliest perceived defender. J holds width. C and D seal after one interval.|
+|41 · 36 Twin Relay|First read and counter, hand the read to B or reset inside|Only a secure B catch transfers the choice of E or D. R becomes an outlet. The inside reset is a central carry if legal, otherwise protection.|
+
+The 54 and 63 versions use the same rows after reflection. No new proposed concepts are included.

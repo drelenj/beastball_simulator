@@ -1,0 +1,4378 @@
+[
+ {
+  "actual": [
+   "45 Bunch",
+   "Mesh",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Bunch Mesh",
+   "page": 10
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Bunch",
+    "Mesh",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Bunch",
+   "Mesh",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Bunch Mesh",
+   "page": 10
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Bunch",
+    "Mesh",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Bunch",
+   "Orbit",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "45 Bunch Orbit",
+   "page": 11
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Bunch",
+    "Orbit",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Bunch",
+   "Orbit",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "45 Bunch Orbit",
+   "page": 11
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Bunch",
+    "Orbit",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Bunch",
+   "Orbit",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "54 Bunch Orbit",
+   "page": 11
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Bunch",
+    "Orbit",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Bunch",
+   "Orbit",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "54 Bunch Orbit",
+   "page": 11
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Bunch",
+    "Orbit",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Spread",
+   "Stick",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Spread Stick",
+   "page": 13
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Spread",
+    "Stick",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Spread",
+   "Stick",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Spread Stick",
+   "page": 13
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Spread",
+    "Stick",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Spread",
+   "Dagger",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Spread Dagger",
+   "page": 14
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Spread",
+    "Dagger",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Spread",
+   "Dagger",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Spread Dagger",
+   "page": 14
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Spread",
+    "Dagger",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Trips",
+   "Flood",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Trips Flood",
+   "page": 16
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Trips",
+    "Flood",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Trips",
+   "Flood",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Trips Flood",
+   "page": 16
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Trips",
+    "Flood",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Trips",
+   "Return",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "45 Trips Return",
+   "page": 17
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Trips",
+    "Return",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Trips",
+   "Return",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "45 Trips Return",
+   "page": 17
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Trips",
+    "Return",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Trips",
+   "Return",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "54 Trips Return",
+   "page": 17
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Trips",
+    "Return",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Trips",
+   "Return",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "54 Trips Return",
+   "page": 17
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Trips",
+    "Return",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "45 Stack",
+   "Switch",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Stack Switch",
+   "page": 19
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Stack",
+    "Switch",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Stack",
+   "Switch",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Stack Switch",
+   "page": 19
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Stack",
+    "Switch",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Stack",
+   "Leak",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Stack Leak",
+   "page": 20
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Stack",
+    "Leak",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Stack",
+   "Leak",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Stack Leak",
+   "page": 20
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Stack",
+    "Leak",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Split",
+   "Divide",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Split Divide",
+   "page": 22
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Split",
+    "Divide",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Split",
+   "Divide",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Split Divide",
+   "page": 22
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Split",
+    "Divide",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Split",
+   "Wheel",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Split Wheel",
+   "page": 23
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Split",
+    "Wheel",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "45 Split",
+   "Wheel",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Split Wheel",
+   "page": 23
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "45 Split",
+    "Wheel",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Bunch",
+   "Wedge",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Bunch Wedge",
+   "page": 25
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Bunch",
+    "Wedge",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Bunch",
+   "Wedge",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Bunch Wedge",
+   "page": 25
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Bunch",
+    "Wedge",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Bunch",
+   "Sweep",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "36 Bunch Sweep",
+   "page": 26
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Bunch",
+    "Sweep",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Bunch",
+   "Sweep",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "36 Bunch Sweep",
+   "page": 26
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Bunch",
+    "Sweep",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Bunch",
+   "Sweep",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "63 Bunch Sweep",
+   "page": 26
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Bunch",
+    "Sweep",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Bunch",
+   "Sweep",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "63 Bunch Sweep",
+   "page": 26
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Bunch",
+    "Sweep",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Spread",
+   "Seam",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "36 Spread Seam",
+   "page": 28
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Spread",
+    "Seam",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Spread",
+   "Seam",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Spread Seam",
+   "page": 28
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Spread",
+    "Seam",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Spread",
+   "Mirror",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "36 Spread Mirror",
+   "page": 29
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Spread",
+    "Mirror",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Spread",
+   "Mirror",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Spread Mirror",
+   "page": 29
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Spread",
+    "Mirror",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Trips",
+   "Sail",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Trips Sail",
+   "page": 31
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Trips",
+    "Sail",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Trips",
+   "Sail",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Trips Sail",
+   "page": 31
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Trips",
+    "Sail",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Trips",
+   "Glance",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "36 Trips Glance",
+   "page": 32
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Trips",
+    "Glance",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Trips",
+   "Glance",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "36 Trips Glance",
+   "page": 32
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Trips",
+    "Glance",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Trips",
+   "Glance",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "63 Trips Glance",
+   "page": 32
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Trips",
+    "Glance",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Trips",
+   "Glance",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "63 Trips Glance",
+   "page": 32
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Trips",
+    "Glance",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Stack",
+   "Scissors",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Stack Scissors",
+   "page": 34
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Stack",
+    "Scissors",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Stack",
+   "Scissors",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Stack Scissors",
+   "page": 34
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Stack",
+    "Scissors",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Stack",
+   "Screen",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Stack Screen",
+   "page": 35
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Stack",
+    "Screen",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Stack",
+   "Screen",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Stack Screen",
+   "page": 35
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Stack",
+    "Screen",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Split",
+   "Power",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Split Power",
+   "page": 37
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Split",
+    "Power",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Split",
+   "Power",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "63 Split Power",
+   "page": 37
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Split",
+    "Power",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Split",
+   "Boot",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 409,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Split Boot",
+   "page": 38
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Split",
+    "Boot",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "staged"
+ },
+ {
+  "actual": [
+   "36 Split",
+   "Boot",
+   "N"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "36 Split Boot",
+   "page": 38
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Split",
+    "Boot",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Split",
+   "Boot",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 409,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Split Boot",
+   "page": 38
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Split",
+    "Boot",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "staged"
+ },
+ {
+  "actual": [
+   "36 Split",
+   "Boot",
+   "M"
+  ],
+  "card": {
+   "branch": null,
+   "decisions": [],
+   "end": "clock",
+   "frozen_skips": [],
+   "name": "63 Split Boot",
+   "page": 38
+  },
+  "clock": 100,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Split",
+    "Boot",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "cancelled"
+ },
+ {
+  "actual": [
+   "36 Twin",
+   "Channel",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Twin Channel",
+   "page": 40
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Twin",
+    "Channel",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Twin",
+   "Channel",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Twin Channel",
+   "page": 40
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Twin",
+    "Channel",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Twin",
+   "Relay",
+   "N"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Twin Relay",
+   "page": 41
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Twin",
+    "Relay",
+    "N"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ },
+ {
+  "actual": [
+   "36 Twin",
+   "Relay",
+   "M"
+  ],
+  "card": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "carry_mouth",
+     "elapsed_ms": 2809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Twin Relay",
+   "page": 41
+  },
+  "clock": 3000,
+  "fallbacks": {},
+  "requested": [
+   [
+    "36 Twin",
+    "Relay",
+    "M"
+   ],
+   [
+    "BASE",
+    "CHECK",
+    "ARCHER_DEFAULT"
+   ]
+  ],
+  "staging": "stationary"
+ }
+]

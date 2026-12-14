@@ -1,0 +1,8191 @@
+[
+ {
+  "card": "Mesh",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "F"
+   ],
+   [
+    758,
+    "control",
+    "F",
+    6.659,
+    3.99
+   ],
+   [
+    1835,
+    "tackle_count",
+    "F"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "AF": 2.997
+  },
+  "mirror": "N",
+  "page": 10,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:F",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Bunch Mesh",
+   "page": 10
+  }
+ },
+ {
+  "card": "Mesh",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "F"
+   ],
+   [
+    758,
+    "control",
+    "F",
+    6.641,
+    3.99
+   ],
+   [
+    1858,
+    "handoff_start",
+    null
+   ],
+   [
+    1858,
+    "control",
+    "H",
+    3.651,
+    4.018
+   ],
+   [
+    1858,
+    "handoff_complete",
+    null
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "AF": 3.98
+  },
+  "mirror": "N",
+  "page": 10,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:F",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Bunch Mesh",
+   "page": 10
+  }
+ },
+ {
+  "card": "Mesh",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "F"
+   ],
+   [
+    759,
+    "control",
+    "F",
+    6.615,
+    3.86
+   ],
+   [
+    1853,
+    "tackle_count",
+    "F"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {
+   "AF": 2.963
+  },
+  "mirror": "N",
+  "page": 10,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:F",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Bunch Mesh",
+   "page": 10
+  }
+ },
+ {
+  "card": "Mesh",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "F"
+   ],
+   [
+    757,
+    "control",
+    "F",
+    6.744,
+    3.699
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "AF": 2.261
+  },
+  "mirror": "M",
+  "page": 10,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:F",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Bunch Mesh",
+   "page": 10
+  }
+ },
+ {
+  "card": "Mesh",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "F"
+   ],
+   [
+    757,
+    "control",
+    "F",
+    6.71,
+    3.701
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "AF": 3.031
+  },
+  "mirror": "M",
+  "page": 10,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:F",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Bunch Mesh",
+   "page": 10
+  }
+ },
+ {
+  "card": "Mesh",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "F"
+   ],
+   [
+    757,
+    "control",
+    "F",
+    6.739,
+    3.867
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {
+   "AF": 1.607
+  },
+  "mirror": "M",
+  "page": 10,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:F",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Bunch Mesh",
+   "page": 10
+  }
+ },
+ {
+  "card": "Orbit",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "A"
+   ],
+   [
+    1471,
+    "control",
+    "B:field-07",
+    2.749,
+    5.48
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 11,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Bunch Orbit",
+   "page": 11
+  }
+ },
+ {
+  "card": "Orbit",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "A"
+   ],
+   [
+    1084,
+    "control",
+    "B",
+    4.167,
+    4.386
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 11,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Bunch Orbit",
+   "page": 11
+  }
+ },
+ {
+  "card": "Orbit",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "A"
+   ],
+   [
+    1078,
+    "control",
+    "B",
+    4.385,
+    4.237
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 11,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Bunch Orbit",
+   "page": 11
+  }
+ },
+ {
+  "card": "Orbit",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3409,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 11,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Bunch Orbit",
+   "page": 11
+  }
+ },
+ {
+  "card": "Stick",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "C"
+   ],
+   [
+    1079,
+    "control",
+    "C",
+    5.85,
+    1.865
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 13,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Spread Stick",
+   "page": 13
+  }
+ },
+ {
+  "card": "Stick",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "C"
+   ],
+   [
+    1079,
+    "control",
+    "C",
+    6.279,
+    1.865
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 13,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Spread Stick",
+   "page": 13
+  }
+ },
+ {
+  "card": "Stick",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 13,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Spread Stick",
+   "page": 13
+  }
+ },
+ {
+  "card": "Stick",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 13,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Spread Stick",
+   "page": 13
+  }
+ },
+ {
+  "card": "Dagger",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "B"
+   ],
+   [
+    1060,
+    "control",
+    "C",
+    3.836,
+    3.868
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 14,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Spread Dagger",
+   "page": 14
+  }
+ },
+ {
+  "card": "Dagger",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "B"
+   ],
+   [
+    1060,
+    "control",
+    "C",
+    4.225,
+    3.653
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 14,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Spread Dagger",
+   "page": 14
+  }
+ },
+ {
+  "card": "Dagger",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "B"
+   ],
+   [
+    1354,
+    "control",
+    "B:field-04",
+    2.542,
+    3.491
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 14,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Spread Dagger",
+   "page": 14
+  }
+ },
+ {
+  "card": "Dagger",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "B"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 14,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Spread Dagger",
+   "page": 14
+  }
+ },
+ {
+  "card": "Flood",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.001,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.462,
+    3.494
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 16,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2027,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2327,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2627,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2927,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 3227,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3627,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3927,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "45 Trips Flood",
+   "page": 16
+  }
+ },
+ {
+  "card": "Flood",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.001,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.462,
+    3.494
+   ],
+   [
+    3680,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 16,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 2027,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3027,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3327,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3627,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Trips Flood",
+   "page": 16
+  }
+ },
+ {
+  "card": "Flood",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.001,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.373,
+    3.521
+   ],
+   [
+    2327,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 16,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2027,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 2327,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Trips Flood",
+   "page": 16
+  }
+ },
+ {
+  "card": "Flood",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.001,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.373,
+    3.521
+   ],
+   [
+    1831,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 16,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Trips Flood",
+   "page": 16
+  }
+ },
+ {
+  "card": "Return",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.998,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "H"
+   ],
+   [
+    1247,
+    "control",
+    "H",
+    4.472,
+    4.803
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 17,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Trips Return",
+   "page": 17
+  }
+ },
+ {
+  "card": "Return",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.998,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "H"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 17,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Trips Return",
+   "page": 17
+  }
+ },
+ {
+  "card": "Return",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.001,
+    0.21
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 17,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "54 Trips Return",
+   "page": 17
+  }
+ },
+ {
+  "card": "Return",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "H"
+   ],
+   [
+    895,
+    "control",
+    "H",
+    6.436,
+    2.474
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 17,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "other",
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Trips Return",
+   "page": 17
+  }
+ },
+ {
+  "card": "Switch",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "CD": 3.085
+  },
+  "mirror": "N",
+  "page": 19,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Stack Switch",
+   "page": 19
+  }
+ },
+ {
+  "card": "Switch",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "CD": 3.085
+  },
+  "mirror": "N",
+  "page": 19,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Stack Switch",
+   "page": 19
+  }
+ },
+ {
+  "card": "Switch",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {
+   "CD": 3.085
+  },
+  "mirror": "N",
+  "page": 19,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Stack Switch",
+   "page": 19
+  }
+ },
+ {
+  "card": "Switch",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ],
+   [
+    1118,
+    "control",
+    "D",
+    7.344,
+    2.977
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "CD": 3.085
+  },
+  "mirror": "M",
+  "page": 19,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Stack Switch",
+   "page": 19
+  }
+ },
+ {
+  "card": "Switch",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ],
+   [
+    1118,
+    "control",
+    "D",
+    8.865,
+    2.977
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "CD": 3.085
+  },
+  "mirror": "M",
+  "page": 19,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Stack Switch",
+   "page": 19
+  }
+ },
+ {
+  "card": "Switch",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ],
+   [
+    1118,
+    "control",
+    "D",
+    7.344,
+    2.977
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {
+   "CD": 3.085
+  },
+  "mirror": "M",
+  "page": 19,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Stack Switch",
+   "page": 19
+  }
+ },
+ {
+  "card": "Leak",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 20,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "45 Stack Leak",
+   "page": 20
+  }
+ },
+ {
+  "card": "Leak",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 20,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "45 Stack Leak",
+   "page": 20
+  }
+ },
+ {
+  "card": "Leak",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    10.999,
+    0.21
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 20,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "45 Stack Leak",
+   "page": 20
+  }
+ },
+ {
+  "card": "Leak",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 20,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "54 Stack Leak",
+   "page": 20
+  }
+ },
+ {
+  "card": "Leak",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 20,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "54 Stack Leak",
+   "page": 20
+  }
+ },
+ {
+  "card": "Leak",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    5491,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 20,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:15",
+     "elapsed_ms": 3909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "54 Stack Leak",
+   "page": 20
+  }
+ },
+ {
+  "card": "Divide",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    1359,
+    "release",
+    "G"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 22,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:G",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "45 Split Divide",
+   "page": 22
+  }
+ },
+ {
+  "card": "Divide",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3492,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 22,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:12",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Split Divide",
+   "page": 22
+  }
+ },
+ {
+  "card": "Divide",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3909,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 22,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:12",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "54 Split Divide",
+   "page": 22
+  }
+ },
+ {
+  "card": "Divide",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2809,
+    "release",
+    null
+   ],
+   [
+    3035,
+    "control",
+    "B:field-09",
+    1.165,
+    8.109
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 22,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:12",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:8",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "54 Split Divide",
+   "page": 22
+  }
+ },
+ {
+  "card": "Wheel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2612,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 23,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "45 Split Wheel",
+   "page": 23
+  }
+ },
+ {
+  "card": "Wheel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    1909,
+    "release",
+    null
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 23,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "45 Split Wheel",
+   "page": 23
+  }
+ },
+ {
+  "card": "Wheel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "G"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 23,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:G",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Split Wheel",
+   "page": 23
+  }
+ },
+ {
+  "card": "Wheel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "G"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 23,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:G",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "54 Split Wheel",
+   "page": 23
+  }
+ },
+ {
+  "card": "Wedge",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    1659,
+    "release",
+    "S"
+   ],
+   [
+    1740,
+    "control",
+    "S",
+    4.792,
+    1.1
+   ],
+   [
+    3052,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 25,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Bunch Wedge",
+   "page": 25
+  }
+ },
+ {
+  "card": "Wedge",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    1659,
+    "release",
+    "S"
+   ],
+   [
+    1754,
+    "control",
+    "S",
+    4.469,
+    1.578
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 25,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Bunch Wedge",
+   "page": 25
+  }
+ },
+ {
+  "card": "Wedge",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2259,
+    "release",
+    "S"
+   ],
+   [
+    2323,
+    "control",
+    "S",
+    5.753,
+    3.222
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 25,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Bunch Wedge",
+   "page": 25
+  }
+ },
+ {
+  "card": "Wedge",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2808,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 25,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Bunch Wedge",
+   "page": 25
+  }
+ },
+ {
+  "card": "Sweep",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "E"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 26,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:E",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Bunch Sweep",
+   "page": 26
+  }
+ },
+ {
+  "card": "Sweep",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    1659,
+    "release",
+    "E"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 26,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:E",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Bunch Sweep",
+   "page": 26
+  }
+ },
+ {
+  "card": "Sweep",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    960,
+    "release",
+    "E"
+   ],
+   [
+    1201,
+    "control",
+    "C",
+    4.75,
+    8.914
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 26,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:E",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Bunch Sweep",
+   "page": 26
+  }
+ },
+ {
+  "card": "Sweep",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    1359,
+    "release",
+    "E"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 26,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:E",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Bunch Sweep",
+   "page": 26
+  }
+ },
+ {
+  "card": "Seam",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    3021,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 28,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Spread Seam",
+   "page": 28
+  }
+ },
+ {
+  "card": "Seam",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    1659,
+    "release",
+    "G"
+   ],
+   [
+    1846,
+    "control",
+    "G",
+    6.174,
+    2.388
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 28,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:G",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Spread Seam",
+   "page": 28
+  }
+ },
+ {
+  "card": "Seam",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    3259,
+    "release",
+    "G"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 28,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:G",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Spread Seam",
+   "page": 28
+  }
+ },
+ {
+  "card": "Seam",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    2859,
+    "release",
+    "G"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 28,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:G",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Spread Seam",
+   "page": 28
+  }
+ },
+ {
+  "card": "Mirror",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "H"
+   ],
+   [
+    1076,
+    "control",
+    "H",
+    4.632,
+    1.828
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 29,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Spread Mirror",
+   "page": 29
+  }
+ },
+ {
+  "card": "Mirror",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "H"
+   ],
+   [
+    1076,
+    "control",
+    "H",
+    5.225,
+    1.828
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 29,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Spread Mirror",
+   "page": 29
+  }
+ },
+ {
+  "card": "Mirror",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "H"
+   ],
+   [
+    1076,
+    "control",
+    "H",
+    4.542,
+    1.828
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 29,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Spread Mirror",
+   "page": 29
+  }
+ },
+ {
+  "card": "Mirror",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.003,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "H"
+   ],
+   [
+    1076,
+    "control",
+    "H",
+    5.225,
+    1.828
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 29,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:H",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Spread Mirror",
+   "page": 29
+  }
+ },
+ {
+  "card": "Sail",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 31,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Trips Sail",
+   "page": 31
+  }
+ },
+ {
+  "card": "Sail",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 31,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Trips Sail",
+   "page": 31
+  }
+ },
+ {
+  "card": "Sail",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 31,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Trips Sail",
+   "page": 31
+  }
+ },
+ {
+  "card": "Sail",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.499,
+    3.521
+   ],
+   [
+    2634,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 31,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 2127,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Trips Sail",
+   "page": 31
+  }
+ },
+ {
+  "card": "Sail",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.499,
+    3.521
+   ],
+   [
+    2097,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 31,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2027,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Trips Sail",
+   "page": 31
+  }
+ },
+ {
+  "card": "Sail",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "S"
+   ],
+   [
+    727,
+    "control",
+    "S",
+    6.499,
+    3.521
+   ],
+   [
+    3276,
+    "tackle_count",
+    "S"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 31,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:S",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 728,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1028,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 1727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 2127,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2427,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2727,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3027,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "S"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Trips Sail",
+   "page": 31
+  }
+ },
+ {
+  "card": "Glance",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2831,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 32,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Trips Glance",
+   "page": 32
+  }
+ },
+ {
+  "card": "Glance",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3018,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 32,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "36 Trips Glance",
+   "page": 32
+  }
+ },
+ {
+  "card": "Glance",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 32,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3909,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "63 Trips Glance",
+   "page": 32
+  }
+ },
+ {
+  "card": "Glance",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2498,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 32,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:5",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": true,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Trips Glance",
+   "page": 32
+  }
+ },
+ {
+  "card": "Scissors",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "CD": 3.092,
+   "EF": 3.092
+  },
+  "mirror": "N",
+  "page": 34,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Stack Scissors",
+   "page": 34
+  }
+ },
+ {
+  "card": "Scissors",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "CD": 3.092,
+   "EF": 3.092
+  },
+  "mirror": "N",
+  "page": 34,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Stack Scissors",
+   "page": 34
+  }
+ },
+ {
+  "card": "Scissors",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {
+   "CD": 3.092,
+   "EF": 3.092
+  },
+  "mirror": "N",
+  "page": 34,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Stack Scissors",
+   "page": 34
+  }
+ },
+ {
+  "card": "Scissors",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "CD": 3.092,
+   "EF": 3.092
+  },
+  "mirror": "M",
+  "page": 34,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Stack Scissors",
+   "page": 34
+  }
+ },
+ {
+  "card": "Scissors",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "CD": 3.092,
+   "EF": 3.092
+  },
+  "mirror": "M",
+  "page": 34,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Stack Scissors",
+   "page": 34
+  }
+ },
+ {
+  "card": "Scissors",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "D"
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {
+   "CD": 3.092,
+   "EF": 3.092
+  },
+  "mirror": "M",
+  "page": 34,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:D",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Stack Scissors",
+   "page": 34
+  }
+ },
+ {
+  "card": "Screen",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3879,
+    "release",
+    null
+   ],
+   [
+    3898,
+    "control",
+    "R",
+    1.457,
+    0.0
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 35,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "36 Stack Screen",
+   "page": 35
+  }
+ },
+ {
+  "card": "Screen",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3229,
+    "release",
+    null
+   ],
+   [
+    3248,
+    "control",
+    "R",
+    2.002,
+    0.0
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 35,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "36 Stack Screen",
+   "page": 35
+  }
+ },
+ {
+  "card": "Screen",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3879,
+    "release",
+    null
+   ],
+   [
+    3898,
+    "control",
+    "R",
+    1.457,
+    0.0
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 35,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "loose",
+   "frozen_skips": [],
+   "name": "36 Stack Screen",
+   "page": 35
+  }
+ },
+ {
+  "card": "Screen",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    5402,
+    "release",
+    null
+   ],
+   [
+    5421,
+    "control",
+    "R",
+    1.977,
+    0.0
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 35,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "63 Stack Screen",
+   "page": 35
+  }
+ },
+ {
+  "card": "Screen",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    2981,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 35,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Stack Screen",
+   "page": 35
+  }
+ },
+ {
+  "card": "Screen",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    5402,
+    "release",
+    null
+   ],
+   [
+    5421,
+    "control",
+    "R",
+    1.977,
+    0.0
+   ]
+  ],
+  "fixture": "variation",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 35,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "63 Stack Screen",
+   "page": 35
+  }
+ },
+ {
+  "card": "Power",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "AD": 8.552
+  },
+  "mirror": "N",
+  "page": 37,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 3109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 3709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "36 Split Power",
+   "page": 37
+  }
+ },
+ {
+  "card": "Power",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "AD": 15.681
+  },
+  "mirror": "N",
+  "page": 37,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3809,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "36 Split Power",
+   "page": 37
+  }
+ },
+ {
+  "card": "Power",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {
+   "AD": 7.424
+  },
+  "mirror": "M",
+  "page": 37,
+  "script": {
+   "branch": "first",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:0",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "evade",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:20",
+     "elapsed_ms": 3309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:20",
+     "elapsed_ms": 3609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:20",
+     "elapsed_ms": 3909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "timeout",
+   "frozen_skips": [],
+   "name": "63 Split Power",
+   "page": 37
+  }
+ },
+ {
+  "card": "Power",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.002,
+    0.21
+   ],
+   [
+    3641,
+    "tackle_count",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {
+   "AD": 9.176
+  },
+  "mirror": "M",
+  "page": 37,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:scan",
+     "elapsed_ms": 710,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1109,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "first",
+     "choice": "play:CARD:18",
+     "elapsed_ms": 1409,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 1709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2009,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2309,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2609,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 2909,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3209,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    },
+    {
+     "branch": "exit",
+     "choice": "play:CARD:protect",
+     "elapsed_ms": 3509,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": true,
+     "role": "R"
+    }
+   ],
+   "end": "dead_ball",
+   "frozen_skips": [],
+   "name": "63 Split Power",
+   "page": 37
+  }
+ },
+ {
+  "card": "Boot",
+  "events": [
+   [
+    408,
+    "control",
+    "R",
+    11.0,
+    0.0
+   ],
+   [
+    959,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 38,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:14",
+     "elapsed_ms": 409,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Split Boot",
+   "page": 38
+  }
+ },
+ {
+  "card": "Boot",
+  "events": [
+   [
+    408,
+    "control",
+    "R",
+    11.0,
+    0.0
+   ],
+   [
+    959,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 38,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:14",
+     "elapsed_ms": 409,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Split Boot",
+   "page": 38
+  }
+ },
+ {
+  "card": "Boot",
+  "events": [
+   [
+    408,
+    "control",
+    "R",
+    11.0,
+    0.0
+   ],
+   [
+    959,
+    "release",
+    "C"
+   ],
+   [
+    1848,
+    "control",
+    "B:field-05",
+    1.836,
+    4.846
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 38,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:14",
+     "elapsed_ms": 409,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Split Boot",
+   "page": 38
+  }
+ },
+ {
+  "card": "Boot",
+  "events": [
+   [
+    408,
+    "control",
+    "R",
+    11.0,
+    0.0
+   ],
+   [
+    959,
+    "release",
+    "C"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 38,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "first",
+     "choice": "play:CARD:14",
+     "elapsed_ms": 409,
+     "frozen": [],
+     "late": false,
+     "mesh": "keep",
+     "pressure": false,
+     "role": "R"
+    },
+    {
+     "branch": "counter",
+     "choice": "play:CARD:C",
+     "elapsed_ms": 709,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Split Boot",
+   "page": 38
+  }
+ },
+ {
+  "card": "Channel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "B"
+   ],
+   [
+    800,
+    "control",
+    "B",
+    8.025,
+    4.445
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 40,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Twin Channel",
+   "page": 40
+  }
+ },
+ {
+  "card": "Channel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "B"
+   ],
+   [
+    800,
+    "control",
+    "B",
+    7.88,
+    4.445
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 40,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Twin Channel",
+   "page": 40
+  }
+ },
+ {
+  "card": "Channel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "B"
+   ],
+   [
+    800,
+    "control",
+    "B",
+    8.026,
+    4.444
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 40,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Twin Channel",
+   "page": 40
+  }
+ },
+ {
+  "card": "Channel",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "B"
+   ],
+   [
+    800,
+    "control",
+    "B",
+    7.885,
+    4.444
+   ],
+   [
+    1351,
+    "release",
+    "R"
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 40,
+  "script": {
+   "branch": "exit",
+   "decisions": [
+    {
+     "branch": "exit",
+     "choice": "play:CARD:B",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Twin Channel",
+   "page": 40
+  }
+ },
+ {
+  "card": "Relay",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "A"
+   ],
+   [
+    771,
+    "control",
+    "A",
+    6.691,
+    0.12
+   ],
+   [
+    2257,
+    "tackle_count",
+    "A"
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 41,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Twin Relay",
+   "page": 41
+  }
+ },
+ {
+  "card": "Relay",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "A"
+   ],
+   [
+    771,
+    "control",
+    "A",
+    6.706,
+    0.12
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "N",
+  "page": 41,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "36 Twin Relay",
+   "page": 41
+  }
+ },
+ {
+  "card": "Relay",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "A"
+   ],
+   [
+    771,
+    "control",
+    "A",
+    6.677,
+    0.12
+   ],
+   [
+    1771,
+    "handoff_start",
+    null
+   ],
+   [
+    1859,
+    "control",
+    "B",
+    2.177,
+    5.549
+   ],
+   [
+    1859,
+    "handoff_complete",
+    null
+   ]
+  ],
+  "fixture": "man",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 41,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Twin Relay",
+   "page": 41
+  }
+ },
+ {
+  "card": "Relay",
+  "events": [
+   [
+    409,
+    "control",
+    "R",
+    11.004,
+    0.21
+   ],
+   [
+    660,
+    "release",
+    "A"
+   ],
+   [
+    771,
+    "control",
+    "A",
+    6.687,
+    0.12
+   ]
+  ],
+  "fixture": "free",
+  "minimum_separation_m": {},
+  "mirror": "M",
+  "page": 41,
+  "script": {
+   "branch": "counter",
+   "decisions": [
+    {
+     "branch": "counter",
+     "choice": "play:CARD:A",
+     "elapsed_ms": 410,
+     "frozen": [],
+     "late": false,
+     "mesh": null,
+     "pressure": false,
+     "role": "R"
+    }
+   ],
+   "end": "release",
+   "frozen_skips": [],
+   "name": "63 Twin Relay",
+   "page": 41
+  }
+ }
+]
