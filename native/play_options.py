@@ -390,6 +390,16 @@ def directive_option(view, belief, tracks, base, record):
             or status is None and view.recognized_ball == 'loose'
             or belief is not None and pass_nearby(view,belief,tracks)):
         return None, True
+    if job in ('FIT','LEVERAGE','CLAIM'):
+        if job=='FIT':
+            if carrier is None or hypot(carrier.x-view.x,carrier.y-view.y)<=MAN_HELP_M:
+                return None,True
+            return Option(proposed(base,'pursue',mark,position),DIRECTIVE_VALUE,'defending','play:FIT'),True
+        if mark==carrier_id:
+            return None,True
+        target = next((t for t in rivals if t.entity==mark),None)
+        aim = goal_side(view,target) if target and job=='CLAIM' else position
+        return Option(proposed(base,'mark',mark,aim),DIRECTIVE_VALUE,'defending','play:'+job),False
     if job in ('READER','COVER'):
         return Option(proposed(base,'position',aim=position),DIRECTIVE_VALUE,'zone_coverage','play:READER'),False
     if job in ('MAN','CAP','LOCK'):
@@ -447,3 +457,47 @@ def counter_option(view,tracks,base):
     line,side,*_=view.play_directive[2]
     aim=RB.keep_in(view,(line+view.attack_sign*(1 if direction=='show' else 7),50+side*width))
     return Option(proposed(base,'carry',aim=aim),DIRECTIVE_VALUE,'playmaking','play:COUNTER:'+direction)
+
+
+def zone_entry(carrier, anchor):
+    """First intersection of a believed constant-velocity ray and a coverage disc."""
+    x,y = carrier.x-anchor[0],carrier.y-anchor[1]
+    c = x*x+y*y-ZONE_MARK_M**2
+    if c<=0:
+        return 0.
+    a = carrier.vx**2+carrier.vy**2
+    b = x*carrier.vx+y*carrier.vy
+    if b>=0 or b*b<a*c:
+        return float('inf')
+    return (-b-(b*b-a*c)**.5)/a
+
+
+def zone_job(play, pid, view, belief, job):
+    """Local claim memory. Other defenders contribute assignments, never private observations."""
+    _,_,anchor = job
+    seen = {t.entity:t for t in belief.tracks if t.role=='field'}
+    holder = view.signals.direct_holder
+    carrier = seen.get(holder)
+    ax,ay = anchor
+    if not hasattr(play,'claims'):
+        play.claims = {}
+    previous = play.claims.get(pid)
+    candidates = [(t.entity!=previous,hypot(t.x-ax,t.y-ay),t.entity) for t in seen.values()
+                  if t.team!=view.team and t.entity!=holder and hypot(t.x-ax,t.y-ay)<=ZONE_MARK_M]
+    target = min(candidates)[2] if candidates else None
+    if view.signals.ball_status=='pass_in_flight' and belief.ball_course and target:
+        from .turnovers import projected_course
+        t = seen[target]
+        end = projected_course(belief.ball_course,view,max(0.,RB.flight_horizon(belief.ball_course)))
+        if hypot(t.x-end[0],t.y-end[1])>ZONE_MARK_M:
+            target = None
+    play.claims[pid] = target
+    if carrier and carrier.team!=view.team:
+        entry = zone_entry(carrier,anchor)
+        if entry<float('inf'):
+            x,y = carrier.x+entry*carrier.vx,carrier.y+entry*carrier.vy
+            times = (RB.typical_time_to(seen[q],x,y,RB.opp_reach(view,seen[q]),view)
+                     for q,a in play.anchors.items() if q!=pid and q in seen and zone_entry(carrier,a)==0.)
+            if entry<min(times,default=float('inf')):
+                return 'FIT',holder,(max(1.,min(99.,x)),max(1.,min(99.,y)))
+    return ('CLAIM',target,anchor) if target else ('COVER',None,anchor)

@@ -12,6 +12,9 @@ def bind(play, lanes, sid, rid, mirror, line, sign, row):
     check = 'M' if sum(y < 50 for y in wings)>4 else 'N'
     strong,weak = role_slots(lanes,sid,rid,check)
     ids = (sid,rid,*strong,*weak)
+    if 'labels' in row:
+        # In six-strong sets F is the sixth strong rail and G begins the weak side.
+        ids = tuple(row['labels']['attack'].values())
     roles = dict(zip('SRABCDEFGHJ',ids,strict=True))
     markers = {mark:i for i,mark in play.marks.items()}
     play.card = dict(attack=attack, defense=defense, roles=roles, markers=markers,

@@ -154,6 +154,8 @@ def install(co, cfg):
                 y = 50.+(half if y>=50. else -half)
             return x,y
 
+        from . import book22
+        sheets = port is not None and 'playbook22' in getattr(port,'paired_fixes',())
         layout = {}
         slots = getattr(port, 'tactics', {})
         attacking, defending = slots.get(team), slots.get(other)
@@ -168,6 +170,8 @@ def install(co, cfg):
             attacking = defending = None
             if calls:
                 (formation, offense, mirror), defence_call = calls
+                if sheets:
+                    mirror = book22.physical(mirror,sg)
                 from .playbook import GRID
                 scheme = 'BASE_ZONE' if defence_call[-2]==GRID else defence_call[-2]
                 if len(defence_call)==3:
@@ -183,10 +187,20 @@ def install(co, cfg):
             scheme = defending[1] if defending else 'FREE'
             if formation=='OPEN':
                 lanes = {pid:required_spot(P[pid])[1] for pid in attackers}
+            elif sheets:
+                sheet = book22.SHEETS[formation]
+                wings = [p for p in attackers if p not in (sid,rid)]
+                layout = dict(zip(wings,sheet.spots(x0,sg,atlas.pending['mirror']),strict=True))
+                lanes = {sid:50.,rid:50.,**{p:y for p,(_,y) in layout.items()}}
             elif attacking:
                 layout, lanes = setup_positions(attackers,sid,rid,x0,sg,mirror,formation)
             else:
                 lanes = {pid:(50. if pid in (sid,rid) else P[pid].y) for pid in attackers}
+            if sheets:
+                front,flank,order = book22.check(lanes,sid,rid,alignment)
+                atlas.pending.update(resolved_front=front)
+                if front in book22.FRONTS:
+                    atlas.pending['defence_name'] = front
             marks, anchors = {}, {}
             if defending:
                 if alignment=='OPEN':
@@ -197,6 +211,9 @@ def install(co, cfg):
                     if 'playbook4' in port.paired_fixes:
                         defense = {pid:(x0+sg*(zone+(4 if mark==rid else 1)),lanes[mark])
                                    for pid,mark in marks.items()}
+                    if sheets and front in book22.FRONTS:
+                        points = book22.positions(front,flank,x0,sg,abs(goal-x0),zone)
+                        defense = {p:points[order.index(mark)] for p,mark in marks.items()}
                     layout.update(defense)
                 if scheme in (BASE_ZONE,ZONE_DROP) and abs(goal-x0)<=radius:
                     scheme = 'MAN'
@@ -221,6 +238,12 @@ def install(co, cfg):
             play = port.active_play = Play(r.native_id,team,offense,scheme,marks if scheme!='FREE' else {},anchors,rails,job_spots,
                                            vert_limit=1. if abs(goal-x0)==20. else VERT_STOP_M,
                                            receiver=rid,receiver_spot=(rx,50.))
+            if sheets:
+                play.front = front
+                play.flank = flank
+                play.numbers = {p:order.index(mark)+1 for p,mark in marks.items()}
+                atlas.pending['labels'] = dict(attack=dict(zip('SR'+book22.LETTERS,order)),
+                                               defence={str(n):p for p,n in play.numbers.items()})
             # RB-3.44 (Neon) lane and quick plays, wired by the lead; inert unless the switches are on
             switches = set(getattr(cfg, 'rb333', ()) or ())
             from .plays import (LANE_WIDTH_M, role_slots, assign_lane_jobs, assign_quick_routes, is_lane_play,
@@ -236,16 +259,26 @@ def install(co, cfg):
             expanded = 'playbook2' in switches
             if expanded and offense in ('FLOOD','CROSS'):
                 from .plays import concept_routes
-                play.quick_routes = concept_routes(offense, role_slots(lanes,sid,rid,mirror), x0, sg, mirror)
+                slots = role_slots(lanes,sid,rid,mirror)
+                if sheets and formation.startswith('36'):
+                    slots = wings[:6],wings[6:]
+                play.quick_routes = concept_routes(offense, slots, x0, sg, mirror)
             if 'playbook4' in switches:
                 from .manual import bind
                 bind(play, lanes, sid, rid, mirror, x0, sg, atlas.pending)
             read = expanded and offense == 'READ'
-            if (read or offense == 'JET' and abs(goal-x0) == 10.) and r.kind == 'scrim':
+            if (read or offense == 'JET' and abs(goal-x0) == 10.) and (r.kind == 'scrim' or sheets):
                 side = -1 if mirror == 'M' else 1
                 strong, _ = role_slots(lanes,sid,rid,mirror)
-                play.jet = strong[FORMATIONS[formation]['motion_slot']]
-                play.jet_lane = rx+sg*(-2.5 if read else JET_RECEIVER_OFFSET_M), 50.+side*(half+JET_LANE_BUFFER_M)
+                if sheets:
+                    play.jet = wings[book22.LETTERS.index(sheet.runner)]
+                    play.jet_lane = rx-2*sg, 50.+5*side
+                    play.motion_record = atlas.pending
+                    play.sheet_half = half
+                    atlas.pending.update(runner=sheet.runner,staging='cancelled')
+                else:
+                    play.jet = strong[FORMATIONS[formation]['motion_slot']]
+                    play.jet_lane = rx+sg*(-2.5 if read else JET_RECEIVER_OFFSET_M), 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
                 r.clock_runs = True
             elif offense in ('JET','READ','FLOOD','CROSS') and not play.quick_routes:

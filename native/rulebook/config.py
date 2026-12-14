@@ -174,7 +174,12 @@ class RulebookConfigV3(RulebookConfig):
             raise ValueError('adaptive coaching requires play calls')
         if 'atlas_eb3' in self.rb333 and not {'atlas_adaptive','atlas_eb','playbook2','playbook3'} <= set(self.rb333):
             raise ValueError('EB3 requires adaptive EB on playbook3')
-        if 'playbook4' in self.rb333 and ('playbook3' not in self.rb333 or 'atlas_adaptive' in self.rb333):
+        if 'playbook22' in self.rb333 and ('playbook4' not in self.rb333 or 'atlas_adaptive' in self.rb333):
+            raise ValueError('PC5 requires the PC4 random domain')
+        if 'atlas_eb4' in self.rb333 and not {'playbook4','atlas_eb3'} <= set(self.rb333):
+            raise ValueError('EB4 requires PC4 calls and empirical Bayes')
+        if 'playbook4' in self.rb333 and ('playbook3' not in self.rb333 or
+                                         ('atlas_adaptive' in self.rb333 and 'atlas_eb4' not in self.rb333)):
             raise ValueError('PC4 requires random calls and playbook3')
         if 'playbook3' in self.rb333 and 'atlas_adaptive' in self.rb333 and 'atlas_eb3' not in self.rb333:
             raise ValueError('adaptive coaching has no prior for the PC3 formation set')

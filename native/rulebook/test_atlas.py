@@ -15,7 +15,7 @@ FLAGS = (*CONTACT_SWITCHES,'read_handoff','play_calls')
 def test_config_and_buckets():
     assert DEFAULT_CONFIG == 'FINAL4_K10'
     assert CONFIGS[DEFAULT_CONFIG] == CONFIGS['FINAL3_K10_RH'] == FINAL4
-    assert [k for k,v in CONFIGS.items() if 'play_calls' in v] == ['FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR','FINAL4_K10_PC4','FINAL4_K10_ATLAS_EB3','FINAL4_K10_PC3','FINAL4_K10_ATLAS_EB2','FINAL4_K10_ATLAS_AR']
+    assert [k for k,v in CONFIGS.items() if 'play_calls' in v] == ['FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR','FINAL4_K10_PC5','FINAL4_K10_ATLAS_EB4','FINAL4_K10_PC4','FINAL4_K10_ATLAS_EB3','FINAL4_K10_PC3','FINAL4_K10_ATLAS_EB2','FINAL4_K10_ATLAS_AR']
     assert [bucket('scrim',d,2) for d in (61,60,40,20,10)] == [
         'scrim/>60/2','scrim/40-60/2','scrim/20-40/2','scrim/10-20/2','scrim/<=10/2']
     assert bucket('snap40',60,0)=='snap40'

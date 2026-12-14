@@ -22,7 +22,11 @@ EB3_PRIOR = PRIOR.parents[1] / 'atlas49e/prior-v3.json'
 EB3_SHA = '051b436d4f0d4cca41cf62654a481c92b6bf1fabb953d8cb46e26cce58e8d095'
 
 
-def load(eb=False, *, v2=False, v3=False):
+EB4_PRIOR = PRIOR.parents[1] / 'atlas50a/prior-v4.json'
+EB4_SHA = 'ea2bd57ff88dffadcf3b36d83a7808f2f7c5e1d7e08af106d45e1f21f4f3a4ef'
+
+
+def load(eb=False, *, v2=False, v3=False, v4=False):
     path, expected = (EB_PRIOR, EB_SHA) if eb else (PRIOR, SHA)
     if v2:
         eb = True
@@ -30,6 +34,9 @@ def load(eb=False, *, v2=False, v3=False):
     if v3:
         eb = True
         path, expected = EB3_PRIOR, EB3_SHA
+    if v4:
+        eb = True
+        path, expected = EB4_PRIOR, EB4_SHA
     data = path.read_bytes()
     if sha256(data).hexdigest()!=expected:
         raise ValueError('ATLAS prior checksum mismatch')

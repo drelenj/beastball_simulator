@@ -317,6 +317,10 @@ class RulebookPort(NativePort):
                     and play.jet_stage != 'freelance' and play.attack == v.team
                     and not (play.offense=='READ' and pid==play.receiver and v.holds_ball)):
                 extra['paired_fixes'] = tuple(flag for flag in self.paired_fixes if flag != 'read_handoff')
+            if (v.role=='archer' and play and v.team!=play.attack and v.signals.phase=='live'
+                    and getattr(play,'front',None) and play.front not in ('OPEN','10-1-0 Set')):
+                extra['play_directive'] = ('ARCHER_FRONT',play.front,(play.flank,
+                    tuple((n,p) for p,n in play.numbers.items()),tuple((m,p) for p,m in play.marks.items())))
             if play is not None and v.role=='field':
                 if r is not None and play.restart_id == r.native_id and play.jet:
                     extra['play_directive'] = play.presnap(pid)
@@ -327,6 +331,13 @@ class RulebookPort(NativePort):
                     if getattr(play,'card',None) and v.signals.phase=='live' and not extra['snap_hold']:
                         from .manual import assignment
                         job = assignment(play,pid,v,b,job,now,c.latency_ms,states)
+                    if job and not extra['snap_hold'] and v.signals.phase=='live':
+                        if job[0]=='ZONE' and 'zone_pursuit' in self.paired_fixes:
+                            from ..play_options import zone_job
+                            job = zone_job(play,pid,v,b,job)
+                        elif job[0]=='MAN' and getattr(play,'front',None) not in ('OPEN','10-1-0 Set',None):
+                            from .book22 import front_job
+                            job = front_job(play,pid,v,b.tracks)
                     exchange = job is not None and job[0] in ('JET_EXCHANGE','READ_EXCHANGE') and v.holds_ball
                     if exchange:
                         # Own control establishes live play. The catch reaction

@@ -132,6 +132,10 @@ def choose(view, belief, menu):
             else:
                 kind = 'continue_current'
         options.append(Option(action(kind,target,aim,(track.vx,track.vy)),value,owner,f'{kind}:{target}'))
+    command = getattr(view,'play_directive',None)
+    if not pending and command and command[0]=='ARCHER_FRONT':
+        from .rulebook.book22 import archer_options
+        options = archer_options(command,tracks,holder,options,view.attack_sign)
     if AGENTS in flags:
         inherited = menu.ratings.get('disruption',.70)
         menu.ratings.setdefault('archery',inherited)

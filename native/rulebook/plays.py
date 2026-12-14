@@ -132,8 +132,8 @@ def concept_routes(name, slots, line, sign, mirror):
     # The near-goal version flattens the routes before the end line.
     side = -1 if mirror=='M' else 1
     strong, weak = slots
-    routes = ({strong[2]:(12,18), strong[3]:(7,23), strong[4]:(2,28)} if name=='FLOOD' else
-              {strong[0]:(3,-8), weak[0]:(6,8), strong[4]:(12,17), weak[3]:(12,-17)})
+    routes = ({strong[-3]:(12,18), strong[-2]:(7,23), strong[-1]:(2,28)} if name=='FLOOD' else
+              {strong[0]:(3,-8), weak[0]:(6,8), strong[-1]:(12,17), weak[-1]:(12,-17)})
     return {pid:(min(98.,max(2.,line+sign*depth)),50.+side*y)
             for pid,(depth,y) in routes.items()}
 
@@ -253,6 +253,9 @@ class Play:
         # Let the snap get past the runner's extended hands before he
         # reaches the centreline. The bodies can be level while his hands
         # remain on the approach side at the receiver's secure instant.
+        if hasattr(self,'motion_record'):
+            return (self.jet_stage=='staging' and abs(player.x-x)<=JET_STAGING_TOLERANCE_M
+                    and abs(offset-clearance)<=JET_RELEASE_TOLERANCE_M)
         desired = max(clearance,speed*(secure_s+JET_CLEARANCE_PAD_S))
         return (self.jet_stage == 'staging' and speed > 0.
                 and (self.offense == 'READ' or abs(player.x-x) <= JET_STAGING_TOLERANCE_M)
@@ -277,6 +280,8 @@ class Play:
             depth_x, _ = self.jet_lane
             if self.jet_stage == 'set':
                 aim = depth_x, self.jet_origin[1]
+            elif hasattr(self,'motion_record'):
+                aim = self.jet_lane
             else:
                 aim = self.cross_aim()
             return 'JET_MOTION', None, aim
@@ -295,10 +300,13 @@ class Play:
             return
         p = engine.s.players[self.jet]
         self.track_motion(p)
+        if hasattr(self,'motion_record'):
+            self.motion_record.update(staging='staged', snap_xy=[p.x,p.y])
         self.jet_stage = 'snap'
         engine.emit('jet_snap','RB-3.43ab',restart_id=self.restart_id,jet=self.jet,
                     motion_m=self.jet_motion_m,
-                    position=[p.x,p.y],speed=p.speed,lane_clearance_m=abs(p.y-50.)-abs(self.jet_lane[1]-50.)+JET_LANE_BUFFER_M)
+                    position=[p.x,p.y],speed=p.speed,lane_clearance_m=(abs(p.y-50.)-self.sheet_half if hasattr(self,'sheet_half')
+                        else abs(p.y-50.)-abs(self.jet_lane[1]-50.)+JET_LANE_BUFFER_M))
 
     def exchange_event(self, engine, outcome, row, *, kind=None, **extra):
         runner = engine.s.players[self.jet]
@@ -417,6 +425,15 @@ class Play:
                 if (self.jet_stage == 'set' and abs(player.x-self.jet_lane[0]) <= JET_STAGING_TOLERANCE_M
                         and abs(player.vx) <= JET_STAGING_TOLERANCE_M):
                     self.jet_stage = 'staging'
+                    self.motion_started_ms = s.now
+                if hasattr(self,'motion_record') and (s.possession_ms<=JET_TIMING_STEP_MS or
+                       s.now-getattr(self,'motion_started_ms',s.now)>=DURATION_MS):
+                    self.motion_record['fallbacks']['offence']='late_motion'
+                    self.motion_record['offence']=(self.motion_record['formation'],'FREE',self.motion_record['mirror'])
+                    self.motion_record['offence_name']=self.motion_record['display_formation']+' Free'
+                    self.jet = None
+                    self.offense = 'FREE'
+                    self.rails = {}
             return
         if self.jet:
             self.update_jet(engine, events)

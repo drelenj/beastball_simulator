@@ -110,7 +110,7 @@ class Atlas:
             from .adaptive import AdaptiveCoach, load
             eb = 'atlas_eb' in switches
             if eb:
-                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches)
+                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches, v4='atlas_eb4' in switches)
             else:
                 cells, self.epv = load()
                 weights = None
@@ -161,9 +161,16 @@ class Atlas:
         if defence not in legal[1]:
             failures['defence'] = 'illegal_call'
             defence = legal[1][0]
+        from . import book22
+        sheets = 'playbook22' in e.rb_port.paired_fixes
         problem = None
         if len(attackers)!=11 or len(defenders)!=11 or sid not in attackers or rid not in attackers or sid==rid:
             problem = 'unavailable_slots'
+        elif sheets and attack[0]!='OPEN':
+            if half>min(abs(y-50) for y in book22.SHEETS[attack[0]].rails):
+                problem = 'snap_lane'
+            elif v.distance < (20 if r.kind=='snap40' else 5)+2:
+                problem = 'front_clearance'
         elif attack[0]!='OPEN' and half > min(abs(y-50.) for side in ('strong','weak')
                                                 for y in book.FORMATIONS[attack[0]][side]):
             problem = 'snap_lane'
@@ -189,11 +196,18 @@ class Atlas:
                 self.pending['read'] = dict(mesh=None,meet=None,decision=None,handoff=None)
         if len(defence)==3:
             self.pending.update(version='atlas/3', formation=attack[0], alignment=defence[0])
-            self.pending['codex_proposed']['formation'] = book.FORMATIONS[attack[0]].get('codex_proposed',False)
+            self.pending['codex_proposed']['formation'] = book.FORMATIONS.get(attack[0],{}).get('codex_proposed',False)
         if 'playbook4' in e.rb_port.paired_fixes:
             self.pending.update(version='atlas/4',switch_calls=[],
                                 owner_manual=dict(offence=book.MANUAL.get(attack[1]),
                                                   defence=book.MANUAL.get(defence[1])))
+        if sheets:
+            form = book22.name(attack[0],attack[2])
+            label = attack[1] if attack[1] in book.MANUAL else form+' '+attack[1].replace('_',' ').title()
+            scheme = defence[1] if defence[1] in book.CARDS else defence[0]+' '+defence[1].replace('_',' ').title()
+            self.pending.update(version='atlas/5', mirror=attack[2], display_formation=form, defence_name=scheme,
+                                offence_name=label, posture=defence[0], resolved_front=defence[0],
+                                staging='cancelled' if failures else 'stationary')
         if self.adaptive:
             cell = self.pending['bucket'],attack[:2],defence
             coaching = self.pending['coaching'] = {}

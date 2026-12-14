@@ -63,6 +63,9 @@ ARCHER = {'ARCHER_DEFAULT': Entry(('archer:ARCHERY',), 'live', 'existing budget 
 def legal_calls(kind, distance, switches):
     if kind not in ('scrim', 'snap40'):
         return (), ()
+    if 'playbook22' in switches:
+        from .book22 import legal
+        return legal(kind,distance,switches)
     forms = FORMATIONS if 'playbook3' in switches else ('BUNCH',)
     attack = tuple((form, name, side) for form in forms for name, entry in OFFENCE.items()
                    if (form!='OPEN' or name not in MOTION_PLAYS)
