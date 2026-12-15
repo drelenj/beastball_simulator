@@ -17,7 +17,7 @@ from . import throw_search as search, ladder, read_handoff as rh
 from .turnovers import projected, boundary_risk
 from .prism_registry import clarity_sd, forecast_factor
 
-TABLE_SHA = "PENDING"
+TABLE_SHA = "8d8acae60eab1946eec538d1a287f1ad7276a11062b225787b59a2a7079e0ee9"
 
 
 @lru_cache(1)
