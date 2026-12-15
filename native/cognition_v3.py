@@ -11,6 +11,7 @@ Every constant below is PRIMITIVE and unsearched: a functional default, not a
 tactic and not a quality claim. Rule constants are public rule knowledge.
 """
 from dataclasses import replace
+from . import pass_range as passes
 from math import hypot
 from . import cognition as C
 
@@ -143,7 +144,7 @@ def _throw_options(view, belief, kind, x, y):
     out = []
     for c in sorted((t for t in fresh if t.team == view.team and t.role != 'archer'), key=lambda t: t.entity):
         d = hypot(c.x - x, c.y - y)
-        if not PASS_MIN_M <= d <= PASS_MAX_M:
+        if not passes.allows(view,d,PASS_MIN_M,PASS_MAX_M):
             continue
         if not .6 <= c.x <= 99.4 or not .6 <= c.y <= 99.4:
             continue
@@ -151,6 +152,7 @@ def _throw_options(view, belief, kind, x, y):
             continue
         clearance = C._lane_clearance(x, y, c.x, c.y, opps)
         value = min(clearance, 6.) - .03 * d - .0005 * (now - c.captured_ms)
+        value=passes.adjust(value,view,c.entity,d,min(80.,.5*view.max_throw_speed)) if passes.active(view) else value
         out.append(('restart_pass', c.entity, (round(c.x, 3), round(c.y, 3)), round(value, 6)))
     return out, opps
 

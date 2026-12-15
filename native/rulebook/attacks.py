@@ -115,6 +115,9 @@ class Script:
 
     def decision(self, event):
         self.log['decisions'].append(event)
+        if hasattr(self,'history'):
+            self.history[event['role']] = (event['spent'] or event['choice']=='play:CARD:scan',
+                                           event['weak_ms'],event['switch_ms'],event['released'],event['broken'])
         self.log['branch'] = event['branch']
         for role in event['frozen']:
             if role not in self.log['frozen_skips']:
@@ -137,7 +140,7 @@ class Script:
                 return None
             runner = play.jet if role=='R' and not self.kept else None
             return 'ATTACK',runner,(self.name,role,self.line,self.side,age,step,
-                                    tuple(self.roles.items()),self.marks,self.kept)
+                                    tuple(self.roles.items()),self.marks,self.kept)+getattr(self,"history",{}).get(role,())
         if self.waiting==role:
             return None   # receive through the live ball menu
         if role=='R' and self.stage=='snap':
@@ -160,6 +163,8 @@ class Script:
             # Keep the return inside, shaded toward the called weak outlet.
             return route(rx-2,-5 if self.name in ('Flood','Sail') else 0)
         # Delays start at permission to run, even on a long snap.
+        if hasattr(self,'delays'):
+            step=self.delays.get(view.athlete,step)
         return self.wing(role,x,y,max(0,now-(self.release or now)),step,rx,ry,
                          play.receiver_spot,view.signals.direct_holder)
 
@@ -213,7 +218,7 @@ class Script:
             return route(4 if k in self.broken else 12)
         if n in ('Switch','Leak','Scissors'):
             if (n,k) in (('Switch','D'),('Leak','J'),('Scissors','D'),('Scissors','F')) and age<step:
-                return route(-4)
+                return route(x if hasattr(self,"delays") else -4)
             if n=='Switch':
                 return route(*{'C':(4,38),'D':(12,22),'H':(4,-38),'J':(9,-43)}[k])
             if n=='Leak':

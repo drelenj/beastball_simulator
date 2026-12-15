@@ -1,4 +1,5 @@
 """Manual handler progressions. Inputs are delivered observations and the own play."""
+from . import pass_range as passes
 from math import hypot
 from . import cognition_rb3 as rb
 from .play_options import DIRECTIVE_VALUE
@@ -150,7 +151,7 @@ def select(menu,view,tracks,base,record,ordinary):
     from .turnovers import projected,boundary_risk
     from .paired_policy import arrival_clearance,opponents
     _,runner,spec=view.play_directive
-    name,role,line,side,age,step,slots,numbers,kept=spec
+    name,role,line,side,age,step,slots,numbers,kept=spec[:9]
     card=CARDS[name]
     ids=dict(slots)
     by_id={t.entity:t for t in tracks}
@@ -167,10 +168,10 @@ def select(menu,view,tracks,base,record,ordinary):
     scan_age = min(age,view.own_control_ms or 0) if name=='Mirror' else age
     v2='playbook22_attacks_v2' in view.paired_fixes
     options=None
-    if v2:
+    if v2 and 'playbook22_designer_v1' not in view.paired_fixes:
         from .attack_reads import revised
         options=revised(name,role,seen,marks,scan_age,step,kept,can_run)
-    if options is None:
+    if options is None and 'playbook22_designer_v1' not in view.paired_fixes:
         options=progression(name,role,seen,marks,scan_age,step,kept,can_run)
     frozen={p for p,light in view.status_indicators if light=='red'}
     risk = card.risk
@@ -192,16 +193,23 @@ def select(menu,view,tracks,base,record,ordinary):
     if name=='Power' and ('G' not in seen or seen['G'][1]<(seen['R'][1] if v2 else 0)):
         exit_job=0
     exits=[('exit',exit_job)] if isinstance(exit_job,int) else [('exit',k) for k in exit_job]
-    if role=='F' and not options and not (skips or pressured):
+    designer='playbook22_designer_v1' in view.paired_fixes
+    evidence={}
+    if designer:
+        from .designer_live import evaluate
+        seen[role]=(*seen[role][:2],sg*view.body.vx,side*view.body.vy)
+        options,evidence=evaluate(view,tracks,seen,marks,by_id,threats,gap,card,frozen,late,pressured,skips,exits,ttc)
+        exits=[]
+    if (options[:1]==[('first','live')] or not designer and role=='F' and not options and not (skips or pressured)):
         # F has a free turn. Only a threatened turn calls for a return to S.
         selected=menu.choose('carrier',ordinary)
         record['attack_read']=dict(branch='first',choice=selected.label,role=role,mesh=None,
-                                   frozen=[],pressure=False,late=late,elapsed_ms=age)
+                                   frozen=[],pressure=False,late=late,elapsed_ms=age,**evidence)
         return selected
-    if skips or pressured or late:
+    if not designer and (skips or pressured or late):
         options=[]
     # Allow a developing read one own decision interval. Never wait through pressure.
-    if not options and not (skips or pressured or late) and age<QUICK_WINDOW_MS:
+    if not designer and not options and not (skips or pressured or late) and age<QUICK_WINDOW_MS:
         options=[('first','scan')]
     opts=[]
     pair=None
@@ -228,10 +236,10 @@ def select(menu,view,tracks,base,record,ordinary):
                     skips.append(action)
                 continue
             mate=by_id.get(ids[action])
-            if not mate or mate.entity==view.athlete or late and action!='S':
+            if not mate or mate.entity==view.athlete or not designer and late and action!='S':
                 continue
             d=hypot(mate.x-view.x,mate.y-view.y)
-            if not rb.PASS_MIN_M<=d<=rb.PASS_MAX_M:
+            if not passes.allows(view,d,rb.PASS_MIN_M,rb.PASS_MAX_M):
                 continue
             speed=pass_target(view,mate.entity,d)
             aim=rb.keep_in(view,projected(mate,view,rb.release_time_s(view)+d/speed))
@@ -240,7 +248,10 @@ def select(menu,view,tracks,base,record,ordinary):
                 continue
             intent=proposed(base,'pass',mate.entity,aim)
         branch=path
-        opts.append(Option(intent,DIRECTIVE_VALUE,'playmaking','play:CARD:'+str(action)))
+        value=DIRECTIVE_VALUE
+        if intent.kind=='pass':
+            value=passes.adjust(value,view,mate.entity,d,speed)
+        opts.append(Option(intent,value,'playmaking','play:CARD:'+str(action)))
         break
     # Contact, protection and viable finishes remain live. Retain is always legal.
     if not opts:
@@ -261,11 +272,13 @@ def select(menu,view,tracks,base,record,ordinary):
     if selected.label!=opts[0].label:
         branch='exit'
     choice='give' if selected.intent.kind=='handoff' else 'keep' if selected.intent.kind in ('carry','retain') else 'other'
+    if designer:
+        evidence['landmarks']={k:[seen[k][0],seen[k][1]] for k in seen}
     if runner:
         record['planned_read']=dict(choice=choice,runner=runner)
         if choice=='give':
             record['read_handoff']=dict(choice='give',reads=[pair.evidence()],keep_runner=runner,
                                         selected=selected.label,path='planned')
     record['attack_read']=dict(branch=branch,choice=selected.label,role=role,mesh=choice if runner else None,
-                               frozen=skips,pressure=pressured,late=late,elapsed_ms=age)
+                               frozen=skips,pressure=pressured,late=late,elapsed_ms=age,**evidence)
     return selected

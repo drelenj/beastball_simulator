@@ -77,6 +77,7 @@ class RulebookPort(NativePort):
         super().__init__(seed,config or RulebookConfig(),policies,plumbing,rosters=rosters)
         if 'pass_speed' in self.paired_fixes:
             self.team_catching = {p.id:p.a.catching for p in self.m.s.players.values()}
+            self.team_spans = {p.id:p.a.reach for p in self.m.s.players.values()}
         if 'read_handoff' in self.paired_fixes:
             from .run_by import RunByLog
             from .run_calls import RunCalls
@@ -269,6 +270,8 @@ class RulebookPort(NativePort):
                 if 'pass_speed' in c.rb333:
                     teammates = tuple((a.id,self.team_catching[a.id]) for a in self.m.s.players.values() if a.team==v.team and a.active)
                     extra['ladder_data'] += (teammates,self.m.assume['ball_mass_kg'])
+                    if 'pass_range_by_ability' in c.rb333:
+                        extra['ladder_data'] += (tuple((who,self.team_spans[who]) for who,_ in teammates),self.m.s.players[pid].native_throw_error_base_deg)
             if self.paired_fixes:
                 extra['paired_fixes'] = self.paired_fixes
             extra['rb3_carrier_moves_enabled'] = c.rb3_carrier_moves_enabled

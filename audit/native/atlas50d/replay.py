@@ -63,7 +63,7 @@ def table(data):
 
 if __name__=='__main__':
     fresh='--recovered' in sys.argv
-    rows=sum((read(ROOT/f'probe-{s}.json.gz') for s in range(1,5)),[]) if fresh else read(OLD/'decisions.json.gz')
+    rows=sum(([dict(r,seed=s) for r in read(ROOT/f'probe-{s}.json.gz')] for s in range(1,5)),[]) if fresh else read(OLD/'decisions.json.gz')
     data=list(run(rows))
     print('# PC7 recovered beliefs' if fresh else '# Pre-simulation replay of archived PC6 beliefs')
     print('\nAny true first predicate before feasibility, including default keep cues. Missing comparisons cannot switch a case to false. Counts are conditional on the original path. Replay cannot predict movement following another choice.\n')

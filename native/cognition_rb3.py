@@ -11,6 +11,7 @@ target is no longer believed legal), with 'loose' accepted under RB/3.
 Constants are PRIMITIVE and unsearched.
 """
 from dataclasses import replace
+from . import pass_range as passes
 from math import hypot
 from . import cognition as C
 
@@ -344,7 +345,7 @@ def pass_value(view, c, opps, pressured, max_age_ms=2000, *, handoff=False):
     sg = view.attack_sign
     dx, dy = c.x - view.x, c.y - view.y
     dist = hypot(dx, dy)
-    if not handoff and not PASS_MIN_M <= dist <= PASS_MAX_M:
+    if not handoff and not passes.allows(view,dist,PASS_MIN_M,PASS_MAX_M):
         return None
     from . import paired_policy as paired
     from .ladder import pass_target
@@ -362,6 +363,10 @@ def pass_value(view, c, opps, pressured, max_age_ms=2000, *, handoff=False):
          + (PRESSURED_BONUS if pressured and space >= PRESSURED_SPACE_M else 0.)
          - (BACKWARD_W * abs(gain) if gain < 0 and not pressured else 0.)
          - zone_clock_penalty(view, c, max_age_ms))
+    if not handoff and passes.active(view):
+        if not passes.reachable(view,dist,speed):
+            return None
+        v=passes.adjust(v,view,c.entity,dist,speed)
     return round(v, 6), gain, margin
 
 

@@ -271,6 +271,9 @@ def install(co, cfg):
                 from .attacks import CARDS,Script
                 if offense in CARDS:
                     play.script = Script(atlas.pending,x0,sg,flank)
+                    if 'playbook22_designer_v1' in switches:
+                        play.script.delays = {}
+                        play.script.history = {}
                     if 'playbook22_attacks_v2' in switches and offense in ('Stick','Seam'):
                         play.script.recycle=True
                     atlas.pending['owner_manual']['offence']='p'+str(play.script.card.page)
@@ -290,6 +293,13 @@ def install(co, cfg):
                     play.jet = strong[FORMATIONS[formation]['motion_slot']]
                     play.jet_lane = rx+sg*(-2.5 if read else JET_RECEIVER_OFFSET_M), 50.+side*(half+JET_LANE_BUFFER_M)
                 play.jet_origin = layout[play.jet]
+                if read and sheets and 'read_staging_stride' in switches:
+                    from ..read_handoff import PASSING_SHARE
+                    p = self.s.players[play.jet]
+                    play.stride_speed = PASSING_SHARE*p.a.maximum_speed
+                    play.runway = play.stride_speed**2/(2*p.a.acceleration*(.55+.45*p.fatigue))
+                    play.launch_y = 50+side*max(5+play.runway,abs(play.jet_origin[1]-50))
+                    atlas.pending.update(runway=play.runway,launch_y=play.launch_y)
                 r.clock_runs = True
             elif offense in ('JET','READ','FLOOD','CROSS') and not play.quick_routes:
                 play.offense = 'FREE'
@@ -497,6 +507,8 @@ def install(co, cfg):
                 play.start_ms = s.live_ms
                 if hasattr(play,'script'):
                     play.script.release = s.now
+                    if hasattr(play.script,'delays'):
+                        play.script.delays.update({pid:port.decision_interval_ms(pid) for pid in play.script.roles.values()})
                 play.update(self,())
             self.emit('snap_hold_released', 'RB-3.10', restart_id=h['restart_id'], trigger=why,
                       travelled_m=round(travelled, 2), hold_live_ms=s.live_ms - h['live_ms'])

@@ -5,6 +5,7 @@ RB-3.44 additions (each gated by config switch, default OFF):
 - `lane_reading`: belief-based carrier gap-reading option on the carry_value scale
 - `quick_game`: QUICK_ROUTE directive and early-window quick_pass_option
 """
+from . import pass_range as passes
 from math import hypot
 
 from . import cognition_rb3 as RB
@@ -194,7 +195,7 @@ def quick_pass_option(view, belief, tracks, base):
             continue
         dx, dy = mate.x - view.x, mate.y - view.y
         dist = hypot(dx, dy)
-        if not RB.PASS_MIN_M <= dist <= min(RB.PASS_MAX_M, QUICK_MAX_DIST_M):
+        if not passes.allows(view,dist,RB.PASS_MIN_M,RB.PASS_MAX_M,quick=True) or dist>QUICK_MAX_DIST_M:
             continue
         # D2: lead the moving quick receiver using projected belief velocity (accounting for sensor latency).
         speed = (pass_target(view, mate.entity, dist) if paired.enabled(view, 'pass_speed')
@@ -223,6 +224,10 @@ def quick_pass_option(view, belief, tracks, base):
         gain = max(RB.GAIN_MIN_M, min(RB.GAIN_MAX_M, sign * (aim_x - view.x)))
         val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
         score = val + QUICK_TIMING_BONUS + .10 * min(3.0, aim_sep - QUICK_MIN_OPEN_M)
+        if passes.active(view):
+            if not passes.reachable(view,hypot(aim_x-view.x,aim_y-view.y),speed):
+                continue
+            score=passes.adjust(score,view,mate.entity,dist,speed)
         key = (round(score, 6), round(sep, 6), mate.entity)
         if directive[0]=='LEVELS':
             key = (-order.index(mate.entity),*key)

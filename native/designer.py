@@ -84,7 +84,7 @@ def cue_sheet(n,role,s,m,age,step,kept,facts):
         add(5,lambda:not kept,'counter')
     elif n=='Dagger':
         add('D',lambda:m[5][2]>=1 and s['C'][2]>=1 and abs(m[5][1]-s['C'][1])<=4 and
-            at(m[5],s['C'])<=6 and s['D'][0]>=11 and out(s['D'])<0 and trail(6,'D',1))
+            at(m[5],s['C'])<=6 and (s['D'][0]>=11 or facts.get('broken',False)) and out(s['D'])<0 and trail(6,'D',1))
         add('B',lambda:inside(6,'D'),'counter')
         add(21,lambda:inside(6,'D'),'counter')
     elif n=='Flood':
@@ -132,7 +132,7 @@ def cue_sheet(n,role,s,m,age,step,kept,facts):
         add('give',lambda:not kept and m[8][1]>=1 and f(('path',8))>0 and commit(9)
             and f(('path',9))>0 and give())
         add(5,lambda:True)
-        add('E',lambda:kept,'counter')
+        add('E',lambda:kept and s['E'][0]>=7,'counter')
     elif n=='Seam':
         def turns():
             ids={i for i in (5,7,10,11) if i in m and m[i][2]>=1}

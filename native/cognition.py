@@ -5,6 +5,7 @@ Cognition receives only an immutable view and own belief. No quality claim.
 """
 from .blitz_archery import PublicBudget
 from dataclasses import dataclass, asdict, replace
+from . import pass_range as passes
 from math import hypot
 from .emergence.params import PolicyParams
 from .emergence.positioning import choose_position
@@ -220,11 +221,12 @@ def _pass_options(view, mates, opps, restart=False):
             continue
         dx, dy = c.x - view.x, c.y - view.y
         d = hypot(dx, dy)
-        if not 4 <= d <= 34:
+        if not passes.allows(view,d,4,34):
             continue
         clearance = _lane_clearance(view.x, view.y, c.x, c.y, opps)
         value = (min(clearance, 6.) - 3. + .08 * sg * dx - .03 * d
                  + (2. if near < 3. else 0.) + (3. if restart else 0.))
+        value=passes.adjust(value,view,c.entity,d,min(80.,.5*view.max_throw_speed)) if passes.active(view) else value
         out.append(('restart_pass' if restart else 'pass', c.entity,
                     (round(c.x, 3), round(c.y, 3)), round(value, 6)))
     return out

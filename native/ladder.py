@@ -8,7 +8,7 @@ SWITCHES = frozenset(('frame_freshness','arrival_lane','movement_clock','mouth_b
     'abort_wrap','pass_signal','pass_speed','carry_seven','carry_value','stretch_range','planning_speed','fast_cadence',
     'projected_beliefs','sideline_held_ball','carrier_boundary','keeper_plant','takedown_gate','boundary_cross_y',
     'endline_held_ball','universal_set_speed','universal_unset','active_reflex_observers',
-    'edge_control','edge_brake','edge_turn','edge_aim','blitz_turn_radius','blitz_boundary_segments','blitz_release_course','blitz_stretch_crossing','blitz_recovery_aim','catch_curve_anchored','catch_cutoff_4','drill_v2','drill_v2_vref','drill_v2_refit','drill_v2_hand_units','sustained_block','lane_plays','lane_reading','quick_game','contact_layer','read_handoff','play_calls','atlas_adaptive','atlas_split','atlas_eb','playbook2','playbook3','atlas_eb2','atlas_eb3','playbook4','atlas_eb4','playbook22','zone_pursuit','atlas_eb5','playbook22_attacks','atlas_eb6','playbook22_attacks_v2',*ARCHERY_TRIALS))
+    'edge_control','edge_brake','edge_turn','edge_aim','blitz_turn_radius','blitz_boundary_segments','blitz_release_course','blitz_stretch_crossing','blitz_recovery_aim','catch_curve_anchored','catch_cutoff_4','drill_v2','drill_v2_vref','drill_v2_refit','drill_v2_hand_units','sustained_block','lane_plays','lane_reading','quick_game','contact_layer','read_handoff','play_calls','atlas_adaptive','atlas_split','atlas_eb','playbook2','playbook3','atlas_eb2','atlas_eb3','playbook4','atlas_eb4','playbook22','zone_pursuit','atlas_eb5','playbook22_attacks','atlas_eb6','playbook22_attacks_v2','read_staging_stride','playbook22_designer_v1','pass_range_by_ability',*ARCHERY_TRIALS))
 
 
 def freeze_tuple(value):
@@ -36,7 +36,7 @@ def catch_capacity(skill,miss,mass,flags=()):
 
 
 def pass_target(view,receiver,distance):
-    teammates,mass=view.ladder_data[4:]
+    teammates,mass=view.ladder_data[4:6]
     skill=dict(teammates).get(receiver,.7)
     flags = getattr(view, 'paired_fixes', ())
     safe=sqrt(2*catch_capacity(skill,.4,mass,flags)*(1/9)**(1/catch_exponent(flags))/mass)

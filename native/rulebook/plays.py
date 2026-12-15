@@ -253,6 +253,10 @@ class Play:
         # Let the snap get past the runner's extended hands before he
         # reaches the centreline. The bodies can be level while his hands
         # remain on the approach side at the receiver's secure instant.
+        if hasattr(self,'stride_speed'):
+            forecast = min(player.a.maximum_speed,speed+player.a.acceleration*(.55+.45*player.fatigue)*secure_s)
+            if speed<=0 or forecast<self.stride_speed:
+                return False
         if hasattr(self,'motion_record'):
             return (self.jet_stage=='staging' and abs(player.x-x)<=JET_STAGING_TOLERANCE_M
                     and abs(offset-clearance)<=JET_RELEASE_TOLERANCE_M)
@@ -279,7 +283,9 @@ class Play:
         if pid == self.jet:
             depth_x, _ = self.jet_lane
             if self.jet_stage == 'set':
-                aim = depth_x, self.jet_origin[1]
+                aim = depth_x, getattr(self,'launch_y',self.jet_origin[1])
+            elif hasattr(self,'stride_speed'):
+                aim = depth_x, self.cross_aim()[1]
             elif hasattr(self,'motion_record'):
                 aim = self.jet_lane
             else:
@@ -425,7 +431,10 @@ class Play:
                 player = s.players[self.jet]
                 self.track_motion(player)
                 if (self.jet_stage == 'set' and abs(player.x-self.jet_lane[0]) <= JET_STAGING_TOLERANCE_M
-                        and abs(player.vx) <= JET_STAGING_TOLERANCE_M):
+                        and abs(player.vx) <= JET_STAGING_TOLERANCE_M
+                        and (not hasattr(self,'stride_speed') or
+                             abs(player.y-self.launch_y)<=JET_STAGING_TOLERANCE_M and
+                             abs(player.vy)<=JET_STAGING_TOLERANCE_M)):
                     self.jet_stage = 'staging'
                     self.motion_started_ms = s.now
                 if hasattr(self,'motion_record') and (s.possession_ms<=JET_TIMING_STEP_MS or
