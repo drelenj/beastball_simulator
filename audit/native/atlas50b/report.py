@@ -62,6 +62,8 @@ def detail(results):
     table(['Page','Card','Calls','Per team-game ± SE','First','Counter','Exit','Skips','Unread'],cards)
     print('\nTotals by counter',dict(sorted(totals.items())))
     ends=Counter(p['attack_card']['end'] for g in results for p in g['play_calls'] if 'attack_card' in p)
+    last=Counter(p['attack_card']['branch'] or 'unread' for g in results for p in g['play_calls'] if 'attack_card' in p)
+    print('\nLast logged branch per card call',dict(sorted(last.items())))
     print('\nScript endings',dict(sorted(ends.items())))
 
 
@@ -78,6 +80,7 @@ def main():
             detail(gameset)
         else:
             print('\n### EB5 call shares\n')
+            print('Only observed labels appear. Other legal choices had zero executions. Both shares use the executed call after any fallback.\n')
             sums=[]
             for group in ('formation','play','posture','scheme','resolved_front'):
                 counters=[Counter((p['offence'][1] if group=='play' else p['defence'][1] if group=='scheme'
