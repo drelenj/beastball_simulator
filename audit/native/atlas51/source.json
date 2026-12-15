@@ -1,0 +1,3152 @@
+[
+ {
+  "game_id": "ga-s01",
+  "seed": 1,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 68,
+   "B": 141
+  },
+  "trace_hash": "db557342cbf17a9497cd8fd0d4cd8d707c1d7bb876aeff1286c4c2c657a339ef",
+  "state_hash": "b4231828c03da0123e2efbab61cc4c19ecf293421f1c36acce8ddc57b58b328f",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s02",
+  "seed": 2,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 85,
+   "B": 92
+  },
+  "trace_hash": "167f9975aabbfc593269cd07563d31c9d12701364f7d4c9b7433b92a03cc405c",
+  "state_hash": "3154b54debf11a4dce8faab21e3f1d8003c5c1e6314aaa1ce2d1e994024c8066",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s03",
+  "seed": 3,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 62,
+   "B": 108
+  },
+  "trace_hash": "2cbf7c3d07296c0df0359ea4fca1cf7763175b0355bfe9710a44aae50c2b9494",
+  "state_hash": "b62627a8969a3fcce1aeb74a4f70e67bae1683d9b6b3a2389af1f114915ef761",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s04",
+  "seed": 4,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 86,
+   "B": 108
+  },
+  "trace_hash": "d7937ddd611a10671c4ab6430f69cf0862cc79888e8507677c692c55c977498a",
+  "state_hash": "eefa060f2063936ad5e066fcc7b99ffd32af252565326ae0091cc255154443b5",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s05",
+  "seed": 5,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 77,
+   "B": 103
+  },
+  "trace_hash": "beec64ad3e8929d629cd365f22e140650365727051333bc9e35c7e4f88bc85ee",
+  "state_hash": "bf4326b2ce3a66477b08acc06611df044c7e54f47776c0df701c01e0ef3746b2",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s06",
+  "seed": 6,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 64,
+   "B": 126
+  },
+  "trace_hash": "9439e0b0bc4c5ab00c15043def9ba1a7c487662aa390f654635cc0ffbe18b445",
+  "state_hash": "a5666c8f6e050306a586303034410c4c9e267d71d113182ec6d9bcfaee4344b5",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s07",
+  "seed": 7,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 67,
+   "B": 103
+  },
+  "trace_hash": "1a6c59a82a2c8946e0ba77929928eeadbb84300e1af59cabcf013873c8733b76",
+  "state_hash": "b86c7b90437e6056f179b948a256616d262d7cbd7ebadfc6ffe296bce0e37fe4",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s08",
+  "seed": 8,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 81,
+   "B": 93
+  },
+  "trace_hash": "b32e96bc66176fb4905ca6e3d438f7e9458295907d14f3adb058bec9226bc621",
+  "state_hash": "31efb6e23a57f97fc85cc62e12ba657415bc1e664abd1f37b0dd76de959a2910",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s09",
+  "seed": 9,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 86,
+   "B": 107
+  },
+  "trace_hash": "5e63167862717f39a6b5e03eb1b9d0dbc362a38612450b965023053e4263ec1a",
+  "state_hash": "c37f5acad31ff03f1103146a0b1dec50ce8aa637291b0b21da988e1081c1f23d",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "ga-s10",
+  "seed": 10,
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 71,
+   "B": 99
+  },
+  "trace_hash": "790a23a1dc5d8f2a40254c98907f8b9cf5f9cf22586d7510fa61f29f33103b17",
+  "state_hash": "9861a2c5206146cc9ef4eb3ab33750c5412e6cb5dbec10aa55e1e792d3406e83",
+  "config_digest": "09a6fee7eec19ab8925179ead0a6701bc12b5f9f502e0188f45626b612ca4dcf"
+ },
+ {
+  "game_id": "r000-s1",
+  "seed": 1,
+  "teams": [
+   "Nuk\u2019yl Chiefs",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 107,
+   "B": 55
+  },
+  "trace_hash": "b190a2a8d836e672dbc6c3afe5ddeca2db9399f45e1561bc884d2250cb0e897d",
+  "state_hash": "9529200c34bbf37f7bfcf4ae6d1fd38c73b6a5fb764a1db9304b7ba0f323a3d6",
+  "config_digest": "141f81382b525d5b34535ff409873c9ecd52382d8cb099508895ced9e85b72c2"
+ },
+ {
+  "game_id": "r000-s2",
+  "seed": 2,
+  "teams": [
+   "Nuk\u2019yl Chiefs",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 102,
+   "B": 61
+  },
+  "trace_hash": "742fcc86e5582d65db72b0c60feda670134b98df3fcf9924cb81eeb42feae491",
+  "state_hash": "b33c7ca91abc3ef621f486b7c80dcbe0aba2cffbfd666d27cc9db1be9332b687",
+  "config_digest": "141f81382b525d5b34535ff409873c9ecd52382d8cb099508895ced9e85b72c2"
+ },
+ {
+  "game_id": "r001-s1",
+  "seed": 1,
+  "teams": [
+   "Wibatu Rangers",
+   "Priya Arpaqu"
+  ],
+  "score": {
+   "A": 64,
+   "B": 82
+  },
+  "trace_hash": "f2c278b30eea4ea8c030f49154097453d873e7c74dd9d2e6ffd3d4b48d7bc2b4",
+  "state_hash": "1c8eb6fb54c8cf57a7492a8b46082b2a014a0c9925dd19ace13a79cd0802a6cf",
+  "config_digest": "1dda9fa845a66d9625f0bea78487a70a34cc444aa2ea6f94e40f09121ce2499e"
+ },
+ {
+  "game_id": "r001-s2",
+  "seed": 2,
+  "teams": [
+   "Wibatu Rangers",
+   "Priya Arpaqu"
+  ],
+  "score": {
+   "A": 62,
+   "B": 133
+  },
+  "trace_hash": "893161c7dce1c6f1e6a237cc3e0fef606de6213598626bd5282d45cec04c4095",
+  "state_hash": "0e9495f9d033acd39da825dfc4e0424f15e93c02d824100b330b0d7c51baa51f",
+  "config_digest": "1dda9fa845a66d9625f0bea78487a70a34cc444aa2ea6f94e40f09121ce2499e"
+ },
+ {
+  "game_id": "r002-s1",
+  "seed": 1,
+  "teams": [
+   "Garahviq Immortals",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 85,
+   "B": 81
+  },
+  "trace_hash": "ba791bb21ce3d9165af40a119dc453f51b86f29aad3f1ca1f9915754da288dea",
+  "state_hash": "4b8a46db9ef91822aac90d079d49b42801b180fce84dd40fd09fd3e27a761d66",
+  "config_digest": "c8fc6ed1d8f39538280332c63737f60ba66e9495276f079b1aeea57b13269a14"
+ },
+ {
+  "game_id": "r002-s2",
+  "seed": 2,
+  "teams": [
+   "Garahviq Immortals",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 95,
+   "B": 50
+  },
+  "trace_hash": "f20a8eca76c4eb843a4ac403c3b441e3aab7fbd0a843554986ae1521d10de57c",
+  "state_hash": "ecfb02836c3ae781efca8bbea4093e8641e93d4a52f9ed156688f633f0079e33",
+  "config_digest": "c8fc6ed1d8f39538280332c63737f60ba66e9495276f079b1aeea57b13269a14"
+ },
+ {
+  "game_id": "r003-s1",
+  "seed": 1,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "G\u00fcunlekia Serpents"
+  ],
+  "score": {
+   "A": 80,
+   "B": 112
+  },
+  "trace_hash": "d15723b30d8f9fff2ebc9cc4b90f33f080314fb642759f37e0fb2c4ed532ffb4",
+  "state_hash": "67f09748cb914ccfd28092ec26e9426a9f0e686b3a5f85fc58f5cab8016c823d",
+  "config_digest": "a871ea9f2fab2a48de94e65347845e5656c11bffd6765203564230796e58002a"
+ },
+ {
+  "game_id": "r003-s2",
+  "seed": 2,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "G\u00fcunlekia Serpents"
+  ],
+  "score": {
+   "A": 69,
+   "B": 70
+  },
+  "trace_hash": "9d3f53aa9c20a4f048d61e8fddd8970d4b93b67e7db6042bfc4a3247ae890317",
+  "state_hash": "bc09e8663bbd871ea885703fd23fb22271f7d642122dcb98d59cea31f94d7820",
+  "config_digest": "a871ea9f2fab2a48de94e65347845e5656c11bffd6765203564230796e58002a"
+ },
+ {
+  "game_id": "r004-s1",
+  "seed": 1,
+  "teams": [
+   "Isu\u2019Kari Sirenwings",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 57,
+   "B": 75
+  },
+  "trace_hash": "1c1b48db9d1a5855c844d5939405f7644cb2356cecad6dc8f8319019910c9a1b",
+  "state_hash": "47db7b4b17d9ad0d4895770a58627e9056394aae3f97335e14240555deb20355",
+  "config_digest": "477d8d17f1a35f3efbc8a8645a4156646f3c2da3d8200719e5ecb257b329a2a4"
+ },
+ {
+  "game_id": "r004-s2",
+  "seed": 2,
+  "teams": [
+   "Isu\u2019Kari Sirenwings",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 77,
+   "B": 67
+  },
+  "trace_hash": "34a797bcfdfeec9574b8ce3499f0c792399eaaa33cc5e30bd5e946923ea4a8aa",
+  "state_hash": "0ac8f4f84dbd3400df9cbdef9fedeb5a526b8e59b36a8192ab1f03ac83dd2d68",
+  "config_digest": "477d8d17f1a35f3efbc8a8645a4156646f3c2da3d8200719e5ecb257b329a2a4"
+ },
+ {
+  "game_id": "r005-s1",
+  "seed": 1,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Zafiren Tidewings"
+  ],
+  "score": {
+   "A": 102,
+   "B": 77
+  },
+  "trace_hash": "062b92ac7bc72d0563927d68b0f6a22b6867f3b065c30423df0571dc77f00755",
+  "state_hash": "ecf51fb3890b0ae7e1e8e3a54bb6908f26688bbd5fb060b5711aaffef5a6c7d4",
+  "config_digest": "b0d8aeb2af3030472c7fe0ac61925114bf18d002466d5c0749f54557723c952b"
+ },
+ {
+  "game_id": "r005-s2",
+  "seed": 2,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Zafiren Tidewings"
+  ],
+  "score": {
+   "A": 150,
+   "B": 52
+  },
+  "trace_hash": "bb810847a8eaf003946df54eecc1ffe7e2e49a73395fc6c40df9f7de680d84c3",
+  "state_hash": "6006b25e7dc6f870170d4145b5fc022861b38a1a86ca41e15c9c45ab7d5976a6",
+  "config_digest": "b0d8aeb2af3030472c7fe0ac61925114bf18d002466d5c0749f54557723c952b"
+ },
+ {
+  "game_id": "r006-s1",
+  "seed": 1,
+  "teams": [
+   "Ursiria 65ers",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 83,
+   "B": 73
+  },
+  "trace_hash": "8b72d887c4b8ec75bfa3612a5254aa3c406878248de139f57d748516f28ab9f6",
+  "state_hash": "388c77f11937bdc1fd6251b496f4b44d02ce0971d68a888e60efa41d88018edb",
+  "config_digest": "f858b31895b79537c875ac18488dc0d9144ef1f4d7e522b6c365308fa1628c11"
+ },
+ {
+  "game_id": "r006-s2",
+  "seed": 2,
+  "teams": [
+   "Ursiria 65ers",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 85,
+   "B": 98
+  },
+  "trace_hash": "5a38136df482b9f67a66f1d3ad90d9154402555b182b92ae8d09e0856424110a",
+  "state_hash": "86295c676d526ab0016295c40b800c59cdbe7c7074c59a99f127c2d7e0592c16",
+  "config_digest": "f858b31895b79537c875ac18488dc0d9144ef1f4d7e522b6c365308fa1628c11"
+ },
+ {
+  "game_id": "r007-s1",
+  "seed": 1,
+  "teams": [
+   "Bryjeer Flame Devils",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 100,
+   "B": 81
+  },
+  "trace_hash": "798509de6c54b0cba1c28be587bb07c88e44947a4778681f52296a72724b89ce",
+  "state_hash": "003491afa38df6c83778b8dd83d6f9d6807a0e725abdab6e47c732677f5360c6",
+  "config_digest": "b5c96fc821f3c982d0a3e9bdea076ceebcb2c4255343739678ec23eff78714f0"
+ },
+ {
+  "game_id": "r007-s2",
+  "seed": 2,
+  "teams": [
+   "Bryjeer Flame Devils",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 121,
+   "B": 54
+  },
+  "trace_hash": "8c5826b10f839f828a74af860a67b7cc4c496b80e112a409e4229e6e5b9c2c58",
+  "state_hash": "77fbc003d3b450904558f47ffbc8d92b55ae1191d9d79122f9c842a91598799c",
+  "config_digest": "b5c96fc821f3c982d0a3e9bdea076ceebcb2c4255343739678ec23eff78714f0"
+ },
+ {
+  "game_id": "r008-s1",
+  "seed": 1,
+  "teams": [
+   "Lykessia Wolverines",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 82,
+   "B": 80
+  },
+  "trace_hash": "19481e11c5a469dd4481fc2b38e26997b189f0cd44e8cc77e52ff8ec1acaa559",
+  "state_hash": "7a0fd7b0d247885d8e57f513353da1ad288643018a25800395888399b2ed5341",
+  "config_digest": "4ca6f6577e1fc18fb657c0a2ab36b28478af39f999df59c9ad1f791a929753c2"
+ },
+ {
+  "game_id": "r008-s2",
+  "seed": 2,
+  "teams": [
+   "Lykessia Wolverines",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 82,
+   "B": 95
+  },
+  "trace_hash": "d9fa528bb1b420aac79d89f2fdc72ca9ff8f53b30d600830862b822cb7f8c8c6",
+  "state_hash": "fc2442e60d74e92155dc5d8a4a88af75097ce72398d5554400b545f7e26a8706",
+  "config_digest": "4ca6f6577e1fc18fb657c0a2ab36b28478af39f999df59c9ad1f791a929753c2"
+ },
+ {
+  "game_id": "r009-s1",
+  "seed": 1,
+  "teams": [
+   "Kalundu Shockwave",
+   "Mbuya \u00cfmu Moonhawks"
+  ],
+  "score": {
+   "A": 80,
+   "B": 73
+  },
+  "trace_hash": "1857b2a3fdb22bce78795be943cbf61a7c4e81f20751a0bee215a477c8b1c62a",
+  "state_hash": "6aba32e186ac604c774d67a8aaab816f53eb7c0f8a44727f3206223202c4a682",
+  "config_digest": "ce5beada0f775194fa15e3a0435b58730417004174b757ecd058e20e9e161eab"
+ },
+ {
+  "game_id": "r009-s2",
+  "seed": 2,
+  "teams": [
+   "Kalundu Shockwave",
+   "Mbuya \u00cfmu Moonhawks"
+  ],
+  "score": {
+   "A": 82,
+   "B": 104
+  },
+  "trace_hash": "ae9ec842b695b7c89330c54be788719d2c1bd1048a17f674ce47773014e6a235",
+  "state_hash": "f01cf42555c7b3e410217ddb87f72f053df7f50550487f95b12bce71bab4c4e4",
+  "config_digest": "ce5beada0f775194fa15e3a0435b58730417004174b757ecd058e20e9e161eab"
+ },
+ {
+  "game_id": "r010-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Marauders",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 102,
+   "B": 91
+  },
+  "trace_hash": "92e34c59858a4d6a1714f6814f858d68b38ec3ac973264338f94ba23639aab83",
+  "state_hash": "bf06913a541f24e03fb920ab852b57a465d47e93b37bfed4e5943d625af14deb",
+  "config_digest": "3cc84dd3e41e90113bafc6f10a42d7234e3ede7ed2c1ffc2db18470871c6175b"
+ },
+ {
+  "game_id": "r010-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Marauders",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 92,
+   "B": 85
+  },
+  "trace_hash": "e97e3a73323fe508e7dba29a586381d36b313a2eb5ea32169f5df070f91a6f3f",
+  "state_hash": "91bf7d072b8a1d5a492adc6e4d0c80126b45dccb6624ad9e4e541b2571f0296d",
+  "config_digest": "3cc84dd3e41e90113bafc6f10a42d7234e3ede7ed2c1ffc2db18470871c6175b"
+ },
+ {
+  "game_id": "r011-s1",
+  "seed": 1,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 69,
+   "B": 64
+  },
+  "trace_hash": "d033a0450b8202da32a8a760f87b0c1bb7ad9adaa83b9a87ebd55be2918058bb",
+  "state_hash": "5031da8da04b5dda7862f9d73a24e354a3e3b85920f7fe1639779b45f50114bc",
+  "config_digest": "492f137df7e0600b431e2347999eba119c969f876f116a28f03262e46429ee2f"
+ },
+ {
+  "game_id": "r011-s2",
+  "seed": 2,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 87,
+   "B": 82
+  },
+  "trace_hash": "1e47a0eae55304fee9b7a9e1d5941c9a4a8c6f83f389b0c84db13ca028d23cc6",
+  "state_hash": "f6f2aa2b0aeedef66c0d5744eeec45fb59f71f8dc0fbc7fff24c1cdaa8ec00ff",
+  "config_digest": "492f137df7e0600b431e2347999eba119c969f876f116a28f03262e46429ee2f"
+ },
+ {
+  "game_id": "r012-s1",
+  "seed": 1,
+  "teams": [
+   "Hina\u2019sola Hunters",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 102,
+   "B": 79
+  },
+  "trace_hash": "3217841a7a0482f44be1ddbe77e327d2e92ef5ad4bbdef3764b4d7ca890be683",
+  "state_hash": "5c798ea1f06a0586cbc7f7a630d50663ddba6fa3ee6fa28cb7bf32d7589bbd6c",
+  "config_digest": "17070c9e3b5aec3abe3fa0dd943ff6805c0ecb0c248f44aaea8b1009c0c26651"
+ },
+ {
+  "game_id": "r012-s2",
+  "seed": 2,
+  "teams": [
+   "Hina\u2019sola Hunters",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 69,
+   "B": 116
+  },
+  "trace_hash": "19c71916057f5735a7cf0401c0cb7de7397095ad3b5cfaaf96d3c99dbfc7eb00",
+  "state_hash": "ceef545f213ff31703835a33f4c0f72965dfbb0395e18f5c254b5448abe9320b",
+  "config_digest": "17070c9e3b5aec3abe3fa0dd943ff6805c0ecb0c248f44aaea8b1009c0c26651"
+ },
+ {
+  "game_id": "r013-s1",
+  "seed": 1,
+  "teams": [
+   "Ashkara Ignivars",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 79,
+   "B": 121
+  },
+  "trace_hash": "e89365232e4e57748299903d32d0b88d5076d6562ff388b5be903f0cde89a357",
+  "state_hash": "4adec8dcec62e43a5af2c9bb2a3fc251f5d5506ae0968d2e0fb1c70b5016ba19",
+  "config_digest": "7fd5a781e359fc95a972d411a7872bff45c43ba4431e0ae219a49bfd7763361f"
+ },
+ {
+  "game_id": "r013-s2",
+  "seed": 2,
+  "teams": [
+   "Ashkara Ignivars",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 103,
+   "B": 130
+  },
+  "trace_hash": "bee1cc24f0e78628f13c049daed0ceca21bc59aa49d3ebef1cc29688a32eace6",
+  "state_hash": "2900ecaf3dd4a86ccfda58d4a756069301d48470076b10370cbbc683bdfad766",
+  "config_digest": "7fd5a781e359fc95a972d411a7872bff45c43ba4431e0ae219a49bfd7763361f"
+ },
+ {
+  "game_id": "r014-s1",
+  "seed": 1,
+  "teams": [
+   "Ndumba Specters",
+   "Ala Marauders"
+  ],
+  "score": {
+   "A": 49,
+   "B": 129
+  },
+  "trace_hash": "00104b7545270672248d9a18c5cd80df31311cbf8cdd2ea92ce05b4f7744220c",
+  "state_hash": "c2e8442dfa03658644b2b3d15e0dee86b76783fa522b6f9af173deaa33478741",
+  "config_digest": "615435657256b9f49acf9890df65f9485598120353ea7a12c4f7e5b494df2ed1"
+ },
+ {
+  "game_id": "r014-s2",
+  "seed": 2,
+  "teams": [
+   "Ndumba Specters",
+   "Ala Marauders"
+  ],
+  "score": {
+   "A": 55,
+   "B": 94
+  },
+  "trace_hash": "77d02ccb2a612b4bb6aee775328c171b12b8b763d302fdc25830aea955dba9a3",
+  "state_hash": "c5dd5c6c3ad8169ec8338f139abd521e6fd9393639f3a80d881d1331661b1e6d",
+  "config_digest": "615435657256b9f49acf9890df65f9485598120353ea7a12c4f7e5b494df2ed1"
+ },
+ {
+  "game_id": "r015-s1",
+  "seed": 1,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 75,
+   "B": 88
+  },
+  "trace_hash": "eab0d026f54f6ca087915099d3f3ab1c62a3edc9da38f6d0e84e266aa4693b34",
+  "state_hash": "0c7ddb92f86c3b8b0ba0e163ca7c4f3f39cd0bc80f17999e00187c88fb984bdf",
+  "config_digest": "aab1c08d0b8dc9c2ce157f0a2d17c1cd778bc3f3d09dd0c09e9d4f596a9d2067"
+ },
+ {
+  "game_id": "r015-s2",
+  "seed": 2,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 72,
+   "B": 95
+  },
+  "trace_hash": "07aabe9851bef5e9a01622b933a20753e1f51f8a53c2bcc05c3e282e54123fbf",
+  "state_hash": "2054d10800016c65b91070e207d968df571b665c00d342813e724b034bf9ef8b",
+  "config_digest": "aab1c08d0b8dc9c2ce157f0a2d17c1cd778bc3f3d09dd0c09e9d4f596a9d2067"
+ },
+ {
+  "game_id": "r016-s1",
+  "seed": 1,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Garahviq Immortals"
+  ],
+  "score": {
+   "A": 69,
+   "B": 100
+  },
+  "trace_hash": "fd0ec7756a47946e565f7f9afa012b89d60e9e0dd62ed628db8e06bc0bc8b993",
+  "state_hash": "68a48a05f4e2e0d5d8752dac35c1456aea1d49926871964dc57e7295c8fef1ff",
+  "config_digest": "111b06d318909c787bdd036f8b988c142c6c6019762a75f52b93282747709c1d"
+ },
+ {
+  "game_id": "r016-s2",
+  "seed": 2,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Garahviq Immortals"
+  ],
+  "score": {
+   "A": 66,
+   "B": 102
+  },
+  "trace_hash": "b03e993eaee136c03c3f0e4ac69247a6a34c374f5f3b2bbd620cd96973c4c622",
+  "state_hash": "23b2f8c43215c6f74814ba9cb4a168095ed6e3076aa578067dee73fa0b3038a3",
+  "config_digest": "111b06d318909c787bdd036f8b988c142c6c6019762a75f52b93282747709c1d"
+ },
+ {
+  "game_id": "r017-s1",
+  "seed": 1,
+  "teams": [
+   "Priya Arpaqu",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 70,
+   "B": 86
+  },
+  "trace_hash": "4e3c3eeffecb8e01302e9b07da77957ea4ef7e79f95965b877003da0388bd06f",
+  "state_hash": "6b4995492948041ca1ff729ce555178b3de7855c6f8e17fc43029974d2e31bd3",
+  "config_digest": "0cafd55a1f0b104ee2675440df405b93457fc85979bd888a62a336815bbe1c93"
+ },
+ {
+  "game_id": "r017-s2",
+  "seed": 2,
+  "teams": [
+   "Priya Arpaqu",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 115,
+   "B": 91
+  },
+  "trace_hash": "f7e88a7e0b5ce7cf69e6da7ddbaa06bdd9f214026e30d2609b84244e43e0f54b",
+  "state_hash": "3b4a18f9d77da2629ced47404ecb0390eebb75ca9256015d586e804d412b81c8",
+  "config_digest": "0cafd55a1f0b104ee2675440df405b93457fc85979bd888a62a336815bbe1c93"
+ },
+ {
+  "game_id": "r018-s1",
+  "seed": 1,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 82,
+   "B": 68
+  },
+  "trace_hash": "f0b3e11855c7b3155312939e6c16d90af58794a8872aa831e5e5e6f20f0f3d90",
+  "state_hash": "05a67bbdf8362763b31bdd146f9c5594cd01859c17e2f588f7eb50e2db1033b1",
+  "config_digest": "5c04b4aaafad85e2ec45f7e4f7dda264499a3fa5513889a9e7397823aebec3bf"
+ },
+ {
+  "game_id": "r018-s2",
+  "seed": 2,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 94,
+   "B": 52
+  },
+  "trace_hash": "0ecdcfabe775afced3cfe6592184fb0da974a9d27777461bc58a83c952ec149d",
+  "state_hash": "9cbf16180793f2d3899de2bd94180282409d3c7ff6c087bfcdf1a58d9e83d930",
+  "config_digest": "5c04b4aaafad85e2ec45f7e4f7dda264499a3fa5513889a9e7397823aebec3bf"
+ },
+ {
+  "game_id": "r019-s1",
+  "seed": 1,
+  "teams": [
+   "Xenar Ignite",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 117,
+   "B": 81
+  },
+  "trace_hash": "c19986f7cdec0b43384af42c5fe5ed52803cad3b58e475f5535a24cfbedfa5f1",
+  "state_hash": "c734c636a890528c15fe5fc63af731721f0420cb7c4649850f6e5ba0284fa97d",
+  "config_digest": "2aabde406dddf77b1983333dbc369ddae25d13f0b587c3c3b55fff1d91a44d5f"
+ },
+ {
+  "game_id": "r019-s2",
+  "seed": 2,
+  "teams": [
+   "Xenar Ignite",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 112,
+   "B": 71
+  },
+  "trace_hash": "cd3a0a60b003de15ef42ce540dadb8e900662d250c6ce8f2c8613d3bd2a54e97",
+  "state_hash": "c5a86b4404d2ee9a1724e5b679ed4ee7d493ac0263d2d3d1d83958afb18fe4e5",
+  "config_digest": "2aabde406dddf77b1983333dbc369ddae25d13f0b587c3c3b55fff1d91a44d5f"
+ },
+ {
+  "game_id": "r020-s1",
+  "seed": 1,
+  "teams": [
+   "Kalundu Shockwave",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 70,
+   "B": 115
+  },
+  "trace_hash": "60c83cc6776d8e1a74cc24e62033b2f828c6ba59340efb8527ae6587def6e223",
+  "state_hash": "6b33cc1122b35ab974b0da5ac29f25ed5d44d13c9e0e1460a7240e61778434f7",
+  "config_digest": "412ebbb367495d0dc8a15f8e2fa331381f47d7331f32c5313e5d5956aad8c245"
+ },
+ {
+  "game_id": "r020-s2",
+  "seed": 2,
+  "teams": [
+   "Kalundu Shockwave",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 60,
+   "B": 105
+  },
+  "trace_hash": "fa639470f7f5e35c50887d66232e90187e1a48a5c5854ac6c387011e0d1b1046",
+  "state_hash": "f1dc6e6a56f0dd143d4b624c4505cb8cb1593f20f6259ffa909361bf17bdf61d",
+  "config_digest": "412ebbb367495d0dc8a15f8e2fa331381f47d7331f32c5313e5d5956aad8c245"
+ },
+ {
+  "game_id": "r021-s1",
+  "seed": 1,
+  "teams": [
+   "Wibatu Rangers",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 108,
+   "B": 103
+  },
+  "trace_hash": "95692ee9b61eedbd3caf92f59bd3b3cb9ba2822448aac800ca0967489b747820",
+  "state_hash": "a79f7df4a7398a4e77b2b79529ec1549cc6b5c75f32b8192437f44061efc6296",
+  "config_digest": "f716224b83365e5f46389ebe5b4af54cd4e35220ef5f5c672041bb054e2a26c9"
+ },
+ {
+  "game_id": "r021-s2",
+  "seed": 2,
+  "teams": [
+   "Wibatu Rangers",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 113,
+   "B": 88
+  },
+  "trace_hash": "826bc0ddce59ad29bac61eb70e59ba56508e739630df8b99ded68b4207eefdcc",
+  "state_hash": "30704b7c5659b7f37a5437f3ca38bf0b77c70d06ed2d4139086fc15f0ad636f1",
+  "config_digest": "f716224b83365e5f46389ebe5b4af54cd4e35220ef5f5c672041bb054e2a26c9"
+ },
+ {
+  "game_id": "r022-s1",
+  "seed": 1,
+  "teams": [
+   "Nuk\u2019yl Chiefs",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 81,
+   "B": 82
+  },
+  "trace_hash": "47cb2b6a5addca137a7cd2014bc50a063ebdc8c5e7af192ed28ed101f9c6c61e",
+  "state_hash": "cab7778e196722cdd03b65aa088b5f970e12751d504fdda4d3d2aa83dc983acb",
+  "config_digest": "75b03c4531b8950775abe2e74b47c7091e358b0ace6c3aabf63f715128fdf912"
+ },
+ {
+  "game_id": "r022-s2",
+  "seed": 2,
+  "teams": [
+   "Nuk\u2019yl Chiefs",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 82,
+   "B": 86
+  },
+  "trace_hash": "5445539d463596e1a2b3485e28d8de129c8e05854ca0e8969537d4d54c49fb6b",
+  "state_hash": "346c70c92b708cc045e19943f59beffc5bda530b713d6dc56650ea3c1184ae5f",
+  "config_digest": "75b03c4531b8950775abe2e74b47c7091e358b0ace6c3aabf63f715128fdf912"
+ },
+ {
+  "game_id": "r023-s1",
+  "seed": 1,
+  "teams": [
+   "Zafiren Tidewings",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 97,
+   "B": 89
+  },
+  "trace_hash": "ce21a6cbb7a5de3cfb75f52a0e879290ec1d1337b454bf0b1b0955c523aaecda",
+  "state_hash": "305f1a7e98c936d957df45c8929e37da7fc163ee33a53a0eff5327cc27b08490",
+  "config_digest": "0a93d6fcade3d4727bf637c53334a668a22177946700a3e3b350c928d432e9f7"
+ },
+ {
+  "game_id": "r023-s2",
+  "seed": 2,
+  "teams": [
+   "Zafiren Tidewings",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 91,
+   "B": 66
+  },
+  "trace_hash": "e85f59a9e148f8c66dee08c4535b48dd6c0a0e01ea8129c1cf78f071b4730122",
+  "state_hash": "2b43049245cd3ee9f613330c4cbe79ff80ccb1619a54d904b6f5f8cc94b1d721",
+  "config_digest": "0a93d6fcade3d4727bf637c53334a668a22177946700a3e3b350c928d432e9f7"
+ },
+ {
+  "game_id": "r024-s1",
+  "seed": 1,
+  "teams": [
+   "Ursiria 65ers",
+   "Kasuf Bloodravens"
+  ],
+  "score": {
+   "A": 109,
+   "B": 78
+  },
+  "trace_hash": "d79c7b1b8796af8f8a131fc3ed0fcb57ff0ad6830cd2a4092102f8bad79450fb",
+  "state_hash": "98f31a02e3908135e29043749d9c099bde5aea88e0d842bf491a248e5e690a35",
+  "config_digest": "fb4aab58bbf9347b9c55c6e89cf15ef298e9e58ad097a7fd3316925dad843350"
+ },
+ {
+  "game_id": "r024-s2",
+  "seed": 2,
+  "teams": [
+   "Ursiria 65ers",
+   "Kasuf Bloodravens"
+  ],
+  "score": {
+   "A": 90,
+   "B": 105
+  },
+  "trace_hash": "8e8be2706d1fffd67cffb7aeba45b231826a366897e121083c3942dfa534c3d6",
+  "state_hash": "658a312edc787ad9de37d8e0a56d09c7df98ccffcbc55f15c5c4a017d67ec5ee",
+  "config_digest": "fb4aab58bbf9347b9c55c6e89cf15ef298e9e58ad097a7fd3316925dad843350"
+ },
+ {
+  "game_id": "r025-s1",
+  "seed": 1,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 111,
+   "B": 88
+  },
+  "trace_hash": "3ef1e064cb21420bac04d62339fb8442032deed3aa939e2443e94ae895fd7c73",
+  "state_hash": "42907871b649d3629f31b80a4528496a3b7c5c731b9d5f385b4e2adfea0fd3e0",
+  "config_digest": "8b8d5508dccdce7939d6c61b4fd04f7a4107d5ea5e7565b5de1594b67439e83d"
+ },
+ {
+  "game_id": "r025-s2",
+  "seed": 2,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 103,
+   "B": 108
+  },
+  "trace_hash": "9206ac45024e015cf206c75ba9cddcc2c6789604fd9311e227a605769bf995f4",
+  "state_hash": "6e637dd017eecffe51b8c30739d8df0ed26abee04e3ad00bffb0fa2b81e0fd87",
+  "config_digest": "8b8d5508dccdce7939d6c61b4fd04f7a4107d5ea5e7565b5de1594b67439e83d"
+ },
+ {
+  "game_id": "r026-s1",
+  "seed": 1,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 44,
+   "B": 109
+  },
+  "trace_hash": "f16cd91f71a0b16ff706c019debb1b2d67ccd66da3df34d4a6f3d18f349fbacf",
+  "state_hash": "833cf738f42450dde8ed70e3251e932669c20e4da54a6f35a88f9bf9915c03bd",
+  "config_digest": "3c82add4f1a14c840850b4a19a2cee64086670965e6969adae0045ab61b2a809"
+ },
+ {
+  "game_id": "r026-s2",
+  "seed": 2,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 55,
+   "B": 95
+  },
+  "trace_hash": "a123453b5ef879c3c8ad2a4e5d31267cc9672614e546c9aa0ec1c1cc45720902",
+  "state_hash": "672b8a406bea3ae3f99c1c452354d94622ae254f5b3dda0ace98c2b553da77fb",
+  "config_digest": "3c82add4f1a14c840850b4a19a2cee64086670965e6969adae0045ab61b2a809"
+ },
+ {
+  "game_id": "r027-s1",
+  "seed": 1,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Wibatu Rangers"
+  ],
+  "score": {
+   "A": 115,
+   "B": 56
+  },
+  "trace_hash": "932080a8704801b2ca6ee0ad757d74bb621cf8f3b9a7c30785cdc9ba135cc753",
+  "state_hash": "e89f659cb3a9a35eac3de6f1bd0de4c6de486eae8dc53b41203cc4f4f0d02c07",
+  "config_digest": "cfb20b6d08127662c11032846dd69e7815f2fda8aa515d29c7066d715ba88090"
+ },
+ {
+  "game_id": "r027-s2",
+  "seed": 2,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Wibatu Rangers"
+  ],
+  "score": {
+   "A": 104,
+   "B": 78
+  },
+  "trace_hash": "bc6659d62bfced5e91c30caabe8c17d067411743c843744c247d7b7c57058ea2",
+  "state_hash": "bf5f5e3fc90ee9a0014923db56a3ec75ebefd6c54623bc1566c078df262af165",
+  "config_digest": "cfb20b6d08127662c11032846dd69e7815f2fda8aa515d29c7066d715ba88090"
+ },
+ {
+  "game_id": "r028-s1",
+  "seed": 1,
+  "teams": [
+   "Bryjeer Flame Devils",
+   "Ala Marauders"
+  ],
+  "score": {
+   "A": 74,
+   "B": 125
+  },
+  "trace_hash": "bbeb87a4a5cf05a105fa6f7b2cbdcb6ddb849134a45d118c78de012197d08d1f",
+  "state_hash": "cc2c2503c35aa15f3405db98155b1395052bf6894318ab7b1c9e6dd3c9bf597a",
+  "config_digest": "7fb97e017de98c24aff71800816737dae0cd4fb59ef28c4a1ec19beae38390dd"
+ },
+ {
+  "game_id": "r028-s2",
+  "seed": 2,
+  "teams": [
+   "Bryjeer Flame Devils",
+   "Ala Marauders"
+  ],
+  "score": {
+   "A": 77,
+   "B": 86
+  },
+  "trace_hash": "a86e15b05c64a2467e4626ded0532c4cdfbe8e538eb59fe7883360dae9b9497a",
+  "state_hash": "d14f419925dc6020a4b999c90e2cea2a5c9310173a6098515537c424eb6cdd9e",
+  "config_digest": "7fb97e017de98c24aff71800816737dae0cd4fb59ef28c4a1ec19beae38390dd"
+ },
+ {
+  "game_id": "r029-s1",
+  "seed": 1,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 96,
+   "B": 71
+  },
+  "trace_hash": "28683e80e31c075bbae42f7d373ce560f6a0cba3e6e709bde77b1eb592ac5fb2",
+  "state_hash": "ceebb6af70d947a05bac5264ab7dfad13a0ae7fbd7fa6a68b94a8a60dd81a2a9",
+  "config_digest": "bccadd9fec628b8a8c1ced2b9514e4f7ec0f30eda73951bb64c95bb4f2b52e4d"
+ },
+ {
+  "game_id": "r029-s2",
+  "seed": 2,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 84,
+   "B": 53
+  },
+  "trace_hash": "9768c531b628ec4c08adef8957608d11f2a799117dfc374077b64d0f630ae637",
+  "state_hash": "f6d3e7902cec1404cc9f2444ce6133651c69843c19129b63a97e535dd5d21604",
+  "config_digest": "bccadd9fec628b8a8c1ced2b9514e4f7ec0f30eda73951bb64c95bb4f2b52e4d"
+ },
+ {
+  "game_id": "r030-s1",
+  "seed": 1,
+  "teams": [
+   "Garvian Guardians",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 85,
+   "B": 111
+  },
+  "trace_hash": "a9757bb2f458a172f755920a526b2b55feff927c4509a54491d863de95a951db",
+  "state_hash": "a633f09b6c9bb97d5808f10da8b1a3b4e42ed8e74d0e22f3e34d07e7a61c5d1e",
+  "config_digest": "4576b2d2de94af5ac5cc674d68ab012c56d3a96f76d70ba38a03ed38ed3c83e2"
+ },
+ {
+  "game_id": "r030-s2",
+  "seed": 2,
+  "teams": [
+   "Garvian Guardians",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 68,
+   "B": 74
+  },
+  "trace_hash": "055cf6ebb21850ff43fdca394244f1e6f7d866449cfed744fd63d278a3d830f2",
+  "state_hash": "f175f584be47ed862bc7860607742657e3f61deac6d17c6a157ff5c1e5c564cd",
+  "config_digest": "4576b2d2de94af5ac5cc674d68ab012c56d3a96f76d70ba38a03ed38ed3c83e2"
+ },
+ {
+  "game_id": "r031-s1",
+  "seed": 1,
+  "teams": [
+   "Garahviq Immortals",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 93,
+   "B": 109
+  },
+  "trace_hash": "6b488704ae365f15ca278a3a25ebe863ce3bb4657e5dbca34ae8fb4221890093",
+  "state_hash": "d39d319d65795541d0e2ec14c04f923b19c6ed269de7da5f1b1c099112007a94",
+  "config_digest": "ada8bcaba623cdf12dec0c6b42dc0ce3aab2322d305f43be59e76d5db0bd77d2"
+ },
+ {
+  "game_id": "r031-s2",
+  "seed": 2,
+  "teams": [
+   "Garahviq Immortals",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 89,
+   "B": 73
+  },
+  "trace_hash": "85a29765bfa21836fbe07102d4ac3c9ff62bd19a47354e386df15a80bb76b7b2",
+  "state_hash": "aabaa959894c66fb4817c0a14d4d711afe1fe458f5aa9acc6097ad687a6ce72a",
+  "config_digest": "ada8bcaba623cdf12dec0c6b42dc0ce3aab2322d305f43be59e76d5db0bd77d2"
+ },
+ {
+  "game_id": "r032-s1",
+  "seed": 1,
+  "teams": [
+   "G\u2019Yanka Vanagu",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 98,
+   "B": 91
+  },
+  "trace_hash": "3d6cbde256d98ce07d93a697533437e67d663b807272f8d671a836dc4f9b1e63",
+  "state_hash": "8eda6cc5056eb8694ae90c6121d4c7675b6a23116ed6923d0d7a16ffa5745848",
+  "config_digest": "f12e4e493c540aec4770c84d2b5fd57f4156b88225865d0b28ab07b7a5fb0cc5"
+ },
+ {
+  "game_id": "r032-s2",
+  "seed": 2,
+  "teams": [
+   "G\u2019Yanka Vanagu",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 92,
+   "B": 67
+  },
+  "trace_hash": "7d33f8400a8a8c46d884493c36c03f8f278d4bbeba5536752c2a685d80903565",
+  "state_hash": "b9bc536faecde6407bcf08987e8414310c01398e6cbc03b8a0fab3d6a615db95",
+  "config_digest": "f12e4e493c540aec4770c84d2b5fd57f4156b88225865d0b28ab07b7a5fb0cc5"
+ },
+ {
+  "game_id": "r033-s1",
+  "seed": 1,
+  "teams": [
+   "Ursiria 65ers",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 99,
+   "B": 61
+  },
+  "trace_hash": "9417e00446ed48279045fe8a8a14e1c69774a5129cb4b20286b53a13286681a4",
+  "state_hash": "bbe96a2ced67bd16e12faddfcac86fa986fa50c2bce9d9d79a7fdcf828bfa196",
+  "config_digest": "2e1d85cc5a2150cc65fafbf12f11e3b99f3cae4292346eaad7bafb4b810744e7"
+ },
+ {
+  "game_id": "r033-s2",
+  "seed": 2,
+  "teams": [
+   "Ursiria 65ers",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 77,
+   "B": 64
+  },
+  "trace_hash": "47e8ff196fd0f0f97dbfb959b4faa7e99eac3987f4331b381295d1cd85a55b98",
+  "state_hash": "6fdbf1fdfbdcae521a04b32c6ad0b17546ddd07e02e22243b2e9780259718db2",
+  "config_digest": "2e1d85cc5a2150cc65fafbf12f11e3b99f3cae4292346eaad7bafb4b810744e7"
+ },
+ {
+  "game_id": "r034-s1",
+  "seed": 1,
+  "teams": [
+   "Priya Arpaqu",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 88,
+   "B": 87
+  },
+  "trace_hash": "3f07fdbb56fa39411f59d8b0771fbf4308021bc661e8f29c0a5d91bb1e05362a",
+  "state_hash": "a178a3aefb1dec28fc49599831798bf3ef0782438aa6e5459592b6538f27d157",
+  "config_digest": "2054cb6517232b5f2105803ee023d2b5072f9c6f874c06bf23b4f16c74856183"
+ },
+ {
+  "game_id": "r034-s2",
+  "seed": 2,
+  "teams": [
+   "Priya Arpaqu",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 70,
+   "B": 100
+  },
+  "trace_hash": "407bd0777090b90f48af3b5c2e993d4f90fc01bfa2e29f2dd3921af634cb4109",
+  "state_hash": "32d26d240c0af6cefb1ccbcce45ba9e8a4bf4241fd37a3f4d51ef6c243de4b6c",
+  "config_digest": "2054cb6517232b5f2105803ee023d2b5072f9c6f874c06bf23b4f16c74856183"
+ },
+ {
+  "game_id": "r035-s1",
+  "seed": 1,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 67,
+   "B": 135
+  },
+  "trace_hash": "a0dba9b469ad972fef03341d615d0415c367a1e52b054ddb6228adb486cadf03",
+  "state_hash": "62861fd7514cc43b7a5ebf399a75b5831bcaada2a850d166b8bea26ad7ef3371",
+  "config_digest": "5ae2d6d4aeac52fdf49e733eba31d09e8f3c42bec0c0d4b2265d096fecc53aec"
+ },
+ {
+  "game_id": "r035-s2",
+  "seed": 2,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 74,
+   "B": 104
+  },
+  "trace_hash": "b9a3b185dc3061e6ac69e94abbfaccc61cbd5353acf7a650d4eaecf78e203ee5",
+  "state_hash": "6d5bfa080189d2d28e7d0829ce0e425050f963488b30e811b7cc8a9014a2a375",
+  "config_digest": "5ae2d6d4aeac52fdf49e733eba31d09e8f3c42bec0c0d4b2265d096fecc53aec"
+ },
+ {
+  "game_id": "r036-s1",
+  "seed": 1,
+  "teams": [
+   "Ndumba Specters",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 75,
+   "B": 112
+  },
+  "trace_hash": "e75505f0e6df66035ba8e7b7da0511838a705d27111b144cebdcac7085594447",
+  "state_hash": "b335fa06a810b951a00ebcce2a4166ca44c607c1ccc64c59dcd5859eecbe5eff",
+  "config_digest": "29e70d87eafc978912e226de2c26939bc1a4970087f0d981222e52e599a4ecef"
+ },
+ {
+  "game_id": "r036-s2",
+  "seed": 2,
+  "teams": [
+   "Ndumba Specters",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 102,
+   "B": 86
+  },
+  "trace_hash": "c3cbb664b8999588550e5b2ee15f80236206df1c7cda72ef6ce08b064f3b2d59",
+  "state_hash": "1d5dc0b010a322e5b06411bf32e7076c747b0cf38a2cff78c6abe5de3131b2e7",
+  "config_digest": "29e70d87eafc978912e226de2c26939bc1a4970087f0d981222e52e599a4ecef"
+ },
+ {
+  "game_id": "r037-s1",
+  "seed": 1,
+  "teams": [
+   "Khemara Sunscourge",
+   "Kasuf Bloodravens"
+  ],
+  "score": {
+   "A": 76,
+   "B": 141
+  },
+  "trace_hash": "f216bd13ce4efa94ba864b8947b220e4f54c832488227b45a49419661f091bb8",
+  "state_hash": "f4480eadc33d6532b10a875c68e20575577f1cbbe130925f62a6a1a073fe62af",
+  "config_digest": "733422127f594ad99fbc8a5d73c669d74d5d1cd39180cea70d8479c934d3a76e"
+ },
+ {
+  "game_id": "r037-s2",
+  "seed": 2,
+  "teams": [
+   "Khemara Sunscourge",
+   "Kasuf Bloodravens"
+  ],
+  "score": {
+   "A": 67,
+   "B": 127
+  },
+  "trace_hash": "7813d4e3e187821d235d23c4addcf6103da4a6941ba963eaaf60a69aac8e33a9",
+  "state_hash": "78756aef6e9acc9cc418e5b1d75e21654f7ab407e2f8a843e656d0af1ff2c684",
+  "config_digest": "733422127f594ad99fbc8a5d73c669d74d5d1cd39180cea70d8479c934d3a76e"
+ },
+ {
+  "game_id": "r038-s1",
+  "seed": 1,
+  "teams": [
+   "Zafiren Tidewings",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 112,
+   "B": 47
+  },
+  "trace_hash": "534af5906bfb21e8c76d0efc32991b1e08ebdf15765b9681502bce188e613a3b",
+  "state_hash": "3a80e932dd1e97c2002be2e6f599a959e46c28db4aed89e2d02c3f08d8a9bd3b",
+  "config_digest": "5e124a1c35058107cd681772d6dcfb41d9fc47baa0cc6d30622ba63ece3b0319"
+ },
+ {
+  "game_id": "r038-s2",
+  "seed": 2,
+  "teams": [
+   "Zafiren Tidewings",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 110,
+   "B": 91
+  },
+  "trace_hash": "f790faac1c9d0907990a0b7937fd9e93f30612b0b4ece7f8ba5bcdb39080e9c8",
+  "state_hash": "dd9205c13787c1808c71ac42ba44fe7257724b2231b7d6fb978aea5023c214ab",
+  "config_digest": "5e124a1c35058107cd681772d6dcfb41d9fc47baa0cc6d30622ba63ece3b0319"
+ },
+ {
+  "game_id": "r039-s1",
+  "seed": 1,
+  "teams": [
+   "Garvian Guardians",
+   "Garahviq Immortals"
+  ],
+  "score": {
+   "A": 87,
+   "B": 79
+  },
+  "trace_hash": "122e57bfcb1927f4dc7a3853bba5eea63b885b3bbf3f31c17ec5f11f1f6fb746",
+  "state_hash": "2741ca1f7b2726ddf827f3d9a5bc8f0622d75b1bbbe8aad4d089080f2d9e1faa",
+  "config_digest": "c53703e37a30c1b59c0b8c48ec11483459b5daf9898217fd782c44ee5aea9650"
+ },
+ {
+  "game_id": "r039-s2",
+  "seed": 2,
+  "teams": [
+   "Garvian Guardians",
+   "Garahviq Immortals"
+  ],
+  "score": {
+   "A": 120,
+   "B": 86
+  },
+  "trace_hash": "e2f561d41297faa7da81f9e1c3f53014fbc610e29b9341aa861739772c02bcf2",
+  "state_hash": "d623e1421971026c26913d7373f095ccc8a94c04ee7366931e7c03bf7f5c28ee",
+  "config_digest": "c53703e37a30c1b59c0b8c48ec11483459b5daf9898217fd782c44ee5aea9650"
+ },
+ {
+  "game_id": "r040-s1",
+  "seed": 1,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 124,
+   "B": 54
+  },
+  "trace_hash": "1cb3337bfc7c03d4717ff5dc5e150e0895b8a7cd4e79883243a0e911f7f6bb1b",
+  "state_hash": "61de2aa03260a48620f3b4d39087536fb2c44577067684c39353e9161eddc795",
+  "config_digest": "ca1e1619ef5db6b50ef3e1bc047c3a0f2066889f299152c0dcac6b02ae25a09f"
+ },
+ {
+  "game_id": "r040-s2",
+  "seed": 2,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 110,
+   "B": 94
+  },
+  "trace_hash": "96a5b3e5cddeac15ef05ba22dfc306d44621265317616ad9bae3f433296eb18d",
+  "state_hash": "fbcf82522fbc9c42f5632b9383e295b7396316e997b544e29f8430fbdde73fdb",
+  "config_digest": "ca1e1619ef5db6b50ef3e1bc047c3a0f2066889f299152c0dcac6b02ae25a09f"
+ },
+ {
+  "game_id": "r041-s1",
+  "seed": 1,
+  "teams": [
+   "Zafiren Tidewings",
+   "Wibatu Rangers"
+  ],
+  "score": {
+   "A": 94,
+   "B": 129
+  },
+  "trace_hash": "5c78653328b45a2fd5d0cc98a01b266976ac6dfaaba9ec34bea80aaeaec9cffd",
+  "state_hash": "e9c58ff8fb30fcdc690bc3c82bd97e5fa8eae1ac242b8c1eeb6277ca221a33c1",
+  "config_digest": "ca596d88b2b39fc0c00d0811f56fb803ba0cd39652617275a49cc722ca9f1705"
+ },
+ {
+  "game_id": "r041-s2",
+  "seed": 2,
+  "teams": [
+   "Zafiren Tidewings",
+   "Wibatu Rangers"
+  ],
+  "score": {
+   "A": 71,
+   "B": 79
+  },
+  "trace_hash": "cd23f935937b1442a6db8791c4844ff9b04e3cfc5cabd013f3543604f85b3f16",
+  "state_hash": "4dadf25b847654ebc9028238bb207de2062e9a2dc3f86fc4c20ea04425bf91d2",
+  "config_digest": "ca596d88b2b39fc0c00d0811f56fb803ba0cd39652617275a49cc722ca9f1705"
+ },
+ {
+  "game_id": "r042-s1",
+  "seed": 1,
+  "teams": [
+   "Bryjeer Flame Devils",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 82,
+   "B": 97
+  },
+  "trace_hash": "8425277dde7dd76d4b7ec743cbd8a2883ed1da30f0ca2b543edc35c58af4659c",
+  "state_hash": "8f9b2f7c451c233d8f6792c3da00b5d23efb0029899702ebbe6fc8d5fd951084",
+  "config_digest": "aebb1adf56786e16000ea3631c3997fdadc8914cdc66f12d18c718daeb0fe23a"
+ },
+ {
+  "game_id": "r042-s2",
+  "seed": 2,
+  "teams": [
+   "Bryjeer Flame Devils",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 111,
+   "B": 81
+  },
+  "trace_hash": "b2d67ff521b8f138b4ebf7208f66c09a16d4d7d4268d988f3cc2d37aea604ece",
+  "state_hash": "13dd3458fffa322709473fed95bdf916f7a1c695f31cea1f70b541f1759c2cb8",
+  "config_digest": "aebb1adf56786e16000ea3631c3997fdadc8914cdc66f12d18c718daeb0fe23a"
+ },
+ {
+  "game_id": "r043-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Marauders",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 94,
+   "B": 110
+  },
+  "trace_hash": "755014e1c9f5d07f0f21391703af620a20a1e4552542d4de0f6a58759c0247dc",
+  "state_hash": "0b7c21077163a535fa745e6d668e3ed0e9d9714617c60c1e9e5e071de8aac9ab",
+  "config_digest": "18420629fa1e4c287107f0bef97b1c7fd429f85ed9caeef7f101e0f2b8418c52"
+ },
+ {
+  "game_id": "r043-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Marauders",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 114,
+   "B": 53
+  },
+  "trace_hash": "080d5d3426fb5a782ce32c98503c916be83d2a5c4ad1df6aa93656ec47ea5e55",
+  "state_hash": "5395b8b13c9a171ede2eba672718d7365f1395fc4ac3c355ba53bb31d0bc7f5e",
+  "config_digest": "18420629fa1e4c287107f0bef97b1c7fd429f85ed9caeef7f101e0f2b8418c52"
+ },
+ {
+  "game_id": "r044-s1",
+  "seed": 1,
+  "teams": [
+   "D\u014dmyu Dominators",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 70,
+   "B": 86
+  },
+  "trace_hash": "aa1cf10bbf0e641671e48b0cf6e8ad2d93285146fcae9aeb7e9bb15069bada99",
+  "state_hash": "724dd4bd813ec5a5a8459db9730deaa34fb46b4bae6c93d5f0e9ff19621c0846",
+  "config_digest": "59e849198a1763e65e7fee19314293be00ea340977c3113640dda01e9119884b"
+ },
+ {
+  "game_id": "r044-s2",
+  "seed": 2,
+  "teams": [
+   "D\u014dmyu Dominators",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 56,
+   "B": 114
+  },
+  "trace_hash": "3fa0bbca62b7109981f4d3c1dc542bfc607f8a7bacab961f0e4d9c9e49b90059",
+  "state_hash": "847d0ce38481de424674554a3697ae1d070f22f1ce37d6b3d80d779bda56bb17",
+  "config_digest": "59e849198a1763e65e7fee19314293be00ea340977c3113640dda01e9119884b"
+ },
+ {
+  "game_id": "r045-s1",
+  "seed": 1,
+  "teams": [
+   "Priya Arpaqu",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 56,
+   "B": 101
+  },
+  "trace_hash": "ed19640b5d0b3512c1ddba5f382168d59cb988fd9e3eb62fa139ee12819b5146",
+  "state_hash": "e6a34b13a7b3ed6c27fec909e17ce9e99a93cc856636c93880f739179d7c36fb",
+  "config_digest": "9309d81b8b64c59b6bcc55c4b9342a7c1fd313ab3c1fd24a228462bfd3684227"
+ },
+ {
+  "game_id": "r045-s2",
+  "seed": 2,
+  "teams": [
+   "Priya Arpaqu",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 74,
+   "B": 83
+  },
+  "trace_hash": "95be3782f8f3d260a961d1d2f2ddb72cfbd0645a490940bc6e33c43762d3c11e",
+  "state_hash": "5b814ecbb5cebfd09e0131674fca7a47a7120824d5e232ac08f662510a29f82f",
+  "config_digest": "9309d81b8b64c59b6bcc55c4b9342a7c1fd313ab3c1fd24a228462bfd3684227"
+ },
+ {
+  "game_id": "r046-s1",
+  "seed": 1,
+  "teams": [
+   "Ndumba Specters",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 78,
+   "B": 109
+  },
+  "trace_hash": "f28c39dfe641375bea719af9bf7b5dcc074b963d6c7b6213bd0eb60fe105c445",
+  "state_hash": "f895c20cc16f5b73168698c38c93b80f7520755d49803072c868ea88af7424e2",
+  "config_digest": "a60352bc01916d312e40ed9bc596bce26c7948e7487a5c08daa873acea1e4912"
+ },
+ {
+  "game_id": "r046-s2",
+  "seed": 2,
+  "teams": [
+   "Ndumba Specters",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 78,
+   "B": 93
+  },
+  "trace_hash": "364fec35c7597d2650c8889b0ea7741cd770102f706eab8b965b5e8bcd6ce5b5",
+  "state_hash": "52de997c0530669aea72dbb931f51463040d5667c24b1741b9b6ad4ae835f5c5",
+  "config_digest": "a60352bc01916d312e40ed9bc596bce26c7948e7487a5c08daa873acea1e4912"
+ },
+ {
+  "game_id": "r047-s1",
+  "seed": 1,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Mbuya \u00cfmu Moonhawks"
+  ],
+  "score": {
+   "A": 94,
+   "B": 99
+  },
+  "trace_hash": "928a301f00ccea24ced970824ff63414562211f2e60b8329440c7750f10ecc1b",
+  "state_hash": "c242fcd1fdf00762c57624ffbdc27041339022cce991f104999c9e73dfdd14f4",
+  "config_digest": "62b7af640a48d4be1e5a99223f88955bd519c775ac0d41a322a7c8d0eb743ce9"
+ },
+ {
+  "game_id": "r047-s2",
+  "seed": 2,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Mbuya \u00cfmu Moonhawks"
+  ],
+  "score": {
+   "A": 81,
+   "B": 91
+  },
+  "trace_hash": "b73289c242682faf1eba9b344911a29d5b59f957819b3efeccdb4e9f6a27a232",
+  "state_hash": "81171befe147f3d7234a80824ab3f5f2820964dece276aef9eb74993bd992f28",
+  "config_digest": "62b7af640a48d4be1e5a99223f88955bd519c775ac0d41a322a7c8d0eb743ce9"
+ },
+ {
+  "game_id": "r048-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Apex",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 134,
+   "B": 57
+  },
+  "trace_hash": "c35b9500f9b464016721d7f8cac944db0d3aba6c6fc205fa3181c514df1ab6fc",
+  "state_hash": "e57b09c89c7c0b5bb24c477ff622a5bec5525603fe1c13e8055cd69104f2b547",
+  "config_digest": "98999e4d158371189c8806a83d1c6f757ef5176826a31c573a4d0e1ad7c4ef11"
+ },
+ {
+  "game_id": "r048-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Apex",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 70,
+   "B": 95
+  },
+  "trace_hash": "2be2d790deb1eae0927e496fb4a13fee5cfe3c06d60b9f3fef40deaad907b3b8",
+  "state_hash": "7b22557b98f45f244897e496e1a77f92ccb94941ca92c4de3b95b14a415dc01d",
+  "config_digest": "98999e4d158371189c8806a83d1c6f757ef5176826a31c573a4d0e1ad7c4ef11"
+ },
+ {
+  "game_id": "r049-s1",
+  "seed": 1,
+  "teams": [
+   "Lykessia Wolverines",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 72,
+   "B": 104
+  },
+  "trace_hash": "43a85956d3eccc06e74ace5918aaedd56419245a5cc5412af242c4adce557446",
+  "state_hash": "e04b43dadbb6e6dd7420275c8ae0046eed31110585d60376018c2460341b3df0",
+  "config_digest": "e29bdf4b5c49c2bb9105ac60ad1e5c4c8bc568c36d4008040d7a7554368b126f"
+ },
+ {
+  "game_id": "r049-s2",
+  "seed": 2,
+  "teams": [
+   "Lykessia Wolverines",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 73,
+   "B": 89
+  },
+  "trace_hash": "579c4d6dfeb1a77e7821ad16b3473215671c4b982e5f4b721db245beffdf9f4b",
+  "state_hash": "0028c768b0515c6541f8a755e52fce91b7bb54954a4b9e6e074fe881b425e56e",
+  "config_digest": "e29bdf4b5c49c2bb9105ac60ad1e5c4c8bc568c36d4008040d7a7554368b126f"
+ },
+ {
+  "game_id": "r050-s1",
+  "seed": 1,
+  "teams": [
+   "Ndomiri Sentinels",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 105,
+   "B": 73
+  },
+  "trace_hash": "2004818f7e9f63b749393bd0a7d36fbb9d8190867e4658a79b958fc853142b96",
+  "state_hash": "cf318792779c7c04cd39ebc72e03ab2aeecdaa3c85ecbb69215811741e2dec21",
+  "config_digest": "eb2f14d2d1e376b26ff50b310f285221111a9b0af12b1b1db85e74bc58303622"
+ },
+ {
+  "game_id": "r050-s2",
+  "seed": 2,
+  "teams": [
+   "Ndomiri Sentinels",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 76,
+   "B": 96
+  },
+  "trace_hash": "6633be8e9ae39d42d0f3ecf9c24bba8166768de02f0bb4899d38b6f4114bc581",
+  "state_hash": "b9e05634b7f841fe409a533ce3d1d1dca7725e696347f342b45d6cd011ddd9ba",
+  "config_digest": "eb2f14d2d1e376b26ff50b310f285221111a9b0af12b1b1db85e74bc58303622"
+ },
+ {
+  "game_id": "r051-s1",
+  "seed": 1,
+  "teams": [
+   "Ashkara Ignivars",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 97,
+   "B": 73
+  },
+  "trace_hash": "759462f4be11f478fa15e26d34e1942de276ef2f17e664d53db7dc58a2c956c1",
+  "state_hash": "6116f2cd382c91fadd47b666e63979479c7a49975ded583f700da3a82a2a41b6",
+  "config_digest": "38260381b87c919b0714dab208dd166c2ff19564d12f0e2b763401602e5ed509"
+ },
+ {
+  "game_id": "r051-s2",
+  "seed": 2,
+  "teams": [
+   "Ashkara Ignivars",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 85,
+   "B": 140
+  },
+  "trace_hash": "4f0eccfcee0ead256dced94bca81f0d49bdc736bf98b8990a846bf6d1d77aac9",
+  "state_hash": "f6f9c6a2ede6916c49a1e761c9e972f8fef1802ae6aa13bcac208ef368e74449",
+  "config_digest": "38260381b87c919b0714dab208dd166c2ff19564d12f0e2b763401602e5ed509"
+ },
+ {
+  "game_id": "r052-s1",
+  "seed": 1,
+  "teams": [
+   "Garahviq Immortals",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 106,
+   "B": 81
+  },
+  "trace_hash": "5ed0914c6c254fcadd0320197996f4ae9956e5e9146831a868f8532321ac3789",
+  "state_hash": "278176e2f9c09423611df068ae972f6abc186a850dee05f26b0cf48636b53d03",
+  "config_digest": "03ebb7dfad5d1c69cec2ccce45088891e1c972710bf122c645148d61772c3285"
+ },
+ {
+  "game_id": "r052-s2",
+  "seed": 2,
+  "teams": [
+   "Garahviq Immortals",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 89,
+   "B": 115
+  },
+  "trace_hash": "1e34d40fbf7b2adb27538b345868c92f11575f97405b953ae3d25155cbf88e62",
+  "state_hash": "7edd65fe2e45aa999ee8c7a474cd88c9908cc197ef1ac24c0cc90069905b3e2e",
+  "config_digest": "03ebb7dfad5d1c69cec2ccce45088891e1c972710bf122c645148d61772c3285"
+ },
+ {
+  "game_id": "r053-s1",
+  "seed": 1,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Ala Marauders"
+  ],
+  "score": {
+   "A": 54,
+   "B": 68
+  },
+  "trace_hash": "13df191614146245a641f63ec22c1a33d0a47be85c86afd57f33388fc69846fa",
+  "state_hash": "c90ae0843527e7b1ea3fb3f7e545e9cf383aad552c447a1b79d2d441384e1c9b",
+  "config_digest": "2f726d38f054e672587c930e6c1ad0f36aa2e1debb9126cc7e141717afb72c34"
+ },
+ {
+  "game_id": "r053-s2",
+  "seed": 2,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Ala Marauders"
+  ],
+  "score": {
+   "A": 58,
+   "B": 119
+  },
+  "trace_hash": "00c67c136449270d7b53ef328879947bd7ac180a96b59cc2799a6835087481ec",
+  "state_hash": "fd49b84cf9a8e8547b9878f4275be600ab3f78a84f7dd67d94102d98b8e38c44",
+  "config_digest": "2f726d38f054e672587c930e6c1ad0f36aa2e1debb9126cc7e141717afb72c34"
+ },
+ {
+  "game_id": "r054-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Apex",
+   "Ndomiri Sentinels"
+  ],
+  "score": {
+   "A": 91,
+   "B": 68
+  },
+  "trace_hash": "04ad2127d22444d5c431121c0427c1a2cb96eb83f690e42c9dbb3800489e40ab",
+  "state_hash": "385f656e8a6e360de9fe65a8bb5c0d75f367cc6e6f827634402251b128aea637",
+  "config_digest": "dfcd2fc3937930cc52c91fe8cacadbadfaecb186bc5a40dd794d3e92b21dbb19"
+ },
+ {
+  "game_id": "r054-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Apex",
+   "Ndomiri Sentinels"
+  ],
+  "score": {
+   "A": 88,
+   "B": 79
+  },
+  "trace_hash": "797c071e2ee08b3447d4cbb0a663fe9d77b0164a12cf33f8af0defd200675f3e",
+  "state_hash": "510375a8a4a0e45e75acefc9c6f28fa76e8b4a099fe04b8b4c9e857a28c3a32b",
+  "config_digest": "dfcd2fc3937930cc52c91fe8cacadbadfaecb186bc5a40dd794d3e92b21dbb19"
+ },
+ {
+  "game_id": "r055-s1",
+  "seed": 1,
+  "teams": [
+   "Garvian Guardians",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 97,
+   "B": 63
+  },
+  "trace_hash": "729f11c82f2685dcfe550cd9d95def60acd51cf2d2b9eb9eb524348f3ddc01c1",
+  "state_hash": "c2a7ede0de3c17f60b1fadedffe722204647d1adf56c040e400ca4e615c25d22",
+  "config_digest": "d58b8b1c5234722c6428a4feb730ecbc1e3e1d12101b6bdeea1eea1c6c028926"
+ },
+ {
+  "game_id": "r055-s2",
+  "seed": 2,
+  "teams": [
+   "Garvian Guardians",
+   "Yuk\u00efma Cowhands"
+  ],
+  "score": {
+   "A": 94,
+   "B": 103
+  },
+  "trace_hash": "62dd54410830873fdcab9fb372629c30959464bedcc07183583f0c86841a187a",
+  "state_hash": "813161715a2a1907c3183f6cc3f3dc5b7005ee83b8045a79fed6231da2a4ca3a",
+  "config_digest": "d58b8b1c5234722c6428a4feb730ecbc1e3e1d12101b6bdeea1eea1c6c028926"
+ },
+ {
+  "game_id": "r056-s1",
+  "seed": 1,
+  "teams": [
+   "Wibatu Rangers",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 103,
+   "B": 83
+  },
+  "trace_hash": "7afb9674c851151a47b0cbc135184903837fc12d61aa52c65b55e2e5ccd326b4",
+  "state_hash": "863bdee7a8de9a8a8c04fd70db8572b0f67ab7aad72e72ef957e31d2a2ebb746",
+  "config_digest": "ceccdbfb56c1a01a75ea68d697b13573c8d0b6061f4046cf2e2e739e3e19b52c"
+ },
+ {
+  "game_id": "r056-s2",
+  "seed": 2,
+  "teams": [
+   "Wibatu Rangers",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 69,
+   "B": 89
+  },
+  "trace_hash": "f8d6b7f8aaf54ce06875cefdc50217c4f89695ea88b13681c6b225ea3a7ef00e",
+  "state_hash": "af2ce7a2c23ebc932ea1a6188bb4d473ba82c18abe03dd874190ed6b7becff83",
+  "config_digest": "ceccdbfb56c1a01a75ea68d697b13573c8d0b6061f4046cf2e2e739e3e19b52c"
+ },
+ {
+  "game_id": "r057-s1",
+  "seed": 1,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Zafiren Tidewings"
+  ],
+  "score": {
+   "A": 109,
+   "B": 73
+  },
+  "trace_hash": "a58a6d81495dac5cb3e11a4d0d5e2ecf4e2509b374c1a7f9e001212849d1dfe5",
+  "state_hash": "40f8e245eada500d2931cae5f1087a928f7ce6604a4bf9678ac2d7e7c90737e2",
+  "config_digest": "210fed3c657b174d5cab78053680d59527fbff2daa4adf7072fe70b1924095fb"
+ },
+ {
+  "game_id": "r057-s2",
+  "seed": 2,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Zafiren Tidewings"
+  ],
+  "score": {
+   "A": 122,
+   "B": 78
+  },
+  "trace_hash": "a5c6756f5274ecbf099951ab7cf38746638d82d009ea8dfcfb8e092ced9ec59e",
+  "state_hash": "d621b715027c4cf577c1e37d2f7ee4667cf750d7675dc299493a7634eb179468",
+  "config_digest": "210fed3c657b174d5cab78053680d59527fbff2daa4adf7072fe70b1924095fb"
+ },
+ {
+  "game_id": "r058-s1",
+  "seed": 1,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 103,
+   "B": 88
+  },
+  "trace_hash": "84afd14187fe2ebb5cd02a6263b6ee2299d143c28b0f882a4682243127a74c2f",
+  "state_hash": "e599b4ccca560a656286c2bc85f79cd2e0a98b167a0fce5ce55ca7dfc10dd00e",
+  "config_digest": "5dffbe47da316c861cd8d06ff972a1eaac2a193e439c08531af3528b800d52f3"
+ },
+ {
+  "game_id": "r058-s2",
+  "seed": 2,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 101,
+   "B": 43
+  },
+  "trace_hash": "bd4e96d4b9029ad78ada6005cd527d5d781471c46bd64958df5857f2a0d5d206",
+  "state_hash": "47d20ecdc6b9a753d6a00897aa97435dbd2605fcdb708af9e1a5cfd89861f14e",
+  "config_digest": "5dffbe47da316c861cd8d06ff972a1eaac2a193e439c08531af3528b800d52f3"
+ },
+ {
+  "game_id": "r059-s1",
+  "seed": 1,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 108,
+   "B": 72
+  },
+  "trace_hash": "696365d7c73ea9522b4e176d57fc8d332c7baf93aee1035eea50bafb7c066be0",
+  "state_hash": "b5619d3f986c2eeaf730e7e8f48a8df9fcc8b4b131da3ea9be02874a37a97a45",
+  "config_digest": "7f1d250d461ae2d7ddba162f64d6a3a4a4027fb3fefcd58724bdd81587ef00ea"
+ },
+ {
+  "game_id": "r059-s2",
+  "seed": 2,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 74,
+   "B": 80
+  },
+  "trace_hash": "1069082b0dfc473c7f54018a60dd415ebde6dd82bf60d5ee864cab75bbcc3a70",
+  "state_hash": "d50dfeeef3310c52ef00760036254ab5ba68fa4afce3f5922809cfd73c65aa40",
+  "config_digest": "7f1d250d461ae2d7ddba162f64d6a3a4a4027fb3fefcd58724bdd81587ef00ea"
+ },
+ {
+  "game_id": "r060-s1",
+  "seed": 1,
+  "teams": [
+   "Isu\u2019Kari Sirenwings",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 100,
+   "B": 88
+  },
+  "trace_hash": "075c21ec08fda11a92e3f815292298703852dff8ff23424ab5f011c98a2218a6",
+  "state_hash": "cca336e31b02268c49e32b62a1ccc89d95786dabbb1134b2e0389c44a3300bd0",
+  "config_digest": "0ff6a4b44ee7657d427934acc574bcb69f22f195c1e28fade82e7611532e785a"
+ },
+ {
+  "game_id": "r060-s2",
+  "seed": 2,
+  "teams": [
+   "Isu\u2019Kari Sirenwings",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 78,
+   "B": 98
+  },
+  "trace_hash": "4365812503351c346ad6500960e43c0fc04c87259a8f158d9c06569506ea6552",
+  "state_hash": "f956a6dc5a9990faf17c47354e3f591f073e7a8fe4594246c3af13cda4469bf8",
+  "config_digest": "0ff6a4b44ee7657d427934acc574bcb69f22f195c1e28fade82e7611532e785a"
+ },
+ {
+  "game_id": "r061-s1",
+  "seed": 1,
+  "teams": [
+   "Lykessia Wolverines",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 77,
+   "B": 85
+  },
+  "trace_hash": "f8d3b4665d9ce8a3310f9b37cdff01e7bfe94a6a8c74a42c6449f61267f55e74",
+  "state_hash": "5290f86e5364a0173a9090579737b48a2e4c0f282b3e72dda9b93ab0bcb7e17b",
+  "config_digest": "555114be2ad2e9bff246200c4fde818f00d4616bb6afbfc210df7d8f49214dde"
+ },
+ {
+  "game_id": "r061-s2",
+  "seed": 2,
+  "teams": [
+   "Lykessia Wolverines",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 81,
+   "B": 101
+  },
+  "trace_hash": "7ed91e2e515613420947155dfdf1697cdaa93990d2fc7ee6cd5f3a6947bd6fbf",
+  "state_hash": "7b466d9051b934dab2f890b3416227ec68f5bd1cecacee1a84eda00928a379e4",
+  "config_digest": "555114be2ad2e9bff246200c4fde818f00d4616bb6afbfc210df7d8f49214dde"
+ },
+ {
+  "game_id": "r062-s1",
+  "seed": 1,
+  "teams": [
+   "Khemara Sunscourge",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 71,
+   "B": 97
+  },
+  "trace_hash": "cce60734f878b9652ce77e647972a9bbaacee36816eddff483fb8efe0cd608ba",
+  "state_hash": "90c4b0d35b96856a47ff8bce683305ee2848da883e6209c59631764a2060025f",
+  "config_digest": "ec4fb8208d2813a6763ded34afaf848fb432da3f9a283d9053cb9b4d3bf91f16"
+ },
+ {
+  "game_id": "r062-s2",
+  "seed": 2,
+  "teams": [
+   "Khemara Sunscourge",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 90,
+   "B": 116
+  },
+  "trace_hash": "ee92911ac78b48825577a7ba3a1639cc4fe271a3570631c124c68701550ed749",
+  "state_hash": "36184941c2ff80d7b822b0bf1f51c96d81dacd3cbf7fbbdaff344248d485cb43",
+  "config_digest": "ec4fb8208d2813a6763ded34afaf848fb432da3f9a283d9053cb9b4d3bf91f16"
+ },
+ {
+  "game_id": "r063-s1",
+  "seed": 1,
+  "teams": [
+   "Priya Arpaqu",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 78,
+   "B": 96
+  },
+  "trace_hash": "9d7eb84957fb6843bdd744450f19936d21f5c2aaebcc35d1a3b40efa64639c20",
+  "state_hash": "11c5058b379f355b6e71d38e9ac353c6f9b7524cec32202d12b39b380dc03928",
+  "config_digest": "cb460e0680a7a1bc362c6ed76f3d0d0c902b878b0c459c78035c878bb4c8ebda"
+ },
+ {
+  "game_id": "r063-s2",
+  "seed": 2,
+  "teams": [
+   "Priya Arpaqu",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 92,
+   "B": 83
+  },
+  "trace_hash": "adf5796d394b2e883eed61d6d0be78b0b765c172f84edaf772add3ae4a715a6d",
+  "state_hash": "db1e6beea3a64bfc1d3d98f1bd32df86205a9b45f64b48f036ff09518e890edc",
+  "config_digest": "cb460e0680a7a1bc362c6ed76f3d0d0c902b878b0c459c78035c878bb4c8ebda"
+ },
+ {
+  "game_id": "r064-s1",
+  "seed": 1,
+  "teams": [
+   "Xenar Ignite",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 79,
+   "B": 107
+  },
+  "trace_hash": "e10c1b673f05f6fcb7588a040f5cdeccacb2d465bdb935d7342d83ab9c6ece1d",
+  "state_hash": "89474f7043056057092cfaec38f5d2c9391bd82088223575d473721168466f7b",
+  "config_digest": "5981e61bce840ff04f721a5db79ad6e546bb957b8a6d10021e2975fc658fc37d"
+ },
+ {
+  "game_id": "r064-s2",
+  "seed": 2,
+  "teams": [
+   "Xenar Ignite",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 108,
+   "B": 74
+  },
+  "trace_hash": "d681ceffd0f702f0eb24e64fd9dbe7c886aee4a2495c291293385bf916d218fe",
+  "state_hash": "523d43340da82577c4bf2ac4f29ff806007bcef61f4b5b8c6501226b785957ec",
+  "config_digest": "5981e61bce840ff04f721a5db79ad6e546bb957b8a6d10021e2975fc658fc37d"
+ },
+ {
+  "game_id": "r065-s1",
+  "seed": 1,
+  "teams": [
+   "Ashkara Ignivars",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 83,
+   "B": 86
+  },
+  "trace_hash": "c485e5b6463fc85d1507161c400f1764c3761faf5cc2510f5f5adaf2aefc3454",
+  "state_hash": "525b7f0429e6309dd504545d606a73937f0055b793db2fd649a656125cedc581",
+  "config_digest": "7cce84966ae3684800b6e82309c189c382f0cdd5286c99b13c3c84de4eb47ca9"
+ },
+ {
+  "game_id": "r065-s2",
+  "seed": 2,
+  "teams": [
+   "Ashkara Ignivars",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 72,
+   "B": 79
+  },
+  "trace_hash": "766552c2354e5992515b18504f02fcbc1193a863926d415f087c9ed80ed6659b",
+  "state_hash": "a26e0465f7ba1ba43fe0e2d24cfe75c006dfaf0378720d083d3d007373857aa0",
+  "config_digest": "7cce84966ae3684800b6e82309c189c382f0cdd5286c99b13c3c84de4eb47ca9"
+ },
+ {
+  "game_id": "r066-s1",
+  "seed": 1,
+  "teams": [
+   "G\u2019Yanka Vanagu",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 102,
+   "B": 98
+  },
+  "trace_hash": "a0c791238ac7a33cdcbead8221f5c3c3aaf26fbf25f0b52b01ec2e1214bf2787",
+  "state_hash": "54c61bde80ec470c821c0ec2afcc020f9a98c8a7fdafad0afbff4e36d42e1a11",
+  "config_digest": "da93e31b8bed13111a3da1fc420efb321813509556ac6b173231905e278614dc"
+ },
+ {
+  "game_id": "r066-s2",
+  "seed": 2,
+  "teams": [
+   "G\u2019Yanka Vanagu",
+   "Khemara Sunscourge"
+  ],
+  "score": {
+   "A": 81,
+   "B": 58
+  },
+  "trace_hash": "968d4b7c4f4b688275d84ba8e01fc1a1d4443fb11167331e9f0af2fd20676912",
+  "state_hash": "fb9d1631c17e80754cbd3efd41d08904467af01b99e39c46f8f4ec0eafb57f3d",
+  "config_digest": "da93e31b8bed13111a3da1fc420efb321813509556ac6b173231905e278614dc"
+ },
+ {
+  "game_id": "r067-s1",
+  "seed": 1,
+  "teams": [
+   "Zafiren Tidewings",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 108,
+   "B": 86
+  },
+  "trace_hash": "4d5fc28c11ba9f2279351c3fe84b4bb399a8f724b688fa83c2233b43a1eb3089",
+  "state_hash": "d1441806aaf84b17bd7ea5c293b49f91908723aa9905e7fce0b88e78251a1eea",
+  "config_digest": "e1072290c7300dd7a6e3ca0284e2a59c91397980d2cfd56c8aaef452cc95e3d5"
+ },
+ {
+  "game_id": "r067-s2",
+  "seed": 2,
+  "teams": [
+   "Zafiren Tidewings",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 82,
+   "B": 112
+  },
+  "trace_hash": "71930039c5a16d8a1d62b6f531e65dae7fad540a69ce7b451d4fc09b944ec9b6",
+  "state_hash": "c366c992b96151c1f97a496f2ff763e2d9c14b3f29ac4b5393ffd925796e7034",
+  "config_digest": "e1072290c7300dd7a6e3ca0284e2a59c91397980d2cfd56c8aaef452cc95e3d5"
+ },
+ {
+  "game_id": "r068-s1",
+  "seed": 1,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 80,
+   "B": 74
+  },
+  "trace_hash": "cdd70303874956438fab82ec6f3d5861468b2a3502bc9f4e035dcd8b192aefb5",
+  "state_hash": "5c892758b40dc888b9fe4ccd70dcc0fa06e242774522f411c851dd552939c883",
+  "config_digest": "cd03a37f71bfb3e9de02cf78fd7bc0cca2a73966e5f6020d7699afb4d4e021f1"
+ },
+ {
+  "game_id": "r068-s2",
+  "seed": 2,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 90,
+   "B": 110
+  },
+  "trace_hash": "df6366c5e9c76056246e2a3493bb553c8e3a8049ba899908130b3ca0b0091242",
+  "state_hash": "57131bf89218398445ad894d2812a52938f19f34ad7072d2954cf9106d1ec0fd",
+  "config_digest": "cd03a37f71bfb3e9de02cf78fd7bc0cca2a73966e5f6020d7699afb4d4e021f1"
+ },
+ {
+  "game_id": "r069-s1",
+  "seed": 1,
+  "teams": [
+   "Priya Arpaqu",
+   "Kasuf Bloodravens"
+  ],
+  "score": {
+   "A": 72,
+   "B": 82
+  },
+  "trace_hash": "94abae4da5c5c58a37b0e463f373e0bdceb8911e5230e1ad56729616582cc0d1",
+  "state_hash": "3c6d5a9ae4b9e104646fa9271bb6c5daf2cfdc522259c6845f2536122552127e",
+  "config_digest": "d1162aa855a0055f3dbc7464f800467f7cd20f2b2e7966a0c57c66b4c619e889"
+ },
+ {
+  "game_id": "r069-s2",
+  "seed": 2,
+  "teams": [
+   "Priya Arpaqu",
+   "Kasuf Bloodravens"
+  ],
+  "score": {
+   "A": 66,
+   "B": 87
+  },
+  "trace_hash": "54efe85826cc7c3a7d146a065b29123fe3f613fc412094f74a063027a87357c9",
+  "state_hash": "a9eb14e91be64ddcc10ada1197355441134513b9261820f836cd908cbc54e1a5",
+  "config_digest": "d1162aa855a0055f3dbc7464f800467f7cd20f2b2e7966a0c57c66b4c619e889"
+ },
+ {
+  "game_id": "r070-s1",
+  "seed": 1,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 85,
+   "B": 70
+  },
+  "trace_hash": "167e256b6be1c6c4a51f417cd6a7b4f66d2b440a3254e803f7b9f2b8b112496f",
+  "state_hash": "3ea8dff7990c2da44398b2f9f5f3785b18287f441bb14ac6e47ddb76c73a23e1",
+  "config_digest": "6673d4af4e97f50343e28f861f14a85d767bbd7da7f4ab8333c2e6bb2b1ea308"
+ },
+ {
+  "game_id": "r070-s2",
+  "seed": 2,
+  "teams": [
+   "Bibi Nupi Barbarians",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 71,
+   "B": 73
+  },
+  "trace_hash": "1dbfd9697c75ddffbd22b5549caba57f03bc0a15aac3973112869181e289906e",
+  "state_hash": "2619d89be13ef299dabfea6e2cdd16f9aad4f7432822db9cd59843b612fab62d",
+  "config_digest": "6673d4af4e97f50343e28f861f14a85d767bbd7da7f4ab8333c2e6bb2b1ea308"
+ },
+ {
+  "game_id": "r071-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Apex",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 68,
+   "B": 77
+  },
+  "trace_hash": "23dd888a1a71744b7916ab710948c024ceb0c2616e4c049a13aa204d0913c886",
+  "state_hash": "356e7c910cfa200bb8c17037e45179c252187d58ed7f9ba682f3809be22ca951",
+  "config_digest": "c7d4d8c6046a429641ae9583c7cebd81569b2d9a5021d92b8caa6288b2bc62a9"
+ },
+ {
+  "game_id": "r071-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Apex",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 92,
+   "B": 83
+  },
+  "trace_hash": "7d063ff5faf31a55eb8e6a5539e01d481a9754e0a94c062633ad3bf4d6f89417",
+  "state_hash": "260f427d41301c99b09685a90f9aeb7c7bffaac2f909cd15bf97e10dbfba62c9",
+  "config_digest": "c7d4d8c6046a429641ae9583c7cebd81569b2d9a5021d92b8caa6288b2bc62a9"
+ },
+ {
+  "game_id": "r072-s1",
+  "seed": 1,
+  "teams": [
+   "Wibatu Rangers",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 119,
+   "B": 69
+  },
+  "trace_hash": "4c379ac67a5b23f8cd837da4be7a11b5ffbf286f9ad8b22a6ece3feab186cca0",
+  "state_hash": "7ec5f463e2ce085ec815a10e1506aa61b402e3429d88485f8609ae1ad538b4e9",
+  "config_digest": "d1c5bcf21404190959c0c47e75c3fac0eaf6ddab920dfac54577823c703c16c0"
+ },
+ {
+  "game_id": "r072-s2",
+  "seed": 2,
+  "teams": [
+   "Wibatu Rangers",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 113,
+   "B": 81
+  },
+  "trace_hash": "b1b1ec537f7910756f2a612c3567ea8963be866dc4b9cf121cb536565f3d17f8",
+  "state_hash": "a12544fb4ddbaf584d280db49fed134b30baeda3a6ac3cecf041bba92101fd84",
+  "config_digest": "d1c5bcf21404190959c0c47e75c3fac0eaf6ddab920dfac54577823c703c16c0"
+ },
+ {
+  "game_id": "r073-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Marauders",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 70,
+   "B": 79
+  },
+  "trace_hash": "7eef5049e7d722e2d8a9a39727e6810079dc57ea84cb72b14c4de6a5d5715a96",
+  "state_hash": "e4a5a13e280642b147ada518d5ff9d482c64a775449e3eb48b060f7f1ab1d6a9",
+  "config_digest": "a3ecd8a6ca128de0fc0926e2b4573165fd5d23d98c0212162fddadaa73c329e6"
+ },
+ {
+  "game_id": "r073-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Marauders",
+   "Xenar Ignite"
+  ],
+  "score": {
+   "A": 105,
+   "B": 74
+  },
+  "trace_hash": "c6965902e3b4e6106228e036cfefc3738f297cd02b8b7dc0c59c7a4ab8608a0d",
+  "state_hash": "e995ef7e9f7e64012a3afe83944f7df85f9027c4de9afad73fa80d0f546e4c80",
+  "config_digest": "a3ecd8a6ca128de0fc0926e2b4573165fd5d23d98c0212162fddadaa73c329e6"
+ },
+ {
+  "game_id": "r074-s1",
+  "seed": 1,
+  "teams": [
+   "Hina\u2019sola Hunters",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 103,
+   "B": 87
+  },
+  "trace_hash": "e07f4ce99330a1978c6f88d5f3006f59aa8e0077daac21fa6e9ecf4effa2f059",
+  "state_hash": "72e13fb7e704380b89289815d13cfa683a518c83bd90eedd87f59a5362536b3f",
+  "config_digest": "75d386389bead0e9ce25bfe91d0eaef89c4ccd3af66d55e5bbff98a0dc8a4c89"
+ },
+ {
+  "game_id": "r074-s2",
+  "seed": 2,
+  "teams": [
+   "Hina\u2019sola Hunters",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 79,
+   "B": 112
+  },
+  "trace_hash": "d20071bcab0008daa95b9c3dce0323ad7f50fb2868b3ac47b85959b6f0f3a584",
+  "state_hash": "0dc242f7fc638059491f552592055bcb7ae257b22d988e55a13aaf1578fc773f",
+  "config_digest": "75d386389bead0e9ce25bfe91d0eaef89c4ccd3af66d55e5bbff98a0dc8a4c89"
+ },
+ {
+  "game_id": "r075-s1",
+  "seed": 1,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Garahviq Immortals"
+  ],
+  "score": {
+   "A": 108,
+   "B": 93
+  },
+  "trace_hash": "6fdbe28582695efc4c0e683616017ff441dcfc41c3df67cdef2214d6721efce2",
+  "state_hash": "511e5ef7339e94de688152c3ccf034b02c31eca03aec9c1cb024085e4cb13445",
+  "config_digest": "a3dcfc5651c9e8fbc3b05754b4c513541363f129aef3076e2fd58a4d62dda1c7"
+ },
+ {
+  "game_id": "r075-s2",
+  "seed": 2,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Garahviq Immortals"
+  ],
+  "score": {
+   "A": 80,
+   "B": 55
+  },
+  "trace_hash": "d5395952ec0b10eff7f3b5a0bb85925e484cde8eb13540e15601f7ae53fbed0a",
+  "state_hash": "511eb4c0b5ab8f0c0978812d36cd4c1eda9311e7b5365a12f66bf7af0d97789c",
+  "config_digest": "a3dcfc5651c9e8fbc3b05754b4c513541363f129aef3076e2fd58a4d62dda1c7"
+ },
+ {
+  "game_id": "r076-s1",
+  "seed": 1,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 105,
+   "B": 65
+  },
+  "trace_hash": "de4cdc1fa4b10e1b7af4bce61593e3bbd597bdf29c29f8c58101f387ff8fd9b9",
+  "state_hash": "294a180cfb35964058d2a9f097c9ccef0621264e076e39f4bbba439f4b1feea6",
+  "config_digest": "7d7c1ff3888305910aff4f199df00d308f66f5b6031bdc09018fb31dcd60664d"
+ },
+ {
+  "game_id": "r076-s2",
+  "seed": 2,
+  "teams": [
+   "Ndomiri Sentinels",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 62,
+   "B": 101
+  },
+  "trace_hash": "1e7a8888cb0a434a6d3772007f46b066a293d321572cb0f7cd1068477433c60c",
+  "state_hash": "5e6a7d41afdc72fa2e4e5372ecc5c621d455126d52164090f4568a92b65f7d2d",
+  "config_digest": "7d7c1ff3888305910aff4f199df00d308f66f5b6031bdc09018fb31dcd60664d"
+ },
+ {
+  "game_id": "r077-s1",
+  "seed": 1,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 102,
+   "B": 84
+  },
+  "trace_hash": "15f53693cdfcf31c4f13867ed6294632e4479407beec26758d0b15d3984a2a86",
+  "state_hash": "95bc8d2401d46aae8c3b78e6073e5b8c0dda413fe67bd6e2c9253dcb9bbef21a",
+  "config_digest": "be315975b5be9c813b7df2eb7076d268b9fc8d48159ae1f38f0f61d3b60f22ba"
+ },
+ {
+  "game_id": "r077-s2",
+  "seed": 2,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 110,
+   "B": 101
+  },
+  "trace_hash": "8d2a2ad4bfc9c57d5fe1ce1e7cbddacf2ab3688e1c7212364820146a3c3de45e",
+  "state_hash": "9a6558d7c1e2a139c383037a7d57ca81f9393cc826fac2f8825962fc3cdc11dc",
+  "config_digest": "be315975b5be9c813b7df2eb7076d268b9fc8d48159ae1f38f0f61d3b60f22ba"
+ },
+ {
+  "game_id": "r078-s1",
+  "seed": 1,
+  "teams": [
+   "Ndumba Specters",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 74,
+   "B": 98
+  },
+  "trace_hash": "0ce08763a55e4da21e3e6eb7362d0243457259af3ad1ae4be11207a59ce40226",
+  "state_hash": "f32a76ce7359f91825d2a990d9b1e0dbdf195ccd32ab7263251f60b9139f0cb0",
+  "config_digest": "f358839301cc0f6b387cb1df2a49914fe26c12b562f2d56811b1bd04b537683f"
+ },
+ {
+  "game_id": "r078-s2",
+  "seed": 2,
+  "teams": [
+   "Ndumba Specters",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 103,
+   "B": 108
+  },
+  "trace_hash": "e42ab586421ed2f40b03d8ec30c6aada860d373c9fa7036511571b3264b9fe3b",
+  "state_hash": "8442775ff04e68c3f2f0e53ce65a895e728cb2e0873f5a58bb84a08a63ad04bd",
+  "config_digest": "f358839301cc0f6b387cb1df2a49914fe26c12b562f2d56811b1bd04b537683f"
+ },
+ {
+  "game_id": "r079-s1",
+  "seed": 1,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 121,
+   "B": 85
+  },
+  "trace_hash": "82a7f8891878b3e3eb6bcc93690f6a966eb2dab783e3153cdd0dd199e0c85614",
+  "state_hash": "f6d651f8ee233fa8adf916767036fbb0d89aea6c0b7391ba74245ff8132d00ca",
+  "config_digest": "ffb6b8146ac42cd2fe5693071a21072cdc33e339fd60213eccdc234ebfa67b2d"
+ },
+ {
+  "game_id": "r079-s2",
+  "seed": 2,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Ursiria 65ers"
+  ],
+  "score": {
+   "A": 113,
+   "B": 79
+  },
+  "trace_hash": "fe09997e9355209885442f85f842b0663fea39ef951e8116974c3e2dfd25478d",
+  "state_hash": "5c5b6b5a533994310eaf09d049990f41e3685c47c49d3aee712f6d076105d361",
+  "config_digest": "ffb6b8146ac42cd2fe5693071a21072cdc33e339fd60213eccdc234ebfa67b2d"
+ },
+ {
+  "game_id": "r080-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Marauders",
+   "Priya Arpaqu"
+  ],
+  "score": {
+   "A": 105,
+   "B": 68
+  },
+  "trace_hash": "41d477f752c92fd1d1c5c0d2337195377651e4edf167b8c3ea92575e8adeb3a5",
+  "state_hash": "d5b6f81f5fe89ed6f84d3e2301d20b8e52bacf822fa93c512706c9078308b7d4",
+  "config_digest": "9c81f8bf6bc54df5f6b56f9d6244ec3113113b3f4044f1bde8a4b5c153210a88"
+ },
+ {
+  "game_id": "r080-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Marauders",
+   "Priya Arpaqu"
+  ],
+  "score": {
+   "A": 111,
+   "B": 81
+  },
+  "trace_hash": "ab341763b1e650df55a658e74f19b4b24ff7e75019c7f877d4ec556729d2a253",
+  "state_hash": "bdc03590c9b03fa344cd30bc6771b7948340e06ca5f05e27cf5118e496c4bd94",
+  "config_digest": "9c81f8bf6bc54df5f6b56f9d6244ec3113113b3f4044f1bde8a4b5c153210a88"
+ },
+ {
+  "game_id": "r081-s1",
+  "seed": 1,
+  "teams": [
+   "Xenar Ignite",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 83,
+   "B": 38
+  },
+  "trace_hash": "e4049f1bb8cf3e9177f15554ffc8c76466e616030ae819c88164b6f01f8dbdda",
+  "state_hash": "3302b3ecf61d75a84663364cd2235603be4e8b563d54b12948873f6a61d905a3",
+  "config_digest": "f408aaf06d05f250a3c1c631a2e1c02ad1942e35914f3e8314cd0a9e05b74be8"
+ },
+ {
+  "game_id": "r081-s2",
+  "seed": 2,
+  "teams": [
+   "Xenar Ignite",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 68,
+   "B": 75
+  },
+  "trace_hash": "f8876bc048af6d0ea77f6cf2e43ed397b4af1e76b52d761e2cf85eaec8830cf7",
+  "state_hash": "2b6d3e2e8acc72f72e2d926300534da0589f9ebdf59619517788bbd80ac959f2",
+  "config_digest": "f408aaf06d05f250a3c1c631a2e1c02ad1942e35914f3e8314cd0a9e05b74be8"
+ },
+ {
+  "game_id": "r082-s1",
+  "seed": 1,
+  "teams": [
+   "Isu\u2019Kari Sirenwings",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 111,
+   "B": 97
+  },
+  "trace_hash": "4fdab78f3017807ef897d4cea610931b8891b1f38e695b0282038d6191efccb2",
+  "state_hash": "93d1b6e4511b0d389fde29a5877da0b7c8f1718e33ae0c552f040e6b48c12016",
+  "config_digest": "5605cd141d613c5b7e8a00d309b03db1bc993018e2182634566b5a22eb5d860f"
+ },
+ {
+  "game_id": "r082-s2",
+  "seed": 2,
+  "teams": [
+   "Isu\u2019Kari Sirenwings",
+   "Lykessia Wolverines"
+  ],
+  "score": {
+   "A": 88,
+   "B": 53
+  },
+  "trace_hash": "fe3d6e3e3abf873226b27d4c2f3cfc6772fc8ff41c8347bdbccd9cb6ea168616",
+  "state_hash": "8c2e1ecd82c60621f870cc56911d96358ec1c8b3df84697a2d1892f9a46f451f",
+  "config_digest": "5605cd141d613c5b7e8a00d309b03db1bc993018e2182634566b5a22eb5d860f"
+ },
+ {
+  "game_id": "r083-s1",
+  "seed": 1,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 53,
+   "B": 104
+  },
+  "trace_hash": "27f62fcf9ecb5d8404da493375ae9d27c68e48639cb3ab8ff1cfc72e4d97cbcb",
+  "state_hash": "8b5cace8a452ceda7bdc233617286388d9cfa2fe97c4f7a1b579b1c497ff3c73",
+  "config_digest": "24a7d4f6126b6f846182b0fc5ff32b881b2c655201d06883b6f678c55c0036a3"
+ },
+ {
+  "game_id": "r083-s2",
+  "seed": 2,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Ala Apex"
+  ],
+  "score": {
+   "A": 89,
+   "B": 88
+  },
+  "trace_hash": "5a8243884d4d93035558ec68e6903d13dcb34c8f06263e08131452905892c55d",
+  "state_hash": "d087acf11b6d630a7c04d6fb14e3b002923f11939ce75e3febf68830d6c56812",
+  "config_digest": "24a7d4f6126b6f846182b0fc5ff32b881b2c655201d06883b6f678c55c0036a3"
+ },
+ {
+  "game_id": "r084-s1",
+  "seed": 1,
+  "teams": [
+   "Hina\u2019sola Hunters",
+   "Wibatu Rangers"
+  ],
+  "score": {
+   "A": 88,
+   "B": 72
+  },
+  "trace_hash": "75f61445d123894a8a363cad3777ce04e70140c7724d88eacc6a73cf695779fa",
+  "state_hash": "7dffe206fd62a71ff7533c036560532d4cefec714ca0e9f0a0fa6417a935f539",
+  "config_digest": "aa96ace99d3803aaa3b04a8a75db701f079c320ba07627c3c3fea8b583a8af1e"
+ },
+ {
+  "game_id": "r084-s2",
+  "seed": 2,
+  "teams": [
+   "Hina\u2019sola Hunters",
+   "Wibatu Rangers"
+  ],
+  "score": {
+   "A": 117,
+   "B": 83
+  },
+  "trace_hash": "e1d2e715974b5cf899bc772e6224e58db3f0738c980178800554ff58a5e75ed5",
+  "state_hash": "c74a1915187d9926892ed61acb63865d78877c6534c706aeae0b5a68721c82c2",
+  "config_digest": "aa96ace99d3803aaa3b04a8a75db701f079c320ba07627c3c3fea8b583a8af1e"
+ },
+ {
+  "game_id": "r085-s1",
+  "seed": 1,
+  "teams": [
+   "Garahviq Immortals",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 77,
+   "B": 106
+  },
+  "trace_hash": "18a0d9093b9865ee069b8a062400a55168fd5350da51d345349058c2b21525f4",
+  "state_hash": "a4e1639163bcf2ccfa12e00e30f5edf97dcf13599146ab67a33a09596189ab65",
+  "config_digest": "75561cdbad0a86a48051d96936006ea942b5664bcbd306db3e5287665aa070d3"
+ },
+ {
+  "game_id": "r085-s2",
+  "seed": 2,
+  "teams": [
+   "Garahviq Immortals",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 105,
+   "B": 127
+  },
+  "trace_hash": "21e05038205cc8a4ad1f8f5f106415fba7599b2f40f102895976877f9956b4f9",
+  "state_hash": "a8da2385c6f8664510be805a5fe009b9880dae5a4b51b59cd8531b50681b30ee",
+  "config_digest": "75561cdbad0a86a48051d96936006ea942b5664bcbd306db3e5287665aa070d3"
+ },
+ {
+  "game_id": "r086-s1",
+  "seed": 1,
+  "teams": [
+   "Nuk\u2019yl Chiefs",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 78,
+   "B": 102
+  },
+  "trace_hash": "c1080222ab57efb9be8ba7c6b0bf56f74b53ffc997dcf953b0046436353f5562",
+  "state_hash": "874867973ee11006d034ab6fab2ce564f95a6263c2c45e9355417516a6963cd4",
+  "config_digest": "d8c120e90a89e2702a2c329bf9db56d608c008843d104fefdf009c36038d7596"
+ },
+ {
+  "game_id": "r086-s2",
+  "seed": 2,
+  "teams": [
+   "Nuk\u2019yl Chiefs",
+   "Ashkara Ignivars"
+  ],
+  "score": {
+   "A": 94,
+   "B": 86
+  },
+  "trace_hash": "8aa04de2e79bb02a26ca6c97fa56b187dde43e423a8be0165068ba0e199842c1",
+  "state_hash": "23c8a1bc5d2956cb5bb48d892728ea70112320a178ec480f1bc60167cfdcf990",
+  "config_digest": "d8c120e90a89e2702a2c329bf9db56d608c008843d104fefdf009c36038d7596"
+ },
+ {
+  "game_id": "r087-s1",
+  "seed": 1,
+  "teams": [
+   "Garvian Guardians",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 70,
+   "B": 89
+  },
+  "trace_hash": "25991bf0199268d9e55b97ecb33f3fd507143f4cb542c6afa23fa02cb73b8ab6",
+  "state_hash": "a4152e734dbbb96d20cdf159cabdad22f85942aa7fd711703dcd9d618907de9c",
+  "config_digest": "172e339ea2d44ec29995633eee71aa3e164f56ef6e9fe74ffa7ba00817012957"
+ },
+ {
+  "game_id": "r087-s2",
+  "seed": 2,
+  "teams": [
+   "Garvian Guardians",
+   "D\u014dmyu Dominators"
+  ],
+  "score": {
+   "A": 150,
+   "B": 87
+  },
+  "trace_hash": "2d036af9cbb6dee2f528ecf6eb12ee07137f08dfbb956ad39b88429185eb3240",
+  "state_hash": "679939479df465e60fd788fe7c03116bcf10fdafcfb0c6d25aa8a355fd1bc574",
+  "config_digest": "172e339ea2d44ec29995633eee71aa3e164f56ef6e9fe74ffa7ba00817012957"
+ },
+ {
+  "game_id": "r088-s1",
+  "seed": 1,
+  "teams": [
+   "Khemara Sunscourge",
+   "Zafiren Tidewings"
+  ],
+  "score": {
+   "A": 86,
+   "B": 103
+  },
+  "trace_hash": "90bef2a4908541bf4713fa7386afaa2df9b7c70db18e4b81dd34f4fd50ba5ffc",
+  "state_hash": "08714999ce6daec7b4e7e2d07cb495adff0c9a06735b2c4315138878c7e712cc",
+  "config_digest": "da1b8e884e085f5ecdc05b6fdeff4b546ca6d14b23c2990039c5abe44f1a2748"
+ },
+ {
+  "game_id": "r088-s2",
+  "seed": 2,
+  "teams": [
+   "Khemara Sunscourge",
+   "Zafiren Tidewings"
+  ],
+  "score": {
+   "A": 135,
+   "B": 82
+  },
+  "trace_hash": "a9c51307a705281540b040cd72e612e60dc1c8cabd4d7334f12053ac53e82e99",
+  "state_hash": "901031c24a6471196111f72f9868733bbac0d10ab94074ca3fdee0a9658ea1ba",
+  "config_digest": "da1b8e884e085f5ecdc05b6fdeff4b546ca6d14b23c2990039c5abe44f1a2748"
+ },
+ {
+  "game_id": "r089-s1",
+  "seed": 1,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "Ndomiri Sentinels"
+  ],
+  "score": {
+   "A": 115,
+   "B": 60
+  },
+  "trace_hash": "5b33259b8c033fbf20aeec2ceecac4382de1e4cc2d3a6e305e9a02377b7e3ade",
+  "state_hash": "03e712fa719b0329a98faf0c9e7457ba2152c58aac1e1f62b9f87bf8c1b40ea4",
+  "config_digest": "c8909251aa8b1f7f2188a83c5b14a7978f78a7e05cf8e48069da4d876ea0d250"
+ },
+ {
+  "game_id": "r089-s2",
+  "seed": 2,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "Ndomiri Sentinels"
+  ],
+  "score": {
+   "A": 81,
+   "B": 71
+  },
+  "trace_hash": "b1f99309f8861fc23f9fbf3d65e54b78b066f18898a40369cdbbf5faab957fde",
+  "state_hash": "1f0559b38a3463c025c4db14a5fbca1cca42130685637772a2fc5f62399fdf9c",
+  "config_digest": "c8909251aa8b1f7f2188a83c5b14a7978f78a7e05cf8e48069da4d876ea0d250"
+ },
+ {
+  "game_id": "r090-s1",
+  "seed": 1,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 75,
+   "B": 79
+  },
+  "trace_hash": "3611ab85a8d2cfa609893d3a7650549a0771c7db7ba4f2f2902e734b80e56732",
+  "state_hash": "e3efd3be961e579e0c2325c831ac0e20d97d6404ee8181425b87f8a9d39b1fde",
+  "config_digest": "02f98e5cb791c10184f2530b212607a67c7325697a89bdf7f9ed94aa3589522e"
+ },
+ {
+  "game_id": "r090-s2",
+  "seed": 2,
+  "teams": [
+   "G\u00fcunlekia Serpents",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 94,
+   "B": 107
+  },
+  "trace_hash": "96d0df3cce27a56aa7f2d69ab9292b0bdf7aaabb8287bcb4bc9e6c63aeeb65bf",
+  "state_hash": "ec030868f98aa313bb27c852efec40fb1f0ece317694c5a5bec1b438295cd412",
+  "config_digest": "02f98e5cb791c10184f2530b212607a67c7325697a89bdf7f9ed94aa3589522e"
+ },
+ {
+  "game_id": "r091-s1",
+  "seed": 1,
+  "teams": [
+   "Lykessia Wolverines",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 89,
+   "B": 54
+  },
+  "trace_hash": "4398c5e33533a47e8b2622719988344d252983bd2a290efd9bfc598f5016a602",
+  "state_hash": "2fe725d8e5edf501283610cb2ddac5edc2ad26d78d5ce3d631be813acacee3dd",
+  "config_digest": "50cb16f888d2fd0d1b339303f976a6cfe59db647e09997f8521686a2d7d6f129"
+ },
+ {
+  "game_id": "r091-s2",
+  "seed": 2,
+  "teams": [
+   "Lykessia Wolverines",
+   "Ndumba Specters"
+  ],
+  "score": {
+   "A": 76,
+   "B": 71
+  },
+  "trace_hash": "a91f3937d37c772553e9d90882a411dffc6527178a3c2a26df76f26878ff7f6d",
+  "state_hash": "a92d5a4c7780d59add57b7732b5744493f0f5b0d903dffc6399a74480c5f01db",
+  "config_digest": "50cb16f888d2fd0d1b339303f976a6cfe59db647e09997f8521686a2d7d6f129"
+ },
+ {
+  "game_id": "r092-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Apex",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 143,
+   "B": 50
+  },
+  "trace_hash": "e90b0dd1fdaea8259770c02b916b28971990890b47aa53a495183e4fca2d738d",
+  "state_hash": "8f744c0baa1246f67700fd2da6d34b7b17d42d0ce392bcada49a2e150faf3cf8",
+  "config_digest": "6f1e6b0788baf5e6e2fb1d2e86a7b8c7d08ce18234cf0619a7b5ccde2694140f"
+ },
+ {
+  "game_id": "r092-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Apex",
+   "Garvian Guardians"
+  ],
+  "score": {
+   "A": 114,
+   "B": 69
+  },
+  "trace_hash": "9bdc073536060cc42edb5ff8d336c24262ca38c258481da2baa9fcd631f466af",
+  "state_hash": "ab7e1adfffcf6144aec862f37a6b68d9c082f0308e12e37a03fcef8d919e6e36",
+  "config_digest": "6f1e6b0788baf5e6e2fb1d2e86a7b8c7d08ce18234cf0619a7b5ccde2694140f"
+ },
+ {
+  "game_id": "r093-s1",
+  "seed": 1,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 112,
+   "B": 93
+  },
+  "trace_hash": "a1bbb504d3af8ab8ccbe6ea002099034655fb9cb77ad2f7fa697e898ab8a7eba",
+  "state_hash": "670a95bcafe640504a8bbd27a2b4c403bf812fdf0ce3fdade0fb41fe4e54a2a4",
+  "config_digest": "38e9253968d7387f86f211ff1d9b1f2881e2ccf7fd2fc95eb20a5dccc09afb8a"
+ },
+ {
+  "game_id": "r093-s2",
+  "seed": 2,
+  "teams": [
+   "Kasuf Bloodravens",
+   "Bibi Nupi Barbarians"
+  ],
+  "score": {
+   "A": 100,
+   "B": 69
+  },
+  "trace_hash": "bc94e78ff06282a0d4c497542f5208d0df244dd6f4662fae80d958788cd63ff3",
+  "state_hash": "073eb929d46d3719548be787b39cd046d55f14bedc6673d212fa7d292fa6d463",
+  "config_digest": "38e9253968d7387f86f211ff1d9b1f2881e2ccf7fd2fc95eb20a5dccc09afb8a"
+ },
+ {
+  "game_id": "r094-s1",
+  "seed": 1,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 100,
+   "B": 73
+  },
+  "trace_hash": "3188b92cb982397aa013006f8e6bfad20715bf6d7096224cf9cbf0563fac9c3c",
+  "state_hash": "d6d2d1cbee774c955610fabf1bc4062662b97ed5ba9c81b18f1dffa1c7c5975a",
+  "config_digest": "b3dd819d3baa3f10ea69de885943cc0ba67dba638295f7fca69b8d14ecbe93ab"
+ },
+ {
+  "game_id": "r094-s2",
+  "seed": 2,
+  "teams": [
+   "Mbuya \u00cfmu Moonhawks",
+   "Bryjeer Flame Devils"
+  ],
+  "score": {
+   "A": 111,
+   "B": 74
+  },
+  "trace_hash": "44c640a1c82a091ac2be42f8ddab57d5c4788ed4854c036053814a86132a3114",
+  "state_hash": "602187f0e9c5c9693db90262e2e4fb50405e6e15b3a99644b4b9d0044e974941",
+  "config_digest": "b3dd819d3baa3f10ea69de885943cc0ba67dba638295f7fca69b8d14ecbe93ab"
+ },
+ {
+  "game_id": "r095-s1",
+  "seed": 1,
+  "teams": [
+   "Ursiria 65ers",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 105,
+   "B": 99
+  },
+  "trace_hash": "adce11893921408d6de96b9154ddc158c8363d65f49824cfc1549ddab3ef580c",
+  "state_hash": "31303d01fd7a8a29e2ac167d273482446c0aac2343d7bc1d8e6962e6803f3e0b",
+  "config_digest": "2dd35a82090e9e6ac5773308fedb7cda29aabb29cd7c6aad3749df0c364ede9a"
+ },
+ {
+  "game_id": "r095-s2",
+  "seed": 2,
+  "teams": [
+   "Ursiria 65ers",
+   "Hina\u2019sola Hunters"
+  ],
+  "score": {
+   "A": 85,
+   "B": 93
+  },
+  "trace_hash": "67a6a99bf3b11cc5cc19d1b99f8158c51aacd8dd6435177a8fa4930cf8152c1b",
+  "state_hash": "efbf98cce4d3670edf14cb5361f55e1f9f0ec34ac7b69cca2148f0d95ae123b0",
+  "config_digest": "2dd35a82090e9e6ac5773308fedb7cda29aabb29cd7c6aad3749df0c364ede9a"
+ },
+ {
+  "game_id": "r096-s1",
+  "seed": 1,
+  "teams": [
+   "Ala Marauders",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 122,
+   "B": 59
+  },
+  "trace_hash": "704844c97a10b3707d1050557463c85bf3066e4e5673ecbd1f8115aad2aea6e9",
+  "state_hash": "76313b9b2406235a238e4633a4d5b4b88e9ebfad7c5b9984f47563cca5e84cdb",
+  "config_digest": "28c309b1d6bbe775bbf13300834a7270137d975155aee9395fcd02a7db9b5762"
+ },
+ {
+  "game_id": "r096-s2",
+  "seed": 2,
+  "teams": [
+   "Ala Marauders",
+   "G\u2019Yanka Vanagu"
+  ],
+  "score": {
+   "A": 85,
+   "B": 50
+  },
+  "trace_hash": "d8f96dc431a8488c10d18a1742fd4ad284e4ebfba821c60496fa3eb80a358849",
+  "state_hash": "13005ec59eea182b8557ae93086dc7a3317e4af459abd65b7b1db278c75019b5",
+  "config_digest": "28c309b1d6bbe775bbf13300834a7270137d975155aee9395fcd02a7db9b5762"
+ },
+ {
+  "game_id": "r097-s1",
+  "seed": 1,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 120,
+   "B": 42
+  },
+  "trace_hash": "15f17964bc734616beb7032ea26b0afc6c36440a41646762c731bc0c229c890a",
+  "state_hash": "92cd893b31aad3e0b627123cd86b4f694042cf516263d6d98cf0790e59c6440b",
+  "config_digest": "56e3c99de530f3d86a0e88f17d4f33194d8934c2e9f0f2e6a16ee8b00c60e2e7"
+ },
+ {
+  "game_id": "r097-s2",
+  "seed": 2,
+  "teams": [
+   "Yuk\u00efma Cowhands",
+   "Isu\u2019Kari Sirenwings"
+  ],
+  "score": {
+   "A": 120,
+   "B": 100
+  },
+  "trace_hash": "179915b405fc68f8d6c20394e8ef0e129f48349a27b1ee3c80cab00590105475",
+  "state_hash": "ef18a22e7adbacd79c13db737ca6dc51490b67a565b5553b7a4028146d35e333",
+  "config_digest": "56e3c99de530f3d86a0e88f17d4f33194d8934c2e9f0f2e6a16ee8b00c60e2e7"
+ },
+ {
+  "game_id": "r098-s1",
+  "seed": 1,
+  "teams": [
+   "Wibatu Rangers",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 107,
+   "B": 132
+  },
+  "trace_hash": "55f18b3e1850128a93796aabf9901f1575e1d396fa261eb7b5e61318b5930df7",
+  "state_hash": "173e71fdfd5e077cd53de5d13c68cc49ccf5751f592b9b287b4195ceb3b1cc59",
+  "config_digest": "eb1d5be8314fb33ba8fc1c0256e7bbe72eb72766a3c9a0663171154726277d99"
+ },
+ {
+  "game_id": "r098-s2",
+  "seed": 2,
+  "teams": [
+   "Wibatu Rangers",
+   "Kalundu Shockwave"
+  ],
+  "score": {
+   "A": 70,
+   "B": 110
+  },
+  "trace_hash": "500b62943bbe407d6ebab098d21a18872cbd98d2bd9ef2d793adbd2542ba3e1e",
+  "state_hash": "f9e7961d4763f7d68f7de4c79b5b04d2ce739872ec33a02816dc2b3b090df838",
+  "config_digest": "eb1d5be8314fb33ba8fc1c0256e7bbe72eb72766a3c9a0663171154726277d99"
+ },
+ {
+  "game_id": "r099-s1",
+  "seed": 1,
+  "teams": [
+   "Garahviq Immortals",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 90,
+   "B": 103
+  },
+  "trace_hash": "ef898896b31c6b65f5efa117029f0504cd8fcfc8638b9c38a28f4541924a6324",
+  "state_hash": "dda21c1bfdad5d4bc5c803b160a940ed10ca9df82a23e16104b1b230b87072a4",
+  "config_digest": "5f6990cfd5a1128f624923cfff57d400e5faf3415cdfcd7d767568c134a8fdc8"
+ },
+ {
+  "game_id": "r099-s2",
+  "seed": 2,
+  "teams": [
+   "Garahviq Immortals",
+   "Nuk\u2019yl Chiefs"
+  ],
+  "score": {
+   "A": 87,
+   "B": 83
+  },
+  "trace_hash": "20a652f25e2d400a1ee705e39f807c2fe51199745b6dce6f7db299bdcf1a02f4",
+  "state_hash": "02904ba9772abd029136f4f69af6ce152012519d0602624f87f9589531af7656",
+  "config_digest": "5f6990cfd5a1128f624923cfff57d400e5faf3415cdfcd7d767568c134a8fdc8"
+ }
+]
