@@ -28,7 +28,7 @@ def report():
     print('\nThe only give (seed 2, 3,822,580 ms) started and was rejected out of reach 65 ms later. '
           'The 27 completions in four team-games came from 22 opportunity and five coordinated exchanges. '
           'The 7.9 league figure is not the two-game completion rate. Under sheet staging, jet_ready tests arrival at the staging target '
-          'without a minimum approach speed. Actual speed at the meet is separate from the carrier’s perceived eligibility.\n')
+          'without a minimum approach speed. Actual speed at the meet is separate from the carrier’s perceived eligibility.')
 
 
 if __name__=='__main__':

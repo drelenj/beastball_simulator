@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from statistics import median
 
-from native.attack_options import progression, EXITS
+from native.attack_options import progression
 from native.rulebook.attacks import CARDS
 
 ROOT=Path(__file__).parent
@@ -170,6 +170,7 @@ def audit():
     print('## Landmark arrival\n')
     print('At each decision take each last issued route or motion target, including the snapper outlet. A hit means that the body disk covered that target at a sampled physics step since it was issued. This measures target attainment, not completion of every leg of a route. Stems aimed through a break can change target before reaching their original aim. Block and seal jobs have no fixed landmark. The per-role column gives hits over assigned observations and median minimum distance.\n')
     table('Card/N/Any hit/Slots',aims)
+    print("Per-decision predicates and the truth join are in decisions.json.gz.")
     (ROOT/'decisions.json.gz').write_bytes(gzip.compress(json.dumps(observed,sort_keys=True).encode(),mtime=0))
 
 
