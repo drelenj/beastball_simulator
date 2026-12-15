@@ -125,6 +125,7 @@ def shots(view,tracks,*,model=None):
                     best=dict(aim=aim,z=z,margin=score,speed=speed,keeper=km,lane=lane)
                     if model is not None:
                         best['branches']=branches
+                        best['loose_probability']=model.loose_probability
     return best
 
 

@@ -350,7 +350,7 @@ def exchange_options(view, tracks, keep_aim, *, mesh=False):
                 continue
         aim = keep_aim or ahead(meet.carrier, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
         pair = read(view, carrier, runner, meet.carrier, meet.runner, aim, meet.seconds, threats)
-        if not mesh and enabled(view,'stride_as_value'):
+        if not mesh and enabled(view,'stride_as_value') and not enabled(view,'ep_currency'):
             from dataclasses import replace
             _,past=stride(runner.vx,runner.vy,carrier.vx,carrier.vy)
             share=top_speed(view,runner)*PASSING_SHARE

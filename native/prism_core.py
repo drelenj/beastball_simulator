@@ -123,11 +123,17 @@ def finish(menu, view, base, tracks):
         alternatives = [Option(hands, STRETCH_VALUE, 'finishing', 'stretch')]
         if base.kind == 'shoot':
             alternatives.append(Option(base, STRETCH_VALUE-1., 'finishing', 'throw'))
+        if paired.enabled(view,'ep_currency'):
+            from .ep_currency import price
+            alternatives=price(view,tracks,alternatives,{})
         base = menu.choose('scoring_technique', alternatives).intent
     if base.kind == 'stretch':
         # Aim inside the existing goal mouth. The motor limits hand reach.
         options = [Option(replace(base, aim=(base.aim[0], y)), -abs(y-view.y), 'finishing', f'stretch:{y:.2f}')
                    for y in (50., max(48., min(52., view.y)))]
+        if paired.enabled(view,'ep_currency'):
+            from .ep_currency import price
+            options=price(view,tracks,options,{})
         return menu.choose('finishing', options).intent
     keeper = next((t for t in tracks if t.team != view.team and t.role == 'keeper'), None)
     speed = RB.shot_speed(view)
@@ -217,12 +223,23 @@ def passing(menu, view, base, tracks):
     return menu.choose('passing', choices).intent
 
 
-def evade(menu, view, base, threat, near_held):
+def evade(menu, view, base, threat, near_held, tracks=(), record=None):
+    def decide(options):
+        if not paired.enabled(view,'ep_currency'):
+            return menu.choose(owner, options).intent
+        from .ep_currency import price
+        detail={}
+        candidates=price(view,tracks,options,detail)
+        chosen=menu.choose(owner,candidates)
+        if record is not None:
+            record['ep_technique']=detail['ep_options'][candidates.index(chosen)]
+            record['ep_recovery'].update(detail['ep_recovery'])
+        return chosen.intent
     owner = 'evasion'
     if threat is None:
         options = [Option(replace(base, contact='run_through'), 1. - view.own_balance_load, owner, 'run_through'),
                    Option(replace(base, aim=(view.x, view.y), contact='brace'), .35, owner, 'brace')]
-        return menu.choose(owner, options).intent
+        return decide(options)
     d = hypot(threat.x - view.x, threat.y - view.y)
     side = -1. if threat.y >= view.y else 1.
     aim = (min(99., max(1., view.x + view.attack_sign * 3.)),
@@ -250,7 +267,7 @@ def evade(menu, view, base, threat, near_held):
         if view.attack_sign * (threat.x - view.x) > 0.:
             options.append(Option(proposed(base,'truck',threat.entity,(threat.x,threat.y),technique='truck'),
                                   .7 + .05 * hypot(view.body.vx,view.body.vy), owner, 'truck'))
-    return menu.choose(owner, options).intent
+    return decide(options)
 
 
 
@@ -532,7 +549,7 @@ def carrier(menu, view, belief, tracks, base, record):
     if picked.kind in ('shoot', 'stretch'):
         return finish(menu, view, picked, tracks)
     if picked.kind == 'carry' and selected.label != 'brace' and not selected.label.startswith('contact:') and (picked.technique == 'evade' or view.own_held):
-        picked = evade(menu, view, picked, near if gap < 4. else None, bool(view.own_held))
+        picked = evade(menu, view, picked, near if gap < 4. else None, bool(view.own_held), tracks, record)
     if (paired.enabled(view,'boundary_guard') and picked.aim is not None
             and picked.kind in ('carry','truck','position','stiff_arm')):
         picked = replace(picked,aim=RB.keep_in(view,picked.aim) if paired.enabled(view,"braking") else paired.boundary_aim(view,picked.aim))

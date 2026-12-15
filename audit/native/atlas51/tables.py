@@ -1,0 +1,246 @@
+"""Offline tables from checked 50d records and the 51 runs."""
+
+import gzip
+import json
+from collections import Counter, defaultdict
+from statistics import mean
+from pathlib import Path
+from contextlib import redirect_stdout
+from io import StringIO
+
+from audit.native.atlas50d.report import cohort, report_cards, rate, table, se
+from audit.native.atlas50d.revision import report as prev
+from .ablate import drop
+
+ROOT = Path(__file__).parent
+
+
+def games(arm, n):
+    for seed in range(1, n + 1):
+        if arm in ("PC7", "PC8"):
+            yield prev.load(arm, seed)
+        else:
+            g = json.load(gzip.open(ROOT / arm / f"{seed}.json.gz"))
+            assert (g["status"], g["invariants"]) == ("final", "passed")
+            yield g
+
+
+def lines(data):
+    result = []
+    for name, gs in data.items():
+        for g in gs:
+            t = g["box_score"]["teams"]
+
+            def total(k):
+                return sum(x[k] for x in t)
+
+            n = total("possessions")
+            ps = g["observations"]["passes"]
+            violations = (
+                sum(e["event"] == "snap_violation" for e in g.get("official", ())) if "official" in g else "—"
+            )
+            result.append(
+                [
+                    name,
+                    g["seed"],
+                    f"{g['score']['A']}–{g['score']['B']}",
+                    len(g["play_calls"]),
+                    n,
+                    round(total("points") / n, 3),
+                    len(ps),
+                    sum(x["complete"] for x in ps),
+                    total("passes_attempted"),
+                    total("passes_completed"),
+                    total("drops"),
+                    total("interceptions_thrown"),
+                    total("turnovers"),
+                    total("minor_fouls"),
+                    violations,
+                    round(g["wall"], 1),
+                ]
+            )
+    table(
+        "Arm/Seed/Score/Calls/Poss/PPP/Live passes/Complete/Box attempts/Box complete/Drops/INT/TO/Minor fouls/Snap violations/Wall s",
+        result,
+    )
+    print(
+        "Both teams combined. Box attempts include restarts. Live passes exclude restarts and exchanges. TO includes score restarts. A dash means the observer did not collect the event stream.\n"
+    )
+
+
+def turnovers(data):
+    totals = {
+        (arm, g["seed"]): sum((Counter(t["turnovers_by_type"]) for t in g["box_score"]["teams"]), Counter())
+        for arm, gs in data.items()
+        for g in gs
+    }
+    keys = sorted(set().union(*totals.values()))
+    table("Arm/Seed/" + "/".join(keys), [[arm, i, *(c[k] for k in keys)] for (arm, i), c in totals.items()])
+
+
+def bands(data):
+    print(
+        "## Pass distance\n\nFirst control by another teammate before a terminal event. Distance is the thrower’s release to the target at that instant. Each cell gives completions, attempts and rate.\n"
+    )
+    groups = defaultdict(lambda: defaultdict(list))
+    for arm, gs in data.items():
+        for g in gs:
+            for p in g["observations"]["passes"]:
+                k = int(p["length"] // 5) if p["length"] is not None else -1
+                groups[k][arm].append(p["complete"])
+    table(
+        "Metres/" + "/".join(data),
+        [
+            (f"{k * 5}–{k * 5 + 5}" if k >= 0 else "Unknown", *(rate(sum(row[a]), len(row[a])) for a in data))
+            for k, row in sorted(groups.items())
+        ],
+    )
+
+
+def exchanges(data):
+    print(
+        "## Exchanges\n\nCounts show completions over starts joined on command ID. Bands use the relative passing velocity at the start divided by the runner’s own top speed.\n"
+    )
+    rows = []
+    for arm, gs in data.items():
+        for kind in ("planned", "coordinated", "opportunity"):
+            speed = defaultdict(list)
+            for g in gs:
+                complete = {e["command_id"] for e in g["read_handoff"] if e["event"] == "handoff_complete"}
+                for e in g["read_handoff"]:
+                    if e["event"] != "handoff_start" or e.get("kind") != kind:
+                        continue
+                    rel, top = e.get("relative_past_mps"), e.get("receiver_top_speed")
+                    k = (
+                        4
+                        if rel is None or not top
+                        else int(rel >= 0) + int(rel >= 0.25 * top) + int(rel >= 0.5 * top)
+                    )
+                    speed[k].append(e["command_id"] in complete)
+            all_events = sum(speed.values(), [])
+            rows.append(
+                [
+                    arm,
+                    kind,
+                    rate(sum(all_events), len(all_events)) if all_events else "0 of 0",
+                    *(rate(sum(speed[i]), len(speed[i])) for i in range(5)),
+                ]
+            )
+    table("Arm/Kind/All/Negative/0–25%/25–50%/50%+/Unknown", rows)
+
+
+def spells(g):
+    """Consecutive secure-control spells. Stop at the earliest loss, release or stoppage."""
+    start = None
+    for e in g["official"]:
+        event = e["event"]
+        if event not in (
+            "control",
+            "tackle_count",
+            "boundary",
+            "goal",
+            "release",
+            "restart_awarded",
+            "period_end",
+            "foul_award",
+        ):
+            continue
+        if start and event == "control" and e["data"]["player"] == start["data"]["player"]:
+            continue
+        if start:
+            who = start["data"]["player"]
+            sign = 1 if (who[0] == "A") == bool(start["period"] % 2) else -1
+            if event != "restart_awarded":
+                yield sign * (e["ball"][0] - start["ball"][0])
+        start = e if event == "control" else None
+
+
+def metrics(g):
+    def total(k):
+        return sum(t[k] for t in g["box_score"]["teams"])
+
+    n = total("possessions")
+    attempts = g["observations"]["passes"]
+    measures = {
+        "Points per team": total("points") / 2,
+        "Possessions per team": n / 2,
+        "PPP": total("points") / n,
+        "Scrims per possession": sum(c["kind"] == "scrim" for c in g["play_calls"]) / n,
+        "All snaps per possession": len(g["play_calls"]) / n,
+        "Live passes per possession": len(attempts) / n,
+        "All passes per possession": total("passes_attempted") / n,
+        "Handoffs per team": total("handoffs") / 2,
+        "Interceptions per team": total("interceptions_thrown") / 2,
+        "Turnovers per team": total("turnovers") / 2,
+        "Box carry attempts per team": total("carry_attempts") / 2,
+    }
+    if "official" in g:
+        gains = list(spells(g))
+        measures.update({"Measured carries per team": len(gains) / 2, "Metres per carry": mean(gains)})
+    return measures
+
+
+def paired(data, base, tests):
+    print(
+        f"## Within-seed differences against {base}\n\nGame means ± SE. Each comparison uses the same seeds for both arms.\n"
+    )
+    rows = []
+    for name in tests:
+        test = [metrics(g) for g in data[name]]
+        ref = [metrics(g) for g in data[base][: len(test)]]
+        for k in test[0]:
+            x, y = [m[k] for m in ref], [m[k] for m in test]
+            rows.append([name, k, len(x), se(x), se(y), se([a - b for a, b in zip(y, x)])])
+    table("Arm/Measure/Games/Reference/Arm mean/Difference", rows)
+
+
+def attribution():
+    data = {
+        name: list(games(name, n))
+        for name, n in [("PC7", 4), ("PC7R", 4), ("PC8", 2)] + [("minus_" + s, 2) for s in drop]
+    }
+    print(
+        "# Switch attribution\n\nGarvian–Ala, odd and even seeds in order. Each minus row omits just the named switch from PC8. PC7R adds only READ staging to PC7.\n"
+    )
+    lines(data)
+    turnovers(data)
+    paired(data, "PC7", ["PC7R"])
+    paired(data, "PC8", list(data)[3:])
+    bands(data)
+    exchanges(data)
+
+
+def results():
+    data = {arm: list(games(arm, 4)) for arm in ("PC7", "PC8", "PC9")}
+    eb = list(games("EB8", 2))
+    print("# Four paired games and the adaptive sample\n")
+    lines({**data, "EB8": eb})
+    print(
+        "A measured carry is a continuous spell of direct control through release, change of control, tackle or stoppage. Gain uses signed longitudinal ball displacement. Spells ending only in a respotted restart are omitted. The box carry figure counts scoring attempts. The scrim count excludes snap40.\n"
+    )
+    paired(data, "PC7", ["PC8", "PC9"])
+    paired(data, "PC8", ["PC9"])
+    turnovers(data)
+    exchanges({**data, "EB8": eb})
+    bands(data)
+    buf = StringIO()
+    with redirect_stdout(buf):
+        prev.shots(data)
+    print(
+        buf.getvalue()
+        .replace("PC8 goals |", "PC8 goals | PC9 goals |")
+        .replace("|---|---|---|", "|---|---|---|---|")
+    )
+    for arm, gs in data.items():
+        print("##", arm, "\n")
+        calls = list(cohort(arm, gs))
+        prev.branches(calls)
+        report_cards(arm, calls)
+    print("## EB8\n")
+    prev.staging(eb)
+
+
+if __name__ == "__main__":
+    import sys
+
+    prev.emit(attribution if sys.argv[1:] == ["ablate"] else results)
