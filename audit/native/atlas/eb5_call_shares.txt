@@ -1,0 +1,4 @@
+formation: 36 Spread 22%, 36 Split 17%, 45 Split 15%, 45 Spread 8%, 36 Twin 8%, 36 Bunch 7%, 45 Bunch 7%, 36 Stack 6%
+offence play: READ 22%, LANE_OW 17%, VERT 16%, BLOCK 10%, LANE_IS 8%, CROSS 7%, QUICK 5%, FREE 4%
+defence posture: 10-1-0 Set 72%, OPEN 19%, STRENGTH 5%, BASE 4%
+defence scheme: FREE 62%, MAN 16%, CHECK 9%, 10-1-0 Set Exchange 4%, 10-1-0 Set Robber 4%, 10-1-0 Set Switch 3%, BASE_ZONE 1%, 10-1-0 Set Grid 1%
