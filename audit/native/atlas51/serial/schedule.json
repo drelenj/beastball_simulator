@@ -1,0 +1,34 @@
+[
+ {
+  "id": "ga-s01",
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "seed": 1
+ },
+ {
+  "id": "ga-s02",
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "seed": 2
+ },
+ {
+  "id": "ga-s03",
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "seed": 3
+ },
+ {
+  "id": "ga-s04",
+  "teams": [
+   "Garvian Guardians",
+   "Ala Apex"
+  ],
+  "seed": 4
+ }
+]
