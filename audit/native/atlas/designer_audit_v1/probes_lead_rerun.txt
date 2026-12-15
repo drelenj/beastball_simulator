@@ -1,0 +1,49 @@
+Fixed targets at same 1.6 m height. P (0.0005, 0.44, 0.6, 3.0)
+m, ordinary range + clearance (A4 isolated off), restart helper, 45 m/s flight s
+2 False False 0.0445
+3 True False 0.0667
+4 True True 0.089
+30 True True 0.6735
+30.01 False True 0.6738
+34 False True 0.7647
+37 False False 0.8334
+50 False False 1.1339
+75 False False 1.73
+No defenders. 9 m straight forward, pass menu by control age
+599 ['carry'] for 9 m target
+600 ['carry', 'pass'] for 9 m target
+Lateral teammate 10 m to right from centre. A4 toggled
+off 59.478 0.6725 True
+A4 59.478 0.6725 False
+throw power, motor ceiling, shot request, nominal 40 m pass to catching .70
+0.4 67.05 33.525 33.525
+0.7 100.575 50.2875 50.2875
+1.0 134.1 67.05 59.4782
+same runner actual speed 8, giver stationary. Scouting top speed vs read denial
+30 None
+36 passing_speed
+shot distance, base menu contains shot, 45 m/s flight s
+32 True 0.7191
+32.01 False 0.7193
+50 False 1.1339
+stationary defender at midpoint of 20 m lane, target height and clearance
+1.6 -3.7216
+2.4 -3.7243
+4 -3.7344
+641 Counter({'long': 68, 'late': 64, 'unseen': 27, 'chosen': 27, 'pressure': 23, 'other': 19}) Counter({('Flood', 'S', 'J'): 26, ('Seam', 'R', 'E'): 14, ('Sail', 'S', 'J'): 11, ('Glance', 'R', 'J'): 7, ('Return', 'R', 'J'): 2, ('Channel', 'R', 'E'): 2, ('Stick', 'R', 'B'): 1, ('Stick', 'R', 'C'): 1, ('Screen', 'R', 'F'): 1, ('Sail', 'R', 'E'): 1, ('Leak', 'R', 'J'): 1, ('Flood', 'R', 'D'): 1})
+Gaps classified long (m) 30.350786694511033 44.668904485887474
+35 m/s 68 stationary unobstructed solutions 0.8806 1.3133
+45 m/s 68 stationary unobstructed solutions 0.6815 1.01
+quick 22 48.0
+quick 22.01 None
+restart 3.99 False
+restart 4 True
+restart 34 True
+restart 34.01 False
+Flood S, J distance 30 ordinary A2 offered at 12 m, value 100
+card finalists [('play:CARD:J', 'A1'), ('protect', None)]
+Flood S, J distance 30.01 ordinary A2 offered at 12 m, value 100
+card finalists [('play:CARD:0', None), ('protect', None)]
+2 open targets and feedback
+() ['A1', 'A2']
+(('example', 'rejected_geometry:pass', 999),) []
