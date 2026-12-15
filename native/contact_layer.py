@@ -277,10 +277,10 @@ def archer_draw_response_options(view, belief, tracks, base, base_carry_value=No
     best_p_val = -1e9
     for mate in mates:
         d = hypot(mate.x - view.x, mate.y - view.y)
-        if not (RB.PASS_MIN_M <= d <= 20.0):
+        if not paired.enabled(view,'reach_by_ability') and (not (RB.PASS_MIN_M <= d <= 20.0)):
             continue
         sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in opps), default=10.0)
-        if sep < 2.8:
+        if not paired.enabled(view,'reach_by_ability') and (sep < 2.8):
             continue
         pv = RB.pass_value(view, mate, opps, pressured, belief.max_track_age_ms if belief else 2000)
         if pv is None:
@@ -292,11 +292,11 @@ def archer_draw_response_options(view, belief, tracks, base, base_carry_value=No
         lead_s = release_s + d / max(12.0, speed)
         led_aim = (round(max(5.0, min(95.0, mate.x + mate.vx * lead_s)), 3),
                    round(max(8.0, min(92.0, mate.y + mate.vy * lead_s)), 3))
-        if min(led_aim[0], 100. - led_aim[0], led_aim[1], 100. - led_aim[1]) < 7.0:
+        if not paired.enabled(view,'reach_by_ability') and (min(led_aim[0], 100. - led_aim[0], led_aim[1], 100. - led_aim[1]) < 7.0):
             continue
         margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, threats)
                   if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, mate, opps, speed))
-        if margin < 1.2:
+        if not paired.enabled(view,'reach_by_ability') and (margin < 1.2):
             continue
         # Value the pass by its natural pass_value plus expected freeze loss avoided (never a flat spam bonus).
         p_val = val + freeze_gain

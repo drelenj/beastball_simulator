@@ -342,13 +342,21 @@ def exchange_options(view, tracks, keep_aim, *, mesh=False):
                 continue
             runner, meet = forecast.runner, forecast.meet
         else:
-            if stride_failure(view, runner):
+            failure=stride_failure(view, runner)
+            if failure and (failure=='unavailable' or not enabled(view,'stride_as_value')):
                 continue
             meet = forecast_meet(view, runner, exchange_seconds(view))
             if exchange_failure(view, runner, meet):
                 continue
         aim = keep_aim or ahead(meet.carrier, RB._unit(0.,0.,carrier.vx,carrier.vy) or (view.attack_sign,0.))
         pair = read(view, carrier, runner, meet.carrier, meet.runner, aim, meet.seconds, threats)
+        if not mesh and enabled(view,'stride_as_value'):
+            from dataclasses import replace
+            _,past=stride(runner.vx,runner.vy,carrier.vx,carrier.vy)
+            share=top_speed(view,runner)*PASSING_SHARE
+            rhythm=min(1.,max(0.,past/share),max(0.,runner.vx*view.attack_sign/share))
+            reach=body_sizes(view,runner.entity)[0]+view.body.reach
+            pair=replace(pair,give=pair.give + .75*(rhythm-meet.gap/reach))
         rows.append((pair, meet.carrier) if mesh else pair)
     return tuple(rows)
 

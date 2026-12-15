@@ -1,0 +1,28 @@
+# Existing K10 identities
+
+Compared 22 rows with 1e9df9fd4b918b36a3f685b3d6adb3ebad63b3ce. All stored rows are identical. Preflight compares score, trace, state and configuration digest. The CL alias shares its active switches with FINAL3_K10. Its historical pin differs.
+
+| Pin | A | B | Trace prefix | Replay | Result |
+|---|---|---|---|---|---|
+| FINAL2_K10 | 46 | 92 | 7c1ad1f3004f | FINAL2_K10 | PASS |
+| FINAL2_K10_CL | 61 | 81 | 24c1e3ba8868 | FINAL2_K10_CL | FAIL |
+| FINAL2_K10_RB345 | 52 | 102 | 9887528b500b | — | Archive only |
+| FINAL3_K10 | 70 | 105 | 9c58d15de464 | FINAL3_K10 | PASS |
+| FINAL3_K10_RH | 68 | 141 | db557342cbf1 | FINAL4_K10 | PASS |
+| FINAL4_K10 | 68 | 141 | db557342cbf1 | FINAL4_K10 | PASS |
+| FINAL4_K10_ATLAS | 51 | 54 | f496ffef4dbb | FINAL4_K10_ATLAS | PASS |
+| FINAL4_K10_ATLAS_AR | 69 | 87 | beef7e340647 | FINAL4_K10_ATLAS_AR | PASS |
+| FINAL4_K10_ATLAS_EB | 58 | 84 | 6f9714ad77a3 | FINAL4_K10_ATLAS_EB | PASS |
+| FINAL4_K10_ATLAS_EB2 | 61 | 80 | 2dd19244cf05 | FINAL4_K10_ATLAS_EB2 | PASS |
+| FINAL4_K10_ATLAS_EB3 | 50 | 122 | 962f267de8ee | FINAL4_K10_ATLAS_EB3 | PASS |
+| FINAL4_K10_ATLAS_EB4 | 60 | 71 | d9e65e24ceb9 | FINAL4_K10_ATLAS_EB4 | PASS |
+| FINAL4_K10_ATLAS_EB5 | 62 | 73 | 0135a3397507 | FINAL4_K10_ATLAS_EB5 | PASS |
+| FINAL4_K10_ATLAS_EB6 | 54 | 79 | 25f405df4d40 | FINAL4_K10_ATLAS_EB6 | PASS |
+| FINAL4_K10_ATLAS_EB_AR | 86 | 73 | 3955780ad06f | FINAL4_K10_ATLAS_EB_AR | PASS |
+| FINAL4_K10_PC | 68 | 108 | 53debe5786b8 | FINAL4_K10_PC | PASS |
+| FINAL4_K10_PC2 | 57 | 86 | ebf32e27357a | FINAL4_K10_PC2 | PASS |
+| FINAL4_K10_PC3 | 62 | 79 | cd1f3f56c20d | FINAL4_K10_PC3 | PASS |
+| FINAL4_K10_PC4 | 42 | 134 | 872f0a3d2cb4 | FINAL4_K10_PC4 | PASS |
+| FINAL4_K10_PC5 | 82 | 102 | 508a0e5bfa34 | FINAL4_K10_PC5 | PASS |
+| FINAL4_K10_PC6 | 68 | 89 | 2ff902a44c1e | FINAL4_K10_PC6 | PASS |
+| FINAL4_K10_PC7 | 83 | 106 | 3e25b44f94b3 | FINAL4_K10_PC7 | PASS |

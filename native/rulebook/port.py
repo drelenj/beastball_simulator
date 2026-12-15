@@ -270,7 +270,7 @@ class RulebookPort(NativePort):
                 if 'pass_speed' in c.rb333:
                     teammates = tuple((a.id,self.team_catching[a.id]) for a in self.m.s.players.values() if a.team==v.team and a.active)
                     extra['ladder_data'] += (teammates,self.m.assume['ball_mass_kg'])
-                    if 'pass_range_by_ability' in c.rb333:
+                    if {'pass_range_by_ability','reach_by_ability','throw_speed_search'}.intersection(c.rb333):
                         extra['ladder_data'] += (tuple((who,self.team_spans[who]) for who,_ in teammates),self.m.s.players[pid].native_throw_error_base_deg)
             if self.paired_fixes:
                 extra['paired_fixes'] = self.paired_fixes

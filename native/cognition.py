@@ -308,6 +308,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
     if view.holds_ball and any(f[1] in ('released:pass', 'released:shoot') for f in belief.own_feedback):
         # own-action knowledge (rule 3) overrides the delayed ball-in-hand sense: I just released it
         view = replace(view, holds_ball=False)
+    unlocked = 'reach_by_ability' in getattr(view,'paired_fixes',())
     banned = latest[1].split(':')[-1] if failed and ':' in latest[1] else None
     options = []      # (kind, target, aim, value)
     gaze = (ball.x, ball.y) if ball else (belief.last_ball[:2] if belief.last_ball else None)
@@ -364,7 +365,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
     elif sig.phase not in ('live', 'opening', 'penalty', 'award'):
         if sig.i_am_taker:
             options.append(('restart_wait', None, None, 0.))
-            if banned != 'restart_pass':
+            if unlocked or banned != 'restart_pass':
                 options += _pass_options(view, mates, opps, restart=True)
         else:
             ref = sig.restart_xy[0] if sig.restart_xy else (bx if bx is not None else 50.)
@@ -379,7 +380,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
             near = min((hypot(o.x - view.x, o.y - view.y) for o in opps), default=30.)
             dg = hypot(goal[0] - view.x, goal[1] - view.y)
             if view.role != 'keeper':
-                if dg <= view.policy.shot_range and banned != 'shoot':
+                if unlocked or dg <= view.policy.shot_range and banned != 'shoot':
                     keeper = next((o for o in opps if o.role == 'keeper'), None)
                     side = -1. if keeper is not None and keeper.y > 50 else 1.
                     value = 5.5 - .2 * dg + (8. if near < 5.8 else 0.) + (
@@ -411,7 +412,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
             else:
                 carrier_vals = _m1_options(view, fresh, carrier, 'carrier', carry_target=carry_opt[2] if carry_opt else None)
             for k, t, a, v in carrier_vals:
-                if k == 'pass' and banned == 'pass':
+                if not unlocked and k == 'pass' and banned == 'pass':
                     continue
                 if k == 'pass':
                     # PRIMITIVE: belief-based lead. The semantic aim is the receiver's believed
@@ -546,7 +547,7 @@ def _base_decide(view: AthleteView, belief: BeliefState, *, compact=False):
     if not view.registry_ratings and 0 < sig.possession_ms < 3000 and view.holds_ball:
         bias['shoot'] += rating_effect(view, 'instinct', 2.)
     options = [(k,t,a,round(v+bias.get(k,0.),6)) for k,t,a,v in options
-               if not(k=='pass' and view.policy.pass_min_clearance>0 and
+               if not(not unlocked and k=='pass' and view.policy.pass_min_clearance>0 and
                       _lane_clearance(view.x,view.y,a[0],a[1],opps)<view.policy.pass_min_clearance)]
     chosen = max(options, key=lambda o: (o[3], o[0], o[1] or ''))
     did = f'{view.observation_id}/decision'

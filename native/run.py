@@ -229,8 +229,10 @@ class MatchDriver:
                     m.e.emit('planned_rejected','RB-3.49c',player=pid,reason=admission.get('reason','admission'))
                 if intent.technique in ('jet_handoff','jet_toss'):
                     m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=admission.get('reason','admission'))
-                port.feedback.setdefault(pid, []).append(
-                    (intent.intent_id+'/rejected','rejected_'+admission.get('reason','unknown')+':'+intent.kind,now))
+                entry=(intent.intent_id+'/rejected','rejected_'+admission.get('reason','unknown')+':'+intent.kind,now)
+                if 'reach_by_ability' in getattr(view,'paired_fixes',()) and intent.kind in ('pass','shoot','restart_pass'):
+                    entry+=((intent.target,intent.aim,intent.speed),)
+                port.feedback.setdefault(pid, []).append(entry)
             if port.individuation:
                 from .prism_registry import commit_owner
                 parent = record.get('prism_agent', view.role)

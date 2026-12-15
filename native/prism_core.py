@@ -293,7 +293,10 @@ def planned_read(menu, view, tracks, base, record):
 
 def carrier(menu, view, belief, tracks, base, record):
     job = getattr(view,'play_directive',None)
-    if job and job[0]=='READ_EXCHANGE' and paired.enabled(view,'playbook2'):
+    opened=paired.enabled(view,'open_menu')
+    search=paired.enabled(view,'reach_by_ability') or paired.enabled(view,'throw_speed_search')
+    planned=job[1] if opened and job and job[0]=='READ_EXCHANGE' else None
+    if not opened and job and job[0]=='READ_EXCHANGE' and paired.enabled(view,'playbook2'):
         selection = planned_read(menu,view,tracks,base,record)
         if selection is not None:
             return selection
@@ -335,7 +338,7 @@ def carrier(menu, view, belief, tracks, base, record):
         choices.append(quick_opt)
     reads = ()
     meshes = ()
-    if paired.enabled(view, 'read_handoff') and exchange is None and not (job and job[0]=='ATTACK'):
+    if paired.enabled(view, 'read_handoff') and (opened or exchange is None and not (job and job[0]=='ATTACK')):
         from .read_handoff import eligible_reads, mesh_options, current_call
 
         keep_aim = next((aim for kind, _, aim, _ in record['options'] if kind == 'carry'), None)
@@ -355,7 +358,7 @@ def carrier(menu, view, belief, tracks, base, record):
                 reads = tuple(replace(read, keep=paired.continuation_points(read.keep, carry_scale=scale),
                                       give=paired.continuation_points(read.give, carry_scale=scale))
                               for read in reads)
-            reference = max(reads, key=lambda read: read.give)
+            reference = next((r for r in reads if r.runner==planned),None) or max(reads, key=lambda read: read.give)
             for read in reads:
                 choices.append(Option(proposed(base, 'handoff', read.runner, read.spot,
                                                technique='read_handoff', wait_ms=round(1000*read.exchange_s)), read.give,
@@ -367,7 +370,10 @@ def carrier(menu, view, belief, tracks, base, record):
         if kind not in ('carry', 'pass', 'handoff', 'shoot', 'retain'):
             continue
         if kind == 'pass' and aim and not C.in_own_zone(view.team, view.x, view.y, view) and C.in_own_zone(view.team,*aim,view):
-            continue
+            mate=next((t for t in tracks if t.entity==target),None)
+            if not search or not mate or C.in_own_zone(view.team,mate.x,mate.y,view):
+                continue
+            aim=(mate.x,mate.y)
         intent = proposed(base, kind, target, aim)
         value += SHOT_VALUE_OFFSET if kind == 'shoot' else 0.
         if kind == 'pass' and pass_fix:
@@ -376,7 +382,7 @@ def carrier(menu, view, belief, tracks, base, record):
                 from .ladder import pass_target
                 speed = pass_target(view,target,hypot(aim[0]-view.x,aim[1]-view.y))
             margin = paired.arrival_clearance(view,aim,speed,intent.height,threats)
-            if margin < 0.:
+            if margin < 0. and not paired.enabled(view,'reach_by_ability'):
                 continue
             value += .12 * min(6.,margin)
         if routes:
@@ -448,6 +454,20 @@ def carrier(menu, view, belief, tracks, base, record):
             inside = (min(95.,max(5.,view.x)),min(95.,max(5.,view.y)))
             choices.extend((Option(proposed(base,'carry',aim=inside),value,'playmaking','cut_inside'),
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
+    if search:
+        from .throw_search import prepare
+        choices=prepare(view,tracks,choices,record,threats,belief.own_feedback)
+    if opened and not search:
+        distinct={}
+        for o in choices:
+            if (o.intent.target,'red') in view.status_indicators:
+                continue
+            key=(o.intent.kind,o.intent.target) if o.intent.kind in ('pass','handoff') else o.intent
+            if key not in distinct or o.value>distinct[key].value:
+                distinct[key]=o
+        choices=list(distinct.values())
+    if planned and any(pair.runner==planned for pair in reads):
+        choices=[replace(o,value=o.value+.75) if o.label in ('read_keep',f'read_give:{planned}') else o for o in choices]
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
     if job and job[0]=='ATTACK':
@@ -461,7 +481,19 @@ def carrier(menu, view, belief, tracks, base, record):
                                            chosen=selected.intent.target if chose_mesh else None,
                                            meet_in_ms=selected.intent.wait_ms if chose_mesh else None,
                                            call_id=current_call(view, selected.intent.target).run_id if chose_mesh else None)
-    if reads:
+    if planned:
+        pair=next((r for r in reads if r.runner==planned),None)
+        if pair:
+            outcome='give' if selected.label==f'read_give:{planned}' else 'keep' if selected.label=='read_keep' else 'other'
+            record['planned_read']=dict(choice=outcome,**pair.evidence())
+            if outcome=='give':
+                record['read_handoff']=dict(choice=outcome,reads=[pair.evidence()],keep_runner=planned,
+                                            selected=selected.label,path='planned')
+        else:
+            from .read_handoff import diagnosis
+            track=next((t for t in tracks if t.entity==planned),None)
+            record['planned_read']=dict(choice='other',runner=planned,reason=diagnosis(view,track)['first_failure'] if track else 'unseen')
+    if reads and 'read_handoff' not in record:
         read_choice = ('keep' if selected.label == 'read_keep' else
                        'give' if selected.label.startswith('read_give:') else 'other')
         record['read_handoff'] = dict(reads=[read.evidence() for read in reads],
@@ -479,6 +511,8 @@ def carrier(menu, view, belief, tracks, base, record):
     # Keep the existing exit if the perceived scoring route has insufficient
     # time. The official zone clock still adjudicates the live race.
     context = {} if finish_eta is None else {'planned_finish_eta_s': finish_eta}
+    if search and picked.kind in ('pass','shoot'):
+        return picked
     if selected.label == 'play:JET_EXCHANGE':
         return picked
     picked, _ = RB.zone_behavior(displayed(view), belief, picked, context)

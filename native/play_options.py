@@ -191,17 +191,17 @@ def quick_pass_option(view, belief, tracks, base):
     threats = paired.opponents(view, tracks) if paired.enabled(view, 'arrival_lane') else opps
     for mate in mates:
         sep = min((hypot(o.x - mate.x, o.y - mate.y) for o in threats), default=10.0)
-        if sep < QUICK_MIN_OPEN_M:
+        if not paired.enabled(view,'reach_by_ability') and (sep < QUICK_MIN_OPEN_M):
             continue
         dx, dy = mate.x - view.x, mate.y - view.y
         dist = hypot(dx, dy)
-        if not passes.allows(view,dist,RB.PASS_MIN_M,RB.PASS_MAX_M,quick=True) or dist>QUICK_MAX_DIST_M:
+        if not passes.allows(view,dist,RB.PASS_MIN_M,RB.PASS_MAX_M,quick=True) or dist>QUICK_MAX_DIST_M and not paired.enabled(view,'reach_by_ability'):
             continue
         # D2: lead the moving quick receiver using projected belief velocity (accounting for sensor latency).
         speed = (pass_target(view, mate.entity, dist) if paired.enabled(view, 'pass_speed')
                  else release_speed(dist, view.max_throw_speed if paired.enabled(view, 'arrival_lane') else 120.))
         # Use full crisp pass_target speed (capped only at 48 m/s) so defenders cannot jump the throw mid-flight.
-        speed = min(speed, 48.0)
+        speed = speed if paired.enabled(view,'throw_speed_search') else min(speed, 48.0)
         lead_s = release_s + dist / max(18.0, speed)
         if paired.enabled(view, 'projected_beliefs'):
             px, py = projected(mate, view, lead_s)
@@ -210,20 +210,23 @@ def quick_pass_option(view, belief, tracks, base):
         aim_x = round(max(6.0, min(94.0, px)), 3)
         aim_y = round(max(8.0, min(92.0, py)), 3)
         led_aim = (aim_x, aim_y)
-        if min(aim_x, 100. - aim_x, aim_y, 100. - aim_y) < 7.5:
+        if not paired.enabled(view,'reach_by_ability') and (min(aim_x, 100. - aim_x, aim_y, 100. - aim_y) < 7.5):
             continue
         # Verify receiver is also open at the projected catch point (not running straight into a defender).
         aim_sep = min((hypot(o.x + o.vx * lead_s - aim_x, o.y + o.vy * lead_s - aim_y) for o in threats), default=10.0)
-        if aim_sep < QUICK_MIN_OPEN_M:
+        if not paired.enabled(view,'reach_by_ability') and (aim_sep < QUICK_MIN_OPEN_M):
             continue
         margin = (paired.arrival_clearance(view, led_aim, speed, 1.5, threats)
                   if paired.enabled(view, 'arrival_lane') else RB.lane_margin(view, Aim(*led_aim), threats, speed, release_s))
         lane_m = RB.lane_margin(view, Aim(*led_aim), threats, speed, release_s)
-        if margin < QUICK_MIN_CLEAR_M or lane_m < 1.1:
+        if not paired.enabled(view,'reach_by_ability') and (margin < QUICK_MIN_CLEAR_M or lane_m < 1.1):
             continue
         gain = max(RB.GAIN_MIN_M, min(RB.GAIN_MAX_M, sign * (aim_x - view.x)))
         val = RB.PASS_BASE + RB.PASS_GAIN_W * gain + RB.PASS_CLEAR_W * (min(margin, 10.) - RB.PASS_CLEAR_BASE)
         score = val + QUICK_TIMING_BONUS + .10 * min(3.0, aim_sep - QUICK_MIN_OPEN_M)
+        if paired.enabled(view,'reach_by_ability'):
+            score-=RB.PASS_DIST_W*max(0.,dist-QUICK_MAX_DIST_M)
+            score-=max(0.,QUICK_MIN_CLEAR_M-margin,1.1-lane_m)
         if passes.active(view):
             if not passes.reachable(view,hypot(aim_x-view.x,aim_y-view.y),speed):
                 continue

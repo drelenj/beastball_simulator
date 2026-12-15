@@ -146,21 +146,31 @@ def _throw_options(view, belief, kind, x, y):
         d = hypot(c.x - x, c.y - y)
         if not passes.allows(view,d,PASS_MIN_M,PASS_MAX_M):
             continue
-        if not .6 <= c.x <= 99.4 or not .6 <= c.y <= 99.4:
+        if 'reach_by_ability' not in getattr(view,'paired_fixes',()) and (not .6 <= c.x <= 99.4 or not .6 <= c.y <= 99.4):
             continue
         if not spot_in_zone and C.in_own_zone(view.team, c.x, c.y, view):
             continue
         clearance = C._lane_clearance(x, y, c.x, c.y, opps)
         value = min(clearance, 6.) - .03 * d - .0005 * (now - c.captured_ms)
         value=passes.adjust(value,view,c.entity,d,min(80.,.5*view.max_throw_speed)) if passes.active(view) else value
+        if 'throw_speed_search' in getattr(view,'paired_fixes',()):
+            from .throw_search import delivery
+            plan,_=delivery(view,c.entity,(c.x,c.y),opps,origin=(x,y))
+            if plan:
+                value-=abs(value)*(1-plan[2])
         out.append(('restart_pass', c.entity, (round(c.x, 3), round(c.y, 3)), round(value, 6)))
     return out, opps
 
 
-def _distance_speed(view, intent):
+def _distance_speed(view, intent, opponents=()):
     """RB-3.19 A1: restart throws use the shared distance-based release speed (native/throw_speed.py)."""
     from .throw_speed import release_speed
     from dataclasses import replace as _r
+    if 'throw_speed_search' in getattr(view,'paired_fixes',()) and intent.target:
+        from .throw_search import delivery
+        best,_=delivery(view,intent.target,intent.aim,opponents)
+        if best:
+            return _r(intent,speed=best[1])
     return _r(intent, speed=release_speed(hypot(intent.aim[0] - view.x, intent.aim[1] - view.y), view.max_throw_speed))
 
 
@@ -174,7 +184,7 @@ def _taker(view, belief, kind, team, x, y, tx, ty, created, ready):
         return _intent(view, belief, 'restart_position', (tx, ty), why='restart_taker_to_spot')
     options, opps = _throw_options(view, belief, kind, x, y)
     safe_only = view.cognition == 'native-rb/3' and 'A1' in getattr(view, 'rb319', '')
-    if safe_only:                      # RB-3.19 A1: the passes' release-time lane check; speed by distance (below)
+    if safe_only and 'reach_by_ability' not in getattr(view,'paired_fixes',()):                      # RB-3.19 A1: the passes' release-time lane check; speed by distance (below)
         from . import cognition_rb3 as R3
         from .throw_speed import release_speed
         tracks = {t.entity: t for t in _fresh(view, belief, TRACK_FRESH_MS)}
@@ -183,7 +193,7 @@ def _taker(view, belief, kind, team, x, y, tx, ty, created, ready):
         options = [o for o in options if R3.lane_margin(view, tracks[o[1]], fopps,
                                                          release_speed(hypot(o[2][0] - view.x, o[2][1] - view.y), view.max_throw_speed), t_rel) >= 0]
     latest = belief.own_feedback[-1] if belief.own_feedback else None
-    if latest and latest[1].startswith('rejected_') and latest[1].endswith(':restart_pass') and len(options) > 1:
+    if 'reach_by_ability' not in getattr(view,'paired_fixes',()) and latest and latest[1].startswith('rejected_') and latest[1].endswith(':restart_pass') and len(options) > 1:
         options.remove(max(options, key=lambda o: (o[3], o[1])))     # the throw just refused: try another
     last_call = window - elapsed <= 1500
     if kind == 'toss':
@@ -215,11 +225,11 @@ def _taker(view, belief, kind, team, x, y, tx, ty, created, ready):
             cl = hypot(cx, cy) or 1.
             aim = (round(_clamp(x + cx / cl * 8., 2., 98.), 3), round(_clamp(y + cy / cl * 8., 2., 98.), 3))
         i, r = _intent(view, belief, 'restart_pass', aim, None, why='restart_taker_space_placeholder')
-        return (_distance_speed(view, i), r) if safe_only else (i, r)
+        return (_distance_speed(view, i, opps), r) if safe_only else (i, r)
     chosen = max(options, key=lambda o: (o[3], o[1]))
     i, r = _intent(view, belief, chosen[0], chosen[2], chosen[1],
                    options=[('restart_wait', None, None, 0.)] + options, why='restart_taker_throw')
-    return (_distance_speed(view, i), r) if safe_only else (i, r)
+    return (_distance_speed(view, i, opps), r) if safe_only else (i, r)
 
 
 def _claim(view, belief, tx, ty, created, snapper):

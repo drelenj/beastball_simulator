@@ -118,7 +118,7 @@ def evaluate(v,tracks,s,m,by_id,threats,gap,card,frozen,late,pressure,skips,exit
             failed.append('late')
         if pressure and branch!='exit' and not (n=='Power' and action=='G'):
             failed.append('pressure')
-        if skips and branch!='exit':
+        if skips and branch!='exit' and 'open_menu' not in v.paired_fixes:
             failed.append('frozen_job')
         if isinstance(action,int):
             aim=gap(action)
@@ -138,7 +138,7 @@ def evaluate(v,tracks,s,m,by_id,threats,gap,card,frozen,late,pressure,skips,exit
                 failed.append('unseen')
             else:
                 d,speed,aim=passes[action]
-                if d<3:
+                if d<3 and 'reach_by_ability' not in v.paired_fixes:
                     failed.append('short')
                 if not pass_range.allows(v,d,3,30) and d>=3 or pass_range.active(v) and not pass_range.reachable(v,dist(origin,aim),speed):
                     failed.append('long')

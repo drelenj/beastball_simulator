@@ -32,6 +32,9 @@ def reachable(view,distance,speed=None):
 
 
 def allows(view,d,low,high,*,quick=False):
+    if 'reach_by_ability' in getattr(view,'paired_fixes',()):
+        from .throw_search import feasible
+        return feasible(view,d,view.max_throw_speed)
     if not active(view):
         return low<=d<=high
     return d>=3 and reachable(view,d)

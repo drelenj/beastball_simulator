@@ -353,7 +353,20 @@ def test_v3_poison_hidden_attributes_before_capture_leave_views_identical():
 def test_v3_cognition_module_is_pure(port3):
     tree=ast.parse(Path(C3.__file__).read_text())
     modules={n.module for n in ast.walk(tree) if isinstance(n,ast.ImportFrom)}|{a.name for n in ast.walk(tree) if isinstance(n,ast.Import) for a in n.names}
-    assert modules<={'dataclasses','math','cognition','throw_speed',None}   # throw_speed (RB-3.9) imports math only and not any(m and ('port' in m or 'engine' in m or 'rules' in m or 'substrate' in m) for m in modules)
+    assert modules <= {'dataclasses','math','cognition','throw_speed','throw_search',None}
+    # Restart delivery now shares the field throw solver. Apply the same
+    # hidden-state check to that dependency and constrain relative imports.
+    from native import throw_search
+    solver=ast.parse(Path(throw_search.__file__).read_text())
+    allowed={'dataclasses','functools','math','rulebook','rulebook.config','paired_policy',
+             'ladder','roster','turnovers','prism_core',None}
+    for node in ast.walk(solver):
+        if isinstance(node,ast.ImportFrom):
+            assert node.module in allowed
+            if node.module in (None,'rulebook','rulebook.config'):
+                assert {a.name for a in node.names} <= {'cognition','cognition_rb3','ball_material','RulebookConfigV3'}
+        assert not isinstance(node,ast.Import)
+    tree.body.extend(solver.body)
     names={n.id for n in ast.walk(tree) if isinstance(n,ast.Name)}|{n.attr for n in ast.walk(tree) if isinstance(n,ast.Attribute)}
     assert not names&{'players','c3_holds','native_intent','quivers','engine','possession','random','rng'}
 

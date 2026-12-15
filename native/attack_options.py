@@ -168,10 +168,10 @@ def select(menu,view,tracks,base,record,ordinary):
     scan_age = min(age,view.own_control_ms or 0) if name=='Mirror' else age
     v2='playbook22_attacks_v2' in view.paired_fixes
     options=None
-    if v2 and 'playbook22_designer_v1' not in view.paired_fixes:
+    if v2 and not {'open_menu','playbook22_designer_v1'}.intersection(view.paired_fixes):
         from .attack_reads import revised
         options=revised(name,role,seen,marks,scan_age,step,kept,can_run)
-    if options is None and 'playbook22_designer_v1' not in view.paired_fixes:
+    if options is None and not {'open_menu','playbook22_designer_v1'}.intersection(view.paired_fixes):
         options=progression(name,role,seen,marks,scan_age,step,kept,can_run)
     frozen={p for p,light in view.status_indicators if light=='red'}
     risk = card.risk
@@ -193,7 +193,7 @@ def select(menu,view,tracks,base,record,ordinary):
     if name=='Power' and ('G' not in seen or seen['G'][1]<(seen['R'][1] if v2 else 0)):
         exit_job=0
     exits=[('exit',exit_job)] if isinstance(exit_job,int) else [('exit',k) for k in exit_job]
-    designer='playbook22_designer_v1' in view.paired_fixes
+    designer=bool({'open_menu','playbook22_designer_v1'}.intersection(view.paired_fixes))
     evidence={}
     if designer:
         from .designer_live import evaluate
@@ -203,7 +203,9 @@ def select(menu,view,tracks,base,record,ordinary):
     if (options[:1]==[('first','live')] or not designer and role=='F' and not options and not (skips or pressured)):
         # F has a free turn. Only a threatened turn calls for a return to S.
         selected=menu.choose('carrier',ordinary)
-        record['attack_read']=dict(branch='first',choice=selected.label,role=role,mesh=None,
+        if 'open_menu' in view.paired_fixes:
+            evidence.update(preferred=None,bonus=0.,state='live',landmarks={k:list(t[:2]) for k,t in seen.items()})
+        record['attack_read']=dict(branch='ordinary' if 'open_menu' in view.paired_fixes else 'first',choice=selected.label,role=role,mesh=None,
                                    frozen=[],pressure=False,late=late,elapsed_ms=age,**evidence)
         return selected
     if not designer and (skips or pressured or late):
@@ -253,6 +255,61 @@ def select(menu,view,tracks,base,record,ordinary):
             value=passes.adjust(value,view,mate.entity,d,speed)
         opts.append(Option(intent,value,'playmaking','play:CARD:'+str(action)))
         break
+    if 'open_menu' in view.paired_fixes:
+        from dataclasses import replace
+        # One coordination premium, attenuated by elapsed read time and priority.
+        # A scripted target reuses its ordinary launch and motor command.
+        pool=list(ordinary)
+        if not any(o.intent.kind=='retain' for o in pool):
+            pool.append(Option(proposed(base,'retain'),0.,'playmaking','protect'))
+        # Passes and exchanges already have their receiver-specific options.
+        # Each additional carry landmark exists even when its cue is false,
+        # occluded, late or pressured. Never give a route two error draws.
+        for row in evidence['cues']+evidence['gates']:
+            width=row['action']
+            if not isinstance(width,int):
+                continue
+            aim=gap(width)
+            if any(o.intent.kind=='carry' and o.intent.aim==aim and not o.intent.technique for o in pool):
+                continue
+            value=rb.carry_value(view,threats,aim)[0]
+            if boundary_risk(view,aim):
+                from .turnovers import LOST_POSSESSION_VALUE
+                value=LOST_POSSESSION_VALUE
+            pool.append(Option(proposed(base,'carry',aim=aim),value,'playmaking',f'card_gap:{width}'))
+        preferred=None
+        bonus=0.
+        if opts and not (pressured or late):
+            i=opts[0].intent
+            match=next((o for o in pool if o.intent.kind==i.kind and o.intent.target==i.target
+                        and (i.kind!='carry' or o.intent.aim==i.aim and not o.intent.technique)),None)
+            if match is None and i.kind in ('carry','retain'):
+                value=rb.carry_value(view,threats,i.aim)[0] if i.kind=='carry' else 0.
+                match=replace(opts[0],value=value)
+            if match:
+                if match in pool:
+                    pool.remove(match)
+                bonus=.75/(1+age/QUICK_WINDOW_MS)/(1+('first','counter','exit','scan').index(branch))
+                preferred=replace(match,value=match.value+bonus,label=opts[0].label)
+                pool.insert(0,preferred)
+        selected=menu.choose('carrier',pool)
+        kind=selected.intent.kind
+        state=('look' if selected.label=='play:CARD:scan' else 'protect' if kind=='retain'
+               else 'give' if kind=='handoff' and selected.intent.target==runner
+               else 'keep' if kind=='carry' and runner and selected==preferred
+               else 'release' if kind in ('pass','shoot') else 'exchange_rejected' if runner else 'live')
+        if runner and state in ('give','keep'):
+            record['planned_read']=dict(choice=state,runner=runner)
+            if state=='give':
+                pair=next(p for p in eligible_reads(view,tracks,gap(5)) if p.runner==runner)
+                record['read_handoff']=dict(choice='give',reads=[pair.evidence()],keep_runner=runner,
+                                             selected=selected.label,path='planned')
+        evidence.update(landmarks={k:list(t[:2]) for k,t in seen.items()},state=state,
+                        preferred=preferred.label if preferred else None,bonus=bonus)
+        record['attack_read']=dict(branch=branch if selected==preferred else 'ordinary',choice=selected.label,
+            role=role,mesh=state if state in ('keep','give') else None,
+            frozen=skips,pressure=pressured,late=late,elapsed_ms=age,**evidence)
+        return selected
     # Contact, protection and viable finishes remain live. Retain is always legal.
     if not opts:
         opts.append(Option(proposed(base,'retain'),DIRECTIVE_VALUE,'playmaking','play:CARD:protect'))

@@ -271,7 +271,7 @@ def install(co, cfg):
                 from .attacks import CARDS,Script
                 if offense in CARDS:
                     play.script = Script(atlas.pending,x0,sg,flank)
-                    if 'playbook22_designer_v1' in switches:
+                    if 'playbook22_designer_v1' in switches or 'open_menu' in switches:
                         play.script.delays = {}
                         play.script.history = {}
                     if 'playbook22_attacks_v2' in switches and offense in ('Stick','Seam'):

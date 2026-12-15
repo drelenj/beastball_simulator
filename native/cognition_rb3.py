@@ -345,16 +345,20 @@ def pass_value(view, c, opps, pressured, max_age_ms=2000, *, handoff=False):
     sg = view.attack_sign
     dx, dy = c.x - view.x, c.y - view.y
     dist = hypot(dx, dy)
-    if not handoff and not passes.allows(view,dist,PASS_MIN_M,PASS_MAX_M):
+    # Test the actual led endpoint at final assembly, including runners
+    # coming back into range from outside the static envelope.
+    if (not handoff and not passes.allows(view,dist,PASS_MIN_M,PASS_MAX_M)
+            and not ('reach_by_ability' in getattr(view,'paired_fixes',()) and (c.vx or c.vy))):
         return None
     from . import paired_policy as paired
     from .ladder import pass_target
     speed = pass_target(view,c.entity,dist) if paired.enabled(view,'pass_speed') else release_speed(dist, view.max_throw_speed if paired.enabled(view,'arrival_lane') else 120.)
     margin = 10. if handoff else (paired.arrival_clearance(view,(c.x,c.y),speed,1.6,opps)
               if paired.enabled(view,'arrival_lane') else lane_margin(view,c,opps,speed))
-    if margin < 0:
+    unlocked = paired.enabled(view,'reach_by_ability')
+    if not unlocked and margin < 0:
         return None                                              # unsafe lane: excluded
-    if not handoff and rb319_has(view, 'A4') and pass_exit_s(view, c, speed) < PASS_EXIT_MIN_S:
+    if not unlocked and not handoff and rb319_has(view, 'A4') and pass_exit_s(view, c, speed) < PASS_EXIT_MIN_S:
         return None                                              # RB-3.19 A4: a missed ball would leave the field within 1 s of the receiver
     gain = max(GAIN_MIN_M, min(GAIN_MAX_M, sg * dx))
     space = min([hypot(o.x - c.x, o.y - c.y) for o in opps] + [10.])
@@ -363,6 +367,11 @@ def pass_value(view, c, opps, pressured, max_age_ms=2000, *, handoff=False):
          + (PRESSURED_BONUS if pressured and space >= PRESSURED_SPACE_M else 0.)
          - (BACKWARD_W * abs(gain) if gain < 0 and not pressured else 0.)
          - zone_clock_penalty(view, c, max_age_ms))
+    if unlocked and not handoff and rb319_has(view,'A4'):
+        from .throw_search import coverage, miss_width
+        reach=dict(view.body_reach).get(c.entity,view.body.reach)
+        miss=1-coverage(reach,miss_width(view,dist,speed))
+        v-=max(0.,v)*miss/(1+max(0.,pass_exit_s(view,c,speed))/PASS_EXIT_MIN_S)
     if not handoff and passes.active(view):
         if not passes.reachable(view,dist,speed):
             return None
@@ -387,7 +396,7 @@ def carrier_options(view, fresh, carry_aim, sg=None, max_age_ms=2000):
         if r is None:
             continue
         v, gain, margin = r
-        if committed and not (gain >= COMMIT_GAIN_M and margin >= COMMIT_CLEAR_M):
+        if committed and 'reach_by_ability' not in getattr(view,'paired_fixes',()) and not (gain >= COMMIT_GAIN_M and margin >= COMMIT_CLEAR_M):
             continue
         passes.append(('pass', c.entity, (c.x, c.y), v))
     if carry_aim is not None:
@@ -572,6 +581,8 @@ SHOT_MARGIN_W, SHOT_MARGIN_CAP = 1.5, 2.0
 
 
 def shot_speed(view):
+    if 'throw_speed_search' in getattr(view,'paired_fixes',()):
+        return view.max_throw_speed
     return min(80., .5 * view.max_throw_speed)
 
 
@@ -588,6 +599,9 @@ def shot_plan(view, fresh):
     Pure: own belief tracks, own body, own release delay."""
     sg = view.attack_sign
     gx = view.own_goal_x + sg * 100.
+    if {'reach_by_ability','throw_speed_search'}.intersection(getattr(view,'paired_fixes',())):
+        from .throw_search import shots
+        return shots(view,fresh)
     speed = shot_speed(view)
     t_rel = release_time_s(view)
     t_flight = abs(gx - view.x) / speed

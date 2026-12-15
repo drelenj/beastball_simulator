@@ -666,7 +666,12 @@ class NativePort:
             if intent.technique in ('jet_handoff','jet_toss') and (status.startswith('rejected') or status=='interrupted'):
                 self.m.e.emit('jet_exchange_rejected','RB-3.43d',player=pid,reason=status)
             cmd=p['cmd'];o=C.PhysicalOutcome(cmd.command_id+'/outcome',cmd.command_id,status,self.m.s.now)
-            self.outcomes.append(o);self.feedback.setdefault(pid,[]).append((o.outcome_id,status+':'+cmd.intent.kind,o.resolved_ms))
+            self.outcomes.append(o)
+            entry=(o.outcome_id,status+':'+cmd.intent.kind,o.resolved_ms)
+            if ('reach_by_ability' in getattr(self.config,'rb333',()) and status!='released'
+                    and intent.kind in ('pass','shoot','restart_pass')):
+                entry+=((intent.target,intent.aim,intent.speed),)
+            self.feedback.setdefault(pid,[]).append(entry)
 
     def ball_motor(self):
         m,s,e=self.m,self.m.s,self.m.e

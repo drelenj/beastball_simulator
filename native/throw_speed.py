@@ -12,12 +12,14 @@ FLIGHT_TIME_S = 0.4
 MIN_SPEED_MPS = 10.
 
 
-def cap_for(max_throw_speed):
+def cap_for(max_throw_speed, flags=()):
+    if 'throw_speed_search' in flags:
+        return max_throw_speed
     return min(80., .5 * max_throw_speed)
 
 
-def release_speed(distance, max_throw_speed):
-    return round(min(cap_for(max_throw_speed), max(MIN_SPEED_MPS, distance / FLIGHT_TIME_S)), 3)
+def release_speed(distance, max_throw_speed, flags=()):
+    return round(min(cap_for(max_throw_speed, flags), max(MIN_SPEED_MPS, distance / FLIGHT_TIME_S)), 3)
 
 
 def flight_time(distance, speed):
