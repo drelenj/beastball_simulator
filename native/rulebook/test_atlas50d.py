@@ -157,3 +157,64 @@ def test_pressure_exact(sign):
             with patch('native.attack_options.rb.time_to_contact',return_value=t):
                 result=old.carrier_menu(v,b)[1]['attack_read']
                 assert result['pressure']==(t<.2)
+
+
+# For each positive progression remove a required observation, one at a time.
+# Expected fallback here is the next recognized action or no cue. The empty
+# scene test above exercises the final protection/exit menu on every card.
+def test_delete_observations(read):
+    for name,marks,slots,facts,action,fallback in [
+        ('Mesh',{3:(0,5,0,0),8:(2,-4,0,0)},dict(A=(1,5,0,0),F=(2,-4,0,0)),{},'A',[]),
+        ('Orbit',{8:(2,0,-2,0)},dict(R=(0,0,0,0)),dict(meet=True,room=True),'give',[5]),
+        ('Stick',{4:(0,3,0,1),5:(0,8,0,0)},dict(B=(2,2,0,0)),{},'B',[5]),
+        ('Dagger',{5:(11,19,1,0),6:(10,20,0,0)},dict(C=(12,19,1,0),D=(11,20,0,-1)),{},'D',[]),
+        ('Flood',{6:(2,21,0,0)},dict(E=(2,21,0,0)),{},'D',[]),
+        ('Return',{4:(0,5,0,0),8:(2,0,-2,0)},dict(R=(0,0,0,0),B=(1,5,1,0)),dict(meet=True,room=True),'give',[5]),
+        ('Switch',{5:(2,5,0,0),6:(2,5,0,0)},dict(C=(2,5,0,0),D=(2,9,0,0)),dict(released_D=True),'D',[]),
+        ('Leak',{10:(2,7,1,0),11:(4,9,1,0)},dict(H=(2,7,1,0),J=(3,9,2,0)),dict(released_J=True),'J',[]),
+        ('Divide',{3:(0,5,0,0)},dict(A=(1,6,0,0)),{},8,[]),
+        ('Wheel',{8:(5,20,0,0)},dict(F=(4,20,0,0)),{('catch','F'):(5,20)},'G',[]),
+        ('Wedge',{1:(2,0,-2,0)},dict(R=(0,0,0,0)),{},7,[]),
+        ('Sweep',{8:(0,5,0,0),9:(2,0,-2,0)},dict(R=(0,0,0,0)),
+         {('path',8):1,('path',9):1,'meet':True,'room':True},'give',[5]),
+        ('Seam',{5:(2,3,1,0),6:(0,2,0,0),7:(2,4,1,0)},dict(D=(2,2,1,0)),{},'D',[5]),
+        ('Mirror',{10:(0,-5,0,0)},dict(H=(2,-6,0,0)),{},'H',[]),
+        ('Sail',{6:(8,5,0,0)},dict(C=(4,5,0,0)),{},'C',['E']),
+        ('Glance',{9:(2,0,-2,0)},dict(R=(0,0,0,0)),dict(meet=True,room=True),'give',[5]),
+        ('Scissors',{5:(2,5,0,0),6:(2,5,0,0)},dict(C=(2,5,1,0),D=(2,2,1,0)),dict(released_D=True),'D',[]),
+        ('Screen',{8:(2,3,1,0)},dict(F=(1,3,0,0),E=(0,4,1,0)),{},'F',[]),
+        ('Power',{4:(1,8,0,-1)},dict(A=(4,6,0,0)),{},18,[]),
+        ('Boot',{2:(1,3,0,1),3:(1,3,-2,0),9:(1,3,-2,0)},dict(R=(0,0,0,1),A=(0,3,0,0)),
+         {('path',3):0,('path',9):1,'room':True,'meet':True},'give',[14]),
+        ('Channel',{5:(1,20,0,-1),6:(0,22,0,1)},dict(C=(1,20,0,-1)),dict(occupies=False,race=.2,time_left=True),19,[]),
+        ('Relay',{4:(0,2,0,0)},dict(B=(1,2,0,0)),{},'B',['A']),
+    ]:
+        assert read(name,marks,slots,facts=facts)[0]==action,name
+        for key in marks:
+            assert read(name,{i:v for i,v in marks.items() if i!=key},slots,facts=facts)==(['A'] if (name,key)==('Mesh',8) else fallback),(name,key)
+        for key in slots:
+            if key=='R' or (name,key) in [('Power','A'),('Sail','C'),('Stick','B')]:
+                continue  # Self is proprioceptive. Eligibility-only checks follow recognition.
+            assert read(name,marks,{k:v for k,v in slots.items() if k!=key},facts=facts)==(['A'] if (name,key)==('Mesh',8) else fallback),(name,key)
+
+
+@pytest.mark.parametrize('name',old.CARDS)
+@pytest.mark.parametrize('mirror','NM')
+def test_other_set_pairings(monkeypatch,name,mirror):
+    """Complement the standard scrim/MAN and snap40/FREE scenes."""
+    restart=old.live.restart
+    def other(form,play,side,alignment,scheme,kind):
+        return restart(form,play,side,alignment,'FREE' if kind=='scrim' else 'MAN',kind)
+    monkeypatch.setattr(old.live,'restart',other)
+    test_cards(monkeypatch,name,mirror)
+
+
+@pytest.mark.parametrize('sign',[-1,1])
+def test_actual_pitch_bracket(sign):
+    from .ball_material import launch_for,path
+    material=(.0005,.8,.5,1.)
+    start=(50.,50.,1.6)
+    for speed in (max_throw_speed(.4),max_throw_speed(1.),max_throw_speed(.4)/2):
+        target=(50.+37*sign,50.,1.6)
+        velocity,arrival=launch_for(start,target,speed,material)
+        assert path((*start,*velocity),material,.1075,arrival,arrival)[-1][1:]==pytest.approx(target,abs=.00005)
