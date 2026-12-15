@@ -56,8 +56,14 @@ def report():
             shares=[100*x[label]/len(c) for x,c in zip(counters,calls)]
             rows.append((key,label,total,f'{total/sum(map(len,calls)):.2%}',f'{mean(shares):.2f} ± {stdev(shares)/sqrt(2):.2f}'))
     table('Field/Executed/N/Pooled/Mean game % ± SE',rows)
-    print('Fallbacks',[(g['config'],g['seed'],p['requested'][0],p['fallbacks']) for games in results.values()
-                        for g in games for p in g['play_calls'] if p['fallbacks']] or 'none')
+    print('## EB6 requested calls before fallback\n')
+    rows=[]
+    for key,team,slot in [('formation',0,0),('play',0,1),('posture',1,0),('scheme',1,1)]:
+        c=Counter(p['requested'][team][slot] for g in calls for p in g)
+        rows.extend((key,k,n,f'{n/c.total():.2%}') for k,n in sorted(c.items()))
+    table('Field/Requested/N/Pooled',rows)
+    print('Fallbacks by restart',dict(Counter((g['config'],g['seed'],str(p['fallbacks'])) for games in results.values()
+                        for g in games for p in g['play_calls'] if p['fallbacks'])) or 'none')
 
 
 if __name__=='__main__':
