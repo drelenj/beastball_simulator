@@ -1,0 +1,90 @@
+{
+ "10": [
+  "Read 3. If trailing, take A. If sitting on A, scan F behind.",
+  "If both switch, turn under them or reset through S."
+ ],
+ "11": [
+  "Read 8. Give if 8 closes R and the mesh is legal. Keep strong if 8 widens.",
+  "If 3 closes the keep, use A after protection ends."
+ ],
+ "13": [
+  "If 4 widens, find B. If 5 narrows toward B, release to C.",
+  "If the flat stays covered, keep behind A and return via S."
+ ],
+ "14": [
+  "If 5 runs with C and 6 trails, hit D behind B. Check the actual release band on the next shot.",
+  "If 6 sits inside, take B or carry the cleared seam."
+ ],
+ "16": [
+  "Read 6 between D and E. Take D over a low jump or E under retreat. C needs clear depth.",
+  "On three matched levels, return via S toward J."
+ ],
+ "17": [
+  "Give if 4 trails and 8 closes R. If the give is denied, keep and look to J breaking back.",
+  "If 11 jumps J, take H or reset. End motion jobs on release."
+ ],
+ "19": [
+  "Read 5 and 6. If both follow C, hit D. If 6 sits inside, find C outside.",
+  "If the pair trades cleanly, carry underneath or recycle through S."
+ ],
+ "20": [
+  "Read 10 following H. If 11 retreats too, take J underneath. If 11 jumps J, check H.",
+  "If both are capped, run strong behind B."
+ ],
+ "22": [
+  "Press behind A if 3 is inside. Bend under B if 4 widens.",
+  "If the path closes, use G weak. Cancel F’s fold if R retreats."
+ ],
+ "23": [
+  "If 8 follows G’s crossing path, lead F upfield. If 8 stays high, look to G.",
+  "If the wheel is capped, step strong behind A."
+ ],
+ "25": [
+  "If 3 moves outward, follow A inside. If 1 closes after S snaps, follow B wider.",
+  "If both leads lose, return to S while G opens weak."
+ ],
+ "26": [
+  "Give if 8 is late across and 9 takes R. Keep if 9 stays outside.",
+  "If the keep lane closes, use E on the strong return after release from the clear."
+ ],
+ "28": [
+  "If 6 trails D and the deep markers turn, hit D. If 6 jumps the cross, check E’s seam.",
+  "If all stay high, run behind A then recycle via G."
+ ],
+ "29": [
+  "Read the weak pair first. If 10 squeezes, take H. If 10 stays outside, turn back to B.",
+  "If both edges hold, take the central carry behind A."
+ ],
+ "31": [
+  "Read 6. If deep, take C inside. If 6 steps down, use D only with a safe lane. E is the middle answer.",
+  "If the triangle is matched, return to J through S."
+ ],
+ "32": [
+  "Give if 9 commits to R and B is clear. On a keep, look for J across 11’s face.",
+  "If 11 sits inside, use the original strong gap behind A."
+ ],
+ "34": [
+  "Check the nearer pair first. If both take C, find D. Otherwise scan F inside E.",
+  "If both switches hold, carry under D. Avoid a late diagonal to F."
+ ],
+ "35": [
+  "If 8 retreats with E’s first step, find F outside. If 8 presses F, keep behind B.",
+  "If 7 cuts off the turn, F uses S as a return when available. Avoid contact with a receiver’s path."
+ ],
+ "37": [
+  "If 4 closes inward, follow A outside. If 6 widens with D, bend behind C.",
+  "If both lanes collapse, turn back toward G once G clears R."
+ ],
+ "38": [
+  "Give if 2 follows R strong and A has room. Keep if 3 and 9 converge on A. Look for B on the rollout.",
+  "If 4 drives B, find C or reset toward S. Do not cross the runner’s path."
+ ],
+ "40": [
+  "If 5 follows inside and 6 widens, carry between. If 6 closes, find E outside.",
+  "If the opening appears too late, hit B underneath. Only use the gap if R can arrive before help."
+ ],
+ "41": [
+  "Find B if 4 trails. After control B reads 6. If 6 jumps D, look to E. If 6 retreats, feed D.",
+  "If 4 denies B, R keeps or finds A. After a catch, B resets inside if the second pass is unsafe."
+ ]
+}
