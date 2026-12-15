@@ -1,0 +1,45 @@
+RB-3.51 — One currency: athletes value every option in expected points; RB-3.50d attribution
+
+ROLE AND RULES
+You are Codex, builder for Beastball (repo drelenj/beastball_simulator). Claude is lead and independent reviewer; DreLen owns the sport and is the only one who ACCEPTS. Push only to codex/ branches. OWNER BRIEFING first (1 accomplished, 2 what Native can do now, 3 unimplemented or unproven, 4 blocking, 5 recommended action). Use DESIGN COMPLETE / IMPLEMENTED / TESTED strictly. Do not judge keeps.
+Standing principles: internal realism; any physical or cognitive ability applies to all athletes scaled by ability; no position-only or role-only constants; decision ratings measure QUALITY (error width 0.75 x (1 - r)); cognition reads beliefs only; plays and contact choices go through prism_core.Menu.
+Owner design intent that governs this block: ball carriers take available space, advance the ball and avoid defenders rather than pass automatically; passes need a purpose beyond escaping the nearest defender; the early "hot potato" is a systemic problem; possessions should be genuine multi-scrimmage drives; the handoff works like a read option, not a pressure escape; 75–90 points per team for typical coaches.
+Context: the owner has started a compiled C++ engine (track CX) built toward the ideal sport. Player decision-making is being rebuilt there. This block is R&D in Python whose result defines that rebuild's decision currency.
+
+LEAD REVIEW OF RB-3.50d (codex/rb-3-50d @ 22a4a2a)
+Implementation: faithful to the block; gates as reported; seed-1 references replay identically (lead). The feasibility recall (0 false exclusions in 3,539 passes and 498 shots) and READ staging (27/32 in stride, 17 completed gives) are clean.
+Behaviour (4 paired games, PC8 vs PC7): possessions 219.5 → 344.0; points per team about 100 → 147; turnovers 215.5 → 337.5, of which out of bounds 59.5 → 160.8 and interceptions 47.8 → 114.3; pass attempts about 2.2x; completion fell in every distance band, including 5–10 m (69.6% → 58.4%) and 10–15 m (77.5% → 67.3%); opportunity handoffs 97 → 602 starts, two thirds below 25% relative speed and about 20 per game with negative relative speed; play-clock turnovers 14 → 0.5; an ordinary option won 224 of 237 decisions that carried a scripted preference. This contradicts the owner's design intent above. PC8 is not a candidate default.
+Diagnosis (lead): the carrier's options are valued in hand-weighted units, not in outcomes. Pass value = 0.5 + 0.35 x gain (to 25 m) + 0.4 x (lane margin − 3) + 0.25 x (space − 3) − 0.03 x distance …, carry base 2.0, and so on. In that scale a 25 m gain (+8.75) outweighs a defender 2 m ahead in the lane (−2.0), so contested throws win. The A4 replacement subtracts value x miss probability, so a certain miss out of bounds falls to zero value and never below, with no cost for handing the opponent the ball. Removing the hard filters exposed that the filters were the only risk model. "Risk lowers value" works only when value and risk share one currency. That was missing from the RB-3.50d spec; this block supplies it.
+
+BASE
+codex/rb-3-51 from codex/rb-3-50d @ 22a4a2af5e0f5da7266a1593985a23b00cb54c3d. All existing references unchanged (PC7, PC8, EB6, EB7 included). New behaviour behind new switches.
+
+TASK 0 — Attribution of RB-3.50d (no new code)
+a) Ablations, seeds 1–2, Garvian–Ala: PC8 with each of its five switches turned off in turn (open_menu, reach_by_ability, throw_speed_search, read_staging_stride, stride_as_value). Report the RB-3.50d game table, turnover types, pass attempts and completion by 5 m band, and exchanges by kind and relative speed, per ablation.
+b) FINAL4_K10_PC7R = PC7 + read_staging_stride only, seeds 1–4 paired with PC7: same tables. This is the candidate for adopting the READ fix alone.
+
+TASK 1 — Expected-points currency (switch `ep_currency`)
+a) State value table. Build EPV for the possessing team from the FINAL4_K10 210-game soak records (soak-results branches on origin), bucketed by attacking x (5 m), lateral band, tackle count (0–2), play-clock band, and live versus restart type, with counts and standard errors; smooth sparse buckets toward neighbours and document how. Include the value of the opponent gaining possession at each spot (the negative of their EPV there, accounting for the restart that follows). Store it as versioned public league knowledge, read identically by every athlete. Python only learns it offline; no athlete reads true state through it.
+b) Every carrier option is valued as expected points for his team from his own beliefs, as a sum over outcomes of believed probability x value of the resulting state:
+   Pass (each receiver, speed and arc the search produces): caught by the target (EPV at the believed catch point, including his believed room after the catch); intercepted (opponent possession at the believed interception point); loose or dropped in play (a documented loose-ball split from the existing contest model); out of bounds (opponent restart at the believed exit point); immediate tackle of the receiver where his believed arrival leaves him no time.
+   Shot (each aperture and speed): goal at its banded points; save, block or miss with the resulting state (Keeper control, rebound, restart).
+   Carry (each aim the carrier search produces): EPV at the believed reachable point before contact, weighed by believed contact outcomes (tackle with the count advancing, strip or fumble, break free), boundary risk on the believed path.
+   Handoff and READ: the receiver's resulting state, transfer failure by the exchange model, and the contact that follows.
+   Protect, hold or reset: current state with the play clock and pressure advancing.
+c) Probabilities come only from the athlete's beliefs and his own abilities: interception from believed defender arrival versus ball arrival (convert the existing arrival clearance to a probability with a width set by his own perception error of those tracks, not a fixed constant); catch and drop from the existing catch capacity and coverage; miss and boundary from his own throw error at that speed and distance; contact outcomes from the existing contact and evasion models as he believes them. No hidden attributes, no future outcomes.
+d) The hand-weighted terms (PASS_BASE, PASS_GAIN_W, PASS_CLEAR_W, PASS_SPACE_W, PASS_DIST_W, BACKWARD_W, PRESSURED_BONUS, the A4 miss discount, the 0.75 retry and exchange premiums, CARRY_BASE and the other carry weights, QUICK rhythm penalties) are replaced, not added to. Where a term stood for something real, it re-enters as a probability or a state value, and the checkpoint lists each with its replacement.
+e) Scripted preference in the same currency: the handler's belief about a teammate on the called route is the route and timing he knows, so its uncertainty is narrower than for a freelancing teammate; that is the whole coordination effect. Report how often the scripted option then wins.
+f) PRISM decision error unchanged: the existing draw perturbs these expected-point values, scaled per the standing rule. Report the value scale so the error width can be checked against it.
+g) Calibration is a gate, not a report: for every probability the athletes form, compare believed with realised outcome in bins (reliability tables), per outcome type (catch, interception, out of bounds, drop, shot goal, tackle on carry), PC9 seeds 1–4. Report mean believed versus realised and the worst bins.
+
+TASK 2 — Configs and samples
+FINAL4_K10_PC9 = PC8 + ep_currency. FINAL4_K10_ATLAS_EB8 = PC9 switches, both adaptive on prior v6. Pin both. 4-game paired sample PC9 vs PC7 and PC8, same tables as RB-3.50d plus: points per team, possessions per team, scrimmages per possession (drive length), pass attempts per possession, carries and metres per carry, handoffs by kind and relative speed, ordinary versus scripted wins, and the Task 1g reliability tables. 2-game EB8: call shares and points.
+
+TESTS
+Unit tests for each outcome model and the EPV lookup (bucket edges, mirrors, tackle count, restart types). A certain out-of-bounds pass is valued below holding the ball; an open 10 m pass to space is valued above a contested 25 m pass when the believed interception probability exceeds the believed gain in value; identical delivered evidence with swapped hidden ratings gives identical values; values are continuous across the old RB-3.50d boundaries (re-run the 50d sweep).
+
+GATES
+a) Full suite; b) existing references unchanged; c) tests above; d) Task 0 tables; e) Task 2 tables including reliability; f) determinism 1 vs 4 lanes; g) no hang; h) wall time per game reported against PC7 and PC8.
+
+DELIVERY
+Push codex/rb-3-51 with checkpoint: gate table, tables, the EPV table summary (buckets, counts, smoothing), every replaced weight and its replacement, designer and owner questions with measured distributions, and seed-1 references for PC7R, PC9 and EB8. Facts first; proposals in their own section. Defensive answers and Over Match remain deferred.
