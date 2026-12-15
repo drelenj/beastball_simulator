@@ -202,6 +202,9 @@ def select(menu,view,tracks,base,record,ordinary):
         exits=[]
     if (options[:1]==[('first','live')] or not designer and role=='F' and not options and not (skips or pressured)):
         # F has a free turn. Only a threatened turn calls for a return to S.
+        if 'ep_currency' in view.paired_fixes:
+            from .ep_currency import price
+            ordinary=price(view,tracks,ordinary,record)
         selected=menu.choose('carrier',ordinary)
         if 'open_menu' in view.paired_fixes:
             evidence.update(preferred=None,bonus=0.,state='live',landmarks={k:list(t[:2]) for k,t in seen.items()})
@@ -289,9 +292,14 @@ def select(menu,view,tracks,base,record,ordinary):
             if match:
                 if match in pool:
                     pool.remove(match)
-                bonus=.75/(1+age/QUICK_WINDOW_MS)/(1+('first','counter','exit','scan').index(branch))
+                bonus=0. if 'ep_currency' in view.paired_fixes else .75/(1+age/QUICK_WINDOW_MS)/(1+('first','counter','exit','scan').index(branch))
                 preferred=replace(match,value=match.value+bonus,label=opts[0].label)
                 pool.insert(0,preferred)
+        if 'ep_currency' in view.paired_fixes:
+            from .ep_currency import price
+            pool=price(view,tracks,pool,record,preferred)
+            if preferred:
+                preferred=next((o for o in pool if o.label==preferred.label),None)
         selected=menu.choose('carrier',pool)
         kind=selected.intent.kind
         state=('look' if selected.label=='play:CARD:scan' else 'protect' if kind=='retain'

@@ -231,6 +231,13 @@ def quick_pass_option(view, belief, tracks, base):
             if not passes.reachable(view,hypot(aim_x-view.x,aim_y-view.y),speed):
                 continue
             score=passes.adjust(score,view,mate.entity,dist,speed)
+        if paired.enabled(view,'ep_currency'):
+            from .ep_currency import price
+            launch = proposed(base,'pass',mate.entity,led_aim,technique='quick_led')
+            priced = price(view,tracks,[Option(launch,0.,'playmaking',f'play:QUICK:{mate.entity}')],{})
+            if priced[0].intent.kind != 'pass':
+                continue
+            score=priced[0].value
         key = (round(score, 6), round(sep, 6), mate.entity)
         if directive[0]=='LEVELS':
             key = (-order.index(mate.entity),*key)

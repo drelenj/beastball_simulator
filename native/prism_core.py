@@ -454,7 +454,8 @@ def carrier(menu, view, belief, tracks, base, record):
             inside = (min(95.,max(5.,view.x)),min(95.,max(5.,view.y)))
             choices.extend((Option(proposed(base,'carry',aim=inside),value,'playmaking','cut_inside'),
                             Option(proposed(base,'carry',aim=(view.x,view.y)),value,'playmaking','brace')))
-    if search:
+    ep=paired.enabled(view,'ep_currency')
+    if search and not ep:
         from .throw_search import prepare
         choices=prepare(view,tracks,choices,record,threats,belief.own_feedback)
     if opened and not search:
@@ -466,7 +467,7 @@ def carrier(menu, view, belief, tracks, base, record):
             if key not in distinct or o.value>distinct[key].value:
                 distinct[key]=o
         choices=list(distinct.values())
-    if planned and any(pair.runner==planned for pair in reads):
+    if not ep and planned and any(pair.runner==planned for pair in reads):
         choices=[replace(o,value=o.value+.75) if o.label in ('read_keep',f'read_give:{planned}') else o for o in choices]
     if not choices:
         choices.append(Option(proposed(base, 'retain'), 0., 'playmaking', 'retain'))
@@ -474,7 +475,17 @@ def carrier(menu, view, belief, tracks, base, record):
         from .attack_options import select
         selected = select(menu,view,tracks,base,record,choices)
     else:
+        if ep:
+            from .ep_currency import price
+            choices=price(view,tracks,choices,record)
         selected = menu.choose('carrier', choices)
+    if ep:
+        record['ep_selected']=next(row for row in record['ep_options'] if row[:2]==(selected.label,selected.value))
+    if ep and reads:
+        # Keep the exchange diagnostic in the same units as its decision.
+        values={o[0]:o[1] for o in record['ep_options']}
+        reads=tuple(replace(r,give=values.get('read_give:'+r.runner),
+                            keep=values.get('read_keep')) for r in reads)
     if meshes:
         chose_mesh = selected.label.startswith('mesh:')
         record['read_handoff_mesh'] = dict(offered=[pair.runner for pair, _ in meshes],

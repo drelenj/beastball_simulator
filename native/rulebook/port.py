@@ -56,6 +56,9 @@ class RulebookPort(NativePort):
         self.reflex_pending = {}
         self.reflex_observations = {}
         self.learned_values = None
+        if 'ep_currency' in getattr(config,'rb333',()):
+            from native.ep_currency import knowledge
+            knowledge()
         self.tactics = {'A':None,'B':None}
         self.play_mirror = 'N'
         self.active_play = None

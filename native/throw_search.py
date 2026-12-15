@@ -85,7 +85,7 @@ def delivery(v,target,aim,opponents,*,origin=None):
     return best,tries
 
 
-def shots(view,tracks):
+def shots(view,tracks,*,model=None):
     from . import cognition_rb3 as rb
     from .turnovers import projected
     from .prism_core import Aim
@@ -117,8 +117,14 @@ def shots(view,tracks):
                 margin=min(km,lane,rb.SHOT_MARGIN_CAP)
                 quality=coverage(radius,error)
                 score=margin-rb.SHOT_MARGIN_CAP*(1-quality)-time
+                if model is not None:
+                    from .ep_currency import expectation
+                    branches=model.shot(aim,z,speed,lane,km,radius,error,time)
+                    score=expectation(branches)
                 if best is None or score>best['margin']:
                     best=dict(aim=aim,z=z,margin=score,speed=speed,keeper=km,lane=lane)
+                    if model is not None:
+                        best['branches']=branches
     return best
 
 

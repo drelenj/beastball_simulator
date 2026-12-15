@@ -17,7 +17,7 @@ def opponents(view, tracks):
                  t.role in ('field', 'keeper') and t.entity not in view.signals.immune)
 
 
-def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0):
+def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0, *, witness=None):
     """Minimum anticipated horizontal separation from reachable defender discs.
 
     Use the low-arc projectile estimate; reach growth represents a possible
@@ -66,6 +66,8 @@ def arrival_clearance(view, aim, speed, height, defenders, wait_ms=0):
             elapsed = windup + flight*f
             reachable = radius + .5 * rb.TYPICAL_ACCEL * elapsed*elapsed
             margin = hypot(px-f*vx,py-f*vy)-reachable
+            if witness is not None and (margin<closest or not witness):
+                witness[:]=[other,f,elapsed,flight]
             closest = min(closest,margin)
     return closest
 
