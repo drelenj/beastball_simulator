@@ -165,7 +165,13 @@ def select(menu,view,tracks,base,record,ordinary):
         return rb.keep_in(view,(line+sg*4,50+side*width))
     can_run=name!='Channel' or channel_open(view,gap(19),threats)
     scan_age = min(age,view.own_control_ms or 0) if name=='Mirror' else age
-    options=progression(name,role,seen,marks,scan_age,step,kept,can_run)
+    v2='playbook22_attacks_v2' in view.paired_fixes
+    options=None
+    if v2:
+        from .attack_reads import revised
+        options=revised(name,role,seen,marks,scan_age,step,kept,can_run)
+    if options is None:
+        options=progression(name,role,seen,marks,scan_age,step,kept,can_run)
     frozen={p for p,light in view.status_indicators if light=='red'}
     risk = card.risk
     if name=='Mirror':
@@ -174,13 +180,16 @@ def select(menu,view,tracks,base,record,ordinary):
     skips=[risk] if ids[risk] in frozen else []
     ttc=min((rb.time_to_contact(view,t) for t in threats),default=float('inf'))
     delay=rb.release_time_s(view)
-    if not options:
+    if not options and not v2:
         delay+=step/1000
     pressured=ttc<delay
     quick=name in ('Mesh','Stick','Mirror','Glance','Scissors')
+    if v2 and name=='Scissors':
+        # The late diagonal restriction applies only to F.
+        quick=False
     late=age>=DURATION_MS or quick and age>QUICK_WINDOW_MS
     exit_job=EXITS.get(name,'S') if role=='R' else ('S' if role=='F' else 0)
-    if name=='Power' and seen.get('G',(0,-1))[1]<0:
+    if name=='Power' and ('G' not in seen or seen['G'][1]<(seen['R'][1] if v2 else 0)):
         exit_job=0
     exits=[('exit',exit_job)] if isinstance(exit_job,int) else [('exit',k) for k in exit_job]
     if role=='F' and not options and not (skips or pressured):

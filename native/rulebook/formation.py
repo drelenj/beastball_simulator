@@ -271,6 +271,8 @@ def install(co, cfg):
                 from .attacks import CARDS,Script
                 if offense in CARDS:
                     play.script = Script(atlas.pending,x0,sg,flank)
+                    if 'playbook22_attacks_v2' in switches and offense in ('Stick','Seam'):
+                        play.script.recycle=True
                     atlas.pending['owner_manual']['offence']='p'+str(play.script.card.page)
                     read = play.script.card.motion
                     if read:

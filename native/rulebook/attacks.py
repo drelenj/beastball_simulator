@@ -119,7 +119,8 @@ class Script:
         for role in event['frozen']:
             if role not in self.log['frozen_skips']:
                 self.log['frozen_skips'].append(role)
-        if event.get('mesh'):
+        if event.get('mesh') or (getattr(self,'recycle',False) and event['choice']=='play:CARD:5'
+                                 and event['branch']=='counter'):
             self.kept = True
 
     def point(self, depth, width):

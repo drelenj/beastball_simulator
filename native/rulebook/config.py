@@ -176,8 +176,14 @@ class RulebookConfigV3(RulebookConfig):
             raise ValueError('EB3 requires adaptive EB on playbook3')
         if 'atlas_eb5' in self.rb333 and not {'playbook22','atlas_eb4'} <= set(self.rb333):
             raise ValueError('EB5 requires PC5 formations and EB4 capabilities')
-        if 'playbook22_attacks' in self.rb333 and ('playbook22' not in self.rb333 or 'atlas_adaptive' in self.rb333):
-            raise ValueError('Attack cards require random calls and PC5 formations')
+        if 'atlas_eb6' in self.rb333 and not {'atlas_eb5','playbook22_attacks'} <= set(self.rb333):
+            raise ValueError('EB6 requires PC6 calls and EB5 capabilities')
+        if 'playbook22_attacks' in self.rb333 and ('playbook22' not in self.rb333 or
+                 ('atlas_adaptive' in self.rb333 and 'atlas_eb6' not in self.rb333)):
+            raise ValueError('Attack cards require PC5 formations and random or EB6 calls')
+        if 'playbook22_attacks_v2' in self.rb333 and ('playbook22_attacks' not in self.rb333 or
+                                                    'atlas_adaptive' in self.rb333):
+            raise ValueError('Revised cards require random PC6 calls')
         if 'playbook22' in self.rb333 and ('playbook4' not in self.rb333 or
                                           ('atlas_adaptive' in self.rb333 and 'atlas_eb5' not in self.rb333)):
             raise ValueError('PC5 requires the PC4 random domain')

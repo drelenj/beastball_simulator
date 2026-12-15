@@ -110,7 +110,7 @@ class Atlas:
             from .adaptive import AdaptiveCoach, load
             eb = 'atlas_eb' in switches
             if eb:
-                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches, v4='atlas_eb4' in switches, v5='atlas_eb5' in switches)
+                cells, self.epv, weights = load(eb=True, v2='atlas_eb2' in switches, v3='atlas_eb3' in switches, v4='atlas_eb4' in switches, v5='atlas_eb5' in switches, v6='atlas_eb6' in switches)
             else:
                 cells, self.epv = load()
                 weights = None
