@@ -19,13 +19,15 @@ def table(path, rows):
             )
 
 
-def need(body, spot):
+def need(body, spot, *, planar=False):
     """Straight-line time from release, keeping release hand height.
     Lower-dimensional benchmark, not a failed motor reconstruction."""
     dx, dy, dz = (
         q - p - o
         for p, q, o in zip((body["x"], body["y"], body["z"]), spot, body["hands"])
     )
+    if planar:
+        dz = 0.0
     if abs(dz) > body["reach"]:
         return None
     d = hypot(dx, dy)
@@ -151,14 +153,15 @@ def witness(arm, seed, events, index, keepers, ground, r, own=False):
         keeper=r["keeper"],
         gx=gx,
         distance=distance,
+        perpendicular=abs(origin[0] - gx),
         speed=hypot(*v),
         elevation=degrees(atan2(v[2], hypot(*v[:2]))),
         aim_y=aim[1],
         aim_z=aim[2],
         unopposed_y=free and free[0],
         unopposed_z=free and free[1],
-        dy=free[0] - aim[1] if free and aim[1] != None else None,
-        dz=free[1] - aim[2] if free and aim[2] != None else None,
+        dy=free[0] - aim[1] if free and aim[1] is not None else None,
+        dz=free[1] - aim[2] if free and aim[2] is not None else None,
         on_target=int(target),
         outcome=kind or "censored",
         goal=int(kind in ("goal", "own")),
@@ -166,9 +169,9 @@ def witness(arm, seed, events, index, keepers, ground, r, own=False):
         depth=abs(k["x"] - gx),
         lateral=k["y"] - 50,
         initial=initial.get("kind"),
-        age_ms=t - initial["capture"] if initial.get("capture") != None else None,
+        age_ms=t - initial["capture"] if initial.get("capture") is not None else None,
         last=last.get("kind"),
-        final_age_ms=end - last["capture"] if last.get("capture") != None else None,
+        final_age_ms=end - last["capture"] if last.get("capture") is not None else None,
         save_ms=first and first["t"] - t,
         first_course_ms=moving[0]["t"] - t if moving else None,
         avg_vz_bias=mean(errors) if errors else None,
@@ -177,6 +180,21 @@ def witness(arm, seed, events, index, keepers, ground, r, own=False):
         choice=choice,
     )
     for key, data in [("closest", near), ("plane", cross)]:
+        # Distinguish the last instruction still available at passage from
+        # a response that was only delivered while the ball was behind him.
+        if data:
+            decision = next(
+                (d for d in reversed(history) if d["t"] <= data["t"]), initial
+            )
+        else:
+            decision = {}
+        row[key + "_intent"] = decision.get("kind")
+        row[key + "_reason"] = decision.get("reason")
+        row[key + "_age_ms"] = (
+            data["t"] - decision["capture"]
+            if decision.get("capture") is not None
+            else None
+        )
         row.update(
             {
                 key + "_" + n: data and value(data)
@@ -189,20 +207,24 @@ def witness(arm, seed, events, index, keepers, ground, r, own=False):
                     ball_z=lambda s: s["ball"][2],
                     margin=lambda s: margin(s, k),
                     need_ms=lambda s: need(k, s["ball"]),
+                    planar_need_ms=lambda s: need(k, s["ball"], planar=True),
+                    available_minus_planar_ms=lambda s: s["t"]
+                    - t
+                    - need(k, s["ball"], planar=True),
                     after_save_ms=lambda s: (s["t"] - first["t"]) if first else None,
                 ).items()
             }
         )
     for i, axis in enumerate("yz", 1):
         row["actual_d" + axis] = (
-            cross["ball"][i] - aim[i] if cross and aim[i] != None else None
+            cross["ball"][i] - aim[i] if cross and aim[i] is not None else None
         )
     row["intents"] = json.dumps(
         [
             [
                 d["t"] - t,
                 d["kind"],
-                d["t"] - d["capture"] if d["capture"] != None else None,
+                d["t"] - d["capture"] if d["capture"] is not None else None,
             ]
             for d in history
         ],
@@ -221,17 +243,39 @@ def rows(arm, seed):
     k = {
         p["player"] for p in g["box_score"]["players"] if p["legacy_position"] == "KPR"
     }
-    for r in file["shots"]:
-        yield witness(arm, seed, ev, ids[r["id"]], k, file["ground"], r)
+    eyes = load(ROOT / "sight" / f"{arm}-{seed}.gz")
+    for r, eye in zip(file["shots"], eyes, strict=True):
+        assert eye["id"] == r["id"]
+        row = witness(arm, seed, ev, ids[r["id"]], k, file["ground"], r)
+        scans = [f for f in eye["frames"] if r["t"] <= f[0] < r["t"] + row["end_ms"]]
+        row.update(
+            facing_x=eye["initial"][0],
+            facing_y=eye["initial"][1],
+            facing_net=int(eye["initial"][0] * (1 if r["gx"] == 0 else -1) < 0),
+            frames=len(scans),
+            mask_blocked=sum(not f[1] for f in scans),
+            outside_cone=sum(f[1] and not f[2] for f in scans),
+            visible=sum(f[1] and f[2] for f in scans),
+            field_facing_visible=sum(f[1] and f[3] for f in scans),
+            actual_first_visible_ms=next(
+                (f[0] - r["t"] for f in scans if f[1] and f[2]), None
+            ),
+            field_first_visible_ms=next(
+                (f[0] - r["t"] for f in scans if f[1] and f[3]), None
+            ),
+        )
+        yield row
 
 
 def summary(data):
     def med(k):
-        return median(x) if (x := [r[k] for r in data if r[k] != None]) else None
+        return median(x) if (x := [r[k] for r in data if r[k] is not None]) else None
 
     def counts(k):
         return json.dumps(
-            Counter(r[k] for r in data), sort_keys=True, separators=(",", ":")
+            Counter(r[k] or "unknown" for r in data),
+            sort_keys=True,
+            separators=(",", ":"),
         )
 
     return dict(
@@ -239,8 +283,8 @@ def summary(data):
         unopposed_rate=mean(r["on_target"] for r in data),
         goals=sum(r["goal"] for r in data),
         contacts=sum(r["contact"] for r in data),
-        saves=sum(r["save_ms"] != None for r in data),
-        planes=sum(r["plane_ms"] != None for r in data),
+        saves=sum(r["save_ms"] is not None for r in data),
+        planes=sum(r["plane_ms"] is not None for r in data),
         **{
             k: med(k)
             for k in (
@@ -263,13 +307,28 @@ def summary(data):
                 "closest_margin",
                 "closest_need_ms",
                 "plane_ms",
+                "plane_age_ms",
+                "closest_age_ms",
                 "plane_depth",
                 "plane_lateral",
                 "plane_margin",
                 "plane_need_ms",
+                "plane_planar_need_ms",
+                "plane_available_minus_planar_ms",
             )
         },
-        **{k: counts(k) for k in ("initial", "last", "reason", "choice", "outcome")},
+        **{
+            k: counts(k)
+            for k in (
+                "initial",
+                "last",
+                "reason",
+                "choice",
+                "outcome",
+                "closest_reason",
+                "plane_reason",
+            )
+        },
     )
 
 
@@ -302,8 +361,71 @@ def report():
         for i in range(1, n + 1)
         for r in rows(a, i)
     ]
+    assert all(r["outcome"] != "censored" for r in data)
     table("shots.csv", data)
     table("bands.csv", groups(data))
+    table(
+        "perpendicular.csv",
+        groups([dict(r, distance=r["perpendicular"]) for r in data]),
+    )
+    breakdown = []
+    for name in ("PC9", "EB8"):
+        long = [r for r in data if r["config"] == name and r["distance"] >= 60]
+        for label, test in [
+            ("all", lambda r: True),
+            ("touched", lambda r: r["contact"]),
+            ("untouched_goal", lambda r: r["goal"] and not r["contact"]),
+            (
+                "untouched_no_course",
+                lambda r: r["goal"]
+                and not r["contact"]
+                and r["choice"] == "no_moving_course",
+            ),
+        ]:
+            sub = [r for r in long if test(r)]
+            breakdown.append(
+                dict(
+                    arm=name,
+                    subset=label,
+                    n=len(sub),
+                    **{
+                        k: sum(r[k] for r in sub)
+                        for k in (
+                            "facing_net",
+                            "frames",
+                            "mask_blocked",
+                            "outside_cone",
+                            "visible",
+                            "field_facing_visible",
+                        )
+                    },
+                    no_ball_at_closest=sum(
+                        r["closest_reason"] == "no_delivered_ball_belief" for r in sub
+                    ),
+                    no_threat_at_closest=sum(
+                        r["closest_reason"] == "no_believed_threat" for r in sub
+                    ),
+                    goal_threat_at_closest=sum(
+                        r["closest_reason"] == "believed_goal_crossing" for r in sub
+                    ),
+                    **{
+                        k + "_past_closest_at_200ms": sum(
+                            r["closest_ms"] is not None
+                            and (
+                                r[k + "_first_visible_ms"] is None
+                                or r[k + "_first_visible_ms"] + 200 > r["closest_ms"]
+                            )
+                            for r in sub
+                        )
+                        for k in ("actual", "field")
+                    },
+                    no_visible=sum(r["visible"] == 0 for r in sub),
+                    no_visible_but_fieldward=sum(
+                        r["visible"] == 0 and r["field_facing_visible"] > 0 for r in sub
+                    ),
+                )
+            )
+    table("visibility.csv", breakdown)
     goals = [r for r in data if r["goal"] and r["distance"] >= 30]
     own = load(ROOT / "own.gz")
     ev = load(ROOT.parent / "atlas51/EB8/1.json.gz")["official"]

@@ -141,9 +141,21 @@ def test_gate_equality_and_bin_size():
 
 def test_rebound_whistle_does_not_stop_the_next_trial():
     sim = lab.Lab()
-    origin = (30., 50., sim.z)
+    origin = (30.0, 50.0, sim.z)
     launch = lab.high_arc(origin, 67.05, sim.P)[0]
     seed = 52059152
-    v = lab.delivery(launch, .4, sim.touch, seed, True)
+    v = lab.delivery(launch, 0.4, sim.touch, seed, True)
     assert sim.trial(origin, v, seed, "line", False) == ("ZR-1", False)
     assert sim.cell(987, 2) == lab.Lab().cell(987, 2)
+
+
+def test_same_tick_control_only_ends_free_on_a_confirmed_transfer():
+    exchange = [
+        event("control", 20, player="A:1"),
+        event("control", 70, player="A:2"),
+        event("handoff_complete", 70, giver="A:1", receiver="A:2"),
+        event("boundary", 140),
+    ]
+    assert o.spell(exchange, 0, "A:1") == ("free", 1)
+    exchange[2]["t_ms"] += 1
+    assert o.spell(exchange, 0, "A:1") == ("other", 1)

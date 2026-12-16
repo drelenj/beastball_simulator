@@ -1,4 +1,4 @@
-name: RB352 suite including lab isolation
+name: RB352 final regression suite
 on:
   push:
     branches: [codex/rb-3-52]

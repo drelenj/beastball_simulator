@@ -122,6 +122,20 @@ def spell(events, i, actor):
             return "out", j
         if k == "restart_awarded" and "tackle" in d.get("reason", ""):
             return "tackle", j
+        if k == "control":
+            if d["player"] == actor:
+                continue
+            # Control precedes the same-tick handoff_complete in the event log.
+            for z in range(j + 1, len(events)):
+                following = events[z]
+                if following["t_ms"] != e["t_ms"]:
+                    break
+                if (
+                    following["event"] == "handoff_complete"
+                    and following["data"]["giver"] == actor
+                    and following["data"]["receiver"] == d["player"]
+                ):
+                    return "free", j
         if k in ("handoff_complete", "goal", "release"):
             return "free", j
         if k in END or k == "handoff_fumble":
@@ -130,6 +144,13 @@ def spell(events, i, actor):
 
 
 def aligned(g, ground, skipped):
+    from audit.native.atlas51.calibration import observed
+
+    # No exchange definition changed. Preserve the historical command-ID join.
+    handoffs = dict(g, choices=[c for c in g["choices"] if c["action"] == "handoff"])
+    for action, outcome, c in observed(handoffs, skipped):
+        for name, (probability, _) in c["branches"].items():
+            yield action, name, probability, int(outcome == name)
     events = g["official"]
     times = [e["t_ms"] for e in events]
     keepers = {
@@ -195,6 +216,7 @@ def summarize(data):
             x,
             y,
             worst,
+            mean((v - y) ** 2 for v, y in items),
             abs(x - y) <= 0.03 + 1e-12 and (not worst or worst[-1] <= 0.1 + 1e-12),
             rows,
         )
@@ -239,17 +261,17 @@ def report():
             text += [
                 "## " + which,
                 "",
-                "|Action|Outcome|N|Belief %|Actual %|Gap|Worst bin ≥50 (bin, n, predicted %, observed %, gap)|Gate|",
-                "|---|---|---:|---:|---:|---:|---|---|",
+                "|Action|Outcome|N|Belief %|Actual %|Gap|Brier|Worst bin ≥50 (bin, n, predicted %, observed %, gap)|Gate|",
+                "|---|---|---:|---:|---:|---:|---:|---|---|",
             ]
-            for a, k, n, p, y, w, ok, rows in summarize(data):
+            for a, k, n, p, y, w, brier, ok, rows in summarize(data):
                 worst = (
                     f"{w[2]}, {w[3]}, {w[4] * 100:.2f}, {w[5] * 100:.2f}, {w[6] * 100:.2f}"
                     if w
                     else "—"
                 )
                 text.append(
-                    f"|{a}|{k}|{n}|{100 * p:.2f}|{100 * y:.2f}|{100 * abs(p - y):.2f}|{worst}|{'pass' if ok else 'fail'}|"
+                    f"|{a}|{k}|{n}|{100 * p:.2f}|{100 * y:.2f}|{100 * abs(p - y):.2f}|{brier:.4f}|{worst}|{'pass' if ok else 'fail'}|"
                 )
                 for row in rows:
                     out.writerow((which, *row))
