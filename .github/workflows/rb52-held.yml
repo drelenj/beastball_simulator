@@ -1,0 +1,28 @@
+name: RB352 held out
+on:
+  push:
+    branches: [codex/rb-3-52]
+    paths: [.github/workflows/rb52-held.yml]
+permissions:
+  contents: read
+jobs:
+  flight:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [0,1]
+        seed: [1,2,3,4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: python -m audit.native.atlas52.heldout ${{ matrix.arm }} ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-${{ matrix.arm }}-${{ matrix.seed }}
+          path: audit/native/atlas52/heldout
+          retention-days: 7
