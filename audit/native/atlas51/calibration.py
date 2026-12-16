@@ -3,6 +3,8 @@
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from statistics import mean, stdev
+from math import hypot
+import argparse
 from .tables import games, table, se
 from audit.native.atlas50c.diagnose import q
 
@@ -42,7 +44,7 @@ def flight(events, start, c, keepers):
             if kind == "goal" and d["team"] == c["actor"][0] and d.get("method") == "release":
                 return "goal"
             # The engine can emit control before keeper_contact on the same tick.
-            if kind == "control" and d["player"] in keepers and d["player"][0]!=c["actor"][0]:
+            if kind == "control" and d["player"] in keepers and d["player"][0] != c["actor"][0]:
                 return "control"
             if keeper or touched.intersection(keepers):
                 return "rebound"
@@ -63,7 +65,7 @@ def flight(events, start, c, keepers):
 
 def observed(g, missing):
     events = g["official"]
-    keepers={p["player"] for p in g["box_score"]["players"] if p["legacy_position"]=="KPR"}
+    keepers = {p["player"] for p in g["box_score"]["players"] if p["legacy_position"] == "KPR"}
     times = [e["t_ms"] for e in events]
     assert times == sorted(times)
     releases = {
@@ -79,8 +81,8 @@ def observed(g, missing):
     motors = {k: (status, t) for k, status, t in g["outcomes"]}
     for c in g["choices"]:
         action = c["action"]
-        if action=="position":
-            missing["superseded", "position"]+=1
+        if action == "position":
+            missing["superseded", "position"] += 1
             continue
         status, when = motors.get(c["command"], ("no motor", None))
         if action in ("shoot", "pass"):
@@ -201,6 +203,10 @@ def summarize(rows):
     )
 
 
+# Keep coverage explicit. Missing families or games cannot pass silently.
+REQUIRED = ("pass.catch", "pass.interception", "pass.drop", "pass.out", "shoot.goal", "carry.tackle")
+
+
 def report():
     print("# Selected-action reliability, PC9\n")
     print(
@@ -210,6 +216,7 @@ def report():
         "Ten equal-width bins, left closed, last includes 1. Worst absolute error includes singletons. The check flags mean residuals whose two-sided 95% Student interval across four game means excludes zero (3 df). This diagnostic is reported separately from pooled means. No owner tolerance was specified. Sparse conditional outcomes with fewer than four games are untested.\n"
     )
     groups = defaultdict(list)
+    shot_bands = defaultdict(list)
     missing = Counter()
     scale = []
     by_game = []
@@ -219,6 +226,12 @@ def report():
             scale.extend(v for _, v, _ in c["menu"])
         for action, label, c in observed(g, missing):
             n[action] += 1
+            if action == "shoot":
+                x, y = c["xy"]
+                distance = hypot(x - (100 if c["sign"] == 1 else 0), y - 50)
+                shot_bands[int(distance // 5)].append(
+                    (c["branches"]["goal"][0], int(label == "goal"), g["seed"])
+                )
             for key, p, y in forecasts(action, label, c):
                 groups[key].append((p, int(y), g["seed"]))
         by_game.append(
@@ -233,6 +246,7 @@ def report():
     table("Seed/Choices/Pass/Shot/Carry/Hold/Exchange/Selected points P10 P50 P90", by_game)
     print("Unscored commands by reason\n")
     table("Resolution/n", [(" ".join(k), v) for k, v in sorted(missing.items())])
+    status = {}
     summary = []
     details = []
     for key, rows in sorted(groups.items()):
@@ -245,13 +259,33 @@ def report():
         flag = "untested"
         if len(means) == 4:
             flag = "outside" if abs(mean(means)) > 3.182446 * stdev(means) / 2 else "inside"
+        status[key] = flag
         b = [(key, k, *summarize(sub)) for k, sub in sorted(bins.items())]
         worst = max(b, key=lambda r: abs(r[5]))
         summary.append((key, *summarize(rows), se(means), flag, worst[1], worst[2], worst[5]))
         details.extend(b)
     table("Family/n/Believed/Observed/O−B/Brier/Game residual ± SE/Zero in CI/Worst bin/n/O−B", summary)
+    print("## Prediction by shot distance\n")
+    print("Use the athlete’s position at decision time here. The game tables use the ball at release.\n")
+    table(
+        "Metres/n/Believed/Observed/O−B/Brier",
+        [(f"{5 * k}–{5 * k + 5}", *summarize(rows)) for k, rows in sorted(shot_bands.items())],
+    )
+    print("## Reliability bins\n")
     table("Family/Bin × 0.1/n/Believed/Observed/O−B/Brier", details)
+    failed = [k for k in REQUIRED if status.get(k) != "inside"]
+    print("## Calibration gate\n")
+    print(
+        "All six requested outcomes require four games with a mean residual interval containing zero. "
+        "Other conditional forecasts are reported separately.\n"
+    )
+    print("FAIL — " + ", ".join(failed) if failed else "PASS")
+    return not failed
 
 
 if __name__ == "__main__":
-    report()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Exit nonzero on calibration failure")
+    args = parser.parse_args()
+    if not report() and args.check:
+        raise SystemExit(1)

@@ -1,0 +1,14 @@
+PC9 1 pre-precision run matches score, steps, box, observations, calls with rounded read metadata, motor outcomes, official events, decision count, players, config, invariants, status.
+Local CPython 3.13.5 FINAL4_K10_PC9 {'A': 409, 'B': 470} 7da2ab3b1a555de637608c89f17f2d5e2d55788ad4cd531c79be744e02cd4282 adbde180ccca4491c9b78b31775ff7c108d2834c0e152ddcec9ee6873e8d2711 570e38b7d8e29ffdd49f21b92bb9bdb9af1e6c262e3d415b11c79483e6588cf7
+MATCH hosted observed and local plain replay
+PC9 2 pre-precision run matches score, steps, box, observations, calls with rounded read metadata, motor outcomes, official events, decision count, players, config, invariants, status.
+PC9 3 pre-precision run matches score, steps, box, observations, calls with rounded read metadata, motor outcomes, official events, decision count, players, config, invariants, status.
+PC9 4 pre-precision run matches score, steps, box, observations, calls with rounded read metadata, motor outcomes, official events, decision count, players, config, invariants, status.
+EB8 1 pre-precision run matches score, steps, box, observations, calls with rounded read metadata, motor outcomes, official events, decision count, players, config, invariants, status.
+Local CPython 3.13.5 FINAL4_K10_ATLAS_EB8 {'A': 337, 'B': 488} 62a5c7a9a16fb5183d1fed02a2598d457ef7edc66393d142b9a31d63a0c75039 0070d8063370c47b2c5043314b775e90ce95fd4e3cdc6a566bd9ba5993bd5de4 af49ba96e2073730d2feee9d5b0b476787d1865bca0b9c24bfc6948560de5eb0
+MATCH hosted observed and local plain replay
+EB8 2 pre-precision run matches score, steps, box, observations, calls with rounded read metadata, motor outcomes, official events, decision count, players, config, invariants, status.
+PC7R 1 MATCH hosted and local game, box, calls, observations and exchanges
+PC7R 2 MATCH hosted and local game, box, calls, observations and exchanges
+PC7R 3 MATCH hosted and local game, box, calls, observations and exchanges
+PC7R 4 MATCH hosted and local game, box, calls, observations and exchanges

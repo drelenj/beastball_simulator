@@ -171,7 +171,6 @@ class Values:
 
     def reception(self, mate, spot, t):
         # Value room only over one personal decision interval, in the believed heading.
-        v = self.v
         eta = self.race(spot, self.opp)
         room = max(0.0, min(self.interval, eta - t))
         vx, vy = (mate.vx, mate.vy) if mate else (0.0, 0.0)

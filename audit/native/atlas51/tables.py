@@ -30,6 +30,12 @@ def games(arm, n):
 
 
 def lines(data):
+    print("## RB-3.50d game ledger\n")
+    table(
+        "Config/Seed/Score/Actors/Called plays/Decisions/Wall s/Decisions per s/Possessions/PPP/Completed passes/INT/Turnovers/Minor fouls/Snap violations",
+        [prev.summarize(g) for gs in data.values() for g in gs if "decisions" in g],
+    )
+    print("## Pass and possession counts\n")
     result = []
     for name, gs in data.items():
         for g in gs:
@@ -78,8 +84,19 @@ def turnovers(data):
         for arm, gs in data.items()
         for g in gs
     }
+    print("## Box turnover types across both teams\n")
     keys = sorted(set().union(*totals.values()))
     table("Arm/Seed/" + "/".join(keys), [[arm, i, *(c[k] for k in keys)] for (arm, i), c in totals.items()])
+    rows = []
+    for arm, gs in data.items():
+        if arm == "PC7":
+            continue
+        ref = "PC8" if arm.startswith("minus_") else "PC7"
+        for k in keys:
+            x = [totals[ref, g["seed"]][k] for g in gs]
+            y = [totals[arm, g["seed"]][k] for g in gs]
+            rows.append([arm, ref, k, len(x), se(x), se(y), se([b - a for a, b in zip(x, y)])])
+    table("Arm/Reference/Type/Games/Reference ± SE/Arm ± SE/Paired change ± SE", rows)
 
 
 def bands(data):
@@ -244,12 +261,47 @@ def results():
     bands(data)
     shots(data)
     for arm, gs in data.items():
-        print("##", arm, "\n")
+        print(f"## {arm}\n")
+        print("### Handoffs by game\n")
+        prev.handoffs(gs)
         calls = list(cohort(arm, gs))
         prev.branches(calls)
         report_cards(arm, calls)
+    print("## Pass consideration by athlete\n")
+    print(
+        "Group athletes who generated an ordinary pass by their roster rating, breaking ties by source ID. Each athlete contributes the farthest candidate across all four games. These are observed distances.\n"
+    )
+    rows = []
+    for arm, gs in data.items():
+        spans = defaultdict(list)
+        quick = Counter()
+        for g in gs:
+            for who, z in g["observations"]["ranges"].items():
+                spans[who].append(z)
+            quick.update(g["observations"]["quick"])
+        print(arm, "QUICK distance checks over 22 m", rate(quick["over22"], quick["checks"]), "\n")
+        for stat in ("power", "accuracy"):
+            ids = sorted(spans, key=lambda k: (spans[k][0][stat], k))
+            for i in range(10):
+                group = ids[i * len(ids) // 10 : (i + 1) * len(ids) // 10]
+                if group:
+                    a = [spans[k][0][stat] for k in group]
+                    ds = [max(v["maximum"] for v in spans[k]) for k in group]
+                    rows.append(
+                        (
+                            arm,
+                            stat,
+                            i + 1,
+                            len(a),
+                            f"{min(a):.3f}–{max(a):.3f}",
+                            prev.q(ds),
+                            round(max(ds), 2),
+                        )
+                    )
+    table("Arm/Rating/Decile/Players/Range/Player maxima P10 P50 P90/Max", rows)
     print("## EB8\n")
     prev.staging(eb)
+    prev.handoffs(eb)
 
 
 def shots(data):

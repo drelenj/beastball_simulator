@@ -149,6 +149,16 @@
     "trace_hash": "b38e656c814843e69941dfe0c5a14e1a584b39454f261007623fe93e8699f113",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
+  "FINAL4_K10_ATLAS_EB8": {
+    "config_digest": "af49ba96e2073730d2feee9d5b0b476787d1865bca0b9c24bfc6948560de5eb0",
+    "score": {
+      "A": 337,
+      "B": 488
+    },
+    "state_hash": "0070d8063370c47b2c5043314b775e90ce95fd4e3cdc6a566bd9ba5993bd5de4",
+    "trace_hash": "62a5c7a9a16fb5183d1fed02a2598d457ef7edc66393d142b9a31d63a0c75039",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
   "FINAL4_K10_ATLAS_EB_AR": {
     "config_digest": "2e8998275ce17959ea43c2a389b38a7157bfe6b7c33fdf7e6e5b3ec4035d85b2",
     "score": {
@@ -229,6 +239,16 @@
     "trace_hash": "3e25b44f94b39a7923040605134e3069730b74e58ccf4daab86d89ed835c33ef",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   },
+  "FINAL4_K10_PC7R": {
+    "config_digest": "9b6cfa700b4ce642e028b955df97b7471b12ac5f96d5577f5243b870493f32c4",
+    "score": {
+      "A": 75,
+      "B": 107
+    },
+    "state_hash": "3f4a809911c2f4ef3e850374749be40f8b0bba4a67aa8d6a57e569957c151c10",
+    "trace_hash": "0b8f3a1e7e8f3fadd32903d5a03c0f81f8b9f3ebf45b45b4a79f41e2481453d5",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
   "FINAL4_K10_PC8": {
     "config_digest": "ab9dfa68726326a19bbfc103c94217ce4e560e0e3455d56b448c3a155fd5c01a",
     "score": {
@@ -237,6 +257,16 @@
     },
     "state_hash": "cb2672bfdef77bba88044894c2979c6b544733824020d09ac5977f29decc271c",
     "trace_hash": "e4136574ac8125f1ef1ad6ed5aa6352dbbb70be2118b9573c018feac9197b216",
+    "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
+  },
+  "FINAL4_K10_PC9": {
+    "config_digest": "570e38b7d8e29ffdd49f21b92bb9bdb9af1e6c262e3d415b11c79483e6588cf7",
+    "score": {
+      "A": 409,
+      "B": 470
+    },
+    "state_hash": "adbde180ccca4491c9b78b31775ff7c108d2834c0e152ddcec9ee6873e8d2711",
+    "trace_hash": "7da2ab3b1a555de637608c89f17f2d5e2d55788ad4cd531c79be744e02cd4282",
     "workbook_sha256": "6b68219a33627e9bf9944b99d2d73b29f9826cac7f4b2104fa39a4fdc5e46ed5"
   }
 }
