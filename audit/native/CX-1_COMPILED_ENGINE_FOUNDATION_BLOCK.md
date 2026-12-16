@@ -28,11 +28,14 @@ The lead has audited the whole Python engine against canon and the standing prin
 | BALL_THROW_CATCH_AUDIT.md | BT-01..11 | trajectory family, pass and shot speeds, error model, catch readiness, reach, bounces, dribble removal |
 | CONTACT_AUDIT.md | CN-01..14 | contact location, forces, grip loss, strips, hit stick, balance, tackle counting |
 | KEEPER_ARCHER_AUDIT.md | KA-01..14 | Keeper positioning and motor, Archer aim and accuracy, freeze and immunity |
-| RULES_REFEREE_AUDIT.md | RR-00..08 | rule layers, immunity defect, dead config fields, conformance table, rules for you to map |
+| RULES_REFEREE_AUDIT.md | RR-00..08 | rule layers, freeze and immunity timing (no defect), dead config fields, conformance table, rules for you to map |
 | COACHING_ATLAS_AUDIT.md | AT-01..12 | play calls, coach ratings, adaptive coach, timeouts, challenges, rotation, playbooks |
 Important for reading the code: native/substrate.py text-patches core_src/*.py and compiles the result under the original file names, then native/rules.py, native/port.py and native/rulebook/* replace methods at runtime. Audit the patched source (captured from a FINAL5 build in audit/native/cx/patched_core_FINAL5/*.py.txt) and the final runtime methods, never core_src/ as written. Line coverage of core_src/ is unreliable for the same reason. Do not run Python from inside the patched folder (its types.py shadows the standard library); use python3 -I from elsewhere. Match rosters load from ratings-0.4-k10.xlsx with load_nbl_workbook(..., technical='explicit'); the default 'ovr' flattens ratings.
 
-OWNER RULINGS THAT BIND CX (all recorded in the registers)
+THE RULEBOOK
+BEASTBALL_RULEBOOK.md (version 1.1, 16 Dec 2026, repo root on claude/hp002-audit) is the sport's single rules source: the owner's ratified Rulebook Draft 1.0 (original PDF in rulebook_source/) with every later ruling folded in, a change log, and in section 13 the table of rule numbers. The engine's rules file is built from that table and nothing else. Where the Python engine disagrees with the rulebook, the rulebook wins; report each difference in RULES_MAP.md.
+
+OWNER RULINGS THAT BIND CX (all recorded in the registers and the rulebook)
 1. Body and motion: top speed, acceleration and deceleration, and agility are independent ratings; accelerations scale with speed like speeds do (BM-06).
 2. Timing: reaction, perceptual latency and decision cadence scale with speed; athletes think faster and more often (FN-01).
 3. Catching scales human physics to Beastball (FN-03). Keepers catch with the Catching rating (RT-09).
@@ -48,8 +51,8 @@ OPEN OWNER QUESTIONS (do not decide these; keep them configurable and flag them)
 - KA-07: the Ala Keeper's listed 11.41 ft and 568 kg.
 - BT-08: may a teammate redirect a shot?
 - RB-3.52: the long-shot conversion target and the 4-point band.
-- AT: which restarts carry a coach's call (scrimmages only, or also toss-ins, the Hunt, period starts); whether coaches are rated people on the roster.
-- RR-00: the ratified Rulebook Draft 1.0 is not in the repo; the lead is asking the owner for it. Until it arrives, rule numbers come from the ratification record, the canon rulings register and RULES_FLOW v0.3 as listed in RULES_REFEREE_AUDIT.
+- AT: which restarts carry a coach's call (scrimmages only, or also toss-ins and period starts); whether coaches are rated people on the roster.
+- Rulebook section 14: teammate redirects (BT-08), the 4-point band, the line rule's N, freeze points per overtime period, the ball specification, gameday roster size.
 
 REFERENCE
 The Python reference is codex/rb-3-52 @ 0eeb037a0207de4a69d38304564e91da8fd63805, default config FINAL5_K10 (FINAL4 + read_staging_stride; accepted by the owner). Lead-verified replays, Garvian Guardians vs Ala Apex seed 1: FINAL5_K10 68–141; FINAL4_K10_ATLAS_EB7 124–154; FINAL4_K10_PC7 83–106. Lead profile of one full FINAL5_K10 seed-1 game under cProfile: about 1.08 billion Python function calls, 562 s with profiler overhead. Owner profile (RB-3-50c, PC7, first 500 steps): 4,227 decisions; 17.8 million calls; 5.15 s unprofiled; full games 31,500–33,500 steps, about 5–6 min each; time share perception and sensory capture 31%, cognition 30%, physics 23%, observation construction 12%, orchestration 4%.
@@ -73,7 +76,7 @@ b) State model, 3D-first, carrying everything the registers and rulings require,
    - Beliefs: per athlete, a belief about every other athlete's abilities as estimate plus uncertainty (ruling 7), alongside the existing beliefs about positions and the ball.
    - Ball: full 3D position and velocity with the ball material (drag, bounce, roll); ball mass and size as parameters set by the throw lab (ruling 4). A throw is parameterised by release point (including height), speed and elevation, not distance alone. Ball shape affects handling, not flight; no spin effect unless the owner adds it.
    - Field: goal in 3D (semicircle radius 3 m front view, quadrant side view, depth 3 m), Keeper Zone 20 m, Archer platform height and setback, as canon.
-   - Rules: every rule number in one rules data file (RR-00, RR-01), not in code; one value per rule.
+   - Rules: every rule number in one rules data file built from BEASTBALL_RULEBOOK.md section 13 (RR-00, RR-01), not in code; one value per rule.
    - Coaching: a coach per team with a public-state input and a call output (AT-12 boundary), coach ratings and tendency weights as plumbing, all flat.
    - Tendencies: player and coach weight tables on decision values, all flat (ruling 10).
 c) Float policy: IEEE-754 double; no -ffast-math; -ffp-contract=off. Document where bit-exact parity with CPython is expected (arithmetic, sqrt, the RNG) and where only a tolerance is possible (transcendentals across libm versions).
@@ -82,12 +85,12 @@ e) Snapshots: one canonical snapshot format read and written by Python and C++. 
 f) Verification harness with two modes, used by every later phase:
    PARITY (KEEP): run one subsystem function in Python and C++ from the same snapshot inputs; compare field by field; report the first divergence with full input.
    SPEC (REBUILD, NEW): a registry of acceptance tests written from the ideal spec, independent of Python: physical laws (energy, momentum, projectile flight against the material model), rule outcomes from the rules file, and lab scenarios. Python's result on the same scenario is recorded beside each test as comparison, not as a pass condition.
-   Prove both modes end to end: PARITY on one KEEP function (e.g. one player's movement integrator) over the 100 snapshots; SPEC on one throw-lab scenario (a ball launched at a given release height, speed and elevation lands where the material model says, within the step tolerance), with the Python value logged; and SPEC on one rule (immunity ends 10 s after a freeze, RR-02), with Python's 15 s logged as a known defect.
+   Prove both modes end to end: PARITY on one KEEP function (e.g. one player's movement integrator) over the 100 snapshots; SPEC on one throw-lab scenario (a ball launched at a given release height, speed and elevation lands where the material model says, within the step tolerance), with the Python value logged; and SPEC on one rule from the rulebook (a freeze holds 5 s and immunity ends 15 s after the hit, rulebook 9.3), with Python's value logged.
 g) Benchmark harness: steps per second and per-subsystem time, Python vs C++ on the same snapshots, recorded per commit in audit/native/cx/BENCH.md.
 h) CI: build, C++ tests, both harness modes in GitHub Actions on every push to codex/cx-*. Existing Python suite and soak workflow untouched.
 
 NOT IN THIS BLOCK
-No subsystem port or rebuild beyond the proof cases. No Python behaviour change (the immunity and dribble defects are fixed in CX, not in Python). No C# code. No calibration yet. The ideal spec (canon, measurable targets for the ideal game, the vertical game, acceptance tests per REBUILD and NEW item) is being written by the lead with the owner from these registers; CX-2 onward build against it. Do not carry any audit restriction into C++ structures, even as a default.
+No subsystem port or rebuild beyond the proof cases. No Python behaviour change (rulebook differences such as the dribble are fixed in CX, not in Python). No C# code. No calibration yet. The ideal spec (canon, measurable targets for the ideal game, the vertical game, acceptance tests per REBUILD and NEW item) is being written by the lead with the owner from these registers; CX-2 onward build against it. Do not carry any audit restriction into C++ structures, even as a default.
 
 GATES
 a) Python full suite unchanged and passing; all existing references unchanged; b) ref/rb-3-52 tag pushed and the three replays confirmed; c) ACTIVE_PATH.md, CLASSIFY.md with evidence per item and an answer to every register request, RULES_MAP.md, profile tables; d) RNG parity bit-identical, including str seeding; e) 100 snapshots round-trip with matching state_hash; f) PARITY proof green on all 100 snapshots; both SPEC proofs green with the Python comparison logged; g) CI green; h) Linux build and harness; state whether Windows builds (needed for C#).

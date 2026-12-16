@@ -45,7 +45,7 @@ Draw 1000 x (1 + .6 x (.70 − Strength)) ms, aim 800 x (1 + .6 x (.70 − Bow A
 Target: an opposing field player while his team has possession and team control, outside both Keeper Zones, eligible and not immune; Archer in his lane on the platform. An illegal arrow spends ammunition, draws a foul and has no flight (Nov 11). An arrow in flight at a change of possession is inert and spent; at a dead ball inert and refunded within the same quota (RB-3.4 and RB-3.5 owner rulings).
 
 ### KA-12 Freeze and immunity times fixed (CHECK; canon numbers)
-Freeze 5 s and immunity 15 s from the hit (patched `engine.py` `freeze`), a 2 s protection within 3 m of a thawed player's recovery spot (`rules.py:466`), the freeze-recovery condition dropped (Nov 18 ruling). Resolved in RULES_REFEREE_AUDIT RR-02: the ratified rulebook gives immunity 10 s; the engine applies 15 s (defect).
+Freeze 5 s and immunity 15 s from the hit (patched `engine.py` `freeze`), a 2 s protection within 3 m of a thawed player's recovery spot (`rules.py:466`), the freeze-recovery condition dropped (Nov 18 ruling). Resolved in RULES_REFEREE_AUDIT RR-02: the rulebook gives a 5 s freeze then 10 s immunity, so immunity ends 15 s after the hit, as the engine applies (no defect).
 
 ### KA-13 Three Archer decision agents share one rating (CONFIRMED)
 The Archery → Disruption (carrier) and Suppression (off-ball) structure runs as ruled (Nov 27) (`blitz_archery.choose_groups`). The roster has no Archery or Suppression column, so both inherit Disruption (`blitz_archery.py:143–145`): three agents, one number. CX and roster: the three ratings authored separately.

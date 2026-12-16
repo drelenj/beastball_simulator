@@ -32,7 +32,7 @@ The adaptive coach starts from a prior table (six checksummed versions, `atlas49
 Each coach keeps a Bayesian posterior per (situation, own call, opponent call) cell and Thompson-samples, and models the opponent's call mix from the calls seen this game (Dirichlet, pooled across tackle counts). This matches the owner's knowledge model (start from a league prior, update during the game). Gaps: no pre-game scouting of this opponent, nothing carried between games, and no learning rate tied to a coach rating. CX: keep the model; add a scouting prior per opponent and a coach rating for learning rate.
 
 ### AT-06 Calls only at scrimmages (CONFIRMED)
-`legal_calls` returns nothing for any restart other than a scrimmage or the 40 m snap: no calls at toss-ins, the Hunt, period starts or kick-type restarts, and no in-play adjustments (`adjustments` is always empty; `switch_calls` exist only for the playbook4 manual). CX: decide with the owner which restarts carry a call (owner question below).
+`legal_calls` returns nothing for any restart other than a scrimmage or the 40 m snap: no calls at toss-ins or other non-scrimmage restarts, and no in-play adjustments (`adjustments` is always empty; `switch_calls` exist only for the playbook4 manual). CX: decide with the owner which restarts carry a call (owner question below).
 
 ### AT-07 A failed call falls back to the first legal call (CONFIRMED; bias)
 An illegal call, missing personnel, a blocked snap lane or too little front clearance replaces the call with `legal[0][0]` (or OPEN/FREE under playbook3). The first entry of a list is an arbitrary default, and the fallback is silent to the coach's learning. CX: the coach chooses again from the calls that are still legal, and the failure is reported to it.
@@ -53,7 +53,7 @@ Formation rails (`book22.SHEETS`), lane offsets, the 21 m vertical stop, the 4 s
 The coach receives only `PublicState` (public score, clock, budget, frozen and immune players, personnel) and JSON history, never engine objects, and its rewards are settled only once public (`settle` after the next snap). This is the right boundary for CX.
 
 ## Owner questions
-1. Which restarts carry a coach's call: scrimmages only, or also toss-ins, the Hunt and period starts?
+1. Which restarts carry a coach's call: scrimmages only (including period starts, which are 40 m scrimmages), or also toss-ins?
 2. Should coaches be rated people on the roster (play-calling, game management, scouting, development)?
 
 ## Requests to Codex for CX-1 C0
