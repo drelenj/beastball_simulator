@@ -69,7 +69,7 @@ Kind: PHYS = physical effect; PERC = perception; EXEC = execution of an action; 
 ### RT-03 Kernel slots flattened for everyone (CONFIRMED; owner question on Evasion)
 Under PRISM CORE, `native/port.py:112–118` sets the kernel's `awareness` and `contact_resistance` to 0.70 for every athlete ("physical coefficients"); `decision_speed` is 0.3 for everyone (`roster.py` `mapped_values`). Kernel consumers therefore do not vary by player:
 - catch-hand reaction `catch_reaction_s x (1.3 − .6 x awareness)` (`catch_contacts`), with Reflex the only individual adjustment (`late_catch_gain`); (the older catch-probability term with awareness sits in a branch that `c1_catch_model` bypasses);
-- resistance inside a hold (`c3_holds_kick`, `player_contacts:2060`): only Strength, Balance and mass vary;
+- resistance inside a hold (`c3_holds_kick` grip loss); the legacy `player_contacts` path is dead under C3 (CONTACT_AUDIT CN-03, CN-13);
 - kernel re-grab delay `1000 x decision_speed` and kernel cadence (`c3_move:1301`).
 Canon (Nov 23): Evasion merges Carrier Duel and Contact Resistance. In the engine Evasion only ranks choices after a commitment; the physical "breaking a tackle" side of contact resistance is flat. **Owner ruling (16 Dec 2026):** the physical component of breaking free is Strength and Balance with whatever physics is involved (mass, momentum, leverage); Evasion is the decision side only. CX: no flat resistance coefficient; holds resolve from Strength, Balance and body physics.
 
