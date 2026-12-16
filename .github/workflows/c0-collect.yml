@@ -1,0 +1,32 @@
+name: Collect C0 measurements
+on:
+  push:
+    branches: [codex/cx-1]
+    paths: [.github/workflows/c0-collect.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          until test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/49924716472 --jq .status)" = completed; do sleep 20; done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49924716472
+          pattern: frozen-*
+          merge-multiple: true
+          path: audit/native/cx/data
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f audit/native/cx/data
+          git commit -m "Collect C0 frozen Python run 49924716472"
+          git pull --rebase origin codex/cx-1
+          git push origin HEAD:refs/heads/codex/cx-1
