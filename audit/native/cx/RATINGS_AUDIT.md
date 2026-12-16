@@ -33,7 +33,7 @@ Kind: PHYS = physical effect; PERC = perception; EXEC = execution of an action; 
 | Vision | cone half-angle 90° + 30° x rating (108–119° each side for the roster) (`port.py:314`) | PERC | cone on travel heading, BM-01 |
 | Awareness | radar radius 6 + 8 x rating m (`prism_registry.radar_radius`) | PERC | kernel slot flattened, RT-03 |
 | Clarity | position noise SD .04 x (1.4 − .6 x rating) m, same at every distance (`port.py:315`) | PERC | RT-05 |
-| Focus | memory: 4 + 8 x rating tracks, 1.4 + .6 x rating s retention, drift (`port.py:397, 446`) | PERC | ok |
+| Focus | memory under PRISM CORE: 20 + 8 x (rating − .70) tracks, 2.0 + .6 x (rating − .70) s retention (`port.py` `core_tracks`); age drift bypassed in FINAL5 | PERC | corrected; PM-04 |
 | Reaction | decision interval 300 x (1 + .4 x (.7 − rating)) ms (`port.py:277`): 268–313 ms on the roster | PERC/DQ timing | RT-04 |
 | Instinct | correction of remembered positions (`remembered_position`), turnover planning, one decision term (`cognition.py:548`) | PERC, PREF | RT-06 |
 | Anticipation | forecast factor 1 − .25 x (1 − rating) on others' velocities (`prism_core._decide`, `missed_ball_pursuit`, turnovers) | PERC | ok |
