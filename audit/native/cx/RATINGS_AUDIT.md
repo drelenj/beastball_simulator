@@ -8,7 +8,7 @@ Purpose: input to CX-1 C0 classification. For each rating: is it loaded per play
 1. **Loading**: `load_nbl_workbook(DEFAULT_BOOK, teams, technical='explicit')`, exactly as `audit/native/soak/run.py:119` does, for Garvian Guardians and Ala Apex (44 players); per rating: spread and source tag.
 2. **Engine values at kickoff**: built a FINAL5_K10 match (`Build(1, cfg, rosters).create()`) and read every athlete's kernel slots (`p.a.*`), `native_individual` and `native_registry`.
 3. **Consumers**: an AST scan of `native/`, `b1/`, `core_src/` (tests and `oracle/` excluded) for every rating name and its kernel alias (`maximum_speed`, `braking`, `turning`, `jump_height`, `endurance`, `decision_speed`), mapped to the enclosing function, crossed with the functions called in one full profiled FINAL5_K10 game (seed 1, 68–141, trace `52ff11dc…`, identical to the pinned reference). Raw output: `ratings_consumers.json` beside this file ("ran" = the reading function executed in that game). Then each running consumer was read.
-4. Caveats as in `BODY_MOTION_AUDIT.md`: patched `core_src` is compiled under original names, and `native/port.py` swaps several kernel methods for lambdas at runtime. Generic names (`speed`, `touch`, `passing`, `acceleration`) also match unrelated code; those were read by hand.
+4. Caveats as in `BODY_MOTION_AUDIT.md`. Correction made after the fixed-numbers pass: the consumer scan now reads the patched kernel source captured from a real FINAL5 build (`patched_core_FINAL5/`), not the files on disk. Patched `core_src` is compiled under original names, and `native/port.py` swaps several kernel methods for lambdas at runtime. Generic names (`speed`, `touch`, `passing`, `acceleration`) also match unrelated code; those were read by hand.
 
 ## Loading result (soak roster, explicit mode)
 
@@ -46,14 +46,14 @@ Kind: PHYS = physical effect; PERC = perception; EXEC = execution of an action; 
 | Zone Coverage | DQ; PREF `cognition_rb3.py:863`; agent chosen when Zone Coverage > Defending (`prism_registry.select_agent`) | DQ + PREF | RT-07 |
 | Takedown | DQ for wrap and takedown choices | DQ | ok |
 | In Air / Live Ball Pursuit | DQ; PREF chase distance threshold `cognition.py:504, 506` | DQ + PREF | RT-07 |
-| Goalkeeping | DQ for Keeper options; PREF `cognition.py:819`; ALSO the Keeper's hands in the kernel (`core_src/match.py:2153, 2278`) | DQ + EXEC | RT-09 |
+| Goalkeeping | DQ for Keeper options; PREF `cognition.py:819`; selects the Keeper for penalties and replacement (`core_src/engine.py`) | DQ | RT-09 (corrected) |
 | Disruption | Archer DQ; PREF value weights `cognition.py:359, 362` | DQ + PREF | RT-07 |
 | Tackling | contact kernel grip and hold (`c3_holds_kick`, `player_contacts`); contact options | EXEC | ok |
 | Blocking | block force and mirroring (`handoff_block.py:88, 98`), off-ball hands, stiff-arm | EXEC | ok |
 | Ball Handling | release delay 250 x (1.35 − .5 x rating) ms; stretch reach; strip multiplier; exchange time | EXEC | ok |
 | Throw Accuracy | yaw error base (`throw_error_base_deg`, `port.py:122`); kernel slot named `passing` | EXEC | RT-08 |
 | Touch | pitch error 2(1 − rating)°; pass speed error ±8% x (1 − rating)/.3 (`port.py:707–721`) | EXEC | ok |
-| Catching | catch probability and capacity for field players (`core_src/match.py:2153, 2278`; `ladder.catch_capacity`) | EXEC | Keepers excluded, RT-09 |
+| Catching | catch security for everyone, Keepers included (`catch_contacts`, patched to `skill=p.a.catching` and `ladder.catch_capacity` by `native/substrate.py`) | EXEC | ok |
 | Juke, Spin, Hurdle | maneuver execution: dodge gain, spin speed loss and angle, hurdle height (`prism_motion.maneuver`) | EXEC | ok |
 | Stiff Arm, Truck | `rulebook/carrier_moves.py` | EXEC | ok |
 | Archery Accuracy / Bow Accuracy | Archer aim and draw cycle (`port.py:604`, `rulebook/port.py:448`) | EXEC | ok |
@@ -68,7 +68,7 @@ Kind: PHYS = physical effect; PERC = perception; EXEC = execution of an action; 
 
 ### RT-03 Kernel slots flattened for everyone (CONFIRMED; owner question on Evasion)
 Under PRISM CORE, `native/port.py:112–118` sets the kernel's `awareness` and `contact_resistance` to 0.70 for every athlete ("physical coefficients"); `decision_speed` is 0.3 for everyone (`roster.py` `mapped_values`). Kernel consumers therefore do not vary by player:
-- catch probability term `+.08 x (awareness − .5)` and catch-hand reaction `catch_reaction_s x (1.3 − .6 x awareness)` (`core_src/match.py:2154, 2243`), with Reflex the only individual adjustment (`late_catch_gain`);
+- catch-hand reaction `catch_reaction_s x (1.3 − .6 x awareness)` (`catch_contacts`), with Reflex the only individual adjustment (`late_catch_gain`); (the older catch-probability term with awareness sits in a branch that `c1_catch_model` bypasses);
 - resistance inside a hold (`c3_holds_kick`, `player_contacts:2060`): only Strength, Balance and mass vary;
 - kernel re-grab delay `1000 x decision_speed` and kernel cadence (`c3_move:1301`).
 Canon (Nov 23): Evasion merges Carrier Duel and Contact Resistance. In the engine Evasion only ranks choices after a commitment; the physical "breaking a tackle" side of contact resistance is flat. **Owner ruling (16 Dec 2026):** the physical component of breaking free is Strength and Balance with whatever physics is involved (mass, momentum, leverage); Evasion is the decision side only. CX: no flat resistance coefficient; holds resolve from Strength, Balance and body physics.
@@ -90,8 +90,9 @@ The Menu applies each option owner's rating as quality, as the standing rule say
 ### RT-08 Name collision: two different "passing"
 The kernel slot `p.a.passing` holds Throw Accuracy (`roster.py` `mapped_values`: `passing=r['throw_accuracy']`), while the registry's `passing` is the Passing decision rating. Both are read in active code. CX: one name per rating.
 
-### RT-09 The Keeper catches with Goalkeeping, not Catching (canon check)
-Kernel catch quality is `keeper_skill if role=='keeper' else catching` (`core_src/match.py:2153, 2278`); `keeper_skill` is loaded from the Goalkeeping column. Canon: one catch model for everyone (Nov 4); Goalkeeping is a decision rating in the Judgment suite (Nov 23, Keeper Skill merged into Goalkeeping). So a Keeper's hands use a decision rating and his own Catching (0.67–0.85 on these rosters) is ignored, and this is also a role-specific branch. **Owner ruling (16 Dec 2026):** Keepers catch with their Catching rating. CX: Keepers catch with Catching through the shared model; Goalkeeping is decision quality only.
+### RT-09 Keeper catching (CORRECTED in the fixed-numbers pass)
+First reading of the unpatched kernel suggested Keepers catch with `keeper_skill` (Goalkeeping). The patched source that actually runs says otherwise: `native/substrate.py` replaces `skill=p.a.keeper_skill if p.role=='keeper'else p.a.catching` with `skill=p.a.catching` in `catch_contacts`, and swaps the kernel capacity for `ladder.catch_capacity`; the remaining Keeper-only quality line in `advance_ball` is in the legacy branch that `c1_catch_model` bypasses. So in matches Keepers already catch with Catching through the shared model, and Keeper reach multipliers were equalised (1.1 → .9). Goalkeeping is used for decisions and to pick the Keeper for penalties and replacement (`core_src/engine.py`), which is selection, not technique.
+**Owner ruling (16 Dec 2026):** Keepers catch with their Catching rating. Current behaviour already matches; CX keeps it.
 
 ### RT-10 Inert by owner choice (record)
 Durability and Injury are loaded and validated, excluded from gameplay (`port.py:72–81`): wear and injury are deferred. Kept in the record so CX reserves the hooks.

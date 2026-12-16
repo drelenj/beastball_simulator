@@ -66,6 +66,7 @@ Purpose: record every anatomical or motion abnormality found so that CX-1's C0 c
 ### BM-08 Diving is a Keeper-only motor (CONFIRMED; principle conflict)
 - What: dive, push-off, extension and launch constants exist only for Keepers (`core_src/match.py:10–11, 31–32`: `keeper_pushoff_frac .4`, `keeper_extension_frac .3`, `keeper_dive_hand_frac .3`, `keeper_dive_time_s .25`, `keeper_launch_min_s .1`, …). No field player can dive for a ball.
 - Canon: no position-only constants; Keeper planting approved only as a universal athlete property (Nov 26).
+- Partly universalised already: FINAL5's `universal_set_speed` and `universal_unset` switches (see FIXED_NUMBERS_AUDIT FN-06).
 - CX: REBUILD (dive and lunge as universal motor options scaled by ratings; Keepers use the same model).
 
 ### BM-09 Carry poses absent (CONFIRMED)

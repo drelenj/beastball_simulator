@@ -40,12 +40,13 @@
    ],
    "core_src/match.py": [
     "__init__:60",
-    "c3_desired:1263",
-    "c3_desired:1271",
-    "c3_move:1312",
-    "c3_move:1344",
-    "move_players:782",
-    "pocket_init:2611"
+    "c3_desired:1248",
+    "c3_desired:1251",
+    "c3_desired:1259",
+    "c3_move:1300",
+    "c3_move:1332",
+    "move_players:774",
+    "pocket_init:2602"
    ],
    "core_src/policies.py": [
     "make_roster:55",
@@ -79,26 +80,26 @@
     "body_of:22"
    ],
    "core_src/match.py": [
-    "c4c2_engage_s:545",
-    "c4c2_engage_s:551",
-    "c4c_plan:425",
-    "pocket_cont:2732",
-    "pocket_receiver_position:2669",
-    "pocket_travel:2646",
-    "update_archers:815"
+    "c4c2_engage_s:537",
+    "c4c2_engage_s:543",
+    "c4c_plan:417",
+    "pocket_cont:2723",
+    "pocket_receiver_position:2660",
+    "pocket_travel:2637",
+    "update_archers:802"
    ],
    "core_src/geometry.py": [
-    "intercept_xy:108"
+    "intercept_xy:82"
    ],
    "core_src/policies.py": [
     "targets:104"
    ],
    "core_src/engine.py": [
-    "exit_run:571",
-    "recovery_watch:532",
-    "resolve_timers:1712",
-    "zone_compliance_time:813",
-    "zone_compliance_time:818"
+    "exit_run:573",
+    "recovery_watch:534",
+    "resolve_timers:1716",
+    "zone_compliance_time:815",
+    "zone_compliance_time:820"
    ],
    "core_src/types.py": [
     "validate:39"
@@ -127,7 +128,7 @@
     "mirror_speed_mps:97"
    ],
    "core_src/match.py": [
-    "<module>:2570",
+    "<module>:2561",
     "__init__:61"
    ],
    "core_src/policies.py": [
@@ -135,9 +136,9 @@
     "make_roster:56"
    ],
    "core_src/engine.py": [
-    "<lambda>:1373",
-    "<lambda>:1374",
-    "<lambda>:1383"
+    "<lambda>:1375",
+    "<lambda>:1376",
+    "<lambda>:1385"
    ]
   },
   "not_run": {
@@ -191,21 +192,21 @@
     "advance:152"
    ],
    "core_src/match.py": [
-    "c3_desired:1210",
-    "c3_desired:1248",
-    "c3_driven:1826",
-    "c3_free:1387",
-    "c3_move:1312",
-    "c3_no_time:1856",
-    "c3_run:1472",
-    "move_players:746",
-    "move_players:763",
-    "move_players:770",
-    "move_players:773",
-    "move_players:775",
-    "move_players:782",
-    "move_players:786",
-    "pocket_init:2612"
+    "c3_desired:1197",
+    "c3_desired:1235",
+    "c3_driven:1812",
+    "c3_free:1369",
+    "c3_move:1300",
+    "c3_no_time:1842",
+    "c3_run:1454",
+    "move_players:738",
+    "move_players:755",
+    "move_players:762",
+    "move_players:765",
+    "move_players:767",
+    "move_players:774",
+    "move_players:778",
+    "pocket_init:2603"
    ],
    "core_src/policies.py": [
     "make_roster:55",
@@ -231,23 +232,25 @@
     "body_of:22"
    ],
    "core_src/match.py": [
-    "c4c2_engage_s:550",
-    "pocket_receiver_position:2666",
-    "pocket_receiver_position:2669",
-    "update_archers:814",
-    "update_archers:815"
+    "c4c2_engage_s:542",
+    "c4c_keepers:364",
+    "c4c_keepers:365",
+    "pocket_receiver_position:2657",
+    "pocket_receiver_position:2660",
+    "update_archers:801",
+    "update_archers:802"
    ],
    "core_src/geometry.py": [
-    "intercept_xy:140"
+    "intercept_xy:114"
    ],
    "core_src/policies.py": [
     "targets:104",
     "targets:157"
    ],
    "core_src/engine.py": [
-    "exit_run:571",
-    "recovery_committed:496",
-    "zone_compliance_time:813"
+    "exit_run:573",
+    "recovery_committed:498",
+    "zone_compliance_time:815"
    ],
    "core_src/types.py": [
     "validate:39"
@@ -264,9 +267,9 @@
     "mirror_speed_mps:96"
    ],
    "core_src/match.py": [
-    "c3_desired:1264",
-    "move_players:785",
-    "pocket_init:2613"
+    "c3_desired:1252",
+    "move_players:777",
+    "pocket_init:2604"
    ],
    "core_src/policies.py": [
     "make_roster:55",
@@ -279,7 +282,7 @@
     "_metric:36"
    ],
    "core_src/engine.py": [
-    "exit_run:571"
+    "exit_run:573"
    ]
   }
  },
@@ -357,7 +360,7 @@
     "<module>:37"
    ],
    "core_src/match.py": [
-    "<module>:2573",
+    "<module>:2564",
     "__init__:67"
    ],
    "core_src/policies.py": [
@@ -365,7 +368,7 @@
     "make_roster:69"
    ],
    "core_src/engine.py": [
-    "<lambda>:1296"
+    "<lambda>:1298"
    ]
   },
   "not_run": {
@@ -381,9 +384,9 @@
     "_archer_motor:481"
    ],
    "core_src/match.py": [
-    "arrow_decisions:1000",
-    "arrow_decisions:1035",
-    "arrow_decisions:1041"
+    "arrow_decisions:1022",
+    "arrow_decisions:1028",
+    "arrow_decisions:987"
    ],
    "core_src/types.py": [
     "validate:40"
@@ -402,12 +405,12 @@
     "view:430"
    ],
    "core_src/match.py": [
-    "<module>:2572",
+    "<module>:2563",
     "__init__:61",
-    "advance_ball:2154",
-    "c3_move:1301",
-    "catch_contacts:2243",
-    "move_players:757"
+    "advance_ball:2138",
+    "c3_move:1289",
+    "catch_contacts:2230",
+    "move_players:749"
    ],
    "core_src/policies.py": [
     "make_roster:53",
@@ -460,22 +463,22 @@
     "resolve_contact_layer:386"
    ],
    "core_src/match.py": [
-    "<module>:2570",
+    "<module>:2561",
     "__init__:61",
-    "c3_contact_kick:1899",
-    "c3_holds_kick:1560",
-    "c3_move:1311",
-    "c3_rate:1962",
+    "c3_contact_kick:1886",
+    "c3_holds_kick:1545",
+    "c3_move:1299",
+    "c3_rate:1949",
     "c4a_roster:182",
-    "c4c_land:497",
-    "player_contacts:2060"
+    "c4c_land:489",
+    "player_contacts:2047"
    ],
    "core_src/policies.py": [
     "make_roster:53",
     "make_roster:57"
    ],
    "core_src/engine.py": [
-    "go_down:993"
+    "go_down:995"
    ]
   },
   "not_run": {
@@ -492,7 +495,7 @@
     "contact_odds:276"
    ],
    "core_src/match.py": [
-    "c4b_roster:734"
+    "c4b_roster:726"
    ],
    "core_src/types.py": [
     "validate:40"
@@ -533,20 +536,20 @@
     "submit:180"
    ],
    "core_src/match.py": [
-    "<module>:2571",
+    "<module>:2562",
     "__init__:61",
-    "advance_ball:2155",
-    "c3_holds_kick:1598",
-    "player_contacts:2071"
+    "advance_ball:2139",
+    "c3_holds_kick:1583",
+    "player_contacts:2058"
    ],
    "core_src/policies.py": [
     "make_roster:53",
     "make_roster:59"
    ],
    "core_src/engine.py": [
-    "<lambda>:1373",
-    "<lambda>:1374",
-    "<lambda>:1383"
+    "<lambda>:1375",
+    "<lambda>:1376",
+    "<lambda>:1385"
    ]
   },
   "not_run": {
@@ -571,10 +574,10 @@
     "submit:268"
    ],
    "core_src/match.py": [
-    "c4c2_windup_s:532",
-    "make_pass:864",
-    "make_shot:909",
-    "pocket_pass_option:2755"
+    "c4c2_windup_s:524",
+    "make_pass:851",
+    "make_shot:896",
+    "pocket_pass_option:2746"
    ],
    "core_src/types.py": [
     "validate:40"
@@ -603,10 +606,10 @@
     "push_force_n:88"
    ],
    "core_src/match.py": [
-    "<module>:2571",
+    "<module>:2562",
     "__init__:61",
-    "player_contacts:2080",
-    "player_contacts:2081"
+    "player_contacts:2068",
+    "player_contacts:2069"
    ],
    "core_src/policies.py": [
     "make_roster:53",
@@ -667,11 +670,11 @@
     "execute_handoff:242"
    ],
    "core_src/match.py": [
-    "<module>:2572",
+    "<module>:2563",
     "__init__:61",
     "__init__:62",
-    "advance_ball:2153",
-    "catch_contacts:2278"
+    "advance_ball:2137",
+    "catch_contacts:2266"
    ],
    "core_src/policies.py": [
     "make_roster:53",
@@ -729,10 +732,10 @@
     "view:430"
    ],
    "core_src/match.py": [
-    "<module>:2571",
+    "<module>:2562",
     "__init__:61",
-    "c3_holds_kick:1547",
-    "player_contacts:2060"
+    "c3_holds_kick:1532",
+    "player_contacts:2047"
    ],
    "core_src/policies.py": [
     "make_roster:53",
@@ -791,10 +794,10 @@
     "ruling:24"
    ],
    "core_src/match.py": [
-    "advance_ball:2119"
+    "advance_ball:2103"
    ],
    "core_src/engine.py": [
-    "dispatch:1561"
+    "dispatch:1563"
    ]
   },
   "not_run": {
@@ -1055,8 +1058,8 @@
     "match:24"
    ],
    "core_src/engine.py": [
-    "injury:1348",
-    "injury:1349"
+    "injury:1350",
+    "injury:1351"
    ]
   }
  },
@@ -1151,7 +1154,7 @@
    ],
    "core_src/match.py": [
     "__init__:62",
-    "pocket_init:2614"
+    "pocket_init:2605"
    ],
    "core_src/policies.py": [
     "make_roster:68"
@@ -1165,8 +1168,8 @@
     "body_of:23"
    ],
    "core_src/match.py": [
-    "c4c_plan:425",
-    "update_keepers_jump:2369"
+    "c4c_plan:417",
+    "update_keepers_jump:2357"
    ]
   }
  },
@@ -1178,19 +1181,18 @@
     "view:430"
    ],
    "core_src/match.py": [
-    "<module>:2573",
+    "<module>:2564",
     "__init__:62",
-    "advance_ball:2153",
-    "catch_contacts:2278"
+    "advance_ball:2137"
    ],
    "core_src/policies.py": [
     "make_roster:65",
     "make_roster:68"
    ],
    "core_src/engine.py": [
-    "<lambda>:1296",
-    "<lambda>:1364",
-    "<lambda>:1387"
+    "<lambda>:1298",
+    "<lambda>:1366",
+    "<lambda>:1389"
    ]
   },
   "not_run": {
@@ -1274,7 +1276,7 @@
     "step:277"
    ],
    "core_src/match.py": [
-    "<module>:2572",
+    "<module>:2563",
     "__init__:61"
    ],
    "core_src/policies.py": [
@@ -1295,11 +1297,11 @@
     "committed_delivery:1097"
    ],
    "core_src/match.py": [
-    "make_pass:877",
-    "make_pass:891",
-    "step:2484",
-    "step:2487",
-    "step:2491"
+    "make_pass:864",
+    "make_pass:878",
+    "step:2475",
+    "step:2478",
+    "step:2482"
    ],
    "core_src/types.py": [
     "validate:40"
@@ -1472,27 +1474,23 @@
    ],
    "core_src/match.py": [
     "<module>:13",
-    "c3_free:1379",
-    "c3_move:1294",
-    "c3_move:1312",
-    "c3_move:1365",
-    "c3_move:1366",
-    "c3_move:1370",
-    "c3_run:1470",
-    "move_players:744",
-    "move_players:770",
+    "c3_free:1361",
+    "c3_move:1282",
+    "c3_move:1300",
+    "c3_move:1352",
+    "c3_run:1452",
+    "move_players:736",
+    "move_players:762",
+    "move_players:765",
+    "move_players:767",
     "move_players:773",
     "move_players:775",
-    "move_players:781",
-    "move_players:783",
-    "move_players:784",
-    "move_players:787",
-    "move_players:797",
-    "move_players:801",
-    "move_players:805",
-    "player_contacts:2043",
-    "player_contacts:2044",
-    "player_contacts:2054"
+    "move_players:776",
+    "move_players:779",
+    "move_players:789",
+    "player_contacts:2030",
+    "player_contacts:2031",
+    "player_contacts:2041"
    ],
    "core_src/policies.py": [
     "<module>:26",
@@ -1561,24 +1559,24 @@
     "_archer_controls:252"
    ],
    "core_src/match.py": [
-    "c4c2_carry_chance:624",
-    "c4c2_confront:596",
-    "c4c2_cont:632",
-    "c4c2_conv:568",
-    "c4c2_eval:614",
-    "c4c2_eval:616",
-    "pocket_cont:2734",
-    "pocket_travel:2645",
-    "step:2471",
-    "target_value:994",
-    "update_archers:815"
+    "c4c2_carry_chance:616",
+    "c4c2_confront:588",
+    "c4c2_cont:624",
+    "c4c2_conv:560",
+    "c4c2_eval:606",
+    "c4c2_eval:608",
+    "pocket_cont:2725",
+    "pocket_travel:2636",
+    "step:2462",
+    "target_value:981",
+    "update_archers:802"
    ],
    "core_src/policies.py": [
     "targets:104",
     "targets:171"
    ],
    "core_src/engine.py": [
-    "zone_compliance_time:813"
+    "zone_compliance_time:815"
    ]
   }
  },
@@ -1627,12 +1625,10 @@
     "submit:204"
    ],
    "core_src/match.py": [
-    "c3_move:1310",
-    "c3_move:1366",
-    "c3_no_time:1859",
-    "move_players:761",
-    "move_players:801",
-    "pocket_init:2610"
+    "c3_move:1298",
+    "c3_no_time:1845",
+    "move_players:753",
+    "pocket_init:2601"
    ],
    "core_src/policies.py": [
     "make_roster:55",
@@ -1674,24 +1670,24 @@
     "body_of:23"
    ],
    "core_src/match.py": [
-    "c4c2_cont:632",
-    "c4c2_engage_s:545",
-    "c4c2_engage_s:551",
-    "pocket_cont:2733",
-    "pocket_receiver_position:2665",
-    "pocket_travel:2644",
-    "update_archers:814"
+    "c4c2_cont:624",
+    "c4c2_engage_s:537",
+    "c4c2_engage_s:543",
+    "pocket_cont:2724",
+    "pocket_receiver_position:2656",
+    "pocket_travel:2635",
+    "update_archers:801"
    ],
    "core_src/geometry.py": [
-    "intercept_xy:108"
+    "intercept_xy:82"
    ],
    "core_src/policies.py": [
     "targets:157"
    ],
    "core_src/engine.py": [
-    "exit_run:571",
-    "zone_compliance_time:813",
-    "zone_compliance_time:818"
+    "exit_run:573",
+    "zone_compliance_time:815",
+    "zone_compliance_time:820"
    ],
    "core_src/types.py": [
     "validate:38"
@@ -1747,14 +1743,6 @@
     "advance:156",
     "advance:160"
    ],
-   "core_src/match.py": [
-    "c3_move:1358",
-    "c3_move:1368",
-    "c3_move:1370",
-    "move_players:740",
-    "move_players:803",
-    "move_players:805"
-   ],
    "core_src/policies.py": [
     "make_roster:60"
    ]
@@ -1764,10 +1752,10 @@
     "probe:192"
    ],
    "core_src/match.py": [
-    "step:2451"
+    "step:2442"
    ],
    "core_src/engine.py": [
-    "zone_compliance_time:815"
+    "zone_compliance_time:817"
    ]
   }
  },
@@ -1853,19 +1841,19 @@
     "resolve_contact_layer:386"
    ],
    "core_src/match.py": [
-    "<lambda>:1763",
-    "<module>:2570",
+    "<lambda>:1749",
+    "<module>:2561",
     "__init__:61",
-    "c3_holds_kick:1560",
-    "c3_holds_kick:1561",
-    "c3_holds_kick:1571",
-    "c3_holds_kick:1609",
-    "c3_holds_kick:1626",
-    "c3_holds_kick:1645",
+    "c3_holds_kick:1545",
+    "c3_holds_kick:1546",
+    "c3_holds_kick:1556",
+    "c3_holds_kick:1595",
+    "c3_holds_kick:1612",
+    "c3_holds_kick:1631",
     "c4a_roster:182",
-    "player_contacts:2060",
-    "player_contacts:2080",
-    "player_contacts:2081"
+    "player_contacts:2047",
+    "player_contacts:2068",
+    "player_contacts:2069"
    ],
    "core_src/policies.py": [
     "make_roster:53",
@@ -1893,8 +1881,8 @@
     "block_power:69"
    ],
    "core_src/match.py": [
-    "c3_throw_off:1711",
-    "c4b_roster:734"
+    "c3_throw_off:1697",
+    "c4b_roster:726"
    ],
    "core_src/types.py": [
     "validate:40"
@@ -1930,13 +1918,13 @@
     "<module>:37"
    ],
    "core_src/match.py": [
-    "<module>:2571",
+    "<module>:2562",
     "__init__:61",
-    "c3_holds_kick:1546",
-    "c3_holds_kick:1598",
+    "c3_holds_kick:1531",
+    "c3_holds_kick:1583",
     "c4a_roster:182",
-    "player_contacts:2060",
-    "player_contacts:2071"
+    "player_contacts:2047",
+    "player_contacts:2058"
    ],
    "core_src/policies.py": [
     "make_roster:53"
@@ -1952,7 +1940,7 @@
     "_metric:42"
    ],
    "core_src/match.py": [
-    "c4b_roster:734"
+    "c4b_roster:726"
    ],
    "core_src/types.py": [
     "validate:40"
@@ -2089,19 +2077,19 @@
     "step:135"
    ],
    "core_src/match.py": [
-    "advance_ball:2161",
-    "catch_contacts:2311",
-    "catch_contacts:2319"
+    "advance_ball:2145",
+    "catch_contacts:2299",
+    "catch_contacts:2307"
    ],
    "core_src/engine.py": [
-    "batch_events:1610",
-    "c1_commit:260",
-    "c1_commit:264",
-    "c1_commit:265",
-    "c1_commit:271",
-    "dispatch:1537",
-    "dispatch:1538",
-    "touch:297"
+    "batch_events:1614",
+    "c1_commit:262",
+    "c1_commit:266",
+    "c1_commit:267",
+    "c1_commit:273",
+    "dispatch:1539",
+    "dispatch:1540",
+    "touch:299"
    ]
   },
   "not_run": {
@@ -2254,14 +2242,14 @@
     "stiff_arm:210"
    ],
    "core_src/match.py": [
-    "c3_desired:1233",
-    "c3_driven:1826",
-    "c3_holds_kick:1535",
-    "c3_move:1301",
-    "c3_no_time:1856",
-    "c3_run:1442",
-    "c4a_shares:1757",
-    "move_players:757"
+    "c3_desired:1220",
+    "c3_driven:1812",
+    "c3_holds_kick:1517",
+    "c3_move:1289",
+    "c3_no_time:1842",
+    "c3_run:1424",
+    "c4a_shares:1743",
+    "move_players:749"
    ],
    "core_src/policies.py": [
     "make_roster:55",
@@ -2276,19 +2264,19 @@
     "__init__:278"
    ],
    "core_src/match.py": [
-    "c3_region:1093",
-    "c3_throw_off:1715",
-    "carrier_decision:943"
+    "c3_region:1080",
+    "c3_throw_off:1701",
+    "carrier_decision:930"
    ],
    "core_src/policies.py": [
     "targets:104"
    ],
    "core_src/engine.py": [
-    "recovery_committed:496",
-    "recovery_react:485",
-    "recovery_watch:532",
-    "resolve_timers:1712",
-    "zone_compliance_time:812"
+    "recovery_committed:498",
+    "recovery_react:487",
+    "recovery_watch:534",
+    "resolve_timers:1716",
+    "zone_compliance_time:814"
    ]
   }
  }
