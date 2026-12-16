@@ -9,7 +9,7 @@ from audit.native.soak import run
 
 def task(row):
     name, cell = row
-    g = run.play(name[0],seed=name[1])
+    g = run.play(name[0], seed=name[1])
     assert g["status"] == "final" and g["invariants"] == "passed"
     counts = Lab().run_cell(cell, 5)
     witness = sha256(json.dumps(counts, sort_keys=True).encode()).hexdigest()
@@ -24,7 +24,11 @@ def task(row):
 def main():
     tasks = list(
         zip(
-            [(f"FINAL5_K10_PC7R_{arm}",seed) for seed in (1,2) for arm in ("GZ","GZP")],
+            [
+                (f"FINAL5_K10_PC7R_{arm}", seed)
+                for seed in (1, 2)
+                for arm in ("GZ", "GZP")
+            ],
             (235, 1130, 1199, 2158),
         )
     )

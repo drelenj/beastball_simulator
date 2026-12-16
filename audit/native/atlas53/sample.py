@@ -200,7 +200,15 @@ def sample(arm, seed, limit=None):
     assert result["status"] == "final" and result["invariants"] == "passed"
     if arm == "PC7R":
         ref = load(ROOT.parent / "atlas51/PC7R" / f"{seed}.json.gz")
-        for k in ("status", "invariants", "score", "trace_hash", "state_hash", "steps", "config_digest"):
+        for k in (
+            "status",
+            "invariants",
+            "score",
+            "trace_hash",
+            "state_hash",
+            "steps",
+            "config_digest",
+        ):
             assert record[k] == ref[k], k
     save(ROOT / "games" / f"{arm}-{seed}.gz", record)
 

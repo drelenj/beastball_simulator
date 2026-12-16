@@ -727,6 +727,13 @@ class NativePort:
                     touch = technique(touch, p.fatigue)
                 new = IND.delivery_velocity(new, touch, m.rng['ball'].uniform(-1., 1.))
             if i.kind=='restart_pass':
+                if 'pitch_error' in getattr(self.config,'rb333',()):
+                    # A restart may wait for its legal window. Keep one
+                    # independent draw for this command through all retries.
+                    if 'pitch_draw' not in pend:
+                        pend['pitch_draw'] = m.rng['ball'].uniform(-1.,1.)
+                    half = math.sqrt(3)*p.native_throw_error_base_deg*release_speed/67.
+                    new = IND.pitch_velocity(new, half*pend['pitch_draw'])
                 ok=e.restart_release(pid,new,i.target)
                 if not ok and s.restart is not None and s.restart.taker==pid:
                     # Retain this athlete command until legal readiness; procedural deadline still applies.

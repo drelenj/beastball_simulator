@@ -1,0 +1,28 @@
+name: RB353 final regression suite
+on:
+  push:
+    branches: [codex/rb-3-53]
+    paths: [.github/workflows/rb53-suite.yml]
+permissions:
+  contents: read
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -V
+          pip install numpy==2.5.3 openpyxl==3.1.5 pytest scipy
+          git fetch --depth=1 origin 81f92e3a90f927dcf725191c664dcc01a5996e43 2abe497ca82588cb2d8c871a7aab61daaae95c12
+          python -m pytest -q b1 native | tee audit/native/atlas53/suite.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-record
+          path: audit/native/atlas53/suite.txt
+          retention-days: 7
