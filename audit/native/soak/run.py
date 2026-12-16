@@ -1,7 +1,7 @@
 """League soak runner for GitHub Actions or any machine (Claude, 2 Dec 2026).
 
 Same balanced 210-game schedule as the A6 / E1 soaks (100 pairings x seeds 1-2 + Garvian-Ala seeds 1-10), so games
-pair one-to-one across builds. Configuration defaults to FINAL4_K10.
+pair one-to-one across builds. Configuration defaults to FINAL5_K10.
 
   python -m audit.native.soak.run preflight CONFIG
   python -m audit.native.soak.run play CONFIG OUT SHARD SHARDS      # plays games i with i % SHARDS == SHARD
@@ -27,7 +27,8 @@ DRILL_MODEL = Path(__file__).resolve().parents[3] / 'native/oracle/artifacts/dri
 CONTACT_SWITCHES = ('sustained_block', 'lane_plays', 'lane_reading', 'quick_game', 'contact_layer')
 FINAL3 = (*FINAL2, *CONTACT_SWITCHES)
 FINAL4 = (*FINAL3, 'read_handoff')
-DEFAULT_CONFIG = 'FINAL4_K10'
+FINAL5 = (*FINAL4, 'read_staging_stride')
+DEFAULT_CONFIG = 'FINAL5_K10'
 DEFAULT_TEAMS = ('Garvian Guardians', 'Ala Apex')
 CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, 'FINAL2_K10': FINAL2,
            'FINAL3_K10_RH': (*FINAL3, 'read_handoff'),
@@ -53,6 +54,12 @@ CONFIGS = {'FINAL3': FINAL3, 'FINAL3_K10': FINAL3, 'E1': (), 'FINAL2': FINAL2, '
            'FINAL4_K10_ATLAS_EB2': (*FINAL4,'play_calls','playbook2','atlas_adaptive','atlas_eb','atlas_eb2'),
            'FINAL4_K10_ATLAS_AR': (*FINAL4,'play_calls','atlas_adaptive','atlas_split'),
            'FINAL2_K10_CL': FINAL3, **CATCH_ARMS, **DRILL_ARMS, **REFIT_ARMS}
+# Preserve the exact order (and digest) of trials that already stage READ.
+CONFIGS.update({
+    name.replace("FINAL4", "FINAL5", 1):
+        flags if "read_staging_stride" in flags else (*flags, "read_staging_stride")
+    for name, flags in CONFIGS.items() if name.startswith("FINAL4")
+})
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}
@@ -76,9 +83,9 @@ def preflight_reference(config_name, book):
         if historical:
             score,trace = historical
             return dict(score=score,trace_hash=trace)
-    if digest == K10_BOOK_SHA and config_name in ('FINAL2','FINAL2_K10','FINAL2_K10_CL','FINAL3','FINAL3_K10','FINAL3_K10_RH','FINAL4','FINAL4_K10','FINAL4_K10_PC','FINAL4_K10_ATLAS','FINAL4_K10_ATLAS_AR','FINAL4_K10_PC2','FINAL4_K10_ATLAS_EB','FINAL4_K10_ATLAS_EB_AR','FINAL4_K10_PC3','FINAL4_K10_ATLAS_EB2','FINAL4_K10_PC4','FINAL4_K10_ATLAS_EB3','FINAL4_K10_PC5','FINAL4_K10_ATLAS_EB4','FINAL4_K10_PC7R','FINAL4_K10_PC9','FINAL4_K10_ATLAS_EB8','FINAL4_K10_PC8','FINAL4_K10_ATLAS_EB7','FINAL4_K10_PC7','FINAL4_K10_ATLAS_EB6','FINAL4_K10_PC6','FINAL4_K10_ATLAS_EB5') and K10_IDENTITIES.is_file():
+    if digest == K10_BOOK_SHA and config_name in CONFIGS:
         identities = json.loads(K10_IDENTITIES.read_text())
-        name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10', 'FINAL4':'FINAL4_K10'}.get(config_name,config_name)
+        name = {'FINAL2':'FINAL2_K10', 'FINAL3':'FINAL3_K10', 'FINAL4':'FINAL4_K10', 'FINAL5':'FINAL5_K10'}.get(config_name,config_name)
         if name in identities:
             return identities[name]
     raise ValueError(f'{config_name} has no Garvian–Ala preflight reference for workbook {digest}')

@@ -7,7 +7,7 @@ from native import run as game
 from native.rulebook import run as rb_game
 
 
-def test_soak_preflight_without_config_selects_final4_k10(monkeypatch):
+def test_soak_preflight_without_config_selects_final5_k10(monkeypatch):
     row = dict(status='final',invariants='passed',score={'A':70,'B':105},trace_hash='trace',config_digest='cfg')
     seen = []
 
@@ -23,11 +23,11 @@ def test_soak_preflight_without_config_selects_final4_k10(monkeypatch):
     monkeypatch.setattr(soak,'preflight_reference',reference)
     monkeypatch.setattr(soak,'play',play)
     assert soak.main(['preflight'])==0
-    assert seen==[('FINAL4_K10',soak.BOOK)]*2
+    assert seen==[('FINAL5_K10',soak.BOOK)]*2
 
 
-def test_game_and_json_export_default_to_final4_k10(monkeypatch,tmp_path):
-    expected,_ = soak.match_inputs('FINAL4_K10')
+def test_game_and_json_export_default_to_final5_k10(monkeypatch,tmp_path):
+    expected,_ = soak.match_inputs('FINAL5_K10')
     for runner in (game,rb_game):
         path = tmp_path/(runner.__name__+'.json')
         monkeypatch.setattr(sys,'argv',[runner.__name__,'--max-steps','2','--out',str(path)])

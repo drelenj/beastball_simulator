@@ -224,14 +224,16 @@ def main():
     parser.add_argument('--shard',type=int,default=0)
     parser.add_argument('--book',type=Path)
     parser.add_argument('--pilot',action='store_true')
-    parser.add_argument('--config',choices=('FINAL4_K10','FINAL3_K10','FINAL2_K10','FINAL3_K10_RH'),default='FINAL4_K10')
+    parser.add_argument('--config',choices=('FINAL5_K10','FINAL4_K10','FINAL3_K10','FINAL2_K10','FINAL3_K10_RH'),default='FINAL5_K10')
     from audit.native.soak.run import CONTACT_SWITCHES
     args = parser.parse_args()
     if not 0<=args.shard<args.shards:
         parser.error('invalid shard index')
     args.out.mkdir(parents=True,exist_ok=True)
     switches = () if args.config=='FINAL2_K10' else CONTACT_SWITCHES
-    if args.config in ('FINAL4_K10','FINAL3_K10_RH'):
+    if args.config=='FINAL5_K10':
+        switches = (*switches, 'read_handoff', 'read_staging_stride')
+    elif args.config in ('FINAL4_K10','FINAL3_K10_RH'):
         switches = (*switches, 'read_handoff')
     expected_digest = build(1,book=args.book,switches=switches).config.digest
     failures = 0

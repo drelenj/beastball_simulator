@@ -411,7 +411,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--seed',type=int,default=1);ap.add_argument('--out');ap.add_argument('--max-steps',type=int);ap.add_argument('--progress',action='store_true');ap.add_argument('--plumbing-absent',action='store_true')
     ap.add_argument('--config-version',choices=('native-v0/2','native-v0/3','attr-map/1'));ap.add_argument('--arrow-speed-ratio',type=float)
     ap.add_argument('--roster-a');ap.add_argument('--roster-b')
-    ap.add_argument('--config',help='named league configuration (default FINAL4_K10)')
+    ap.add_argument('--config',help='named league configuration (default FINAL5_K10)')
     ap.add_argument('--nbl-a');ap.add_argument('--nbl-b');ap.add_argument('--book',type=Path)
     a=ap.parse_args()
     config=None
