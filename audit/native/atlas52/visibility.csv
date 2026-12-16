@@ -1,0 +1,9 @@
+arm,subset,n,facing_net,frames,mask_blocked,outside_cone,visible,field_facing_visible,no_ball_at_closest,no_threat_at_closest,goal_threat_at_closest,actual_past_closest_at_200ms,field_past_closest_at_200ms,no_visible,no_visible_but_fieldward
+PC9,all,1654,1289,23553,3144,10300,10109,20390,1099,150,401,958,298,463,221
+PC9,touched,661,449,11309,806,3798,6705,10486,266,34,361,218,0,0,0
+PC9,untouched_goal,364,345,5035,392,3304,1339,4641,308,29,27,246,0,0,0
+PC9,untouched_no_course,201,200,2712,207,1940,565,2505,201,0,0,164,0,0,0
+EB8,all,773,600,10390,1592,4699,4099,8794,521,89,162,462,163,262,112
+EB8,touched,267,172,4158,325,1410,2423,3829,113,10,144,86,0,0,0
+EB8,untouched_goal,151,147,2174,168,1444,562,2006,119,22,10,100,0,0,0
+EB8,untouched_no_course,70,70,972,64,701,207,908,70,0,0,58,0,0,0
