@@ -11,31 +11,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: rm -r audit/native/atlas52/{lab,heading,suite}
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49695088146
+          run-id: 49701510249
           pattern: lab-*
           merge-multiple: true
           path: audit/native/atlas52/lab
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49698056213
-          pattern: eyes-*
-          merge-multiple: true
-          path: audit/native/atlas52/sight
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49695905880
+          run-id: 49702005825
           pattern: suite-*
           merge-multiple: true
           path: audit/native/atlas52/suite
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49698198901
+          run-id: 49701510254
           pattern: heading-*
           merge-multiple: true
           path: audit/native/atlas52/heading
@@ -43,8 +37,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           test $(ls audit/native/atlas52/lab/*.gz | wc -l) = 80
-          test $(ls audit/native/atlas52/sight/*.gz | wc -l) = 6
+          test $(ls audit/native/atlas52/heading/*.gz | wc -l) = 80
           test -f audit/native/atlas52/suite/suite.txt
-          git add -f audit/native/atlas52/lab audit/native/atlas52/sight audit/native/atlas52/suite audit/native/atlas52/heading
+          git add -f audit/native/atlas52/lab audit/native/atlas52/suite audit/native/atlas52/heading
           git commit -m "Collect RB-3.52 records from matched runs"
           git push origin HEAD:refs/heads/codex/rb-3-52
