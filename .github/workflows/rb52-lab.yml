@@ -1,0 +1,28 @@
+name: RB352 isolated shot lab
+on:
+  push:
+    branches: [codex/rb-3-52]
+    paths: [.github/workflows/rb52-lab.yml]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: seq ${{ matrix.lane }} 20 79 | xargs -P4 -I@ python -m audit.native.atlas52.lab @ 80
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-${{ matrix.lane }}
+          path: audit/native/atlas52/lab
+          retention-days: 7
