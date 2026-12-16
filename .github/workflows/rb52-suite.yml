@@ -1,4 +1,4 @@
-name: RB352 suite
+name: RB352 suite including lab isolation
 on:
   push:
     branches: [codex/rb-3-52]

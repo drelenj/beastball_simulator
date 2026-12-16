@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: '3.13'
       - run: pip install numpy==2.5.3 openpyxl==3.1.5
+      - run: rm -r audit/native/atlas52/lab
       - run: seq ${{ matrix.lane }} 20 79 | xargs -P4 -I@ python -m audit.native.atlas52.lab @ 80
       - uses: actions/upload-artifact@v4
         if: always()

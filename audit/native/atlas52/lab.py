@@ -141,6 +141,7 @@ class Lab:
         m = p.m
         m.e.possession = deepcopy(self.initial)
         s = m.s
+        assert s.phase == p.types.Phase.LIVE and s.restart is None
         k = copy(self.k)
         # Stress test: retain the heading of a prior run back towards the line.
         # A deliberate turn to face the field at set recovers baseline exactly.
@@ -221,6 +222,12 @@ class Lab:
             old = {k.id: (k.x, k.y, k.z)}
             ms = min([100] + [ceil(t - now) for t in m.c4c_due() if t > now])
             m.c3_move(ms, targets)
+            if s.phase != p.types.Phase.LIVE:
+                # In particular, a long rebound can draw a zone whistle
+                # during C3. Discard the entire dead port before the next seed.
+                reason = s.restart.reason
+                self.__init__()
+                return reason, False
             events = m.advance_ball(ms, old)
             if b.z <= b.radius and not hypot(b.vx, b.vy):
                 return "stopped", False
@@ -243,7 +250,7 @@ class Lab:
                     else "no_save"
                 ), True
             s.now += ms
-        return "stopped", False
+        return "limit", False
 
     def cell(self, j, n=200, verbose=False, *, returning=False):
         power, accuracy, d, angle, fraction, level, start = GRID[j]

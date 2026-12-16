@@ -137,3 +137,13 @@ def test_gate_equality_and_bin_size():
 
     assert gate(49) and not gate(50)
     assert next(o.summarize([("pass", "out", 0.03, 0)] * 50))[-2]
+
+
+def test_rebound_whistle_does_not_stop_the_next_trial():
+    sim = lab.Lab()
+    origin = (30., 50., sim.z)
+    launch = lab.high_arc(origin, 67.05, sim.P)[0]
+    seed = 52059152
+    v = lab.delivery(launch, .4, sim.touch, seed, True)
+    assert sim.trial(origin, v, seed, "line", False) == ("ZR-1", False)
+    assert sim.cell(987, 2) == lab.Lab().cell(987, 2)
