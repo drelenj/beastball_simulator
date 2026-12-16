@@ -197,9 +197,17 @@ class Lab:
                 intent, _ = cognition.decide(view, belief)
                 p.keeper_intents[k.id] = intent
                 k.native_keeper_course_ms = c.captured_ms if c else None
-                formed |= getattr(intent.auxiliary,"kind",intent.kind) == "save"
+                formed |= getattr(intent.auxiliary, "kind", intent.kind) == "save"
                 if verbose:
-                    print(now, getattr(intent.auxiliary,"kind",intent.kind), k.x, k.y, b.x, b.y, b.z)
+                    print(
+                        now,
+                        getattr(intent.auxiliary, "kind", intent.kind),
+                        k.x,
+                        k.y,
+                        b.x,
+                        b.y,
+                        b.z,
+                    )
                 next_dec = now + self.interval
             targets = {}
             p.keeper_motor(targets)

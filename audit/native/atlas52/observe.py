@@ -17,7 +17,9 @@ def load(path):
 def save(path, rows):
     path.parent.mkdir(exist_ok=True, parents=True)
     path.write_bytes(
-        gzip.compress(json.dumps(rows, allow_nan=False, separators=(",", ":")).encode(), mtime=0)
+        gzip.compress(
+            json.dumps(rows, allow_nan=False, separators=(",", ":")).encode(), mtime=0
+        )
     )
 
 
@@ -80,11 +82,13 @@ def play(arm, seed, limit=None):
         ok = release(pid, velocity, kind, *args, **kwargs)
         if ok:
             active = None
-            if kind == "shot":
+            if kind == "shot" or (kind == "pass" and limit == -1 and s.now == 100926):
                 k = next(
                     q
                     for q in s.players.values()
-                    if q.team != shooter.team and q.active and q.role == "keeper"
+                    if (q.team != shooter.team) == (kind == "shot")
+                    and q.active
+                    and q.role == "keeper"
                 )
                 pending = p.pending.get(pid)
                 intent = pending["cmd"].intent if pending else None
@@ -137,7 +141,12 @@ def play(arm, seed, limit=None):
 
     def step(ms, old_positions=None):
         nonlocal active, snapshot
-        snapshot = (active, len(ground), active and active["closest"], active and active["plane"])
+        snapshot = (
+            active,
+            len(ground),
+            active and active["closest"],
+            active and active["plane"],
+        )
         b = s.ball
         if b.carrier is not None or s.restart is not None:
             active = None
@@ -160,11 +169,20 @@ def play(arm, seed, limit=None):
             off = getattr(k, "c4c_launch", None)
             ox, oy, oz = off["off"] if off else (0.0, 0.0, 0.62 * k.a.height)
             start = (old_positions or {}).get(k.id, (k.x, k.y, k.z))
-            delta = (pre[0] - start[0] - ox, pre[1] - start[1] - oy, pre[2] - start[2] - oz)
+            delta = (
+                pre[0] - start[0] - ox,
+                pre[1] - start[1] - oy,
+                pre[2] - start[2] - oz,
+            )
             end = (b.x - k.x - ox, b.y - k.y - oy, b.z - k.z - oz)
             dv = [y - x for x, y in zip(delta, end)]
             frac = min(
-                1.0, max(0.0, -sum(x * y for x, y in zip(delta, dv)) / max(1e-15, sum(z * z for z in dv)))
+                1.0,
+                max(
+                    0.0,
+                    -sum(x * y for x, y in zip(delta, dv))
+                    / max(1e-15, sum(z * z for z in dv)),
+                ),
             )
             gap = math.hypot(*(x + frac * y for x, y in zip(delta, dv)))
 
@@ -182,26 +200,57 @@ def play(arm, seed, limit=None):
             if active["closest"] is None or active["closest"]["gap"] > gap:
                 active["closest"] = dict(sample(frac), gap=gap)
             gx = active["gx"]
-            if not active["plane"] and (pre[0] - gx) * (now[0] - gx) <= 0 and pre[0] != now[0]:
+            if (
+                not active["plane"]
+                and (pre[0] - gx) * (now[0] - gx) <= 0
+                and pre[0] != now[0]
+            ):
                 active["plane"] = sample((gx - pre[0]) / (now[0] - pre[0]))
         return events
 
     m.e.release = launch
     m.advance_ball = step
-    with patch.object(cognition, "decide", choose), patch.object(port, "plan_keeper_motor", plan):
+    with (
+        patch.object(cognition, "decide", choose),
+        patch.object(port, "plan_keeper_motor", plan),
+    ):
+        if limit == -1:
+            assert (arm, seed) == ("EB8", 1)
+            d.play(1400)
+            row = next(r for r in rows if r["t"] == 100926)
+            assert next(e for e in m.e.log if e["id"] == 1101) == next(
+                e for e in old["official"] if e["id"] == 1101
+            )
+            save(ROOT / "own.gz", dict(row, id=1062))
+            return
         d.play(limit)
     if limit:
         print(len(rows), str(rows[:1])[:2200])
         return
     result = d.result()
-    for k in ("score", "state_hash", "trace_hash", "config_digest", "invariants", "status", "steps"):
+    for k in (
+        "score",
+        "state_hash",
+        "trace_hash",
+        "config_digest",
+        "invariants",
+        "status",
+        "steps",
+    ):
         assert result[k] == old[k], (arm, seed, k, result[k], old[k])
-    shots = [e for e in old["official"] if e["event"] == "release" and e["data"]["kind"] == "shot"]
+    shots = [
+        e
+        for e in old["official"]
+        if e["event"] == "release" and e["data"]["kind"] == "shot"
+    ]
     assert len(shots) == len(rows)
     for e, r in zip(shots, rows, strict=True):
         assert e["t_ms"] == r["t"] and e["data"]["player"] == r["actor"]
         r["id"] = e["id"]
-    save(ROOT / "witness" / f"{arm}-{seed}.gz", dict(shots=rows, ground=ground, trace=result["trace_hash"]))
+    save(
+        ROOT / "witness" / f"{arm}-{seed}.gz",
+        dict(shots=rows, ground=ground, trace=result["trace_hash"]),
+    )
     print(arm, seed, len(rows), result["trace_hash"])
 
 

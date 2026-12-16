@@ -68,4 +68,4 @@ def test_median_lab_cli_builds_the_default_contact_arm_without_running_a_drive(m
         assert not exit.code
     else:
         raise AssertionError('CLI did not return an exit status')
-    assert seen==[(*soak.CONTACT_SWITCHES, 'read_handoff')]
+    assert seen==[(*soak.CONTACT_SWITCHES, 'read_handoff', 'read_staging_stride')]

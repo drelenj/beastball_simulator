@@ -74,7 +74,11 @@ def flight(events, i, keepers, ground):
         if k not in END:
             continue
         if shot:
-            if k == "goal" and d["team"] == team and (d["method"] == "release" or d.get("release_carry")):
+            if (
+                k == "goal"
+                and d["team"] == team
+                and (d["method"] == "release" or d.get("release_carry"))
+            ):
                 return "goal", n
             player = d.get("player") if k == "control" else None
             if player:
