@@ -1,0 +1,6986 @@
+{
+ "arrows": {
+  "1": {
+   "distance": 32.695810542284256,
+   "dv": 1.2337966388677581,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-09",
+   "v": [
+    11.221987650988043,
+    -0.0022544038290399585
+   ]
+  },
+  "2": {
+   "distance": 42.8983122861358,
+   "dv": 2.518756475857865,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-22",
+   "v": [
+    -10.20317747998248,
+    8.942709238482049
+   ]
+  },
+  "3": {
+   "distance": 23.204438041813248,
+   "dv": 0.8311966651240242,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-01",
+   "v": [
+    -0.010108242148522491,
+    1.5127500141758654
+   ]
+  },
+  "4": {
+   "distance": 35.050581013382256,
+   "dv": 2.5748994447426643,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-10",
+   "v": [
+    -0.07902560198256614,
+    -11.902398135596657
+   ]
+  },
+  "5": {
+   "distance": 44.88667137174168,
+   "dv": 3.132465169274536,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-17",
+   "v": [
+    -11.807413428441418,
+    -5.387507280985103
+   ]
+  },
+  "6": {
+   "distance": 46.08215098656483,
+   "dv": 2.1605494587367153,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-17",
+   "v": [
+    4.244491092554493,
+    -4.145867675430577
+   ]
+  },
+  "7": {
+   "distance": 36.6031506740249,
+   "dv": 1.6907661393812994,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-10",
+   "v": [
+    7.6419656668758575,
+    0.25580977901107627
+   ]
+  },
+  "8": {
+   "distance": 70.14032931898605,
+   "dv": 3.2359210030634404,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-01",
+   "v": [
+    4.6463698214190305,
+    -7.647630537438667
+   ]
+  },
+  "9": {
+   "distance": 75.80649933184766,
+   "dv": 4.9806436863551,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-13",
+   "v": [
+    -10.234195281835381,
+    -3.3013958830164123
+   ]
+  },
+  "10": {
+   "distance": 56.75486909990457,
+   "dv": 2.7458685905271154,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-13",
+   "v": [
+    -15.215190519956378,
+    0.19683894840303331
+   ]
+  },
+  "11": {
+   "distance": 38.80606133206968,
+   "dv": 2.812560544758757,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-09",
+   "v": [
+    -10.779768212316938,
+    -5.141880185066606
+   ]
+  },
+  "12": {
+   "distance": 58.62975881353486,
+   "dv": 4.553714161831982,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "A:NBL24-07-03",
+   "v": [
+    5.6051917402950195,
+    7.496070937913457
+   ]
+  },
+  "13": {
+   "distance": 41.59062156904827,
+   "dv": 2.3591893741433165,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-03",
+   "v": [
+    12.43706623711894,
+    3.249498514243972
+   ]
+  },
+  "14": {
+   "distance": 25.838212609529602,
+   "dv": 1.6081170468208679,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-09",
+   "v": [
+    1.5851220155331711,
+    -6.84560314757068
+   ]
+  },
+  "15": {
+   "distance": 43.17153640332672,
+   "dv": 0.03674445504322713,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-01",
+   "v": [
+    0.0059443425499327105,
+    0.036260443572477145
+   ]
+  },
+  "16": {
+   "distance": 38.06947968721255,
+   "dv": 1.0751399305620397,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-17",
+   "v": [
+    -0.48555315131323173,
+    -14.056758009080214
+   ]
+  },
+  "17": {
+   "distance": 43.151139403578846,
+   "dv": 2.3003470554254264,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-08",
+   "v": [
+    8.464493968566428,
+    11.191243801311439
+   ]
+  },
+  "18": {
+   "distance": 53.66416004034984,
+   "dv": 2.5366232037159366,
+   "end": "arrow_geometry_impact",
+   "hit": false,
+   "target": "B:NBL24-01-01",
+   "v": [
+    -0.5555100585362971,
+    3.622308575230383
+   ]
+  },
+  "19": {
+   "distance": 26.774682401480057,
+   "dv": 2.245045342419218,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-06",
+   "v": [
+    -0.13260735094620538,
+    -10.552492142841347
+   ]
+  },
+  "20": {
+   "distance": 26.730748037742917,
+   "dv": 3.0036124230160817,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-14",
+   "v": [
+    -3.857275689400702,
+    -1.3450293873145664
+   ]
+  },
+  "21": {
+   "distance": 35.496782521054335,
+   "dv": 2.3101844878115694,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-13",
+   "v": [
+    3.3282519464817844,
+    6.176813835941979
+   ]
+  },
+  "22": {
+   "distance": 27.425088571808487,
+   "dv": 4.278163040711123,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-17",
+   "v": [
+    11.137648574120862,
+    -3.45810770137048
+   ]
+  },
+  "23": {
+   "distance": 32.627999692137344,
+   "dv": 1.6249406181708934,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-09",
+   "v": [
+    -0.8341579581209969,
+    -0.23457679161517284
+   ]
+  },
+  "24": {
+   "distance": 34.12345111087911,
+   "dv": 2.505587230534996,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-01",
+   "v": [
+    -6.325664379295142,
+    14.32599459368673
+   ]
+  },
+  "25": {
+   "distance": 34.72980429945529,
+   "dv": 1.3658151677329138,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-07",
+   "v": [
+    12.608043189894563,
+    -11.258763328602296
+   ]
+  },
+  "26": {
+   "distance": 26.205545769454638,
+   "dv": 1.3929247711309554,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-06",
+   "v": [
+    0.0937456619445356,
+    -0.09767294142042915
+   ]
+  },
+  "27": {
+   "distance": 41.749935353713525,
+   "dv": 1.3493464924655445,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-10",
+   "v": [
+    5.380518401245026,
+    5.765052908932251
+   ]
+  },
+  "28": {
+   "distance": 29.207750671636102,
+   "dv": 2.400019408017829,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-03",
+   "v": [
+    -8.158817266671086,
+    6.164072983309869
+   ]
+  },
+  "29": {
+   "distance": 28.748294093649005,
+   "dv": 1.6337945534785165,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-07",
+   "v": [
+    10.575600222270118,
+    2.6607248205953953
+   ]
+  },
+  "30": {
+   "distance": 40.66629046652841,
+   "dv": 2.56655505280751,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-07",
+   "v": [
+    -1.5717525998705884,
+    -10.411465389949784
+   ]
+  },
+  "31": {
+   "distance": 66.71257830799773,
+   "dv": 4.0231228037997875,
+   "end": "arrow_geometry_impact",
+   "hit": false,
+   "target": "A:NBL24-07-06",
+   "v": [
+    4.3544985116143184,
+    -3.6574207438958637
+   ]
+  },
+  "32": {
+   "distance": 68.40202630830628,
+   "dv": 3.7203897840770646,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "A:NBL24-07-06",
+   "v": [
+    -3.917069430506453,
+    -7.345532159384543
+   ]
+  },
+  "33": {
+   "distance": 47.18506829423583,
+   "dv": 3.2537548525416837,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "A:NBL24-07-03",
+   "v": [
+    -6.56513645673673,
+    11.12704650304976
+   ]
+  },
+  "34": {
+   "distance": 36.88252398269617,
+   "dv": 2.3549752529016796,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-03",
+   "v": [
+    -11.005234816195566,
+    2.9733636535012766
+   ]
+  },
+  "35": {
+   "distance": 47.832436918673245,
+   "dv": 4.056145631860213,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-05",
+   "v": [
+    12.973520404390337,
+    2.3388843892061635
+   ]
+  },
+  "36": {
+   "distance": 30.219233899851957,
+   "dv": 3.6973459336746477,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-05",
+   "v": [
+    -0.006989011235525755,
+    -6.2290521170728805
+   ]
+  },
+  "37": {
+   "distance": 44.769481181917286,
+   "dv": 2.219416333121096,
+   "end": "arrow_geometry_impact",
+   "hit": false,
+   "target": "A:NBL24-07-17",
+   "v": [
+    0.3866901350760864,
+    0.32647911375649163
+   ]
+  },
+  "38": {
+   "distance": 28.085275004773028,
+   "dv": 3.455714410389986,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "A:NBL24-07-16",
+   "v": [
+    -5.877305053253819,
+    3.978416317541452
+   ]
+  },
+  "39": {
+   "distance": 70.48058000441574,
+   "dv": 1.4784465555850717,
+   "end": "arrow_miss",
+   "hit": false,
+   "target": "B:NBL24-01-09",
+   "v": [
+    1.2731508924439723,
+    -1.1350634448788703
+   ]
+  },
+  "40": {
+   "distance": 54.13612018828459,
+   "dv": 1.274454839859106,
+   "end": "arrow_geometry_impact",
+   "hit": false,
+   "target": "B:NBL24-01-19",
+   "v": [
+    5.587154169428144,
+    -7.121873422963105
+   ]
+  },
+  "41": {
+   "distance": 50.05250128562212,
+   "dv": 1.253581518098914,
+   "end": "arrow_geometry_impact",
+   "hit": true,
+   "target": "B:NBL24-01-19",
+   "v": [
+    -0.9336474494363338,
+    -0.4213909452217063
+   ]
+  }
+ },
+ "config_digest": "19c069e3024005f14adcc85e66f46834c011128c5022440e11131ee3fcf753ea",
+ "errors": {
+  "ball 1-100": {
+   "n": 116129,
+   "nz": 115315,
+   "xy": 119722.4466444398,
+   "z": 18557.191219098127
+  },
+  "ball 101-200": {
+   "n": 11892,
+   "nz": 11820,
+   "xy": 194819.4644625815,
+   "z": -3533.8195808326004
+  },
+  "ball 201-400": {
+   "n": 3799,
+   "nz": 3781,
+   "xy": 26964.477767305703,
+   "z": -97.29312218968214
+  },
+  "ball 401+": {
+   "n": 5653,
+   "nz": 5634,
+   "xy": 60330.63801627,
+   "z": 470.750054220436
+  },
+  "ball first": {
+   "n": 35,
+   "nz": 35,
+   "xy": 188.30801655161645,
+   "z": 0.49762916250018874
+  },
+  "field 1-100": {
+   "n": 2319924,
+   "xy": 1807717.7169031734
+  },
+  "field 101-200": {
+   "n": 234746,
+   "xy": 1181612.2002094728
+  },
+  "field 201-400": {
+   "n": 54171,
+   "xy": 134155.4393548102
+  },
+  "field 401+": {
+   "n": 105509,
+   "xy": 436819.6116035438
+  },
+  "field first": {
+   "n": 869,
+   "xy": 1358.5919357069215
+  },
+  "keeper 1-100": {
+   "n": 160278,
+   "xy": 106425.81838703954
+  },
+  "keeper 101-200": {
+   "n": 16602,
+   "xy": 8529.172286495621
+  },
+  "keeper 201-400": {
+   "n": 3327,
+   "xy": 1738.461541102291
+  },
+  "keeper 401+": {
+   "n": 7133,
+   "xy": 5525.906370118355
+  },
+  "keeper first": {
+   "n": 54,
+   "xy": 6.687439262623959
+  }
+ },
+ "events": {
+  "archer_draw_start": 311,
+  "archer_reaim": 82,
+  "archery_target_diagnosis": 2,
+  "arrow_geometry_impact": 27,
+  "arrow_inert": 1,
+  "arrow_miss": 13,
+  "arrow_outcome": 40,
+  "arrow_release": 41,
+  "blitz_freeze_charge": 24,
+  "block_drive_back": 37,
+  "block_engaged": 408,
+  "block_shed": 408,
+  "boundary": 65,
+  "c3_collision": 1607,
+  "c3_containment": 136,
+  "c3_down": 179,
+  "c3_grounding": 165,
+  "c3_hold_end": 475,
+  "c3_hold_start": 475,
+  "c3_upright": 174,
+  "c3b_rules": 1,
+  "c3c_rules": 1,
+  "c4_rules": 1,
+  "c4a_rules": 1,
+  "c4b_rules": 1,
+  "c4c2_rules": 1,
+  "c4c_rules": 1,
+  "carry_outcome": 115,
+  "coin_flip": 1,
+  "contact_decision": 8367,
+  "control": 585,
+  "ends_exchanged": 3,
+  "engagement": 2021,
+  "fatigue_substitution": 117,
+  "foul": 3,
+  "foul_award": 2,
+  "frame_contact": 11,
+  "freeze": 24,
+  "goal": 60,
+  "grounded": 22,
+  "handoff_complete": 14,
+  "handoff_start": 18,
+  "hit_stick_contact": 61,
+  "hunt_cleared": 4,
+  "inert_impact": 3,
+  "keeper_contact": 61,
+  "keeper_landed": 18,
+  "lineup_check": 1,
+  "match_complete": 1,
+  "offball_contact": 1463,
+  "period_end": 4,
+  "period_start": 4,
+  "possession": 106,
+  "prism_delivery": 33,
+  "prism_windup": 4,
+  "rb_arrow_forfeited": 2,
+  "rb_arrow_release": 41,
+  "rb_boundary": 65,
+  "rb_break": 3,
+  "rb_discipline": 3,
+  "rb_freeze": 24,
+  "rb_goal": 60,
+  "rb_major": 1,
+  "rb_pause_end": 9,
+  "rb_quota_reset": 242,
+  "rb_substitution": 120,
+  "rb_timeout": 6,
+  "read_handoff_decision": 55,
+  "read_handoff_mesh": 21,
+  "read_handoff_support": 230,
+  "release": 395,
+  "restart_awarded": 296,
+  "restart_claim": 296,
+  "restart_closed": 296,
+  "restart_ready": 296,
+  "restart_release": 296,
+  "rotation_substitution": 1,
+  "scrimmage_formation": 231,
+  "snap_hold_released": 231,
+  "stiff_arm": 38,
+  "stiff_arm_effect": 38,
+  "stretch_end": 1,
+  "stretch_start": 1,
+  "strip": 21,
+  "tackle_count": 143,
+  "touch": 78,
+  "truck": 17,
+  "truck_broken": 1,
+  "truck_stopped": 2,
+  "wrap_abort": 455,
+  "zone_foul_diagnosis": 3,
+  "zone_time_summary": 4
+ },
+ "hits": [
+  {
+   "actor": "B:NBL24-01-22",
+   "closing_mps": 7.078,
+   "dv_mps": 2.312,
+   "gap": 1.549979041505755,
+   "target": "A:NBL24-07-08",
+   "time": 112151
+  },
+  {
+   "actor": "A:NBL25-D06",
+   "closing_mps": 4.319,
+   "dv_mps": 2.551,
+   "gap": 1.8036645764109935,
+   "target": "B:NBL24-01-07",
+   "time": 132478
+  },
+  {
+   "actor": "B:NBL24-01-09",
+   "closing_mps": 7.286,
+   "dv_mps": 3.333,
+   "gap": 1.8289526539931549,
+   "target": "A:NBL24-07-01",
+   "time": 137592
+  },
+  {
+   "actor": "A:NBL24-07-18",
+   "closing_mps": 6.371,
+   "collision_dv": 1.884,
+   "dv_mps": 2.457,
+   "gap": 1.0362450712657247,
+   "impulse": 501.7,
+   "target": "B:NBL24-01-22",
+   "time": 202880
+  },
+  {
+   "actor": "A:NBL24-07-13",
+   "closing_mps": 4.303,
+   "dv_mps": 1.819,
+   "gap": 1.5371694033798244,
+   "target": "B:NBL24-01-22",
+   "time": 264203
+  },
+  {
+   "actor": "A:NBL24-07-09",
+   "closing_mps": 7.531,
+   "dv_mps": 2.962,
+   "gap": 1.2107870695640557,
+   "target": "B:NBL24-01-22",
+   "time": 264703
+  },
+  {
+   "actor": "A:NBL25-D06",
+   "closing_mps": 5.083,
+   "dv_mps": 2.882,
+   "gap": 1.4690991635684767,
+   "target": "B:NBL24-01-22",
+   "time": 300008
+  },
+  {
+   "actor": "A:NBL24-07-08",
+   "closing_mps": 4.578,
+   "dv_mps": 3.743,
+   "gap": 1.7911862387858106,
+   "target": "B:NBL24-01-10",
+   "time": 399284
+  },
+  {
+   "actor": "A:NBL24-07-13",
+   "closing_mps": 2.039,
+   "dv_mps": 0.554,
+   "gap": 1.3192277723068377,
+   "target": "B:NBL24-01-09",
+   "time": 404051
+  },
+  {
+   "actor": "A:NBL24-07-02",
+   "closing_mps": 5.909,
+   "collision_dv": 0.496,
+   "dv_mps": 1.404,
+   "gap": 1.1304293670479655,
+   "impulse": 213.0,
+   "target": "B:NBL24-01-09",
+   "time": 406751
+  },
+  {
+   "actor": "A:NBL24-07-09",
+   "closing_mps": 4.091,
+   "dv_mps": 1.642,
+   "gap": 1.5741760670078406,
+   "target": "B:NBL24-01-01",
+   "time": 445080
+  },
+  {
+   "actor": "B:NBL24-01-04",
+   "closing_mps": 10.711,
+   "collision_dv": 1.687,
+   "dv_mps": 2.196,
+   "gap": 1.571408202923808,
+   "impulse": 865.7,
+   "target": "A:NBL24-07-04",
+   "time": 483266
+  },
+  {
+   "actor": "B:NBL24-01-04",
+   "closing_mps": 6.489,
+   "dv_mps": 1.069,
+   "gap": 1.748066077309032,
+   "target": "A:NBL24-07-20",
+   "time": 488396
+  },
+  {
+   "actor": "B:UFA26-BB-45",
+   "closing_mps": 3.318,
+   "dv_mps": 1.249,
+   "gap": 1.6849644048331052,
+   "target": "A:NBL24-07-04",
+   "time": 504159
+  },
+  {
+   "actor": "A:NBL24-07-16",
+   "closing_mps": 8.254,
+   "dv_mps": 5.985,
+   "gap": 1.728779243917127,
+   "target": "B:UFA26-BB-05",
+   "time": 507063
+  },
+  {
+   "actor": "A:NBL24-07-04",
+   "closing_mps": 7.847,
+   "dv_mps": 3.213,
+   "gap": 1.3968404603508289,
+   "target": "B:UFA26-BB-05",
+   "time": 533031
+  },
+  {
+   "actor": "A:NBL24-07-17",
+   "closing_mps": 4.147,
+   "dv_mps": 2.186,
+   "gap": 1.6634459574739593,
+   "target": "B:NBL24-01-10",
+   "time": 536940
+  },
+  {
+   "actor": "A:NBL24-07-16",
+   "closing_mps": 6.089,
+   "dv_mps": 6.5,
+   "gap": 1.8334788232984938,
+   "target": "B:NBL24-01-10",
+   "time": 543783
+  },
+  {
+   "actor": "B:NBL24-01-17",
+   "closing_mps": 4.677,
+   "dv_mps": 1.754,
+   "gap": 1.8718312348725592,
+   "target": "A:NBL24-07-06",
+   "time": 578045
+  },
+  {
+   "actor": "B:NBL24-01-01",
+   "closing_mps": 5.541,
+   "dv_mps": 3.043,
+   "gap": 1.9766230305689778,
+   "target": "A:NBL24-15-03",
+   "time": 794002
+  },
+  {
+   "actor": "B:NBL24-01-06",
+   "closing_mps": 10.648,
+   "collision_dv": 1.096,
+   "dv_mps": 3.945,
+   "gap": 1.9900839113667015,
+   "impulse": 331.1,
+   "target": "A:NBL24-07-04",
+   "time": 933680
+  },
+  {
+   "actor": "A:NBL24-07-04",
+   "closing_mps": 6.413,
+   "dv_mps": 3.006,
+   "gap": 1.7631757815463638,
+   "target": "B:NBL24-01-14",
+   "time": 1005954
+  },
+  {
+   "actor": "A:NBL24-07-08",
+   "closing_mps": 2.983,
+   "dv_mps": 2.776,
+   "gap": 1.586899965140187,
+   "target": "B:NBL24-01-17",
+   "time": 1022226
+  },
+  {
+   "actor": "A:NBL24-07-06",
+   "closing_mps": 10.108,
+   "collision_dv": 2.486,
+   "dv_mps": 2.891,
+   "gap": 1.4711469957748462,
+   "impulse": 662.0,
+   "target": "B:NBL24-01-22",
+   "time": 1231012
+  },
+  {
+   "actor": "B:NBL24-01-01",
+   "closing_mps": 6.762,
+   "dv_mps": 3.134,
+   "gap": 1.9753466406851403,
+   "target": "A:NBL24-07-13",
+   "time": 1245487
+  },
+  {
+   "actor": "B:NBL24-01-08",
+   "closing_mps": 4.222,
+   "dv_mps": 1.608,
+   "gap": 1.409065223703776,
+   "target": "A:NBL24-07-13",
+   "time": 1245487
+  },
+  {
+   "actor": "B:NBL24-01-21",
+   "closing_mps": 5.363,
+   "dv_mps": 2.242,
+   "gap": 1.930147870998314,
+   "target": "A:NBL24-07-09",
+   "time": 1307901
+  },
+  {
+   "actor": "B:NBL24-01-10",
+   "closing_mps": 4.624,
+   "dv_mps": 1.688,
+   "gap": 1.7946297473,
+   "target": "A:NBL24-07-18",
+   "time": 1368627
+  },
+  {
+   "actor": "A:NBL24-07-13",
+   "closing_mps": 11.526,
+   "dv_mps": 5.448,
+   "gap": 1.43385401503592,
+   "target": "B:NBL24-01-21",
+   "time": 1462991
+  },
+  {
+   "actor": "B:NBL24-01-21",
+   "closing_mps": 6.659,
+   "collision_dv": 2.204,
+   "dv_mps": 2.576,
+   "gap": 1.9414546913566342,
+   "impulse": 565.9,
+   "target": "A:NBL24-07-13",
+   "time": 1476984
+  },
+  {
+   "actor": "B:NBL24-01-01",
+   "closing_mps": 6.399,
+   "dv_mps": 3.458,
+   "gap": 1.5025656274542194,
+   "target": "A:NBL24-07-18",
+   "time": 1505955
+  },
+  {
+   "actor": "A:NBL24-07-13",
+   "closing_mps": 3.808,
+   "dv_mps": 1.037,
+   "gap": 1.7128418478267904,
+   "target": "B:NBL24-01-09",
+   "time": 1613078
+  },
+  {
+   "actor": "A:NBL24-07-17",
+   "closing_mps": 9.098,
+   "collision_dv": 2.258,
+   "dv_mps": 2.042,
+   "gap": 1.466850530509487,
+   "impulse": 968.7,
+   "target": "B:NBL24-01-09",
+   "time": 1614878
+  },
+  {
+   "actor": "A:NBL24-07-18",
+   "closing_mps": 8.065,
+   "dv_mps": 4.754,
+   "gap": 1.9400631961982464,
+   "target": "B:NBL24-01-10",
+   "time": 2240947
+  },
+  {
+   "actor": "B:NBL24-01-10",
+   "closing_mps": 2.899,
+   "dv_mps": 1.246,
+   "gap": 1.9202368097599212,
+   "target": "A:NBL24-07-03",
+   "time": 2357908
+  },
+  {
+   "actor": "B:NBL24-01-01",
+   "closing_mps": 6.094,
+   "dv_mps": 2.276,
+   "gap": 1.7121453269598927,
+   "target": "A:NBL25-D06",
+   "time": 2430566
+  },
+  {
+   "actor": "B:NBL24-01-05",
+   "closing_mps": 7.944,
+   "dv_mps": 6.26,
+   "gap": 1.9808626426532008,
+   "target": "A:NBL24-15-03",
+   "time": 2565155
+  },
+  {
+   "actor": "A:NBL24-07-13",
+   "closing_mps": 3.628,
+   "dv_mps": 1.411,
+   "gap": 1.7061739315749815,
+   "target": "B:NBL24-01-14",
+   "time": 2594815
+  },
+  {
+   "actor": "A:NBL25-D06",
+   "closing_mps": 9.515,
+   "collision_dv": 2.289,
+   "dv_mps": 3.625,
+   "gap": 0.6447336759526452,
+   "impulse": 929.1,
+   "target": "B:NBL24-01-05",
+   "time": 2613767
+  },
+  {
+   "actor": "A:NBL24-07-13",
+   "closing_mps": 7.901,
+   "dv_mps": 5.863,
+   "gap": 1.593885917667705,
+   "target": "B:NBL24-01-04",
+   "time": 2696803
+  },
+  {
+   "actor": "B:NBL24-01-21",
+   "closing_mps": 6.475,
+   "dv_mps": 3.861,
+   "gap": 1.7726297803166637,
+   "target": "A:NBL24-07-06",
+   "time": 2853754
+  },
+  {
+   "actor": "A:NBL25-D06",
+   "closing_mps": 5.591,
+   "dv_mps": 1.995,
+   "gap": 1.9190881745936952,
+   "target": "B:NBL24-01-09",
+   "time": 2872368
+  },
+  {
+   "actor": "B:NBL24-01-01",
+   "closing_mps": 4.155,
+   "dv_mps": 2.257,
+   "gap": 1.9300313773016313,
+   "target": "A:NBL24-07-17",
+   "time": 2889012
+  },
+  {
+   "actor": "B:NBL24-01-05",
+   "closing_mps": 5.538,
+   "dv_mps": 3.948,
+   "gap": 1.577582105336744,
+   "target": "A:NBL25-D28",
+   "time": 2969574
+  },
+  {
+   "actor": "B:NBL24-01-20",
+   "closing_mps": 4.049,
+   "dv_mps": 2.068,
+   "gap": 1.9108194429125844,
+   "target": "A:NBL24-07-07",
+   "time": 2981745
+  },
+  {
+   "actor": "A:NBL24-07-02",
+   "closing_mps": 4.725,
+   "dv_mps": 2.02,
+   "gap": 1.955043906401221,
+   "target": "B:NBL24-01-08",
+   "time": 3413702
+  },
+  {
+   "actor": "B:NBL24-01-17",
+   "closing_mps": 2.495,
+   "dv_mps": 0.647,
+   "gap": 1.21862834973926,
+   "target": "A:NBL24-07-09",
+   "time": 3428536
+  },
+  {
+   "actor": "A:NBL24-07-09",
+   "closing_mps": 7.206,
+   "dv_mps": 4.856,
+   "gap": 1.6315529048827078,
+   "target": "B:NBL24-01-17",
+   "time": 3468781
+  },
+  {
+   "actor": "B:NBL24-01-17",
+   "closing_mps": 4.845,
+   "dv_mps": 1.37,
+   "gap": 1.837493376827923,
+   "target": "A:NBL24-07-10",
+   "time": 3489784
+  },
+  {
+   "actor": "B:NBL24-01-21",
+   "closing_mps": 7.315,
+   "dv_mps": 3.771,
+   "gap": 1.819757863606246,
+   "target": "A:NBL24-07-02",
+   "time": 3508483
+  },
+  {
+   "actor": "B:NBL24-01-21",
+   "closing_mps": 5.043,
+   "dv_mps": 1.55,
+   "gap": 1.2435252069527136,
+   "target": "A:NBL24-07-08",
+   "time": 3560125
+  },
+  {
+   "actor": "B:NBL24-01-07",
+   "closing_mps": 6.288,
+   "collision_dv": 1.7,
+   "dv_mps": 1.699,
+   "gap": 1.138615013146027,
+   "impulse": 762.3,
+   "target": "A:NBL24-07-01",
+   "time": 3668323
+  },
+  {
+   "actor": "A:NBL24-07-01",
+   "closing_mps": 5.504,
+   "dv_mps": 6.5,
+   "gap": 1.4464537406146365,
+   "target": "B:NBL24-01-04",
+   "time": 3738889
+  },
+  {
+   "actor": "B:NBL24-01-10",
+   "closing_mps": 8.952,
+   "dv_mps": 3.809,
+   "gap": 1.2184954783800077,
+   "target": "A:NBL24-07-03",
+   "time": 3756004
+  },
+  {
+   "actor": "B:NBL24-01-14",
+   "closing_mps": 5.721,
+   "dv_mps": 2.857,
+   "gap": 1.982997095464677,
+   "target": "A:NBL24-07-13",
+   "time": 3764672
+  },
+  {
+   "actor": "A:NBL24-07-04",
+   "closing_mps": 4.577,
+   "dv_mps": 2.177,
+   "gap": 1.7167680931435492,
+   "target": "B:NBL24-01-03",
+   "time": 3786402
+  },
+  {
+   "actor": "A:NBL24-07-04",
+   "closing_mps": 5.918,
+   "dv_mps": 3.429,
+   "gap": 1.5854628197666758,
+   "target": "B:NBL24-01-08",
+   "time": 3795781
+  },
+  {
+   "actor": "B:NBL24-01-09",
+   "closing_mps": 4.769,
+   "dv_mps": 3.596,
+   "gap": 1.852496196179307,
+   "target": "A:NBL24-07-09",
+   "time": 3808226
+  },
+  {
+   "actor": "B:NBL24-01-01",
+   "closing_mps": 5.223,
+   "dv_mps": 1.244,
+   "gap": 1.6179333853116693,
+   "target": "A:NBL24-07-16",
+   "time": 3890264
+  },
+  {
+   "actor": "A:NBL24-07-17",
+   "closing_mps": 7.968,
+   "collision_dv": 0.0,
+   "dv_mps": 1.776,
+   "gap": 1.9534657799488593,
+   "impulse": 266.7,
+   "target": "B:NBL24-01-09",
+   "time": 3968321
+  },
+  {
+   "actor": "A:NBL24-07-02",
+   "closing_mps": 4.18,
+   "dv_mps": 1.785,
+   "gap": 1.7105104346437312,
+   "target": "B:NBL24-01-19",
+   "time": 3976604
+  }
+ ],
+ "motion": {
+  "decision 0": [
+   91809,
+   0.0,
+   0.0406,
+   1.4984
+  ],
+  "decision 10": [
+   24479,
+   2.7244,
+   3.2511,
+   4.1795
+  ],
+  "decision 15": [
+   1805,
+   4.1748,
+   4.9964,
+   6.1946
+  ],
+  "decision 20": [
+   292,
+   5.6144,
+   6.5083,
+   7.8235
+  ],
+  "decision 25": [
+   36,
+   6.9229,
+   7.6087,
+   8.5935
+  ],
+  "decision 30": [
+   1,
+   8.5228,
+   8.5228,
+   8.5228
+  ],
+  "decision 5": [
+   56188,
+   1.5478,
+   2.5592,
+   3.3442
+  ],
+  "latency 0": [
+   138658,
+   0.0,
+   0.0,
+   0.9347
+  ],
+  "latency 10": [
+   38031,
+   1.8599,
+   2.1383,
+   2.7253
+  ],
+  "latency 15": [
+   2892,
+   2.8426,
+   3.2934,
+   3.8858
+  ],
+  "latency 20": [
+   453,
+   3.8103,
+   4.3082,
+   4.8647
+  ],
+  "latency 25": [
+   58,
+   4.7759,
+   5.2146,
+   5.6931
+  ],
+  "latency 5": [
+   86574,
+   1.0872,
+   1.6605,
+   2.1278
+  ],
+  "radius observed": [
+   341627,
+   0.8611,
+   5.9813,
+   417.7879
+  ],
+  "speed": [
+   631258,
+   0.0,
+   4.2954,
+   10.5966
+  ],
+  "stop observed": [
+   192844,
+   0.06,
+   2.4155,
+   11.9908
+  ],
+  "stop potential": [
+   631258,
+   0.0,
+   0.7319,
+   4.5094
+  ],
+  "stopped path": [
+   12131,
+   0.0,
+   0.2366,
+   13.881
+  ],
+  "turn potential": [
+   631258,
+   0.0,
+   1.5202,
+   9.3656
+  ]
+ },
+ "play_calls": 0,
+ "score": {
+  "A": 68,
+  "B": 141
+ },
+ "state_hash": "4d47381c1ed98553460f87b62c6a62853053a96217729af9ede900e76866a473",
+ "steps": 31121,
+ "tackles": [
+  {
+   "ball": [
+    44.638,
+    46.511,
+    1.567
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-22",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 18565,
+    "kind": "tackle",
+    "target": "B:NBL24-01-22"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 1,
+    "target": "B:NBL24-01-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 584337,
+   "id": 123,
+   "live_ms": 15663,
+   "owner": "B",
+   "p_ms": 26468,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 4,
+    "B": 4
+   },
+   "t_ms": 18565
+  },
+  {
+   "ball": [
+    99.455,
+    15.168,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 42662,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 567242,
+   "id": 334,
+   "live_ms": 32758,
+   "owner": "A",
+   "p_ms": 20829,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 4,
+    "B": 8
+   },
+   "t_ms": 42662
+  },
+  {
+   "ball": [
+    -0.112,
+    11.421,
+    1.369
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-10",
+   "cause": {
+    "actor": "A:NBL24-07-09",
+    "at": 59405,
+    "kind": "tackle",
+    "target": "B:NBL24-01-10"
+   },
+   "data": {
+    "actor": "A:NBL24-07-09",
+    "count_to": 1,
+    "target": "B:NBL24-01-10"
+   },
+   "event": "tackle_count",
+   "g_ms": 552800,
+   "id": 458,
+   "live_ms": 47200,
+   "owner": "B",
+   "p_ms": 17354,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 8
+   },
+   "t_ms": 59405
+  },
+  {
+   "ball": [
+    30.434,
+    55.413,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-14",
+    "at": 68513,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-14",
+    "count_to": 1,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 545592,
+   "id": 538,
+   "live_ms": 54408,
+   "owner": "A",
+   "p_ms": 25953,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 8
+   },
+   "t_ms": 68513
+  },
+  {
+   "ball": [
+    35.67,
+    41.1,
+    1.774
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-01",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 73831,
+    "kind": "tackle",
+    "target": "A:NBL24-07-01"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 2,
+    "target": "A:NBL24-07-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 541974,
+   "id": 649,
+   "live_ms": 58026,
+   "owner": "A",
+   "p_ms": 20635,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 8
+   },
+   "t_ms": 73831
+  },
+  {
+   "ball": [
+    98.723,
+    93.724,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 88411,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 3,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 528994,
+   "id": 755,
+   "live_ms": 71006,
+   "owner": "A",
+   "p_ms": 6055,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 8
+   },
+   "t_ms": 88411
+  },
+  {
+   "ball": [
+    1.105,
+    1.931,
+    1.678
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-07",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 104288,
+    "kind": "tackle",
+    "target": "B:NBL24-01-07"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 1,
+    "target": "B:NBL24-01-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 514017,
+   "id": 864,
+   "live_ms": 85983,
+   "owner": "B",
+   "p_ms": 15023,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 8
+   },
+   "t_ms": 104288
+  },
+  {
+   "ball": [
+    53.274,
+    46.033,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 112151,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 508455,
+   "id": 923,
+   "live_ms": 91545,
+   "owner": "A",
+   "p_ms": 25789,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 11
+   },
+   "t_ms": 112151
+  },
+  {
+   "ball": [
+    95.857,
+    98.697,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 121730,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 2,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 500477,
+   "id": 959,
+   "live_ms": 99523,
+   "owner": "A",
+   "p_ms": 16210,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 11
+   },
+   "t_ms": 121730
+  },
+  {
+   "ball": [
+    81.325,
+    49.936,
+    1.774
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-01",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 137592,
+    "kind": "tackle",
+    "target": "A:NBL24-07-01"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 489516,
+   "id": 1092,
+   "live_ms": 110484,
+   "owner": "A",
+   "p_ms": 27898,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 7,
+    "B": 11
+   },
+   "t_ms": 137592
+  },
+  {
+   "ball": [
+    1.616,
+    12.085,
+    1.567
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-22",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 202915,
+    "kind": "tackle",
+    "target": "B:NBL24-01-22"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:NBL24-01-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 431496,
+   "id": 1564,
+   "live_ms": 168504,
+   "owner": "B",
+   "p_ms": 23466,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 11
+   },
+   "t_ms": 202915
+  },
+  {
+   "ball": [
+    20.356,
+    45.203,
+    1.717
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-09",
+   "cause": {
+    "actor": "A:NBL24-15-03",
+    "at": 216676,
+    "kind": "tackle",
+    "target": "B:NBL24-01-09"
+   },
+   "data": {
+    "actor": "A:NBL24-15-03",
+    "count_to": 1,
+    "target": "B:NBL24-01-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 421437,
+   "id": 1656,
+   "live_ms": 178563,
+   "owner": "B",
+   "p_ms": 26337,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 14
+   },
+   "t_ms": 216676
+  },
+  {
+   "ball": [
+    15.165,
+    36.654,
+    1.485
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-09",
+   "cause": {
+    "actor": "B:NBL24-01-09",
+    "at": 224436,
+    "kind": "tackle",
+    "target": "A:NBL24-07-09"
+   },
+   "data": {
+    "actor": "B:NBL24-01-09",
+    "count_to": 1,
+    "target": "A:NBL24-07-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 415477,
+   "id": 1732,
+   "live_ms": 184523,
+   "owner": "A",
+   "p_ms": 28269,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 14
+   },
+   "t_ms": 224436
+  },
+  {
+   "ball": [
+    86.82,
+    82.003,
+    1.434
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-08",
+   "cause": {
+    "actor": "A:NBL24-07-17",
+    "at": 234362,
+    "kind": "tackle",
+    "target": "B:NBL24-01-08"
+   },
+   "data": {
+    "actor": "A:NBL24-07-17",
+    "count_to": 1,
+    "target": "B:NBL24-01-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 406851,
+   "id": 1812,
+   "live_ms": 193149,
+   "owner": "B",
+   "p_ms": 28820,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 14
+   },
+   "t_ms": 234362
+  },
+  {
+   "ball": [
+    74.709,
+    33.991,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-09",
+    "at": 273392,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-09",
+    "count_to": 1,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 370822,
+   "id": 2133,
+   "live_ms": 229178,
+   "owner": "A",
+   "p_ms": 23579,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 14
+   },
+   "t_ms": 273392
+  },
+  {
+   "ball": [
+    1.077,
+    96.975,
+    1.764
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-05",
+   "cause": {
+    "actor": "A:NBL24-15-03",
+    "at": 296604,
+    "kind": "tackle",
+    "target": "B:NBL24-01-05"
+   },
+   "data": {
+    "actor": "A:NBL24-15-03",
+    "count_to": 1,
+    "target": "B:NBL24-01-05"
+   },
+   "event": "tackle_count",
+   "g_ms": 351311,
+   "id": 2407,
+   "live_ms": 248689,
+   "owner": "B",
+   "p_ms": 14771,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 14
+   },
+   "t_ms": 296604
+  },
+  {
+   "ball": [
+    1.039,
+    95.945,
+    1.434
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-08",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 321742,
+    "kind": "tackle",
+    "target": "B:NBL24-01-08"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 1,
+    "target": "B:NBL24-01-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 330674,
+   "id": 2622,
+   "live_ms": 269326,
+   "owner": "B",
+   "p_ms": 23398,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 14
+   },
+   "t_ms": 321742
+  },
+  {
+   "ball": [
+    1.815,
+    89.925,
+    1.369
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-10",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 400043,
+    "kind": "tackle",
+    "target": "B:NBL24-01-10"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 1,
+    "target": "B:NBL24-01-10"
+   },
+   "event": "tackle_count",
+   "g_ms": 301375,
+   "id": 2865,
+   "live_ms": 298625,
+   "owner": "B",
+   "p_ms": 14555,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 18
+   },
+   "t_ms": 400043
+  },
+  {
+   "ball": [
+    33.584,
+    36.097,
+    1.485
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-09",
+   "cause": {
+    "actor": "B:NBL24-01-08",
+    "at": 423492,
+    "kind": "tackle",
+    "target": "A:NBL24-07-09"
+   },
+   "data": {
+    "actor": "B:NBL24-01-08",
+    "count_to": 1,
+    "target": "A:NBL24-07-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 284928,
+   "id": 3081,
+   "live_ms": 315072,
+   "owner": "A",
+   "p_ms": 24637,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 22
+   },
+   "t_ms": 423492
+  },
+  {
+   "ball": [
+    88.924,
+    50.437,
+    1.633
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-04",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 484992,
+    "kind": "tackle",
+    "target": "A:NBL24-07-04"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 1,
+    "target": "A:NBL24-07-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 229130,
+   "id": 3524,
+   "live_ms": 370870,
+   "owner": "A",
+   "p_ms": 26776,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 484992
+  },
+  {
+   "ball": [
+    85.23,
+    36.24,
+    1.681
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-20",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 496755,
+    "kind": "tackle",
+    "target": "A:NBL24-07-20"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 2,
+    "target": "A:NBL24-07-20"
+   },
+   "event": "tackle_count",
+   "g_ms": 218867,
+   "id": 3662,
+   "live_ms": 381133,
+   "owner": "A",
+   "p_ms": 15013,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 496755
+  },
+  {
+   "ball": [
+    91.683,
+    70.634,
+    1.633
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-04",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 504159,
+    "kind": "tackle",
+    "target": "A:NBL24-07-04"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 3,
+    "target": "A:NBL24-07-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 213163,
+   "id": 3712,
+   "live_ms": 386837,
+   "owner": "A",
+   "p_ms": 7609,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 504159
+  },
+  {
+   "ball": [
+    65.834,
+    46.726,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:UFA26-BB-05",
+    "at": 509248,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:UFA26-BB-05",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 208975,
+   "id": 3751,
+   "live_ms": 391025,
+   "owner": "A",
+   "p_ms": 28883,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 509248
+  },
+  {
+   "ball": [
+    8.903,
+    1.348,
+    1.348
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-17",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 526854,
+    "kind": "tackle",
+    "target": "B:NBL24-01-17"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 1,
+    "target": "B:NBL24-01-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 192469,
+   "id": 3852,
+   "live_ms": 407531,
+   "owner": "B",
+   "p_ms": 21611,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 526854
+  },
+  {
+   "ball": [
+    23.764,
+    46.592,
+    1.652
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:UFA26-BB-05",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 533031,
+    "kind": "tackle",
+    "target": "B:UFA26-BB-05"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 2,
+    "target": "B:UFA26-BB-05"
+   },
+   "event": "tackle_count",
+   "g_ms": 187792,
+   "id": 3906,
+   "live_ms": 412208,
+   "owner": "B",
+   "p_ms": 15434,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 533031
+  },
+  {
+   "ball": [
+    3.591,
+    4.176,
+    1.41
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-19",
+   "cause": {
+    "actor": "A:NBL24-15-03",
+    "at": 545579,
+    "kind": "tackle",
+    "target": "B:NBL24-01-19"
+   },
+   "data": {
+    "actor": "A:NBL24-15-03",
+    "count_to": 3,
+    "target": "B:NBL24-01-19"
+   },
+   "event": "tackle_count",
+   "g_ms": 177045,
+   "id": 4030,
+   "live_ms": 422955,
+   "owner": "B",
+   "p_ms": 2886,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 545579
+  },
+  {
+   "ball": [
+    52.54,
+    53.513,
+    1.473
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-10",
+   "cause": {
+    "actor": "B:NBL24-01-06",
+    "at": 550800,
+    "kind": "tackle",
+    "target": "A:NBL24-07-10"
+   },
+   "data": {
+    "actor": "B:NBL24-01-06",
+    "count_to": 1,
+    "target": "A:NBL24-07-10"
+   },
+   "event": "tackle_count",
+   "g_ms": 172924,
+   "id": 4082,
+   "live_ms": 427076,
+   "owner": "A",
+   "p_ms": 25879,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 550800
+  },
+  {
+   "ball": [
+    68.652,
+    43.667,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-05",
+    "at": 567765,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-05",
+    "count_to": 2,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 157959,
+   "id": 4307,
+   "live_ms": 442041,
+   "owner": "A",
+   "p_ms": 8914,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 567765
+  },
+  {
+   "ball": [
+    98.922,
+    71.075,
+    1.436
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-06",
+   "cause": {
+    "actor": "B:NBL24-01-17",
+    "at": 579652,
+    "kind": "tackle",
+    "target": "A:NBL24-07-06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-17",
+    "count_to": 3,
+    "target": "A:NBL24-07-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 149473,
+   "id": 4438,
+   "live_ms": 450527,
+   "owner": "A",
+   "p_ms": 428,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 579652
+  },
+  {
+   "ball": [
+    1.282,
+    18.333,
+    1.348
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-17",
+   "cause": {
+    "actor": "A:NBL24-07-16",
+    "at": 605784,
+    "kind": "tackle",
+    "target": "B:NBL24-01-17"
+   },
+   "data": {
+    "actor": "A:NBL24-07-16",
+    "count_to": 1,
+    "target": "B:NBL24-01-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 126341,
+   "id": 4621,
+   "live_ms": 473659,
+   "owner": "B",
+   "p_ms": 23168,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 26
+   },
+   "t_ms": 605784
+  },
+  {
+   "ball": [
+    12.398,
+    96.953,
+    1.633
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-04",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 630994,
+    "kind": "tackle",
+    "target": "A:NBL24-07-04"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 108733,
+   "id": 4757,
+   "live_ms": 491267,
+   "owner": "A",
+   "p_ms": 26130,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 29
+   },
+   "t_ms": 630994
+  },
+  {
+   "ball": [
+    96.863,
+    6.629,
+    1.633
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-04",
+   "cause": {
+    "actor": "B:UFA26-BB-05",
+    "at": 654347,
+    "kind": "tackle",
+    "target": "A:NBL24-07-04"
+   },
+   "data": {
+    "actor": "B:UFA26-BB-05",
+    "count_to": 2,
+    "target": "A:NBL24-07-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 86880,
+   "id": 4992,
+   "live_ms": 513120,
+   "owner": "A",
+   "p_ms": 2777,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 10,
+    "B": 29
+   },
+   "t_ms": 654347
+  },
+  {
+   "ball": [
+    2.093,
+    94.346,
+    1.424
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:UFA26-BB-45",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 678674,
+    "kind": "tackle",
+    "target": "B:UFA26-BB-45"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:UFA26-BB-45"
+   },
+   "event": "tackle_count",
+   "g_ms": 64754,
+   "id": 5094,
+   "live_ms": 535246,
+   "owner": "B",
+   "p_ms": 20201,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 29
+   },
+   "t_ms": 678674
+  },
+  {
+   "ball": [
+    9.786,
+    1.355,
+    1.379
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-04",
+   "cause": {
+    "actor": "A:NBL24-07-20",
+    "at": 698989,
+    "kind": "tackle",
+    "target": "B:NBL24-01-04"
+   },
+   "data": {
+    "actor": "A:NBL24-07-20",
+    "count_to": 1,
+    "target": "B:NBL24-01-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 49641,
+   "id": 5178,
+   "live_ms": 550359,
+   "owner": "B",
+   "p_ms": 20315,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 32
+   },
+   "t_ms": 698989
+  },
+  {
+   "ball": [
+    46.316,
+    62.284,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 751864,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 43867,
+   "id": 5236,
+   "live_ms": 556133,
+   "owner": "A",
+   "p_ms": 25793,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 35
+   },
+   "t_ms": 751864
+  },
+  {
+   "ball": [
+    1.222,
+    2.967,
+    1.369
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-10",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 786941,
+    "kind": "tackle",
+    "target": "B:NBL24-01-10"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 1,
+    "target": "B:NBL24-01-10"
+   },
+   "event": "tackle_count",
+   "g_ms": 16092,
+   "id": 5373,
+   "live_ms": 583908,
+   "owner": "B",
+   "p_ms": 22242,
+   "period": 1,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 35
+   },
+   "t_ms": 786941
+  },
+  {
+   "ball": [
+    96.91,
+    9.356,
+    1.487
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-21",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 960827,
+    "kind": "tackle",
+    "target": "B:NBL24-01-21"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 1,
+    "target": "B:NBL24-01-21"
+   },
+   "event": "tackle_count",
+   "g_ms": 570309,
+   "id": 5687,
+   "live_ms": 629691,
+   "owner": "B",
+   "p_ms": 18798,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 960827
+  },
+  {
+   "ball": [
+    82.866,
+    33.337,
+    1.503
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-14",
+   "cause": {
+    "actor": "A:NBL24-07-09",
+    "at": 967793,
+    "kind": "tackle",
+    "target": "B:NBL24-01-14"
+   },
+   "data": {
+    "actor": "A:NBL24-07-09",
+    "count_to": 2,
+    "target": "B:NBL24-01-14"
+   },
+   "event": "tackle_count",
+   "g_ms": 564543,
+   "id": 5764,
+   "live_ms": 635457,
+   "owner": "B",
+   "p_ms": 11832,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 967793
+  },
+  {
+   "ball": [
+    68.318,
+    34.816,
+    1.399
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-22",
+   "cause": {
+    "actor": "B:NBL24-01-06",
+    "at": 979102,
+    "kind": "tackle",
+    "target": "A:NBL24-07-22"
+   },
+   "data": {
+    "actor": "B:NBL24-01-06",
+    "count_to": 1,
+    "target": "A:NBL24-07-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 554534,
+   "id": 5890,
+   "live_ms": 645466,
+   "owner": "A",
+   "p_ms": 24859,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 979102
+  },
+  {
+   "ball": [
+    65.778,
+    57.394,
+    1.387
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-02",
+   "cause": {
+    "actor": "B:NBL24-01-17",
+    "at": 985454,
+    "kind": "tackle",
+    "target": "A:NBL24-07-02"
+   },
+   "data": {
+    "actor": "B:NBL24-01-17",
+    "count_to": 2,
+    "target": "A:NBL24-07-02"
+   },
+   "event": "tackle_count",
+   "g_ms": 549582,
+   "id": 5962,
+   "live_ms": 650418,
+   "owner": "A",
+   "p_ms": 18507,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 985454
+  },
+  {
+   "ball": [
+    63.871,
+    54.358,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-06",
+    "at": 990092,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-06",
+    "count_to": 3,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 546144,
+   "id": 6014,
+   "live_ms": 653856,
+   "owner": "A",
+   "p_ms": 13869,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 990092
+  },
+  {
+   "ball": [
+    62.438,
+    50.461,
+    1.501
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-13",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 996046,
+    "kind": "tackle",
+    "target": "B:NBL24-01-13"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 1,
+    "target": "B:NBL24-01-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 541290,
+   "id": 6155,
+   "live_ms": 658710,
+   "owner": "B",
+   "p_ms": 25146,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 996046
+  },
+  {
+   "ball": [
+    98.937,
+    2.935,
+    1.503
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-14",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 1006040,
+    "kind": "tackle",
+    "target": "B:NBL24-01-14"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 2,
+    "target": "B:NBL24-01-14"
+   },
+   "event": "tackle_count",
+   "g_ms": 532596,
+   "id": 6233,
+   "live_ms": 667404,
+   "owner": "B",
+   "p_ms": 15152,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 41
+   },
+   "t_ms": 1006040
+  },
+  {
+   "ball": [
+    39.749,
+    62.144,
+    1.862
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-16",
+   "cause": {
+    "actor": "B:NBL24-01-19",
+    "at": 1036667,
+    "kind": "tackle",
+    "target": "A:NBL24-07-16"
+   },
+   "data": {
+    "actor": "B:NBL24-01-19",
+    "count_to": 1,
+    "target": "A:NBL24-07-16"
+   },
+   "event": "tackle_count",
+   "g_ms": 506772,
+   "id": 6393,
+   "live_ms": 693228,
+   "owner": "A",
+   "p_ms": 24305,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1036667
+  },
+  {
+   "ball": [
+    13.033,
+    2.836,
+    1.501
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-13",
+   "cause": {
+    "actor": "A:NBL24-07-09",
+    "at": 1047780,
+    "kind": "tackle",
+    "target": "B:NBL24-01-13"
+   },
+   "data": {
+    "actor": "A:NBL24-07-09",
+    "count_to": 1,
+    "target": "B:NBL24-01-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 500560,
+   "id": 6448,
+   "live_ms": 699440,
+   "owner": "B",
+   "p_ms": 27062,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1047780
+  },
+  {
+   "ball": [
+    30.635,
+    38.316,
+    1.348
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-17",
+   "cause": {
+    "actor": "A:NBL24-07-09",
+    "at": 1053993,
+    "kind": "tackle",
+    "target": "B:NBL24-01-17"
+   },
+   "data": {
+    "actor": "A:NBL24-07-09",
+    "count_to": 2,
+    "target": "B:NBL24-01-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 496147,
+   "id": 6492,
+   "live_ms": 703853,
+   "owner": "B",
+   "p_ms": 20849,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1053993
+  },
+  {
+   "ball": [
+    39.518,
+    63.649,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:UFA26-BB-05",
+    "at": 1062707,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:UFA26-BB-05",
+    "count_to": 1,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 489333,
+   "id": 6548,
+   "live_ms": 710667,
+   "owner": "A",
+   "p_ms": 25926,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1062707
+  },
+  {
+   "ball": [
+    48.034,
+    65.262,
+    1.399
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-22",
+   "cause": {
+    "actor": "B:NBL24-01-08",
+    "at": 1075058,
+    "kind": "tackle",
+    "target": "A:NBL24-07-22"
+   },
+   "data": {
+    "actor": "B:NBL24-01-08",
+    "count_to": 1,
+    "target": "A:NBL24-07-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 478382,
+   "id": 6621,
+   "live_ms": 721618,
+   "owner": "A",
+   "p_ms": 28461,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1075058
+  },
+  {
+   "ball": [
+    96.475,
+    77.855,
+    1.582
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-06",
+   "cause": {
+    "actor": "A:NBL24-07-16",
+    "at": 1102087,
+    "kind": "tackle",
+    "target": "B:NBL24-01-06"
+   },
+   "data": {
+    "actor": "A:NBL24-07-16",
+    "count_to": 1,
+    "target": "B:NBL24-01-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 453453,
+   "id": 6832,
+   "live_ms": 746547,
+   "owner": "B",
+   "p_ms": 12984,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1102087
+  },
+  {
+   "ball": [
+    2.16,
+    27.733,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-07",
+    "at": 1130564,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-07",
+    "count_to": 1,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 429576,
+   "id": 7027,
+   "live_ms": 770424,
+   "owner": "A",
+   "p_ms": 25352,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1130564
+  },
+  {
+   "ball": [
+    13.555,
+    58.195,
+    1.678
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-07",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 1142442,
+    "kind": "tackle",
+    "target": "B:NBL24-01-07"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 1,
+    "target": "B:NBL24-01-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 420598,
+   "id": 7101,
+   "live_ms": 779402,
+   "owner": "B",
+   "p_ms": 26427,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1142442
+  },
+  {
+   "ball": [
+    51.984,
+    60.009,
+    1.774
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-01",
+   "cause": {
+    "actor": "B:NBL24-01-21",
+    "at": 1198658,
+    "kind": "tackle",
+    "target": "A:NBL24-07-01"
+   },
+   "data": {
+    "actor": "B:NBL24-01-21",
+    "count_to": 1,
+    "target": "A:NBL24-07-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 367482,
+   "id": 7768,
+   "live_ms": 832518,
+   "owner": "A",
+   "p_ms": 1211,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1198658
+  },
+  {
+   "ball": [
+    1.047,
+    67.527,
+    1.506
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-18",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 1217844,
+    "kind": "tackle",
+    "target": "A:NBL24-07-18"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-18"
+   },
+   "event": "tackle_count",
+   "g_ms": 350896,
+   "id": 7893,
+   "live_ms": 849104,
+   "owner": "A",
+   "p_ms": 22325,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1217844
+  },
+  {
+   "ball": [
+    17.222,
+    39.395,
+    1.436
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-06",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 1224126,
+    "kind": "tackle",
+    "target": "A:NBL24-07-06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 2,
+    "target": "A:NBL24-07-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 346414,
+   "id": 7955,
+   "live_ms": 853586,
+   "owner": "A",
+   "p_ms": 16043,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1224126
+  },
+  {
+   "ball": [
+    51.147,
+    68.95,
+    1.567
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-22",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 1232097,
+    "kind": "tackle",
+    "target": "B:NBL24-01-22"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:NBL24-01-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 339943,
+   "id": 8030,
+   "live_ms": 860057,
+   "owner": "B",
+   "p_ms": 27915,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 47
+   },
+   "t_ms": 1232097
+  },
+  {
+   "ball": [
+    0.572,
+    2.201,
+    1.387
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-02",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 1283983,
+    "kind": "tackle",
+    "target": "A:NBL24-07-02"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 1,
+    "target": "A:NBL24-07-02"
+   },
+   "event": "tackle_count",
+   "g_ms": 297762,
+   "id": 8380,
+   "live_ms": 902238,
+   "owner": "A",
+   "p_ms": 18648,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 50
+   },
+   "t_ms": 1283983
+  },
+  {
+   "ball": [
+    59.678,
+    58.108,
+    1.485
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-09",
+   "cause": {
+    "actor": "B:NBL24-01-08",
+    "at": 1309229,
+    "kind": "tackle",
+    "target": "A:NBL24-07-09"
+   },
+   "data": {
+    "actor": "B:NBL24-01-08",
+    "count_to": 1,
+    "target": "A:NBL24-07-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 277618,
+   "id": 8515,
+   "live_ms": 922382,
+   "owner": "A",
+   "p_ms": 25826,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 53
+   },
+   "t_ms": 1309229
+  },
+  {
+   "ball": [
+    8.675,
+    5.461,
+    1.587
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-01",
+   "cause": {
+    "actor": "A:NBL24-07-03",
+    "at": 1342751,
+    "kind": "tackle",
+    "target": "B:NBL24-01-01"
+   },
+   "data": {
+    "actor": "A:NBL24-07-03",
+    "count_to": 1,
+    "target": "B:NBL24-01-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 247097,
+   "id": 8786,
+   "live_ms": 952903,
+   "owner": "B",
+   "p_ms": 22440,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 57
+   },
+   "t_ms": 1342751
+  },
+  {
+   "ball": [
+    45.531,
+    55.375,
+    1.485
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-09",
+   "cause": {
+    "actor": "B:NBL24-01-21",
+    "at": 1364815,
+    "kind": "tackle",
+    "target": "A:NBL24-07-09"
+   },
+   "data": {
+    "actor": "B:NBL24-01-21",
+    "count_to": 1,
+    "target": "A:NBL24-07-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 227634,
+   "id": 9002,
+   "live_ms": 972366,
+   "owner": "A",
+   "p_ms": 18969,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1364815
+  },
+  {
+   "ball": [
+    26.738,
+    35.983,
+    1.506
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-18",
+   "cause": {
+    "actor": "B:NBL24-01-05",
+    "at": 1370203,
+    "kind": "tackle",
+    "target": "A:NBL24-07-18"
+   },
+   "data": {
+    "actor": "B:NBL24-01-05",
+    "count_to": 2,
+    "target": "A:NBL24-07-18"
+   },
+   "event": "tackle_count",
+   "g_ms": 223446,
+   "id": 9059,
+   "live_ms": 976554,
+   "owner": "A",
+   "p_ms": 13581,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1370203
+  },
+  {
+   "ball": [
+    12.187,
+    39.707,
+    1.434
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-08",
+   "cause": {
+    "actor": "A:NBL24-07-01",
+    "at": 1420200,
+    "kind": "tackle",
+    "target": "B:NBL24-01-08"
+   },
+   "data": {
+    "actor": "A:NBL24-07-01",
+    "count_to": 1,
+    "target": "B:NBL24-01-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 181651,
+   "id": 9544,
+   "live_ms": 1018349,
+   "owner": "B",
+   "p_ms": 28796,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1420200
+  },
+  {
+   "ball": [
+    53.779,
+    2.796,
+    1.678
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-07",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 1429267,
+    "kind": "tackle",
+    "target": "B:NBL24-01-07"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 2,
+    "target": "B:NBL24-01-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 174084,
+   "id": 9594,
+   "live_ms": 1025916,
+   "owner": "B",
+   "p_ms": 19729,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1429267
+  },
+  {
+   "ball": [
+    95.861,
+    99.015,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 1439224,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 165627,
+   "id": 9642,
+   "live_ms": 1034373,
+   "owner": "A",
+   "p_ms": 27643,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1439224
+  },
+  {
+   "ball": [
+    37.457,
+    60.306,
+    1.606
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-03",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 1453185,
+    "kind": "tackle",
+    "target": "B:NBL24-01-03"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 1,
+    "target": "B:NBL24-01-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 155167,
+   "id": 9725,
+   "live_ms": 1044833,
+   "owner": "B",
+   "p_ms": 27266,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1453185
+  },
+  {
+   "ball": [
+    6.354,
+    30.247,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-21",
+    "at": 1478247,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-21",
+    "count_to": 1,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 133606,
+   "id": 9894,
+   "live_ms": 1066394,
+   "owner": "A",
+   "p_ms": 17475,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 13,
+    "B": 61
+   },
+   "t_ms": 1478247
+  },
+  {
+   "ball": [
+    0.164,
+    5.178,
+    1.427
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-15-03",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 1527263,
+    "kind": "tackle",
+    "target": "A:NBL24-15-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-15-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 88993,
+   "id": 10308,
+   "live_ms": 1111007,
+   "owner": "A",
+   "p_ms": 5079,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 16,
+    "B": 64
+   },
+   "t_ms": 1527263
+  },
+  {
+   "ball": [
+    11.465,
+    69.491,
+    1.587
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-01",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 1549651,
+    "kind": "tackle",
+    "target": "B:NBL24-01-01"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 1,
+    "target": "B:NBL24-01-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 70107,
+   "id": 10445,
+   "live_ms": 1129893,
+   "owner": "B",
+   "p_ms": 23889,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 68
+   },
+   "t_ms": 1549651
+  },
+  {
+   "ball": [
+    41.949,
+    41.816,
+    1.862
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-16",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 1561617,
+    "kind": "tackle",
+    "target": "A:NBL24-07-16"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-16"
+   },
+   "event": "tackle_count",
+   "g_ms": 59441,
+   "id": 10567,
+   "live_ms": 1140559,
+   "owner": "A",
+   "p_ms": 22867,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 68
+   },
+   "t_ms": 1561617
+  },
+  {
+   "ball": [
+    14.987,
+    71.615,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 1567886,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 2,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 54672,
+   "id": 10605,
+   "live_ms": 1145328,
+   "owner": "A",
+   "p_ms": 16598,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 68
+   },
+   "t_ms": 1567886
+  },
+  {
+   "ball": [
+    33.438,
+    68.626,
+    1.582
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-06",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 1580898,
+    "kind": "tackle",
+    "target": "B:NBL24-01-06"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 1,
+    "target": "B:NBL24-01-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 44060,
+   "id": 10744,
+   "live_ms": 1155940,
+   "owner": "B",
+   "p_ms": 24050,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 68
+   },
+   "t_ms": 1580898
+  },
+  {
+   "ball": [
+    64.841,
+    30.851,
+    1.587
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-01",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 1590638,
+    "kind": "tackle",
+    "target": "B:NBL24-01-01"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 2,
+    "target": "B:NBL24-01-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 36220,
+   "id": 10853,
+   "live_ms": 1163780,
+   "owner": "B",
+   "p_ms": 14310,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 68
+   },
+   "t_ms": 1590638
+  },
+  {
+   "ball": [
+    44.352,
+    68.949,
+    1.717
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-09",
+   "cause": {
+    "actor": "A:NBL24-07-02",
+    "at": 1605289,
+    "kind": "tackle",
+    "target": "B:NBL24-01-09"
+   },
+   "data": {
+    "actor": "A:NBL24-07-02",
+    "count_to": 1,
+    "target": "B:NBL24-01-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 24070,
+   "id": 10991,
+   "live_ms": 1175930,
+   "owner": "B",
+   "p_ms": 24652,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 75
+   },
+   "t_ms": 1605289
+  },
+  {
+   "ball": [
+    45.933,
+    42.686,
+    1.503
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-14",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 1609578,
+    "kind": "tackle",
+    "target": "B:NBL24-01-14"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 2,
+    "target": "B:NBL24-01-14"
+   },
+   "event": "tackle_count",
+   "g_ms": 21081,
+   "id": 11021,
+   "live_ms": 1178919,
+   "owner": "B",
+   "p_ms": 20363,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 75
+   },
+   "t_ms": 1609578
+  },
+  {
+   "ball": [
+    65.917,
+    37.106,
+    1.717
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-09",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 1616119,
+    "kind": "tackle",
+    "target": "B:NBL24-01-09"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 3,
+    "target": "B:NBL24-01-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 16240,
+   "id": 11113,
+   "live_ms": 1183760,
+   "owner": "B",
+   "p_ms": 13822,
+   "period": 2,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 19,
+    "B": 75
+   },
+   "t_ms": 1616119
+  },
+  {
+   "ball": [
+    56.398,
+    47.558,
+    1.369
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-10",
+   "cause": {
+    "actor": "A:NBL24-07-01",
+    "at": 2245471,
+    "kind": "tackle",
+    "target": "B:NBL24-01-10"
+   },
+   "data": {
+    "actor": "A:NBL24-07-01",
+    "count_to": 1,
+    "target": "B:NBL24-01-10"
+   },
+   "event": "tackle_count",
+   "g_ms": 589688,
+   "id": 11352,
+   "live_ms": 1210312,
+   "owner": "B",
+   "p_ms": 23876,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 20,
+    "B": 75
+   },
+   "t_ms": 2245471
+  },
+  {
+   "ball": [
+    70.45,
+    71.011,
+    1.764
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-05",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 2252558,
+    "kind": "tackle",
+    "target": "B:NBL24-01-05"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 2,
+    "target": "B:NBL24-01-05"
+   },
+   "event": "tackle_count",
+   "g_ms": 584101,
+   "id": 11406,
+   "live_ms": 1215899,
+   "owner": "B",
+   "p_ms": 16789,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 20,
+    "B": 75
+   },
+   "t_ms": 2252558
+  },
+  {
+   "ball": [
+    72.915,
+    9.277,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 2348741,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 542723,
+   "id": 11716,
+   "live_ms": 1257277,
+   "owner": "A",
+   "p_ms": 19899,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 23,
+    "B": 79
+   },
+   "t_ms": 2348741
+  },
+  {
+   "ball": [
+    56.064,
+    57.611,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 2358801,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 535664,
+   "id": 11787,
+   "live_ms": 1264336,
+   "owner": "A",
+   "p_ms": 28007,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 79
+   },
+   "t_ms": 2358801
+  },
+  {
+   "ball": [
+    65.21,
+    6.813,
+    1.436
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-06",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 2367608,
+    "kind": "tackle",
+    "target": "A:NBL24-07-06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 2,
+    "target": "A:NBL24-07-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 528357,
+   "id": 11855,
+   "live_ms": 1271643,
+   "owner": "A",
+   "p_ms": 19200,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 79
+   },
+   "t_ms": 2367608
+  },
+  {
+   "ball": [
+    1.177,
+    10.858,
+    1.503
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-14",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 2388822,
+    "kind": "tackle",
+    "target": "B:NBL24-01-14"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 1,
+    "target": "B:NBL24-01-14"
+   },
+   "event": "tackle_count",
+   "g_ms": 508443,
+   "id": 12036,
+   "live_ms": 1291557,
+   "owner": "B",
+   "p_ms": 13443,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 79
+   },
+   "t_ms": 2388822
+  },
+  {
+   "ball": [
+    84.404,
+    61.742,
+    1.717
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-09",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 2420650,
+    "kind": "tackle",
+    "target": "B:NBL24-01-09"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 1,
+    "target": "B:NBL24-01-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 481117,
+   "id": 12200,
+   "live_ms": 1318883,
+   "owner": "B",
+   "p_ms": 26233,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 82
+   },
+   "t_ms": 2420650
+  },
+  {
+   "ball": [
+    99.167,
+    94.642,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 2432184,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 471283,
+   "id": 12299,
+   "live_ms": 1328717,
+   "owner": "A",
+   "p_ms": 22182,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 82
+   },
+   "t_ms": 2432184
+  },
+  {
+   "ball": [
+    83.87,
+    52.442,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 2436093,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 2,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 468574,
+   "id": 12329,
+   "live_ms": 1331426,
+   "owner": "A",
+   "p_ms": 18273,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 82
+   },
+   "t_ms": 2436093
+  },
+  {
+   "ball": [
+    24.854,
+    97.343,
+    1.503
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-14",
+   "cause": {
+    "actor": "A:NBL24-07-17",
+    "at": 2446082,
+    "kind": "tackle",
+    "target": "B:NBL24-01-14"
+   },
+   "data": {
+    "actor": "A:NBL24-07-17",
+    "count_to": 1,
+    "target": "B:NBL24-01-14"
+   },
+   "event": "tackle_count",
+   "g_ms": 460185,
+   "id": 12422,
+   "live_ms": 1339815,
+   "owner": "B",
+   "p_ms": 28705,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 82
+   },
+   "t_ms": 2446082
+  },
+  {
+   "ball": [
+    1.256,
+    2.704,
+    1.487
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-21",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 2507731,
+    "kind": "tackle",
+    "target": "B:NBL24-01-21"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:NBL24-01-21"
+   },
+   "event": "tackle_count",
+   "g_ms": 449038,
+   "id": 12508,
+   "live_ms": 1350962,
+   "owner": "B",
+   "p_ms": 25247,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 86
+   },
+   "t_ms": 2507731
+  },
+  {
+   "ball": [
+    45.013,
+    53.499,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 2515170,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 443900,
+   "id": 12556,
+   "live_ms": 1356100,
+   "owner": "A",
+   "p_ms": 26765,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 89
+   },
+   "t_ms": 2515170
+  },
+  {
+   "ball": [
+    24.072,
+    37.977,
+    1.678
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-07",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 2526716,
+    "kind": "tackle",
+    "target": "B:NBL24-01-07"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:NBL24-01-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 436355,
+   "id": 12639,
+   "live_ms": 1363645,
+   "owner": "B",
+   "p_ms": 25728,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 89
+   },
+   "t_ms": 2526716
+  },
+  {
+   "ball": [
+    96.873,
+    8.618,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 2582706,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 390669,
+   "id": 13009,
+   "live_ms": 1409331,
+   "owner": "A",
+   "p_ms": 18116,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 27,
+    "B": 95
+   },
+   "t_ms": 2582706
+  },
+  {
+   "ball": [
+    51.996,
+    47.69,
+    1.606
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-03",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 2589815,
+    "kind": "tackle",
+    "target": "B:NBL24-01-03"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 1,
+    "target": "B:NBL24-01-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 385861,
+   "id": 13051,
+   "live_ms": 1414139,
+   "owner": "B",
+   "p_ms": 26959,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 30,
+    "B": 95
+   },
+   "t_ms": 2589815
+  },
+  {
+   "ball": [
+    10.163,
+    76.184,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 2608583,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 374104,
+   "id": 13153,
+   "live_ms": 1425896,
+   "owner": "A",
+   "p_ms": 26736,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 30,
+    "B": 95
+   },
+   "t_ms": 2608583
+  },
+  {
+   "ball": [
+    17.328,
+    45.651,
+    1.764
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-05",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 2613767,
+    "kind": "tackle",
+    "target": "B:NBL24-01-05"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 1,
+    "target": "B:NBL24-01-05"
+   },
+   "event": "tackle_count",
+   "g_ms": 370320,
+   "id": 13201,
+   "live_ms": 1429680,
+   "owner": "B",
+   "p_ms": 28900,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 30,
+    "B": 95
+   },
+   "t_ms": 2613767
+  },
+  {
+   "ball": [
+    39.991,
+    66.746,
+    1.506
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-18",
+   "cause": {
+    "actor": "B:NBL24-01-22",
+    "at": 2625668,
+    "kind": "tackle",
+    "target": "A:NBL24-07-18"
+   },
+   "data": {
+    "actor": "B:NBL24-01-22",
+    "count_to": 1,
+    "target": "A:NBL24-07-18"
+   },
+   "event": "tackle_count",
+   "g_ms": 360020,
+   "id": 13335,
+   "live_ms": 1439980,
+   "owner": "A",
+   "p_ms": 28734,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 30,
+    "B": 95
+   },
+   "t_ms": 2625668
+  },
+  {
+   "ball": [
+    31.259,
+    45.342,
+    1.387
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-02",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 2630579,
+    "kind": "tackle",
+    "target": "A:NBL24-07-02"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 2,
+    "target": "A:NBL24-07-02"
+   },
+   "event": "tackle_count",
+   "g_ms": 356409,
+   "id": 13386,
+   "live_ms": 1443591,
+   "owner": "A",
+   "p_ms": 23823,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 30,
+    "B": 95
+   },
+   "t_ms": 2630579
+  },
+  {
+   "ball": [
+    52.228,
+    50.068,
+    1.567
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-22",
+   "cause": {
+    "actor": "A:NBL24-07-02",
+    "at": 2692478,
+    "kind": "tackle",
+    "target": "B:NBL24-01-22"
+   },
+   "data": {
+    "actor": "A:NBL24-07-02",
+    "count_to": 1,
+    "target": "B:NBL24-01-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 342511,
+   "id": 13504,
+   "live_ms": 1457489,
+   "owner": "B",
+   "p_ms": 23041,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 95
+   },
+   "t_ms": 2692478
+  },
+  {
+   "ball": [
+    67.469,
+    35.497,
+    1.506
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-18",
+   "cause": {
+    "actor": "B:NBL24-01-22",
+    "at": 2734607,
+    "kind": "tackle",
+    "target": "A:NBL24-07-18"
+   },
+   "data": {
+    "actor": "B:NBL24-01-22",
+    "count_to": 1,
+    "target": "A:NBL24-07-18"
+   },
+   "event": "tackle_count",
+   "g_ms": 304583,
+   "id": 13993,
+   "live_ms": 1495417,
+   "owner": "A",
+   "p_ms": 6482,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 95
+   },
+   "t_ms": 2734607
+  },
+  {
+   "ball": [
+    42.872,
+    97.391,
+    1.567
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-22",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 2751531,
+    "kind": "tackle",
+    "target": "B:NBL24-01-22"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 1,
+    "target": "B:NBL24-01-22"
+   },
+   "event": "tackle_count",
+   "g_ms": 290059,
+   "id": 14080,
+   "live_ms": 1509941,
+   "owner": "B",
+   "p_ms": 21958,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 95
+   },
+   "t_ms": 2751531
+  },
+  {
+   "ball": [
+    5.648,
+    20.38,
+    1.587
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-01",
+   "cause": {
+    "actor": "A:NBL24-15-03",
+    "at": 2767410,
+    "kind": "tackle",
+    "target": "B:NBL24-01-01"
+   },
+   "data": {
+    "actor": "A:NBL24-15-03",
+    "count_to": 1,
+    "target": "B:NBL24-01-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 276381,
+   "id": 14191,
+   "live_ms": 1523619,
+   "owner": "B",
+   "p_ms": 24020,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 98
+   },
+   "t_ms": 2767410
+  },
+  {
+   "ball": [
+    92.435,
+    34.735,
+    1.764
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-05",
+   "cause": {
+    "actor": "A:NBL24-15-03",
+    "at": 2828071,
+    "kind": "tackle",
+    "target": "B:NBL24-01-05"
+   },
+   "data": {
+    "actor": "A:NBL24-15-03",
+    "count_to": 1,
+    "target": "B:NBL24-01-05"
+   },
+   "event": "tackle_count",
+   "g_ms": 263121,
+   "id": 14281,
+   "live_ms": 1536879,
+   "owner": "B",
+   "p_ms": 28271,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 101
+   },
+   "t_ms": 2828071
+  },
+  {
+   "ball": [
+    9.957,
+    71.154,
+    1.436
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-06",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 2854913,
+    "kind": "tackle",
+    "target": "A:NBL24-07-06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 240080,
+   "id": 14494,
+   "live_ms": 1559920,
+   "owner": "A",
+   "p_ms": 27341,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 101
+   },
+   "t_ms": 2854913
+  },
+  {
+   "ball": [
+    97.275,
+    69.792,
+    1.379
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-04",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 2868960,
+    "kind": "tackle",
+    "target": "B:NBL24-01-04"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 1,
+    "target": "B:NBL24-01-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 227433,
+   "id": 14620,
+   "live_ms": 1572567,
+   "owner": "B",
+   "p_ms": 28754,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 101
+   },
+   "t_ms": 2868960
+  },
+  {
+   "ball": [
+    1.608,
+    98.436,
+    1.348
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-17",
+   "cause": {
+    "actor": "A:NBL24-07-07",
+    "at": 2957912,
+    "kind": "tackle",
+    "target": "B:NBL24-01-17"
+   },
+   "data": {
+    "actor": "A:NBL24-07-07",
+    "count_to": 1,
+    "target": "B:NBL24-01-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 157087,
+   "id": 15208,
+   "live_ms": 1642913,
+   "owner": "B",
+   "p_ms": 17515,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 108
+   },
+   "t_ms": 2957912
+  },
+  {
+   "ball": [
+    99.79,
+    92.352,
+    1.238
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-07",
+   "cause": {
+    "actor": "B:NBL24-01-20",
+    "at": 2986695,
+    "kind": "tackle",
+    "target": "A:NBL24-07-07"
+   },
+   "data": {
+    "actor": "B:NBL24-01-20",
+    "count_to": 1,
+    "target": "A:NBL24-07-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 133206,
+   "id": 15398,
+   "live_ms": 1666794,
+   "owner": "A",
+   "p_ms": 18733,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 33,
+    "B": 111
+   },
+   "t_ms": 2986695
+  },
+  {
+   "ball": [
+    54.877,
+    97.806,
+    1.501
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-17",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 3023391,
+    "kind": "tackle",
+    "target": "A:NBL24-07-17"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 101912,
+   "id": 15556,
+   "live_ms": 1698088,
+   "owner": "A",
+   "p_ms": 21790,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 35,
+    "B": 111
+   },
+   "t_ms": 3023391
+  },
+  {
+   "ball": [
+    65.64,
+    36.137,
+    1.238
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-07",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 3046895,
+    "kind": "tackle",
+    "target": "A:NBL24-07-07"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 80809,
+   "id": 15686,
+   "live_ms": 1719191,
+   "owner": "A",
+   "p_ms": 25460,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 35,
+    "B": 115
+   },
+   "t_ms": 3046895
+  },
+  {
+   "ball": [
+    21.507,
+    49.454,
+    1.633
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-04",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 3070275,
+    "kind": "tackle",
+    "target": "A:NBL24-07-04"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 1,
+    "target": "A:NBL24-07-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 65432,
+   "id": 15828,
+   "live_ms": 1734568,
+   "owner": "A",
+   "p_ms": 24464,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 115
+   },
+   "t_ms": 3070275
+  },
+  {
+   "ball": [
+    99.487,
+    98.454,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-09",
+    "at": 3109991,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-09",
+    "count_to": 1,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 33218,
+   "id": 16051,
+   "live_ms": 1766782,
+   "owner": "A",
+   "p_ms": 17973,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 115
+   },
+   "t_ms": 3109991
+  },
+  {
+   "ball": [
+    82.956,
+    37.812,
+    1.427
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-15-03",
+   "cause": {
+    "actor": "B:NBL24-01-05",
+    "at": 3116361,
+    "kind": "tackle",
+    "target": "A:NBL24-15-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-05",
+    "count_to": 2,
+    "target": "A:NBL24-15-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 28248,
+   "id": 16113,
+   "live_ms": 1771752,
+   "owner": "A",
+   "p_ms": 11603,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 115
+   },
+   "t_ms": 3116361
+  },
+  {
+   "ball": [
+    -0.107,
+    57.464,
+    1.501
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-13",
+   "cause": {
+    "actor": "A:NBL25-D06",
+    "at": 3143529,
+    "kind": "tackle",
+    "target": "B:NBL24-01-13"
+   },
+   "data": {
+    "actor": "A:NBL25-D06",
+    "count_to": 1,
+    "target": "B:NBL24-01-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 3580,
+   "id": 16385,
+   "live_ms": 1796420,
+   "owner": "B",
+   "p_ms": 24614,
+   "period": 3,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 116
+   },
+   "t_ms": 3143529
+  },
+  {
+   "ball": [
+    44.605,
+    11.177,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-13",
+    "at": 3285452,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-13",
+    "count_to": 1,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 583957,
+   "id": 16548,
+   "live_ms": 1816043,
+   "owner": "A",
+   "p_ms": 23784,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 116
+   },
+   "t_ms": 3285452
+  },
+  {
+   "ball": [
+    42.094,
+    32.393,
+    1.387
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-02",
+   "cause": {
+    "actor": "B:NBL24-01-14",
+    "at": 3293531,
+    "kind": "tackle",
+    "target": "A:NBL24-07-02"
+   },
+   "data": {
+    "actor": "B:NBL24-01-14",
+    "count_to": 2,
+    "target": "A:NBL24-07-02"
+   },
+   "event": "tackle_count",
+   "g_ms": 577078,
+   "id": 16593,
+   "live_ms": 1822922,
+   "owner": "A",
+   "p_ms": 15705,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 116
+   },
+   "t_ms": 3293531
+  },
+  {
+   "ball": [
+    96.653,
+    93.161,
+    1.41
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-19",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 3314880,
+    "kind": "tackle",
+    "target": "B:NBL24-01-19"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 1,
+    "target": "B:NBL24-01-19"
+   },
+   "event": "tackle_count",
+   "g_ms": 559830,
+   "id": 16744,
+   "live_ms": 1840170,
+   "owner": "B",
+   "p_ms": 16391,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 39,
+    "B": 116
+   },
+   "t_ms": 3314880
+  },
+  {
+   "ball": [
+    26.776,
+    37.276,
+    1.381
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-20",
+   "cause": {
+    "actor": "A:NBL24-07-18",
+    "at": 3358481,
+    "kind": "tackle",
+    "target": "B:NBL24-01-20"
+   },
+   "data": {
+    "actor": "A:NBL24-07-18",
+    "count_to": 1,
+    "target": "B:NBL24-01-20"
+   },
+   "event": "tackle_count",
+   "g_ms": 522832,
+   "id": 16990,
+   "live_ms": 1877168,
+   "owner": "B",
+   "p_ms": 27187,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 42,
+    "B": 119
+   },
+   "t_ms": 3358481
+  },
+  {
+   "ball": [
+    0.841,
+    10.373,
+    1.862
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-16",
+   "cause": {
+    "actor": "B:NBL24-01-08",
+    "at": 3407236,
+    "kind": "tackle",
+    "target": "A:NBL24-07-16"
+   },
+   "data": {
+    "actor": "B:NBL24-01-08",
+    "count_to": 1,
+    "target": "A:NBL24-07-16"
+   },
+   "event": "tackle_count",
+   "g_ms": 482880,
+   "id": 17411,
+   "live_ms": 1917120,
+   "owner": "A",
+   "p_ms": 9824,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 42,
+    "B": 123
+   },
+   "t_ms": 3407236
+  },
+  {
+   "ball": [
+    43.629,
+    50.651,
+    1.434
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-08",
+   "cause": {
+    "actor": "A:NBL24-07-08",
+    "at": 3413819,
+    "kind": "tackle",
+    "target": "B:NBL24-01-08"
+   },
+   "data": {
+    "actor": "A:NBL24-07-08",
+    "count_to": 1,
+    "target": "B:NBL24-01-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 478598,
+   "id": 17456,
+   "live_ms": 1921402,
+   "owner": "B",
+   "p_ms": 26829,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 45,
+    "B": 123
+   },
+   "t_ms": 3413819
+  },
+  {
+   "ball": [
+    46.024,
+    36.704,
+    1.506
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-18",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 3438791,
+    "kind": "tackle",
+    "target": "A:NBL24-07-18"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-18"
+   },
+   "event": "tackle_count",
+   "g_ms": 456927,
+   "id": 17630,
+   "live_ms": 1943073,
+   "owner": "A",
+   "p_ms": 24780,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 45,
+    "B": 127
+   },
+   "t_ms": 3438791
+  },
+  {
+   "ball": [
+    31.618,
+    60.577,
+    1.348
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-17",
+   "cause": {
+    "actor": "A:NBL24-07-16",
+    "at": 3468781,
+    "kind": "tackle",
+    "target": "B:NBL24-01-17"
+   },
+   "data": {
+    "actor": "A:NBL24-07-16",
+    "count_to": 1,
+    "target": "B:NBL24-01-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 429337,
+   "id": 17918,
+   "live_ms": 1970663,
+   "owner": "B",
+   "p_ms": 25690,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 45,
+    "B": 127
+   },
+   "t_ms": 3468781
+  },
+  {
+   "ball": [
+    57.456,
+    1.827,
+    1.678
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-07",
+   "cause": {
+    "actor": "A:NBL24-07-02",
+    "at": 3478532,
+    "kind": "tackle",
+    "target": "B:NBL24-01-07"
+   },
+   "data": {
+    "actor": "A:NBL24-07-02",
+    "count_to": 2,
+    "target": "B:NBL24-01-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 421387,
+   "id": 17976,
+   "live_ms": 1978613,
+   "owner": "B",
+   "p_ms": 15939,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 45,
+    "B": 127
+   },
+   "t_ms": 3478532
+  },
+  {
+   "ball": [
+    55.417,
+    51.142,
+    1.473
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-10",
+   "cause": {
+    "actor": "B:NBL24-01-17",
+    "at": 3490201,
+    "kind": "tackle",
+    "target": "A:NBL24-07-10"
+   },
+   "data": {
+    "actor": "B:NBL24-01-17",
+    "count_to": 1,
+    "target": "A:NBL24-07-10"
+   },
+   "event": "tackle_count",
+   "g_ms": 413219,
+   "id": 18036,
+   "live_ms": 1986781,
+   "owner": "A",
+   "p_ms": 26838,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 45,
+    "B": 131
+   },
+   "t_ms": 3490201
+  },
+  {
+   "ball": [
+    27.408,
+    2.108,
+    1.633
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-04",
+   "cause": {
+    "actor": "B:NBL24-01-14",
+    "at": 3505584,
+    "kind": "tackle",
+    "target": "A:NBL24-07-04"
+   },
+   "data": {
+    "actor": "B:NBL24-01-14",
+    "count_to": 2,
+    "target": "A:NBL24-07-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 399136,
+   "id": 18144,
+   "live_ms": 2000864,
+   "owner": "A",
+   "p_ms": 11455,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 45,
+    "B": 131
+   },
+   "t_ms": 3505584
+  },
+  {
+   "ball": [
+    98.055,
+    91.824,
+    1.606
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-03",
+   "cause": {
+    "actor": "A:NBL24-07-10",
+    "at": 3532446,
+    "kind": "tackle",
+    "target": "B:NBL24-01-03"
+   },
+   "data": {
+    "actor": "A:NBL24-07-10",
+    "count_to": 1,
+    "target": "B:NBL24-01-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 374575,
+   "id": 18373,
+   "live_ms": 2025425,
+   "owner": "B",
+   "p_ms": 8052,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 49,
+    "B": 131
+   },
+   "t_ms": 3532446
+  },
+  {
+   "ball": [
+    1.173,
+    93.431,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:NBL24-01-03",
+    "at": 3561357,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:NBL24-01-03",
+    "count_to": 1,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 347364,
+   "id": 18649,
+   "live_ms": 2052636,
+   "owner": "A",
+   "p_ms": 9184,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 49,
+    "B": 131
+   },
+   "t_ms": 3561357
+  },
+  {
+   "ball": [
+    83.48,
+    1.97,
+    1.587
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-01",
+   "cause": {
+    "actor": "A:NBL24-07-13",
+    "at": 3579712,
+    "kind": "tackle",
+    "target": "B:NBL24-01-01"
+   },
+   "data": {
+    "actor": "A:NBL24-07-13",
+    "count_to": 1,
+    "target": "B:NBL24-01-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 331310,
+   "id": 18771,
+   "live_ms": 2068690,
+   "owner": "B",
+   "p_ms": 15225,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 52,
+    "B": 131
+   },
+   "t_ms": 3579712
+  },
+  {
+   "ball": [
+    77.053,
+    98.044,
+    1.501
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-17",
+   "cause": {
+    "actor": "B:NBL24-01-21",
+    "at": 3606094,
+    "kind": "tackle",
+    "target": "A:NBL24-07-17"
+   },
+   "data": {
+    "actor": "B:NBL24-01-21",
+    "count_to": 1,
+    "target": "A:NBL24-07-17"
+   },
+   "event": "tackle_count",
+   "g_ms": 313388,
+   "id": 18890,
+   "live_ms": 2086612,
+   "owner": "A",
+   "p_ms": 26747,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 52,
+    "B": 131
+   },
+   "t_ms": 3606094
+  },
+  {
+   "ball": [
+    40.273,
+    78.541,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 3642090,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 281594,
+   "id": 19090,
+   "live_ms": 2118406,
+   "owner": "A",
+   "p_ms": 20591,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 55,
+    "B": 131
+   },
+   "t_ms": 3642090
+  },
+  {
+   "ball": [
+    2.993,
+    88.864,
+    1.774
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-01",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 3669470,
+    "kind": "tackle",
+    "target": "A:NBL24-07-01"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 260316,
+   "id": 19257,
+   "live_ms": 2139684,
+   "owner": "A",
+   "p_ms": 19828,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 58,
+    "B": 131
+   },
+   "t_ms": 3669470
+  },
+  {
+   "ball": [
+    0.308,
+    97.15,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-04",
+    "at": 3732232,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-04",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 212458,
+   "id": 19622,
+   "live_ms": 2187542,
+   "owner": "A",
+   "p_ms": 25251,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 65,
+    "B": 131
+   },
+   "t_ms": 3732232
+  },
+  {
+   "ball": [
+    43.041,
+    50.976,
+    1.379
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-04",
+   "cause": {
+    "actor": "A:NBL24-07-03",
+    "at": 3738889,
+    "kind": "tackle",
+    "target": "B:NBL24-01-04"
+   },
+   "data": {
+    "actor": "A:NBL24-07-03",
+    "count_to": 1,
+    "target": "B:NBL24-01-04"
+   },
+   "event": "tackle_count",
+   "g_ms": 208002,
+   "id": 19669,
+   "live_ms": 2191998,
+   "owner": "B",
+   "p_ms": 27151,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3738889
+  },
+  {
+   "ball": [
+    61.197,
+    42.984,
+    1.587
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-01",
+   "cause": {
+    "actor": "A:NBL24-07-17",
+    "at": 3745921,
+    "kind": "tackle",
+    "target": "B:NBL24-01-01"
+   },
+   "data": {
+    "actor": "A:NBL24-07-17",
+    "count_to": 2,
+    "target": "B:NBL24-01-01"
+   },
+   "event": "tackle_count",
+   "g_ms": 202871,
+   "id": 19708,
+   "live_ms": 2197129,
+   "owner": "B",
+   "p_ms": 20119,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3745921
+  },
+  {
+   "ball": [
+    78.602,
+    47.955,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-09",
+    "at": 3756004,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-09",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 194588,
+   "id": 19817,
+   "live_ms": 2205412,
+   "owner": "A",
+   "p_ms": 27074,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3756004
+  },
+  {
+   "ball": [
+    74.403,
+    40.669,
+    1.651
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL25-D06",
+   "cause": {
+    "actor": "B:NBL24-01-14",
+    "at": 3760866,
+    "kind": "tackle",
+    "target": "A:NBL25-D06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-14",
+    "count_to": 2,
+    "target": "A:NBL25-D06"
+   },
+   "event": "tackle_count",
+   "g_ms": 190927,
+   "id": 19872,
+   "live_ms": 2209073,
+   "owner": "A",
+   "p_ms": 22212,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3760866
+  },
+  {
+   "ball": [
+    64.061,
+    37.544,
+    1.505
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-13",
+   "cause": {
+    "actor": "B:NBL24-01-10",
+    "at": 3767151,
+    "kind": "tackle",
+    "target": "A:NBL24-07-13"
+   },
+   "data": {
+    "actor": "B:NBL24-01-10",
+    "count_to": 3,
+    "target": "A:NBL24-07-13"
+   },
+   "event": "tackle_count",
+   "g_ms": 186242,
+   "id": 19952,
+   "live_ms": 2213758,
+   "owner": "A",
+   "p_ms": 15927,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3767151
+  },
+  {
+   "ball": [
+    62.791,
+    54.452,
+    1.606
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-03",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 3770932,
+    "kind": "tackle",
+    "target": "B:NBL24-01-03"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:NBL24-01-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 183561,
+   "id": 20005,
+   "live_ms": 2216439,
+   "owner": "B",
+   "p_ms": 27319,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3770932
+  },
+  {
+   "ball": [
+    62.283,
+    53.398,
+    1.606
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-03",
+   "cause": {
+    "actor": "A:NBL24-07-04",
+    "at": 3786919,
+    "kind": "tackle",
+    "target": "B:NBL24-01-03"
+   },
+   "data": {
+    "actor": "A:NBL24-07-04",
+    "count_to": 1,
+    "target": "B:NBL24-01-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 169174,
+   "id": 20103,
+   "live_ms": 2230826,
+   "owner": "B",
+   "p_ms": 28083,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3786919
+  },
+  {
+   "ball": [
+    98.451,
+    13.716,
+    1.434
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-08",
+   "cause": {
+    "actor": "A:NBL24-07-04",
+    "at": 3797279,
+    "kind": "tackle",
+    "target": "B:NBL24-01-08"
+   },
+   "data": {
+    "actor": "A:NBL24-07-04",
+    "count_to": 2,
+    "target": "B:NBL24-01-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 160214,
+   "id": 20210,
+   "live_ms": 2239786,
+   "owner": "B",
+   "p_ms": 17723,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 131
+   },
+   "t_ms": 3797279
+  },
+  {
+   "ball": [
+    53.149,
+    1.946,
+    1.485
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-09",
+   "cause": {
+    "actor": "B:NBL24-01-09",
+    "at": 3812366,
+    "kind": "tackle",
+    "target": "A:NBL24-07-09"
+   },
+   "data": {
+    "actor": "B:NBL24-01-09",
+    "count_to": 1,
+    "target": "A:NBL24-07-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 147528,
+   "id": 20310,
+   "live_ms": 2252472,
+   "owner": "A",
+   "p_ms": 19699,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 134
+   },
+   "t_ms": 3812366
+  },
+  {
+   "ball": [
+    97.491,
+    1.853,
+    1.436
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-06",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 3830245,
+    "kind": "tackle",
+    "target": "A:NBL24-07-06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 2,
+    "target": "A:NBL24-07-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 131149,
+   "id": 20358,
+   "live_ms": 2268851,
+   "owner": "A",
+   "p_ms": 1820,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 134
+   },
+   "t_ms": 3830245
+  },
+  {
+   "ball": [
+    98.423,
+    5.954,
+    1.678
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-07",
+   "cause": {
+    "actor": "A:NBL24-07-06",
+    "at": 3846011,
+    "kind": "tackle",
+    "target": "B:NBL24-01-07"
+   },
+   "data": {
+    "actor": "A:NBL24-07-06",
+    "count_to": 1,
+    "target": "B:NBL24-01-07"
+   },
+   "event": "tackle_count",
+   "g_ms": 117683,
+   "id": 20497,
+   "live_ms": 2282317,
+   "owner": "B",
+   "p_ms": 18354,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 134
+   },
+   "t_ms": 3846011
+  },
+  {
+   "ball": [
+    39.547,
+    8.459,
+    1.436
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-06",
+   "cause": {
+    "actor": "B:NBL24-01-22",
+    "at": 3858295,
+    "kind": "tackle",
+    "target": "A:NBL24-07-06"
+   },
+   "data": {
+    "actor": "B:NBL24-01-22",
+    "count_to": 1,
+    "target": "A:NBL24-07-06"
+   },
+   "event": "tackle_count",
+   "g_ms": 107800,
+   "id": 20558,
+   "live_ms": 2292200,
+   "owner": "A",
+   "p_ms": 21696,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 137
+   },
+   "t_ms": 3858295
+  },
+  {
+   "ball": [
+    94.908,
+    49.374,
+    1.717
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-09",
+   "cause": {
+    "actor": "A:NBL24-07-02",
+    "at": 3917871,
+    "kind": "tackle",
+    "target": "B:NBL24-01-09"
+   },
+   "data": {
+    "actor": "A:NBL24-07-02",
+    "count_to": 1,
+    "target": "B:NBL24-01-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 55727,
+   "id": 21008,
+   "live_ms": 2344273,
+   "owner": "B",
+   "p_ms": 26577,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 141
+   },
+   "t_ms": 3917871
+  },
+  {
+   "ball": [
+    68.659,
+    51.939,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:NBL24-01-01",
+    "at": 3942232,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:NBL24-01-01",
+    "count_to": 1,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 35067,
+   "id": 21328,
+   "live_ms": 2364933,
+   "owner": "A",
+   "p_ms": 21781,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 141
+   },
+   "t_ms": 3942232
+  },
+  {
+   "ball": [
+    34.252,
+    29.896,
+    1.683
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-08",
+   "cause": {
+    "actor": "B:NBL24-01-09",
+    "at": 3953948,
+    "kind": "tackle",
+    "target": "A:NBL24-07-08"
+   },
+   "data": {
+    "actor": "B:NBL24-01-09",
+    "count_to": 2,
+    "target": "A:NBL24-07-08"
+   },
+   "event": "tackle_count",
+   "g_ms": 24551,
+   "id": 21485,
+   "live_ms": 2375449,
+   "owner": "A",
+   "p_ms": 10065,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 141
+   },
+   "t_ms": 3953948
+  },
+  {
+   "ball": [
+    38.728,
+    56.687,
+    1.717
+   ],
+   "ball_mode": "carried",
+   "carrier": "B:NBL24-01-09",
+   "cause": {
+    "actor": "A:NBL24-07-17",
+    "at": 3969362,
+    "kind": "tackle",
+    "target": "B:NBL24-01-09"
+   },
+   "data": {
+    "actor": "A:NBL24-07-17",
+    "count_to": 1,
+    "target": "B:NBL24-01-09"
+   },
+   "event": "tackle_count",
+   "g_ms": 11637,
+   "id": 21639,
+   "live_ms": 2388363,
+   "owner": "B",
+   "p_ms": 25951,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 141
+   },
+   "t_ms": 3969362
+  },
+  {
+   "ball": [
+    56.092,
+    36.972,
+    1.394
+   ],
+   "ball_mode": "carried",
+   "carrier": "A:NBL24-07-03",
+   "cause": {
+    "actor": "B:NBL24-01-21",
+    "at": 3981154,
+    "kind": "tackle",
+    "target": "A:NBL24-07-03"
+   },
+   "data": {
+    "actor": "B:NBL24-01-21",
+    "count_to": 1,
+    "target": "A:NBL24-07-03"
+   },
+   "event": "tackle_count",
+   "g_ms": 1545,
+   "id": 21809,
+   "live_ms": 2398455,
+   "owner": "A",
+   "p_ms": 26587,
+   "period": 4,
+   "phase": "live",
+   "rule": "native",
+   "score": {
+    "A": 68,
+    "B": 141
+   },
+   "t_ms": 3981154
+  }
+ ],
+ "trace_hash": "52ff11dcb30ae42eef859397cb3e7958b19eb9d909eaa9e5728296154d6b98b2",
+ "turns": [
+  [
+   6004,
+   "B:NBL24-01-08",
+   0.9428356258392366,
+   15.087944558821311
+  ],
+  [
+   6104,
+   "B:NBL24-01-08",
+   0.07406168595870184,
+   15.430425970698378
+  ],
+  [
+   52456,
+   "B:NBL24-01-10",
+   0.9396600838276072,
+   17.572681069349795
+  ],
+  [
+   78336,
+   "A:NBL24-07-13",
+   0.9416964471348457,
+   17.65499298103548
+  ],
+  [
+   93513,
+   "B:NBL24-01-07",
+   0.14059769853735896,
+   18.102870103247465
+  ],
+  [
+   93613,
+   "B:NBL24-01-07",
+   0.012442084629725573,
+   18.32748013346752
+  ],
+  [
+   93813,
+   "B:NBL24-01-07",
+   0.001539580592155427,
+   17.958161615063585
+  ],
+  [
+   93913,
+   "B:NBL24-01-07",
+   0.00014951300871189507,
+   18.337639614702358
+  ],
+  [
+   94013,
+   "B:NBL24-01-07",
+   1.857223138248653e-05,
+   19.241510375931124
+  ],
+  [
+   94113,
+   "B:NBL24-01-07",
+   3.470103242914056e-07,
+   18.245306196311507
+  ],
+  [
+   94313,
+   "B:NBL24-01-07",
+   4.29221414446966e-08,
+   17.876072187146317
+  ],
+  [
+   94413,
+   "B:NBL24-01-07",
+   4.374860578456313e-09,
+   18.340502058886372
+  ],
+  [
+   94613,
+   "B:NBL24-01-07",
+   0.3607431730736883,
+   17.97709928564268
+  ],
+  [
+   94713,
+   "B:NBL24-01-07",
+   0.154393776118109,
+   18.004793927845398
+  ],
+  [
+   317641,
+   "B:NBL24-01-08",
+   8.59005612683982e-06,
+   14.623140393607617
+  ],
+  [
+   317941,
+   "B:NBL24-01-08",
+   0.026836989190896998,
+   14.631620891769094
+  ],
+  [
+   318041,
+   "B:NBL24-01-08",
+   0.5652788514611592,
+   14.942006857276011
+  ],
+  [
+   379727,
+   "A:NBL24-07-09",
+   0.9589235874424777,
+   17.005742147671047
+  ],
+  [
+   1089675,
+   "B:NBL24-01-03",
+   0.019270881027956176,
+   18.6212542536832
+  ],
+  [
+   1112753,
+   "A:NBL24-07-09",
+   0.0012774622523436649,
+   16.503111629119353
+  ],
+  [
+   1154516,
+   "B:NBL24-01-03",
+   0.9396392383617143,
+   18.54410985498701
+  ],
+  [
+   1212569,
+   "A:NBL24-07-09",
+   0.19037423562163372,
+   16.3505405911647
+  ],
+  [
+   1235905,
+   "B:NBL24-01-08",
+   0.01099535673806829,
+   15.152217770833916
+  ],
+  [
+   1273131,
+   "A:NBL24-07-02",
+   0.9369027001419746,
+   16.774096864832128
+  ],
+  [
+   1273831,
+   "A:NBL24-07-02",
+   0.4249439962041943,
+   16.8314855730203
+  ],
+  [
+   1273931,
+   "A:NBL24-07-02",
+   0.04922175590280736,
+   17.213923781103375
+  ],
+  [
+   1274131,
+   "A:NBL24-07-02",
+   0.1129158728748928,
+   16.779104736600917
+  ],
+  [
+   1274231,
+   "A:NBL24-07-02",
+   0.013428515340254873,
+   17.21804170142282
+  ],
+  [
+   1274431,
+   "A:NBL24-07-02",
+   0.001954032071605754,
+   16.782157822925637
+  ],
+  [
+   1274531,
+   "A:NBL24-07-02",
+   0.00023158505543391676,
+   17.214816972710025
+  ],
+  [
+   1274731,
+   "A:NBL24-07-02",
+   0.10574332363984688,
+   16.77992362193945
+  ],
+  [
+   1274831,
+   "A:NBL24-07-02",
+   0.012550561333478918,
+   17.214518873221685
+  ],
+  [
+   1275031,
+   "A:NBL24-07-02",
+   0.10397564139944773,
+   16.779879709989217
+  ],
+  [
+   1275131,
+   "A:NBL24-07-02",
+   0.012318269983275024,
+   17.211937829100325
+  ],
+  [
+   1275331,
+   "A:NBL24-07-02",
+   0.1040480559407733,
+   16.777055853211536
+  ],
+  [
+   1275431,
+   "A:NBL24-07-02",
+   0.012346843350833825,
+   17.20923438325297
+  ],
+  [
+   1275631,
+   "A:NBL24-07-02",
+   0.10402634133554994,
+   16.77462305536234
+  ],
+  [
+   1275731,
+   "A:NBL24-07-02",
+   0.012339671370469292,
+   17.20939232085319
+  ],
+  [
+   1346760,
+   "B:NBL24-01-10",
+   0.9405159875831,
+   17.546032473539388
+  ],
+  [
+   1346960,
+   "B:NBL24-01-10",
+   0.9411620826088369,
+   17.72516488774333
+  ],
+  [
+   1347060,
+   "B:NBL24-01-10",
+   1.0119250141848453,
+   17.516282964920883
+  ],
+  [
+   1348260,
+   "B:NBL24-01-10",
+   0.5224439332812908,
+   17.63503992575087
+  ],
+  [
+   1349060,
+   "B:NBL24-01-10",
+   0.940575191475874,
+   17.535293552306985
+  ],
+  [
+   1434028,
+   "B:NBL24-01-08",
+   0.952465093378248,
+   15.247183250518072
+  ],
+  [
+   1434128,
+   "B:NBL24-01-08",
+   0.955164528988415,
+   15.970102513605369
+  ],
+  [
+   1434228,
+   "B:NBL24-01-08",
+   0.9567921788511374,
+   16.691297093148652
+  ],
+  [
+   1434328,
+   "B:NBL24-01-08",
+   0.9661837316784527,
+   17.275489687818048
+  ],
+  [
+   1434428,
+   "B:NBL24-01-08",
+   1.0653004356696827,
+   16.216542403794385
+  ],
+  [
+   1434528,
+   "B:NBL24-01-08",
+   1.0723356044122956,
+   15.122637294769316
+  ],
+  [
+   1514755,
+   "A:NBL24-07-18",
+   0.9421722516732498,
+   18.421937154083675
+  ],
+  [
+   2317094,
+   "B:NBL24-01-08",
+   0.943498221932487,
+   15.136415529653677
+  ],
+  [
+   2317194,
+   "B:NBL24-01-08",
+   1.0109909529189438,
+   14.977229035323363
+  ],
+  [
+   2317294,
+   "B:NBL24-01-08",
+   0.9461287796919109,
+   15.830011047967929
+  ],
+  [
+   2317394,
+   "B:NBL24-01-08",
+   0.6207670609275913,
+   16.474748178557984
+  ],
+  [
+   2317494,
+   "B:NBL24-01-08",
+   0.08721605900440474,
+   17.278001454764834
+  ],
+  [
+   2317594,
+   "B:NBL24-01-08",
+   0.002437637670906485,
+   16.359046361942713
+  ],
+  [
+   2317694,
+   "B:NBL24-01-08",
+   1.4113853356899591e-15,
+   15.056464608856357
+  ],
+  [
+   2377140,
+   "B:NBL24-01-10",
+   0.028770340978446395,
+   17.50974784535121
+  ],
+  [
+   2408658,
+   "A:NBL24-07-13",
+   0.04135818629354095,
+   17.478886530294098
+  ],
+  [
+   2532822,
+   "B:NBL24-01-04",
+   0.9541452805520094,
+   17.935600977461853
+  ],
+  [
+   2532922,
+   "B:NBL24-01-04",
+   0.027553556120147905,
+   18.419323487396642
+  ],
+  [
+   2568296,
+   "B:NBL24-01-10",
+   0.9473042603298237,
+   17.597780533579197
+  ],
+  [
+   2568596,
+   "B:NBL24-01-10",
+   0.04336201547018043,
+   17.637249347120793
+  ],
+  [
+   2707033,
+   "B:NBL24-01-10",
+   0.08464598968338428,
+   18.34050431852355
+  ],
+  [
+   2707133,
+   "B:NBL24-01-10",
+   0.9477359091928425,
+   19.351914537187493
+  ],
+  [
+   2707233,
+   "B:NBL24-01-10",
+   1.0727128866449576,
+   18.046306269778842
+  ],
+  [
+   2707433,
+   "B:NBL24-01-10",
+   0.20216704728711704,
+   17.521152397749304
+  ],
+  [
+   2707533,
+   "B:NBL24-01-10",
+   0.1370433894381321,
+   17.911757218199565
+  ],
+  [
+   2843716,
+   "B:NBL24-01-07",
+   1.7398726524768497e-06,
+   18.163866278217164
+  ],
+  [
+   2873768,
+   "B:NBL24-01-09",
+   0.0002295268773412668,
+   16.007998297295128
+  ],
+  [
+   2876068,
+   "B:NBL24-01-09",
+   0.9456745734209626,
+   15.674239011539855
+  ],
+  [
+   2876168,
+   "B:NBL24-01-09",
+   0.9485847747600988,
+   16.523814664328718
+  ],
+  [
+   2876268,
+   "B:NBL24-01-09",
+   1.068580651414956,
+   15.463329457115643
+  ],
+  [
+   2950767,
+   "B:NBL24-01-10",
+   0.9460408550166124,
+   17.982616506481392
+  ],
+  [
+   2950867,
+   "B:NBL24-01-10",
+   0.448806904736507,
+   18.57653365710876
+  ],
+  [
+   2995309,
+   "B:NBL24-01-13",
+   0.0,
+   20.3338169728669
+  ],
+  [
+   2995409,
+   "B:NBL24-01-13",
+   5.788143662737942e-15,
+   18.991310529560028
+  ],
+  [
+   2995509,
+   "B:NBL24-01-13",
+   1.2456870522392228e-15,
+   17.648804086253158
+  ],
+  [
+   2995609,
+   "B:NBL24-01-13",
+   1.0789449960039188,
+   16.35746414471444
+  ],
+  [
+   2995647,
+   "B:NBL24-01-13",
+   1.0316961410556833,
+   15.854924229896469
+  ],
+  [
+   3032462,
+   "B:NBL24-01-10",
+   0.9469173540392369,
+   17.80495433402893
+  ],
+  [
+   3127843,
+   "B:NBL24-01-09",
+   0.7173537635039581,
+   16.19404483976679
+  ],
+  [
+   3128243,
+   "B:NBL24-01-09",
+   0.00021795923183265257,
+   15.423512836189033
+  ],
+  [
+   3129743,
+   "B:NBL24-01-09",
+   9.285270027639926e-05,
+   16.253956528853724
+  ],
+  [
+   3273916,
+   "B:NBL24-01-19",
+   0.026850119018113367,
+   15.216256341518008
+  ],
+  [
+   3274016,
+   "B:NBL24-01-19",
+   0.0024049349349500567,
+   15.17444454855118
+  ],
+  [
+   3274116,
+   "B:NBL24-01-19",
+   0.9429428636083637,
+   16.098170825903832
+  ],
+  [
+   3274216,
+   "B:NBL24-01-19",
+   1.0536410622044534,
+   15.278609958711037
+  ],
+  [
+   3274916,
+   "B:NBL24-01-19",
+   0.06683086951652634,
+   15.243106863629889
+  ],
+  [
+   3275016,
+   "B:NBL24-01-19",
+   0.9429118690905033,
+   16.165993199696178
+  ],
+  [
+   3275116,
+   "B:NBL24-01-19",
+   1.0579405457499844,
+   15.28588040901516
+  ],
+  [
+   3275316,
+   "B:NBL24-01-19",
+   0.9394483367723545,
+   15.281987584675454
+  ],
+  [
+   3275416,
+   "B:NBL24-01-19",
+   0.9430728845662033,
+   16.204460794888522
+  ],
+  [
+   3275516,
+   "B:NBL24-01-19",
+   0.13006654033990236,
+   15.008076612191255
+  ],
+  [
+   3275616,
+   "B:NBL24-01-19",
+   0.9423773635664889,
+   15.931211226094607
+  ],
+  [
+   3275716,
+   "B:NBL24-01-19",
+   1.0473628587652717,
+   15.210784966039196
+  ],
+  [
+   3275916,
+   "B:NBL24-01-19",
+   0.9392516853508093,
+   15.22815072216623
+  ],
+  [
+   3322891,
+   "A:NBL24-07-09",
+   0.16243822697064755,
+   16.69205597093475
+  ],
+  [
+   3322991,
+   "A:NBL24-07-09",
+   0.016795188108129255,
+   16.909128520270983
+  ],
+  [
+   3323191,
+   "A:NBL24-07-09",
+   0.21385491843621962,
+   16.452275279961437
+  ],
+  [
+   3323291,
+   "A:NBL24-07-09",
+   0.025497529181676925,
+   16.925930605220532
+  ],
+  [
+   3323491,
+   "A:NBL24-07-09",
+   0.00365427927107385,
+   16.466595905101972
+  ],
+  [
+   3323591,
+   "A:NBL24-07-09",
+   0.0004322414450685594,
+   16.924847563670514
+  ],
+  [
+   3325291,
+   "A:NBL24-07-09",
+   0.9415982905022033,
+   16.70393048923155
+  ],
+  [
+   3334224,
+   "B:NBL24-01-07",
+   0.0049156982096679415,
+   18.257287369647923
+  ],
+  [
+   3334324,
+   "B:NBL24-01-07",
+   0.0003947804990656456,
+   18.33908338040871
+  ],
+  [
+   3334424,
+   "B:NBL24-01-07",
+   0.35939069419038666,
+   19.188536391471622
+  ],
+  [
+   3334524,
+   "B:NBL24-01-07",
+   0.3646781484063346,
+   17.917402943842347
+  ],
+  [
+   3442791,
+   "A:NBL24-07-09",
+   0.9431525811943368,
+   16.331340710259777
+  ],
+  [
+   3443191,
+   "A:NBL24-07-09",
+   0.951114405063033,
+   16.397968761182163
+  ],
+  [
+   3443291,
+   "A:NBL24-07-09",
+   0.9465976783660247,
+   17.32306040459302
+  ],
+  [
+   3443391,
+   "A:NBL24-07-09",
+   0.18642420544610833,
+   16.47887958654599
+  ],
+  [
+   3443691,
+   "A:NBL24-07-09",
+   0.0031931787706192347,
+   16.58183170320419
+  ],
+  [
+   3484094,
+   "B:NBL24-01-08",
+   0.03151920258742705,
+   14.608943254773532
+  ],
+  [
+   3484194,
+   "B:NBL24-01-08",
+   0.0035603340578504584,
+   14.948104358012078
+  ],
+  [
+   3484294,
+   "B:NBL24-01-08",
+   0.0033405188252886345,
+   15.693917451098192
+  ],
+  [
+   3484394,
+   "B:NBL24-01-08",
+   0.00033514423753351917,
+   15.953997832815222
+  ],
+  [
+   3484494,
+   "B:NBL24-01-08",
+   9.029909700172474e-15,
+   14.733876966453833
+  ],
+  [
+   3485194,
+   "B:NBL24-01-08",
+   0.9477399423727053,
+   15.131274494472573
+  ],
+  [
+   3485294,
+   "B:NBL24-01-08",
+   0.9868058276450228,
+   15.342464110774278
+  ],
+  [
+   3589994,
+   "B:NBL24-01-10",
+   0.11162524747610214,
+   17.597300444287814
+  ],
+  [
+   3590094,
+   "B:NBL24-01-10",
+   0.01255979092670814,
+   17.873815467203332
+  ],
+  [
+   3590994,
+   "B:NBL24-01-10",
+   0.0908812738776644,
+   17.892034505214053
+  ],
+  [
+   3591094,
+   "B:NBL24-01-10",
+   0.013870838941967249,
+   18.896928844705
+  ],
+  [
+   3591194,
+   "B:NBL24-01-10",
+   0.0004015899709859338,
+   17.755422067364997
+  ],
+  [
+   3591494,
+   "B:NBL24-01-10",
+   8.36032163009791e-06,
+   17.900690518818347
+  ],
+  [
+   3591794,
+   "B:NBL24-01-10",
+   1.6237611428085788e-07,
+   17.887121126310674
+  ],
+  [
+   3677970,
+   "B:NBL24-01-05",
+   0.0006026133595818916,
+   16.982544954198467
+  ],
+  [
+   3678070,
+   "B:NBL24-01-05",
+   0.00020561366667237808,
+   17.83224500871896
+  ],
+  [
+   3678170,
+   "B:NBL24-01-05",
+   2.9144026071144508e-05,
+   18.68184964293927
+  ],
+  [
+   3678270,
+   "B:NBL24-01-05",
+   5.231065342352514e-07,
+   17.569710711999306
+  ],
+  [
+   3678370,
+   "B:NBL24-01-05",
+   3.6139991458109195e-06,
+   18.419131162274287
+  ],
+  [
+   3678470,
+   "B:NBL24-01-05",
+   3.8066553221480716e-07,
+   18.914144083583864
+  ],
+  [
+   3678570,
+   "B:NBL24-01-05",
+   3.7103818367348185e-15,
+   17.55473901969396
+  ],
+  [
+   3678670,
+   "B:NBL24-01-05",
+   4.8883731649855324e-08,
+   18.403879135437702
+  ],
+  [
+   3678770,
+   "B:NBL24-01-05",
+   5.179084938405469e-09,
+   18.914878246841624
+  ],
+  [
+   3678870,
+   "B:NBL24-01-05",
+   1.2373342503484554e-15,
+   17.555473182951722
+  ],
+  [
+   3678970,
+   "B:NBL24-01-05",
+   0.9416370342917866,
+   18.449825578893503
+  ],
+  [
+   3679070,
+   "B:NBL24-01-05",
+   0.006778552303282501,
+   17.730301858048687
+  ],
+  [
+   3870648,
+   "B:NBL24-01-05",
+   0.0724190241652886,
+   16.71651090453034
+  ],
+  [
+   3871248,
+   "B:NBL24-01-05",
+   0.193110767677625,
+   16.72760423896139
+  ],
+  [
+   3871548,
+   "B:NBL24-01-05",
+   0.003258212844604986,
+   16.71632236222908
+  ],
+  [
+   3871948,
+   "B:NBL24-01-05",
+   0.9475029308906748,
+   16.93312976881889
+  ],
+  [
+   3872048,
+   "B:NBL24-01-05",
+   1.0212965041086037,
+   16.587369899533016
+  ]
+ ]
+}

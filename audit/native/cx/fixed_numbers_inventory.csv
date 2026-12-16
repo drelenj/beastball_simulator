@@ -1,0 +1,400 @@
+Source,Name,Value,Read by running code (FINAL5_K10 seed 1),Class,Where
+kernel assume,gravity,9.81,yes,PHYSICS universal law,core_src/engine.py:go_down:995 core_src/match.py:c3_contact_kick:1881 core_src/match.py:c3_fly:1391 core_src/match.py:c3_free:1366
+kernel assume,ball_drag,0.015,no,DEAD: superseded by rb321 ball material (substrate patch),
+kernel assume,arrow_drag,0.06,yes,unclassified (C0),native/rulebook/archery.py:arrows:187
+kernel assume,catch_noise,0.15,no,DEAD in FINAL5,
+kernel assume,tackle_rate,1.25,yes,scale knob (1.0),core_src/match.py:player_contacts:2051
+kernel assume,block_force,1.0,yes,scale knob (1.0),core_src/match.py:player_contacts:2070
+kernel assume,arrow_error_scale,1.0,no,DEAD in FINAL5,
+kernel assume,fatigue_rate,1.0,yes,scale knob (1.0),native/rulebook/config.py:__post_init__:236
+kernel assume,body_radius_scale,1.0,yes,scale knob (1.0),core_src/match.py:c3_ground:1968 core_src/match.py:c3_move:1293 core_src/match.py:c3_move:1338 core_src/match.py:c3_run:1395
+kernel assume,pass_release_ms,250,yes,base of Ball Handling release formula,native/cognition_rb3.py:release_time_s:231 native/port.py:own_release_ms:653 native/rulebook/port.py:view:370
+kernel assume,grip_delay_ms,300,no,DEAD in FINAL5,
+kernel assume,bow_draw_ms,600,no,DEAD in FINAL5,
+kernel assume,ball_restitution,0.7745966692,no,DEAD: superseded by rb321 ball material (substrate patch),
+kernel assume,frame_thickness,0.2,yes,DEAD: superseded by rb321 ball material (substrate patch),core_src/match.py:advance_ball:2104
+kernel assume,ball_mass_kg,0.4,yes,CANON? ball spec (owner to confirm),core_src/match.py:catch_contacts:2268 native/rulebook/handoff_block.py:execute_handoff:240 native/rulebook/port.py:view:275 native/rules.py:<lambda>:513
+kernel assume,pass_aim_error_deg,3.0,no,DEAD in FINAL5,
+kernel assume,catch_arrest_force_N,1100.0,no,DEAD: superseded by native ladder.catch_capacity (substrate patch),
+kernel assume,catch_hand_travel_m,0.6,no,DEAD: superseded by native ladder.catch_capacity (substrate patch),
+kernel assume,catch_reaction_s,0.12,yes,fixed universal motor (CHECK scale),core_src/match.py:catch_contacts:2230
+kernel assume,deflection_speed_kept,0.2,yes,fixed universal motor (CHECK scale),core_src/match.py:catch_contacts:2304
+kernel assume,c1_pass_planning,1,no,unclassified (C0),
+kernel assume,c1_receiver_routing,0,no,unclassified (C0),
+kernel assume,c1_chasers_read_flight,0,no,unclassified (C0),
+kernel assume,c1_catch_model,1,yes,unclassified (C0),core_src/match.py:advance_ball:2113 core_src/match.py:advance_ball:2121 core_src/match.py:process_events:2405 core_src/match.py:process_events:2413
+kernel assume,c3_contact,1,yes,unclassified (C0),core_src/engine.py:__init__:25 core_src/match.py:__init__:76
+kernel assume,c3_substep_ms,10,yes,unclassified (C0),core_src/match.py:c3_run:1395 core_src/match.py:c3_run:1396
+kernel assume,contact_restitution,0.1,yes,unclassified (C0),core_src/match.py:c3_move:1295 core_src/match.py:c3_run:1396
+kernel assume,contact_time_s,0.15,yes,unclassified (C0),core_src/match.py:c3_contact_kick:1881 native/rulebook/carrier_moves.py:stiff_arm:182 native/rulebook/carrier_moves.py:stiff_arm:201 native/rulebook/carrier_moves.py:truck_advantage:23
+kernel assume,traction_coefficient,0.8,yes,HUMAN-SCALE; canon bracing traction 5.2 (FN-02),core_src/match.py:c3_contact_kick:1881 native/rulebook/carrier_moves.py:stiff_arm:182
+kernel assume,brace_speed_mps,2.0,yes,HUMAN-SCALE contact threshold (FN-02),core_src/match.py:c3_contact_kick:1880
+kernel assume,shock_speed_mps,6.0,yes,HUMAN-SCALE contact threshold (FN-02),core_src/match.py:c3_contact_kick:1886 core_src/match.py:c3_move:1299
+kernel assume,rearm_gap_m,0.3,yes,unclassified (C0),core_src/match.py:c3_contact_kick:1861
+kernel assume,grip_gain_per_s,4.0,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1531
+kernel assume,grip_resist_per_s,1.0,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1532
+kernel assume,grip_slip_per_s,2.0,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1532
+kernel assume,grip_slip_ref_mps,4.0,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1532
+kernel assume,grip_overload_per_s,4.0,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1532 core_src/match.py:c3_holds_kick:1546 core_src/match.py:c3_holds_kick:1556
+kernel assume,grip_overload_time_s,0.15,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1612
+kernel assume,grip_force_N,2500.0,yes,POCKET absolute force; canon says physical standard (FN-02),core_src/match.py:<lambda>:1749 core_src/match.py:c3_holds_kick:1546 core_src/match.py:c3_holds_kick:1556 core_src/match.py:c3_holds_kick:1595
+kernel assume,topple_time_s,1.0,yes,HUMAN-SCALE contact threshold (FN-02),core_src/match.py:c3_holds_kick:1616 core_src/match.py:c3_holds_kick:1618
+kernel assume,balance_recovery_per_s,1.5,yes,HUMAN-SCALE contact threshold (FN-02),core_src/match.py:c3_rate:1949
+kernel assume,base_half_width_frac,0.2,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1606 core_src/match.py:c3_holds_kick:1617
+kernel assume,hold_height_upper_frac,0.7,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1613 core_src/match.py:c3_holds_kick:1617
+kernel assume,hold_height_lower_frac,0.45,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1613
+kernel assume,lower_hold_leg_factor,0.6,yes,unclassified (C0),core_src/match.py:c3_desired:1206 core_src/match.py:c3_holds_kick:1543 core_src/match.py:c3_rate:1948
+kernel assume,holder_load_factor,0.35,yes,unclassified (C0),core_src/match.py:c3_holds_kick:1618
+kernel assume,tackle_grip_threshold,0.3,yes,unclassified (C0),core_src/engine.py:dispatch:1550 core_src/match.py:c3_desired:1211 core_src/match.py:c3_ground:1973 core_src/match.py:c3_holds_kick:1571
+kernel assume,tackle_source_majority,0.5,yes,unclassified (C0),core_src/match.py:c3_ground:1988
+kernel assume,restraint_weight_matched,1.0,yes,unclassified (C0),core_src/match.py:c3_rho:1070
+kernel assume,restraint_weight_other,0.3,yes,unclassified (C0),core_src/match.py:c3_rho:1070
+kernel assume,restraint_speed_loss,0.5,no,DEAD in FINAL5,
+kernel assume,restraint_error_deg,8.0,no,DEAD in FINAL5,
+kernel assume,collision_risk_tolerance,0.5,yes,unclassified (C0),core_src/match.py:c3_move:1299
+kernel assume,contact_foul_min_shock,0.05,yes,unclassified (C0),core_src/engine.py:dispatch:1550 core_src/match.py:c3_contact_kick:1896
+kernel assume,c3_prep_round_ms,0,no,unclassified (C0),
+kernel assume,c3_follow_distance,1,yes,unclassified (C0),core_src/match.py:c3_desired:1220
+kernel assume,c3b,1,yes,unclassified (C0),core_src/match.py:__init__:76
+kernel assume,slide_friction,0.8,yes,unclassified (C0),core_src/engine.py:go_down:995 core_src/match.py:__init__:80 core_src/match.py:c3_free:1366 core_src/match.py:c3_run:1454
+kernel assume,get_up_time_s,0.8,yes,unclassified (C0),core_src/engine.py:go_down:995 core_src/match.py:__init__:80 core_src/match.py:c4c_land:489
+kernel assume,get_up_max_slide_mps,1.0,yes,unclassified (C0),core_src/engine.py:go_down:995 core_src/match.py:__init__:80
+kernel assume,descent_time_s,0.5,yes,unclassified (C0),core_src/match.py:__init__:80 core_src/match.py:c3_holds_kick:1632
+kernel assume,containment_window_s,2.0,yes,unclassified (C0),core_src/match.py:__init__:80
+kernel assume,descent_window_s,2.0,yes,unclassified (C0),core_src/match.py:__init__:80 core_src/match.py:c3_descend:1775
+kernel assume,recovery_react,1,yes,unclassified (C0),core_src/match.py:__init__:80
+kernel assume,exit_protection,1,yes,unclassified (C0),core_src/match.py:__init__:80
+kernel assume,c3c,1,yes,unclassified (C0),core_src/match.py:__init__:77
+kernel assume,arm_pin_grip,0.5,yes,unclassified (C0),core_src/match.py:__init__:81 core_src/match.py:c3_holds_kick:1587 core_src/match.py:c3_rho:1073
+kernel assume,tuck_after_delay_frac,1.0,yes,unclassified (C0),core_src/match.py:__init__:81 core_src/match.py:c3_run:1433 core_src/match.py:c3_run:1435 core_src/match.py:c3_run:1470
+kernel assume,strip_in_motion_factor,4.0,yes,unclassified (C0),core_src/match.py:__init__:81 core_src/match.py:c3_holds_kick:1587 native/rulebook/carrier_moves.py:strip_multiplier:130
+kernel assume,c3_region_policy,0,yes,unclassified (C0),core_src/match.py:__init__:100 core_src/match.py:__init__:81 core_src/match.py:__init__:99 core_src/match.py:c3_holds_kick:1523
+kernel assume,blindside_rear_half_angle_deg,15.0,yes,unclassified (C0),core_src/match.py:__init__:78 core_src/match.py:__init__:81
+kernel assume,escape_force_N,2500.0,yes,POCKET absolute force; canon says physical standard (FN-02),core_src/match.py:__init__:81 core_src/match.py:c3_holds_kick:1545
+kernel assume,c4_zone,1,yes,unclassified (C0),core_src/match.py:__init__:83
+kernel assume,zone_direct_penalty,0,yes,unclassified (C0),core_src/match.py:__init__:83
+kernel assume,escape_allocation,1,yes,unclassified (C0),core_src/match.py:__init__:100 core_src/match.py:__init__:99 core_src/match.py:c3_end_hold:1100 core_src/match.py:c3_holds_kick:1666
+kernel assume,contact_roster,0,yes,unclassified (C0),core_src/match.py:__init__:100 core_src/match.py:__init__:70 core_src/match.py:__init__:99
+kernel assume,c4b,1,yes,unclassified (C0),core_src/match.py:__init__:86
+kernel assume,gait_step_base_frac,0.25,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:258
+kernel assume,gait_step_per_mps_frac,0.035,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:258
+kernel assume,gait_step_max_frac,1.1,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:258
+kernel assume,gait_duty_rest,0.62,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:259
+kernel assume,gait_duty_per_mps,0.03,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:259
+kernel assume,gait_duty_min,0.22,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:259
+kernel assume,gait_half_width_frac,0.09,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_lateral:209
+kernel assume,gait_still_mps,0.5,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:255
+kernel assume,gait_reset_frac,0.75,yes,gait model fractions (CHECK at Beastball speeds),core_src/match.py:__init__:93 core_src/match.py:c4b_step:251
+kernel assume,c4c,1,yes,unclassified (C0),core_src/match.py:__init__:88
+kernel assume,keeper_depth_frac,0.25,no,DEAD in FINAL5,
+kernel assume,keeper_depth_min_m,1.0,no,DEAD in FINAL5,
+kernel assume,keeper_depth_max_m,4.0,no,DEAD in FINAL5,
+kernel assume,keeper_reaction_s,0.2,yes,ROLE-ONLY Keeper motor (BM-08),native/port.py:keeper_motor:799 native/port.py:keeper_motor:801
+kernel assume,keeper_unset_s,0.1,yes,ROLE-ONLY Keeper motor (BM-08),native/port.py:keeper_motor:807 native/reaction_clock.py:__init__:24
+kernel assume,keeper_set_mps,1.5,yes,ROLE-ONLY Keeper motor (BM-08),native/reaction_clock.py:keeper_set_speed:14
+kernel assume,keeper_pushoff_frac,0.4,yes,ROLE-ONLY Keeper motor (BM-08),native/port.py:keeper_motor:835
+kernel assume,keeper_extension_frac,0.3,yes,ROLE-ONLY Keeper motor (BM-08),core_src/match.py:c4c_off:413 native/port.py:keeper_motor:837
+kernel assume,keeper_dive_hand_frac,0.3,yes,ROLE-ONLY Keeper motor (BM-08),core_src/match.py:c4c_off:414 native/port.py:keeper_motor:840
+kernel assume,keeper_dive_lean,0.35,yes,ROLE-ONLY Keeper motor (BM-08),native/port.py:keeper_motor:850
+kernel assume,keeper_launch_min_s,0.1,yes,ROLE-ONLY Keeper motor (BM-08),native/port.py:keeper_motor:838
+kernel assume,keeper_parry_restitution,0.35,yes,ROLE-ONLY Keeper motor (BM-08),core_src/match.py:catch_contacts:2289
+kernel assume,keeper_body_restitution,0.3,yes,ROLE-ONLY Keeper motor (BM-08),core_src/match.py:catch_contacts:2289
+kernel assume,keeper_attempt_margin_m,1.5,no,DEAD in FINAL5,
+kernel assume,keeper_dive_time_s,0.25,yes,ROLE-ONLY Keeper motor (BM-08),native/port.py:keeper_motor:839
+kernel assume,keeper_aim_frac,0.5,no,DEAD in FINAL5,
+kernel assume,keeper_parry_swing_mps,5.0,yes,ROLE-ONLY Keeper motor (BM-08),core_src/match.py:catch_contacts:2295
+kernel assume,keeper_windup_set,1,no,unclassified (C0),
+kernel assume,keeper_confront,1,no,unclassified (C0),
+kernel assume,keeper_confront_m,7.0,no,DEAD in FINAL5,
+kernel assume,keeper_gather_m,6.0,no,DEAD in FINAL5,
+kernel assume,c4c2,1,yes,unclassified (C0),core_src/match.py:__init__:63 core_src/match.py:__init__:90
+kernel assume,reversal_rule,0,yes,unclassified (C0),core_src/match.py:__init__:90
+kernel assume,controller,0,yes,unclassified (C0),core_src/match.py:__init__:92
+kernel assume,ctrl_lookahead_s,0.6,no,DEAD in FINAL5,
+kernel assume,ctrl_style_A,0,no,unclassified (C0),
+kernel assume,ctrl_style_B,0,no,unclassified (C0),
+kernel assume,ctrl_style_band,0.1,no,DEAD in FINAL5,
+kernel assume,ctrl_receivers,2,no,DEAD in FINAL5,
+kernel assume,ctrl_short_inbound,1,no,unclassified (C0),
+kernel assume,ctrl_keeper,1,no,unclassified (C0),
+kernel assume,keeper_height_m,0.0,yes,unclassified (C0),core_src/match.py:__init__:63 core_src/match.py:__init__:66 core_src/match.py:pocket_init:2598
+native/nbl_roster.py,NEUTRAL_TECHNICAL,0.784,yes,unclassified (C0),line 27; native/nbl_roster.py:load_nbl_workbook
+native/reaction_clock.py,SET_TIME_S,0.4,yes,ROLE-ONLY Keeper motor (BM-08),line 4; native/reaction_clock.py:set_speed
+native/config.py,CANON_ARROW_SPEED,250.0,no,unclassified (C0),line 82; 
+native/prism_core.py,FOCUS_BASE_CAPACITY,20,yes,decision weight (EP currency / designer audit),line 15; native/port.py:core_tracks
+native/prism_core.py,FOCUS_BASE_RETENTION_MS,2000,yes,decision weight (EP currency / designer audit),line 16; native/port.py:core_tracks
+native/prism_core.py,ERROR_WIDTH,0.75,yes,CANON principle (0.75 x (1-r)),line 18; native/prism_core.py:choose
+native/prism_core.py,SHOT_VALUE_OFFSET,-1.4,yes,decision weight (EP currency / designer audit),line 19; native/prism_core.py:carrier
+native/prism_core.py,EVADE_PRESSURE_VALUE,2.5,yes,decision weight (EP currency / designer audit),line 20; native/prism_core.py:carrier
+native/prism_core.py,GOAL_CARRY_VALUE,1.0,yes,decision weight (EP currency / designer audit),line 21; native/prism_core.py:carrier
+native/prism_core.py,AREA_DISTANCE_WEIGHT,0.045,yes,decision weight (EP currency / designer audit),line 22; native/prism_core.py:defender
+native/prism_core.py,AREA_INSIDE_VALUE,0.85,yes,decision weight (EP currency / designer audit),line 23; native/prism_core.py:defender
+native/prism_core.py,BLOCK_DISTANCE_M,3.0,yes,decision weight (EP currency / designer audit),line 24; native/prism_core.py:defender
+native/prism_core.py,BLOCK_VALUE,0.8,yes,decision weight (EP currency / designer audit),line 25; native/prism_core.py:defender
+native/prism_core.py,SUPPORT_BLOCK_VALUE,1.3,yes,decision weight (EP currency / designer audit),line 26; native/prism_core.py:_decide
+native/prism_core.py,PASS_WAIT_COST,0.22,yes,decision weight (EP currency / designer audit),line 27; native/prism_core.py:passing
+native/prism_core.py,PASS_ARC_COST,0.25,yes,decision weight (EP currency / designer audit),line 28; native/prism_core.py:passing
+native/prism_core.py,PASS_BOUNCE_COST,0.65,yes,decision weight (EP currency / designer audit),line 29; native/prism_core.py:passing
+native/prism_core.py,PASS_LANE_GAIN,0.12,yes,decision weight (EP currency / designer audit),line 30; native/prism_core.py:passing
+native/prism_core.py,PASS_WAIT_VELOCITY_MPS,1.6,yes,decision weight (EP currency / designer audit),line 31; native/prism_core.py:passing
+native/prism_core.py,KEEPER_SAVE_TIME_VALUE,0.6,yes,decision weight (EP currency / designer audit),line 33; native/prism_core.py:keeper_options
+native/prism_core.py,KEEPER_SHIFT_COST,0.3,yes,decision weight (EP currency / designer audit),line 34; native/prism_core.py:keeper_options
+native/prism_core.py,ARCHER_WAIT_VALUE,0.65,yes,decision weight (EP currency / designer audit),line 35; native/prism_core.py:_decide
+native/prism_core.py,PURSUIT_INTERCEPT_COST,0.12,yes,decision weight (EP currency / designer audit),line 36; native/prism_core.py:_decide
+native/prism_core.py,ANTICIPATION_RANGE,0.25,yes,decision weight (EP currency / designer audit),line 37; native/prism_core.py:_decide native/prism_core.py:future_course
+native/prism_core.py,STRETCH_BELIEVED_RANGE_MARGIN,0.45,yes,decision weight (EP currency / designer audit),line 38; native/prism_core.py:carrier native/prism_core.py:finish
+native/prism_core.py,STRETCH_VALUE,13.0,yes,decision weight (EP currency / designer audit),line 39; native/prism_core.py:carrier native/prism_core.py:finish
+native/prism_core.py,GRIP_VALUE,0.3,yes,decision weight (EP currency / designer audit),line 40; native/prism_core.py:defender
+native/prism_core.py,GRIP_SPEED_WEIGHT,0.06,yes,decision weight (EP currency / designer audit),line 41; native/prism_core.py:defender
+native/prism_core.py,LATE_REFLEX_CLOSE_M,2.5,yes,decision weight (EP currency / designer audit),line 42; native/prism_core.py:evade
+native/prism_core.py,LATE_REFLEX_MAX_AGE_S,0.6,yes,decision weight (EP currency / designer audit),line 43; native/prism_core.py:evade
+native/prism_core.py,DODGE_RANGE_M,1.6,no,decision weight (EP currency / designer audit),line 44; 
+native/prism_core.py,WRAP_TACKLE_DISTANCE_M,2.2,yes,decision weight (EP currency / designer audit),line 45; native/prism_core.py:defender
+native/prism_core.py,WRAP_TACKLE_VALUE,0.35,yes,decision weight (EP currency / designer audit),line 46; native/prism_core.py:defender
+native/read_handoff.py,PASSING_SHARE,0.25,yes,behavioral default (in-stride share),line 11; native/read_handoff.py:exchange_options native/read_handoff.py:stride_failure native/read_handoff.py:support
+native/read_handoff.py,APPROACH_EXTRA_S,1.0,yes,unclassified (C0),line 12; native/read_handoff.py:continue_run native/read_handoff.py:diagnosis native/read_handoff.py:support
+native/blitz_archery.py,ARROWS_PER_POSSESSION,5,yes,CANON rule value,line 15; native/rulebook/authorities.py:quota_limits
+native/blitz_archery.py,REGULATION_POINTS,5,yes,CANON rule value,line 16; native/rulebook/authorities.py:quota_limits
+native/blitz_archery.py,OVERTIME_POINTS,3,yes,CANON rule value,line 17; native/rulebook/authorities.py:quota_limits
+native/blitz_archery.py,CARRIER_COST,2,yes,CANON rule value,line 18; native/blitz_archery.py:choose native/blitz_archery.py:choose_groups native/rulebook/archery.py:freeze
+native/blitz_archery.py,OPPORTUNITIES_PER_POSSESSION,0.45,yes,decision weight (EP currency / designer audit),line 19; native/blitz_archery.py:shadow_price
+native/blitz_archery.py,PRIOR_POSSESSION_MS,11000,yes,decision weight (EP currency / designer audit),line 20; native/rulebook/archery.py:sync native/rulebook/port.py:view
+native/throw_speed.py,FLIGHT_TIME_S,0.4,yes,decision limit (designer audit),line 11; native/throw_speed.py:release_speed
+native/throw_speed.py,MIN_SPEED_MPS,10.0,yes,decision limit (designer audit),line 12; native/throw_speed.py:release_speed
+native/turnovers.py,LOST_POSSESSION_VALUE,0.0,yes,unclassified (C0),line 8; native/prism_core.py:carrier
+native/prism_motion.py,DODGE_GAIN,0.5,yes,rating-to-effect range (calibration),line 5; native/prism_motion.py:maneuver
+native/prism_motion.py,GRIP_SWITCH_RETENTION,0.75,yes,rating-to-effect range (calibration),line 6; native/port.py:__init__
+native/prism_motion.py,STIFF_ARM_IMPULSE_RANGE,0.5,yes,rating-to-effect range (calibration),line 7; native/rulebook/carrier_moves.py:stiff_arm
+native/prism_motion.py,TRUCK_DRIVE_RANGE,0.5,yes,rating-to-effect range (calibration),line 8; native/rulebook/carrier_moves.py:truck
+native/prism_motion.py,STRETCH_REACH_RANGE,0.18,yes,rating-to-effect range (calibration),line 9; native/prism_motion.py:stretch_maximum
+native/prism_motion.py,LATE_RESPONSE_RANGE,0.65,yes,rating-to-effect range (calibration),line 10; native/prism_motion.py:reflex_gain
+native/prism_motion.py,SPIN_SPEED_LOSS,0.2,yes,rating-to-effect range (calibration),line 11; native/prism_motion.py:maneuver
+native/prism_motion.py,HURDLE_JUMP_FRACTION,0.36,yes,rating-to-effect range (calibration),line 12; native/prism_motion.py:maneuver
+native/cognition_rb3.py,CLEARANCE_M,1.6,yes,decision weight (EP currency / designer audit),line 18; native/cognition_rb3.py:detour
+native/cognition_rb3.py,SIDESTEP_M,2.2,yes,decision weight (EP currency / designer audit),line 19; native/cognition_rb3.py:detour
+native/cognition_rb3.py,MARK_STANDOFF,0.7,yes,decision weight (EP currency / designer audit),line 56; native/cognition_rb3.py:_defender_zone native/cognition_rb3.py:_targets
+native/cognition_rb3.py,LEASH_STANDOFF,0.9,yes,decision weight (EP currency / designer audit),line 57; native/cognition_rb3.py:_targets
+native/cognition_rb3.py,REENTRY_BLOCK_MS,3000,yes,decision weight (EP currency / designer audit),line 58; native/cognition_rb3.py:defender_baseline
+native/cognition_rb3.py,HANDOFF_FASTER_MS,2.0,yes,decision weight (EP currency / designer audit),line 475; native/cognition_rb3.py:carrier_options
+native/cognition_rb3.py,HANDBACK_MS,2000,yes,decision weight (EP currency / designer audit),line 476; native/cognition_rb3.py:carrier_options native/read_handoff.py:exchange_failure native/read_handoff.py:screen
+native/cognition_rb3.py,KEEPER_CENTRE_FRAC,0.62,yes,ROLE-ONLY Keeper motor (BM-08),line 586; native/cognition_rb3.py:shot_plan
+native/cognition_rb3.py,KEEPER_HAND_FRAC,0.9,yes,ROLE-ONLY Keeper motor (BM-08),line 587; native/cognition_rb3.py:keeper_lateral_reach
+native/cognition_rb3.py,CARRY_APPROACH_M,30.0,yes,decision weight (EP currency / designer audit),line 649; native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,CARRY_CLEAR_M,5.0,yes,decision weight (EP currency / designer audit),line 650; native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,KEEPER_LANE_M,2.5,yes,ROLE-ONLY Keeper motor (BM-08),line 651; native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,ZONE_LIMIT_MS,5000,yes,CANON rule value,line 652; native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,ZONE_MARGIN_MS,500,yes,decision weight (EP currency / designer audit),line 653; native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,CARRY_SPEED_FRAC,0.8,yes,decision weight (EP currency / designer audit),line 654; native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,GOAL_AIM_INSET_M,1.0,yes,decision weight (EP currency / designer audit),line 655; native/cognition_rb3.py:_attacker_zone native/cognition_rb3.py:carrier_to_goal
+native/cognition_rb3.py,ZONE_LIMIT_MS_RULE,5000,yes,CANON rule value,line 696; native/cognition_rb3.py:_attacker_zone native/cognition_rb3.py:_defender_zone
+native/cognition_rb3.py,EXIT_MARGIN_S,1.5,yes,decision weight (EP currency / designer audit),line 697; native/cognition_rb3.py:_attacker_zone native/cognition_rb3.py:_defender_zone
+native/cognition_rb3.py,CLOSE_LEAVE_WINDOW_S,0.3,no,decision weight (EP currency / designer audit),line 698; 
+native/cognition_rb3.py,CLOSE_LEAVE_TIE_S,0.05,yes,decision weight (EP currency / designer audit),line 699; native/cognition_rb3.py:_defender_zone
+native/cognition_rb3.py,MARK_REASON_NEAR_M,5.0,yes,decision weight (EP currency / designer audit),line 700; native/cognition_rb3.py:_defender_zone
+native/cognition_rb3.py,EXIT_SPEED_FRAC,0.88,yes,decision weight (EP currency / designer audit),line 701; native/cognition_rb3.py:time_to_cover
+native/cognition_rb3.py,SUPPORT_DIST_M,8.0,yes,decision weight (EP currency / designer audit),line 702; native/cognition_rb3.py:_involved
+native/cognition_rb3.py,CARRIER_NEAR_BALL_M,1.8,yes,decision weight (EP currency / designer audit),line 703; native/cognition_rb3.py:_believed_carrier_xy
+native/cognition_rb3.py,SHOT_MIN_TIME_MS,500,yes,decision weight (EP currency / designer audit),line 704; native/cognition_rb3.py:_attacker_zone
+native/cognition_rb3.py,ARC_INSET_M,1.0,yes,decision weight (EP currency / designer audit),line 705; native/cognition_rb3.py:_arc_point native/cognition_rb3.py:_attacker_zone native/cognition_rb3.py:_defender_zone
+native/cognition_rb3.py,MARK_TRACK_AGE_MS,600,yes,decision weight (EP currency / designer audit),line 706; native/cognition_rb3.py:_defender_zone
+native/cognition_rb3.py,FINISH_CLOSE_DEPTH_M,10.0,no,decision weight (EP currency / designer audit),line 1050; 
+native/cognition_rb3.py,FINISH_LONG_RESERVE_M,0.34,no,decision weight (EP currency / designer audit),line 1052; 
+native/cognition_rb3.py,FINISH_CLOSE_RESERVE_M,0.18,no,decision weight (EP currency / designer audit),line 1053; 
+native/paired_policy.py,GRAVITY,9.81,yes,PHYSICS universal law,line 6; native/paired_policy.py:arrival_clearance
+native/paired_policy.py,REACTION_RELATIVE_SPEED_MPS,4.0,yes,unclassified (C0),line 7; native/paired_policy.py:fresh_ball_holder
+native/paired_policy.py,MIN_HOLD_HEIGHT_M,0.45,yes,unclassified (C0),line 8; native/paired_policy.py:fresh_ball_holder
+native/prism_registry.py,AVERAGE,0.7,yes,CANON (0.70 league average),line 32; native/cognition.py:owned_effect native/cognition.py:registry_rating native/nbl_roster.py:load_nbl_workbook
+native/restart_metric.py,OVERHEAD_MS,1500,yes,unclassified (C0),line 15; native/restart_metric.py:observe
+native/contact_layer.py,CONTACT_HORIZON_S,0.42,yes,decision weight (EP currency / designer audit),line 19; native/contact_layer.py:carrier_contact_options
+native/contact_layer.py,DODGE_MIN_ETA_S,0.15,yes,decision weight (EP currency / designer audit),line 20; native/contact_layer.py:carrier_contact_options
+native/contact_layer.py,DODGE_LATERAL_M,2.8,yes,decision weight (EP currency / designer audit),line 21; native/contact_layer.py:carrier_contact_options
+native/contact_layer.py,BRACE_LOAD_THRESH,0.55,no,decision weight (EP currency / designer audit),line 22; 
+native/contact_layer.py,DEFAULT_MASS_KG,226.0,yes,decision weight (EP currency / designer audit),line 23; native/contact_layer.py:_est_mass native/contact_layer.py:carrier_contact_options native/contact_layer.py:defender_block_shed_options
+native/contact_layer.py,DEFAULT_HEIGHT_M,2.39,yes,decision weight (EP currency / designer audit),line 24; native/contact_layer.py:_est_mass
+native/contact_layer.py,ENGAGE_RANGE_M,4.2,yes,decision weight (EP currency / designer audit),line 27; native/contact_layer.py:defender_carrier_contact_options
+native/contact_layer.py,HELP_NEAR_M,4.5,yes,decision weight (EP currency / designer audit),line 28; native/contact_layer.py:defender_carrier_contact_options
+native/contact_layer.py,SIDELINE_PIN_M,6.0,yes,decision weight (EP currency / designer audit),line 29; native/contact_layer.py:defender_carrier_contact_options
+native/contact_layer.py,HIT_STICK_MIN_CLOSING_MPS,4.0,yes,decision weight (EP currency / designer audit),line 30; native/contact_layer.py:defender_carrier_contact_options
+native/contact_layer.py,BLOCK_CONTEST_M,2.6,yes,decision weight (EP currency / designer audit),line 33; native/contact_layer.py:defender_block_shed_options
+native/contact_layer.py,SHED_OFFSET_M,2.2,yes,decision weight (EP currency / designer audit),line 34; native/contact_layer.py:defender_block_shed_options
+native/contact_layer.py,OFFBALL_CONTACT_M,1.65,yes,decision weight (EP currency / designer audit),line 37; native/contact_layer.py:offball_hand_options
+native/contact_layer.py,OFFBALL_CONTEST_M,1.85,yes,decision weight (EP currency / designer audit),line 38; native/contact_layer.py:offball_hand_options
+native/contact_layer.py,OFFBALL_BALL_CONTEST_M,5.0,yes,decision weight (EP currency / designer audit),line 39; native/contact_layer.py:offball_hand_options
+native/contact_layer.py,OFFBALL_OBSTRUCT_ALIGN,0.35,yes,decision weight (EP currency / designer audit),line 40; native/contact_layer.py:offball_hand_options
+native/contact_layer.py,OFFBALL_SEPARATE_M,2.4,yes,decision weight (EP currency / designer audit),line 41; native/contact_layer.py:offball_hand_options
+native/play_options.py,DIRECTIVE_VALUE,3.5,no,decision weight (EP currency / designer audit),line 13; 
+native/play_options.py,MAN_STANDOFF_M,2.0,no,decision weight (EP currency / designer audit),line 14; 
+native/play_options.py,MAN_HELP_M,5.0,no,decision weight (EP currency / designer audit),line 15; 
+native/play_options.py,ZONE_MARK_M,10.0,no,decision weight (EP currency / designer audit),line 16; 
+native/play_options.py,ZONE_HELP_M,12.5,no,decision weight (EP currency / designer audit),line 17; 
+native/play_options.py,LANE_THREAT_DEPTH_M,14.0,no,decision weight (EP currency / designer audit),line 20; 
+native/play_options.py,LANE_THREAT_WIDTH_M,8.0,no,decision weight (EP currency / designer audit),line 21; 
+native/play_options.py,LANE_READ_DEPTH_M,12.0,yes,decision weight (EP currency / designer audit),line 22; native/play_options.py:lane_reading_option
+native/play_options.py,LANE_WIDTH_WEIGHT,0.15,yes,decision weight (EP currency / designer audit),line 24; native/play_options.py:lane_reading_option
+native/play_options.py,LANE_CALLED_BONUS,0.35,yes,decision weight (EP currency / designer audit),line 25; native/play_options.py:lane_reading_option
+native/play_options.py,LANE_CORRIDOR_CAP_M,4.0,yes,decision weight (EP currency / designer audit),line 26; native/play_options.py:_corridor_clearance native/play_options.py:lane_reading_option
+native/play_options.py,QUICK_WINDOW_MS,1500,yes,decision limit (designer audit),line 29; native/play_options.py:quick_pass_option
+native/play_options.py,QUICK_MIN_OPEN_M,2.6,yes,decision weight (EP currency / designer audit),line 30; native/play_options.py:quick_pass_option
+native/play_options.py,QUICK_MAX_DIST_M,22.0,yes,decision limit (designer audit),line 31; native/play_options.py:quick_pass_option
+native/play_options.py,QUICK_MIN_CLEAR_M,1.35,yes,decision weight (EP currency / designer audit),line 32; native/play_options.py:quick_pass_option
+native/play_options.py,QUICK_TIMING_BONUS,0.65,yes,decision weight (EP currency / designer audit),line 33; native/play_options.py:quick_pass_option
+native/cognition_v3.py,TACKLE_COMMIT_M,6.0,no,decision weight (EP currency / designer audit),line 19; 
+native/cognition_v3.py,TACKLE_LEAD_S,0.5,no,decision weight (EP currency / designer audit),line 20; 
+native/cognition_v3.py,THREAT_HORIZON_S,0.9,no,decision weight (EP currency / designer audit),line 21; 
+native/cognition_v3.py,DODGE_MIN_S,0.3,no,decision weight (EP currency / designer audit),line 22; 
+native/cognition_v3.py,DODGE_STEP_M,6.0,no,decision weight (EP currency / designer audit),line 23; 
+native/cognition_v3.py,BRACE_LOAD,0.7,no,decision weight (EP currency / designer audit),line 24; 
+native/cognition_v3.py,TRACK_FRESH_MS,1000,yes,decision weight (EP currency / designer audit),line 25; native/cognition_v3.py:_taker native/cognition_v3.py:_throw_options
+native/cognition_v3.py,CLAIM_BACKOFF_MS_PER_M,25,yes,decision weight (EP currency / designer audit),line 26; native/cognition_v3.py:_claim
+native/cognition_v3.py,CLAIM_WIDEN_MS,600,yes,decision weight (EP currency / designer audit),line 27; native/cognition_v3.py:_claim
+native/cognition_v3.py,TOSS_CLEARANCE_M,3.0,yes,decision weight (EP currency / designer audit),line 32; native/cognition_v3.py:_stand native/cognition_v3.py:_taker
+native/cognition_v3.py,RELEASE_MS,250,yes,decision weight (EP currency / designer audit),line 33; native/cognition_v3.py:_taker
+native/edge_control.py,FIELD_M,100.0,yes,CANON rule value,line 7; native/edge_control.py:clamp_aim native/edge_control.py:lines native/edge_control.py:margin
+native/edge_control.py,MIN_AIM_MARGIN_M,2.0,yes,unclassified (C0),line 8; native/edge_control.py:clamp_aim
+native/edge_control.py,BRAKE_BUFFER_M,0.3,yes,unclassified (C0),line 9; native/edge_control.py:update
+native/edge_control.py,AIM_BUFFER_M,0.5,yes,unclassified (C0),line 10; native/edge_control.py:clamp_aim native/edge_control.py:margin
+native/edge_control.py,TURN_NEAR_LINE_M,12.0,yes,unclassified (C0),line 11; native/edge_control.py:update
+native/emergence/harness.py,FULL_PERIOD_S,600,no,unclassified (C0),line 18; 
+native/emergence/positioning.py,STEP,6.0,yes,unclassified (C0),line 9; native/emergence/positioning.py:choose_position
+native/rulebook/playbook.py,DURATION_MS,4000,no,unclassified (C0),line 7; 
+native/rulebook/playbook.py,QUICK_WINDOW_MS,1500,yes,decision limit (designer audit),line 8; native/play_options.py:quick_pass_option
+native/rulebook/playbook.py,VERT_STOP_M,21.0,yes,unclassified (C0),line 9; native/rulebook/formation.py:form
+native/rulebook/formation.py,FIELD_LENGTH,100.0,yes,CANON rule value,line 28; native/rulebook/formation.py:place
+native/rulebook/formation.py,SNAP_HOLD_M,5.0,yes,CANON rule value,line 32; native/rulebook/formation.py:hold_step native/rulebook/formation.py:snap_events
+native/rulebook/formation.py,LANE_MIN_HALF_WIDTH_M,2.0,yes,unclassified (C0),line 33; native/rulebook/formation.py:form
+native/rulebook/formation.py,LANE_EXTRA_M,1.0,yes,unclassified (C0),line 34; native/rulebook/formation.py:form
+native/rulebook/formation.py,LANE_BEYOND_RECEIVER_M,1.0,yes,unclassified (C0),line 35; native/rulebook/formation.py:form native/rulebook/formation.py:lane_intruder
+native/rulebook/formation.py,OFFENSE_BEHIND_M,1.0,yes,unclassified (C0),line 42; native/rulebook/formation.py:form native/rulebook/formation.py:required_spot
+native/rulebook/formation.py,DEFENSE_MARGIN_M,0.5,yes,unclassified (C0),line 43; native/rulebook/formation.py:form native/rulebook/formation.py:required_spot
+native/rulebook/formation.py,WATCHDOG_REPEATS,3,yes,unclassified (C0),line 44; native/rulebook/formation.py:form
+native/rulebook/ball_material.py,SUB_S,0.005,yes,unclassified (C0),line 14; native/rulebook/ball_material.py:fly native/rulebook/ball_material.py:miss
+native/rulebook/ball_material.py,ROLL_VZ_MPS,2.0,yes,unclassified (C0),line 15; native/rulebook/ball_material.py:fly
+native/rulebook/ball_material.py,G,9.81,yes,PHYSICS universal law,line 16; native/rulebook/ball_material.py:fly native/rulebook/ball_material.py:launch_for
+native/rulebook/carrier_moves.py,STRETCH_MS,200,yes,unclassified (C0),line 9; native/rulebook/carrier_moves.py:extension
+native/rulebook/carrier_moves.py,REACH_FRACTION,0.9,yes,unclassified (C0),line 10; native/rulebook/carrier_moves.py:extension native/rulebook/carrier_moves.py:strip_multiplier
+native/rulebook/carrier_moves.py,LEAD_MARGIN_M,1.0,yes,unclassified (C0),line 11; native/rulebook/carrier_moves.py:submit
+native/rulebook/plays.py,MARGIN_M,1.0,no,unclassified (C0),line 15; 
+native/rulebook/plays.py,JET_RECEIVER_OFFSET_M,1.0,yes,unclassified (C0),line 16; native/rulebook/formation.py:form
+native/rulebook/plays.py,JET_LANE_BUFFER_M,0.5,yes,unclassified (C0),line 17; native/rulebook/formation.py:form
+native/rulebook/plays.py,JET_STAGING_TOLERANCE_M,0.2,no,unclassified (C0),line 18; 
+native/rulebook/plays.py,JET_RELEASE_TOLERANCE_M,0.06,no,unclassified (C0),line 19; 
+native/rulebook/plays.py,JET_TIMING_WINDOW_M,4.0,no,unclassified (C0),line 20; 
+native/rulebook/plays.py,JET_TIMING_STEP_MS,10,no,unclassified (C0),line 21; 
+native/rulebook/plays.py,JET_TOSS_LIMIT_S,0.35,yes,unclassified (C0),line 22; native/port.py:ball_motor
+native/rulebook/plays.py,JET_TOSS_AIM_S,0.24,no,unclassified (C0),line 23; 
+native/rulebook/plays.py,JET_CLEARANCE_PAD_S,0.12,no,unclassified (C0),line 24; 
+native/rulebook/plays.py,JET_RUN_THROUGH_M,2.5,no,unclassified (C0),line 25; 
+native/rulebook/plays.py,LANE_WIDTH_M,4.0,yes,unclassified (C0),line 30; native/rulebook/formation.py:form
+native/rulebook/plays.py,LANE_LEAD_DEPTH_M,10.0,no,unclassified (C0),line 31; 
+native/rulebook/adaptive.py,N0,5,no,unclassified (C0),line 17; 
+native/rulebook/adaptive.py,MIX_WEIGHT,2,no,unclassified (C0),line 18; 
+native/rulebook/fatigue_rotation.py,FIELD_RECOVERY,0.00035,yes,fatigue valve calibration (canon structure),line 7; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:reserve_after
+native/rulebook/fatigue_rotation.py,SPRINT_DRAIN,0.0054,yes,fatigue valve calibration (canon structure),line 8; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:reserve_after
+native/rulebook/fatigue_rotation.py,BENCH_RECOVERY,0.0016,yes,fatigue valve calibration (canon structure),line 9; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:reserve_after
+native/rulebook/fatigue_rotation.py,NEUTRAL_EFFORT,0.5,yes,fatigue valve calibration (canon structure),line 10; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:reserve_after
+native/rulebook/fatigue_rotation.py,EFFORT_EXPONENT,0.3,yes,fatigue valve calibration (canon structure),line 11; native/rulebook/fatigue_rotation.py:advance native/rulebook/fatigue_rotation.py:parameters
+native/rulebook/fatigue_rotation.py,STAMINA_SENSITIVITY,0.3,yes,fatigue valve calibration (canon structure),line 12; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:reserve_after
+native/rulebook/fatigue_rotation.py,STAMINA_RATE_RANGE,0.65,yes,fatigue valve calibration (canon structure),line 13; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:reserve_after
+native/rulebook/fatigue_rotation.py,PHYSICAL_LOSS,0.4,yes,fatigue valve calibration (canon structure),line 14; native/rulebook/fatigue_rotation.py:apply_output native/rulebook/fatigue_rotation.py:parameters
+native/rulebook/fatigue_rotation.py,TECHNIQUE_LOSS,0.3,yes,fatigue valve calibration (canon structure),line 15; native/rulebook/fatigue_rotation.py:parameters native/rulebook/fatigue_rotation.py:technique
+native/rulebook/fatigue_rotation.py,OUTPUT_UPDATE_MS,500,yes,unclassified (C0),line 16; native/rulebook/fatigue_rotation.py:advance native/rulebook/fatigue_rotation.py:parameters
+native/rulebook/fatigue_rotation.py,REST_THRESHOLD,0.6,yes,CANON (0.6 / 0.75),line 17; native/rulebook/fatigue_rotation.py:advance native/rulebook/fatigue_rotation.py:parameters native/rulebook/planned_rotation.py:needs_rest
+native/rulebook/fatigue_rotation.py,RETURN_THRESHOLD,0.75,yes,CANON (0.6 / 0.75),line 18; native/rulebook/fatigue_rotation.py:choose native/rulebook/fatigue_rotation.py:parameters native/rulebook/planned_rotation.py:rotate
+native/rulebook/fatigue_rotation.py,PLANNED_RATE_SCALE,0.52,yes,fatigue valve calibration (canon structure),line 20; native/rulebook/fatigue_rotation.py:parameters
+native/rulebook/handoff_block.py,HANDOFF_MS,150,yes,unclassified (C0),line 13; native/rulebook/handoff_block.py:handoff_delay_ms
+native/rulebook/handoff_block.py,CONTACT_EPS_M,1e-06,yes,unclassified (C0),line 18; native/rulebook/handoff_block.py:relationship
+native/rulebook/handoff_block.py,APPROACH_OVERLAP_M,0.08,yes,unclassified (C0),line 19; native/rulebook/handoff_block.py:update_blocks
+native/rulebook/handoff_block.py,PUSH_FORCE_N_PER_KG,35.0,yes,"CANON (35 N/kg, Oct 28)",line 24; native/rulebook/handoff_block.py:push_force_n
+native/rulebook/handoff_block.py,SUSTAINED_REACH_SLACK_M,0.45,yes,unclassified (C0),line 25; native/rulebook/handoff_block.py:relationship
+native/rulebook/handoff_block.py,SUSTAINED_HOLD_SLACK_M,0.75,yes,unclassified (C0),line 26; native/rulebook/handoff_block.py:relationship
+native/rulebook/handoff_block.py,SUSTAINED_MIN_LEVERAGE,0.2,yes,unclassified (C0),line 27; native/rulebook/handoff_block.py:relationship
+native/rulebook/handoff_block.py,SUSTAINED_FULL_LEVERAGE,0.72,yes,unclassified (C0),line 28; native/rulebook/handoff_block.py:relationship
+native/rulebook/handoff_block.py,SUSTAINED_MAX_MS,2500,yes,unclassified (C0),line 29; native/rulebook/handoff_block.py:current
+native/rulebook/handoff_block.py,STALEMATE_LOW_RATIO,0.42,yes,unclassified (C0),line 30; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,STALEMATE_HIGH_RATIO,0.56,yes,unclassified (C0),line 31; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,STALEMATE_DAMP_PER_S,14.0,yes,unclassified (C0),line 32; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,DOUBLE_TEAM_CAP,1.85,yes,unclassified (C0),line 33; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,DRIVE_BACK_EVENT_M,0.5,yes,unclassified (C0),line 34; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,MIRROR_WINDOW_S,0.24,yes,unclassified (C0),line 35; native/rulebook/handoff_block.py:defender_shed_speed_mps native/rulebook/handoff_block.py:mirror_speed_mps
+native/rulebook/handoff_block.py,SHED_CLEARANCE_FRAC,0.55,yes,unclassified (C0),line 36; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,SHED_BURST_MPS,3.0,yes,HUMAN-SCALE contact threshold (FN-02),line 37; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,BALANCE_SHOVE_ACCEL,8.5,yes,HUMAN-SCALE contact threshold (FN-02),line 39; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,BALANCE_SHOVE_RATE,0.55,yes,unclassified (C0),line 40; native/rulebook/handoff_block.py:_drive_sustained
+native/rulebook/handoff_block.py,OFFBALL_PUSH_RANGE_M,2.0,yes,unclassified (C0),line 43; native/rulebook/handoff_block.py:resolve_contact_layer
+native/rulebook/handoff_block.py,OFFBALL_COOLDOWN_MS,850,yes,unclassified (C0),line 44; native/rulebook/handoff_block.py:resolve_contact_layer
+native/rulebook/handoff_block.py,OFFBALL_PUSH_IMPULSE_S,0.09,yes,unclassified (C0),line 45; native/rulebook/handoff_block.py:resolve_contact_layer
+native/rulebook/handoff_block.py,OFFBALL_STAB_IMPULSE_S,0.05,yes,unclassified (C0),line 46; native/rulebook/handoff_block.py:resolve_contact_layer
+native/rulebook/handoff_block.py,HIT_STICK_RANGE_M,2.0,yes,unclassified (C0),line 47; native/rulebook/handoff_block.py:resolve_contact_layer
+native/rulebook/handoff_block.py,HIT_STICK_LOAD_SCALE,0.11,yes,unclassified (C0),line 48; native/rulebook/handoff_block.py:resolve_contact_layer
+native/evidence/rb36/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb311/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb35/tools/soak_driver2.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb312/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb310/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb38/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb320/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb39/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb313/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb34/tools/soak_driver2.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb321/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb33/tools/soak_driver2.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb319/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb314/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+native/evidence/rb315/tools/soak_driver3.py,CAP_STEPS,200000,no,unclassified (C0),line 26; 
+b1/runtime.py,MAX_MOVING_RELEASE_CORRECTION_DEG,60.0,no,unclassified (C0),line 23; 
+native config FINAL5,version,native-rb/3,config,,native/rulebook/config.py
+native config FINAL5,profile,native-rb,config,,native/rulebook/config.py
+native config FINAL5,periods,4,config,,native/rulebook/config.py
+native config FINAL5,period_seconds,600,config,,native/rulebook/config.py
+native config FINAL5,overtime_seconds,300,config,,native/rulebook/config.py
+native config FINAL5,play_clock_ms,30000,config,,native/rulebook/config.py
+native config FINAL5,goal_radius,3.0,config,,native/rulebook/config.py
+native config FINAL5,goal_depth,3.0,config,,native/rulebook/config.py
+native config FINAL5,zone_radius,20.0,config,,native/rulebook/config.py
+native config FINAL5,platform_height,5.0,config,,native/rulebook/config.py
+native config FINAL5,platform_setback,5.0,config,,native/rulebook/config.py
+native config FINAL5,marking_distance,5.0,config,,native/rulebook/config.py
+native config FINAL5,arrows,15,config,,native/rulebook/config.py
+native config FINAL5,freezes,5,config,,native/rulebook/config.py
+native config FINAL5,freeze_ms,5000,config,,native/rulebook/config.py
+native config FINAL5,immunity_ms,10000,config,,native/rulebook/config.py
+native config FINAL5,direct_ms,500,config,,native/rulebook/config.py
+native config FINAL5,dead_stall_limit_ms,120000,config,,native/rulebook/config.py
+native config FINAL5,dt_ms,100,config,,native/rulebook/config.py
+native config FINAL5,sense_ms,100,config,,native/rulebook/config.py
+native config FINAL5,decision_ms,300,config,,native/rulebook/config.py
+native config FINAL5,latency_ms,200,config,,native/rulebook/config.py
+native config FINAL5,ratings,0.7,config,,native/rulebook/config.py
+native config FINAL5,catch_model,CATCH_V2-energy-placeholder,config,,native/rulebook/config.py
+native config FINAL5,hand_fight,intent-gated-placeholder,config,,native/rulebook/config.py
+native config FINAL5,throw_model,THROW_SPLIT-primitive,config,,native/rulebook/config.py
+native config FINAL5,m2,null,config,,native/rulebook/config.py
+native config FINAL5,field_roster_limit,12,config,,native/rulebook/config.py
+native config FINAL5,scoring,banded,config,,native/rulebook/config.py
+native config FINAL5,carry_points,7,config,,native/rulebook/config.py
+native config FINAL5,full_award_points,3,config,,native/rulebook/config.py
+native config FINAL5,own_goal_points,2,config,,native/rulebook/config.py
+native config FINAL5,arrow_speed,250.0,config,,native/rulebook/config.py
+native config FINAL5,sudden_break_ms,60000,config,,native/rulebook/config.py
+native config FINAL5,timeout_ms,45000,config,,native/rulebook/config.py
+native config FINAL5,review_tolerance_m,0.05,config,,native/rulebook/config.py
+native config FINAL5,mapping_version,attr-map/2,config,,native/rulebook/config.py
+native config FINAL5,thaw_contact_buffer_ms,1000,config,,native/rulebook/config.py
+native config FINAL5,zone_residence_ms,5000,config,,native/rulebook/config.py
+native config FINAL5,zone_marked_distance_m,5.0,config,,native/rulebook/config.py
+native config FINAL5,defender_mark_distance_m,5.0,config,,native/rulebook/config.py
+native config FINAL5,defender_ball_leash_m,25.0,config,,native/rulebook/config.py
+native config FINAL5,carry_release_radius_m,3.0,config,,native/rulebook/config.py
+native config FINAL5,rb319_parts,A1A2A3A4,config,,native/rulebook/config.py
+native config FINAL5,rb321_ball_drag_k,0.0005,config,,native/rulebook/config.py
+native config FINAL5,rb321_ball_bounce_h,0.44,config,,native/rulebook/config.py
+native config FINAL5,rb321_ball_restitution,0.6,config,,native/rulebook/config.py
+native config FINAL5,rb321_ball_roll_decel,3.0,config,,native/rulebook/config.py
+native config FINAL5,rb322_technical_source,explicit,config,,native/rulebook/config.py
+native config FINAL5,rb322_physical_source,roster,config,,native/rulebook/config.py
+native config FINAL5,individuation,individuation/2,config,,native/rulebook/config.py
+native config FINAL5,rotation_rhythm,PLANNED,config,,native/rulebook/config.py
+native config FINAL5,planned_rate_scale,0.58,config,,native/rulebook/config.py
+native config FINAL5,tackles_per_possession,3,config,,native/rulebook/config.py
+native config FINAL5,archer_budget,period,config,,native/rulebook/config.py
+native config FINAL5,traction_scale,1.0,config,,native/rulebook/config.py

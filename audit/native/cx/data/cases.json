@@ -1,0 +1,27 @@
+{
+ "expiry": [
+  [
+   "ground"
+  ],
+  {
+   "A": 0,
+   "B": 0
+  }
+ ],
+ "live": [
+  [
+   "bounced",
+   "goal"
+  ],
+  {
+   "A": 2,
+   "B": 0
+  }
+ ],
+ "tall": [
+  [
+   false,
+   true
+  ]
+ ]
+}
