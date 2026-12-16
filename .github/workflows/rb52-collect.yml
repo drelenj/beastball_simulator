@@ -14,30 +14,37 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49694130943
-          pattern: pins-*
+          run-id: 49695088146
+          pattern: lab-*
           merge-multiple: true
-          path: audit/native/atlas52/pins
+          path: audit/native/atlas52/lab
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49694467810
-          pattern: shot-*
+          run-id: 49698056213
+          pattern: eyes-*
           merge-multiple: true
-          path: audit/native/atlas52/witness
+          path: audit/native/atlas52/sight
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49694829223
-          pattern: held-*
+          run-id: 49695905880
+          pattern: suite-*
           merge-multiple: true
-          path: audit/native/atlas52/heldout
+          path: audit/native/atlas52/suite
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49698198901
+          pattern: heading-*
+          merge-multiple: true
+          path: audit/native/atlas52/heading
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          test $(ls audit/native/atlas52/pins/*.json | wc -l) = 40
-          test $(ls audit/native/atlas52/witness/*.gz | wc -l) = 6
-          test $(ls audit/native/atlas52/heldout/*.gz | wc -l) = 8
-          git add -f audit/native/atlas52/pins audit/native/atlas52/witness audit/native/atlas52/heldout
+          test $(ls audit/native/atlas52/lab/*.gz | wc -l) = 80
+          test $(ls audit/native/atlas52/sight/*.gz | wc -l) = 6
+          test -f audit/native/atlas52/suite/suite.txt
+          git add -f audit/native/atlas52/lab audit/native/atlas52/sight audit/native/atlas52/suite audit/native/atlas52/heading
           git commit -m "Collect RB-3.52 records from matched runs"
           git push origin HEAD:refs/heads/codex/rb-3-52
