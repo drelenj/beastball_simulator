@@ -134,16 +134,22 @@ class Lab:
         s.players = {k.id: k}
         self.initial = deepcopy(p.m.e.possession)
 
-    def trial(self, origin, v, seed, start, prototype, verbose=False):
+    def trial(
+        self, origin, v, seed, start, prototype, verbose=False, *, returning=False
+    ):
         p = self.p
         m = p.m
         m.e.possession = deepcopy(self.initial)
         s = m.s
         k = copy(self.k)
+        # Stress test: retain the heading of a prior run back towards the line.
+        # A deliberate turn to face the field at set recovers baseline exactly.
+        if returning:
+            k.facing = (-1.0, 0.0)
         s.players[k.id] = k
         x, y, _ = origin
         d = hypot(x, y - 50)
-        depth = min(4.0, max(1.0, 0.25 * d))
+        depth = min(4.0, max(1.0, 0.25 * (x if d <= 40 else d)))
         k.x, k.y = (
             (depth, 50 + (y - 50) * depth / (max(1, x) if d <= 40 else d))
             if start == "position"
@@ -239,7 +245,7 @@ class Lab:
             s.now += ms
         return "stopped", False
 
-    def cell(self, j, n=200, verbose=False):
+    def cell(self, j, n=200, verbose=False, *, returning=False):
         power, accuracy, d, angle, fraction, level, start = GRID[j]
         y = d * 0.4 if angle == "wide" else 0.0
         origin = (sqrt(d * d - y * y), 50 + y, self.z)
@@ -251,7 +257,7 @@ class Lab:
             else bm.launch_for(origin, (0, 50, z), speed, self.P)
         )
         result = {}
-        for arm in ARMS:
+        for arm in ("returning",) if returning else ARMS:
             counts = Counter()
             if sol:
                 for i in range(n):
@@ -259,7 +265,13 @@ class Lab:
                     v = delivery(sol[0], accuracy, self.touch, seed, arm == "pitch")
                     on = hit((*origin, *v), self.P, self.radius)
                     reason, goal = self.trial(
-                        origin, v, seed, start, arm == "course", verbose
+                        origin,
+                        v,
+                        seed,
+                        start,
+                        arm == "course",
+                        verbose,
+                        returning=returning,
                     )
                     counts[reason] += 1
                     counts["target"] += on
@@ -274,14 +286,14 @@ class Lab:
         return result
 
 
-def shard(idx, count, n=200):
+def shard(idx, count, n=200, returning=0):
     l = Lab()
     start = time.monotonic()
     rows = {}
     for j in range(idx, len(GRID), count):
-        rows[j] = l.cell(j, n)
+        rows[j] = l.cell(j, n, returning=returning)
         print(idx, j, round(time.monotonic() - start, 2), flush=True)
-    save(ROOT / "lab" / f"{idx}.gz", rows)
+    save(ROOT / ("heading" if returning else "lab") / f"{idx}.gz", rows)
 
 
 if __name__ == "__main__":
