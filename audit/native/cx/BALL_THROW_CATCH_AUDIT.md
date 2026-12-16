@@ -39,8 +39,8 @@ In the shot flight phase the ball's first ground contact ends the free flight (`
 ### BT-09 Bounce pass fixed at two-thirds (record)
 The bounce point is always two-thirds of the way to the receiver (`prism_core.py:210`), using the ball material's bounce (horizontal kept 0.44, restitution 0.6). CX: the bounce point is a chosen parameter (BT-01).
 
-### BT-10 Dribble is only a fallback (record)
-A dribble is chosen only when a carrier sees no teammate, aimed 5 m ahead (`cognition.py:845–847`). Canon allows one dribble per possession (Nov 14). CX: a menu option like any other, valued in the same currency.
+### BT-10 Dribble must be removed (owner ruling)
+**Owner ruling (16 Dec 2026): players cannot dribble; the dribble is ruled out of the sport** (supersedes the one-dribble rule of Nov 3 and Nov 14 in the lead's records; this also settles the designer audit's canon question #54). The engine still carries it: the `dribble` intent and target (`native/cognition.py:102, 845–847`, chosen when a carrier sees no teammate, aimed 5 m ahead), release handling and aim height (`native/port.py:427, 567, 594, 711, 757`), the one-dribble rule and second-dribble foul (`native/rules.py:28, 100, 156, 172–199, 371`; `native/rulebook/period_start.py:69`), and the self-recatch exception `dribble_replay` in the patched kernel (`catch_contacts`, `advance_ball`). CX: no dribble anywhere; a carrier may not recover his own release except as the rules otherwise allow.
 
 ### BT-11 Ball flight model (record; ruled)
 Quadratic drag k 0.0005 /m, bounce horizontal kept 0.44, restitution 0.6, roll deceleration 3 m/s², 2 m/s roll threshold, 5 ms substeps (`ball_material.py`): a fictional material set by the lead under an owner ruling (21 Nov). Every forecast uses the same model, so athletes' predictions are exact given what they perceive; their error comes from perception (PM-01). No spin, as canon. Ball mass and size: owner ruling (16 Dec) to be set by a throw lab (FN-04).
