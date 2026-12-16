@@ -1,0 +1,48 @@
+{
+ "config_digest": "19c069e3024005f14adcc85e66f46834c011128c5022440e11131ee3fcf753ea",
+ "decisions": 254227,
+ "name": "FINAL5_K10",
+ "score": {
+  "A": 68,
+  "B": 141
+ },
+ "seed": 1,
+ "state_hash": "4d47381c1ed98553460f87b62c6a62853053a96217729af9ede900e76866a473",
+ "steps": 31121,
+ "switches": [
+  "blitz_freeze_budget",
+  "blitz_release_budget",
+  "blitz_impact_cost",
+  "blitz_team_immunity",
+  "blitz_draw_limit",
+  "blitz_arrow_lead",
+  "blitz_shadow_price",
+  "blitz_archery_agents",
+  "blitz_period_refund",
+  "blitz_stretch_crossing",
+  "blitz_recovery_aim",
+  "sustained_block",
+  "lane_plays",
+  "lane_reading",
+  "quick_game",
+  "contact_layer",
+  "read_handoff",
+  "read_staging_stride"
+ ],
+ "tags": [
+  "airborne",
+  "carried",
+  "contact",
+  "dead",
+  "freeze",
+  "live",
+  "loose",
+  "passed",
+  "scrim",
+  "shot",
+  "snap40",
+  "toss"
+ ],
+ "trace_hash": "52ff11dcb30ae42eef859397cb3e7958b19eb9d909eaa9e5728296154d6b98b2",
+ "wall": 349.575947828
+}

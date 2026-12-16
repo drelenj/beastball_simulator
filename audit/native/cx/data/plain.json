@@ -1,0 +1,12 @@
+{
+ "config_digest": "19c069e3024005f14adcc85e66f46834c011128c5022440e11131ee3fcf753ea",
+ "decisions": 254227,
+ "score": {
+  "A": 68,
+  "B": 141
+ },
+ "state_hash": "4d47381c1ed98553460f87b62c6a62853053a96217729af9ede900e76866a473",
+ "steps": 31121,
+ "trace_hash": "52ff11dcb30ae42eef859397cb3e7958b19eb9d909eaa9e5728296154d6b98b2",
+ "wall": 245.782869308
+}
