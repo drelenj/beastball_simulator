@@ -13,6 +13,7 @@ from b1.emergence_intents import BallCourseBelief, AthleteBody, plan_keeper_moto
 from . import cognition as C
 from .config import NativeConfig, is_v3, is_attr
 from . import individuation as IND
+from . import gaze
 from .roster import INERT_RATINGS, engine_order, mapped_values, max_throw_speed, throw_error_base_deg, sensor_noise_scale
 from . import prism_registry as PRISM
 from .prism_registry import NEW_RATINGS
@@ -164,7 +165,7 @@ class NativePort:
         self.arrow_speed=cfg.arrow_speed if self.v3 else 29. # ATTR and v0/3 are fixed/derived in config; v0/2 retained
         self.pending,self.move,self.feedback={}, {}, {}
         self.outcomes=[];self.intents=[];self.decisions=Counter();self.admissions=Counter()
-        self.frames={};self.memory={};self.history={};self.gaze={};self.next_frame={};self.course_beliefs={}
+        self.frames={};self.memory={};self.history={};self.gaze={};self.voluntary_gaze="gaze" in getattr(cfg,"rb333",());self.next_frame={};self.course_beliefs={}
         self.streams={pid:random.Random(f'native/sensor/{seed}/{pid}') for pid in m.s.players}
         self.communication=TeamTransport(seed,{p.id:p.team for p in m.s.players.values()},DeliveryModel()) if plumbing else None
         from .emergence.params import DEFAULT
@@ -307,7 +308,7 @@ class NativePort:
             p=s.players[pid];rng=self.streams[pid]
             tracks=[];course=None
             entities=raw_entities
-            facing=math.atan2(p.facing[1],p.facing[0])
+            facing=self.gaze[pid].angle if self.voluntary_gaze and pid in self.gaze else math.atan2(p.facing[1],p.facing[0])
             # PLACEHOLDER sensor: bounded field cone + body-cylinder occlusion;
             # platform vision has no occlusion; positions noisy, velocities from own reads.
             individual = p.native_individual if self.individuation else None
@@ -473,6 +474,8 @@ class NativePort:
                     own_hold_target=next((t for (a,t),h in sorted(holds.items()) if a==p.id),None))
 
     def submit(self,intent):
+        if self.voluntary_gaze and intent.decided_ms == self.m.s.now and intent.athlete in self.m.s.players:
+            gaze.request(self, intent)
         admission=self._submit_intent(intent)
         self.trace.update(digest([intent.intent_id,admission['status'],admission.get('reason')]).encode())
         self.admissions[admission['status']]+=1
@@ -737,6 +740,9 @@ class NativePort:
                     yaw=math.radians(m.rng['ball'].uniform(-math.sqrt(3)*sd,math.sqrt(3)*sd))
                 else:yaw=m.rng['ball'].gauss(0,math.radians((1-.7)*3))
                 vx,vy,vz=new;new=(vx*math.cos(yaw)-vy*math.sin(yaw),vx*math.sin(yaw)+vy*math.cos(yaw),vz)
+                if i.kind in ('pass','shoot') and 'pitch_error' in getattr(self.config,'rb333',()):
+                    half = math.sqrt(3)*p.native_throw_error_base_deg*release_speed/67.
+                    new = IND.pitch_velocity(new, m.rng['ball'].uniform(-half,half))
                 if i.technique == 'jet_toss':
                     from .rulebook.ball_material import path
                     from .rulebook.plays import JET_TOSS_LIMIT_S
@@ -863,6 +869,7 @@ class NativePort:
     def step(self):
         m,s,e=self.m,self.m.s,self.m.e;P=self.types.Phase
         before_live=s.live_ms
+        gaze_start=s.now
         previous_carrier=s.ball.carrier
         previous_xy=(s.players[previous_carrier].x,s.players[previous_carrier].y) if previous_carrier else (s.ball.x,s.ball.y)
         if s.phase==P.FINAL:return
@@ -901,6 +908,8 @@ class NativePort:
                 span = min(span,self.reaction_clock.next_deadline(s.now)-s.now)
             m.c3_step(span,self.move.copy());m.step_count+=1;m.record()
         if s.phase==P.FINAL:return
+        if self.voluntary_gaze:
+            gaze.advance(self,gaze_start)
         m.c4c_land_due()
         self.fill_cover();e.native_sync()
         self.rules=e.possession

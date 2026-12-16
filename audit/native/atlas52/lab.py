@@ -108,10 +108,12 @@ def high_arc(origin, speed, material):
 
 
 class Lab:
+    extra_switches = ()
+
     def __init__(self):
         self.p = p = (
             build(
-                1, switches=(*CONTACT_SWITCHES, "read_handoff", "read_staging_stride")
+                1, switches=(*CONTACT_SWITCHES, "read_handoff", "read_staging_stride", *self.extra_switches)
             )
             .create(record=False)
             .port
@@ -179,6 +181,8 @@ class Lab:
             cache.clear()
         p.capture(START - self.lat, [k.id])
         p.capture(START, [k.id])
+        if p.voluntary_gaze:
+            self.start_eye(p, k, d)
         next_dec = next_sample = START + 100
         formed = launched = False
         prev = START
@@ -188,6 +192,8 @@ class Lab:
             if now >= next_sample:
                 p.capture(now, [k.id])
                 c = p.frames[k.id][-1].ball_course
+                if p.voluntary_gaze and self.long:
+                    self.sighting(c, b)
                 if c:
                     intervals[now] = (now - prev) * 0.001
                     prev = now
@@ -202,6 +208,8 @@ class Lab:
                     view = replace(view, ball_course=c)
                     belief = replace(belief, ball_course=c)
                 intent, _ = cognition.decide(view, belief)
+                if p.voluntary_gaze:
+                    self.watch(p, intent, c)
                 p.keeper_intents[k.id] = intent
                 k.native_keeper_course_ms = c.captured_ms if c else None
                 formed |= getattr(intent.auxiliary, "kind", intent.kind) == "save"
@@ -228,7 +236,12 @@ class Lab:
                 reason = s.restart.reason
                 self.__init__()
                 return reason, False
+            if p.voluntary_gaze:
+                self.update_eye(p, now, ms)
+                before = b.x, b.y, b.z
             events = m.advance_ball(ms, old)
+            if p.voluntary_gaze and self.long:
+                self.passage(now, ms, k, old[k.id], before, (b.x, b.y, b.z))
             if b.z <= b.radius and not hypot(b.vx, b.vy):
                 return "stopped", False
             if events:

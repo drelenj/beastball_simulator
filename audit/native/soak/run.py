@@ -60,6 +60,8 @@ CONFIGS.update({
         flags if "read_staging_stride" in flags else (*flags, "read_staging_stride")
     for name, flags in CONFIGS.items() if name.startswith("FINAL4")
 })
+CONFIGS["FINAL5_K10_PC7R_GZ"] = (*CONFIGS["FINAL5_K10_PC7R"], "gaze")
+CONFIGS["FINAL5_K10_PC7R_GZP"] = (*CONFIGS["FINAL5_K10_PC7R_GZ"], "pitch_error")
 HISTORICAL_PREFLIGHT = {  # Garvian Guardians vs Ala Apex, seed 1
     'E1': ({'A': 89, 'B': 96}, '8145286b995dde65d454364b307051c94f65fba461a984e6818681837932e0c5'),
     'FINAL2': ({'A': 57, 'B': 117}, '06cf5d64f966b8f96843b039a9a6bc4b38ba6a0616d3e4620107488122816c13')}

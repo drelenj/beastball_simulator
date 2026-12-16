@@ -667,7 +667,11 @@ def decide(view, belief, *, learned_values=None):
     if view.cognition == 'native-rb/3':
         if view.core_entropy is not None:
             from . import prism_core
-            return prism_core.decide(view, belief, learned_values=learned_values)
+            intent, record = prism_core.decide(view, belief, learned_values=learned_values)
+            if 'gaze' in getattr(view,'paired_fixes',()) and view.role != 'archer':
+                from .gaze import attend
+                intent = attend(view,belief,intent)
+            return intent, record
         from . import cognition_v3, cognition_rb3
         if view.registry_ratings:
             view = replace(view, prism_agent=PRISM.select_agent(view, belief, registry_rating))

@@ -47,6 +47,18 @@ def delivery_velocity(velocity, touch, draw):
     return (vx / h * cos(pitch) * speed, vy / h * cos(pitch) * speed, sin(pitch) * speed)
 
 
+def pitch_velocity(velocity, error_deg):
+    """Independent angular error after Touch and yaw, conserving speed."""
+    vx, vy, vz = velocity
+    h = hypot(vx, vy)
+    if not h:
+        return velocity
+    pitch = atan2(vz, h) + radians(error_deg)
+    speed = hypot(h, vz)
+    scale = speed * cos(pitch) / h
+    return vx * scale, vy * scale, speed * sin(pitch)
+
+
 def yaw_velocity(velocity, error_deg):
     vx, vy, vz = velocity
     error = radians(error_deg)
