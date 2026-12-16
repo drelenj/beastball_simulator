@@ -1,0 +1,2295 @@
+{
+ "acceleration": {
+  "ran": {
+   "native/config.py": [
+    "<module>:53"
+   ],
+   "native/read_handoff.py": [
+    "approach:395",
+    "approach:397",
+    "approach:401",
+    "carry_view:118"
+   ],
+   "native/cognition_rb3.py": [
+    "time_to_cover:716"
+   ],
+   "native/paired_policy.py": [
+    "near_goal_routes:136"
+   ],
+   "native/restart_metric.py": [
+    "observe:54"
+   ],
+   "native/port.py": [
+    "attr_validate:92",
+    "body:46"
+   ],
+   "native/rulebook/formation.py": [
+    "form:300"
+   ],
+   "native/rulebook/port.py": [
+    "__init__:90"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "_drive_sustained:577",
+    "_drive_sustained:607"
+   ],
+   "b1/emergence_intents.py": [
+    "plan_keeper_motor:273",
+    "plan_keeper_motor:280",
+    "plan_keeper_motor:294"
+   ],
+   "core_src/match.py": [
+    "__init__:60",
+    "c3_desired:1263",
+    "c3_desired:1271",
+    "c3_move:1312",
+    "c3_move:1344",
+    "move_players:782",
+    "pocket_init:2611"
+   ],
+   "core_src/policies.py": [
+    "make_roster:55",
+    "make_roster:56",
+    "make_roster:57",
+    "make_roster:58",
+    "make_roster:63"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:172",
+    "probe:191",
+    "sweep:233"
+   ],
+   "native/ep_currency.py": [
+    "run:309"
+   ],
+   "native/rulebook/scoring_audit.py": [
+    "speeds:140"
+   ],
+   "native/rulebook/plays.py": [
+    "jet_ready:257"
+   ],
+   "native/evidence/rb312/zone_exit_scenario.py": [
+    "<module>:61",
+    "run:50"
+   ],
+   "b1/emergence_runtime.py": [
+    "_archer_controls:252",
+    "body_of:22"
+   ],
+   "core_src/match.py": [
+    "c4c2_engage_s:545",
+    "c4c2_engage_s:551",
+    "c4c_plan:425",
+    "pocket_cont:2732",
+    "pocket_receiver_position:2669",
+    "pocket_travel:2646",
+    "update_archers:815"
+   ],
+   "core_src/geometry.py": [
+    "intercept_xy:108"
+   ],
+   "core_src/policies.py": [
+    "targets:104"
+   ],
+   "core_src/engine.py": [
+    "exit_run:571",
+    "recovery_watch:532",
+    "resolve_timers:1712",
+    "zone_compliance_time:813",
+    "zone_compliance_time:818"
+   ],
+   "core_src/types.py": [
+    "validate:39"
+   ]
+  }
+ },
+ "agility": {
+  "ran": {
+   "native/port.py": [
+    "_submit_intent:562",
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/contact_layer.py": [
+    "archer_draw_response_options:185",
+    "carrier_contact_options:83",
+    "defender_block_shed_options:419",
+    "offball_hand_options:499"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:36"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "defender_shed_speed_mps:106",
+    "mirror_speed_mps:97"
+   ],
+   "core_src/match.py": [
+    "<module>:2570",
+    "__init__:61"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:56"
+   ],
+   "core_src/engine.py": [
+    "<lambda>:1373",
+    "<lambda>:1374",
+    "<lambda>:1383"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:169"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:14",
+    "_metric:36"
+   ],
+   "native/ep_currency.py": [
+    "contact_odds:279"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "agility  via .braking": {
+  "ran": {
+   "native/reaction_clock.py": [
+    "set_speed:8"
+   ],
+   "native/read_handoff.py": [
+    "approach:394",
+    "approach:402",
+    "carry_view:119"
+   ],
+   "native/turnovers.py": [
+    "boundary_risk:48"
+   ],
+   "native/cognition_rb3.py": [
+    "time_to_cover:723"
+   ],
+   "native/restart_metric.py": [
+    "observe:54"
+   ],
+   "native/port.py": [
+    "attr_validate:92",
+    "body:50"
+   ],
+   "native/edge_control.py": [
+    "target:164",
+    "update:95",
+    "view_aim:69"
+   ],
+   "native/rulebook/port.py": [
+    "__init__:90"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "advance:152"
+   ],
+   "core_src/match.py": [
+    "c3_desired:1210",
+    "c3_desired:1248",
+    "c3_driven:1826",
+    "c3_free:1387",
+    "c3_move:1312",
+    "c3_no_time:1856",
+    "c3_run:1472",
+    "move_players:746",
+    "move_players:763",
+    "move_players:770",
+    "move_players:773",
+    "move_players:775",
+    "move_players:782",
+    "move_players:786",
+    "pocket_init:2612"
+   ],
+   "core_src/policies.py": [
+    "make_roster:55",
+    "make_roster:56"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:171"
+   ],
+   "native/attr_sensitivity.py": [
+    "_metric:36"
+   ],
+   "native/paired_policy.py": [
+    "boundary_aim:188"
+   ],
+   "native/ladder.py": [
+    "clamp:51"
+   ],
+   "b1/emergence_runtime.py": [
+    "_archer_controls:248",
+    "_archer_controls:252",
+    "body_of:22"
+   ],
+   "core_src/match.py": [
+    "c4c2_engage_s:550",
+    "pocket_receiver_position:2666",
+    "pocket_receiver_position:2669",
+    "update_archers:814",
+    "update_archers:815"
+   ],
+   "core_src/geometry.py": [
+    "intercept_xy:140"
+   ],
+   "core_src/policies.py": [
+    "targets:104",
+    "targets:157"
+   ],
+   "core_src/engine.py": [
+    "exit_run:571",
+    "recovery_committed:496",
+    "zone_compliance_time:813"
+   ],
+   "core_src/types.py": [
+    "validate:39"
+   ]
+  }
+ },
+ "agility  via .turning": {
+  "ran": {
+   "native/edge_control.py": [
+    "update:95"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "defender_shed_speed_mps:105",
+    "mirror_speed_mps:96"
+   ],
+   "core_src/match.py": [
+    "c3_desired:1264",
+    "move_players:785",
+    "pocket_init:2613"
+   ],
+   "core_src/policies.py": [
+    "make_roster:55",
+    "make_roster:56",
+    "make_roster:57"
+   ]
+  },
+  "not_run": {
+   "native/attr_sensitivity.py": [
+    "_metric:36"
+   ],
+   "core_src/engine.py": [
+    "exit_run:571"
+   ]
+  }
+ },
+ "anticipation": {
+  "ran": {
+   "native/prism_core.py": [
+    "_decide:771",
+    "_decide:827",
+    "_decide:832"
+   ],
+   "native/turnovers.py": [
+    "planning_belief:33",
+    "projected:25"
+   ],
+   "native/cognition.py": [
+    "_base_decide:431",
+    "_base_decide:435",
+    "_base_decide:436",
+    "_base_decide:471",
+    "_base_decide:486",
+    "decide_v2:813"
+   ],
+   "native/cognition_rb3.py": [
+    "missed_ball_pursuit:539"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:116",
+    "probe:118",
+    "probe:119"
+   ],
+   "native/ep_currency.py": [
+    "uncertainty:141"
+   ]
+  }
+ },
+ "archery": {
+  "ran": {
+   "native/blitz_archery.py": [
+    "choose:106",
+    "choose:130",
+    "choose:144",
+    "choose_groups:75"
+   ],
+   "core_src/policies.py": [
+    "<module>:30"
+   ]
+  },
+  "not_run": {
+   "native/drill2_values.py": [
+    "read_corrections:82",
+    "score:62"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:67"
+   ]
+  }
+ },
+ "archery_accuracy": {
+  "ran": {
+   "native/blitz_archery.py": [
+    "bow_accuracy:42"
+   ],
+   "native/port.py": [
+    "_submit_intent:604",
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/rulebook/port.py": [
+    "view:392"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:37"
+   ],
+   "core_src/match.py": [
+    "<module>:2573",
+    "__init__:67"
+   ],
+   "core_src/policies.py": [
+    "make_roster:65",
+    "make_roster:69"
+   ],
+   "core_src/engine.py": [
+    "<lambda>:1296"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:209"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:18",
+    "_metric:49"
+   ],
+   "b1/matchport.py": [
+    "_archer_motor:456",
+    "_archer_motor:481"
+   ],
+   "core_src/match.py": [
+    "arrow_decisions:1000",
+    "arrow_decisions:1035",
+    "arrow_decisions:1041"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "awareness": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "capture:316",
+    "keeper_motor:799",
+    "uniform:116",
+    "uniform:123",
+    "uniform:127",
+    "view:430"
+   ],
+   "core_src/match.py": [
+    "<module>:2572",
+    "__init__:61",
+    "advance_ball:2154",
+    "c3_move:1301",
+    "catch_contacts:2243",
+    "move_players:757"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:59",
+    "make_roster:64"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:97"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:17",
+    "_metric:45"
+   ],
+   "native/rulebook/scoring_audit.py": [
+    "keeper_case:50"
+   ],
+   "b1/matchport.py": [
+    "sensor:147"
+   ],
+   "b1/runtime.py": [
+    "__init__:277"
+   ],
+   "b1/g1.py": [
+    "condition_ratings:36"
+   ],
+   "core_src/match.py": [
+    "c4c_keepers:364"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "balance": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/contact_layer.py": [
+    "carrier_contact_options:84",
+    "defender_carrier_contact_options:331",
+    "offball_hand_options:500"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "push_force_n:90",
+    "resolve_contact_layer:386"
+   ],
+   "core_src/match.py": [
+    "<module>:2570",
+    "__init__:61",
+    "c3_contact_kick:1899",
+    "c3_holds_kick:1560",
+    "c3_move:1311",
+    "c3_rate:1962",
+    "c4a_roster:182",
+    "c4c_land:497",
+    "player_contacts:2060"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:57"
+   ],
+   "core_src/engine.py": [
+    "go_down:993"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:172",
+    "probe:182",
+    "probe:183"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:14",
+    "_metric:38"
+   ],
+   "native/ep_currency.py": [
+    "contact_odds:276"
+   ],
+   "core_src/match.py": [
+    "c4b_roster:734"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "ball_handling": {
+  "ran": {
+   "native/read_handoff.py": [
+    "exchange_seconds:80"
+   ],
+   "native/prism_motion.py": [
+    "stretch_maximum:45"
+   ],
+   "native/paired_policy.py": [
+    "stretch_available:111"
+   ],
+   "native/port.py": [
+    "_submit_intent:608",
+    "attr_validate:93",
+    "own_release_ms:653",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/contact_layer.py": [
+    "carrier_contact_options:85"
+   ],
+   "native/rulebook/carrier_moves.py": [
+    "extension:118",
+    "follow_stretched:145",
+    "stiff_arm:179",
+    "strip_multiplier:132"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:37"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "submit:180"
+   ],
+   "core_src/match.py": [
+    "<module>:2571",
+    "__init__:61",
+    "advance_ball:2155",
+    "c3_holds_kick:1598",
+    "player_contacts:2071"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:59"
+   ],
+   "core_src/engine.py": [
+    "<lambda>:1373",
+    "<lambda>:1374",
+    "<lambda>:1383"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:223"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:16",
+    "_metric:43"
+   ],
+   "native/ep_currency.py": [
+    "contact_odds:287",
+    "contact_odds:291"
+   ],
+   "native/play_options.py": [
+    "jet_exchange_option:61"
+   ],
+   "b1/matchport.py": [
+    "_ball_motor:384"
+   ],
+   "b1/runtime.py": [
+    "submit:268"
+   ],
+   "core_src/match.py": [
+    "c4c2_windup_s:532",
+    "make_pass:864",
+    "make_shot:909",
+    "pocket_pass_option:2755"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "blocking": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/contact_layer.py": [
+    "defender_block_shed_options:420",
+    "offball_hand_options:498"
+   ],
+   "native/rulebook/carrier_moves.py": [
+    "stiff_arm:180"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:37"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "mirror_speed_mps:98",
+    "push_force_n:88"
+   ],
+   "core_src/match.py": [
+    "<module>:2571",
+    "__init__:61",
+    "player_contacts:2080",
+    "player_contacts:2081"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:57",
+    "make_roster:58"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:203",
+    "probe:206"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:15",
+    "_metric:41"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "block_power:69"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "bow_accuracy": {
+  "ran": {
+   "native/rulebook/port.py": [
+    "archer_motor:448",
+    "view:392",
+    "view:398"
+   ]
+  },
+  "not_run": {}
+ },
+ "carrier_duel": {
+  "ran": {},
+  "not_run": {
+   "native/cognition_v3.py": [
+    "carrier_contact:110",
+    "carrier_contact:116"
+   ]
+  }
+ },
+ "catching": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/rulebook/port.py": [
+    "__init__:82"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:37"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "execute_handoff:242"
+   ],
+   "core_src/match.py": [
+    "<module>:2572",
+    "__init__:61",
+    "__init__:62",
+    "advance_ball:2153",
+    "catch_contacts:2278"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:58",
+    "make_roster:59",
+    "make_roster:64",
+    "make_roster:68"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:172",
+    "probe:175"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:16",
+    "_metric:44"
+   ],
+   "native/ep_currency.py": [
+    "__init__:106",
+    "secured:167"
+   ],
+   "core_src/policies.py": [
+    "utility:204",
+    "utility:215"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "clarity": {
+  "ran": {
+   "native/port.py": [
+    "capture:315",
+    "capture:338"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:101"
+   ],
+   "native/ep_currency.py": [
+    "__init__:98"
+   ]
+  }
+ },
+ "contact_resistance": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:116",
+    "uniform:118",
+    "uniform:127",
+    "view:430"
+   ],
+   "core_src/match.py": [
+    "<module>:2571",
+    "__init__:61",
+    "c3_holds_kick:1547",
+    "player_contacts:2060"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:56",
+    "make_roster:57"
+   ]
+  },
+  "not_run": {
+   "native/attr_sensitivity.py": [
+    "<module>:16",
+    "_metric:42"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "defender_duel": {
+  "ran": {},
+  "not_run": {
+   "native/cognition_v3.py": [
+    "defender_contact:76"
+   ]
+  }
+ },
+ "defending": {
+  "ran": {
+   "native/prism_core.py": [
+    "defender:590",
+    "defender:604",
+    "defender:610",
+    "defender:613",
+    "defender:616",
+    "defender:627",
+    "defender:631"
+   ],
+   "native/cognition.py": [
+    "_base_decide:520",
+    "_base_decide:527",
+    "_base_decide:530"
+   ],
+   "native/cognition_rb3.py": [
+    "defender_baseline:114"
+   ],
+   "native/contact_layer.py": [
+    "defender_block_shed_options:443",
+    "defender_block_shed_options:446",
+    "defender_block_shed_options:449",
+    "defender_block_shed_options:452",
+    "defender_block_shed_options:455"
+   ],
+   "native/cognition_v3.py": [
+    "decide:339"
+   ],
+   "native/rulebook/authorities.py": [
+    "ruling:24"
+   ],
+   "core_src/match.py": [
+    "advance_ball:2119"
+   ],
+   "core_src/engine.py": [
+    "dispatch:1561"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:134",
+    "probe:139"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:81"
+   ],
+   "native/play_options.py": [
+    "directive_option:369",
+    "directive_option:412",
+    "directive_option:417",
+    "directive_option:428"
+   ],
+   "native/cognition_v3.py": [
+    "defender_contact:76"
+   ],
+   "native/rulebook/review.py": [
+    "review:109",
+    "review:111"
+   ]
+  }
+ },
+ "disruption": {
+  "ran": {
+   "native/prism_core.py": [
+    "_decide:764",
+    "_decide:766",
+    "_decide:777",
+    "_decide:778",
+    "_decide:779",
+    "_decide:815",
+    "_decide:821"
+   ],
+   "native/blitz_archery.py": [
+    "choose:116",
+    "choose:143",
+    "choose:152",
+    "choose:155",
+    "choose_groups:63",
+    "choose_groups:70"
+   ],
+   "native/cognition.py": [
+    "_base_decide:359",
+    "_base_decide:361",
+    "_base_decide:362",
+    "_base_decide:363"
+   ],
+   "native/rulebook/port.py": [
+    "view:389"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:159"
+   ],
+   "native/drill2_values.py": [
+    "<module>:13",
+    "cell:42"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:67"
+   ]
+  }
+ },
+ "durability": {
+  "ran": {
+   "native/port.py": [
+    "__init__:75",
+    "active_record:81"
+   ]
+  },
+  "not_run": {}
+ },
+ "evasion": {
+  "ran": {
+   "native/prism_core.py": [
+    "evade:238"
+   ],
+   "native/prism_registry.py": [
+    "commit_owner:92"
+   ],
+   "native/run.py": [
+    "advance:247"
+   ],
+   "native/port.py": [
+    "prism_decision_interval_ms:281",
+    "uniform:118"
+   ],
+   "native/contact_layer.py": [
+    "archer_draw_response_options:261",
+    "carrier_contact_options:114",
+    "carrier_contact_options:117",
+    "carrier_contact_options:155",
+    "carrier_contact_options:157",
+    "carrier_contact_options:160"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:134",
+    "probe:135",
+    "probe:136",
+    "probe:142",
+    "probe:152"
+   ],
+   "native/cognition_v3.py": [
+    "carrier_contact:110",
+    "carrier_contact:116"
+   ]
+  }
+ },
+ "finishing": {
+  "ran": {
+   "native/prism_core.py": [
+    "__init__:60",
+    "_decide:757",
+    "finish:123",
+    "finish:125",
+    "finish:132",
+    "finish:137",
+    "finish:153",
+    "finish:167",
+    "finish:168"
+   ],
+   "native/cognition.py": [
+    "_base_decide:393"
+   ],
+   "native/prism_registry.py": [
+    "commit_owner:86"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:126"
+   ],
+   "native/learned_values.py": [
+    "<module>:12",
+    "feature_keys:39",
+    "score:87"
+   ],
+   "native/cognition_rb3.py": [
+    "finishing_aim:1075"
+   ]
+  }
+ },
+ "focus": {
+  "ran": {
+   "native/paired_policy.py": [
+    "arrival_clearance:46"
+   ],
+   "native/port.py": [
+    "core_tracks:446",
+    "view:397"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:104"
+   ]
+  }
+ },
+ "goalkeeping": {
+  "ran": {
+   "native/prism_core.py": [
+    "_decide:779",
+    "keeper_options:649",
+    "keeper_options:650",
+    "keeper_options:654",
+    "keeper_options:655",
+    "keeper_options:664",
+    "keeper_options:668",
+    "keeper_options:670",
+    "keeper_options:672",
+    "keeper_options:686",
+    "keeper_options:689"
+   ],
+   "native/cognition.py": [
+    "decide_v2:819"
+   ],
+   "native/port.py": [
+    "keeper_motor:836"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:153"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:65"
+   ]
+  }
+ },
+ "hurdle": {
+  "ran": {
+   "native/prism_core.py": [
+    "evade:250",
+    "evade:252"
+   ],
+   "native/prism_motion.py": [
+    "maneuver:22"
+   ],
+   "native/port.py": [
+    "_submit_intent:554"
+   ]
+  },
+  "not_run": {}
+ },
+ "in_air_ball_pursuit": {
+  "ran": {
+   "native/prism_core.py": [
+    "_decide:823",
+    "_decide:831"
+   ],
+   "native/cognition.py": [
+    "_base_decide:488",
+    "_base_decide:501",
+    "_base_decide:503"
+   ],
+   "native/cognition_rb3.py": [
+    "missed_ball_pursuit:530"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:116"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:75"
+   ]
+  }
+ },
+ "injury": {
+  "ran": {
+   "native/port.py": [
+    "__init__:75",
+    "active_record:81"
+   ],
+   "native/rulebook/substitutions.py": [
+    "fill:53"
+   ]
+  },
+  "not_run": {
+   "native/rulebook/substitutions.py": [
+    "injury:81",
+    "injury:84",
+    "injury:89"
+   ],
+   "native/rulebook/reproduce_blocker.py": [
+    "reproduce:24"
+   ],
+   "native/rulebook/authorities.py": [
+    "injury:107"
+   ],
+   "native/rulebook/validate_matches.py": [
+    "match:24"
+   ],
+   "core_src/engine.py": [
+    "injury:1348",
+    "injury:1349"
+   ]
+  }
+ },
+ "instinct": {
+  "ran": {
+   "native/turnovers.py": [
+    "planning_belief:32",
+    "projected:24"
+   ],
+   "native/cognition.py": [
+    "_base_decide:548"
+   ],
+   "native/paired_policy.py": [
+    "arrival_clearance:46"
+   ],
+   "native/port.py": [
+    "capture:332",
+    "core_tracks:461",
+    "view:405"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:112"
+   ],
+   "native/ep_currency.py": [
+    "uncertainty:136"
+   ]
+  }
+ },
+ "judgment": {
+  "ran": {
+   "native/cognition.py": [
+    "_base_decide:530"
+   ]
+  },
+  "not_run": {
+   "b1/matchport.py": [
+    "deliver:249"
+   ],
+   "b1/cognition.py": [
+    "decide:383"
+   ],
+   "b1/g1.py": [
+    "condition_ratings:34",
+    "run_episode:133"
+   ]
+  }
+ },
+ "juke": {
+  "ran": {
+   "native/prism_core.py": [
+    "evade:250",
+    "evade:252"
+   ],
+   "native/port.py": [
+    "_submit_intent:554"
+   ],
+   "native/contact_layer.py": [
+    "archer_draw_response_options:260",
+    "carrier_contact_options:154"
+   ]
+  },
+  "not_run": {
+   "native/ep_currency.py": [
+    "contact_odds:277"
+   ]
+  }
+ },
+ "jump": {
+  "ran": {},
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:221"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:18",
+    "_metric:48"
+   ]
+  }
+ },
+ "jump  via .jump_height": {
+  "ran": {
+   "native/prism_motion.py": [
+    "maneuver:23"
+   ],
+   "native/port.py": [
+    "body:50"
+   ],
+   "b1/emergence_intents.py": [
+    "plan_keeper_motor:282"
+   ],
+   "core_src/match.py": [
+    "__init__:62",
+    "pocket_init:2614"
+   ],
+   "core_src/policies.py": [
+    "make_roster:68"
+   ]
+  },
+  "not_run": {
+   "native/attr_sensitivity.py": [
+    "_metric:48"
+   ],
+   "b1/emergence_runtime.py": [
+    "body_of:23"
+   ],
+   "core_src/match.py": [
+    "c4c_plan:425",
+    "update_keepers_jump:2369"
+   ]
+  }
+ },
+ "keeper_skill": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "core_src/match.py": [
+    "<module>:2573",
+    "__init__:62",
+    "advance_ball:2153",
+    "catch_contacts:2278"
+   ],
+   "core_src/policies.py": [
+    "make_roster:65",
+    "make_roster:68"
+   ],
+   "core_src/engine.py": [
+    "<lambda>:1296",
+    "<lambda>:1364",
+    "<lambda>:1387"
+   ]
+  },
+  "not_run": {
+   "native/attr_sensitivity.py": [
+    "<module>:18",
+    "_metric:49"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "live_ball_pursuit": {
+  "ran": {
+   "native/prism_core.py": [
+    "_decide:823"
+   ],
+   "native/cognition.py": [
+    "_base_decide:503"
+   ],
+   "native/cognition_rb3.py": [
+    "missed_ball_pursuit:530"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:116",
+    "probe:117"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:78"
+   ]
+  }
+ },
+ "marking": {
+  "ran": {
+   "native/cognition.py": [
+    "_base_decide:520"
+   ]
+  },
+  "not_run": {}
+ },
+ "motor_control": {
+  "ran": {},
+  "not_run": {}
+ },
+ "passing": {
+  "ran": {
+   "native/prism_core.py": [
+    "passing:184",
+    "passing:186",
+    "passing:191",
+    "passing:222",
+    "passing:223"
+   ],
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:37",
+    "apply_output:125"
+   ],
+   "b1/possession.py": [
+    "__init__:72",
+    "_defender_touch:104",
+    "_defender_touch:105",
+    "_teammate_first_touch:113",
+    "_teammate_first_touch:116",
+    "step:144",
+    "step:151",
+    "step:158",
+    "step:165",
+    "step:174",
+    "step:186",
+    "step:218",
+    "step:219",
+    "step:248",
+    "step:276",
+    "step:277"
+   ],
+   "core_src/match.py": [
+    "<module>:2572",
+    "__init__:61"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:59",
+    "make_roster:64"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:126",
+    "probe:130"
+   ],
+   "native/learned_values.py": [
+    "feature_keys:36"
+   ],
+   "native/cognition_rb3.py": [
+    "committed_delivery:1097"
+   ],
+   "core_src/match.py": [
+    "make_pass:877",
+    "make_pass:891",
+    "step:2484",
+    "step:2487",
+    "step:2491"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "playmaking": {
+  "ran": {
+   "native/prism_core.py": [
+    "_decide:779",
+    "_decide:796",
+    "_decide:808",
+    "_decide:812",
+    "_decide:859",
+    "_decide:888",
+    "carrier:372",
+    "carrier:382",
+    "carrier:385",
+    "carrier:419",
+    "carrier:424",
+    "carrier:426",
+    "carrier:429",
+    "carrier:431",
+    "carrier:435",
+    "carrier:438",
+    "carrier:444",
+    "carrier:449",
+    "carrier:472",
+    "carrier:473",
+    "carrier:490"
+   ],
+   "native/cognition.py": [
+    "_base_decide:393",
+    "_base_decide:435",
+    "_base_decide:436",
+    "_base_decide:509"
+   ],
+   "native/cognition_rb3.py": [
+    "_attacker_zone:810",
+    "choose_block:895",
+    "choose_block:914",
+    "pass_value:369"
+   ],
+   "native/contact_layer.py": [
+    "archer_draw_response_options:270",
+    "archer_draw_response_options:307"
+   ],
+   "native/play_options.py": [
+    "lane_reading_option:146",
+    "quick_pass_option:237",
+    "quick_pass_option:247"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:126",
+    "probe:127"
+   ],
+   "native/attack_options.py": [
+    "select:259",
+    "select:267",
+    "select:282",
+    "select:323",
+    "select:335"
+   ],
+   "native/prism_core.py": [
+    "planned_read:300",
+    "planned_read:302"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:69",
+    "select_agent:80"
+   ],
+   "native/ep_currency.py": [
+    "price:426"
+   ],
+   "native/play_options.py": [
+    "_lane_directive:298",
+    "_lane_directive:301",
+    "_lane_directive:311",
+    "_lane_directive:314",
+    "_lane_directive:329",
+    "_lane_directive:333",
+    "counter_option:474",
+    "directive_option:352",
+    "directive_option:369",
+    "directive_option:375",
+    "directive_option:402",
+    "jet_exchange_option:80"
+   ]
+  }
+ },
+ "reaction": {
+  "ran": {
+   "native/prism_core.py": [
+    "passing:192"
+   ],
+   "native/paired_policy.py": [
+    "fresh_ball_holder:77"
+   ],
+   "native/run.py": [
+    "advance:248"
+   ],
+   "native/port.py": [
+    "decision_interval_ms:277",
+    "decision_interval_ms:278"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:106"
+   ],
+   "native/ep_currency.py": [
+    "__init__:100"
+   ],
+   "b1/g1.py": [
+    "condition_ratings:34"
+   ]
+  }
+ },
+ "reflex": {
+  "ran": {
+   "native/prism_core.py": [
+    "evade:254"
+   ],
+   "native/read_handoff.py": [
+    "schedule_mesh:58"
+   ],
+   "native/prism_motion.py": [
+    "reflex_gain:41"
+   ],
+   "native/cognition_rb3.py": [
+    "choose_carrier_move:986"
+   ],
+   "native/port.py": [
+    "prism_decision_interval_ms:282"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:109"
+   ],
+   "native/port.py": [
+    "reflex_catch_ready_at:294"
+   ]
+  }
+ },
+ "speed": {
+  "ran": {
+   "native/reaction_clock.py": [
+    "begin_command:82"
+   ],
+   "native/prism_core.py": [
+    "passing:178"
+   ],
+   "native/run.py": [
+    "advance:234"
+   ],
+   "native/port.py": [
+    "_submit_intent:489",
+    "_submit_intent:598",
+    "_submit_intent:599",
+    "ball_motor:705",
+    "ball_motor:752",
+    "keeper_motor:806",
+    "resolve:673"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "execute_handoff:274"
+   ],
+   "core_src/match.py": [
+    "<module>:13",
+    "c3_free:1379",
+    "c3_move:1294",
+    "c3_move:1312",
+    "c3_move:1365",
+    "c3_move:1366",
+    "c3_move:1370",
+    "c3_run:1470",
+    "move_players:744",
+    "move_players:770",
+    "move_players:773",
+    "move_players:775",
+    "move_players:781",
+    "move_players:783",
+    "move_players:784",
+    "move_players:787",
+    "move_players:797",
+    "move_players:801",
+    "move_players:805",
+    "player_contacts:2043",
+    "player_contacts:2044",
+    "player_contacts:2054"
+   ],
+   "core_src/policies.py": [
+    "<module>:26",
+    "make_roster:56"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:133",
+    "probe:172",
+    "probe:190",
+    "probe:196",
+    "probe:201",
+    "signature:74"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:14",
+    "_metric:35"
+   ],
+   "native/learned_values.py": [
+    "feature_keys:36",
+    "feature_keys:43"
+   ],
+   "native/throw_search.py": [
+    "prepare:165",
+    "prepare:166"
+   ],
+   "native/cognition_rb3.py": [
+    "finishing_aim:1059"
+   ],
+   "native/ep_currency.py": [
+    "alternatives:355",
+    "alternatives:359",
+    "price:417"
+   ],
+   "native/rulebook/scoring_audit.py": [
+    "speeds:139"
+   ],
+   "native/rulebook/plays.py": [
+    "exchange_event:324",
+    "on_snap:316",
+    "update_jet:339"
+   ],
+   "native/evidence/rb312/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "native/evidence/rb320/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "native/evidence/rb313/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "native/evidence/rb321/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "native/evidence/rb319/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "native/evidence/rb314/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "native/evidence/rb315/diag/offense_diagnosis.py": [
+    "summarise:364"
+   ],
+   "b1/emergence_runtime.py": [
+    "_archer_controls:252"
+   ],
+   "core_src/match.py": [
+    "c4c2_carry_chance:624",
+    "c4c2_confront:596",
+    "c4c2_cont:632",
+    "c4c2_conv:568",
+    "c4c2_eval:614",
+    "c4c2_eval:616",
+    "pocket_cont:2734",
+    "pocket_travel:2645",
+    "step:2471",
+    "target_value:994",
+    "update_archers:815"
+   ],
+   "core_src/policies.py": [
+    "targets:104",
+    "targets:171"
+   ],
+   "core_src/engine.py": [
+    "zone_compliance_time:813"
+   ]
+  }
+ },
+ "speed  via .maximum_speed": {
+  "ran": {
+   "native/read_handoff.py": [
+    "approach:392",
+    "approach:395",
+    "approach:400",
+    "carry_view:117",
+    "support:431",
+    "support:444"
+   ],
+   "native/cognition_rb3.py": [
+    "carrier_to_goal:681",
+    "time_to_cover:715"
+   ],
+   "native/paired_policy.py": [
+    "near_goal_routes:137"
+   ],
+   "native/restart_metric.py": [
+    "observe:53"
+   ],
+   "native/port.py": [
+    "attr_validate:91",
+    "body:46"
+   ],
+   "native/rulebook/formation.py": [
+    "form:299"
+   ],
+   "native/rulebook/run_by.py": [
+    "exchange_sample:149",
+    "exchange_sample:151",
+    "mesh_read_sample:71",
+    "start:163"
+   ],
+   "native/rulebook/port.py": [
+    "__init__:89"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "advance:149"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "_drive_sustained:580",
+    "submit:203",
+    "submit:204"
+   ],
+   "core_src/match.py": [
+    "c3_move:1310",
+    "c3_move:1366",
+    "c3_no_time:1859",
+    "move_players:761",
+    "move_players:801",
+    "pocket_init:2610"
+   ],
+   "core_src/policies.py": [
+    "make_roster:55",
+    "make_roster:56",
+    "make_roster:57",
+    "make_roster:58",
+    "make_roster:59",
+    "make_roster:60",
+    "make_roster:62",
+    "make_roster:63"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:190"
+   ],
+   "native/attr_sensitivity.py": [
+    "_metric:35"
+   ],
+   "native/ep_currency.py": [
+    "run:309"
+   ],
+   "native/cognition_v3.py": [
+    "defender_contact:68"
+   ],
+   "native/rulebook/scoring_audit.py": [
+    "speeds:140"
+   ],
+   "native/rulebook/plays.py": [
+    "jet_ready:257",
+    "update_jet:348",
+    "update_jet:349"
+   ],
+   "native/evidence/rb312/zone_exit_scenario.py": [
+    "<module>:61"
+   ],
+   "b1/emergence_runtime.py": [
+    "_archer_controls:247",
+    "body_of:23"
+   ],
+   "core_src/match.py": [
+    "c4c2_cont:632",
+    "c4c2_engage_s:545",
+    "c4c2_engage_s:551",
+    "pocket_cont:2733",
+    "pocket_receiver_position:2665",
+    "pocket_travel:2644",
+    "update_archers:814"
+   ],
+   "core_src/geometry.py": [
+    "intercept_xy:108"
+   ],
+   "core_src/policies.py": [
+    "targets:157"
+   ],
+   "core_src/engine.py": [
+    "exit_run:571",
+    "zone_compliance_time:813",
+    "zone_compliance_time:818"
+   ],
+   "core_src/types.py": [
+    "validate:38"
+   ]
+  }
+ },
+ "spin": {
+  "ran": {
+   "native/prism_core.py": [
+    "evade:250",
+    "evade:252"
+   ],
+   "native/prism_motion.py": [
+    "maneuver:26"
+   ],
+   "native/port.py": [
+    "_submit_intent:554"
+   ],
+   "native/contact_layer.py": [
+    "defender_block_shed_options:448"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "<module>:38"
+   ]
+  },
+  "not_run": {
+   "native/ep_currency.py": [
+    "contact_odds:277"
+   ]
+  }
+ },
+ "stamina": {
+  "ran": {},
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:172",
+    "probe:192",
+    "probe:201",
+    "probe:202"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:15",
+    "_metric:39"
+   ]
+  }
+ },
+ "stamina  via .endurance": {
+  "ran": {
+   "native/rulebook/planned_rotation.py": [
+    "log_swap:119"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "advance:156",
+    "advance:160"
+   ],
+   "core_src/match.py": [
+    "c3_move:1358",
+    "c3_move:1368",
+    "c3_move:1370",
+    "move_players:740",
+    "move_players:803",
+    "move_players:805"
+   ],
+   "core_src/policies.py": [
+    "make_roster:60"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:192"
+   ],
+   "core_src/match.py": [
+    "step:2451"
+   ],
+   "core_src/engine.py": [
+    "zone_compliance_time:815"
+   ]
+  }
+ },
+ "stiff_arm": {
+  "ran": {
+   "native/prism_core.py": [
+    "carrier:556",
+    "evade:265",
+    "evade:266"
+   ],
+   "native/cognition_rb3.py": [
+    "choose_carrier_move:987"
+   ],
+   "native/port.py": [
+    "_submit_intent:503"
+   ],
+   "native/rulebook/carrier_moves.py": [
+    "stiff_arm:187",
+    "stiff_arm:188",
+    "stiff_arm:206",
+    "submit:75",
+    "submit:86",
+    "update:171",
+    "update:174"
+   ]
+  },
+  "not_run": {
+   "native/ep_currency.py": [
+    "alternatives:369",
+    "contact_odds:280",
+    "contact_odds:281"
+   ],
+   "native/rulebook/rb318_report.py": [
+    "rows:36"
+   ],
+   "native/evidence/rb320/diag/stages.py": [
+    "one:35"
+   ],
+   "native/evidence/rb321/diag/stages.py": [
+    "one:35"
+   ],
+   "native/evidence/rb319/diag/stages.py": [
+    "one:35"
+   ],
+   "native/evidence/rb318/measure318.py": [
+    "<module>:4"
+   ]
+  }
+ },
+ "strength": {
+  "ran": {
+   "native/cognition_rb3.py": [
+    "choose_carrier_move:979"
+   ],
+   "native/port.py": [
+    "_submit_intent:604",
+    "_submit_intent:622",
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/contact_layer.py": [
+    "carrier_contact_options:82",
+    "defender_block_shed_options:418",
+    "defender_carrier_contact_options:329",
+    "offball_hand_options:497"
+   ],
+   "native/rulebook/carrier_moves.py": [
+    "push_power:16",
+    "stiff_arm:201",
+    "truck_advantage:21",
+    "truck_advantage:22",
+    "truck_advantage:23"
+   ],
+   "native/rulebook/port.py": [
+    "view:398"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:36"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "push_force_n:87",
+    "resolve_contact_layer:386"
+   ],
+   "core_src/match.py": [
+    "<lambda>:1763",
+    "<module>:2570",
+    "__init__:61",
+    "c3_holds_kick:1560",
+    "c3_holds_kick:1561",
+    "c3_holds_kick:1571",
+    "c3_holds_kick:1609",
+    "c3_holds_kick:1626",
+    "c3_holds_kick:1645",
+    "c4a_roster:182",
+    "player_contacts:2060",
+    "player_contacts:2080",
+    "player_contacts:2081"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53",
+    "make_roster:56",
+    "make_roster:57",
+    "make_roster:59",
+    "make_roster:60",
+    "make_roster:62"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:203",
+    "probe:206"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:14",
+    "_metric:37",
+    "_metric:41"
+   ],
+   "native/ep_currency.py": [
+    "contact_odds:274"
+   ],
+   "native/rulebook/handoff_block.py": [
+    "block_power:69"
+   ],
+   "core_src/match.py": [
+    "c3_throw_off:1711",
+    "c4b_roster:734"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "suppression": {
+  "ran": {
+   "native/blitz_archery.py": [
+    "choose:116",
+    "choose:145",
+    "choose:155",
+    "choose_groups:63"
+   ]
+  },
+  "not_run": {
+   "native/drill2_values.py": [
+    "<module>:13"
+   ]
+  }
+ },
+ "tackling": {
+  "ran": {
+   "native/port.py": [
+    "attr_validate:93",
+    "uniform:127",
+    "view:430"
+   ],
+   "native/contact_layer.py": [
+    "defender_carrier_contact_options:330"
+   ],
+   "native/rulebook/fatigue_rotation.py": [
+    "<module>:37"
+   ],
+   "core_src/match.py": [
+    "<module>:2571",
+    "__init__:61",
+    "c3_holds_kick:1546",
+    "c3_holds_kick:1598",
+    "c4a_roster:182",
+    "player_contacts:2060",
+    "player_contacts:2071"
+   ],
+   "core_src/policies.py": [
+    "make_roster:53"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:213"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:15",
+    "_metric:40",
+    "_metric:42"
+   ],
+   "core_src/match.py": [
+    "c4b_roster:734"
+   ],
+   "core_src/types.py": [
+    "validate:40"
+   ]
+  }
+ },
+ "takedown": {
+  "ran": {
+   "native/reaction_clock.py": [
+    "admitted_move:94",
+    "admitted_move:96",
+    "contact_ready:108"
+   ],
+   "native/prism_core.py": [
+    "decide:707",
+    "decide:710",
+    "defender:612",
+    "defender:620",
+    "defender:622",
+    "defender:626",
+    "defender:627"
+   ],
+   "native/turnovers.py": [
+    "gate_contact:75"
+   ],
+   "native/prism_registry.py": [
+    "commit_owner:89",
+    "commit_owner:90"
+   ],
+   "native/run.py": [
+    "advance:122",
+    "advance:241",
+    "advance:247"
+   ],
+   "native/port.py": [
+    "<lambda>:229",
+    "<lambda>:230",
+    "contact:203",
+    "contact:204",
+    "prism_decision_interval_ms:281",
+    "selected_grip:216"
+   ],
+   "native/contact_layer.py": [
+    "defender_carrier_contact_options:354",
+    "defender_carrier_contact_options:363",
+    "defender_carrier_contact_options:364",
+    "defender_carrier_contact_options:375"
+   ],
+   "native/ladder.py": [
+    "release_listeners:71"
+   ],
+   "native/rulebook/tackle_stats.py": [
+    "observe:16"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:134",
+    "probe:138"
+   ],
+   "native/cognition_v3.py": [
+    "defender_contact:76",
+    "defender_contact:78",
+    "defender_contact:81",
+    "defender_contact:82"
+   ]
+  }
+ },
+ "throw_accuracy": {
+  "ran": {
+   "native/port.py": [
+    "uniform:122"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:222"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:17",
+    "_metric:47"
+   ],
+   "native/throw_search.py": [
+    "miss_width:44"
+   ]
+  }
+ },
+ "throw_power": {
+  "ran": {
+   "native/port.py": [
+    "uniform:121"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:222"
+   ],
+   "native/attr_sensitivity.py": [
+    "<module>:17",
+    "_metric:46"
+   ]
+  }
+ },
+ "touch": {
+  "ran": {
+   "native/reaction_clock.py": [
+    "emit:40"
+   ],
+   "native/rules.py": [
+    "install:15",
+    "install:194",
+    "install:526",
+    "sync:61"
+   ],
+   "native/port.py": [
+    "ball_motor:707",
+    "ball_motor:709",
+    "ball_motor:721"
+   ],
+   "native/rulebook/archery.py": [
+    "install:167"
+   ],
+   "native/rulebook/stats_ledger.py": [
+    "events:253"
+   ],
+   "native/rulebook/formation.py": [
+    "hold_step:492",
+    "snap_events:386"
+   ],
+   "native/rulebook/read_ball.py": [
+    "<module>:7"
+   ],
+   "b1/possession.py": [
+    "step:135"
+   ],
+   "core_src/match.py": [
+    "advance_ball:2161",
+    "catch_contacts:2311",
+    "catch_contacts:2319"
+   ],
+   "core_src/engine.py": [
+    "batch_events:1610",
+    "c1_commit:260",
+    "c1_commit:264",
+    "c1_commit:265",
+    "c1_commit:271",
+    "dispatch:1537",
+    "dispatch:1538",
+    "touch:297"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:166"
+   ],
+   "native/rulebook/plays.py": [
+    "update:427",
+    "update_jet:389"
+   ],
+   "native/evidence/rb312/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "native/evidence/rb320/diag/metrics.py": [
+    "missed_exit:32"
+   ],
+   "native/evidence/rb320/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "native/evidence/rb313/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "native/evidence/rb321/diag/metrics.py": [
+    "missed_exit:32"
+   ],
+   "native/evidence/rb321/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "native/evidence/rb319/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "native/evidence/rb314/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "native/evidence/rb315/diag/offense_diagnosis.py": [
+    "q5:257"
+   ],
+   "b1/matchport.py": [
+    "_feed_rules:508",
+    "_feed_rules:509"
+   ],
+   "b1/run.py": [
+    "collect_physical_outcomes:57"
+   ],
+   "b1/g1.py": [
+    "harvest:185",
+    "harvest:186"
+   ]
+  }
+ },
+ "truck": {
+  "ran": {
+   "native/prism_core.py": [
+    "carrier:556",
+    "evade:268",
+    "evade:269"
+   ],
+   "native/cognition_rb3.py": [
+    "adjust:1002",
+    "choose_carrier_move:983"
+   ],
+   "native/port.py": [
+    "_submit_intent:503"
+   ],
+   "native/rulebook/carrier_moves.py": [
+    "__init__:37",
+    "submit:83",
+    "submit:84",
+    "submit:87",
+    "truck:215",
+    "truck:229",
+    "truck:230",
+    "truck:234"
+   ]
+  },
+  "not_run": {
+   "native/ep_currency.py": [
+    "alternatives:369"
+   ],
+   "native/rulebook/rb318_report.py": [
+    "rows:37"
+   ],
+   "native/evidence/rb320/diag/stages.py": [
+    "one:35"
+   ],
+   "native/evidence/rb321/diag/stages.py": [
+    "one:35"
+   ],
+   "native/evidence/rb319/diag/stages.py": [
+    "one:35"
+   ],
+   "native/evidence/rb318/measure318.py": [
+    "<module>:4"
+   ]
+  }
+ },
+ "vision": {
+  "ran": {
+   "native/port.py": [
+    "capture:314"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:93"
+   ],
+   "b1/g1.py": [
+    "condition_ratings:36"
+   ]
+  }
+ },
+ "zone_coverage": {
+  "ran": {
+   "native/prism_core.py": [
+    "defender:569"
+   ],
+   "native/cognition_rb3.py": [
+    "_defender_zone:863",
+    "defender_baseline:114"
+   ],
+   "native/cognition_v3.py": [
+    "decide:339"
+   ]
+  },
+  "not_run": {
+   "native/prism_lab.py": [
+    "probe:134",
+    "probe:144"
+   ],
+   "native/prism_registry.py": [
+    "select_agent:81"
+   ],
+   "native/play_options.py": [
+    "directive_option:419",
+    "directive_option:441"
+   ]
+  }
+ },
+ "zone_reads": {
+  "ran": {
+   "native/cognition_rb3.py": [
+    "_attacker_zone:810"
+   ]
+  },
+  "not_run": {}
+ },
+ "(fixed .3)  via .decision_speed": {
+  "ran": {
+   "native/rulebook/carrier_moves.py": [
+    "stiff_arm:210"
+   ],
+   "core_src/match.py": [
+    "c3_desired:1233",
+    "c3_driven:1826",
+    "c3_holds_kick:1535",
+    "c3_move:1301",
+    "c3_no_time:1856",
+    "c3_run:1442",
+    "c4a_shares:1757",
+    "move_players:757"
+   ],
+   "core_src/policies.py": [
+    "make_roster:55",
+    "make_roster:59"
+   ]
+  },
+  "not_run": {
+   "b1/matchport.py": [
+    "sensor:147"
+   ],
+   "b1/runtime.py": [
+    "__init__:278"
+   ],
+   "core_src/match.py": [
+    "c3_region:1093",
+    "c3_throw_off:1715",
+    "carrier_decision:943"
+   ],
+   "core_src/policies.py": [
+    "targets:104"
+   ],
+   "core_src/engine.py": [
+    "recovery_committed:496",
+    "recovery_react:485",
+    "recovery_watch:532",
+    "resolve_timers:1712",
+    "zone_compliance_time:812"
+   ]
+  }
+ }
+}
