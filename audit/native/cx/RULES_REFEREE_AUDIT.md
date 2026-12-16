@@ -21,8 +21,8 @@ The kernel freeze sets `freeze_until = now + 5000` and `immune_until = now + 150
 ### RR-04 Dribble still in the rules (CONFIRMED; owner ruling)
 One-dribble rule, second-dribble foul and re-catch exception remain (`rules.py:28, 172–199`); dribble is ruled out of the sport (BT-10).
 
-### RR-05 A throw released within 3 m of the goal scores as a carry (CHECK; canon)
-`rulebook/scoring.py` counts any release within `carry_release_radius_m` 3.0 of the goal as a carry (7 points). Canon defines a carry goal as the ball breaking the plane inside the mouth while carried (Nov 25–26). Owner to confirm the 3 m release-as-carry rule.
+### RR-05 A throw released within 3 m of the goal scores as a carry (CONFIRMED; canon, owner ruling 16 Dec 2026)
+`rulebook/scoring.py` counts any release within `carry_release_radius_m` 3.0 of the goal as a carry (7 points). Owner ruling 16 Dec 2026: release within 3 m is the rule. A ball released within 3 m of the goal that scores is a carry goal (7), alongside the carried ball breaking the plane in the mouth (Nov 25–26). The engine is correct; CX keeps it (KEEP) with the 3 m radius as a rule number in the rulebook file.
 
 ### RR-06 Head contact only when intended (CONFIRMED; CN-01)
 The head-contact injury and major are triggered only by a declared head or neck intent (`discipline.py:40, 67`); with no contact locations, accidental head contact cannot occur.
