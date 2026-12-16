@@ -9,6 +9,9 @@ ROOT = Path(__file__).parent
 OLD = json.loads(run.K10_IDENTITIES.read_text())
 GROUPS = {}
 for name, flags in run.CONFIGS.items():
+    # Keep RB-3.52 replay groups fixed when later diagnostics add aliases.
+    if "gaze" in flags or "pitch_error" in flags:
+        continue
     if (name in OLD and name != "FINAL2_K10_CL") or name.startswith("FINAL5"):
         GROUPS.setdefault(tuple(flags), []).append(name)
 

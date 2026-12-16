@@ -1,0 +1,43 @@
+# RB-3.53 evidence
+
+CPython 3.13 with NumPy 2.5.3 and openpyxl 3.1.5, from the repository root. Rebuild every match and lab table from the committed raw records with
+
+```bash
+python3.13 -m audit.native.atlas53.report
+python3.13 -m audit.native.atlas53.verify
+```
+
+The second command also requires the base commit in the local git history. Run the following to regenerate the experiments. Choose lane counts to suit the machine. Each task owns a file. Rerunning a task overwrites its output.
+
+```bash
+seq 0 79 | xargs -P4 -I@ python3.13 -m audit.native.atlas53.lab @
+seq 0 11 | xargs -P4 -I@ python3.13 -m audit.native.atlas53.sample @
+seq 0 19 | xargs -P4 -I@ python3.13 -m audit.native.atlas53.references @
+python3.13 -m audit.native.atlas53.determinism
+python3.13 -m native.rulebook.scoring_audit --legacy > audit/native/atlas53/legacy.txt
+python3.13 -m audit.native.atlas53.report
+python3.13 -m audit.native.atlas53.verify
+```
+
+Recorded wall times are host-dependent. Simulation checks compare scores, state, trace and config digests. The two new aliases have separate replay records from the instrumented sample. Pre-existing FINAL2_K10_CL alias history is as recorded by [RB-3.52](../atlas52/REFERENCES.md).
+
+## Attention and execution
+
+* The decision reads the delivered view and individual memory only. With control, attend to the selected aim or tracked target. Without control, track a selected mark, otherwise the delivered course, ball or holder track, last ball or received pass-call aim. Remaining fallbacks are an existing gaze instruction, a public restart, the chosen landmark, then the public field centre. No new scan cycle. A lost track does not provide the true ball location.
+* The motor queues a world point with the existing Reaction delay `round(decision_ms × (1 + .4 × (.70 − Reaction)))`, 300 ms at .70. The next request cannot postpone an earlier one. At a physics update, use the actor's end pose, integrating the portion of the interval after each deadline. The line of sight slews at up to 360 degrees/s. The joint range narrows linearly from ±180° at 0.3 m/s to ±110° at current maximum speed. Torso motion can mechanically carry the gaze back within its allowed arc. Below 0.3 m/s body facing slews toward the point at 360°/s × effective Agility. Body steering at speed is unchanged. An inactive player loses pending commands. Frozen players cannot turn. Archer platform logic is unchanged.
+* **Sources.** 110°, full turn and the 0.3 m/s transition come from the RB-3.53 brief and existing Native movement threshold. A full head-and-torso sweep per second and linear interpolation are explicit engineering assumptions. The Agility multiplier uses the existing body attribute. These are universal assumptions without a measured Beastball or clinical rate. No new player rating. The cone still uses the native half angle 90° + 30° × Vision and the unchanged Awareness radius. Eye position and cylindrical occlusion stay fixed to the body. The same gaze axis filters the mask and opposing Archer wind-ups. Radar does not bypass occlusion.
+* Under pitch_error the motor adds an independent uniform elevation offset with the yaw half-width √3 × current accuracy base × release speed / 67 degrees. The launch preserves magnitude. Open-play passes and shots use this after Touch and yaw. Procedural restart passes, including snaps, have their own release path without the older Touch and yaw perturbations. They use the same pitch width with one draw per command, including retries. Restart readiness, geometry, control, dribbles, hand-to-hand transfers and Archer mechanics retain their rules. See the [existing error model](../atlas52/README.md#vertical-execution-path).
+
+## Match ledger
+
+[Match comparisons](MATCHES.md), [per game](games.csv), [per flight](flights.csv), [per athlete](exposure.csv), [first sightings](sightings.csv). All 12 [compressed records](games/) include the named box, official events, flight observer and wall seconds. Means divide two-team totals by two, then average across games. SE uses the sample SD divided by √n. Changes pair identical seeds. Clock time includes read-only instrumentation and excludes loading and reduction.
+
+* Live time uses the state at the start of each driver step, weighted by actual elapsed live milliseconds. States can overlap. Ground includes every active non-Archer. Keeper and carrier are role and custody. Route uses the last delivered VERT, QUICK_ROUTE, JET_CROSS or JET_RECEIVE job while off ball and on the same play. Man includes MAN, LOCK and LEVERAGE. Zone includes ZONE, COVER and CAP. Chase means a loose or contested ball with pursue, receive or search intent. The joint blind share is outside the cone **and** beyond the Awareness radius. This geometric measure excludes obstruction. The CSV retains the separate elapsed times too.
+* Sightings use actual unobstructed sensor captures strictly after live release through first control or stoppage. A frame time is distinct from its subsequent delivery. Intended is the named target. Receiver and defender_control partition the next secure controls by team. Defender_contact includes opponents who touched or secured. Defence is every active non-Archer opponent at release, including the defending Keeper. Counts overlap across rows. An unsighted flight counts in coverage and has no delay. Conditional mean ± SE uses games with a sighting. A group with none has an empty delay.
+* Bins are lower-inclusive. Pass distance is to the intended teammate at release. Shot distance is to the attacked goal centre. Flight tables use the [RB-3.52 outcome contract](../atlas52/README.md#outcome-contract-for-rb-353), with the same ground-contact observer as the held-out panel. A direct catch by any teammate is a team completion. The box totals for passes and interceptions retain the historical rules including restarts. Turnover types include score restarts. A loose win is first control after an explicit loose release, after a grounded or deflected pass ruled loose by that contract, or after a loose save or shot block with an earlier touch. Own and opponent refer to the releasing team. Unsecured means no control before a stop. A pass ending out before any control stays in the boundary category. Loose-ball recoveries in the box include additional non-target controls.
+
+## Controlled trials
+
+[Lab bands](LAB.md), [all cells](lab_cells.csv), [each untouched long goal](untouched.csv), [velocity estimates](velocity.csv) and [raw shards](lab/). Each of the 2,160 [RB-3.52 cells](../atlas52/README.md#controlled-trial-protocol) uses 200 identical seeds across four arms. Gaze and pitch mean gaze alone and gaze plus pitch. The suffix _back retains the retreat heading at setup. Otherwise the Keeper starts facing the field. The body is stationary at the positioning target or on the line. The same PRISM gaze request and physical motor operate after setup. This is an isolated lab with fixed pre-release observations and no blockers. Pitch uses the exact RB-3.52 lab draw. The test compares that draw with Native. Placed combines the two lower trajectories. The high arc is a stress test outside the current match launch search. The 30 s observation limit and zone whistles remain in trial denominators. Goal SE conditions on the grid, using the sum of binomial count variance estimates n²p(1−p)/(n−1) over cells, divided by squared total count.
+* Untouched excludes redirects into goal. Each goal from ≥60 m gets one reason. A save instruction by closest hand passage is reach, which includes motor timing or execution. A first save later is late_intent. With neither, no_crossing means at least one moving course used by passage and no save. Otherwise no_belief means no usable moving estimate by passage, including a lone sighting without velocity. These are observed stages, not uniquely identified causes. Closest is the interpolated minimum ball-to-hand distance through the terminal step. Positive margin is inside the ordinary hand sphere.
+* Each raw untouched row is [replicate, reason, passage ms, margin m, first save ms, deliveries]. A delivery is [decision ms, capture ms, cumulative visible sighting count, gap from previous sighting ms, delivered vx/vy/vz, simultaneous actual vx/vy/vz]. Times are relative to release. A distinct post-release course counts once at first use, before PRISM forecasting. The count includes visible initialization observations. The first ever sighting has no interval and a zero velocity estimate. Errors are delivered minus actual at capture in field coordinates. The shooter attacks x=0. Comparisons include bounces. They are conditional on untouched goals. They do not estimate unconditional sensor bias for the entire league.
