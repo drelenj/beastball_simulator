@@ -1,5 +1,5 @@
 ................................................. [  2%]
-............................................................F........... [  6%]
+........................................................................ [  6%]
 ........................................................................ [ 10%]
 ........................................................................ [ 14%]
 ........................................................................ [ 18%]
@@ -24,21 +24,4 @@
 ........................................................................ [ 93%]
 ........................................................................ [ 97%]
 ......................................                                   [100%]
-=================================== FAILURES ===================================
-_ EngineIntegration.test_frozen_B0_git_identity_and_no_modified_inventory_file _
-
-self = <b1.test_sprint.EngineIntegration testMethod=test_frozen_B0_git_identity_and_no_modified_inventory_file>
-
-    def test_frozen_B0_git_identity_and_no_modified_inventory_file(self):
-        """Independent of the inventory's uncommitted entries: nothing from the
-        frozen B0 commit differs, and no present inventory file is modified."""
-        import hashlib
-        r = subprocess.run(['git', 'diff', '--name-status', '2abe497', '--', '.', ':!b1'],
-                           cwd=ROOT, text=True, capture_output=True, timeout=60)
->       self.assertEqual(r.returncode, 0, r.stderr)
-E       AssertionError: 128 != 0 : fatal: bad revision '2abe497'
-
-b1/test_sprint.py:175: AssertionError
-=========================== short test summary info ============================
-FAILED b1/test_sprint.py::EngineIntegration::test_frozen_B0_git_identity_and_no_modified_inventory_file - AssertionError: 128 != 0 : fatal: bad revision '2abe497'
-1 failed, 1814 passed, 23 subtests passed in 823.55s (0:13:43)
+1815 passed, 23 subtests passed in 917.10s (0:15:17)
