@@ -5,7 +5,6 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from functools import cache
 from statistics import mean
-from itertools import groupby
 
 D = Path(__file__).parent
 
@@ -46,6 +45,70 @@ def parse(f):
 def classify(f, n):
     module = Path(f).stem
     key = f"{module} {n}".lower()
+    if module == "match":
+        if n.startswith("c4b_") or n in {
+            "c3_desired",
+            "c3_step",
+            "c3_span",
+            "c3_run",
+            "c3_cross",
+            "c3_driven",
+            "c3_at",
+            "c3_recover",
+            "c3_ground",
+            "c3_zone_left",
+            "c3_no_time",
+            "c4c_body",
+            "c4c_launch",
+            "c4c_land_due",
+            "c4c_land",
+        }:
+            return "Locomotion and body"
+        if n in {
+            "c3_bal",
+            "c3_add",
+            "c3_rate",
+            "c3_push",
+            "c4a_shares",
+            "c3_reconcile",
+            "c3_sync",
+        }:
+            return "Contact and blocking"
+    if n in {
+        "advance_ball",
+        "ball_motor",
+        "archer_motor",
+        "platform_motor",
+        "ballistic",
+    }:
+        return "Ball flight and material"
+    if n in {
+        "catch_contacts",
+        "window",
+        "execute_handoff",
+        "handoff_reason",
+        "hands_delay",
+        "hands_ready",
+        "secure",
+    }:
+        return "Catch and transfer"
+    if n in {"core_maneuver", "reflex_gain", "stretch_maximum"}:
+        return "Locomotion and body"
+    if (
+        module in {"throw_search", "emergence_intents", "attack_design", "attack_reads"}
+        or n == "decide"
+    ):
+        return "Cognition / " + module
+    if module in {
+        "review",
+        "discipline",
+        "scoring",
+        "authorities",
+        "possession",
+        "zone_residence",
+        "archery",
+    }:
+        return "Rules and referee"
     if module == "substrate" or n.startswith("install"):
         return "Substrate and installers"
     if module in (
@@ -206,6 +269,37 @@ def profile():
             for i, r in zip(["F1", "F2", "E1", "E2", "P1"], a)
         ],
     )
+    out += [
+        "## Driver time shares",
+        "",
+        "Inclusive time in non-overlapping top-level calls from MatchDriver.advance. Physics includes the installed port step. Orchestration is the residual including scheduler and ledger overhead. This table includes descendants in the parent category. The self-time tables below keep library work separate.",
+        "",
+    ]
+    phases = [
+        ("native/rulebook/port.py", "capture"),
+        ("native/cognition.py", "decide"),
+        ("native/rulebook/port.py", "step"),
+        ("native/rulebook/port.py", "view"),
+    ]
+    rows = []
+    for label, r in zip(("Local PC7", "Hosted PC7", "Hosted FINAL5"), short + [a[0]]):
+        times = [
+            sum(t for f, l, n, c, t, s in r["calls"] if (f, n) == pair)
+            for pair in phases
+        ]
+        times.append(r["wall"] - sum(times))
+        rows.append([label, *[round(t / r["wall"] * 100, 2) for t in times]])
+    out += table(
+        [
+            "Profile",
+            "Sensing %",
+            "Cognition %",
+            "Physics %",
+            "Observation %",
+            "Orchestration %",
+        ],
+        rows,
+    )
     for r, k in zip(short + [a[0]], ["Local 500", "Hosted 500", "Hosted FINAL5 full"]):
         out += ["## " + k, ""]
         times = Counter()
@@ -260,6 +354,14 @@ def active(a):
         "",
     ]
     switches = set(a[0]["switches"] + a[2]["switches"])
+    for label, flags in read("selectors").items():
+        out += [
+            label
+            + " effective flags, including inherited settings = "
+            + ", ".join(flags),
+            "",
+        ]
+        switches.update(flags)
     group_table = table(
         ["Subsystem", "Unique triples", "F1 calls", "F2", "E1", "E2"],
         [
@@ -290,6 +392,10 @@ def active(a):
             ]
         )
     out += table(["File", "Lead absent", "Seen F1", "New F2/E"], compare)
+    out += [
+        "The 180 name-level negatives agree for F1. The only additional hit is patched engine.end_flight at line 1424, once in F2. That is resolution of an outstanding clock-finishing flight. It is event dependent and needs no switch difference. Pocket overrides remain attributed to their actual installing modules.",
+        "",
+    ]
     for g, entries in sorted(groups.items()):
         out += ["## " + g, ""]
         rows = []
@@ -300,11 +406,18 @@ def active(a):
                 if node:
                     guard = ", ".join(
                         sorted(
-                            {
-                                str(getattr(k, "value", ""))
-                                for k in ast.walk(node)
-                                if isinstance(k, ast.Constant)
-                            }
+                            (
+                                {
+                                    str(getattr(k, "value", ""))
+                                    for k in ast.walk(node)
+                                    if isinstance(k, ast.Constant)
+                                }
+                                | {
+                                    k.attr
+                                    for k in ast.walk(node)
+                                    if isinstance(k, ast.Attribute)
+                                }
+                            )
                             & switches
                         )
                     )
@@ -373,12 +486,15 @@ def inventory(calls):
             for f, sources in files.items():
                 for item in sources:
                     n, ln = item.rsplit(":", 1)
-                    rows.append((name, label, f + "​ " + item, ran(f, n, int(ln))))
+                    rows.append((name, label, f + " " + item, ran(f, n, int(ln))))
     out += table(["Rating", "Lead", "Enclosing site", "Trace"], rows)
+    out += [
+        "Of 655 sites the lead labelled ran, 634 resolve to F1 functions. Ten are module-scope setup entries outside the timed call. Eleven are anonymous functions whose specific first line did not run even though another lambda in that file ran. These are not positive witnesses. The kernel player_contacts wrapper runs but C3 returns before the legacy resistance term. The remaining C3 grip decay at line 1532 does use the flat slot.",
+        "",
+    ]
     fx = []
     slots = []
     for f in sorted({f for f, _, _ in calls if real(f) and source(f).exists()}):
-        sites = []
         for node in ast.walk(parse(f)):
             if isinstance(node, ast.Call) and ast.unparse(node.func).split(".")[-1] in (
                 "owned_effect",
@@ -450,6 +566,8 @@ def inventory(calls):
                 continue
             if isinstance(item, ast.Attribute):
                 key = item.attr
+            elif isinstance(item, ast.Name) and isinstance(item.ctx, ast.Load):
+                key = item.id
             elif isinstance(item, ast.Constant) and isinstance(item.value, str):
                 key = item.value
             else:
@@ -467,6 +585,14 @@ def inventory(calls):
         )
         rows.append([src, n, v, lead, checked or ", ".join(sorted(fields[n])) or "—"])
     out += table(["Source", "Key", "Value", "Lead", "Reachable mentions"], rows)
+    counts = Counter((r[3], r[-1] != "—") for r in rows if r[0].endswith(".py"))
+    out += [
+        "The module-constant cross-check below counts reachable lexical references including attribute names across both configurations. A same-named identifier in a different module can be coincidental. The lead flag is for F1 only.",
+        "",
+    ] + table(
+        ["Lead", "Reached mention", "Count"],
+        [(*k, v) for k, v in sorted(counts.items())],
+    )
     write("CONSUMERS", out)
 
 

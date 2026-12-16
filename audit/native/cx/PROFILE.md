@@ -30,23 +30,33 @@ Full profiles cover soak play including setup and output. Cumulative seconds ove
 |E2|1081.56|1615032713|
 |P1|857.79|1159027413|
 
+## Driver time shares
+
+Inclusive time in non-overlapping top-level calls from MatchDriver.advance. Physics includes the installed port step. Orchestration is the residual including scheduler and ledger overhead. This table includes descendants in the parent category. The self-time tables below keep library work separate.
+
+|Profile|Sensing %|Cognition %|Physics %|Observation %|Orchestration %|
+|---|---|---|---|---|---|
+|Local PC7|31.31|28.41|23.4|12.06|4.83|
+|Hosted PC7|32.16|29.19|22.54|11.79|4.32|
+|Hosted FINAL5|30.71|29.14|24.33|11.55|4.27|
+
 ## Local 500
 
 |Subsystem|Self s|%|
 |---|---|---|
 |Library and generated|3.90615|40.08|
-|Cognition|1.48268|15.21|
-|Perception and memory|1.45879|14.97|
-|Orchestration and records|1.21781|12.5|
-|Observation construction|0.43459|4.46|
-|Locomotion and body|0.42795|4.39|
-|Contact and blocking|0.3116|3.2|
-|Rules and referee|0.2958|3.04|
+|Cognition|1.49754|15.37|
+|Perception and memory|1.45873|14.97|
+|Orchestration and records|0.78766|8.08|
+|Locomotion and body|0.7507|7.7|
+|Observation construction|0.43395|4.45|
+|Contact and blocking|0.36882|3.78|
+|Rules and referee|0.30806|3.16|
 |Fatigue and rotation|0.09937|1.02|
-|Ball flight and material|0.06629|0.68|
+|Ball flight and material|0.08091|0.83|
+|Catch and transfer|0.0269|0.28|
 |Coaching and ATLAS|0.01697|0.17|
-|Catch and transfer|0.01687|0.17|
-|Restarts|0.01132|0.12|
+|Restarts|0.01042|0.11|
 
 |Top 40 cumulative|Calls|Cum s|Self s|
 |---|---|---|---|
@@ -96,18 +106,18 @@ Full profiles cover soak play including setup and output. Cumulative seconds ove
 |Subsystem|Self s|%|
 |---|---|---|
 |Library and generated|5.61895|41.28|
-|Cognition|2.11735|15.55|
-|Perception and memory|2.03116|14.92|
-|Orchestration and records|1.58684|11.66|
-|Locomotion and body|0.59362|4.36|
-|Observation construction|0.56018|4.12|
-|Contact and blocking|0.4412|3.24|
-|Rules and referee|0.38414|2.82|
+|Cognition|2.13562|15.69|
+|Perception and memory|2.03107|14.92|
+|Locomotion and body|1.08603|7.98|
+|Orchestration and records|0.99539|7.31|
+|Observation construction|0.55945|4.11|
+|Contact and blocking|0.47131|3.46|
+|Rules and referee|0.39967|2.94|
 |Fatigue and rotation|0.12478|0.92|
-|Ball flight and material|0.09312|0.68|
+|Ball flight and material|0.11109|0.82|
+|Catch and transfer|0.04189|0.31|
 |Coaching and ATLAS|0.025|0.18|
-|Catch and transfer|0.02282|0.17|
-|Restarts|0.01353|0.1|
+|Restarts|0.01246|0.09|
 
 |Top 40 cumulative|Calls|Cum s|Self s|
 |---|---|---|---|
@@ -157,18 +167,18 @@ Full profiles cover soak play including setup and output. Cumulative seconds ove
 |Subsystem|Self s|%|
 |---|---|---|
 |Library and generated|333.63978|42.24|
-|Cognition|117.22251|14.84|
-|Perception and memory|110.49867|13.99|
-|Orchestration and records|93.98461|11.9|
-|Locomotion and body|36.95222|4.68|
-|Observation construction|31.80372|4.03|
-|Rules and referee|25.46439|3.22|
-|Contact and blocking|23.12433|2.93|
+|Cognition|118.40094|14.99|
+|Perception and memory|110.49113|13.99|
+|Locomotion and body|66.97001|8.48|
+|Orchestration and records|57.85522|7.33|
+|Observation construction|31.74449|4.02|
+|Rules and referee|26.17929|3.31|
+|Contact and blocking|24.84156|3.15|
+|Ball flight and material|8.16426|1.03|
 |Fatigue and rotation|7.71543|0.98|
-|Ball flight and material|7.1167|0.9|
-|Catch and transfer|1.48108|0.19|
-|Restarts|0.78705|0.1|
-|Substrate and installers|0.00234|0.0|
+|Catch and transfer|3.06337|0.39|
+|Restarts|0.72504|0.09|
+|Substrate and installers|0.0023|0.0|
 |Coaching and ATLAS|2e-05|0.0|
 
 |Top 40 cumulative|Calls|Cum s|Self s|

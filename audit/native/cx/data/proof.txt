@@ -1,0 +1,4 @@
+36 rulebook rows, 83 numeric entries
+PARITY 100 snapshots and hashes, 100 apertures, 4400 zones, ['airborne', 'call', 'carried', 'contact', 'dead', 'finishing_flight', 'freeze', 'live', 'loose', 'passed', 'scrim', 'shot', 'snap40', 'toss']
+SPEC air-001 gold [111.99514764748807, 16.926411061173958, 0.1075] CX [111.99514513418059, 16.926410681324853, 0.1075] Python comparison (111.98832644055936, 16.925380136577466, 0.1075)
+SPEC 9.3 gold (17345, 27345) CX [17345, 27345] Python comparison (17345, 27345)

@@ -1,7 +1,7 @@
 """PARITY consumes reference snapshots. SPEC consumes independent scenario records."""
 
 from pathlib import Path
-from math import sin, cos, dist, sqrt
+from math import sin, cos, sqrt
 import hashlib, json, sys
 from audit.native.cx.reference import driver, F, OUT
 from engine.python.snapshot import decode, encode, harvest
@@ -38,6 +38,24 @@ def parity():
 
     rows = import_k10(cx, match_inputs()[1])
     assert len(rows) == 44
+    # K10 workbook authors all general ratings and three specialist columns.
+    for code in _cx.Rating.__members__.values():
+        if code in (
+            _cx.Rating.Injury,
+            _cx.Rating.Deceleration,
+            _cx.Rating.Archery,
+            _cx.Rating.Suppression,
+        ):
+            authored = 0
+        elif code in (
+            _cx.Rating.Goalkeeping,
+            _cx.Rating.Disruption,
+            _cx.Rating.BowAccuracy,
+        ):
+            authored = 4
+        else:
+            authored = 44
+        assert sum(code in row for row in rows) == authored, code
     for i, row in enumerate(rows):
         assert cx.known_others(i) == 43
         for r in _cx.Rating.__members__.values():

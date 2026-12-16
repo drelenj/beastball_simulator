@@ -8,10 +8,14 @@ F = blitz_freeze_budget, blitz_release_budget, blitz_impact_cost, blitz_team_imm
 
 E = blitz_freeze_budget, blitz_release_budget, blitz_impact_cost, blitz_team_immunity, blitz_draw_limit, blitz_arrow_lead, blitz_shadow_price, blitz_archery_agents, blitz_period_refund, blitz_stretch_crossing, blitz_recovery_aim, sustained_block, lane_plays, lane_reading, quick_game, contact_layer, read_handoff, play_calls, playbook2, playbook3, playbook4, playbook22, zone_pursuit, playbook22_attacks, atlas_adaptive, atlas_eb, atlas_eb3, atlas_eb4, atlas_eb5, atlas_eb6, playbook22_attacks_v2, read_staging_stride, open_menu, reach_by_ability, throw_speed_search, stride_as_value
 
+E effective flags, including inherited settings = abort_wrap, active_reflex_observers, archer_cycle, arrival_lane, atlas_adaptive, atlas_eb, atlas_eb3, atlas_eb4, atlas_eb5, atlas_eb6, blitz_archery_agents, blitz_arrow_lead, blitz_draw_limit, blitz_freeze_budget, blitz_impact_cost, blitz_period_refund, blitz_recovery_aim, blitz_release_budget, blitz_shadow_price, blitz_stretch_crossing, blitz_team_immunity, boundary_cross_y, braking, cadence, carrier_boundary, carry_value, contact_layer, defender_baseline, edge_aim, edge_brake, edge_control, edge_turn, endline_held_ball, fatigue_rotation, field_interrupt, frame_freshness, keeper_deadline, keeper_interrupt, keeper_menu, keeper_settle, lane_plays, lane_reading, mouth_boundary, movement_clock, neutral_snap_hold, open_menu, pass_signal, pass_speed, planning_speed, play_calls, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook3, playbook4, projected_beliefs, quick_game, rb319_ball_in_play_enabled, rb320_exact_bounce, rb321_ball_material_enabled, rb332_boundary_guard, rb332_carry_finish, rb332_fresh_takedown, rb332_pass_clearance, rb3_carrier_moves_enabled, rb3_handoff_block_enabled, reach_by_ability, read_handoff, read_staging_stride, sideline_held_ball, stretch_range, stride_as_value, sustained_block, takedown_gate, throw_speed_search, universal_set_speed, universal_unset, zone_pursuit
+
+F effective flags, including inherited settings = abort_wrap, active_reflex_observers, archer_cycle, arrival_lane, blitz_archery_agents, blitz_arrow_lead, blitz_draw_limit, blitz_freeze_budget, blitz_impact_cost, blitz_period_refund, blitz_recovery_aim, blitz_release_budget, blitz_shadow_price, blitz_stretch_crossing, blitz_team_immunity, boundary_cross_y, braking, cadence, carrier_boundary, carry_value, contact_layer, defender_baseline, edge_aim, edge_brake, edge_control, edge_turn, endline_held_ball, fatigue_rotation, field_interrupt, frame_freshness, keeper_deadline, keeper_interrupt, keeper_menu, keeper_settle, lane_plays, lane_reading, mouth_boundary, movement_clock, neutral_snap_hold, pass_signal, pass_speed, planning_speed, projected_beliefs, quick_game, rb319_ball_in_play_enabled, rb320_exact_bounce, rb321_ball_material_enabled, rb332_boundary_guard, rb332_carry_finish, rb332_fresh_takedown, rb332_pass_clearance, rb3_carrier_moves_enabled, rb3_handoff_block_enabled, read_handoff, read_staging_stride, sideline_held_ball, stretch_range, sustained_block, takedown_gate, universal_set_speed, universal_unset
+
 |Subsystem|Unique triples|F1 calls|F2|E1|E2|
 |---|---|---|---|---|---|
-|Ball flight and material|16|2208936|2260765|3060685|3271624|
-|Catch and transfer|27|449526|450588|1050157|1110680|
+|Ball flight and material|22|2447465|2497378|3318580|3538989|
+|Catch and transfer|22|800218|793146|1709577|1730106|
 |Coaching and ATLAS|136|2|2|2686395|2969601|
 |Cognition / archer_cycle|2|20167|20015|21673|22645|
 |Cognition / blitz_archery|9|253824|254767|265538|269889|
@@ -19,6 +23,8 @@ E = blitz_freeze_budget, blitz_release_budget, blitz_impact_cost, blitz_team_imm
 |Cognition / cognition_rb3|79|8502273|8132258|12046383|12558862|
 |Cognition / cognition_v3|22|388250|376370|959601|1126497|
 |Cognition / contact_layer|17|1442653|1503511|1413479|1436744|
+|Cognition / core|1|13048|13261|9828|9970|
+|Cognition / emergence_intents|5|403096|404868|470947|462344|
 |Cognition / individuation|5|983167|991453|1089232|1121289|
 |Cognition / paired_policy|12|2380178|2375203|3064249|3242511|
 |Cognition / pass_range|2|94445|93522|64140|68662|
@@ -27,18 +33,19 @@ E = blitz_freeze_budget, blitz_release_budget, blitz_impact_cost, blitz_team_imm
 |Cognition / prism_core|50|6329430|6432646|6569996|6624413|
 |Cognition / prism_registry|8|11512802|11756583|12512071|12957760|
 |Cognition / read_handoff|57|1108420|1098247|1250986|1324278|
+|Cognition / throw_search|13|0|0|1769318|1877474|
 |Cognition / throw_speed|4|18364|18268|236187|251883|
 |Cognition / turnovers|11|30064680|30526562|112463039|119491807|
-|Contact and blocking|71|10770870|11831479|11573747|11255145|
+|Contact and blocking|72|14716508|16187160|16330244|15790334|
 |Fatigue and rotation|40|13679841|13596038|14743530|15195571|
 |Generated / unattributed|9|23533797|23858310|26233792|27285593|
-|Locomotion and body|59|20261533|21019689|23041947|22886514|
-|Observation construction|38|996652|993827|1018361|1062736|
-|Orchestration and records|310|120578595|122249293|145703380|148669926|
-|Perception and memory|41|2946357|2938222|3033524|3136522|
-|Restarts|60|860576|896198|1088043|1308188|
-|Rules and referee|164|35852014|35802668|36607405|36693681|
-|Substrate and installers|16|16|16|16|16|
+|Locomotion and body|78|26055050|27228867|29756762|29409936|
+|Observation construction|29|996270|993484|1017610|1061837|
+|Orchestration and records|264|109591502|110400339|130911774|134232766|
+|Perception and memory|40|2942770|2934528|3028248|3131755|
+|Restarts|57|831582|867349|1057201|1277271|
+|Rules and referee|188|36127555|36122354|36797165|36872239|
+|Substrate and installers|11|11|11|11|11|
 
 ## Never-called comparison
 
@@ -55,15 +62,21 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |native/individuation.py|2|—|—|
 |native/rulebook/port.py|2|—|—|
 
+The 180 name-level negatives agree for F1. The only additional hit is patched engine.end_flight at line 1424, once in F2. That is resolution of an outstanding clock-finishing flight. It is event dependent and needs no switch difference. Pocket overrides remain attributed to their actual installing modules.
+
 ## Ball flight and material
 
 |Code|F1|F2|E1|E2|Key|Local guards|
 |---|---|---|---|---|---|---|
 |`core_src/engine.py:1424 end_flight`|0|1|0|0|F||
+|`core_src/geometry.py:40 ballistic`|43|38|33|43|Both||
 |`core_src/geometry.py:55 launch_for`|1390|1352|3089|4201|Both||
-|`core_src/match.py:1356 c3_free`|655138|632729|700352|747610|Both||
+|`core_src/match.py:1356 c3_free`|655138|632729|700352|747610|Both|braking|
 |`core_src/match.py:1389 c3_fly`|1475|1615|319|392|Both||
+|`core_src/match.py:2079 advance_ball`|28206|28003|29554|29649|Both||
 |`core_src/match.py:2308 fly_on`|86|63|181|172|Both||
+|`native/port.py:263 platform_motor`|62354|61779|68782|72433|Both||
+|`native/port.py:676 ball_motor`|62230|61666|68642|72312|Both|field_interrupt, keeper_interrupt, pass_signal, pass_speed|
 |`native/rulebook/ball_material.py:19 params`|2|2|2|2|Both||
 |`native/rulebook/ball_material.py:23 fly`|1471592|1547388|1826002|1950852|Both||
 |`native/rulebook/ball_material.py:72 path`|7275|7595|9260|9985|Both||
@@ -72,38 +85,35 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/ball_material.py:124 _between`|4|4|4|4|Both||
 |`native/rulebook/ball_material.py:129 match_patches`|1|1|1|1|Both||
 |`native/rulebook/ball_material.py:147 geometry_patches`|1|1|1|1|Both||
-|`native/rulebook/ball_material.py:167 enabled`|2|2|2|2|Both||
+|`native/rulebook/ball_material.py:167 enabled`|2|2|2|2|Both|rb321_ball_material_enabled|
 |`native/rulebook/ball_material.py:177 rb321_fly`|9147|8938|15946|15185|Both||
+|`native/rulebook/formation.py:410 advance_ball`|28206|28003|29554|29649|Both||
+|`native/rulebook/port.py:425 archer_motor`|57490|57124|61330|63279|Both|archer_cycle|
 |`native/rulebook/stats_ledger.py:189 close_flight`|1663|1586|2207|2500|Both||
 
 ## Catch and transfer
 
 |Code|F1|F2|E1|E2|Key|Local guards|
 |---|---|---|---|---|---|---|
-|`b1/emergence_intents.py:433 decide_release_preparation`|6252|6177|4484|4721|Both||
-|`b1/possession.py:102 _defender_touch`|157|132|273|261|Both||
-|`b1/possession.py:111 _teammate_first_touch`|492|472|596|664|Both||
 |`core_src/engine.py:186 acquire`|585|564|817|913|Both||
 |`core_src/engine.py:281 touch`|78|57|180|170|Both||
 |`core_src/engine.py:322 c4c2_touch`|78|57|180|170|Both||
 |`core_src/engine.py:343 release`|395|371|656|716|Both||
-|`core_src/match.py:276 c4c_body`|9147|8938|15946|15185|Both||
 |`core_src/match.py:382 c4c_due`|26375|26291|27009|27123|Both||
 |`core_src/match.py:408 c4c_reach`|129|96|107|92|Both||
 |`core_src/match.py:410 c4c_off`|18|6|18|15|Both||
-|`core_src/match.py:478 c4c_land_due`|62229|61665|68641|72311|Both||
-|`core_src/match.py:483 c4c_land`|18|6|18|15|Both||
+|`core_src/match.py:2154 catch_contacts`|9147|8938|15946|15185|Both|pass_signal|
+|`core_src/match.py:2180 window`|417617|408600|729891|694494|Both||
 |`native/ladder.py:18 release_points`|304|213|456|493|Both||
 |`native/ladder.py:25 catch_exponent`|41057|42945|347103|371489|Both||
 |`native/ladder.py:29 catch_capacity`|43178|45039|299927|320148|Both||
-|`native/ladder.py:58 release_listeners`|349|324|640|694|Both||
+|`native/ladder.py:58 release_listeners`|349|324|640|694|Both|field_interrupt, keeper_interrupt|
 |`native/port.py:158 attr_release`|395|371|656|716|Both||
 |`native/port.py:222 late_catch_gain`|1119|1035|1931|1873|Both||
 |`native/port.py:651 own_release_ms`|254695|253493|276704|288724|Both||
-|`native/rulebook/archery.py:62 release_checks`|43|38|33|43|Both||
-|`native/rulebook/discipline.py:127 release`|395|371|656|716|Both||
-|`native/rulebook/scoring.py:14 release`|395|371|656|716|Both||
-|`native/rulebook/scoring.py:46 acquire`|585|564|817|913|Both||
+|`native/reaction_clock.py:59 hands_delay`|3587|3694|5276|4767|Both||
+|`native/rulebook/handoff_block.py:144 handoff_reason`|36|40|286|350|Both||
+|`native/rulebook/handoff_block.py:221 execute_handoff`|18|20|141|175|Both|read_handoff|
 |`native/rules.py:167 acquire`|585|564|817|913|Both||
 |`native/rules.py:189 touch`|78|57|180|170|Both||
 |`native/rules.py:195 release`|395|371|656|716|Both||
@@ -267,7 +277,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/blitz_archery.py:45 release_pass_receiver`|41|38|33|42|Both||
 |`native/blitz_archery.py:49 draw_limit_ms`|311|289|255|303|Both||
 |`native/blitz_archery.py:53 choose_groups`|16572|16601|16613|16600|Both||
-|`native/blitz_archery.py:78 choose`|16572|16601|16613|16600|Both||
+|`native/blitz_archery.py:78 choose`|16572|16601|16613|16600|Both|archer_cycle|
 |`native/blitz_archery.py:101 action`|74577|75896|79871|80537|Both||
 
 ## Cognition / cognition
@@ -290,7 +300,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/cognition.py:264 in_own_zone`|1165997|1209885|1273788|1305394|Both||
 |`native/cognition.py:270 keeper_protected`|13181|13347|9834|9977|Both||
 |`native/cognition.py:276 archer_target_legal`|143906|147185|156362|155610|Both||
-|`native/cognition.py:293 _base_decide`|198983|199364|201887|202881|Both|blitz_archery_agents, reach_by_ability|
+|`native/cognition.py:293 _base_decide`|198983|199364|201887|202881|Both|blitz_archery_agents, pass_speed, projected_beliefs, reach_by_ability|
 |`native/cognition.py:298 <genexpr>`|3575541|3661699|3876402|3894531|Both||
 |`native/cognition.py:300 <genexpr>`|355272|358215|378775|378827|Both||
 |`native/cognition.py:308 <genexpr>`|6449|6387|4626|4879|Both||
@@ -310,7 +320,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/cognition.py:516 <genexpr>`|203387|204461|168781|169771|Both||
 |`native/cognition.py:552 <lambda>`|305473|310198|341571|345758|Both||
 |`native/cognition.py:556 <genexpr>`|12098|12518|10706|11022|Both||
-|`native/cognition.py:665 decide`|254344|253169|276057|288015|Both||
+|`native/cognition.py:665 decide`|254344|253169|276057|288015|Both|takedown_gate|
 |`native/cognition.py:739 decide_v2`|20170|20067|21890|22818|Both||
 |`native/cognition.py:742 choice`|16714|16764|16792|16774|Both||
 
@@ -330,46 +340,46 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/cognition_rb3.py:91 _targets`|8804|8062|8071|7802|Both||
 |`native/cognition_rb3.py:94 <genexpr>`|643559|586224|594681|573302|Both||
 |`native/cognition_rb3.py:103 <lambda>`|67706|61244|58373|56862|Both||
-|`native/cognition_rb3.py:106 defender_baseline`|85895|84441|90599|102253|Both||
+|`native/cognition_rb3.py:106 defender_baseline`|85895|84441|90599|102253|Both|defender_baseline|
 |`native/cognition_rb3.py:136 <genexpr>`|84044|77570|77255|74691|Both||
 |`native/cognition_rb3.py:200 acquisition_reach`|219864|223224|829229|822183|Both||
 |`native/cognition_rb3.py:206 opp_reach`|596865|603590|1957564|2092315|Both||
 |`native/cognition_rb3.py:213 time_to_contact`|34697|33157|28208|30329|Both||
 |`native/cognition_rb3.py:224 release_time_s`|37155|38159|406077|431328|Both||
-|`native/cognition_rb3.py:234 release_blocked`|2586|2288|2984|3129|Both||
+|`native/cognition_rb3.py:234 release_blocked`|2586|2288|2984|3129|Both|projected_beliefs|
 |`native/cognition_rb3.py:239 <genexpr>`|23947|21156|25991|27190|Both||
 |`native/cognition_rb3.py:244 is_pressured`|6094|6038|4338|4601|Both||
 |`native/cognition_rb3.py:245 <genexpr>`|40791|39195|32546|34930|Both||
-|`native/cognition_rb3.py:248 typical_time_to`|2227019|2049355|2398351|2451980|Both||
+|`native/cognition_rb3.py:248 typical_time_to`|2227019|2049355|2398351|2451980|Both|planning_speed|
 |`native/cognition_rb3.py:269 free_run_m`|49437|50502|28091|29337|Both||
 |`native/cognition_rb3.py:280 <genexpr>`|481415|489181|250507|264092|Both||
 |`native/cognition_rb3.py:294 carry_value`|49437|50502|28091|29337|Both||
 |`native/cognition_rb3.py:296 <genexpr>`|481525|489261|250793|264216|Both||
-|`native/cognition_rb3.py:304 lane_margin`|2399|1792|219049|230798|Both||
+|`native/cognition_rb3.py:304 lane_margin`|2399|1792|219049|230798|Both|projected_beliefs|
 |`native/cognition_rb3.py:312 <genexpr>`|20906|15141|1842339|1969736|Both||
 |`native/cognition_rb3.py:330 zone_clock_penalty`|3024|2963|30238|32150|Both||
-|`native/cognition_rb3.py:342 pass_value`|44903|44367|30238|32150|Both|reach_by_ability|
-|`native/cognition_rb3.py:385 carrier_options`|6079|6029|4190|4418|Both|reach_by_ability, read_handoff|
+|`native/cognition_rb3.py:342 pass_value`|44903|44367|30238|32150|Both|arrival_lane, pass_speed, reach_by_ability|
+|`native/cognition_rb3.py:385 carrier_options`|6079|6029|4190|4418|Both|rb3_handoff_block_enabled, reach_by_ability, read_handoff|
 |`native/cognition_rb3.py:389 <genexpr>`|50982|50396|34428|36568|Both||
 |`native/cognition_rb3.py:389 <lambda>`|44903|44367|30238|32150|Both||
 |`native/cognition_rb3.py:406 <lambda>`|18705|19701|4227|4434|Both||
 |`native/cognition_rb3.py:416 <lambda>`|28407|30407|48|24|Both||
 |`native/cognition_rb3.py:419 <lambda>`|15895|17150|65|50|Both||
 |`native/cognition_rb3.py:481 rb319_has`|219126|215646|269094|296022|Both||
-|`native/cognition_rb3.py:485 keep_in`|54281|55211|29883|31378|Both||
+|`native/cognition_rb3.py:485 keep_in`|54281|55211|29883|31378|Both|edge_aim, mouth_boundary|
 |`native/cognition_rb3.py:490 <genexpr>`|162843|165633|89649|94134|Both||
 |`native/cognition_rb3.py:504 pass_exit_s`|8666|8568|30238|32150|Both||
-|`native/cognition_rb3.py:523 missed_ball_pursuit`|119880|117274|151438|163282|Both||
+|`native/cognition_rb3.py:523 missed_ball_pursuit`|119880|117274|151438|163282|Both|projected_beliefs|
 |`native/cognition_rb3.py:591 shot_speed`|1754|1229|0|0|F|throw_speed_search|
 |`native/cognition_rb3.py:597 keeper_lateral_reach`|1505|1101|12128|12280|Both||
-|`native/cognition_rb3.py:605 shot_plan`|1630|1138|8682|9164|Both|reach_by_ability, throw_speed_search|
+|`native/cognition_rb3.py:605 shot_plan`|1630|1138|8682|9164|Both|projected_beliefs, reach_by_ability, throw_speed_search|
 |`native/cognition_rb3.py:616 <genexpr>`|3025|2149|0|0|F||
 |`native/cognition_rb3.py:616 <lambda>`|27389|18137|0|0|F||
 |`native/cognition_rb3.py:658 _seg_dist`|243|220|374|373|Both||
 |`native/cognition_rb3.py:664 carrier_to_goal`|47300|45776|65293|77400|Both||
 |`native/cognition_rb3.py:677 <genexpr>`|3455|2666|3019|2918|Both||
 |`native/cognition_rb3.py:679 <genexpr>`|2032|1534|2225|2107|Both||
-|`native/cognition_rb3.py:709 time_to_cover`|260533|239035|259461|261791|Both||
+|`native/cognition_rb3.py:709 time_to_cover`|260533|239035|259461|261791|Both|braking, planning_speed|
 |`native/cognition_rb3.py:729 _unit`|37391|33886|29790|30771|Both||
 |`native/cognition_rb3.py:734 _arc_point`|3305|2396|4214|4469|Both||
 |`native/cognition_rb3.py:742 _leave_distance`|176|98|187|149|Both||
@@ -380,19 +390,19 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/cognition_rb3.py:781 _leave`|1954|1429|1974|2105|Both||
 |`native/cognition_rb3.py:787 zone_behavior`|220885|219658|241710|253621|Both||
 |`native/cognition_rb3.py:798 _attacker_zone`|89800|90031|89137|89099|Both||
-|`native/cognition_rb3.py:841 _defender_zone`|89065|89381|90391|90414|Both||
+|`native/cognition_rb3.py:841 _defender_zone`|89065|89381|90391|90414|Both|defender_baseline|
 |`native/cognition_rb3.py:850 <genexpr>`|44822|31108|31430|35838|Both||
 |`native/cognition_rb3.py:855 <genexpr>`|164735|103301|104087|119239|Both||
 |`native/cognition_rb3.py:856 <lambda>`|23810|16020|11381|13437|Both||
 |`native/cognition_rb3.py:882 ttc_at`|66383|75338|34526|36939|Both||
-|`native/cognition_rb3.py:892 choose_block`|81420|81102|96155|108048|Both||
+|`native/cognition_rb3.py:892 choose_block`|81420|81102|96155|108048|Both|rb3_handoff_block_enabled|
 |`native/cognition_rb3.py:904 <genexpr>`|73460|75111|62166|62906|Both||
 |`native/cognition_rb3.py:920 <genexpr>`|30814|34523|17396|18039|Both||
 |`native/cognition_rb3.py:921 <lambda>`|11467|13912|6235|6407|Both||
 |`native/cognition_rb3.py:928 <lambda>`|4114|4903|1958|1651|Both||
 |`native/cognition_rb3.py:930 <lambda>`|15700|19975|8720|8506|Both||
 |`native/cognition_rb3.py:931 <lambda>`|19814|24878|10678|10157|Both||
-|`native/cognition_rb3.py:942 choose_carrier_move`|41930|40198|62182|74101|Both||
+|`native/cognition_rb3.py:942 choose_carrier_move`|41930|40198|62182|74101|Both|rb3_carrier_moves_enabled|
 |`native/cognition_rb3.py:995 adjust`|41930|40198|62182|74101|Both||
 |`native/cognition_rb3.py:1021 keeper_decide`|16714|16764|16792|16774|Both||
 |`native/cognition_rb3.py:1037 <genexpr>`|7666|3855|7295|6538|Both||
@@ -438,7 +448,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/contact_layer.py:68 carrier_contact_options`|6079|6029|4191|4418|Both||
 |`native/contact_layer.py:99 <lambda>`|2791|3133|715|665|Both||
 |`native/contact_layer.py:121 <genexpr>`|913|933|722|670|Both||
-|`native/contact_layer.py:165 archer_draw_response_options`|6079|6029|4191|4418|Both|reach_by_ability|
+|`native/contact_layer.py:165 archer_draw_response_options`|6079|6029|4191|4418|Both|arrival_lane, pass_speed, reach_by_ability|
 |`native/contact_layer.py:181 <genexpr>`|6172|6145|4296|4566|Both||
 |`native/contact_layer.py:314 defender_carrier_contact_options`|7880|7782|3613|3938|Both||
 |`native/contact_layer.py:338 <genexpr>`|5002|5380|1358|1098|Both||
@@ -446,6 +456,22 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/contact_layer.py:412 <lambda>`|831|968|532|439|Both||
 |`native/contact_layer.py:460 offball_hand_options`|164490|165538|172754|172326|Both||
 |`native/contact_layer.py:484 <lambda>`|922453|973937|926449|947560|Both||
+
+## Cognition / core
+
+|Code|F1|F2|E1|E2|Key|Local guards|
+|---|---|---|---|---|---|---|
+|`b1/core.py:86 decide`|13048|13261|9828|9970|Both||
+
+## Cognition / emergence_intents
+
+|Code|F1|F2|E1|E2|Key|Local guards|
+|---|---|---|---|---|---|---|
+|`b1/emergence_intents.py:25 fresh`|337396|338938|404520|395765|Both||
+|`b1/emergence_intents.py:174 _clamp`|204|134|274|220|Both||
+|`b1/emergence_intents.py:210 _goal_crossing`|7275|7595|8242|8003|Both||
+|`b1/emergence_intents.py:253 plan_keeper_motor`|51969|52024|53427|53635|Both||
+|`b1/emergence_intents.py:433 decide_release_preparation`|6252|6177|4484|4721|Both||
 
 ## Cognition / individuation
 
@@ -464,12 +490,12 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/paired_policy.py:11 enabled`|983886|1003005|1960274|2093462|Both||
 |`native/paired_policy.py:15 opponents`|34938|33542|26704|27482|Both||
 |`native/paired_policy.py:16 <genexpr>`|353252|337541|255337|264877|Both||
-|`native/paired_policy.py:20 arrival_clearance`|29972|31931|136699|147227|Both||
-|`native/paired_policy.py:75 fresh_ball_holder`|51161|51341|38671|38964|Both||
+|`native/paired_policy.py:20 arrival_clearance`|29972|31931|136699|147227|Both|projected_beliefs|
+|`native/paired_policy.py:75 fresh_ball_holder`|51161|51341|38671|38964|Both|frame_freshness, projected_beliefs|
 |`native/paired_policy.py:84 <genexpr>`|721514|714505|513797|528856|Both||
 |`native/paired_policy.py:85 <genexpr>`|187846|190252|116159|124012|Both||
-|`native/paired_policy.py:97 stretch_available`|695|438|459|500|Both|blitz_stretch_crossing|
-|`native/paired_policy.py:119 near_goal_routes`|6079|6029|4191|4418|Both||
+|`native/paired_policy.py:97 stretch_available`|695|438|459|500|Both|blitz_stretch_crossing, rb3_carrier_moves_enabled, stretch_range|
+|`native/paired_policy.py:119 near_goal_routes`|6079|6029|4191|4418|Both|carry_value|
 |`native/paired_policy.py:131 <genexpr>`|8550|5160|6870|7455|Both||
 |`native/paired_policy.py:158 shot_points`|304|213|456|493|Both||
 |`native/paired_policy.py:170 continuation_points`|1981|1246|4632|4765|Both||
@@ -488,10 +514,10 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/play_options.py:1 <module>`|1|1|1|1|Both||
 |`native/play_options.py:36 switch_enabled`|12158|12058|12103|13172|Both||
 |`native/play_options.py:40 goal_side`|0|0|12684|12992|E||
-|`native/play_options.py:48 jet_exchange_option`|0|0|332|310|E||
+|`native/play_options.py:48 jet_exchange_option`|0|0|332|310|E|rb3_handoff_block_enabled|
 |`native/play_options.py:83 _corridor_clearance`|29945|29905|21009|22055|Both||
-|`native/play_options.py:102 lane_reading_option`|6079|6029|4191|4418|Both|lane_reading|
-|`native/play_options.py:150 quick_pass_option`|6079|6029|4191|4418|Both|quick_game, reach_by_ability, throw_speed_search|
+|`native/play_options.py:102 lane_reading_option`|6079|6029|4191|4418|Both|carry_value, lane_reading|
+|`native/play_options.py:150 quick_pass_option`|6079|6029|4191|4418|Both|arrival_lane, pass_speed, projected_beliefs, quick_game, reach_by_ability, throw_speed_search|
 |`native/play_options.py:175 <genexpr>`|0|0|529|633|E||
 |`native/play_options.py:177 <lambda>`|0|0|389|464|E||
 |`native/play_options.py:193 <genexpr>`|0|0|3385|3954|E||
@@ -535,17 +561,17 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/prism_core.py:69 choose`|240033|240504|240093|240469|Both||
 |`native/prism_core.py:106 displayed`|309758|309019|311129|323175|Both||
 |`native/prism_core.py:111 proposed`|340318|342496|368209|372149|Both||
-|`native/prism_core.py:115 finish`|125|94|1|3|Both||
+|`native/prism_core.py:115 finish`|125|94|1|3|Both|projected_beliefs, rb3_carrier_moves_enabled|
 |`native/prism_core.py:138 <genexpr>`|234|181|0|0|F||
 |`native/prism_core.py:171 Aim`|1|1|1|1|Both||
-|`native/prism_core.py:177 passing`|227|233|0|0|F||
+|`native/prism_core.py:177 passing`|227|233|0|0|F|pass_speed, projected_beliefs|
 |`native/prism_core.py:180 <genexpr>`|454|466|0|0|F||
-|`native/prism_core.py:226 evade`|509|597|110|135|Both||
+|`native/prism_core.py:226 evade`|509|597|110|135|Both|rb3_carrier_moves_enabled|
 |`native/prism_core.py:227 decide`|509|597|110|135|Both||
 |`native/prism_core.py:260 <genexpr>`|24|30|9|6|Both||
 |`native/prism_core.py:274 _record_contact_decision`|177413|178003|179659|179643|Both||
 |`native/prism_core.py:279 <lambda>`|22303|24333|19307|18774|Both||
-|`native/prism_core.py:311 carrier`|6079|6029|4191|4418|Both|open_menu, playbook2, reach_by_ability, read_handoff, throw_speed_search|
+|`native/prism_core.py:311 carrier`|6079|6029|4191|4418|Both|braking, carrier_boundary, carry_value, open_menu, pass_speed, playbook2, rb3_carrier_moves_enabled, reach_by_ability, read_handoff, throw_speed_search|
 |`native/prism_core.py:320 <genexpr>`|54833|54217|34438|36765|Both||
 |`native/prism_core.py:322 <lambda>`|48754|48188|30247|32347|Both||
 |`native/prism_core.py:361 <genexpr>`|12068|12010|8244|8744|Both||
@@ -559,21 +585,21 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/prism_core.py:515 <genexpr>`|0|0|18|46|E||
 |`native/prism_core.py:533 <genexpr>`|10|8|4|19|Both||
 |`native/prism_core.py:538 <genexpr>`|215|103|229|229|Both||
-|`native/prism_core.py:561 defender`|45261|45461|36199|36246|Both||
+|`native/prism_core.py:561 defender`|45261|45461|36199|36246|Both|defender_baseline, rb3_handoff_block_enabled|
 |`native/prism_core.py:563 <lambda>`|402624|408404|335594|337375|Both||
 |`native/prism_core.py:592 <genexpr>`|34798|34741|19173|19842|Both||
 |`native/prism_core.py:617 <genexpr>`|46948|47402|36470|36484|Both||
 |`native/prism_core.py:629 <genexpr>`|168902|170341|137917|138813|Both||
 |`native/prism_core.py:634 <genexpr>`|164909|165874|135888|137086|Both||
 |`native/prism_core.py:635 <genexpr>`|155650|155591|130742|132715|Both||
-|`native/prism_core.py:644 keeper_options`|16714|16762|16792|16774|Both||
+|`native/prism_core.py:644 keeper_options`|16714|16762|16792|16774|Both|keeper_menu, keeper_settle, projected_beliefs|
 |`native/prism_core.py:693 future_course`|7823|8005|12158|12110|Both||
-|`native/prism_core.py:701 decide`|254344|253169|276057|288015|Both||
+|`native/prism_core.py:701 decide`|254344|253169|276057|288015|Both|defender_baseline, projected_beliefs, takedown_gate|
 |`native/prism_core.py:717 <genexpr>`|11800|11760|4944|5436|Both||
 |`native/prism_core.py:728 directive_record`|0|0|23892|24532|E||
 |`native/prism_core.py:730 <genexpr>`|0|0|77294|77966|E||
 |`native/prism_core.py:731 <genexpr>`|0|0|47787|49069|E||
-|`native/prism_core.py:737 _decide`|254344|253169|276057|288015|Both|blitz_archery_agents, read_handoff|
+|`native/prism_core.py:737 _decide`|254344|253169|276057|288015|Both|archer_cycle, blitz_archery_agents, braking, projected_beliefs, read_handoff|
 |`native/prism_core.py:782 <genexpr>`|3146581|3235250|3412169|3410292|Both||
 |`native/prism_core.py:836 <genexpr>`|11466|11385|22512|22926|Both||
 |`native/prism_core.py:866 <genexpr>`|73536|75187|61832|62745|Both||
@@ -614,13 +640,13 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/read_handoff.py:101 <genexpr>`|20742|21071|96203|103747|Both||
 |`native/read_handoff.py:104 <genexpr>`|19978|20175|95503|103003|Both||
 |`native/read_handoff.py:107 body_sizes`|28194|27027|78041|82276|Both||
-|`native/read_handoff.py:112 carry_view`|546|624|2018|1990|Both||
+|`native/read_handoff.py:112 carry_view`|546|624|2018|1990|Both|braking|
 |`native/read_handoff.py:123 ahead`|2089|2345|2616|2705|Both||
 |`native/read_handoff.py:124 <genexpr>`|6267|7035|7848|8115|Both||
 |`native/read_handoff.py:127 toward`|544|618|2002|1976|Both||
 |`native/read_handoff.py:132 closest_on_run`|2715|3057|9855|9710|Both||
 |`native/read_handoff.py:139 carry_time`|13601|16860|39667|44602|Both||
-|`native/read_handoff.py:143 carry_value`|787|896|2855|2848|Both||
+|`native/read_handoff.py:143 carry_value`|787|896|2855|2848|Both|carry_value|
 |`native/read_handoff.py:147 read`|273|312|1009|995|Both||
 |`native/read_handoff.py:153 <genexpr>`|2716|3060|9863|9717|Both||
 |`native/read_handoff.py:154 arrival`|2443|2748|8854|8722|Both||
@@ -637,14 +663,14 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/read_handoff.py:284 <genexpr>`|1482|1500|1887|2232|Both||
 |`native/read_handoff.py:306 forecast_call`|505|516|655|784|Both||
 |`native/read_handoff.py:317 call_offer_failure`|505|516|655|784|Both||
-|`native/read_handoff.py:328 exchange_options`|12147|12045|8256|8757|Both|read_handoff, stride_as_value|
+|`native/read_handoff.py:328 exchange_options`|12147|12045|8256|8757|Both|rb3_handoff_block_enabled, read_handoff, stride_as_value|
 |`native/read_handoff.py:335 <lambda>`|207190|204695|132848|142167|Both||
 |`native/read_handoff.py:364 eligible_reads`|6079|6029|4130|4384|Both||
 |`native/read_handoff.py:368 mesh_options`|6068|6016|4126|4373|Both||
 |`native/read_handoff.py:372 continue_mesh`|14|17|7|12|Both||
-|`native/read_handoff.py:389 approach`|34347|36840|55445|60849|Both||
+|`native/read_handoff.py:389 approach`|34347|36840|55445|60849|Both|braking|
 |`native/read_handoff.py:405 route`|16605|15375|14211|14195|Both||
-|`native/read_handoff.py:423 support`|34008|34245|28035|28880|Both||
+|`native/read_handoff.py:423 support`|34008|34245|28035|28880|Both|rb3_handoff_block_enabled|
 |`native/read_handoff.py:435 <lambda>`|157400|145259|127031|128052|Both||
 |`native/read_handoff.py:455 run_release_status`|644|670|777|897|Both||
 |`native/read_handoff.py:464 continue_run`|394|425|451|513|Both||
@@ -653,6 +679,24 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/read_handoff.py:495 screen`|34008|34245|28035|28880|Both||
 |`native/read_handoff.py:500 <genexpr>`|117|147|643|789|Both||
 |`native/read_handoff.py:504 <lambda>`|68|94|373|430|Both||
+
+## Cognition / throw_search
+
+|Code|F1|F2|E1|E2|Key|Local guards|
+|---|---|---|---|---|---|---|
+|`native/throw_search.py:1 <module>`|0|0|1|1|E||
+|`native/throw_search.py:14 bracket`|0|0|124|125|E||
+|`native/throw_search.py:29 feasible`|0|0|614713|651427|E||
+|`native/throw_search.py:42 miss_width`|0|0|334874|355770|E||
+|`native/throw_search.py:48 coverage`|0|0|612575|648928|E||
+|`native/throw_search.py:52 pass_speeds`|0|0|28847|31203|E|throw_speed_search|
+|`native/throw_search.py:64 delivery`|0|0|28847|31203|E||
+|`native/throw_search.py:88 shots`|0|0|8682|9164|E|throw_speed_search|
+|`native/throw_search.py:93 <genexpr>`|0|0|14746|15304|E||
+|`native/throw_search.py:94 <genexpr>`|0|0|71001|75912|E||
+|`native/throw_search.py:131 prepare`|0|0|4191|4418|E||
+|`native/throw_search.py:148 <genexpr>`|0|0|6|4|E||
+|`native/throw_search.py:166 <genexpr>`|0|0|50711|54015|E||
 
 ## Cognition / throw_speed
 
@@ -674,7 +718,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/turnovers.py:31 planning_belief`|254344|253169|276057|288015|Both||
 |`native/turnovers.py:34 <genexpr>`|4500195|4592614|5177397|5369155|Both||
 |`native/turnovers.py:37 <genexpr>`|4500195|4592614|5177397|5369155|Both||
-|`native/turnovers.py:40 boundary_risk`|27819|27225|17017|17857|Both||
+|`native/turnovers.py:40 boundary_risk`|27819|27225|17017|17857|Both|boundary_cross_y, braking, endline_held_ball|
 |`native/turnovers.py:73 gate_contact`|5900|5880|2472|2718|Both||
 |`native/turnovers.py:77 <genexpr>`|107272|107609|44183|48385|Both||
 |`native/turnovers.py:97 projected_course`|6365|6469|20362|18352|Both||
@@ -685,14 +729,20 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |---|---|---|---|---|---|---|
 |`core_src/engine.py:401 contact_legal`|245541|289912|157608|145880|Both||
 |`core_src/engine.py:976 strip`|21|21|2|6|Both||
+|`core_src/match.py:1053 c3_bal`|3094479|3452292|3932311|3804488|Both||
+|`core_src/match.py:1057 c3_add`|110802|112944|25747|22679|Both||
 |`core_src/match.py:1064 c3_rho`|254344|253169|276057|288015|Both||
 |`core_src/match.py:1091 c3_end_hold`|477|492|166|158|Both||
+|`core_src/match.py:1101 c3_reconcile`|88987|88559|94158|96135|Both||
+|`core_src/match.py:1118 c3_sync`|52749|52581|54017|54245|Both||
 |`core_src/match.py:1485 c3_holds_kick`|207179|216582|246816|241473|Both||
+|`core_src/match.py:1725 c4a_shares`|4965|6134|2397|2679|Both||
 |`core_src/match.py:1771 c3_descend`|35036|35897|4926|5242|Both||
 |`core_src/match.py:1785 c3_settle`|49394|62143|60918|50612|Both||
+|`core_src/match.py:1798 c3_push`|106370|104520|21500|20330|Both||
 |`core_src/match.py:1852 c3_contact_kick`|227700|237795|272049|266587|Both||
+|`core_src/match.py:1943 c3_rate`|768829|864231|827458|723459|Both||
 |`core_src/match.py:2013 player_contacts`|26375|26291|27009|27123|Both||
-|`core_src/match.py:2154 catch_contacts`|9147|8938|15946|15185|Both||
 |`core_src/types.py:149 Engagement`|1|1|1|1|Both||
 |`native/ball_contact_clock.py:1 <module>`|1|1|1|1|Both||
 |`native/ball_contact_clock.py:7 already_contacted`|3531|3375|4799|4801|Both||
@@ -720,8 +770,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/carrier_moves.py:163 update`|62230|61666|68642|72312|Both||
 |`native/rulebook/carrier_moves.py:177 stiff_arm`|38|49|3|7|Both||
 |`native/rulebook/carrier_moves.py:212 truck`|1696|1846|2092|1870|Both||
-|`native/rulebook/discipline.py:74 contact`|245736|290073|157617|145889|Both||
-|`native/rulebook/discipline.py:92 contacts`|26375|26291|27009|27123|Both||
 |`native/rulebook/handoff_block.py:14 handoff_delay_ms`|40042|40284|59010|62009|Both||
 |`native/rulebook/handoff_block.py:51 sustained_enabled`|2093199|2330270|2561112|2471100|Both|sustained_block|
 |`native/rulebook/handoff_block.py:56 contact_layer_enabled`|31114|30832|34320|36155|Both|contact_layer|
@@ -733,11 +781,9 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/handoff_block.py:131 owns_pair`|1563|1815|2327|2353|Both||
 |`native/rulebook/handoff_block.py:137 finish`|1|1|1|1|Both||
 |`native/rulebook/handoff_block.py:141 actor_ready`|72|80|572|700|Both||
-|`native/rulebook/handoff_block.py:144 handoff_reason`|36|40|286|350|Both||
 |`native/rulebook/handoff_block.py:156 block_reason`|107520|150845|100031|83733|Both||
 |`native/rulebook/handoff_block.py:173 submit`|3463|4622|3760|3495|Both|read_handoff|
 |`native/rulebook/handoff_block.py:187 <genexpr>`|10335|13806|10845|9960|Both||
-|`native/rulebook/handoff_block.py:221 execute_handoff`|18|20|141|175|Both|read_handoff|
 |`native/rulebook/handoff_block.py:238 <genexpr>`|56|68|512|632|Both||
 |`native/rulebook/handoff_block.py:300 relationship`|103410|145405|94193|78190|Both||
 |`native/rulebook/handoff_block.py:326 current`|107507|150562|99053|82722|Both||
@@ -751,7 +797,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/tackle_stats.py:6 __init__`|1|1|1|1|Both||
 |`native/rulebook/tackle_stats.py:23 totals`|391|437|140|129|Both||
 |`native/rulebook/tackle_stats.py:43 <genexpr>`|417|407|27|23|Both||
-|`native/rulebook/zone_residence.py:101 seed_after_hold`|231|218|92|104|Both||
 |`native/rules.py:216 contact_legal`|245722|290025|157616|145885|Both||
 |`native/rules.py:227 tackle`|143|143|11|11|Both||
 
@@ -769,7 +814,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/fatigue_rotation.py:93 <genexpr>`|528|528|528|528|Both||
 |`native/rulebook/fatigue_rotation.py:112 execution_rating`|482|522|535|589|Both||
 |`native/rulebook/fatigue_rotation.py:116 apply_output`|160571|158335|178469|181027|Both||
-|`native/rulebook/fatigue_rotation.py:127 advance`|31130|30852|34340|36175|Both||
+|`native/rulebook/fatigue_rotation.py:127 advance`|31130|30852|34340|36175|Both|braking|
 |`native/rulebook/fatigue_rotation.py:164 choose`|58|55|88|70|Both||
 |`native/rulebook/fatigue_rotation.py:165 <genexpr>`|141|123|254|172|Both||
 |`native/rulebook/fatigue_rotation.py:221 swap`|117|107|134|115|Both||
@@ -818,10 +863,29 @@ Compare function names within the same file as the lead. F1 intersects the repor
 
 |Code|F1|F2|E1|E2|Key|Local guards|
 |---|---|---|---|---|---|---|
-|`b1/emergence_intents.py:253 plan_keeper_motor`|51969|52024|53427|53635|Both||
-|`core_src/match.py:727 move_players`|32860|32482|36685|38510|Both||
-|`core_src/match.py:1261 c3_move`|32860|32482|36685|38510|Both||
-|`core_src/match.py:1804 c3_driven`|98186|112111|44968|36254|Both||
+|`core_src/match.py:183 c4b_gait`|26375|26291|27009|27123|Both||
+|`core_src/match.py:203 c4b_land_tau`|103|113|29|29|Both||
+|`core_src/match.py:208 c4b_lateral`|228390|231536|261835|258853|Both||
+|`core_src/match.py:210 c4b_plant`|228390|231536|261835|258853|Both||
+|`core_src/match.py:212 c4b_lift`|217658|220220|251138|247278|Both||
+|`core_src/match.py:215 c4b_down`|10931|11438|11242|12179|Both||
+|`core_src/match.py:220 c4b_step`|631521|630984|648216|650952|Both||
+|`core_src/match.py:276 c4c_body`|9147|8938|15946|15185|Both||
+|`core_src/match.py:478 c4c_land_due`|62229|61665|68641|72311|Both||
+|`core_src/match.py:483 c4c_land`|18|6|18|15|Both||
+|`core_src/match.py:727 move_players`|32860|32482|36685|38510|Both|braking|
+|`core_src/match.py:1046 c3_at`|5190|5661|4737|4297|Both||
+|`core_src/match.py:1149 c3_step`|26375|26291|27009|27123|Both||
+|`core_src/match.py:1191 c3_desired`|2015144|2170924|2511986|2490689|Both|braking|
+|`core_src/match.py:1261 c3_move`|32860|32482|36685|38510|Both|braking|
+|`core_src/match.py:1377 c3_cross`|1009764|1186089|1231097|1120869|Both||
+|`core_src/match.py:1393 c3_run`|20674|21382|25255|25146|Both|braking|
+|`core_src/match.py:1756 c3_zone_left`|136|133|24|20|Both||
+|`core_src/match.py:1804 c3_driven`|98186|112111|44968|36254|Both|braking|
+|`core_src/match.py:1827 c3_no_time`|2|1|4|2|Both|braking|
+|`core_src/match.py:1950 c3_span`|102978|100828|17316|16590|Both||
+|`core_src/match.py:1953 c3_recover`|1250069|1326738|1433665|1380647|Both||
+|`core_src/match.py:1961 c3_ground`|165|177|27|34|Both||
 |`core_src/types.py:81 speed`|1461528|1450990|1586829|1632807|Both||
 |`native/edge_control.py:1 <module>`|1|1|1|1|Both||
 |`native/edge_control.py:14 mouth_path`|758468|755719|779131|777897|Both||
@@ -830,17 +894,18 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/edge_control.py:41 clamp_aim`|726394|724325|733739|737377|Both||
 |`native/edge_control.py:46 margin`|2901109|2893236|2932400|2946506|Both||
 |`native/edge_control.py:75 propulsion`|8561|8839|10403|8995|Both||
-|`native/edge_control.py:92 update`|1903042|2063251|2336857|2274315|Both||
+|`native/edge_control.py:92 update`|1903042|2063251|2336857|2274315|Both|braking|
 |`native/edge_control.py:112 <genexpr>`|56503|52132|71134|59073|Both||
 |`native/edge_control.py:148 eligible`|2575155|2732365|3040713|2980314|Both||
 |`native/edge_control.py:149 <genexpr>`|2575155|2732365|3040713|2980314|Both||
 |`native/edge_control.py:151 attack_goal`|2575155|2732365|3040713|2980314|Both||
 |`native/edge_control.py:154 propulsion_step`|2015144|2170924|2511986|2490689|Both||
-|`native/edge_control.py:159 target`|784103|776681|878718|922119|Both||
+|`native/edge_control.py:159 target`|784103|776681|878718|922119|Both|braking|
 |`native/geometry.py:14 body_out`|19388|19368|14236|15135|Both||
-|`native/port.py:44 body`|306158|305071|329316|341498|Both||
+|`native/port.py:44 body`|306158|305071|329316|341498|Both|braking|
 |`native/port.py:635 last_core_motion`|254344|253169|276057|288015|Both||
-|`native/port.py:781 keeper_motor`|26375|26291|27009|27123|Both||
+|`native/port.py:642 core_maneuver`|227|251|60|65|Both||
+|`native/port.py:781 keeper_motor`|26375|26291|27009|27123|Both|fatigue_rotation, keeper_interrupt|
 |`native/prism_motion.py:15 maneuver`|216|239|59|64|Both||
 |`native/prism_motion.py:39 reflex_gain`|2570|2361|3863|3963|Both||
 |`native/prism_motion.py:44 stretch_maximum`|3|109|3|15|Both||
@@ -876,7 +941,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/run_by.py:213 close`|315|372|296|312|Both||
 |`native/rulebook/run_by.py:218 renew`|1634|1771|1947|2176|Both||
 |`native/rulebook/run_by.py:250 result`|1|1|1|1|Both||
-|`native/throw_search.py:52 pass_speeds`|0|0|28847|31203|E|throw_speed_search|
 
 ## Observation construction
 
@@ -884,13 +948,12 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |---|---|---|---|---|---|---|
 |`audit/native/rh48/evidence.py:1 <module>`|1|1|1|1|Both||
 |`audit/native/rh48/evidence.py:11 collect`|1|1|1|1|Both||
-|`b1/possession.py:54 PossessionTracker`|1|1|1|1|Both||
-|`native/edge_control.py:64 view_aim`|54281|55211|29883|31378|Both|blitz_recovery_aim|
+|`native/edge_control.py:64 view_aim`|54281|55211|29883|31378|Both|blitz_recovery_aim, braking|
 |`native/oracle/snapshot.py:49 create`|1|1|1|1|Both||
-|`native/port.py:377 view`|254438|253263|276151|288109|Both||
-|`native/port.py:443 core_tracks`|254130|252974|275611|287539|Both||
-|`native/restart_metric.py:33 observe`|31114|30832|34320|36155|Both||
-|`native/rulebook/port.py:260 view`|254438|253263|276151|288109|Both|reach_by_ability, read_handoff, throw_speed_search, zone_pursuit|
+|`native/port.py:377 view`|254438|253263|276151|288109|Both|fatigue_rotation|
+|`native/port.py:443 core_tracks`|254130|252974|275611|287539|Both|projected_beliefs|
+|`native/restart_metric.py:33 observe`|31114|30832|34320|36155|Both|braking, planning_speed|
+|`native/rulebook/port.py:260 view`|254438|253263|276151|288109|Both|archer_cycle, defender_baseline, pass_speed, rb319_ball_in_play_enabled, rb321_ball_material_enabled, rb3_carrier_moves_enabled, rb3_handoff_block_enabled, reach_by_ability, read_handoff, throw_speed_search, zone_pursuit|
 |`native/rulebook/report_fields.py:1 <module>`|1|1|1|1|Both||
 |`native/rulebook/report_fields.py:18 init`|1|1|1|1|Both||
 |`native/rulebook/report_fields.py:23 close_carry`|228|148|188|221|Both||
@@ -903,14 +966,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/report_fields.py:90 <genexpr>`|54|44|38|52|Both||
 |`native/rulebook/report_fields.py:91 <genexpr>`|27|22|19|26|Both||
 |`native/rulebook/report_fields.py:93 <genexpr>`|51|42|37|48|Both||
-|`native/rulebook/review.py:1 <module>`|1|1|1|1|Both||
-|`native/rulebook/review.py:5 Evidence`|1|1|1|1|Both||
-|`native/rulebook/review.py:19 init`|1|1|1|1|Both||
-|`native/rulebook/review.py:22 snapshot`|125|113|249|298|Both||
-|`native/rulebook/review.py:25 save`|125|113|249|298|Both||
-|`native/rulebook/review.py:43 goal`|60|50|68|80|Both||
-|`native/rulebook/review.py:60 boundary`|65|63|181|218|Both||
-|`native/rulebook/review.py:77 foul`|3|0|0|1|Both||
 |`native/rulebook/run_by.py:52 fresh_tracks`|324|349|372|461|Both||
 |`native/rulebook/run_by.py:75 runner_view`|585|649|626|699|Both||
 |`native/rulebook/run_by.py:222 observe`|908|985|1120|1327|Both||
@@ -925,34 +980,23 @@ Compare function names within the same file as the lead. F1 intersects the repor
 
 |Code|F1|F2|E1|E2|Key|Local guards|
 |---|---|---|---|---|---|---|
-|`audit/native/blitz1/trial.py:33 config`|1|1|1|1|Both||
+|`audit/native/blitz1/trial.py:33 config`|1|1|1|1|Both|active_reflex_observers, boundary_cross_y, carry_value, edge_control, endline_held_ball, universal_set_speed, universal_unset|
 |`audit/native/blitz1/trial.py:37 <genexpr>`|5|5|5|5|Both||
 |`audit/native/blitz1/trial.py:40 <genexpr>`|3|3|3|3|Both||
 |`audit/native/cx/reference.py:109 <lambda>`|1|1|1|1|Both||
 |`audit/native/soak/run.py:118 match_inputs`|1|1|1|1|Both||
 |`audit/native/soak/run.py:133 play`|1|1|1|1|Both|play_calls, read_handoff|
-|`b1/core.py:86 decide`|13048|13261|9828|9970|Both||
 |`b1/core.py:95 <genexpr>`|238712|244360|179506|182183|Both||
 |`b1/core.py:98 <genexpr>`|13048|13261|9828|9970|Both||
 |`b1/core.py:103 <genexpr>`|26096|26522|19656|19940|Both||
 |`b1/core.py:109 <lambda>`|120133|122145|89683|91551|Both||
 |`b1/core.py:142 <lambda>`|104554|106416|77308|78239|Both||
 |`b1/core.py:158 <lambda>`|38731|39381|29172|29494|Both||
-|`b1/emergence_intents.py:25 fresh`|337396|338938|404520|395765|Both||
-|`b1/emergence_intents.py:174 _clamp`|204|134|274|220|Both||
-|`b1/emergence_intents.py:210 _goal_crossing`|7275|7595|8242|8003|Both||
 |`core_src/match.py:1 <module>`|1|1|1|1|Both||
 |`core_src/match.py:39 Match`|1|1|1|1|Both||
-|`core_src/match.py:40 __init__`|1|1|1|1|Both||
+|`core_src/match.py:40 __init__`|1|1|1|1|Both|braking, carry_value, pass_signal|
 |`core_src/match.py:103 active_field`|68593|67890|79918|81118|Both||
 |`core_src/match.py:165 c4a_roster`|1|1|1|1|Both||
-|`core_src/match.py:183 c4b_gait`|26375|26291|27009|27123|Both||
-|`core_src/match.py:203 c4b_land_tau`|103|113|29|29|Both||
-|`core_src/match.py:208 c4b_lateral`|228390|231536|261835|258853|Both||
-|`core_src/match.py:210 c4b_plant`|228390|231536|261835|258853|Both||
-|`core_src/match.py:212 c4b_lift`|217658|220220|251138|247278|Both||
-|`core_src/match.py:215 c4b_down`|10931|11438|11242|12179|Both||
-|`core_src/match.py:220 c4b_step`|631521|630984|648216|650952|Both||
 |`core_src/match.py:235 <lambda>`|108|105|31|30|Both||
 |`core_src/match.py:252 <genexpr>`|1890060|1888075|1940917|1948547|Both||
 |`core_src/match.py:269 <lambda>`|424078|428775|490458|481743|Both||
@@ -966,42 +1010,23 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`core_src/match.py:322 <genexpr>`|360|212|516|396|Both||
 |`core_src/match.py:323 <genexpr>`|360|212|516|396|Both||
 |`core_src/match.py:1042 c3_init`|1|1|1|1|Both||
-|`core_src/match.py:1046 c3_at`|5190|5661|4737|4297|Both||
 |`core_src/match.py:1049 c3_note`|4906|5367|4810|4344|Both||
-|`core_src/match.py:1053 c3_bal`|3094479|3452292|3932311|3804488|Both||
-|`core_src/match.py:1057 c3_add`|110802|112944|25747|22679|Both||
-|`core_src/match.py:1101 c3_reconcile`|88987|88559|94158|96135|Both||
-|`core_src/match.py:1118 c3_sync`|52749|52581|54017|54245|Both||
 |`core_src/match.py:1131 c3_save`|26375|26291|27009|27123|Both||
 |`core_src/match.py:1138 c3_restore`|1745|1649|2364|2354|Both||
-|`core_src/match.py:1149 c3_step`|26375|26291|27009|27123|Both||
-|`core_src/match.py:1191 c3_desired`|2015144|2170924|2511986|2490689|Both||
 |`core_src/match.py:1351 <genexpr>`|5623072|5319706|6570248|6409514|Both||
-|`core_src/match.py:1377 c3_cross`|1009764|1186089|1231097|1120869|Both||
-|`core_src/match.py:1393 c3_run`|20674|21382|25255|25146|Both||
 |`core_src/match.py:1402 <lambda>`|13506|15115|4111|3588|Both||
 |`core_src/match.py:1657 <lambda>`|132|148|20|26|Both||
-|`core_src/match.py:1725 c4a_shares`|4965|6134|2397|2679|Both||
-|`core_src/match.py:1756 c3_zone_left`|136|133|24|20|Both||
 |`core_src/match.py:1792 <genexpr>`|485350|561414|187488|131730|Both||
 |`core_src/match.py:1797 <genexpr>`|79441|108665|22597|13905|Both||
-|`core_src/match.py:1798 c3_push`|106370|104520|21500|20330|Both||
-|`core_src/match.py:1827 c3_no_time`|2|1|4|2|Both||
 |`core_src/match.py:1939 <lambda>`|33|29|7|8|Both||
-|`core_src/match.py:1943 c3_rate`|768829|864231|827458|723459|Both||
-|`core_src/match.py:1950 c3_span`|102978|100828|17316|16590|Both||
-|`core_src/match.py:1953 c3_recover`|1250069|1326738|1433665|1380647|Both||
-|`core_src/match.py:1961 c3_ground`|165|177|27|34|Both||
 |`core_src/match.py:1972 <genexpr>`|412|400|29|29|Both||
 |`core_src/match.py:1972 <lambda>`|260|247|16|15|Both||
 |`core_src/match.py:1985 <genexpr>`|439|409|30|32|Both||
 |`core_src/match.py:1987 <lambda>`|227|216|14|13|Both||
 |`core_src/match.py:1988 <genexpr>`|8|11|3|4|Both||
 |`core_src/match.py:1989 <lambda>`|4|6|1|3|Both||
-|`core_src/match.py:2079 advance_ball`|28206|28003|29554|29649|Both||
 |`core_src/match.py:2103 <genexpr>`|306|248|398|456|Both||
 |`core_src/match.py:2179 <genexpr>`|36588|35752|63784|60740|Both||
-|`core_src/match.py:2180 window`|417617|408600|729891|694494|Both||
 |`core_src/match.py:2182 <genexpr>`|2925646|2862548|5112064|4864332|Both||
 |`core_src/match.py:2184 <genexpr>`|1455580|1410503|2504582|2407713|Both||
 |`core_src/match.py:2201 <genexpr>`|1679776|1643792|2930872|2789472|Both||
@@ -1017,12 +1042,12 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`core_src/match.py:2396 <genexpr>`|322236|333984|319488|309312|Both||
 |`core_src/match.py:2413 <genexpr>`|10175|10580|9532|9282|Both||
 |`core_src/match.py:2509 record`|26375|26291|27009|27123|Both||
-|`core_src/match.py:2573 pocket_init`|1|1|1|1|Both||
+|`core_src/match.py:2573 pocket_init`|1|1|1|1|Both|braking|
 |`core_src/match.py:2846 pocket_record`|26375|26291|27009|27123|Both||
 |`core_src/policies.py:1 <module>`|1|1|1|1|Both||
 |`core_src/policies.py:7 Tactics`|1|1|1|1|Both||
 |`core_src/policies.py:38 mix_tactics`|2|2|2|2|Both||
-|`core_src/policies.py:49 make_roster`|2|2|2|2|Both||
+|`core_src/policies.py:49 make_roster`|2|2|2|2|Both|braking|
 |`core_src/policies.py:79 Policy`|1|1|1|1|Both||
 |`core_src/policies.py:80 __init__`|2|2|2|2|Both||
 |`core_src/types.py:1 <module>`|1|1|1|1|Both||
@@ -1069,11 +1094,11 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/nbl_roster.py:110 <genexpr>`|40|40|40|40|Both||
 |`native/nbl_roster.py:120 <genexpr>`|46|46|46|46|Both||
 |`native/port.py:24 digest`|508578|506226|552002|575917|Both||
-|`native/port.py:54 __init__`|1|1|1|1|Both||
+|`native/port.py:54 __init__`|1|1|1|1|Both|braking, edge_aim, edge_brake, edge_turn, endline_held_ball, fatigue_rotation, universal_unset|
 |`native/port.py:71 <genexpr>`|3|3|3|3|Both||
 |`native/port.py:75 <genexpr>`|2248|2248|2248|2248|Both||
 |`native/port.py:78 active_record`|44|44|44|44|Both||
-|`native/port.py:90 attr_validate`|132|132|132|132|Both||
+|`native/port.py:90 attr_validate`|132|132|132|132|Both|braking|
 |`native/port.py:96 uniform`|2|2|2|2|Both||
 |`native/port.py:156 within`|789|794|2185|3184|Both||
 |`native/port.py:157 <genexpr>`|3156|3176|8740|12736|Both||
@@ -1085,7 +1110,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/port.py:231 <lambda>`|157907|167474|120796|126462|Both||
 |`native/port.py:242 verify_effective`|2|2|2|2|Both||
 |`native/port.py:249 <genexpr>`|24|24|24|24|Both||
-|`native/port.py:263 platform_motor`|62354|61779|68782|72433|Both||
 |`native/port.py:269 active_ids`|58497|58095|63566|66584|Both||
 |`native/port.py:270 <genexpr>`|1574148|1566689|1714616|1795641|Both||
 |`native/port.py:272 decision_interval_ms`|314299|361669|182562|173504|Both||
@@ -1098,14 +1122,12 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/port.py:471 <genexpr>`|256680|255682|276379|288273|Both||
 |`native/port.py:473 <genexpr>`|256498|255579|276354|288274|Both||
 |`native/port.py:475 submit`|254344|253169|276057|288015|Both||
-|`native/port.py:481 _submit_intent`|254344|253169|276057|288015|Both|blitz_draw_limit|
-|`native/port.py:642 core_maneuver`|227|251|60|65|Both||
-|`native/port.py:655 resolve`|737|689|1110|1269|Both|reach_by_ability, read_handoff|
-|`native/port.py:676 ball_motor`|62230|61666|68642|72312|Both||
+|`native/port.py:481 _submit_intent`|254344|253169|276057|288015|Both|archer_cycle, blitz_draw_limit, neutral_snap_hold, pass_signal|
+|`native/port.py:655 resolve`|737|689|1110|1269|Both|archer_cycle, reach_by_ability, read_handoff|
 |`native/port.py:714 <genexpr>`|8916|8964|26040|38016|Both||
 |`native/port.py:796 <genexpr>`|3086|2848|4430|4826|Both||
 |`native/port.py:831 <genexpr>`|4256|1526|3827|3276|Both||
-|`native/port.py:863 step`|31115|30833|34321|36156|Both||
+|`native/port.py:863 step`|31115|30833|34321|36156|Both|mouth_boundary, neutral_snap_hold|
 |`native/roster.py:47 clamp`|160198|157995|177947|180471|Both||
 |`native/roster.py:55 acceleration`|44|44|44|44|Both||
 |`native/roster.py:63 turning`|44|44|44|44|Both||
@@ -1123,14 +1145,14 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/roster.py:238 engine_order`|2|2|2|2|Both||
 |`native/roster.py:248 mapped_values`|44|44|44|44|Both||
 |`native/rulebook/ball_ground.py:1 <module>`|1|1|1|1|Both||
-|`native/rulebook/ball_ground.py:74 enabled`|1|1|1|1|Both||
-|`native/rulebook/config.py:108 record`|28|28|28|28|Both||
-|`native/rulebook/config.py:160 __post_init__`|1|1|1|1|Both|atlas_adaptive, atlas_eb, atlas_eb3, atlas_eb4, atlas_eb5, atlas_eb6, play_calls, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook3, playbook4|
+|`native/rulebook/ball_ground.py:74 enabled`|1|1|1|1|Both|rb320_exact_bounce|
+|`native/rulebook/config.py:108 record`|28|28|28|28|Both|archer_cycle, fatigue_rotation, neutral_snap_hold, rb319_ball_in_play_enabled, rb320_exact_bounce, rb321_ball_material_enabled, rb332_boundary_guard, rb332_carry_finish, rb332_fresh_takedown, rb332_pass_clearance, rb3_carrier_moves_enabled, rb3_handoff_block_enabled|
+|`native/rulebook/config.py:160 __post_init__`|1|1|1|1|Both|archer_cycle, atlas_adaptive, atlas_eb, atlas_eb3, atlas_eb4, atlas_eb5, atlas_eb6, cadence, carry_value, edge_control, fatigue_rotation, play_calls, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook3, playbook4|
 |`native/rulebook/config.py:210 <genexpr>`|4|4|4|4|Both||
 |`native/rulebook/config.py:214 <genexpr>`|20|20|20|20|Both||
 |`native/rulebook/config.py:235 <genexpr>`|120|120|120|120|Both||
 |`native/rulebook/config.py:246 <genexpr>`|3|3|3|3|Both||
-|`native/rulebook/port.py:53 __init__`|1|1|1|1|Both|play_calls, read_handoff|
+|`native/rulebook/port.py:53 __init__`|1|1|1|1|Both|braking, fatigue_rotation, pass_speed, play_calls, rb3_carrier_moves_enabled, rb3_handoff_block_enabled, read_handoff|
 |`native/rulebook/port.py:65 <genexpr>`|5|5|5|5|Both||
 |`native/rulebook/port.py:103 <genexpr>`|12|12|12|12|Both||
 |`native/rulebook/port.py:106 <genexpr>`|4|4|4|4|Both||
@@ -1158,7 +1180,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/port.py:405 <genexpr>`|3411426|3462210|3896755|4063506|Both||
 |`native/rulebook/port.py:406 <genexpr>`|3411426|3462210|3896755|4063506|Both||
 |`native/rulebook/port.py:416 _submit_intent`|254344|253169|276057|288015|Both||
-|`native/rulebook/port.py:425 archer_motor`|57490|57124|61330|63279|Both||
 |`native/rulebook/rb31_soak.py:30 measure`|1|1|1|1|Both||
 |`native/rulebook/rb31_soak.py:46 <genexpr>`|116|75|101|119|Both||
 |`native/rulebook/rb31_soak.py:48 <lambda>`|1588|1467|2169|2399|Both||
@@ -1211,7 +1232,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/run.py:26 __init__`|1|1|1|1|Both||
 |`native/run.py:35 enable_stats`|1|1|1|1|Both||
 |`native/run.py:50 final`|67018|66267|76005|81402|Both||
-|`native/run.py:54 advance`|31130|30852|34340|36175|Both|reach_by_ability, read_handoff|
+|`native/run.py:54 advance`|31130|30852|34340|36175|Both|abort_wrap, active_reflex_observers, reach_by_ability, read_handoff|
 |`native/run.py:147 <genexpr>`|36|40|290|350|Both||
 |`native/run.py:312 play`|1|1|1|1|Both||
 |`native/run.py:318 result`|1|1|1|1|Both|play_calls|
@@ -1223,18 +1244,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/run.py:350 <genexpr>`|4|1|1|2|Both||
 |`native/run.py:351 <genexpr>`|21826|23337|48381|49378|Both||
 |`native/run.py:353 <genexpr>`|2783|2625|3265|3614|Both||
-|`native/throw_search.py:1 <module>`|0|0|1|1|E||
-|`native/throw_search.py:14 bracket`|0|0|124|125|E||
-|`native/throw_search.py:29 feasible`|0|0|614713|651427|E||
-|`native/throw_search.py:42 miss_width`|0|0|334874|355770|E||
-|`native/throw_search.py:48 coverage`|0|0|612575|648928|E||
-|`native/throw_search.py:64 delivery`|0|0|28847|31203|E||
-|`native/throw_search.py:88 shots`|0|0|8682|9164|E|throw_speed_search|
-|`native/throw_search.py:93 <genexpr>`|0|0|14746|15304|E||
-|`native/throw_search.py:94 <genexpr>`|0|0|71001|75912|E||
-|`native/throw_search.py:131 prepare`|0|0|4191|4418|E||
-|`native/throw_search.py:148 <genexpr>`|0|0|6|4|E||
-|`native/throw_search.py:166 <genexpr>`|0|0|50711|54015|E||
 
 ## Perception and memory
 
@@ -1250,14 +1259,13 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/perception.py:8 visibility`|27745|27586|29941|31188|Both||
 |`native/port.py:296 capture`|27745|27586|29941|31188|Both|contact_layer|
 |`native/reaction_clock.py:1 <module>`|1|1|1|1|Both||
-|`native/reaction_clock.py:7 set_speed`|22347|20777|29488|31848|Both||
-|`native/reaction_clock.py:11 keeper_set_speed`|1554|1430|2218|2416|Both||
+|`native/reaction_clock.py:7 set_speed`|22347|20777|29488|31848|Both|braking|
+|`native/reaction_clock.py:11 keeper_set_speed`|1554|1430|2218|2416|Both|universal_set_speed|
 |`native/reaction_clock.py:17 ReactionClock`|1|1|1|1|Both||
-|`native/reaction_clock.py:20 __init__`|1|1|1|1|Both||
+|`native/reaction_clock.py:20 __init__`|1|1|1|1|Both|universal_unset|
 |`native/reaction_clock.py:35 <lambda>`|3909|3842|2775|2916|Both||
 |`native/reaction_clock.py:39 emit`|21686|23239|48262|49241|Both||
 |`native/reaction_clock.py:49 start_course`|737|676|1073|1159|Both||
-|`native/reaction_clock.py:59 hands_delay`|3587|3694|5276|4767|Both||
 |`native/reaction_clock.py:73 begin_command`|358969|358986|403208|413249|Both||
 |`native/reaction_clock.py:90 perceive`|254344|253169|276057|288015|Both||
 |`native/reaction_clock.py:93 admitted_move`|128648|130096|151120|149316|Both||
@@ -1266,7 +1274,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/reaction_clock.py:111 <genexpr>`|28570|28426|28134|28300|Both||
 |`native/reaction_clock.py:113 execute_moves`|31115|30833|34321|36156|Both||
 |`native/rulebook/port.py:213 capture`|27745|27586|29941|31188|Both||
-|`native/rulebook/port.py:236 capture_core_metadata`|27745|27586|29941|31188|Both||
+|`native/rulebook/port.py:236 capture_core_metadata`|27745|27586|29941|31188|Both|active_reflex_observers|
 |`native/rulebook/read_ball.py:1 <module>`|1|1|1|1|Both||
 |`native/rulebook/read_ball.py:12 ReadBallSignals`|1|1|1|1|Both||
 |`native/rulebook/read_ball.py:13 __init__`|1|1|1|1|Both||
@@ -1305,7 +1313,6 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/restart_metric.py:85 <lambda>`|592|562|548|644|Both||
 |`native/restart_metric.py:89 <genexpr>`|10|4|56|46|Both||
 |`native/restart_metric.py:90 <genexpr>`|4|4|4|4|Both||
-|`native/rulebook/discipline.py:132 restart`|394|423|644|634|Both||
 |`native/rulebook/formation.py:38 acquisition_radius`|5534|5232|2232|2496|Both||
 |`native/rulebook/formation.py:47 blanket_hold`|524612|568444|562541|559403|Both||
 |`native/rulebook/formation.py:52 neutral_intruder`|4837|4566|3225|5051|Both||
@@ -1314,7 +1321,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/formation.py:79 <lambda>`|10164|9592|4048|4576|Both||
 |`native/rulebook/formation.py:91 eligible_field`|14806|13724|16070|18028|Both||
 |`native/rulebook/formation.py:94 place`|5534|5232|2232|2496|Both||
-|`native/rulebook/formation.py:100 form`|31115|30833|34321|36156|Both|lane_plays, open_menu, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook4, quick_game, read_staging_stride|
+|`native/rulebook/formation.py:100 form`|31115|30833|34321|36156|Both|lane_plays, neutral_snap_hold, open_menu, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook4, quick_game, read_staging_stride|
 |`native/rulebook/formation.py:112 <lambda>`|1041|924|901|1023|Both||
 |`native/rulebook/formation.py:117 <lambda>`|10164|9592|4092|4576|Both||
 |`native/rulebook/formation.py:128 <lambda>`|2302|2180|930|1040|Both||
@@ -1324,15 +1331,14 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/formation.py:222 <genexpr>`|0|0|0|10|E||
 |`native/rulebook/formation.py:229 <genexpr>`|0|0|0|10|E||
 |`native/rulebook/formation.py:313 <lambda>`|10164|9592|4092|4576|Both||
-|`native/rulebook/formation.py:351 presnap`|4971|4760|8289|10971|Both||
+|`native/rulebook/formation.py:351 presnap`|4971|4760|8289|10971|Both|neutral_snap_hold|
 |`native/rulebook/formation.py:364 presnap_span`|4740|4542|7312|9033|Both||
 |`native/rulebook/formation.py:374 snap_events`|1602|1513|513|573|Both||
 |`native/rulebook/formation.py:385 <genexpr>`|1943|1827|551|615|Both||
 |`native/rulebook/formation.py:397 resolve_snap_event`|119|118|81|89|Both||
-|`native/rulebook/formation.py:410 advance_ball`|28206|28003|29554|29649|Both||
 |`native/rulebook/formation.py:418 batch`|3364|3478|3328|3222|Both||
 |`native/rulebook/formation.py:431 resolve_timers`|65414|64955|71928|75487|Both||
-|`native/rulebook/formation.py:439 restart_release`|394|423|1529|2468|Both||
+|`native/rulebook/formation.py:439 restart_release`|394|423|1529|2468|Both|neutral_snap_hold, pass_signal|
 |`native/rulebook/formation.py:455 <lambda>`|0|0|179694|373257|E||
 |`native/rulebook/formation.py:486 hold_step`|33731|33319|35151|37080|Both||
 |`native/rulebook/formation.py:492 <genexpr>`|4036|3829|1255|1401|Both||
@@ -1343,9 +1349,8 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/period_start.py:55 period_start`|4|4|4|4|Both||
 |`native/rulebook/period_start.py:81 timers`|65414|64955|71928|75487|Both||
 |`native/rulebook/period_start.py:93 restart_release`|394|423|644|634|Both||
-|`native/rulebook/scoring.py:102 restart_release`|394|423|644|634|Both||
 |`native/rules.py:88 close_restart`|603|573|560|655|Both||
-|`native/rules.py:351 restart_release`|346|339|272|348|Both||
+|`native/rules.py:351 restart_release`|346|339|272|348|Both|neutral_snap_hold|
 
 ## Rules and referee
 
@@ -1355,6 +1360,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`b1/possession.py:22 UnresolvedOutcome`|1|1|1|1|Both||
 |`b1/possession.py:26 RulesConfig`|1|1|1|1|Both||
 |`b1/possession.py:35 PublicRulesState`|1|1|1|1|Both||
+|`b1/possession.py:54 PossessionTracker`|1|1|1|1|Both||
 |`b1/possession.py:55 __init__`|5|5|5|5|Both||
 |`b1/possession.py:58 <genexpr>`|15|15|15|15|Both||
 |`b1/possession.py:77 other`|9|7|4|3|Both||
@@ -1362,6 +1368,8 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`b1/possession.py:84 _log`|2782|2624|3264|3613|Both||
 |`b1/possession.py:90 _reset_clocks`|1336|1241|1509|1674|Both||
 |`b1/possession.py:99 _uncontested_ms`|41093|40230|45732|48547|Both||
+|`b1/possession.py:102 _defender_touch`|157|132|273|261|Both||
+|`b1/possession.py:111 _teammate_first_touch`|492|472|596|664|Both||
 |`b1/possession.py:125 step`|126013|125007|138458|145361|Both||
 |`b1/possession.py:294 public`|27751|27588|29945|31191|Both||
 |`b1/possession.py:299 <genexpr>`|83253|82764|89835|93573|Both||
@@ -1419,14 +1427,15 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`core_src/geometry.py:33 <genexpr>`|16|28|116|172|Both||
 |`core_src/geometry.py:34 <genexpr>`|16|28|116|172|Both||
 |`core_src/geometry.py:36 legal_goal`|324|276|504|550|Both||
-|`core_src/geometry.py:40 ballistic`|43|38|33|43|Both||
 |`native/geometry.py:4 goal_section`|82113|83304|54641|57418|Both||
 |`native/geometry.py:22 held_endline_in_play`|425|334|608|643|Both||
 |`native/geometry.py:27 held_sideline_in_play`|33|31|120|187|Both||
 |`native/rulebook/archery.py:1 <module>`|1|1|1|1|Both||
+|`native/rulebook/archery.py:6 install`|1|1|1|1|Both|archer_cycle|
 |`native/rulebook/archery.py:12 sync`|126022|125014|138462|145364|Both||
 |`native/rulebook/archery.py:50 end_period`|4|4|4|4|Both||
-|`native/rulebook/archery.py:79 shoot`|43|38|33|43|Both||
+|`native/rulebook/archery.py:62 release_checks`|43|38|33|43|Both||
+|`native/rulebook/archery.py:79 shoot`|43|38|33|43|Both|archer_cycle|
 |`native/rulebook/archery.py:105 <genexpr>`|164|152|132|168|Both||
 |`native/rulebook/archery.py:108 <genexpr>`|164|152|132|168|Both||
 |`native/rulebook/archery.py:115 freeze`|24|21|18|24|Both||
@@ -1452,11 +1461,16 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/authorities.py:125 points`|62|50|68|81|Both||
 |`native/rulebook/authorities.py:129 <genexpr>`|116|94|118|140|Both||
 |`native/rulebook/discipline.py:1 <module>`|1|1|1|1|Both||
+|`native/rulebook/discipline.py:4 install`|1|1|1|1|Both||
 |`native/rulebook/discipline.py:7 discipline`|3|0|0|1|Both||
 |`native/rulebook/discipline.py:19 foul`|3|0|0|1|Both||
 |`native/rulebook/discipline.py:71 thaw_buffer`|245941|290309|157645|145929|Both||
+|`native/rulebook/discipline.py:74 contact`|245736|290073|157617|145889|Both||
+|`native/rulebook/discipline.py:92 contacts`|26375|26291|27009|27123|Both||
 |`native/rulebook/discipline.py:111 elapse`|34314|34141|37626|39350|Both||
 |`native/rulebook/discipline.py:118 deadline`|31115|30833|34321|36156|Both||
+|`native/rulebook/discipline.py:127 release`|395|371|656|716|Both||
+|`native/rulebook/discipline.py:132 restart`|394|423|644|634|Both||
 |`native/rulebook/discipline.py:138 award`|296|281|274|322|Both||
 |`native/rulebook/engine.py:1 <module>`|1|1|1|1|Both||
 |`native/rulebook/engine.py:9 init`|1|1|1|1|Both||
@@ -1471,13 +1485,26 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/engine.py:75 add_score`|62|50|68|81|Both||
 |`native/rulebook/engine.py:110 terminal`|23|23|23|23|Both||
 |`native/rulebook/engine.py:111 guarded`|98490|97661|109815|116327|Both||
+|`native/rulebook/review.py:1 <module>`|1|1|1|1|Both||
+|`native/rulebook/review.py:5 Evidence`|1|1|1|1|Both||
+|`native/rulebook/review.py:16 install`|1|1|1|1|Both||
+|`native/rulebook/review.py:19 init`|1|1|1|1|Both||
+|`native/rulebook/review.py:22 snapshot`|125|113|249|298|Both||
+|`native/rulebook/review.py:25 save`|125|113|249|298|Both||
+|`native/rulebook/review.py:43 goal`|60|50|68|80|Both||
+|`native/rulebook/review.py:60 boundary`|65|63|181|218|Both||
+|`native/rulebook/review.py:77 foul`|3|0|0|1|Both||
 |`native/rulebook/scoring.py:1 <module>`|1|1|1|1|Both||
+|`native/rulebook/scoring.py:5 install`|1|1|1|1|Both||
 |`native/rulebook/scoring.py:9 init`|1|1|1|1|Both||
 |`native/rulebook/scoring.py:12 band`|703|652|971|1084|Both||
+|`native/rulebook/scoring.py:14 release`|395|371|656|716|Both||
 |`native/rulebook/scoring.py:30 carry_attempt`|20042|20003|15098|16106|Both||
 |`native/rulebook/scoring.py:40 follow`|20039|20000|15081|16093|Both||
+|`native/rulebook/scoring.py:46 acquire`|585|564|817|913|Both||
 |`native/rulebook/scoring.py:56 award`|296|281|274|322|Both||
 |`native/rulebook/scoring.py:64 goal`|60|50|68|80|Both||
+|`native/rulebook/scoring.py:102 restart_release`|394|423|644|634|Both||
 |`native/rulebook/zone_residence.py:1 <module>`|1|1|1|1|Both||
 |`native/rulebook/zone_residence.py:18 state`|338696|338459|348084|348989|Both||
 |`native/rulebook/zone_residence.py:25 covered_zone`|133620|109486|120332|123019|Both||
@@ -1492,7 +1519,9 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rulebook/zone_residence.py:91 <genexpr>`|5|3|7|1|Both||
 |`native/rulebook/zone_residence.py:95 marked_defender`|28700|19645|25112|27985|Both||
 |`native/rulebook/zone_residence.py:96 <genexpr>`|761240|489805|502691|574760|Both||
+|`native/rulebook/zone_residence.py:101 seed_after_hold`|231|218|92|104|Both||
 |`native/rulebook/zone_residence.py:110 residence`|26387|26294|27025|27140|Both||
+|`native/rulebook/zone_residence.py:141 install`|1|1|1|1|Both||
 |`native/rulebook/zone_residence.py:147 end_period`|4|4|4|4|Both||
 |`native/rules.py:1 <module>`|1|1|1|1|Both||
 |`native/rules.py:19 init`|1|1|1|1|Both||
@@ -1504,7 +1533,7 @@ Compare function names within the same file as the lead. F1 intersects the repor
 |`native/rules.py:141 new_owner`|585|564|817|913|Both||
 |`native/rules.py:294 add_score`|62|50|68|81|Both||
 |`native/rules.py:322 offside`|0|0|1|0|E||
-|`native/rules.py:332 ready`|4256|4104|6677|8246|Both||
+|`native/rules.py:332 ready`|4256|4104|6677|8246|Both|neutral_snap_hold|
 |`native/rules.py:356 <genexpr>`|4601|4241|8100|10704|Both||
 |`native/rules.py:387 clock_expiry`|55539|55491|56818|56842|Both||
 |`native/rules.py:397 resolve_timers`|65414|64955|71928|75487|Both||
@@ -1520,19 +1549,14 @@ Compare function names within the same file as the lead. F1 intersects the repor
 
 |Code|F1|F2|E1|E2|Key|Local guards|
 |---|---|---|---|---|---|---|
-|`native/edge_control.py:140 install`|1|1|1|1|Both|blitz_recovery_aim|
-|`native/rulebook/archery.py:6 install`|1|1|1|1|Both||
+|`native/edge_control.py:140 install`|1|1|1|1|Both|blitz_recovery_aim, braking, edge_aim, edge_brake, edge_turn|
 |`native/rulebook/ball_ground.py:78 install`|1|1|1|1|Both||
 |`native/rulebook/ball_material.py:171 install`|1|1|1|1|Both||
-|`native/rulebook/discipline.py:4 install`|1|1|1|1|Both||
 |`native/rulebook/engine.py:5 install`|1|1|1|1|Both||
-|`native/rulebook/formation.py:86 install`|1|1|1|1|Both|lane_plays, open_menu, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook4, quick_game, read_staging_stride|
+|`native/rulebook/formation.py:86 install`|1|1|1|1|Both|lane_plays, neutral_snap_hold, open_menu, pass_signal, playbook2, playbook22, playbook22_attacks, playbook22_attacks_v2, playbook4, quick_game, read_staging_stride|
 |`native/rulebook/period_start.py:38 install`|1|1|1|1|Both||
 |`native/rulebook/report_fields.py:13 install`|1|1|1|1|Both||
-|`native/rulebook/review.py:16 install`|1|1|1|1|Both||
-|`native/rulebook/scoring.py:5 install`|1|1|1|1|Both||
 |`native/rulebook/stats_ledger.py:81 install`|1|1|1|1|Both||
 |`native/rulebook/substitutions.py:2 install`|1|1|1|1|Both||
-|`native/rulebook/zone_residence.py:141 install`|1|1|1|1|Both||
-|`native/rules.py:10 install`|1|1|1|1|Both||
-|`native/substrate.py:12 build_core`|1|1|1|1|Both|contact_layer, sustained_block|
+|`native/rules.py:10 install`|1|1|1|1|Both|endline_held_ball, neutral_snap_hold, sideline_held_ball|
+|`native/substrate.py:12 build_core`|1|1|1|1|Both|braking, contact_layer, edge_aim, edge_brake, edge_turn, endline_held_ball, fatigue_rotation, keeper_deadline, mouth_boundary, movement_clock, rb3_carrier_moves_enabled, sideline_held_ball, sustained_block, universal_set_speed, universal_unset|
