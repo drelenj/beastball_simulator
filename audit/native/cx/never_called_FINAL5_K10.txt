@@ -1,0 +1,18 @@
+# Functions defined but never called in one FINAL5_K10 game (seed 1, cProfile), tree 0eeb037a0
+# CAVEAT: substrate compiles patched copies of core_src under original names, and native/port.py replaces several Pocket methods with lambdas at runtime (c3_region, c3_escape_effort, c3_withhold, ...). Absence here does not prove the behaviour is absent; read the replacement.
+core_src/match.py: defined 121, called 58, never called 63
+  never: advance_arrows aim_error arrow_decisions auto_substitutions ball_velocity c3_contain c3_descent_end c3_escape_effort c3_pass_open c3_perturb c3_region c3_release_state c3_throw_off c3_withhold c4b_roster c4c2_carry_chance c4c2_carry_p c4c2_confront c4c2_cont c4c2_conv c4c2_decide c4c2_engage_s c4c2_eval c4c2_goal_factor c4c2_inbound c4c2_inbound_order c4c2_interp c4c2_keeper_out c4c2_margin c4c2_pass_p c4c2_tackled_p c4c2_targets c4c2_vposs c4c2_windup_s c4c_keepers c4c_path c4c_plan c4c_position c4c_threat carrier_decision h_ make_pass make_shot penalty_targets plan_pass pocket_budget pocket_cont pocket_decide pocket_eval pocket_pass_option pocket_plan_pass pocket_receiver_position pocket_travel route_receiver run run_for save step summary target_value targets_dead update_archers update_keepers_jump
+core_src/engine.py: defined 132, called 35, never called 97
+  never: advance archer_in_lane assert_invariants award begin_hunt c1_reject c2_new_possession c2_restore c2_snapshot c4b_auto_points c4c2_flight_touch c4c2_unsnap clock_expiry count discipline elapse end_flight end_period end_reconstruction engage equipment_check exit_account exit_before exit_free exit_interference exit_lanes exit_points exit_routes exit_run exit_watch failed_hunt finish_penalty finish_review first_tackle flush_discipline forfeit foul goal held illegal inbound inbound_side injury joint_control medical_clear minor_goal_release neutral_offset new_owner next_deadline next_shootout occupancy penalty_goal ready recall_advantage recovery_blocked recovery_blockers recovery_committed recovery_react recovery_watch reload replace_unavailable_specialist request_review reset_penalty resolve_timers restart_release restore_recovery resume resume_recovery retrieve_arrow review_freeze_error safety_stop same_incident_discipline save_review_point shoot_arrow slot_fill slot_inherit slot_vacate start_flight start_penalty strike sub suspend tackle terminal_ground terminal_record territory_points timeout zone_call zone_compliance_time zone_due zone_due_first zone_expiry_c3b zone_intervention zone_offset zone_overdue zone_reconcile zone_witness
+core_src/geometry.py: defined 20, called 9, never called 11
+  never: attack_sign ball_at disk_path_blocked distance goal_x intercept_xy miss own_goal_x predict_path restart_point travel_time
+native/port.py: defined 35, called 30, never called 5
+  never: archer_motor assert_invariants fill_cover forbidden reflex_catch_ready_at
+native/prism_motion.py: defined 3, called 3, never called 0
+  never: 
+native/contact_layer.py: defined 10, called 10, never called 0
+  never: 
+native/individuation.py: defined 7, called 5, never called 2
+  never: cognitive_interval_ms rating
+native/rulebook/port.py: defined 13, called 11, never called 2
+  never: signal view_from_json
