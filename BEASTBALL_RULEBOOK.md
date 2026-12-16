@@ -1,6 +1,6 @@
 # Beastball Rulebook, version 1.1
 
-16 Dec 2026 · owner DreLen · consolidated by the lead (Claude)
+16 Dec 2026 (owner answers to the section 14 questions folded in the same day) · owner DreLen · consolidated by the lead (Claude)
 
 This is the single rules source for the sport and for the compiled engine (CX). It starts from **Rulebook Draft 1.0** (14 Nov 2026, ratified in full by DreLen the same day; original PDF at `rulebook_source/Beastball_Rulebook_Draft_1.0.pdf`). Every owner ruling made since, through the pre-build audit answers of 16 Dec 2026, is folded in. Where a later ruling replaced Draft 1.0, only the later rule appears here; the change log at the end lists each change and its source.
 
@@ -78,7 +78,7 @@ A field player may take the Keeper or Archer role only once **both** the designa
 ### 3.3 Ball
 - One game ball for the whole match.
 - The ball is a fictional material: its air drag, bounce, speed kept per bounce and rolling resistance need not match any real ball. They are stated in the engine configuration with their design basis and applied consistently (21 Nov 2026).
-- Its mass and size are whatever fits the best throwing mechanics, set by a throw lab (16 Dec 2026). PENDING: the stated specification.
+- Its mass and size are whatever fits the best throwing mechanics, set by a throw lab (16 Dec 2026). Until the throw lab reports, the specification is the present engine default (owner, 16 Dec 2026): **diameter 0.215 m (0.213–0.217), mass 0.40 kg (0.39–0.41)**; material: quadratic air drag k = 0.0005 per m, horizontal speed kept per bounce 0.44, vertical restitution 0.6, rolling deceleration 3 m/s².
 - The ball's shape affects handling (carry, strip, catch, loose ball), not flight.
 
 ### 3.4 Regulation equipment
@@ -129,11 +129,12 @@ Every value below is canon for now and **PROVISIONAL**: match evidence may revis
 | Full-goal award | The same foul in period 4 and in all overtime | 3 |
 | Own goal | A ball put into a team's own goal by that team scores for the opponent | 2 |
 
-- Release distance is measured from the release point to the centre of the goal plane, per attempt. A bounced throw scores by its release distance.
+- Release distance is measured from the release point (or the last offensive touch, below) to the centre of the goal plane, per attempt. A bounced throw scores by its release distance.
 - **Own goal** needs the defending team to be the holder or the deliberate releaser at the goal (this includes its Keeper). A defender's deflection of a shot into his own goal is credited to the shooter's team as an ordinary goal at the shooter's release value (16 Nov 2026).
+- **Touches by the offence (tip-ins):** a teammate may tip or redirect a shot or pass into the goal. The goal is valued from the last offensive player to touch the ball, exactly as if he had released a pass or shot from where he touched it (a touch within 3 m of the goal is therefore a carry goal, 7). Defensive touches never change the value (16 Dec 2026).
 - A tossed ball cannot score until another player controls it.
 - A Keeper cannot score, except that a Keeper's own goal scores for the opponent.
-- PENDING: whether the 4-point band keeps its present form, after the long-shot evidence (RB-3.52).
+- The 4-point band keeps its present form (20 m and over), confirmed after the long-shot evidence (16 Dec 2026).
 
 ## 6. Game flow
 
@@ -163,7 +164,7 @@ These apply to every scrimmage: after a tackle, after a score, at period starts,
 | Snap lane | When the snap is initiated, no offensive player other than the snapper and the receiver may be in the lane between them (5 Dec 2026) |
 | Snap hold | No player may cross into the neutral zone until the snap has travelled 5 m (5 Dec 2026) |
 | Pre-snap motion | Any offensive player not on the line may be in motion at the snap, in any direction, while staying behind the ball line, outside the neutral zone and out of the snap lane |
-| Line rule | At the snap at least N offensive field players are set within about 1.5 m behind the ball line. PENDING: N, to be chosen between 4 and 6; not yet enforced |
+| Line rule | At the snap at least **4 offensive field players, including the snapper**, are set within about 1.5 m behind the ball line (N = 4, 16 Dec 2026; the owner may revisit between 4 and 6 from evidence). Everyone else is free behind the line. Not yet enforced by the Python engine |
 | Eligibility | Every field player is eligible (no ineligible line players) |
 | Keeper Zones | Offensive and defensive players may line up inside a Keeper Zone at a scrimmage. No Keeper Zone clock runs until players may legally move after the snap (4 Dec 2026) |
 | Frozen players | Every frozen player is unfrozen when the scrimmage formation is set, with no immunity or thaw buffer after this unfreeze |
@@ -266,7 +267,7 @@ A disqualified player cannot return. The team may bring a substitute on once tha
 |---|---|
 | Arrows | 5 arrows per team possession; the count resets when possession changes |
 | Freeze points | 5 freeze points per period, in a shared pool. A freeze on the ball carrier costs 2 points; a freeze on an off-ball player costs 1 |
-| Overtime | PENDING: freeze points per overtime period (engine working value 3) |
+| Overtime | 3 freeze points per overtime period (16 Dec 2026) |
 | When spent | An arrow is spent the moment it is released and free of the bow, except as in 9.2 |
 | Illegal arrow | Nullified at release (no flight, no strike), still spent, and a minor foul |
 
@@ -350,6 +351,7 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Keeper Zone time limits | 5 s (attacker residence, defender unmarked, ball in own zone) |
 | Zone marking distance | 5 m |
 | Scrimmage line minimum from end line | 10 m |
+| Line rule | at least 4 set offensive field players, including the snapper, within 1.5 m behind the ball line |
 | Neutral zone depth | 5 m (40 m scrimmage: 20 m) |
 | Receiver depth | 5 m (40 m scrimmage: 10 m) |
 | Snap hold | until the snap has travelled 5 m |
@@ -359,10 +361,11 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Archer platform height / setback | 5 m / 5 m |
 | Arrow speed | 250 m/s |
 | Arrows per possession | 5 |
-| Freeze points per period | 5 (carrier 2, off-ball 1); overtime PENDING (working 3) |
+| Freeze points per period | 5 in regulation, 3 per overtime period (carrier 2, off-ball 1) |
 | Strike band | 20–80% of body height |
 | Freeze / immunity after thaw / thaw buffer | 5 s / 10 s / 1 s |
-| Carry release radius | 3 m |
+| Carry release radius | 3 m (from the release point or last offensive touch) |
+| Ball | diameter 0.215 m (0.213–0.217), mass 0.40 kg (0.39–0.41); drag k 0.0005 /m, bounce kept 0.44, restitution 0.6, roll deceleration 3 m/s² |
 | Throw bands | under 10 m: 2; 10–20 m: 3; 20 m and over: 4 |
 | Carry / half goal / full-goal award / own goal | 7 / 1 / 3 / 2 |
 | Exclusions | major 120 s; fourth minor 60 s |
@@ -371,13 +374,14 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Reviews | 1 per half; 2 in overtime combined; tolerance 5 cm |
 | Breaks | 2 / 10 / 2 min between periods; 3 min before overtime; 1 min before sudden death |
 
-## 14. Open questions (not ruled)
-1. May a teammate redirect a shot (tip it in), and if so how is the goal valued? (audit BT-08)
-2. The long-shot 4-point band after the RB-3.52 evidence (section 5).
-3. Line rule: the number N of set linemen (section 6.3).
-4. Freeze points per overtime period (section 9.4).
-5. The ball's stated specification, from the throw lab (section 3.3).
-6. The gameday roster stays 22 with 13 per side? (Draft 1.0 set 22 for 12 per side.)
+## 14. Open questions
+None. The six questions of 16 Dec 2026 were answered the same day:
+1. Teammate tip-ins are legal and valued from the last offensive touch, like a pass (section 5).
+2. The 4-point band stays as it is (section 5).
+3. Line rule N = 4, including the snapper (section 6.3).
+4. 3 freeze points per overtime period (section 9.4).
+5. The ball is the present engine default until the throw lab reports (section 3.3).
+6. The gameday roster stays 22 (section 2.1).
 
 ## 15. Change log from Draft 1.0
 | Area | Draft 1.0 | Now | Source |
@@ -405,3 +409,7 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Contact with frozen players | Major foul | Not a foul (obstacle); thaw buffer major instead | Owner, 17 Nov 2026 |
 | Ball | Engine standard | Fictional material; mass and size from the throw lab; shape affects handling only | Owner, 21 Nov, 16 Dec 2026 |
 | Major foul spot inside the zone | At the goal line | Spot, held 10 m from the end line like every scrimmage | Follows the 18 Nov 2026 scrimmage ruling |
+| Tip-ins and redirects | Not covered | Valued from the last offensive touch, as a pass; defensive touches never change the value | Owner, 16 Dec 2026 |
+| Line rule | Not covered | At least 4 set on the line, including the snapper | Owner, 19 Nov, 16 Dec 2026 |
+| Overtime freeze points | — | 3 per overtime period | Owner, 16 Dec 2026 |
+| Ball specification | Engine standard, unstated | Present engine default stated until the throw lab reports | Owner, 16 Dec 2026 |

@@ -46,13 +46,13 @@ OWNER RULINGS THAT BIND CX (all recorded in the registers and the rulebook)
 8. There is no dribble in Beastball. Remove every dribble rule and mechanism (BT-10, RR-04).
 9. A ball released within 3 m of the goal that scores is a carry goal worth 7 (RR-05), as is a carried ball breaking the plane in the mouth.
 10. Tendencies are a later layer; CX-1 builds the plumbing with everyone flat.
+11. Tip-ins: a teammate may tip or redirect a shot; the goal is valued from the last offensive touch, as a pass; defensive touches never change the value (BT-08, rulebook 5).
+12. Rulebook answers (16 Dec): the 4-point band stays; line rule at least 4 set including the snapper; 3 freeze points per overtime period; the ball is the present default (0.215 m, 0.40 kg, rb321 material) until the throw lab reports; gameday roster 22.
 
 OPEN OWNER QUESTIONS (do not decide these; keep them configurable and flag them)
 - KA-07: the Ala Keeper's listed 11.41 ft and 568 kg.
-- BT-08: may a teammate redirect a shot?
-- RB-3.52: the long-shot conversion target and the 4-point band.
+- RB-3.52: the long-shot conversion target (the 4-point band itself is confirmed, rulebook 5).
 - AT: which restarts carry a coach's call (scrimmages only, or also toss-ins and period starts); whether coaches are rated people on the roster.
-- Rulebook section 14: teammate redirects (BT-08), the 4-point band, the line rule's N, freeze points per overtime period, the ball specification, gameday roster size.
 
 REFERENCE
 The Python reference is codex/rb-3-52 @ 0eeb037a0207de4a69d38304564e91da8fd63805, default config FINAL5_K10 (FINAL4 + read_staging_stride; accepted by the owner). Lead-verified replays, Garvian Guardians vs Ala Apex seed 1: FINAL5_K10 68–141; FINAL4_K10_ATLAS_EB7 124–154; FINAL4_K10_PC7 83–106. Lead profile of one full FINAL5_K10 seed-1 game under cProfile: about 1.08 billion Python function calls, 562 s with profiler overhead. Owner profile (RB-3-50c, PC7, first 500 steps): 4,227 decisions; 17.8 million calls; 5.15 s unprofiled; full games 31,500–33,500 steps, about 5–6 min each; time share perception and sensory capture 31%, cognition 30%, physics 23%, observation construction 12%, orchestration 4%.

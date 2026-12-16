@@ -24,6 +24,9 @@ One-dribble rule, second-dribble foul and re-catch exception remain (`rules.py:2
 ### RR-05 A throw released within 3 m of the goal scores as a carry (CONFIRMED; canon, owner ruling 16 Dec 2026)
 `rulebook/scoring.py` counts any release within `carry_release_radius_m` 3.0 of the goal as a carry (7 points). Owner ruling 16 Dec 2026: release within 3 m is the rule. A ball released within 3 m of the goal that scores is a carry goal (7), alongside the carried ball breaking the plane in the mouth (Nov 25–26). The engine is correct; CX keeps it (KEEP) with the 3 m radius as a rule number in the rulebook file.
 
+### RR-05b Tip-ins and the line rule (owner rulings 16 Dec 2026; engine differs)
+Tip-ins: valued from the last offensive touch (rulebook 5); the engine forbids the attack touching its own shot and keeps the original release band (BT-08). Line rule: at least 4 set offensive field players including the snapper (rulebook 6.3); not enforced in the engine. Overtime freeze points 3 per period (rulebook 9.4) match `blitz_archery.OVERTIME_POINTS`. Ball: the present default is canon until the throw lab reports (rulebook 3.3).
+
 ### RR-06 Head contact only when intended (CONFIRMED; CN-01)
 The head-contact injury and major are triggered only by a declared head or neck intent (`discipline.py:40, 67`); with no contact locations, accidental head contact cannot occur.
 
