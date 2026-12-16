@@ -86,6 +86,8 @@ def expectation(branches):
 
 
 class Values:
+    expectation = staticmethod(expectation)
+
     def __init__(self, v, tracks):
         self.v = v
         self.here = (v.x, v.y)

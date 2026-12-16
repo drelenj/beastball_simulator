@@ -5,8 +5,7 @@ import json
 from collections import Counter, defaultdict
 from statistics import mean
 from pathlib import Path
-from contextlib import redirect_stdout
-from io import StringIO
+from math import hypot
 
 from audit.native.atlas50d.report import cohort, report_cards, rate, table, se
 from audit.native.atlas50d.revision import report as prev
@@ -18,7 +17,12 @@ ROOT = Path(__file__).parent
 def games(arm, n):
     for seed in range(1, n + 1):
         if arm in ("PC7", "PC8"):
-            yield prev.load(arm, seed)
+            old = prev.load(arm, seed)
+            timing = ROOT / ("timing" + arm[-1]) / f"{seed}.json.gz"
+            g = json.load(gzip.open(timing))
+            for k in (*prev.KEYS, "box_score", "play_calls", "invariants", "status"):
+                assert g[k] == old[k], (arm, seed, k)
+            yield g
         else:
             g = json.load(gzip.open(ROOT / arm / f"{seed}.json.gz"))
             assert (g["status"], g["invariants"]) == ("final", "passed")
@@ -216,6 +220,21 @@ def results():
     print("# Four paired games and the adaptive sample\n")
     lines({**data, "EB8": eb})
     print(
+        "### Timed repeats\n\nSame observer, four workers per random arm. Hosted virtual machines may differ. EB8 used two workers. All elapsed and process times cover the game loop. Each timing replay of PC7 and PC8 must match the corresponding RB-3.50d hashes and box.\n"
+    )
+    table(
+        "Arm/Wall seconds ± SE/CPU seconds ± SE/Decisions per second ± SE",
+        [
+            (
+                a,
+                se([g["wall"] for g in gs]),
+                se([g["cpu"] for g in gs]),
+                se([g["decisions"] / g["wall"] for g in gs]),
+            )
+            for a, gs in {**data, "EB8": eb}.items()
+        ],
+    )
+    print(
         "A measured carry is a continuous spell of direct control through release, change of control, tackle or stoppage. Gain uses signed longitudinal ball displacement. Spells ending only in a respotted restart are omitted. The box carry figure counts scoring attempts. The scrim count excludes snap40.\n"
     )
     paired(data, "PC7", ["PC8", "PC9"])
@@ -223,14 +242,7 @@ def results():
     turnovers(data)
     exchanges({**data, "EB8": eb})
     bands(data)
-    buf = StringIO()
-    with redirect_stdout(buf):
-        prev.shots(data)
-    print(
-        buf.getvalue()
-        .replace("PC8 goals |", "PC8 goals | PC9 goals |")
-        .replace("|---|---|---|", "|---|---|---|---|")
-    )
+    shots(data)
     for arm, gs in data.items():
         print("##", arm, "\n")
         calls = list(cohort(arm, gs))
@@ -238,6 +250,37 @@ def results():
         report_cards(arm, calls)
     print("## EB8\n")
     prev.staging(eb)
+
+
+def shots(data):
+    print(
+        "## Shots by 5 m band\n\nDistance from ball at release to the attacked goal. Conversion counts a release goal before another release, control, boundary or restart.\n"
+    )
+    rows = defaultdict(lambda: defaultdict(list))
+    for arm, gs in data.items():
+        for g in gs:
+            events = g["official"]
+            for j, e in enumerate(events):
+                if e["event"] != "release" or e["data"]["kind"] != "shot":
+                    continue
+                x, y, _ = e["ball"]
+                gx = 100 if (e["data"]["player"][0] == "A") == bool(e["period"] % 2) else 0
+                d = hypot(gx - x, y - 50)
+                goal = False
+                for ev in events[j + 1 :]:
+                    if ev["event"] == "goal":
+                        goal = ev["data"]["team"] == e["owner"] and ev["data"]["method"] == "release"
+                        break
+                    if ev["event"] in ("boundary", "control", "release", "restart_awarded"):
+                        break
+                rows[int(d // 5)][arm].append(goal)
+    table(
+        "Metres/PC7 goals/PC8 goals/PC9 goals",
+        [
+            (f"{k * 5}–{5 * k + 5}", *(rate(sum(m[a]), len(m[a])) for a in data))
+            for k, m in sorted(rows.items())
+        ],
+    )
 
 
 if __name__ == "__main__":

@@ -500,7 +500,9 @@ def carrier(menu, view, belief, tracks, base, record):
         record['ep_selected']=next(row for row in record['ep_options'] if row[:2]==(selected.label,selected.value))
     if ep and reads:
         # Keep the exchange diagnostic in the same units as its decision.
-        values={o[0]:o[1] for o in record['ep_options']}
+        # Canonicalize only the public replay witness across libm versions.
+        # The draw above and the private reliability record retain full precision.
+        values={o[0]:round(o[1], 10) for o in record['ep_options']}
         reads=tuple(replace(r,give=values.get('read_give:'+r.runner),
                             keep=values.get('read_keep')) for r in reads)
     if meshes:

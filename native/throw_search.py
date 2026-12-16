@@ -118,9 +118,8 @@ def shots(view,tracks,*,model=None):
                 quality=coverage(radius,error)
                 score=margin-rb.SHOT_MARGIN_CAP*(1-quality)-time
                 if model is not None:
-                    from .ep_currency import expectation
                     branches=model.shot(aim,z,speed,lane,km,radius,error,time)
-                    score=expectation(branches)
+                    score=model.expectation(branches)
                 if best is None or score>best['margin']:
                     best=dict(aim=aim,z=z,margin=score,speed=speed,keeper=km,lane=lane)
                     if model is not None:

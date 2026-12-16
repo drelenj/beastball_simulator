@@ -25,7 +25,7 @@ def tackled(events, start, player, horizon):
     return False
 
 
-def flight(events, start, c):
+def flight(events, start, c, keepers):
     target = c["target"]
     shot = c["action"] == "shoot"
     touched = set()
@@ -41,9 +41,10 @@ def flight(events, start, c):
         if shot:
             if kind == "goal" and d["team"] == c["actor"][0] and d.get("method") == "release":
                 return "goal"
-            if kind == "control" and d["player"] == keeper:
+            # The engine can emit control before keeper_contact on the same tick.
+            if kind == "control" and d["player"] in keepers and d["player"][0]!=c["actor"][0]:
                 return "control"
-            if keeper:
+            if keeper or touched.intersection(keepers):
                 return "rebound"
             if touched or kind == "control":
                 return "block"
@@ -62,6 +63,7 @@ def flight(events, start, c):
 
 def observed(g, missing):
     events = g["official"]
+    keepers={p["player"] for p in g["box_score"]["players"] if p["legacy_position"]=="KPR"}
     times = [e["t_ms"] for e in events]
     assert times == sorted(times)
     releases = {
@@ -77,13 +79,16 @@ def observed(g, missing):
     motors = {k: (status, t) for k, status, t in g["outcomes"]}
     for c in g["choices"]:
         action = c["action"]
+        if action=="position":
+            missing["superseded", "position"]+=1
+            continue
         status, when = motors.get(c["command"], ("no motor", None))
         if action in ("shoot", "pass"):
             key = when, c["actor"], "shot" if action == "shoot" else "pass"
             if key not in releases or status != "released":
                 missing[action, status] += 1
                 continue
-            label = flight(events, releases[key], c)
+            label = flight(events, releases[key], c, keepers)
         elif action == "handoff":
             j = transfers.get(c["command"])
             if j is None:
@@ -199,7 +204,7 @@ def summarize(rows):
 def report():
     print("# Selected-action reliability, PC9\n")
     print(
-        "Predictions come from the chosen menu option before motor admission. Match throws by command resolution, millisecond, player and family. Match exchanges by command ID. Do not score cancelled throws as misses. Resolve pass flights at the first control or stoppage. Target touches without control count as drops first, then opponent control as interception, boundary as out and residual outcomes including other teammates as loose. A catch includes an immediate tackle. Keeper contact followed by Keeper control is a secured save. Other Keeper contacts without a goal count as rebounds. Use the handler’s reaction interval for contact and immediate tackles. A continuing hold or new wrap without grounding is escape. A forced loose release is grouped with strip.\n"
+        "Predictions come from the chosen menu option before motor admission. Match throws by command resolution, millisecond, player and family. Match exchanges by command ID. Do not score cancelled throws as misses. Resolve pass flights at the first control or stoppage. Target touches without control count as drops first, then opponent control as interception, boundary as out and residual outcomes including other teammates as loose. A catch includes an immediate tackle. Opponent Keeper control is a secured save, including same-tick control preceding the contact log. Post-menu position overrides are excluded. Other Keeper contacts without a goal count as rebounds. Use the handler’s reaction interval for contact and immediate tackles. A continuing hold or new wrap without grounding is escape. A forced loose release is grouped with strip.\n"
     )
     print(
         "Ten equal-width bins, left closed, last includes 1. Worst absolute error includes singletons. The check flags mean residuals whose two-sided 95% Student interval across four game means excludes zero (3 df). This diagnostic is reported separately from pooled means. No owner tolerance was specified. Sparse conditional outcomes with fewer than four games are untested.\n"

@@ -19,6 +19,11 @@ jobs:
         with:
           python-version: '3.13'
       - run: pip install numpy==2.5.3 openpyxl==3.1.5 pytest
+      - name: Install the historical suite dependencies
+        if: matrix.group == 'suite'
+        run: |
+          pip install scipy
+          git fetch --depth=1 origin 81f92e3a90f927dcf725191c664dcc01a5996e43
       - name: Run selected arm
         env:
           ARM: ${{ matrix.group }}
