@@ -96,7 +96,9 @@ def exercise(folder):
 
 ctypes.windll.kernel32.SetErrorMode(2)
 for payloads in json.loads(Path("tests/msvc/toolsets.json").read_text()).values():
-    with tempfile.TemporaryDirectory() as temp:
+    # MSVC’s PDB server may keep DLLs mapped until after the test exits.
+    # Let the ephemeral runner reclaim locked files after that process exits.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         for entry in payloads:
             extract(entry, Path(temp).resolve())
         exercise(Path(temp).resolve())
