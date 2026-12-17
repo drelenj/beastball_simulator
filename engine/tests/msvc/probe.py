@@ -10,6 +10,12 @@ with tempfile.TemporaryDirectory() as tmp:
     dest = Path(tmp)
     cmd = ["cl", "/std:c++20", "/EHsc", "/MD", "/fp:strict", "/DNDEBUG",
            "/O2", "/Zi", "/Iinclude", "/Isrc", f"/Fd{dest}/compile.pdb"]
+    for option in ["O2","Od"]:
+        sp.check_call(cmd+["/"+option, "tests/msvc/repro.cpp",f"/Fo{dest}/r.obj",f"/Fe{dest}/r.exe"])
+        for args in [[],["arms"]]:
+            ret=sp.run([dest/"r.exe",*args],timeout=10)
+            print("CXREDUCE",option,args,hex(ret.returncode),flush=True)
+            if option=="Od": ret.check_returncode()
     support = [p for p in Path("src").glob("*.cpp") if p.stem not in ("contest","main")]
     sp.check_call(cmd+["/MP","/c",f"/Fo{dest}\\", "tests/msvc/bench.cpp",*support])
     deps = list(dest.glob("*.obj"))
