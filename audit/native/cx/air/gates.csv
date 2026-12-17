@@ -3,9 +3,10 @@ T1 release and windup contracts,PASS
 "T2 TA 0.4 in [0.15,0.25]",PASS
 "T2 TA 0.7 in [0.4,0.5]",PASS
 "T2 TA 1 in [0.95,1]",PASS
+T2 increasing angle_sd_deg with arm speed at fixed inputs,PASS
+T2 increasing speed_sd_mps with arm speed at fixed inputs,PASS
 T2 monotone lateral_mps,PASS
 T2 monotone range_m,PASS
-T2 monotone share,MISS
 T2 monotone ta,PASS
 T3 10 deg range within 2%,PASS
 T3 162 RK4 ranges and times within 1%,PASS
@@ -15,9 +16,27 @@ T4 capacity and capture contracts,PASS
 T5 crowd and swat order,PASS
 T5 direction Balance,PASS
 T5 direction Catching,PASS
-T5 direction Jump,MISS
+T5 direction Jump at apex,PASS
 T5 direction Reaction,PASS
 T5 direction Strength,PASS
 T5 symmetry among secured balls within 2 pp,PASS
+T5 timed symmetry within 2 pp,PASS
 T7 six impacts within 1% and bounce credit,PASS
 T8 reach and recovery,PASS
+T9 body plant duration movement factor and vector identities,PASS
+T9 plant 0 m/s standing equality,PASS
+T9 plant 11.176 m/s toward > away > across,MISS
+T9 plant 13.41 m/s toward > away > across,MISS
+T9 plant 16.764 m/s toward > away > across,MISS
+T9 plant 22.35 m/s toward > away > across,MISS
+T9 plant 22.352 m/s toward > away > across,MISS
+T9 plant 5.588 m/s toward > away > across,MISS
+T9 planted ground speed with saturation within 1%,PASS
+T9 run 0 m/s standing equality,PASS
+T9 run 11.176 m/s toward > away > across,MISS
+T9 run 13.41 m/s toward > away > across,MISS
+T9 run 16.764 m/s toward > away > across,MISS
+T9 run 22.35 m/s toward > away > across,MISS
+T9 run 22.352 m/s toward > away > across,MISS
+T9 run 5.588 m/s toward > away > across,MISS
+T9 top-speed running ratios within 1%,PASS

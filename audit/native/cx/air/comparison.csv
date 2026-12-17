@@ -30,6 +30,24 @@ T5,1.0,standing jump height m,3.0,1.3
 T5,all,grip settlement,one contest,no equivalent simultaneous settlement
 T8,all,landing to upright s,0.38,no universal dive recovery
 T8,1,10 ft full dive hand height m,0.13716,0.9144
+T9,run 0 m/s 0 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,run 0 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,run 0 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,run 13.41 m/s 0 deg,ground release m/s,72.369254967638781,no paired plant/run model
+T9,run 13.41 m/s 90 deg,ground release m/s,56.601757937044326,no paired plant/run model
+T9,run 13.41 m/s 180 deg,ground release m/s,38.04034094567772,no paired plant/run model
+T9,run 22.352 m/s 0 deg,ground release m/s,75.913896072852623,no paired plant/run model
+T9,run 22.352 m/s 90 deg,ground release m/s,51.991953877499157,no paired plant/run model
+T9,run 22.352 m/s 180 deg,ground release m/s,23.915578903654694,no paired plant/run model
+T9,plant 0 m/s 0 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,plant 0 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,plant 0 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,plant 13.41 m/s 0 deg,ground release m/s,87.176199892627054,no paired plant/run model
+T9,plant 13.41 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,plant 13.41 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,plant 22.352 m/s 0 deg,ground release m/s,87.176199892627054,no paired plant/run model
+T9,plant 22.352 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
+T9,plant 22.352 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
 T6,10,save share (different grids),0.6128537679990078,0.4900925925925926
 T6,20,save share (different grids),0.39656201563280646,0.48212962962962963
 T6,30,save share (different grids),0.40350270789797804,0.4374074074074074
