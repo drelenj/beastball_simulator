@@ -116,6 +116,10 @@ struct Body {
   Jump jump{};
   Pose pose{}, next_pose{};
   Tick transition{}, thaw{}, immune_until{};
+  bool left_pinned{}, right_pinned{}, diving{}, prone{};
+  Tick rise_remaining{};
+  double dive_tilt{};
+  Vec dive_axis{};
 };
 struct Contact {
   Id first, second;

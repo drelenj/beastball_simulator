@@ -1,8 +1,8 @@
 id,given,expected,status
-5-01,Carry goal,7,pending
-5-02,Close throw,2,pending
-5-03,Mid throw,3,pending
-5-04,Deep throw,4,pending
+5-01,Carry goal,7,band tested
+5-02,Close throw,2,band tested
+5-03,Mid throw,3,band tested
+5-04,Deep throw,4,band tested
 5-05,Half goal,1,pending
 5-06,Full-goal award,3,pending
 5-07,Own goal,2,pending

@@ -56,12 +56,13 @@ Limits::Limits(const Ratings &r, const Rules &p)
       torso(p["torso_deg"] * degree * skill(r, Rating::Agility)),
       gaze(p["gaze_deg"] * degree), back(p["back"]), shuffle(p["shuffle"]),
       balance(skill(r, Rating::Balance)), gravity(p["gravity"]),
-      leap(p["leap"] * skill(r, Rating::Jump)) {}
+      leap(p["leap"] * skill(r, Rating::Jump)),
+      rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]) {}
 static double wrap(double x) {
   return x - 2 * pi * std::floor((x + pi) / (2 * pi));
 }
 // Fixed evaluation order for cross-platform bit reproducibility.
-static double sine(double x) {
+double sine(double x) {
   x = wrap(x);
   if (x > pi / 2)
     x = pi - x;
@@ -84,6 +85,40 @@ void move(Body &b, const Limits &l, Command c) {
   turn(b.torso, c.torso, l.torso, dt);
   turn(b.gaze, c.gaze, l.gaze, dt);
   auto &v = b.velocity;
+  if (b.prone) {
+    b.rise_remaining -= ms;
+    if (b.rise_remaining <= 0) {
+      b.prone = false;
+      b.jump = Jump::Grounded;
+      b.dive_tilt = 0;
+      b.hand_height.fill(b.standing_reach);
+    }
+    return;
+  }
+  if (b.diving) {
+    const double floor = b.parts[size_t(Part::Torso)].radius;
+    const double fall = b.com_height - floor;
+    const double h = (1 - b.dive_tilt) * fall;
+    const double t = std::min(
+        dt, (v[2] + std::sqrt(v[2] * v[2] + 2 * l.gravity * h)) / l.gravity);
+    for (int i = 0; i < 2; i++)
+      b.position[i] += t * v[i];
+    b.dive_tilt =
+        std::min(1., b.dive_tilt + t * (l.gravity * t / 2 - v[2]) / fall);
+    v[2] -= l.gravity * t;
+    b.jump = Jump::Airborne;
+    if (t < dt || b.dive_tilt >= 1) {
+      b.diving = false;
+      b.prone = true;
+      b.jump = Jump::Landing;
+      b.dive_tilt = 1;
+      b.rise_remaining = l.rise;
+      v = {};
+    }
+    b.hand_height.fill((1 - b.dive_tilt) * b.standing_reach +
+                       b.dive_tilt * floor);
+    return;
+  }
   if (b.jump == Jump::Landing)
     b.jump = Jump::Grounded;
   if (b.jump == Jump::Grounded && c.jump && l.leap > 0) {

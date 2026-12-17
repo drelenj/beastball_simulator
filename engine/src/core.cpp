@@ -44,8 +44,8 @@ Match::Match(Rules r, Rules params)
             rules["platform_setback"]},
       ball{{},
            {},
-           {rules["mass"], rules["diameter"], rules["drag"], rules["retained"],
-            rules["restitution"], rules["roll"]},
+           {rules["mass"], rules["diameter"], standards["air_drag"],
+            rules["retained"], rules["restitution"], rules["roll"]},
            {}} {}
 void Match::index_roster() {
   for (auto &a : roster) {

@@ -1,0 +1,63 @@
+#include "lab.hpp"
+int main(int argc, char **argv) {
+  using namespace lab;
+  check(argc == 2, "rulebook");
+  auto m = load_match(argv[1]);
+  auto &p = m.standards;
+  auto a = prototype(m), b = prototype(m, "B");
+  b.role = "keeper";
+  Cycle cycle(17);
+  Handling h{p};
+  Flight flight(m);
+  auto mat = flight.material;
+  auto y = m.field.width / 2;
+  a.body.position = {m.field.length - 2, y, 0};
+  b.body.position = a.body.position;
+  Vec pt = add(a.body.position, {.5, 0, 2});
+  Attempt q{Action::Catch, Hold::Two, 0, true, false, pt};
+  State ball{pt, {10, 0, 0}};
+  Tick now = 200 * ms;
+  auto left = h.contact(a, q, ball, now, mat);
+  auto right = h.contact(b, q, ball, now, mat);
+  check(left && right && left->chance == right->chance, "universal ability");
+  Window frame;
+  for (auto t = now; t < now + 10 * ms; t += ms) {
+    left->at = t;
+    check(!frame.sample(t, std::span(&*left, 1), mat, p, cycle),
+          "reserve first contact");
+  }
+  right->at = now + 10 * ms;
+  auto both = frame.sample(right->at, std::span(&*right, 1), mat, p, cycle);
+  check(both && both->first->at == now && both->rolled.size() == 2,
+        "inclusive encounter");
+  q.action = Action::Swat;
+  auto tip = h.contact(a, q, ball, now, mat);
+  check(bool(tip), "swat");
+  auto live = frame.sample(now, std::span(&*tip, 1), mat, p, cycle);
+  check(live && live->holder.empty() && live->rolled.empty() &&
+            live->ball.v[0] < 0,
+        "swat first");
+  Credit shot{"A", "A:original", {0, y, 0}, 0};
+  shot.touch(*live->first);
+  shot.touch(*right);
+  check(!shot.crossing(m, second, 1, {m.field.length, y, m.field.goal_radius},
+                       cycle),
+        "partial ball");
+  check(shot.crossing(m, second, 1, {m.field.length, y, 1}, cycle) &&
+            cycle.witnesses.size() == 1 &&
+            cycle.witnesses[0].state.at("points") == 7 &&
+            cycle.witnesses[0].actor == a.id,
+        "offensive touch witness");
+  // Every actor can leave the ball. A swat can reach beyond a one-hand catch.
+  q.action = Action::Leave;
+  check(!h.contact(a, q, ball, now, mat), "leave");
+  q.hold = Hold::One;
+  ball.p[1] += .16;
+  q.action = Action::Catch;
+  check(!h.contact(a, q, ball, now, mat), "outside one hand");
+  q.action = Action::Swat;
+  check(bool(h.contact(a, q, ball, now, mat)), "swat window");
+  // Unforced roll and stationary rest are valid without a new bounce.
+  State rest{{0, 0, mat.diameter / 2}, {}};
+  check(flight.advance(rest, 1).p == rest.p, "rest");
+}

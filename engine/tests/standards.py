@@ -18,6 +18,11 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
 # Whitelist algebraic 0,1,2, SI time conversion, angular conversion, array
 # extents and fixed polynomial order. Keep CX1 hashes/RNG and wire code separate.
 for module in [
+    "include/cx/air.hpp",
+    "src/flight.cpp",
+    "src/air_math.hpp",
+    "src/throw.cpp",
+    "src/contest.cpp",
     "src/core.cpp",
     "src/main.cpp",
     "include/cx/core.hpp",
@@ -63,7 +68,7 @@ for module in [
             if float(v) in {0, 1, 2, 3}:
                 continue
             if (
-                ("degree" in line and v == "180")
+                ("deg" in line and v == "180")
                 or ("n <= 22" in line and v == "22")
                 or ("Tick ms" in line and v in ("1000", "1000000"))
             ):
@@ -84,9 +89,9 @@ for section in [5, 12]:
                 f"{section}-{i:02}",
                 line.split("|")[1].strip(),
                 line.split("|")[-2].strip(),
-                "pending",
+                "band tested" if section == 5 and i <= 4 else "pending",
             ]
         )
 with (root / "tests/pending.csv").open(encoding="utf8") as f:
     assert list(csv.reader(f))[1:] == cases
-print(len(cases), "SPEC cases pending production adjudicators")
+print(sum(row[-1] == "pending" for row in cases), "SPEC cases pending production adjudicators")

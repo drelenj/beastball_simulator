@@ -3,6 +3,7 @@
 #include <set>
 namespace cx {
 constexpr Tick ms = 1000, second = 1000000;
+double sine(double radians);
 double skill(const Ratings &, Rating);
 void build_body(Body &, const Rules &);
 struct Timing {
@@ -22,6 +23,8 @@ struct Command {
 struct Limits {
   double dt, top, drive, brake, side, torso, gaze, back, shuffle, balance,
       gravity, leap;
+  Tick rise;
+  double dive_share;
   Limits(const Ratings &, const Rules &);
 };
 void move(Body &, const Limits &, Command);

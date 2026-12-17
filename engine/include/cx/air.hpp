@@ -1,0 +1,124 @@
+#pragma once
+#include "motion.hpp"
+#include <numbers>
+#include <span>
+#include <utility>
+namespace cx::air {
+constexpr double deg = std::numbers::pi / 180;
+Vec add(Vec, Vec);
+Vec sub(Vec, Vec);
+Vec scale(Vec, double);
+double dot(Vec, Vec);
+double norm(Vec);
+Vec unit(Vec);
+Vec direction(double yaw, double elevation);
+struct State {
+  Vec p, v;
+};
+struct Impact {
+  double time;
+  State before, after;
+};
+struct Flight {
+  Material material;
+  double gravity, dt;
+  explicit Flight(const Match &);
+  State free(State, double seconds) const;
+  State advance(State, double seconds,
+                std::vector<Impact> *impacts = nullptr) const;
+  // First contact with ground. Plane observations stop before a bounce.
+  Impact ground(State) const;
+  std::optional<State> plane(State, double x) const;
+};
+enum class Style { Over, Side, Touch, Pitch };
+struct Request {
+  Style style;
+  double speed, azimuth, elevation;
+  bool left{};
+};
+struct Delivery {
+  Vec point, relative, world;
+  Tick load, action;
+  double cap, sigma_angle, sigma_speed;
+};
+struct Arm {
+  Vec shoulder, wrist, tip, velocity;
+};
+struct Throwing {
+  const Rules &p;
+  double cap(const Athlete &, Style) const;
+  Tick load(const Athlete &, Style) const;
+  Arm release_arm(const Body &, Style, bool left) const;
+  double dispersion(double accuracy, double fraction, double body_speed) const;
+  Delivery launch(const Athlete &, Request, Random *aim = nullptr,
+                  Random *pace = nullptr) const;
+};
+struct Windup {
+  Request request;
+  Id actor;
+  Tick loaded, release;
+  static Windup begin(const Athlete &, Request, Tick, const Throwing &);
+  std::optional<Delivery> finish(Athlete &, Tick, const Throwing &, Cycle &);
+  bool ended{};
+};
+void dive(Body &, const Limits &, double heading, double speed);
+enum class Action { Leave, Catch, Swat };
+enum class Hold { Two, One, Trap };
+struct Attempt {
+  Action action = Action::Leave;
+  Hold hold = Hold::Two;
+  Tick committed{};
+  bool sighted{}, left{};
+  Vec target{}, normal{}, swing{};
+};
+struct Touch {
+  Id id, team;
+  Tick at;
+  Action action;
+  Hold hold;
+  State ball;
+  Vec normal, velocity;
+  double chance, grip, aim_error;
+};
+struct Handling {
+  const Rules &p;
+  double capacity(const Athlete &, Hold, bool ready, bool airborne) const;
+  double probability(double speed, double v50) const;
+  std::array<Arm, 2> arms(const Body &, const Attempt &) const;
+  std::optional<Touch> contact(const Athlete &, const Attempt &, State, Tick,
+                               const Material &) const;
+};
+struct Outcome {
+  State ball;
+  Id holder;
+  std::vector<Id> rolled, secured;
+  std::optional<Touch> first;
+  Vec recoil{};
+};
+// Feed complete immutable frames in order. Once a hand touches, retain
+// each participant's first point until the simultaneous window closes.
+// An earlier swat ends the window immediately. Restart from Outcome.ball.
+class Window {
+  std::vector<Touch> candidates;
+  std::optional<Tick> previous;
+
+public:
+  std::optional<Outcome> sample(Tick, std::span<const Touch>, const Material &,
+                                const Rules &, Cycle &,
+                                bool final_frame = false);
+};
+Outcome resolve(std::span<const Touch>, const Material &, const Rules &,
+                Cycle &);
+struct Credit {
+  Id offence, actor;
+  Vec point{};
+  Tick time{};
+  void touch(const Touch &);
+  // Call on a plane crossing. Match adjudication supplies eligibility and goal
+  // end.
+  bool crossing(const Match &, Tick, int goal_end, Vec centre, Cycle &,
+                bool carried = false) const;
+  Witness score(const Match &, Tick crossing, int goal_end,
+                bool carried = false) const;
+};
+} // namespace cx::air

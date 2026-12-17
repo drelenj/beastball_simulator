@@ -1,0 +1,280 @@
+#include "air_math.hpp"
+#include <algorithm>
+namespace cx::air {
+namespace {
+double air_control(const Rules &p, const Athlete &a, bool airborne) {
+  return airborne ? p["air_base"] +
+                        p["air_balance"] * skill(a.ratings, Rating::Balance)
+                  : 1;
+}
+// Body origin is under the centre of mass. Rotate the skeleton about its
+// centre of mass as it descends, preserving shoulder breadth and arm lengths.
+struct Frame {
+  Vec centre, up, across;
+  explicit Frame(const Body &b) {
+    auto forward =
+        b.diving || b.prone ? b.dive_axis : direction(b.torso.angle, 0);
+    across = {-forward[1], forward[0], 0};
+    double c = 1 - b.dive_tilt;
+    up = scale(forward, std::sqrt(1 - c * c));
+    up[2] = c;
+    centre = b.position;
+    centre[2] +=
+        c * b.com_height + b.dive_tilt * b.parts[size_t(Part::Torso)].radius;
+  }
+  Vec at(const Body &b, Vec local) const {
+    return add(centre, add(scale(up, local[2] - b.com_height),
+                           scale(across, local[1])));
+  }
+};
+} // namespace
+double Handling::capacity(const Athlete &a, Hold hold, bool ready,
+                          bool airborne) const {
+  double v =
+      p["catch_base"] + p["catch_slope"] * skill(a.ratings, Rating::Catching);
+  if (!ready)
+    v *= p["unset_share"];
+  if (hold != Hold::Two)
+    v *= p[hold == Hold::One ? "one_share" : "trap_share"];
+  return v * air_control(p, a, airborne);
+}
+double Handling::probability(double speed, double v50) const {
+  return 1 / (1 + exponential((speed - v50) / (p["catch_width"] * v50)));
+}
+std::array<Arm, 2> Handling::arms(const Body &b, const Attempt &q) const {
+  Frame frame(b);
+  std::array<Arm, 2> result;
+  for (int i = 0; i < 2; ++i) {
+    const auto &arm = b.parts[size_t(i ? Part::RArm : Part::LArm)];
+    const auto &hand = b.parts[size_t(i ? Part::RHand : Part::LHand)];
+    Vec shoulder = frame.at(b, arm.from);
+    double length = hand.to[2] - arm.from[2], palm = hand.to[2] - hand.from[2];
+    auto delta = sub(q.target, shoulder);
+    bool extended = b.diving || b.prone;
+    Vec axis = extended || !norm(delta) ? frame.up : unit(delta);
+    // A bent arm can bring the palm centre to the target. In a dive
+    // the arm is fully extended along the body's long axis.
+    double reach =
+        extended ? length
+                 : std::min(length, std::max(palm, norm(delta) + palm / 2));
+    result[i] = {shoulder, add(shoulder, scale(axis, reach - palm)),
+                 add(shoulder, scale(axis, reach)), add(b.velocity, q.swing)};
+  }
+  return result;
+}
+std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
+                                       State ball, Tick at,
+                                       const Material &m) const {
+  if (q.action == Action::Leave || at < q.committed)
+    return {};
+  auto &b = a.body;
+  auto reach = arms(b, q);
+  auto distance = [&](int i) {
+    return norm(sub(scale(add(reach[i].tip, reach[i].wrist), 1. / 2), ball.p));
+  };
+  auto hold = q.action == Action::Swat ? Hold::One : q.hold;
+  if (hold == Hold::One) {
+    if ((q.left ? b.left_pinned : b.right_pinned) ||
+        distance(!q.left) >
+            p[q.action == Action::Swat ? "swat_window" : "one_window"])
+      return {};
+  } else {
+    if (b.left_pinned || b.right_pinned)
+      return {};
+    if (hold == Hold::Two) {
+      if (std::max(distance(0), distance(1)) > p["two_window"])
+        return {};
+    } else {
+      Frame frame(b);
+      const auto &torso = b.parts[size_t(Part::Torso)];
+      auto offset = sub(ball.p, frame.at(b, torso.from));
+      double z = dot(offset, frame.up);
+      if (z < 0 || z > torso.to[2] - torso.from[2] ||
+          norm(sub(offset, scale(frame.up, z))) > torso.radius + m.diameter / 2)
+        return {};
+      for (int i = 0; i < 2; i++)
+        if (dot(sub(ball.p, reach[i].wrist), frame.across) * (i ? 1 : -1) > 0)
+          return {};
+    }
+  }
+  bool ready =
+      q.sighted && (at - q.committed) >= std::llround(p["set_s"] * second);
+  bool air = b.jump == Jump::Airborne || b.jump == Jump::Takeoff;
+  auto velocity = hold == Hold::Trap ? b.velocity : reach[!q.left].velocity;
+  auto relative = sub(velocity, ball.v);
+  auto normal = norm(q.normal) > 0
+                    ? unit(q.normal)
+                    : (norm(relative) > 0 ? unit(relative) : Vec{0, 0, 1});
+  auto chance = probability(norm(relative), capacity(a, hold, ready, air));
+  double grip = skill(a.ratings, Rating::Strength) *
+                (hold == Hold::Two ? 2 : 1) * air_control(p, a, air);
+  double error = 0;
+  if (q.action == Action::Swat) {
+    double max = p["throw_max"] * skill(a.ratings, Rating::ThrowPower);
+    error = Throwing{p}.dispersion(
+        skill(a.ratings, Rating::BallHandling),
+        max > 0 ? std::min(1., norm(q.swing) / max) : 1, norm(b.velocity));
+  }
+  return Touch{a.id,   a.team,   at,     q.action, hold, ball,
+               normal, velocity, chance, grip,     error};
+}
+
+Outcome resolve(std::span<const Touch> input, const Material &m, const Rules &p,
+                Cycle &cycle) {
+  // One proposal per actor, from the unmodified millisecond trajectory.
+  if (input.empty())
+    throw std::invalid_argument("contact required");
+  std::vector<const Touch *> order;
+  std::set<Id> ids;
+  for (auto &t : input) {
+    if (!ids.insert(t.id).second || t.action == Action::Leave || t.at % ms)
+      throw std::invalid_argument("invalid touch");
+    order.push_back(&t);
+  }
+  std::sort(order.begin(), order.end(), [](auto a, auto b) {
+    return std::tie(a->at, a->id) < std::tie(b->at, b->id);
+  });
+  auto &first = *order.front();
+  Outcome out;
+  out.first = first;
+  out.ball = first.ball;
+  auto rel = sub(out.ball.v, first.velocity);
+  if (first.action == Action::Swat) {
+    auto &r = cycle.stream("air.swat", first.id);
+    auto yaw = normal(r) * first.aim_error;
+    auto pitch = normal(r) * first.aim_error;
+    Vec axis =
+        unit(around(around(first.normal, yaw, 0), pitch, std::numbers::pi / 2));
+    double hand = p["hand_mass"];
+    auto impulse = scale(axis, -(1 + p["swat"]) * dot(rel, axis) * m.mass *
+                                   hand / (m.mass + hand));
+    out.ball.v = add(out.ball.v, scale(impulse, 1 / m.mass));
+    out.recoil = sub(first.velocity, scale(impulse, 1 / hand));
+    return out;
+  }
+  Tick until = first.at + std::llround(p["simultaneous_ms"] * ms);
+  auto eligible = [&](auto t) {
+    return t->at <= until && t->action == Action::Catch;
+  };
+  bool opposed = std::any_of(order.begin(), order.end(), [&](auto t) {
+    return eligible(t) && t->team != first.team;
+  });
+  std::vector<const Touch *> secured;
+  double total = 0;
+  for (auto t : order) {
+    if (!eligible(t) || (!opposed && t != &first))
+      continue;
+    out.rolled.push_back(t->id);
+    if (cycle.stream("air.catch", t->id).random() < t->chance) {
+      out.secured.push_back(t->id);
+      secured.push_back(t);
+      total += t->grip;
+    }
+  }
+  if (!secured.empty()) {
+    auto winner = secured.back();
+    if (secured.size() > 1) {
+      double ticket = cycle.stream("air.grip", first.id).random() *
+                      (total ? total : double(secured.size()));
+      for (auto t : secured) {
+        ticket -= total ? t->grip : 1;
+        if (ticket < 0) {
+          winner = t;
+          break;
+        }
+      }
+    }
+    out.holder = winner->id;
+    out.ball = {winner->ball.p, winner->velocity};
+    return out;
+  }
+  auto bounced = sub(
+      rel, scale(first.normal, (1 + p["deflect"]) * dot(rel, first.normal)));
+  if (norm(bounced)) {
+    auto &r = cycle.stream("air.deflection", first.id);
+    double angle = p["cone_deg"] * deg * r.random();
+    auto axis = around(unit(bounced), angle, 2 * std::numbers::pi * r.random());
+    out.ball.v = add(first.velocity, scale(axis, norm(bounced)));
+  }
+  return out;
+}
+std::optional<Outcome> Window::sample(Tick at, std::span<const Touch> frame,
+                                      const Material &m, const Rules &p,
+                                      Cycle &c, bool final_frame) {
+  if (at % ms || (previous && at != *previous + ms))
+    throw std::invalid_argument("contact frame clock");
+  previous = at;
+  for (auto &t : frame) {
+    if (t.at != at)
+      throw std::invalid_argument("off-clock touch");
+    if (std::none_of(candidates.begin(), candidates.end(),
+                     [&](auto &u) { return u.id == t.id; }))
+      candidates.push_back(t);
+  }
+  if (candidates.empty())
+    return {};
+  auto &first = *std::min_element(
+      candidates.begin(), candidates.end(), [](auto &a, auto &b) {
+        return std::tie(a.at, a.id) < std::tie(b.at, b.id);
+      });
+  if (!final_frame && first.action != Action::Swat &&
+      at - first.at < std::llround(p["simultaneous_ms"] * ms))
+    return {};
+  auto result = resolve(candidates, m, p, c);
+  candidates.clear();
+  previous.reset();
+  return result;
+}
+bool Credit::crossing(const Match &m, Tick time, int end, Vec centre, Cycle &c,
+                      bool carried) const {
+  if (!goal(m.field, centre[1], centre[2], m.ball.material.diameter / 2))
+    return false;
+  auto w = score(m, time, end, carried);
+  w.keys["goal_radius"] = m.rules["goal_radius"];
+  w.keys["diameter"] = m.rules["diameter"];
+  w.state["crossing_y"] = centre[1];
+  w.state["crossing_z"] = centre[2];
+  c.events.push_back({time, actor, "goal"});
+  c.witnesses.push_back(std::move(w));
+  return true;
+}
+void Credit::touch(const Touch &t) {
+  if (t.team == offence) {
+    actor = t.id;
+    point = t.ball.p;
+    time = t.at;
+  }
+}
+Witness Credit::score(const Match &m, Tick crossing, int goal_end,
+                      bool carried) const {
+  if ((goal_end != 0 && goal_end != 1) || crossing < time || actor.empty())
+    throw std::invalid_argument("scoring event");
+  auto &r = m.rules;
+  double x = point[0] - goal_end * m.field.length,
+         y = point[1] - m.field.width / 2;
+  double distance = std::sqrt(x * x + y * y);
+  auto key = carried || distance < r["carry_radius"] ? "carry_points"
+             : distance < r["middle_band"]           ? "close_points"
+             : distance < r["deep_band"]             ? "middle_points"
+                                                     : "deep_points";
+  return {"goal/" + actor + "/" + std::to_string(crossing),
+          actor,
+          crossing,
+          "goal",
+          "5",
+          {{"length", m.field.length},
+           {"width", m.field.width},
+           {"carry_radius", r["carry_radius"]},
+           {"middle_band", r["middle_band"]},
+           {"deep_band", r["deep_band"]},
+           {key, r[key]}},
+          {{"last_us", double(time)},
+           {"x", point[0]},
+           {"y", point[1]},
+           {"z", point[2]},
+           {"goal_end", double(goal_end)},
+           {"distance", distance},
+           {"carried", double(carried)},
+           {"points", r[key]}}};
+}
+} // namespace cx::air
