@@ -1,5 +1,5 @@
 #include "lab.hpp"
-int main(int argc, char **argv) {
+int main(int argc, char **argv) try {
   using namespace lab;
   check(argc == 2, "rulebook");
   auto m = load_match(argv[1]);
@@ -60,4 +60,7 @@ int main(int argc, char **argv) {
   // Unforced roll and stationary rest are valid without a new bounce.
   State rest{{0, 0, mat.diameter / 2}, {}};
   check(flight.advance(rest, 1).p == rest.p, "rest");
+} catch (const std::exception &e) {
+  std::cerr << "CX-3 SPEC failed: " << e.what() << '\n';
+  return 1;
 }

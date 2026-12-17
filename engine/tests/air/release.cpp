@@ -198,7 +198,7 @@ void dives(const Match &m, const std::filesystem::path &out) {
     }
 }
 } // namespace lab
-int main(int argc, char **argv) {
+int main(int argc, char **argv) try {
   lab::check(argc == 4, "usage: cx_air RULES OUTPUT_DIR ROSTER");
   auto m = cx::load_match(argv[1]);
   std::filesystem::path out(argv[2]);
@@ -207,4 +207,7 @@ int main(int argc, char **argv) {
   lab::dives(m, out);
   lab::contests(m, out);
   lab::saves(m, out);
+} catch (const std::exception &e) {
+  std::cerr << "CX-3 SPEC failed: " << e.what() << '\n';
+  return 1;
 }

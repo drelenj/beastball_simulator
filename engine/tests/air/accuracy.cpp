@@ -65,9 +65,12 @@ void accuracy(const Match &m, const std::filesystem::path &out, int selection) {
       }
 }
 } // namespace lab
-int main(int argc, char **argv) {
+int main(int argc, char **argv) try {
   lab::check(argc == 3 || argc == 4,
              "usage: cx_accuracy RULES OUTPUT_DIR [RANGE]");
   lab::accuracy(cx::load_match(argv[1]), argv[2],
                 argc == 4 ? std::stoi(argv[3]) : 0);
+} catch (const std::exception &e) {
+  std::cerr << "CX-3 SPEC failed: " << e.what() << '\n';
+  return 1;
 }

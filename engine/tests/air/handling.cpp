@@ -87,13 +87,13 @@ void catch_grid(const Match &m, const std::filesystem::path &out) {
 // A common descending lob. Athletes react to the same signal. Integrate
 // once for each physical condition, then replay just the contact rolls.
 Touch jump(Athlete a, const Match &m, double x, double y,
-           Action action = Action::Catch, bool early = false) {
+           Action action = Action::Catch, bool early = false, Tick delay = 0) {
   auto &p = m.standards;
   Handling h{p};
   Flight f(m);
   Limits limits(a.ratings, p);
   a.body.position = {x, y, 0};
-  auto when = timing(a.ratings, p).reaction;
+  auto when = timing(a.ratings, p).reaction + delay;
   Attempt q{action, Hold::Two, early ? 0 : when, true,
             false,  {0, 0, 8}, {0, 0, 1}};
   if (action == Action::Swat)
@@ -182,7 +182,8 @@ void contests(const Match &m, const std::filesystem::path &out) {
   check(play({juggle}, 19).holder == left.id, "juggle");
   CSV stats(out / "contest.csv",
             "change,actor_ms,rival_ms,actor_p,rival_p,actor_grip,rival_grip,"
-            "seeds,actor,rival,third,live,both,actor_given_secured");
+            "seeds,actor,rival,third,live,both,actor_given_secured,relative_"
+            "mps,committed_ms,ready");
   CSV samples(out / "streams.csv",
               "seed,secured,grip_winner,deflect_x,deflect_y,deflect_z,swat_x,"
               "swat_y,swat_z,yaw_x,yaw_y,pitch_z");
@@ -208,7 +209,7 @@ void contests(const Match &m, const std::filesystem::path &out) {
                 d.ball.v[1], d.ball.v[2], o.ball.v[0], o.ball.v[1], o.ball.v[2],
                 v[0], v[1], v[2]);
   }
-  auto series = [&](std::string label, std::vector<Touch> actors) {
+  auto series = [&](std::string label, std::vector<Touch> actors, Tick commit) {
     int mine = 0, his = 0, other = 0, live = 0, both = 0;
     for (int i = 1; i <= 2000; i++) {
       auto game = play(actors, i);
@@ -229,9 +230,12 @@ void contests(const Match &m, const std::filesystem::path &out) {
     auto u = actors[0], v = actors[1];
     stats.row(label, u.at / ms, v.at / ms, u.chance, v.chance, u.grip, v.grip,
               2000, mine, his, other, live, both,
-              live < 2000 ? double(mine) / (2000 - live) : 0);
+              live < 2000 ? double(mine) / (2000 - live) : 0,
+              norm(sub(u.velocity, u.ball.v)), commit / ms,
+              u.at - commit >= std::llround(p["set_s"] * second));
   };
-  series("symmetric", {left, right});
+  auto when = timing(a.ratings, p).reaction;
+  series("symmetric", {left, right}, when);
   for (auto [name, rating] : {std::pair{"Jump", Rating::Jump},
                               {"Catching", Rating::Catching},
                               {"Strength", Rating::Strength},
@@ -239,16 +243,19 @@ void contests(const Match &m, const std::filesystem::path &out) {
                               {"Reaction", Rating::Reaction}}) {
     auto stronger = a;
     stronger.ratings.set(rating, 1);
-    series(name, {jump(stronger, m, -.5, 0), right});
+    series(name, {jump(stronger, m, -.5, 0), right},
+           timing(stronger.ratings, p).reaction);
   }
   auto early = a;
   early.ratings.set(Rating::Jump, 1);
-  series("Jump_prepared", {jump(early, m, -.5, 0, Action::Catch, true), right});
-  series("crowd", {left, right, third});
-  auto later = right;
-  later.at = swat.at + ms;
-  series("swat_first", {swat, later});
-  swat.at = right.at + ms;
-  series("catch_first", {swat, right});
+  series("Jump_prepared", {jump(early, m, -.5, 0, Action::Catch, true), right},
+         0);
+  series("crowd", {left, right, third}, when);
+  // Delay one participant's launch to reverse the ordering physically.
+  auto lateCatch = jump(b, m, .5, 0, Action::Catch, false, 20 * ms);
+  auto lateSwat = jump(a, m, -.5, 0, Action::Swat, false, 20 * ms);
+  check(lateCatch.at > swat.at && lateSwat.at > right.at, "distinct touches");
+  series("swat_first", {swat, lateCatch}, when);
+  series("catch_first", {lateSwat, right}, when + 20 * ms);
 }
 } // namespace lab
