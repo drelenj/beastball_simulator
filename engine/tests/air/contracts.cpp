@@ -19,7 +19,29 @@ int main(int argc, char **argv) try {
   Tick now = 200 * ms;
   auto left = h.contact(a, q, ball, now, mat);
   auto right = h.contact(b, q, ball, now, mat);
-  check(left && right && left->chance == right->chance, "universal ability");
+  if (!left || !right || left->chance != right->chance) {
+    std::cerr << std::setprecision(17) << "contact "
+              << (left ? left->chance : -1) << " "
+              << (right ? right->chance : -1) << " ball " << ball.p[0] << " "
+              << ball.p[1] << " " << ball.p[2] << " intent " << q.target[0]
+              << " " << q.target[1] << " " << q.target[2] << "\n";
+    for (auto *player : {&a, &b}) {
+      auto &body = player->body;
+      std::cerr << player->id << " H " << body.height << " reach "
+                << body.standing_reach << " pinned " << body.left_pinned
+                << body.right_pinned << " diving " << body.diving << " prone "
+                << body.prone << " angle " << body.torso.angle << " tilt "
+                << body.dive_tilt << " window " << p["two_window"] << "\n";
+      for (auto hand : h.arms(body, q)) {
+        for (auto v : {hand.shoulder, hand.wrist, hand.tip, hand.velocity})
+          std::cerr << v[0] << "," << v[1] << "," << v[2] << " ";
+        std::cerr << "miss "
+                  << norm(sub(scale(add(hand.tip, hand.wrist), .5), ball.p))
+                  << "\n";
+      }
+    }
+    throw std::runtime_error("universal ability");
+  }
   Window frame;
   for (auto t = now; t < now + 10 * ms; t += ms) {
     left->at = t;

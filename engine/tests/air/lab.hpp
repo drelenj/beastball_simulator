@@ -27,7 +27,7 @@ struct CSV {
 };
 constexpr double ratings[] = {.4, .5, .6, .7, .8, .9, 1.};
 inline Athlete prototype(const Match &m, Id team = "A") {
-  Athlete a;
+  Athlete a{};
   a.id = team + ":lab";
   a.team = team;
   for (auto &r : a.ratings.value)
