@@ -13,3 +13,6 @@ Lead: Claude, 17 Dec 2026. Reviewed: `codex/cx-3d` @ `44d1525516efd73092e8f6a3b6
 T9 full-effort ratios at top speed match the specification exactly (running 1.5 / 1.8 / 2.25, planted 1.075 / 1.2 / 1.3125).
 
 Recommendation: CX-3, CX-3B, CX-3C and CX-3D are IMPLEMENTED and TESTED; recommend the owner ACCEPT the CX-3 series. Next: spec part 3 (perception, beliefs, contact, decisions).
+
+## Owner decision
+ACCEPTED by DreLen, 17 Dec 2026 (the CX-3 series: CX-3, CX-3B, CX-3C, CX-3D).
