@@ -1,6 +1,6 @@
 # MSVC x64 reach probe
 
-The standalone [reproducer](repro.cpp) uses standard headers, two arms, a target, and vector arithmetic. [Microsoft report](MICROSOFT_REPORT.md) contains the commands and results. The report awaits filing in [Visual Studio Developer Community](https://developercommunity.visualstudio.com/cpp) with a signed-in account. No ticket has been issued.
+The standalone [reproducer](repro.cpp) uses standard headers, two arms, a target, and vector arithmetic. [Microsoft report](MICROSOFT_REPORT.md) contains the commands and results. The CX-3C review waived external filing. Retain the workaround on 19.52 until 19.53 ships and the CI probe passes.
 
 ## Retest
 
