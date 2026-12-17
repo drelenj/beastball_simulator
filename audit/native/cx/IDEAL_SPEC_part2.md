@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 2: throwing, the ball, catching and the one airborne contest (CX-3)
 
-Lead: Claude · 17 Dec 2026 · status: DESIGN COMPLETE (lead defaults; no owner questions open).
+Lead: Claude · 17 Dec 2026, version 2.1 (adds throwing on the move, section 2.3, for CX-3B; T2 and T5 protocols amended after the CX-3 review) · status: DESIGN COMPLETE (lead defaults; no owner questions open).
 Builds on `IDEAL_SPEC_v1.md` v1.1 (scale standard, contracts, body, movement, timing, leap) and `BEASTBALL_RULEBOOK.md` v1.1. Registers addressed: BT-01..11, BM-02..04, BM-07, BM-08, BM-09, BM-15, FN-03, FN-04, KA-02, KA-04, KA-05, PM-06 (as an input), RT-09.
 Scale (canon 17 Dec): λv 2.170, λL 1.370, λt 0.631, λa 3.438, gravity 33.72 m/s². Every number below is either canon or a human anchor scaled by these factors (marked "anchor × scale"), and lives in the physical-standards file.
 
@@ -35,8 +35,14 @@ Range check at Throw Power 1.0 from 3 m release height: 10° 58 m, 30° 118 m, 4
 - **Pose transitions into Loaded** (the carrying-to-throwing cost, canon): Exposed 0.06 s, Tucked 0.16 s, Braced 0.22 s (human 0.10 / 0.25 / 0.35 s × λt), each × (1 + 0.4 (0.7 − Ball Handling)). Extended releases a touch pass directly. Throwing is the arm segment acting (BM-02): the throw is impossible while the throwing arm is pinned (part 3 contact supplies the pin).
 - **Direction and elevation are free choices**: any elevation from −10° to 75°, from a humming line drive to a lob (BT-01). There is no pass-speed cap and no shot cap (BT-02, BT-03): how hard to throw is the thrower's decision (Passing, Finishing and Touch, part 3), made from his beliefs about the receiver's hands (PM-06), never from the receiver's true rating.
 
+### 2.3 Throwing on the move (CX-3B; owner direction 17 Dec 2026)
+Throwing power comes from the legs and hips through the trunk to the arm, and the front-foot plant is what converts the body's momentum into rotation. So a moving thrower has two different throws:
+- **Planted throw** (the crow hop, the javelin plant): the athlete brakes into one plant step lasting 0.063 s (0.1 s × λt) at his Deceleration capacity, then throws. Release speed = max × share × (1 + 0.15 × u_t / 22.352), where u_t is his approach speed toward the target at the start of the plant (0 if moving away), so a run-up toward the target adds up to 15%. Ball velocity = body velocity left after the plant + release velocity. Cost: the plant time and the speed lost braking.
+- **On-the-run throw** (the scrambling quarterback, the shortstop): no plant time. Release speed = max × share × P, with P = 1 − (u / 22.352) × (0.20 + 0.20 × (1 − cos φ) / 2), where u is body speed and φ the angle between running direction and throw direction. At top speed: about 20% lost running toward the target, about 30% across, about 40% fading away. Ball velocity = body velocity + release velocity (so running toward the target still adds its speed to the ball).
+- The choice between them is the thrower's (part 3); at rest both are the standing throw.
+
 ### 2.2 Execution error (motor; decisions are part 3)
-- Direction and elevation errors are independent normals with σ = (0.6° + 3.0° × (1 − Throw Accuracy)) × (0.6 + 0.4 × release speed / max) × (1 + 0.5 × thrower speed / 22.352) × technique multiplier. Faster throws and throws on the run are less precise (canon trade-off).
+- Direction and elevation errors are independent normals with σ = (0.6° + 3.0° × (1 − Throw Accuracy)) × (0.6 + 0.4 × release speed / max) × M_move × technique multiplier, with the movement factor M_move = 1 + (u / 22.352) × (0.5 + 0.6 × |sin φ| + 0.3 × (1 − cos φ) / 2) for an on-the-run throw (at top speed: 1.5 toward the target, 2.25 across, 1.8 away), and for a planted throw the same formula with the residual body speed and half the coefficients. Faster throws and throws on the move are less precise (canon trade-off); across the body is worst, then fading away, then toward.
 - Speed error: normal, σ / chosen speed = 0.01 + 0.08 × (1 − Touch).
 - Targets (lab T2), full-power overhand, standing, 25 m: share landing within 0.7 m of the aim point ≥ 95% at Throw Accuracy 1.0, 40–50% at 0.7, 15–25% at 0.4.
 
@@ -69,13 +75,14 @@ Every interaction between athletes and a ball in the air goes through this one s
 | Lab | Content | Pass |
 |---|---|---|
 | T1 release | Throw Power sweep 0.4–1.0; every technique and pose transition; release point from anatomy for all 712 bodies; throws on the run | max speed 67.06 × TP × share (±0.5%); release times ±1 ms; ball velocity = body + release exactly |
-| T2 accuracy | Throw Accuracy × speed share × distance 10–60 m × thrower speed; 10,000 seeded throws per cell | 2.2 targets; monotone in each input |
+| T2 accuracy | Throw Accuracy × speed share × distance 10–60 m × thrower speed; 10,000 seeded throws per cell | 2.2 targets; the angular and speed error (motor precision) is monotone in each input. Hit rate on a disk is reported, not gated for speed: a slower throw to the same spot flies a higher arc, so its landing error follows the trajectory, not the precision (CX-3 review) |
 | T3 flight family | Elevation −10° to 75° by 5° at three speeds; drag k 0, 0.0003, 0.0005 | range and flight time within 1% of an independent RK4 solution; section 1 range check within 2% |
 | T4 catch | v_rel sweep × Catching × sighted/unsighted × one/two hands × airborne | v50 targets ±2%; modifiers as specified; monotone |
-| T5 contest | Two identical athletes on a symmetric jump ball: then one rating changed at a time (Jump, Catching, Strength, Balance, Reaction); swat vs catch; three-athlete crowd | symmetric case 50% ± 2% over 2,000 seeds; each rating moves the outcome in its own direction only |
+| T5 contest | Two identical athletes on a symmetric jump ball: then one rating changed at a time (Jump, Catching, Strength, Balance, Reaction); swat vs catch; three-athlete crowd | symmetric case 50% ± 2% of secured balls over 2,000 seeds; each rating moves the outcome in its own direction only **when each athlete times his own jump well** (takeoff chosen so the hands are set and at the top of the jump where they meet the ball's path). A fixed takeoff after the reaction time is a reported row, not a gate: mistiming a big leap is a real failure that the In-Air Pursuit decision rating governs in part 3 (CX-3 review) |
 | T6 shot map | Shots 5–45 m, speed share 0.6–1.0, placement across the semicircle, against a 10 ft Keeper at Goalkeeping and Catching 0.4–1.0 with ideal positioning | report the save map; no pass gate (yardstick for part 4) |
 | T7 bounce | Bounce throws to marked spots; bounced shots | bounce geometry matches section 1 material within 1% |
 | T8 dive | Dive reach envelope by Jump rating; get-up time | 4.1 targets |
+| T9 throws on the move (CX-3B) | Planted and on-the-run throws at body speeds 0–22.35 m/s, φ 0–180° by 15°, Throw Power and Throw Accuracy sweeps; standing reference | release ratios at top speed 0.80 / 0.70 / 0.60 (toward / across / away, ±1%); planted gain up to 1.15 at full approach toward; plant 0.063 s; 25 m hit-rate order toward > away > across at each speed; ball velocity = body + release exactly |
 Python's results are logged beside each as comparison only (Python runs the superseded 100 mph scale and the old ladder).
 
 ## 7. What this part does not decide
