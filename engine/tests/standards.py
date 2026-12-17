@@ -22,6 +22,7 @@ for module in [
     "src/flight.cpp",
     "src/air_math.hpp",
     "src/throw.cpp",
+    "src/throw_motor.hpp",
     "src/contest.cpp",
     "src/core.cpp",
     "src/main.cpp",

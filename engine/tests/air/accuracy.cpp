@@ -1,3 +1,4 @@
+#include "../../src/throw_motor.hpp"
 #include "lab.hpp"
 namespace lab {
 void accuracy(const Match &m, const std::filesystem::path &out, int selection) {
@@ -39,7 +40,10 @@ void accuracy(const Match &m, const std::filesystem::path &out, int selection) {
         }
         for (double ta : ratings) {
           a.ratings.set(Rating::ThrowAccuracy, ta);
-          auto expected = model.launch(a, *q);
+          // T2 holds the actual arm speed fixed. T9 measures full commands.
+          auto step = detail::motion(p, a.body.velocity, *q);
+          step.factor = 1;
+          auto expected = detail::motor(model, a, *q, step);
           auto crossing = f.plane({expected.point, expected.world}, target[0]);
           check(!nominal || (crossing && norm(sub(crossing->p, target)) < 1e-5),
                 "nominal plane");
@@ -50,7 +54,7 @@ void accuracy(const Match &m, const std::filesystem::path &out, int selection) {
           int hits = 0, shorts = 0;
           constexpr int trials = 10000;
           for (int i = 0; i < trials; i++) {
-            auto d = model.launch(a, *q, &angles, &pace);
+            auto d = detail::motor(model, a, *q, step, &angles, &pace);
             auto at = f.plane({d.point, d.world}, target[0]);
             if (!at)
               ++shorts;

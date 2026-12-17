@@ -115,6 +115,93 @@ Touch jump(Athlete a, const Match &m, double x, double y,
   }
   throw std::runtime_error("no hand reach on jump ball");
 }
+// Supply the takeoff from the scenario. The descending segment begins
+// half a second after the cue, so both athletes can launch before it.
+struct Meet {
+  Touch touch;
+  Tick takeoff, commit;
+  double apex_error_ms, hand_z;
+};
+Meet timed_jump(Athlete a, const Match &m, double x) {
+  Handling h{m.standards};
+  Flight flight(m);
+  Limits l(a.ratings, m.standards);
+  Tick commit = timing(a.ratings, m.standards).reaction;
+  Attempt q{Action::Catch, Hold::Two, commit, true, false, {}, {0, 0, 1}};
+  a.body.position = {x, 0, 0};
+  constexpr Tick start = second / 2;
+  State initial{{0, 0, 15}, {0, 0, -27}};
+  auto apex = std::sqrt(2 * l.leap / l.gravity);
+  // At what frame does the ball enter this athlete's hand envelope
+  // at full elevation? Use the same live hand geometry as the contest.
+  auto high = a;
+  high.body.position[2] = l.leap;
+  high.body.jump = Jump::Airborne;
+  State s = initial;
+  Tick at = start;
+  for (; at < second; at += ms) {
+    q.target = s.p;
+    if (h.contact(high, q, s, at, flight.material))
+      break;
+    s = flight.free(s, flight.dt);
+  }
+  Tick launch = at - ms * std::llround(apex / flight.dt);
+  check(at < second && launch >= commit, "timed launch after reaction");
+  s = initial;
+  Command cmd;
+  cmd.drive = 0;
+  for (Tick time = 0; time < second; time += ms) {
+    if (time >= start) {
+      q.target = s.p;
+      if (auto t = h.contact(a, q, s, time, flight.material)) {
+        double error = double(time - launch) / ms - apex / flight.dt;
+        check(std::abs(error) <= .5 && a.body.jump == Jump::Airborne &&
+                  time - commit >= std::llround(m.standards["set_s"] * second),
+              "set hands, contact on nearest apex tick");
+        auto hand = h.arms(a.body, q)[0];
+        return {*t, launch, commit, error, (hand.tip[2] + hand.wrist[2]) / 2};
+      }
+      s = flight.free(s, flight.dt);
+    }
+    cmd.jump = time == launch;
+    move(a.body, l, cmd);
+  }
+  throw std::runtime_error("unreachable timed jump");
+}
+
+void timed_contests(const Match &m, const std::filesystem::path &out) {
+  CSV stats(out / "timed.csv",
+            "change,actor_jump,rival_jump,actor_takeoff_ms,rival_takeoff_ms,"
+            "actor_ms,rival_ms,actor_error_ms,rival_error_ms,actor_set_ms,"
+            "rival_set_ms,actor_hand_z,rival_hand_z,actor_p,rival_p,seeds,"
+            "actor,rival,live,both,actor_given_secured");
+  auto a = prototype(m), b = prototype(m, "B");
+  auto y = timed_jump(b, m, .5);
+  for (bool raised : {false, true}) {
+    if (raised)
+      a.ratings.set(Rating::Jump, 1);
+    auto x = timed_jump(a, m, -.5);
+    std::array<Touch, 2> fixture{x.touch, y.touch};
+    int mine = 0, theirs = 0, both = 0;
+    for (int seed = 1; seed <= 2000; seed++) {
+      Cycle c(seed);
+      auto game = resolve(fixture, m.ball.material, m.standards, c);
+      mine += game.holder == a.id;
+      theirs += game.holder == b.id;
+      both += game.secured.size() == 2;
+    }
+    auto set = [&](const Meet &z) {
+      return (z.commit + std::llround(m.standards["set_s"] * second)) / ms;
+    };
+    stats.row(raised ? "Jump" : "symmetric", skill(a.ratings, Rating::Jump),
+              skill(b.ratings, Rating::Jump), x.takeoff / ms, y.takeoff / ms,
+              x.touch.at / ms, y.touch.at / ms, x.apex_error_ms,
+              y.apex_error_ms, set(x), set(y), x.hand_z, y.hand_z,
+              x.touch.chance, y.touch.chance, 2000, mine, theirs,
+              2000 - mine - theirs, both, double(mine) / (mine + theirs));
+  }
+}
+
 void scoring(const Match &m, Touch tip, Touch defender) {
   double y = m.field.width / 2;
   for (int end : {0, 1}) {
@@ -146,6 +233,7 @@ void scoring(const Match &m, Touch tip, Touch defender) {
 } // namespace
 void contests(const Match &m, const std::filesystem::path &out) {
   catch_grid(m, out);
+  timed_contests(m, out);
   auto a = prototype(m), b = prototype(m, "B"), c = a;
   c.id = "A:crowd";
   Touch left = jump(a, m, -.5, 0), right = jump(b, m, .5, 0),

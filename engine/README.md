@@ -64,3 +64,9 @@ python -m engine.tests.plot_air
 ```
 
 The default output is audit/native/cx/air. Use `--out` for another directory. Workers divide the distance grid and results are sorted before hashing. The signature covers every raw table in row order, including 2,000 stream probes. The report records misses without changing lab targets. CI compares both the verdict list and the raw data signatures to the reviewed branch data.
+
+## CX-3B moving throws
+
+[Protocol and results](../audit/native/HP-002_CX3B_CHECKPOINT.md). A `Request` specifies a technique, standing-equivalent speed up to `cap`, azimuth, elevation, throwing hand and `ThrowMode::OnRun` or `ThrowMode::Planted`. The caller chooses. For a nominal launch supply the approach velocity. `Delivery` reports the body velocity at release, relative arm and world velocities, movement factor, motor standard deviations and the plant, load and action intervals. A plant commits the initial approach at windup start and applies the block once at step end. The fixture leaves that residual unchanged through release. Movement-driven replanning belongs to the decision layer.
+
+The same `throw_labs` command runs T1–T9. T1 isolates vector addition, T2 isolates motor accuracy, and T9 exercises complete moving commands. The harness partitions T9 by bearing and T2 by distance. Compare `signature.txt` and `gates.csv` after a run. `reversals-cx3.csv` preserves the original 55 CX-3 disk-rate reversals. The live `reversals.csv` uses the new accuracy factor. The [MSVC repro and benchmark](tests/msvc/README.md) run separately from the deterministic grids.

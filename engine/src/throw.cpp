@@ -1,4 +1,6 @@
 #include "air_math.hpp"
+#include "throw_motor.hpp"
+#include <algorithm>
 namespace cx::air {
 namespace {
 constexpr const char *shares[] = {"over_share", "side_share", "extend_share",
@@ -79,41 +81,104 @@ double Throwing::dispersion(double accuracy, double fraction,
          (p["precision"] + p["speed_cost"] * fraction) *
          (1 + p["run_cost"] * speed / p["top"]);
 }
+detail::Motion detail::motion(const Rules &p, Vec approach, const Request &q) {
+  // Phi is a bearing in the field plane. A lob and a line drive in
+  // the same direction use the same approach mechanics.
+  auto axis = direction(q.azimuth, 0);
+  double u = norm({approach[0], approach[1], 0});
+  double along = dot(approach, axis);
+  double cosine = u ? std::clamp(along / u, -1., 1.) : 1;
+  double across =
+      u ? std::abs(approach[0] * axis[1] - approach[1] * axis[0]) / u : 0;
+  double fade = (1 - cosine) / 2;
+  double cost =
+      p["run_cost"] + p["cross_cost"] * across + p["away_cost"] * fade;
+  double share = u / p["top"];
+  if (q.mode == ThrowMode::Planted) {
+    double gain =
+        p["plant_gain"] * std::clamp(along, 0., p["plant_limit"]) / p["top"];
+    auto residual = p["plant_keep"];
+    return {scale(approach, residual), 1 + gain,
+            1 + share * residual * p["plant_cost"] * cost, ticks(p["plant_s"])};
+  }
+  return {approach, 1 - share * (p["run_loss"] + p["away_loss"] * fade),
+          1 + share * cost, 0};
+}
+
 Delivery Throwing::launch(const Athlete &a, Request q, Random *aim,
                           Random *pace) const {
-  double limit = cap(a, q.style);
+  return detail::motor(*this, a, q, detail::motion(p, a.body.velocity, q), aim,
+                       pace);
+}
+
+Delivery detail::motor(const Throwing &model, const Athlete &a, Request q,
+                       Motion step, Random *aim, Random *pace) {
+  auto &p = model.p;
+  double limit = model.cap(a, q.style);
   if (!(q.speed > 0 && q.speed <= limit &&
         q.elevation >= -deg * p["down_deg"] &&
         q.elevation <= deg * p["up_deg"] && std::isfinite(q.azimuth)))
     throw std::invalid_argument("throw request");
-  auto arm = release_arm(a.body, q.style, q.left);
+  auto arm = model.release_arm(a.body, q.style, q.left);
   double ta = skill(a.ratings, Rating::ThrowAccuracy);
   double mult = p[errors[size_t(q.style)]];
   if (q.style == Style::Touch)
     mult = 1 + mult * (1 - ta);
-  double sigma = dispersion(ta, q.speed / limit, norm(a.body.velocity)) * mult;
-  double sd = q.speed * (p["speed_sd"] +
-                         p["touch_sd"] * (1 - skill(a.ratings, Rating::Touch)));
-  if (aim) {
-    q.azimuth += sigma * normal(*aim);
-    q.elevation += sigma * normal(*aim);
+  double commanded = q.speed * step.factor;
+  Vec relative = scale(direction(q.azimuth, q.elevation), commanded);
+  // The plant specifies ground velocity inclusive of the run-up.
+  // Perturb the actual arm vector in both modes.
+  bool compensated = q.mode == ThrowMode::Planted && step.body != Vec{};
+  if (compensated)
+    relative = sub(relative, step.body);
+  double speed = compensated ? norm(relative) : commanded;
+  double sigma = model.dispersion(ta, speed / limit, 0) * step.movement * mult;
+  double sd = speed * (p["speed_sd"] +
+                       p["touch_sd"] * (1 - skill(a.ratings, Rating::Touch)));
+  if (aim || pace) {
+    double yaw = 0, pitch = 0;
+    if (aim) {
+      yaw = sigma * normal(*aim);
+      pitch = sigma * normal(*aim);
+    }
+    double actual = pace ? std::max(0., speed + sd * normal(*pace)) : speed;
+    if (!compensated)
+      relative = scale(direction(q.azimuth + yaw, q.elevation + pitch), actual);
+    else if (speed > 0) {
+      // Rotate in elevation, then about z. Avoid libm atan2 differences.
+      double planar = norm({relative[0], relative[1], 0});
+      auto bearing = planar ? Vec{relative[0] / planar, relative[1] / planar, 0}
+                            : direction(q.azimuth, 0);
+      auto rot = direction(yaw, pitch);
+      double cp = sine(std::numbers::pi / 2 + pitch);
+      double h = (planar * cp - relative[2] * rot[2]) / speed;
+      auto turn = direction(yaw, 0);
+      relative = scale({h * (bearing[0] * turn[0] - bearing[1] * turn[1]),
+                        h * (bearing[1] * turn[0] + bearing[0] * turn[1]),
+                        (relative[2] * cp + planar * rot[2]) / speed},
+                       actual);
+    }
   }
-  // The command is bounded. Motor noise is a separate draw.
-  if (pace)
-    q.speed = std::max(0., q.speed + sd * normal(*pace));
-  Vec relative = scale(direction(q.azimuth, q.elevation), q.speed);
   return {arm.tip,
           relative,
-          add(relative, a.body.velocity),
-          load(a, q.style),
+          add(step.body, relative),
+          model.load(a, q.style),
           ticks(p[times[size_t(q.style)]]),
           limit,
           sigma,
-          sd};
+          sd,
+          step.body,
+          step.plant,
+          step.movement};
 }
 Windup Windup::begin(const Athlete &a, Request q, Tick now, const Throwing &t) {
   auto d = t.launch(a, q);
-  return {q, a.id, now + d.load, now + d.load + d.action};
+  return {q,
+          a.id,
+          now + d.plant + d.load,
+          now + d.plant + d.load + d.action,
+          now + d.plant,
+          a.body.velocity};
 }
 std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
                                        Cycle &c) {
@@ -124,6 +189,10 @@ std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
     ended = true;
     return {};
   }
+  if (request.mode == ThrowMode::Planted && !blocked && now >= planted) {
+    a.body.velocity = detail::motion(t.p, approach, request).body;
+    blocked = true;
+  }
   if (now < loaded)
     return {};
   if (a.body.pose != Pose::Extended)
@@ -131,8 +200,10 @@ std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
   if (now < release)
     return {};
   ended = true;
-  auto d = t.launch(a, request, &c.stream("throw.aim", actor),
-                    &c.stream("throw.touch", actor));
+  auto step =
+      detail::motion(t.p, blocked ? approach : a.body.velocity, request);
+  auto d = detail::motor(t, a, request, step, &c.stream("throw.aim", actor),
+                         &c.stream("throw.touch", actor));
   a.body.pose = Pose::Empty;
   return d;
 }

@@ -43,7 +43,7 @@ jobs:
           python -m engine.tests.rng
           python -m engine.tests.harness PARITY
           python -m engine.tests.harness SPEC
-      - name: CX-3 release, flight, hands, contests and dive
+      - name: CX-3B release, movement, flight, hands, contests and dive
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
           python -m engine.tests.throw_labs --bin "$bin" --jobs 4 --out build/air
@@ -66,8 +66,8 @@ jobs:
       - uses: actions/checkout@v5
       - run: |
           cmake -S engine -B build
-          cmake --build build --config ${{ matrix.build }} --target cx_air_contracts --parallel 4
-          ctest --test-dir build -C ${{ matrix.build }} -R airborne -V
+          cmake --build build --config ${{ matrix.build }} --target cx_air_contracts cx_moving_contracts --parallel 4
+          ctest --test-dir build -C ${{ matrix.build }} -R "airborne|moving" -V
   compiler-probe:
     runs-on: windows-latest
     timeout-minutes: 10

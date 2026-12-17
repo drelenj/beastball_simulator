@@ -1,3 +1,4 @@
+#include "../../src/throw_motor.hpp"
 #include "lab.hpp"
 namespace lab {
 constexpr Style styles[] = {Style::Over, Style::Side, Style::Touch,
@@ -63,7 +64,14 @@ void releases(const Match &m, const std::filesystem::path &out,
           check(std::abs(cap / (67.06 * tp * shares[int(s)]) - 1) <= .005,
                 "TP scale");
           Request q{s, cap, 0, .5};
-          auto d = t.launch(a, q);
+          // T1 isolates composition at the prescribed arm velocity.
+          auto step = detail::motion(p, a.body.velocity, q);
+          step.factor = 1;
+          auto d = detail::motor(t, a, q, step);
+          auto full = t.launch(a, q);
+          check(full.world == add(a.body.velocity, full.relative) &&
+                    std::abs(norm(full.relative) / cap - .8) < 1e-12,
+                "on-run command");
           check(d.world == add(d.relative, a.body.velocity) &&
                     std::abs(norm(d.relative) - cap) < 1e-10,
                 "vector sum");

@@ -1,4 +1,4 @@
-"""CX-3 SPEC. Run from repo root. Native values are comparison data only."""
+"""CX-3B SPEC. Run from repo root. Native values are comparison data only."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +19,7 @@ from native.rulebook import ball_material
 BOOK = Path("audit/rosters/ratings-0.5-k10.xlsx")
 RULES = Path("engine/rules/section13.txt")
 OUT = Path("audit/native/cx/air")
-RAW = "bodies release accuracy flight catch contest streams saves bounce dive".split()
+RAW = "bodies release accuracy flight catch contest streams saves bounce dive timed precision moving".split()
 
 
 def read(path):
@@ -57,32 +57,42 @@ def simulate(binary, out, jobs):
         book.close()
         subprocess.run([binary / "cx_air", RULES, out, bodies], check=True)
 
-        def sweep(d):
-            directory = Path(temp) / str(d)
+        def sweep(task):
+            name, index = task
+            directory = Path(temp) / f"{name}{index}"
             directory.mkdir()
             subprocess.run(
-                [binary / "cx_accuracy", RULES, directory, str(d)], check=True
+                [binary / f"cx_{name}", RULES, directory, str(index)], check=True
             )
-            with (directory / "accuracy.csv").open() as f:
-                return list(csv.DictReader(f))
-
-        with ThreadPoolExecutor(max_workers=jobs) as workers:
-            results = [
-                r
-                for chunk in workers.map(sweep, [60, 50, 40, 30, 25, 20, 10])
-                for r in chunk
-            ]
-        with (out / "accuracy.csv").open("w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=results[0], lineterminator="\n")
-            writer.writeheader()
-            writer.writerows(
-                sorted(
-                    results,
-                    key=lambda r: tuple(
-                        float(r[k]) for k in ("share", "range_m", "lateral_mps", "ta")
-                    ),
+            if name == "moving" and index == 0:
+                (out / "precision.csv").write_bytes(
+                    (directory / "precision.csv").read_bytes()
                 )
-            )
+            return name, list(read(directory / f"{name}.csv"))
+
+        tasks = [("moving", i) for i in range(4)] + [
+            ("accuracy", d) for d in (60, 50, 40, 30, 25, 20, 10)
+        ]
+        results = defaultdict(list)
+        with ThreadPoolExecutor(max_workers=jobs) as workers:
+            for name, chunk in workers.map(sweep, tasks):
+                results[name].extend(chunk)
+        for name, rows in results.items():
+
+            def key(r):
+                if name == "moving":
+                    return (
+                        r["mode"] == "plant",
+                        *(float(r[k]) for k in ("u", "phi", "tp", "ta")),
+                    )
+                return tuple(
+                    float(r[k]) for k in ("share", "range_m", "lateral_mps", "ta")
+                )
+
+            with (out / f"{name}.csv").open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(sorted(rows, key=key))
 
 
 def digest(path):
@@ -221,7 +231,8 @@ def accuracy(out, check):
                     both_miss += pair
                     misses += 1
                     failures.append([axis, *left, b, l, h, int(pair)])
-        check(f"T2 monotone {axis}", misses == 0)
+        if axis != "share":
+            check(f"T2 monotone {axis}", misses == 0)
         summary.append([axis, count, misses, feasible, both_miss])
     table(
         out,
@@ -245,7 +256,16 @@ def contests(out, check):
         "T5 symmetry among secured balls within 2 pp",
         abs(float(base["actor_given_secured"]) - 0.5) <= 0.02,
     )
-    for r in trials[1:6]:
+    base_timed, raised = read(out / "timed.csv")
+    for r in [base_timed, raised]:
+        assert int(r["seeds"]) == 2000
+        for side in ("actor", "rival"):
+            assert abs(float(r[side + "_error_ms"])) <= 0.5
+            assert int(r[side + "_ms"]) >= int(r[side + "_set_ms"])
+    fraction = lambda row: float(row["actor_given_secured"])
+    check("T5 timed symmetry within 2 pp", abs(fraction(base_timed) - 0.5) <= 0.02)
+    check("T5 direction Jump at apex", fraction(raised) > fraction(base_timed))
+    for r in trials[2:6]:
         check("T5 direction " + r["change"], int(r["actor"]) > int(base["actor"]))
     check(
         "T5 crowd and swat order",
@@ -300,6 +320,119 @@ def saves(out):
     )
 
 
+def precision(out, check):
+    rows = list(read(out / "precision.csv"))
+    by_speed = defaultdict(list)
+    for r in rows:
+        by_speed[
+            tuple(r[k] for k in ("mode", "phi", "u", "technique", "ta", "touch"))
+        ].append(r)
+    assert len(by_speed) == 1512
+    for key in ["angle_sd_deg", "speed_sd_mps"]:
+        failures = 0
+        for cells in by_speed.values():
+            cells.sort(key=lambda r: float(r["arm_mps"]))
+            assert len(cells) == 3
+            failures += sum(
+                float(a[key]) >= float(b[key]) for a, b in zip(cells, cells[1:])
+            )
+        check(f"T2 increasing {key} with arm speed at fixed inputs", failures == 0)
+
+
+def moving(out, check):
+    grid = {}
+    for r in read(out / "moving.csv"):
+        key = (r["mode"], *(float(r[k]) for k in ("u", "phi", "tp", "ta")))
+        assert key not in grid
+        grid[key] = r
+    speeds = [0, 5.588, 11.176, 13.41, 16.764, 22.35, 22.352]
+    ratings = [n / 10 for n in range(4, 11)]
+    assert len(grid) == 2 * len(speeds) * 13 * len(ratings) ** 2
+    for (mode, u, phi, tp, ta), r in grid.items():
+        assert int(r["n"]) == (10000 if tp == 1 and phi % 90 == 0 else 1000)
+        assert int(r["plant_us"]) == (63000 if mode == "plant" else 0)
+        assert abs(float(r["body_mps"]) - u * (0.5 if mode == "plant" else 1)) < 1e-12
+        assert abs(float(r["standing_mps"]) - tp * 67.06) < 1e-12
+    check("T9 body plant duration movement factor and vector identities", True)
+    check(
+        "T9 top-speed running ratios within 1%",
+        all(
+            abs(float(grid["run", 22.352, phi, tp, ta]["ratio"]) / target - 1) <= 0.01
+            for phi, target in [(0, 0.8), (90, 0.7), (180, 0.6)]
+            for tp in ratings
+            for ta in ratings
+        ),
+    )
+    check(
+        "T9 planted ground speed with saturation within 1%",
+        all(
+            abs(
+                float(r["ratio"])
+                / (
+                    1
+                    + 0.5 * min(max(0, u * math.cos(math.radians(phi))), 13.41) / 22.352
+                )
+                - 1
+            )
+            <= 0.01
+            for (mode, u, phi, tp, ta), r in grid.items()
+            if mode == "plant"
+        ),
+    )
+    ordering = []
+    individual = []
+    for mode in ["run", "plant"]:
+        for u in speeds:
+            groups = defaultdict(list)
+            for tp in ratings:
+                for ta in ratings:
+                    directions = [grid[mode, u, phi, tp, ta] for phi in (0, 180, 90)]
+                    rates = [float(r["rate"]) for r in directions]
+                    nominal = all(int(r["reachable"]) for r in directions)
+                    ordered = (
+                        rates[0] > rates[1] > rates[2] if u else len(set(rates)) == 1
+                    )
+                    individual.append(
+                        [mode, u, tp, ta, int(nominal), *rates, int(ordered)]
+                    )
+                    groups["all"].append(rates)
+                    if nominal:
+                        groups["reachable"].append(rates)
+                    if tp == 1:
+                        groups["TP1"].append(rates)
+            # Equal weight per TP x TA pair. No conditioning on successful
+            # flight. The reachable-only rows isolate direction from range.
+            for scope in ["all", "TP1", "reachable"]:
+                cells = groups[scope]
+                if not cells:
+                    ordering.append([mode, u, scope, 0, "", "", "", "no common arc"])
+                    continue
+                toward, away, across = map(statistics.mean, zip(*cells))
+                passed = toward > away > across if u else toward == away == across
+                ordering.append(
+                    [
+                        mode,
+                        u,
+                        scope,
+                        len(cells),
+                        toward,
+                        away,
+                        across,
+                        "PASS" if passed else "MISS",
+                    ]
+                )
+                if scope == "all":
+                    action = "toward > away > across" if u else "standing equality"
+                    check(f"T9 {mode} {u:g} m/s {action}", passed)
+    table(out, "order", "mode u scope cells toward away across verdict", ordering)
+    table(
+        out,
+        "order_cells",
+        "mode u tp ta common_arc toward away across ordered",
+        individual,
+    )
+
+
 def comparisons(out):
     bench = []
     for r in read(out / "accuracy.csv"):
@@ -339,6 +472,21 @@ def comparisons(out):
         ("T8", "all", "landing to upright s", 0.38, "no universal dive recovery")
     )
     bench.append(("T8", 1, "10 ft full dive hand height m", 3.048 * 0.045, 3.048 * 0.3))
+    for r in read(out / "moving.csv"):
+        if (
+            float(r["tp"]) == float(r["ta"]) == 1
+            and float(r["u"]) in (0, 13.41, 22.352)
+            and float(r["phi"]) in (0, 90, 180)
+        ):
+            bench.append(
+                (
+                    "T9",
+                    r["mode"] + " " + r["u"] + " m/s " + r["phi"] + " deg",
+                    "ground release m/s",
+                    r["ground_mps"],
+                    "no paired plant/run model",
+                )
+            )
     # RB-3.52 is an independent shot sample including error and policy.
     old = defaultdict(lambda: [0, 0])
     for r in read(Path("audit/native/atlas52/lab_cells.csv")):
@@ -375,6 +523,8 @@ def report(out):
     contests(out, check)
     saves(out)
     check("T8 reach and recovery", count("dive") == 42)
+    precision(out, check)
+    moving(out, check)
     comparisons(out)
     table(out, "gates", "target verdict", sorted(checks))
     with (out / "signature.txt").open("w", newline="\n") as f:

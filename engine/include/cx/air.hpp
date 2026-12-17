@@ -31,15 +31,21 @@ struct Flight {
   std::optional<State> plane(State, double x) const;
 };
 enum class Style { Over, Side, Touch, Pitch };
+enum class ThrowMode { OnRun, Planted };
 struct Request {
   Style style;
+  // Chosen standing-equivalent speed. Angles are field-frame radians.
   double speed, azimuth, elevation;
   bool left{};
+  ThrowMode mode{ThrowMode::OnRun};
 };
 struct Delivery {
   Vec point, relative, world;
   Tick load, action;
   double cap, sigma_angle, sigma_speed;
+  Vec body;
+  Tick plant;
+  double movement;
 };
 struct Arm {
   Vec shoulder, wrist, tip, velocity;
@@ -56,7 +62,9 @@ struct Throwing {
 struct Windup {
   Request request;
   Id actor;
-  Tick loaded, release;
+  Tick loaded, release, planted;
+  Vec approach;
+  bool blocked{};
   static Windup begin(const Athlete &, Request, Tick, const Throwing &);
   std::optional<Delivery> finish(Athlete &, Tick, const Throwing &, Cycle &);
   bool ended{};

@@ -6,6 +6,14 @@ import statistics
 import tempfile
 from pathlib import Path
 
+
+def verify(probe, opt):
+    if opt == "O2" and probe.returncode == 0xC0000005:
+        print("Known optimized access violation, see tests/msvc/README.md")
+    else:
+        probe.check_returncode()
+
+
 ctypes.windll.kernel32.SetErrorMode(2)
 with tempfile.TemporaryDirectory() as tmp:
     dest = Path(tmp)
@@ -32,11 +40,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 f"/Fe{dest}/r.exe",
             ]
         )
-        for args in [[]]:
-            ret = sp.run([dest / "r.exe", *args], timeout=10)
-            print("CXREDUCE", option, args, hex(ret.returncode), flush=True)
-            if option == "Od":
-                ret.check_returncode()
+        ret = sp.run([dest / "r.exe"], timeout=10)
+        print("CXREDUCE", option, hex(ret.returncode), flush=True)
+        verify(ret, option)
     support = [
         p for p in Path("src").glob("*.cpp") if p.stem not in ("contest", "main")
     ]
@@ -72,8 +78,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 result.stderr.strip(),
                 flush=True,
             )
-            if opt == "Od":
-                result.check_returncode()
+            verify(result, opt)
     hashes = set()
     for i in range(9):
         for opt in list(times)[:: 1 if i % 2 == 0 else -1]:

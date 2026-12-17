@@ -33,3 +33,6 @@ air_base air_balance = .85 .15 # §§3–4 aerial control and grip
 deflect cone_deg = .3 30 # §3 failure
 simultaneous_ms swat_window hand_mass swat = 10 .20 3 .5 # §4
 dive_share rise_s = .8 .38 # §4.1
+plant_s plant_keep plant_gain plant_limit = .063 .5 .5 13.41 # Part 2 v2.2 §2.3 plant duration, residual, gain and saturation (m/s)
+run_loss away_loss = .20 .20 # Part 2 v2.2 §2.3 speed loss on the run
+cross_cost away_cost plant_cost = .6 .3 .5 # Part 2 v2.2 §2.2 cross, fade and planted movement error weights
