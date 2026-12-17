@@ -85,8 +85,8 @@ struct Handling {
   double capacity(const Athlete &, Hold, bool ready, bool airborne) const;
   double probability(double speed, double v50) const;
   std::array<Arm, 2> arms(const Body &, const Attempt &) const;
-  std::optional<Touch> contact(const Athlete &, const Attempt &, State, Tick,
-                               const Material &) const;
+  std::optional<Touch> contact(const Athlete &, const Attempt &, const State &,
+                               Tick, const Material &) const;
 };
 struct Outcome {
   State ball;

@@ -45,3 +45,22 @@ python -m engine.tests.plot_labs
 ```
 
 Only the plot step needs matplotlib (3.10.8). The labs command accepts an output directory. Without it the CSVs, plots and roster signature are written by their respective commands under audit/native/cx/labs. Copy the build directory's trajectory.txt from CTest for the tick signature. Inspect gates.csv for measurements outside the spec. CI checks that the recorded verdicts and both bit signatures reproduce across platforms. Updating a signature requires a reviewed explanation of the changed measurement.
+
+## CX-3 flight and hand contests
+
+[Part 2](../audit/native/cx/IDEAL_SPEC_part2.md) supplies the motor laws. [Lab report](../audit/native/HP-002_CX3_CHECKPOINT.md) lists tested cases and misses. The library API lives in [air.hpp](include/cx/air.hpp). Units are SI, angles in radians, and event times in microseconds. The tests supply intents. There is no selection policy for throwing or airborne contests yet.
+
+* Start a throw with `Windup::begin`. Call `finish` through release, using the current body and pin flags. An ended windup cannot be reused. Direct `Throwing::launch` without streams is the nominal release for trajectory calculations. Pass the angle and pace streams for a sampled execution.
+* Use `Flight::advance` for free flight through floor contact, bounce and rolling. `ground` locates the first impact. `plane` is for direct throws before a bounce. `free` is the substep kernel. The older CX-1 proof retains Earth gravity and rulebook drag.
+* For each millisecond of a scenario call `Handling::contact` with the actual body, prescribed reach point, palm normal, swing relative to body, commitment time and sight flag. Pass the resulting set of touches to `Window::sample` in a single frame, including empty frames. Through the simultaneous window the trajectory is provisional. Flush on a terminal frame. Resume from the resolved contact with the returned ball state, invalidating any unused predictions. `resolve` takes an already collected set of first contacts for a single encounter. It uses the same rolls as the window.
+* Initialise `Credit` from release, call `touch` for actual touches and `crossing` for an eligible plane crossing. It tests the aperture and emits the §5 event and witness. Restart eligibility, own goals and non-throw awards belong to later adjudication work.
+
+Build Release with CMake as above. With openpyxl and NumPy installed, run from the repository root. On a multi-configuration build pass the directory containing the executables, usually build/Release. The optional plot needs matplotlib.
+
+```sh
+python -m engine.tests.throw_labs --bin build --jobs 4
+python -m engine.tests.throw_labs --report-only
+python -m engine.tests.plot_air
+```
+
+The default output is audit/native/cx/air. Use `--out` for another directory. Workers divide the distance grid and results are sorted before hashing. The signature covers every raw table in row order, including 2,000 stream probes. The report records misses without changing lab targets. CI compares both the verdict list and the raw data signatures to the reviewed branch data.

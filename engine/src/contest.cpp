@@ -63,7 +63,7 @@ std::array<Arm, 2> Handling::arms(const Body &b, const Attempt &q) const {
   return result;
 }
 std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
-                                       State ball, Tick at,
+                                       const State &ball, Tick at,
                                        const Material &m) const {
   if (q.action == Action::Leave || at < q.committed)
     return {};

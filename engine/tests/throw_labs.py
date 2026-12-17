@@ -198,6 +198,7 @@ def accuracy(out, check):
     axes = "ta share range_m lateral_mps".split()
     assert len(rows) == 441 and all(int(r["n"]) == 10000 for r in rows)
     rates = {tuple(float(r[k]) for k in axes): float(r["hit_rate"]) for r in rows}
+    nominal = {tuple(float(r[k]) for k in axes) for r in rows if r["nominal"] == "1"}
     for q, lo, hi in [(1, 0.95, 1), (0.7, 0.4, 0.5), (0.4, 0.15, 0.25)]:
         check(f"T2 TA {q} in [{lo},{hi}]", lo <= rates[q, 1, 25, 0] <= hi)
     failures = []
@@ -206,21 +207,32 @@ def accuracy(out, check):
         lines = defaultdict(list)
         for point, y in rates.items():
             lines[point[:i] + point[i + 1 :]].append((point[i], y))
-        count = misses = 0
+        count = misses = feasible = both_miss = 0
         for series, points in lines.items():
             pts = sorted(points)
             for (a, l), (b, h) in zip(pts, pts[1:]):
                 count += 1
-                if l > h if i == 0 else l < h:
+                left = (*series[:i], a, *series[i:])
+                right = (*series[:i], b, *series[i:])
+                pair = left in nominal and right in nominal
+                feasible += pair
+                reversal = l > h if i == 0 else l < h
+                if reversal:
+                    both_miss += pair
                     misses += 1
-                    failures.append([axis, *series[:i], a, *series[i:], b, l, h])
+                    failures.append([axis, *left, b, l, h, int(pair)])
         check(f"T2 monotone {axis}", misses == 0)
-        summary.append([axis, count, misses])
-    table(out, "monotonicity", "axis pairs reversals", summary)
+        summary.append([axis, count, misses, feasible, both_miss])
+    table(
+        out,
+        "monotonicity",
+        "axis pairs reversals both_nominal reversals_both_nominal",
+        summary,
+    )
     table(
         out,
         "reversals",
-        "axis ta share range_m lateral_mps next low_rate high_rate",
+        "axis ta share range_m lateral_mps next low_rate high_rate both_nominal",
         failures,
     )
 

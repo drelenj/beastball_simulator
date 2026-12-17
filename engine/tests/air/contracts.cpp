@@ -1,9 +1,11 @@
 #include "lab.hpp"
 int main(int argc, char **argv) try {
   using namespace lab;
+  std::cerr << "load_match\n";
   check(argc == 2, "rulebook");
   auto m = load_match(argv[1]);
   auto &p = m.standards;
+  std::cerr << "build body\n";
   auto a = prototype(m), b = prototype(m, "B");
   b.role = "keeper";
   Cycle cycle(17);
@@ -13,11 +15,14 @@ int main(int argc, char **argv) try {
   auto y = m.field.width / 2;
   a.body.position = {m.field.length - 2, y, 0};
   b.body.position = a.body.position;
+  std::cerr << "set frame\n";
   Vec pt = add(a.body.position, {.5, 0, 2});
   Attempt q{Action::Catch, Hold::Two, 0, true, false, pt};
   State ball{pt, {10, 0, 0}};
   Tick now = 200 * ms;
+  std::cerr << "A contact\n";
   auto left = h.contact(a, q, ball, now, mat);
+  std::cerr << "B contact\n";
   auto right = h.contact(b, q, ball, now, mat);
   if (!left || !right || left->chance != right->chance) {
     std::cerr << std::setprecision(17) << "contact "
@@ -42,6 +47,7 @@ int main(int argc, char **argv) try {
     }
     throw std::runtime_error("universal ability");
   }
+  std::cerr << "resolve\n";
   Window frame;
   for (auto t = now; t < now + 10 * ms; t += ms) {
     left->at = t;
@@ -52,6 +58,7 @@ int main(int argc, char **argv) try {
   auto both = frame.sample(right->at, std::span(&*right, 1), mat, p, cycle);
   check(both && both->first->at == now && both->rolled.size() == 2,
         "inclusive encounter");
+  std::cerr << "swat\n";
   q.action = Action::Swat;
   auto tip = h.contact(a, q, ball, now, mat);
   check(bool(tip), "swat");
@@ -59,6 +66,7 @@ int main(int argc, char **argv) try {
   check(live && live->holder.empty() && live->rolled.empty() &&
             live->ball.v[0] < 0,
         "swat first");
+  std::cerr << "witness\n";
   Credit shot{"A", "A:original", {0, y, 0}, 0};
   shot.touch(*live->first);
   shot.touch(*right);
@@ -71,6 +79,7 @@ int main(int argc, char **argv) try {
             cycle.witnesses[0].actor == a.id,
         "offensive touch witness");
   // Every actor can leave the ball. A swat can reach beyond a one-hand catch.
+  std::cerr << "handoff\n";
   q.action = Action::Leave;
   check(!h.contact(a, q, ball, now, mat), "leave");
   q.hold = Hold::One;

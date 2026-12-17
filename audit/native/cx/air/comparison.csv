@@ -1,0 +1,36 @@
+lab,input,quantity,CX,Python
+T1,0.4,overhand max m/s,26.824,67.05
+T2,0.4,yaw SD deg at 67.06 m/s,2.3999999999999999,3.0026865671641794
+T4,0.4,two-hand v50 m/s,39.06,44.721359549995796
+T5,0.4,standing jump height m,1.2000000000000002,0.52
+T1,0.5,overhand max m/s,33.53,78.22499999999998
+T2,0.5,yaw SD deg at 67.06 m/s,2.1000000000000001,2.5022388059701495
+T4,0.5,two-hand v50 m/s,43.4,45.47385898814104
+T5,0.5,standing jump height m,1.5,0.65
+T1,0.6,overhand max m/s,40.236,89.39999999999999
+T2,0.6,yaw SD deg at 67.06 m/s,1.8,2.0017910447761196
+T4,0.6,two-hand v50 m/s,47.739999999999995,53.13187287304857
+T5,0.6,standing jump height m,1.7999999999999998,0.78
+T1,0.7,overhand max m/s,46.942,100.57499999999999
+T2,0.7,yaw SD deg at 67.06 m/s,1.5,1.5013432835820901
+T4,0.7,two-hand v50 m/s,52.08,74.44886429236551
+T5,0.7,standing jump height m,2.0999999999999996,0.9099999999999999
+T1,0.8,overhand max m/s,53.648,111.75
+T2,0.8,yaw SD deg at 67.06 m/s,1.1999999999999997,1.0008955223880596
+T4,0.8,two-hand v50 m/s,56.42,109.45057487405144
+T5,0.8,standing jump height m,2.4000000000000004,1.04
+T1,0.9,overhand max m/s,60.354000000000006,122.92500000000001
+T2,0.9,yaw SD deg at 67.06 m/s,0.89999999999999991,0.5004477611940298
+T4,0.9,two-hand v50 m/s,60.760000000000005,155.8313609746819
+T5,0.9,standing jump height m,2.7,1.1700000000000002
+T1,1.0,overhand max m/s,67.06,134.1
+T2,1.0,yaw SD deg at 67.06 m/s,0.59999999999999998,0.15013432835820895
+T4,1.0,two-hand v50 m/s,65.1,212.0307171142898
+T5,1.0,standing jump height m,3.0,1.3
+T5,all,grip settlement,one contest,no equivalent simultaneous settlement
+T8,all,landing to upright s,0.38,no universal dive recovery
+T8,1,10 ft full dive hand height m,0.13716,0.9144
+T6,10,save share (different grids),0.6128537679990078,0.4900925925925926
+T6,20,save share (different grids),0.39656201563280646,0.48212962962962963
+T6,30,save share (different grids),0.40350270789797804,0.4374074074074074
+T6,40,save share (different grids),0.4122944936267916,0.3940740740740741

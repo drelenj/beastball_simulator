@@ -1,0 +1,23 @@
+target,verdict
+T1 release and windup contracts,PASS
+"T2 TA 0.4 in [0.15,0.25]",PASS
+"T2 TA 0.7 in [0.4,0.5]",PASS
+"T2 TA 1 in [0.95,1]",PASS
+T2 monotone lateral_mps,PASS
+T2 monotone range_m,PASS
+T2 monotone share,MISS
+T2 monotone ta,PASS
+T3 10 deg range within 2%,PASS
+T3 162 RK4 ranges and times within 1%,PASS
+T3 30 deg range within 2%,PASS
+T3 45 deg range within 2%,PASS
+T4 capacity and capture contracts,PASS
+T5 crowd and swat order,PASS
+T5 direction Balance,PASS
+T5 direction Catching,PASS
+T5 direction Jump,MISS
+T5 direction Reaction,PASS
+T5 direction Strength,PASS
+T5 symmetry among secured balls within 2 pp,PASS
+T7 six impacts within 1% and bounce credit,PASS
+T8 reach and recovery,PASS
