@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 1: scale standard, engine contracts, body and timing (CX-2 steps 1–2)
 
-Lead: Claude · version 1.1, 17 Dec 2026 (v1.0 of 16 Dec superseded) · status: DESIGN COMPLETE; scale standard ruled by the owner 17 Dec 2026.
+Lead: Claude · version 1.1, 17 Dec 2026, amended the same day with the CX-2 lab protocols (v1.0 of 16 Dec superseded) · status: DESIGN COMPLETE; scale standard ruled by the owner 17 Dec 2026.
 Authority: `BEASTBALL_RULEBOOK.md` v1.1 for rules; owner rulings recorded in the nine `audit/native/cx/` registers; this document for physical and engine targets. Where a target here conflicts with canon, canon wins and the lead corrects this document.
 Later parts: part 2 (throw lab, ball and the vertical game, one airborne contest), part 3 (perception, beliefs, contact, decision menus), part 4 (calibration targets for whole matches, coaching).
 
@@ -88,8 +88,8 @@ Every map below is universal: the same function for every athlete, Keepers inclu
 ### 3.3 Stopping and turning: Deceleration and Agility
 - Braking capacity = 30.9 × Deceleration m/s² (constant up to the traction limit).
 - Lateral capacity = 33.7 × Agility m/s²; radius at speed v = v² / lateral.
-- Cuts: a direction change of θ at speed costs speed through braking and lateral limits only; no extra fixed cut penalty. Targets at rating 1.0 from 22.35 m/s: stop in 0.72 s and 8.1 m (±5%); turn radius 14.8 m (±5%); a 90° cut completed (heading changed, speed back to 90%) in under 1.2 s.
-- Cat-and-mouse: Agility 1.0 / Speed 0.6 evades Speed 1.0 / Agility 0.6 in a 1v1 lab when he starts within 5 m; the fast player wins a straight race past 25 m. The lab reports the escape rate across starting gaps.
+- Cuts: a direction change of θ at speed costs speed through braking and lateral limits only; no extra fixed cut penalty. Targets at rating 1.0 from 22.35 m/s: stop in 0.72 s and 8.1 m (±5%); turn radius 14.8 m (±5%); a 90° cut completed (heading changed, speed back to 90%) in under 1.2 s **with the torso following travel (the best technique)**. Other techniques (turning the hips toward the new heading at once) are measured and reported, not gated: they are choices athletes make, and costing more is correct (lead ruling on the CX-2 protocol, 17 Dec 2026).
+- Cat-and-mouse: Agility 1.0 / Speed 0.6 evades Speed 1.0 / Agility 0.6 in a 1v1 lab; the fast player wins a straight race past 25 m. **Protocol (lead ruling, 17 Dec 2026):** the starting gap is the clear gap beyond touch (centre distance minus the touch distance); the runner chooses his cut, so the target is met when **at least one** of the six cuts (±45°, ±90°, ±135°) escapes at every clear gap from 0.5 m to 5 m; every cut's result is reported. A shallow cut being caught is expected (speed beats a shallow cut).
 - Traction: one traction limit for the combined vector (start, brake and turn share it), Balance setting how close an athlete can work to it without stumbling (part 3 contact uses the same limit).
 
 ### 3.4 Facing, gaze and movement modes
