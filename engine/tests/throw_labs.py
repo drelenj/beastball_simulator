@@ -1,4 +1,4 @@
-"""CX-3C SPEC. Run from repo root. Native values are comparison data only."""
+"""CX-3D SPEC. Run from repo root. Native values are comparison data only."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +19,7 @@ from native.rulebook import ball_material
 BOOK = Path("audit/rosters/ratings-0.5-k10.xlsx")
 RULES = Path("engine/rules/section13.txt")
 OUT = Path("audit/native/cx/air")
-RAW = "bodies release accuracy flight catch contest streams saves bounce dive timed precision moving spin spin_touch spin_kick curve".split()
+RAW = "bodies release accuracy flight catch contest streams saves bounce dive timed precision moving spin spin_touch spin_kick curve matched spin_precision".split()
 
 
 def read(path):
@@ -70,19 +70,21 @@ def simulate(binary, out, jobs):
                 (out / "precision.csv").write_bytes(
                     (directory / "precision.csv").read_bytes()
                 )
-            return name, list(read(directory / f"{name}.csv"))
+            outputs = ("moving", "matched") if name == "moving" else ("accuracy",)
+            return {key: list(read(directory / f"{key}.csv")) for key in outputs}
 
         tasks = [("moving", i) for i in range(4)] + [
             ("accuracy", d) for d in (60, 50, 40, 30, 25, 20, 10)
         ]
         results = defaultdict(list)
         with ThreadPoolExecutor(max_workers=jobs) as workers:
-            for name, chunk in workers.map(sweep, tasks):
-                results[name].extend(chunk)
+            for part in workers.map(sweep, tasks):
+                for name, chunk in part.items():
+                    results[name].extend(chunk)
         for name, rows in results.items():
 
             def key(r):
-                if name == "moving":
+                if name in ("moving", "matched"):
                     return (
                         r["mode"] == "plant",
                         *(float(r[k]) for k in ("u", "phi", "tp", "ta")),
@@ -330,6 +332,20 @@ def precision(out, check):
             tuple(r[k] for k in ("mode", "phi", "u", "technique", "ta", "touch"))
         ].append(r)
     assert len(by_speed) == 1512
+    # Independent of the command implementation. Verify the effort law
+    # through all four techniques, including Extended's accuracy multiplier.
+    for r in rows:
+        u, phi, effort, accuracy, touch, arm = (
+            float(r[k]) for k in ("u", "phi", "share", "ta", "touch", "arm_mps")
+        )
+        if r["mode"] == "plant":
+            u = (min(u, 13.41) if phi == 0 else u) / 4
+        movement = 1 + u / 22.352 * {0: 0.5, 90: 1.25, 180: 0.8}[phi]
+        mult = [1, 1.15, 1 + 0.3 * (1 - accuracy), 1][int(r["technique"])]
+        expected = (0.6 + 3 * (1 - accuracy)) * (0.6 + 0.4 * effort) * movement * mult
+        assert abs(float(r["angle_sd_deg"]) - expected) < 1e-11
+        assert abs(float(r["speed_sd_mps"]) - arm * (0.01 + 0.08 * (1 - touch))) < 1e-11
+    check("T2 effort and Touch laws across techniques", True)
     for key in ["angle_sd_deg", "speed_sd_mps"]:
         failures = 0
         for cells in by_speed.values():
@@ -341,15 +357,17 @@ def precision(out, check):
         check(f"T2 increasing {key} with arm speed at fixed inputs", failures == 0)
 
 
-def moving(out, check):
+def moving(out, check, *, matched=False):
     grid = {}
-    for r in read(out / "moving.csv"):
+    prefix = "matched_" if matched else ""
+    protocol = "equal arm speed" if matched else "full effort"
+    for r in read(out / ("matched.csv" if matched else "moving.csv")):
         key = (r["mode"], *(float(r[k]) for k in ("u", "phi", "tp", "ta")))
         assert key not in grid
         grid[key] = r
     speeds = [0, 5.588, 11.176, 13.41, 16.764, 22.35, 22.352]
     ratings = [n / 10 for n in range(4, 11)]
-    assert len(grid) == 2 * len(speeds) * 13 * len(ratings) ** 2
+    assert len(grid) == 2 * len(speeds) * (3 if matched else 13) * len(ratings) ** 2
     for (mode, u, phi, tp, ta), r in grid.items():
         assert int(r["n"]) == (10000 if tp == 1 and phi % 90 == 0 else 1000)
         assert int(r["plant_us"]) == (63000 if mode == "plant" else 0)
@@ -360,34 +378,61 @@ def moving(out, check):
         )
         assert abs(int(r["brake_us"]) - 1e6 * (u - entry) / (30.9 * 0.7)) <= 1
         assert abs(float(r["standing_mps"]) - tp * 67.06) < 1e-12
-    check("T9 body plant duration movement factor and vector identities", True)
-    check(
-        "T9 top-speed running ratios within 1%",
-        all(
-            abs(float(grid["run", 22.352, phi, tp, ta]["ratio"]) / target - 1) <= 0.01
-            for phi, target in [(0, 0.8), (90, 0.7), (180, 0.6)]
-            for tp in ratings
-            for ta in ratings
-        ),
-    )
-    check(
-        "T9 arm speed at most its current ceiling and at most 120% standing",
-        all(
-            float(r["arm_mps"]) <= float(r["arm_max"]) + 1e-10
-            and float(r["arm_max"]) <= 1.2 * float(r["standing_mps"]) + 1e-10
-            for r in grid.values()
-        ),
-    )
-    # Exact horizontal check uses a flat launch in motion_contracts.cpp.
-    # These 25 m throws also have a vertical component.
-    check(
-        "T9 TP1 planted forward ground ratio 1.30 within 1% after braking",
-        all(
-            abs(float(r["ground_ratio"]) / 1.30 - 1) <= 0.01
-            for (mode, u, phi, tp, ta), r in grid.items()
-            if mode == "plant" and u >= 13.41 and not phi and tp == 1
-        ),
-    )
+        arm, ceiling = float(r["arm_mps"]), float(r["arm_max"])
+        expected_arm = (
+            (tp * 67.06 * (1 - 0.4 * u / 22.352 if mode == "run" else 1))
+            if matched
+            else ceiling
+        )
+        assert abs(arm - expected_arm) < 1e-10 and arm <= ceiling + 1e-10
+        effort = arm / ceiling
+        expected = (0.6 + 3 * (1 - ta)) * (0.6 + 0.4 * effort) * float(r["M"])
+        assert abs(float(r["angle_sd_deg"]) - expected) < 1e-11
+        assert abs(float(r["speed_sd_mps"]) - arm * 0.01) < 1e-11
+    check(f"T9 {protocol} effort, Touch, brake and vector identities", True)
+    if not matched:
+        for mode, ratios in [
+            ("run", (1.5, 1.8, 2.25)),
+            # The forward ratio rounds to 1.075 in the brief. Use the
+            # exact residual from the 13.41 m/s entry speed in the test.
+            ("plant", (1 + 13.41 / (8 * 22.352), 1.20, 1.3125)),
+        ]:
+            for tp in ratings:
+                for ta in ratings:
+                    for phi, target in zip((0, 180, 90), ratios):
+                        ratio = float(
+                            grid[mode, 22.352, phi, tp, ta]["angle_sd_deg"]
+                        ) / float(grid[mode, 0, phi, tp, ta]["angle_sd_deg"])
+                        assert abs(ratio - target) < 1e-12
+        check("T9 full effort top speed angular ratios", True)
+        check(
+            "T9 top-speed running ratios within 1%",
+            all(
+                abs(float(grid["run", 22.352, phi, tp, ta]["ratio"]) / target - 1)
+                <= 0.01
+                for phi, target in [(0, 0.8), (90, 0.7), (180, 0.6)]
+                for tp in ratings
+                for ta in ratings
+            ),
+        )
+        check(
+            "T9 arm speed at most its current ceiling and at most 120% standing",
+            all(
+                float(r["arm_mps"]) <= float(r["arm_max"]) + 1e-10
+                and float(r["arm_max"]) <= 1.2 * float(r["standing_mps"]) + 1e-10
+                for r in grid.values()
+            ),
+        )
+        # Exact horizontal check uses a flat launch in motion_contracts.cpp.
+        # These 25 m throws also have a vertical component.
+        check(
+            "T9 TP1 planted forward ground ratio 1.30 within 1% after braking",
+            all(
+                abs(float(r["ground_ratio"]) / 1.30 - 1) <= 0.01
+                for (mode, u, phi, tp, ta), r in grid.items()
+                if mode == "plant" and u >= 13.41 and not phi and tp == 1
+            ),
+        )
     motor = []
     ordering = []
     individual = []
@@ -419,7 +464,7 @@ def moving(out, check):
                         groups["TP1"].append(rates)
             motor.append([mode, u, *example, ordered_motor, len(ratings) ** 2])
             check(
-                f"T9 {mode} {u:g} m/s angular sigma "
+                f"T9 {protocol} {mode} {u:g} m/s angular sigma "
                 + ("toward < away < across" if u else "equal at rest"),
                 ordered_motor == len(ratings) ** 2,
             )
@@ -446,14 +491,16 @@ def moving(out, check):
                 )
     table(
         out,
-        "motor_order",
+        prefix + "motor_order",
         "mode u TP1_TA70_toward_deg away_deg across_deg ordered pairs",
         motor,
     )
-    table(out, "order", "mode u scope cells toward away across ordered", ordering)
+    table(
+        out, prefix + "order", "mode u scope cells toward away across ordered", ordering
+    )
     table(
         out,
-        "order_cells",
+        prefix + "order_cells",
         "mode u tp ta common_arc toward away across ordered",
         individual,
     )
@@ -474,6 +521,25 @@ def spin(out, check):
     mass = np.diag([m] * 3 + [inertia] * 3)
     response = np.linalg.solve(mass, j.T)
     mu = (1 - 0.44) / (1.6 * math.tan(math.radians(13)))
+    releases = list(read(out / "spin_precision.csv"))
+    assert len(releases) == 39
+    for row in releases:
+        rate, effort, arm, ceiling, angle, pace = (
+            float(row[k])
+            for k in (
+                "rate",
+                "effort",
+                "arm_mps",
+                "ceiling_mps",
+                "angle_sd_deg",
+                "speed_sd_mps",
+            )
+        )
+        assert math.isclose(ceiling, 67.06 * (1 - 0.15 * rate / 190))
+        assert math.isclose(arm / ceiling, effort)
+        assert math.isclose(angle, 1.5 * (0.6 + 0.4 * effort))
+        assert math.isclose(pace, arm * (0.01 + 0.08 * (1 - 0.7)))
+    check("T10 spin-adjusted effort and Touch speed error", True)
     errors = []
     for row in read(out / "spin.csv"):
         d = {k: float(v) for k, v in row.items() if k != "spin"}
@@ -696,6 +762,7 @@ def report(out):
     check("T8 reach and recovery", count("dive") == 42)
     precision(out, check)
     moving(out, check)
+    moving(out, check, matched=True)
     spin(out, check)
     curve_envelope(out, check)
     comparisons(out)

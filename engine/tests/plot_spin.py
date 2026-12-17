@@ -1,4 +1,4 @@
-"""CX-3C T9 and T10. Show recorded cells only, with no fitted curves."""
+"""CX-3D T9 and T10. Show recorded cells only, with no fitted curves."""
 
 import csv
 from pathlib import Path
@@ -55,7 +55,7 @@ fig.text(
 fig.text(
     0.055,
     0.901,
-    "T9    Full command  ·  Throw Power 1.0  ·  Throw Accuracy 0.7  ·  Lower angular error means more precision.",
+    "T9    Full effort  ·  Throw Power 1.0  ·  Throw Accuracy 0.7  ·  Lower angular error means more precision.",
     fontsize=11,
     color=ink,
 )

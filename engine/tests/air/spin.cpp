@@ -57,6 +57,31 @@ void contracts(const Match &m) {
   q.spin_axis = {1, 2, 3};
   q.spin_rate = 190;
   auto d = t.launch(a, q);
+  // Spin reduces the ceiling and the command together. At fixed
+  // effort the angle law is unchanged, but speed SD follows the arm.
+  for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
+    for (double phi : {0., 90., 180.})
+      for (double effort : {.4, .7, 1.}) {
+        auto runner = a;
+        runner.body.velocity = scale(direction(phi * deg, 0), t.p["top"]);
+        Request base{Style::Over, v * effort, 0, 0, false, mode};
+        auto plain = t.launch(runner, base);
+        base.spin_axis = q.spin_axis;
+        base.spin_rate = q.spin_rate;
+        auto spun = t.launch(runner, base);
+        check(std::abs(spun.sigma_angle - plain.sigma_angle) < 1e-12 &&
+                  std::abs(spun.arm_limit / plain.arm_limit - .85) < 1e-12 &&
+                  std::abs(spun.sigma_speed / plain.sigma_speed - .85) < 1e-12,
+              "spin-reduced capacity");
+        // Same actual arm speed without spin, now at a lower effort.
+        base.spin_rate = 0;
+        base.speed *= .85;
+        auto reduced = t.launch(runner, base);
+        check(norm(sub(reduced.relative, spun.relative)) < 1e-10 &&
+                  std::abs(reduced.sigma_speed - spun.sigma_speed) < 1e-12 &&
+                  reduced.sigma_angle < spun.sigma_angle,
+              "spin at fixed arm speed");
+      }
   auto first = f.ground(d.ball());
   check(first.before.spin == d.spin && norm(sub(first.after.spin, d.spin)) > 0,
         "flight to impact");
@@ -140,6 +165,9 @@ void sweep(const Match &m, const std::filesystem::path &out) {
            "spin,rate,effort,incidence,arm,in_x,in_z,wx,wy,wz,out_x,out_y,out_"
            "z,after_wx,after_wy,after_wz,kick_deg,out_speed,horizontal_ratio,"
            "energy_before,energy_after");
+  CSV precision(out / "spin_precision.csv",
+                "spin,rate,effort,arm_mps,ceiling_mps,standing_mps,angle_sd_"
+                "deg,speed_sd_mps");
   CSV touch(out / "spin_touch.csv", "spin,rate,touch,n,rate_sd,rate_mean,rate_"
                                     "sample_sd,axis_sd_deg,axis_rms_deg");
   CSV results(
@@ -153,12 +181,15 @@ void sweep(const Match &m, const std::filesystem::path &out) {
       Request q{Style::Over, cap, 0, 0};
       q.spin_axis = style.axis;
       q.spin_rate = rate;
+      a.ratings.set(Rating::Touch, .7);
       for (double effort : {.4, .7, 1.}) {
         q.speed = cap * effort;
         auto d = t.launch(a, q);
         check(std::abs(norm(d.relative) / q.speed - (1 - .15 * rate / 190)) <
                   1e-12,
               "rate cost");
+        precision.row(name, rate, effort, norm(d.relative), d.arm_limit, cap,
+                      d.sigma_angle / deg, d.sigma_speed);
         for (int angle = 10; angle <= 60; angle += 5) {
           auto b = fixture(f, d, angle), c = f.rebound(b);
           check(energy(f, c) <= energy(f, b), "energy");
@@ -246,6 +277,6 @@ int main(int argc, char **argv) try {
     lab::curve(m, argv[2]);
   }
 } catch (const std::exception &e) {
-  std::cerr << "CX-3C SPEC failed: " << e.what() << '\n';
+  std::cerr << "CX-3D SPEC failed: " << e.what() << '\n';
   return 1;
 }

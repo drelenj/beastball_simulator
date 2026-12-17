@@ -43,7 +43,7 @@ jobs:
           python -m engine.tests.rng
           python -m engine.tests.harness PARITY
           python -m engine.tests.harness SPEC
-      - name: CX-3C release, spin, movement, flight, hands, contests and dive
+      - name: CX-3D effort, spin, movement, flight, hands, contests and dive
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
           python -m engine.tests.throw_labs --bin "$bin" --jobs 4 --out build/air

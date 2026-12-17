@@ -166,7 +166,12 @@ Delivery detail::motor(const Throwing &model, const Athlete &a, Request q,
   }
   double share = step.factor * (1 - p["spin_cost"] * q.spin_rate / spin_max);
   double speed = q.speed * share, ceiling = limit * share;
-  double sigma = model.dispersion(ta, speed / limit, 0) * step.movement * mult;
+  // Effort is the intended arm speed as a fraction of this release's
+  // capacity, before Touch noise and before adding the body velocity.
+  if (!(ceiling > 0))
+    throw std::invalid_argument("no release capacity");
+  const double effort = speed / ceiling;
+  double sigma = model.dispersion(ta, effort, 0) * step.movement * mult;
   double sd = speed * (p["speed_sd"] + p["touch_sd"] * touch_loss);
   if (aim) {
     q.azimuth += sigma * normal(*aim);

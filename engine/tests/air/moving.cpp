@@ -193,15 +193,14 @@ void precision(const Match &m, const std::filesystem::path &out) {
 }
 } // namespace
 
-void moving(const Match &m, const std::filesystem::path &out, int sector) {
-  schedule(m);
-  precision(m, out);
+void grid(const Match &m, const std::filesystem::path &out, int sector,
+          bool matched) {
   Throwing t{m.standards};
   Flight f(m);
   auto a = prototype(m);
   a.ratings.set(Rating::Touch, 1);
   CSV data(
-      out / "moving.csv",
+      out / (matched ? "matched.csv" : "moving.csv"),
       "mode,u,phi,tp,ta,standing_mps,arm_mps,ground_mps,ratio,body_mps,plant_"
       "us,M,angle_sd_deg,speed_sd_mps,reachable,elevation_deg,n,hits,rate,se,"
       "brake_us,arm_max,ground_ratio");
@@ -211,12 +210,21 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
          {0., top / 4, top / 2, t.p["plant_limit"], top * 3 / 4, 22.35, top})
       for (int phi = 0; phi <= 180; phi += 15)
         for (auto tp : ratings) {
-          if (sector >= 0 && (phi / 15) % 4 != sector)
+          if ((matched && phi % 90) ||
+              (sector >= 0 && (phi / 15) % 4 != sector))
             continue;
           a.ratings.set(Rating::ThrowPower, tp);
           double v = t.cap(a, Style::Over);
           a.body.velocity = scale(direction(phi * deg, 0), u);
           Request q{Style::Over, v, 0, 0, false, mode};
+          // Same nominal arm speed in each cardinal direction. The
+          // backward throw has the lowest ceiling in both modes.
+          if (matched) {
+            auto away = a;
+            away.body.velocity = scale(direction(180 * deg, 0), u);
+            double common = t.launch(away, q).arm_limit;
+            q.speed *= common / t.launch(a, q).arm_limit;
+          }
           auto aim = solve(a, t, f, q);
           q.elevation = aim.elevation;
           for (auto ta : ratings) {
@@ -236,11 +244,21 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
             double expected =
                 planted ? 1 + std::clamp(u * c, 0., 13.41) / (3 * 22.352)
                         : 1 - u / 22.352 * (.2 + .2 * (1 - c) / 2);
-            check(std::abs(ratio - expected) < 1e-12, "arm speed factor");
+            double target =
+                matched ? (planted ? 1 : 1 - .4 * u / 22.352) : expected;
+            check(std::abs(ratio - target) < 1e-12 &&
+                      std::abs(d.arm_limit / v - expected) < 1e-12,
+                  "arm speed factor");
             double M = 1 + entry / 22.352 *
                                (.5 + .6 * std::abs(s) + .3 * (1 - c) / 2) *
                                (planted ? .25 : 1.);
             check(std::abs(d.movement - M) < 1e-12, "movement dispersion");
+            double effort = target / expected;
+            check(std::abs(d.sigma_angle / deg -
+                           (.6 + 3 * (1 - ta)) * (.6 + .4 * effort) * M) <
+                          1e-11 &&
+                      std::abs(d.sigma_speed - .01 * v * target) < 1e-11,
+                  "effort and Touch");
             int hits = 0, n = 0;
             if (aim.reachable)
               check(error(f, d, aim.axis) < 1e-7, "nominal hit");
@@ -267,6 +285,12 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
           }
         }
 }
+void moving(const Match &m, const std::filesystem::path &out, int sector) {
+  schedule(m);
+  precision(m, out);
+  for (bool matched : {false, true})
+    grid(m, out, sector, matched);
+}
 } // namespace lab
 int main(int argc, char **argv) try {
   lab::check(argc == 3 || argc == 4,
@@ -274,6 +298,6 @@ int main(int argc, char **argv) try {
   lab::moving(cx::load_match(argv[1]), argv[2],
               argc == 4 ? std::stoi(argv[3]) : -1);
 } catch (const std::exception &e) {
-  std::cerr << "CX-3C SPEC failed: " << e.what() << '\n';
+  std::cerr << "CX-3D SPEC failed: " << e.what() << '\n';
   return 1;
 }

@@ -49,30 +49,45 @@ int main(int argc, char **argv) try {
               double arm = norm(d.relative);
               double style_cost = style == Style::Side ? 1.15 : 1;
               check(std::abs(d.sigma_speed - .01 * arm) < 1e-12 &&
-                        std::abs(d.sigma_angle / deg -
-                                 .6 * (.6 + .4 * arm / cap) * d.movement *
-                                     style_cost) < 1e-12,
-                    "arm error");
+                        std::abs(d.sigma_angle / deg - .6 * (.6 + .4 * effort) *
+                                                           d.movement *
+                                                           style_cost) < 1e-12,
+                    "angle follows effort, speed error follows arm speed");
             }
           }
-  // Diagnostic control. Hold actual arm speed at the lowest of the
-  // three directional ceilings. T9 still gates the full commands.
+  // At fixed actual speed a stronger thrower spends less effort.
+  Request fixed{Style::Over, 25, 0, 0};
+  a.body.velocity = {};
+  auto weak = a;
+  weak.ratings.set(Rating::ThrowPower, .4);
+  auto strong_throw = t.launch(a, fixed);
+  auto weak_throw = t.launch(weak, fixed);
+  check(strong_throw.relative == weak_throw.relative &&
+            strong_throw.sigma_speed == weak_throw.sigma_speed &&
+            strong_throw.sigma_angle < weak_throw.sigma_angle,
+        "power reduces effort at fixed speed");
+
   for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
     for (double u : {5.588, 11.176, 13.41, 16.764, 22.35, 22.352}) {
       auto cap = t.cap(a, Style::Over);
       a.body.velocity = scale(direction(180 * deg, 0), u);
       double common =
           t.launch(a, {Style::Over, cap, 0, 0, false, mode}).arm_limit;
-      double previous = 0;
+      double previous_full = 0, previous_matched = 0;
       for (double phi : {0., 180., 90.}) {
         a.body.velocity = scale(direction(phi * deg, 0), u);
         Request request{Style::Over, cap, 0, 0, false, mode};
-        request.speed *= common / t.launch(a, request).arm_limit;
+        auto full = t.launch(a, request);
+        check(std::abs(full.sigma_angle / deg - .6 * full.movement) < 1e-12 &&
+                  full.sigma_angle > previous_full,
+              "full effort order");
+        previous_full = full.sigma_angle;
+        request.speed *= common / full.arm_limit;
         auto d = t.launch(a, request);
         check(std::abs(norm(d.relative) - common) < 1e-10 &&
-                  d.sigma_angle > previous,
-              "matched actual speed control");
-        previous = d.sigma_angle;
+                  d.sigma_angle > previous_matched,
+              "matched actual speed order");
+        previous_matched = d.sigma_angle;
       }
     }
   Cycle rng(5);
@@ -105,6 +120,6 @@ int main(int argc, char **argv) try {
   a.body.right_pinned = true;
   check(!w.finish(a, w.release, t, rng) && w.ended, "pin cancels plant");
 } catch (const std::exception &e) {
-  std::cerr << "CX-3C contract failed: " << e.what() << '\n';
+  std::cerr << "CX-3D contract failed: " << e.what() << '\n';
   return 1;
 }
