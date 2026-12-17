@@ -2,6 +2,7 @@
 
 import ctypes
 import subprocess as sp
+import os
 import statistics
 import tempfile
 from pathlib import Path
@@ -15,8 +16,42 @@ def verify(probe, opt):
 
 
 ctypes.windll.kernel32.SetErrorMode(2)
+root = Path(os.environ["VSINSTALLDIR"]) / "VC" / "Tools" / "MSVC"
+
+
+# Exercise all installed service releases and 19.53 beside the runner default.
+def retest(dest):
+    for compiler in root.glob("14.5[23]*/bin/Hostx64/x64/cl.exe"):
+        tools = compiler.parents[3]
+        print("CXTOOLSET", tools.name, flush=True)
+        env = os.environ.copy()
+        env["PATH"] = str(compiler.parent) + os.pathsep + env["PATH"]
+        env["LIB"] = str(tools / "lib" / "x64") + os.pathsep + env["LIB"]
+        for opt in ["O2", "Od"]:
+            sp.check_call(
+                [
+                    compiler,
+                    "/std:c++20",
+                    "/EHsc",
+                    "/MD",
+                    "/fp:strict",
+                    "/DNDEBUG",
+                    "/" + opt,
+                    "/I" + str(tools / "include"),
+                    "tests/msvc/repro.cpp",
+                    f"/Fo{dest}/r.obj",
+                    f"/Fe{dest}/r.exe",
+                ],
+                env=env,
+            )
+            ret = sp.run([dest / "r.exe"], timeout=10)
+            print("CXRETEST", tools.name, opt, hex(ret.returncode), flush=True)
+            verify(ret, opt)
+
+
 with tempfile.TemporaryDirectory() as tmp:
     dest = Path(tmp)
+    retest(dest)
     cmd = [
         "cl",
         "/std:c++20",
@@ -48,13 +83,18 @@ with tempfile.TemporaryDirectory() as tmp:
     ]
     sp.check_call(cmd + ["/MP", "/c", f"/Fo{dest}\\", "tests/msvc/bench.cpp", *support])
     deps = [o for o in dest.glob("*.obj") if o.name != "r.obj"]
-    times = {"O2": [], "Od": []}
+    flags = {
+        "O2": ["/O2", "/DCX_PROBE_RAW"],
+        "arms": ["/O2"],
+        "Od": ["/Od", "/DCX_PROBE_RAW"],
+    }
+    times = {key: [] for key in flags}
     for opt in times:
         sp.check_call(
             cmd
             + [
                 "/nologo",
-                "/" + opt,
+                *flags[opt],
                 "src/contest.cpp",
                 f"/Fo{dest}/contest.obj",
                 *deps,
@@ -81,7 +121,7 @@ with tempfile.TemporaryDirectory() as tmp:
             verify(result, opt)
     hashes = set()
     for i in range(9):
-        for opt in list(times)[:: 1 if i % 2 == 0 else -1]:
+        for opt in list(times)[i % 3 :] + list(times)[: i % 3]:
             data = sp.check_output(
                 [dest / f"{opt}.exe", "resolve"], text=True, timeout=20
             )

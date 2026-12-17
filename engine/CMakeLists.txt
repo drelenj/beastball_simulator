@@ -10,12 +10,6 @@ if(MSVC)
 else()
   target_compile_options(cx_core PUBLIC -fno-fast-math -ffp-contract=off)
 endif()
-# VS 18 / MSVC 19.52 faults on the first hand contact in Release
-# (Windows job 154465273032). Isolate the workaround to this translation
-# unit. The optimized Windows reference build uses ClangCL.
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND MSVC_VERSION EQUAL 1952)
-  set_source_files_properties(src/contest.cpp PROPERTIES COMPILE_OPTIONS "/Od")
-endif()
 add_executable(cx src/main.cpp)
 target_link_libraries(cx PRIVATE cx_core)
 include(CTest)

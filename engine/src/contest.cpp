@@ -41,6 +41,12 @@ double Handling::capacity(const Athlete &a, Hold hold, bool ready,
 double Handling::probability(double speed, double v50) const {
   return 1 / (1 + exponential((speed - v50) / (p["catch_width"] * v50)));
 }
+// Native MSVC 19.52 miscompiles the nested reach expression below.
+// Only the compiler comparison probe deliberately opts out (tests/msvc).
+#if defined(_MSC_VER) && _MSC_VER == 1952 && !defined(__clang__) && !defined(CX_PROBE_RAW)
+#pragma optimize("", off)
+#define CX_RESTORE_OPTIMIZATION
+#endif
 std::array<Arm, 2> Handling::arms(const Body &b, const Attempt &q) const {
   Frame frame(b);
   std::array<Arm, 2> result;
@@ -62,6 +68,10 @@ std::array<Arm, 2> Handling::arms(const Body &b, const Attempt &q) const {
   }
   return result;
 }
+#ifdef CX_RESTORE_OPTIMIZATION
+#pragma optimize("", on)
+#undef CX_RESTORE_OPTIMIZATION
+#endif
 std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
                                        const State &ball, Tick at,
                                        const Material &m) const {

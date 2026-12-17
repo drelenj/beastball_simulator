@@ -64,6 +64,8 @@ for module in [
                 )
             ):
                 continue
+            if module == "src/contest.cpp" and v == "1952" and "_MSC_VER ==" in line:
+                continue
             if "array<Tick, 4>" in line and v == "4":
                 continue
             if float(v) in {0, 1, 2, 3}:
