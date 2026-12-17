@@ -41,3 +41,7 @@ MT19937 state is 624 unsigned words, index and optional cached standard normal. 
 ## Independent tests
 
 PARITY reads the two geometry predicates from the installed FINAL5 driver. These operations are identical for both sampled builds. The first mismatch includes the input coordinates, source snapshot ID, hash, field and both results. SPEC uses an independently integrated fourth-order solution at one tenth the CX step for quadratic drag and interpolates the floor event. A 1 mm bound applies to every landing component. The freeze oracle sums rulebook durations, with the separate source transcription check. Neither SPEC verdict depends on the Native output. The Python comparison uses its own real material and real freeze entry point. No claim of momentum, energy, contact, or a playable engine follows from these two scenarios.
+
+## CX-3C extension to the CX-1 record
+
+Under part 2 v2.3 §1.1, ball and throw state now carry a world angular-velocity vector in rad/s. The zero default preserves a spinless launch. Flight state transports spin through free flight, contact and roll. The motor command specifies an independent axis and rate. The historical Python capture projection has no spin field and retains its original hash contract.

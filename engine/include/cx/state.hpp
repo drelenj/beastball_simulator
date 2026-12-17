@@ -168,10 +168,12 @@ struct Ball {
   Vec position{}, velocity{};
   Material material;
   Id holder;
+  Vec spin{};
 };
 struct Throw {
   Vec release{};
   double speed{}, elevation{}, azimuth{};
+  Vec spin{};
 };
 struct Field {
   double length, width, goal_radius, goal_depth, zone_radius, platform_height,

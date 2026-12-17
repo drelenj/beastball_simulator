@@ -13,7 +13,7 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
     names, values = data.split("=")
     assert source.strip() and names.split()
     for k, v in zip(names.split(), values.split(), strict=True):
-        assert k not in keys and float(v) > 0
+        assert k not in keys and (float(v) > 0 or (k == "magnus" and float(v) == 0))
         keys.add(k)
 # Whitelist algebraic 0,1,2, SI time conversion, angular conversion, array
 # extents and fixed polynomial order. Keep CX1 hashes/RNG and wire code separate.

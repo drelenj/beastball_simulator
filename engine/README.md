@@ -55,18 +55,21 @@ Only the plot step needs matplotlib (3.10.8). The labs command accepts an output
 * For each millisecond of a scenario call `Handling::contact` with the actual body, prescribed reach point, palm normal, swing relative to body, commitment time and sight flag. Pass the resulting set of touches to `Window::sample` in a single frame, including empty frames. Through the simultaneous window the trajectory is provisional. Flush on a terminal frame. Resume from the resolved contact with the returned ball state, invalidating any unused predictions. `resolve` takes an already collected set of first contacts for a single encounter. It uses the same rolls as the window.
 * Initialise `Credit` from release, call `touch` for actual touches and `crossing` for an eligible plane crossing. It tests the aperture and emits the §5 event and witness. Restart eligibility, own goals and non-throw awards belong to later adjudication work.
 
-Build Release with CMake as above. With openpyxl and NumPy installed, run from the repository root. On a multi-configuration build pass the directory containing the executables, usually build/Release. The optional plot needs matplotlib. Windows CI builds the full Release grids with the Visual Studio ClangCL toolset (`cmake -S engine -B build -T ClangCL`). Separate jobs exercise the airborne contract in MSVC Debug and Release. See the [platform note](../audit/native/HP-002_CX3_CHECKPOINT.md#platform-check) for the MSVC 19.52 limitation.
+Build Release with CMake as above. With openpyxl and NumPy installed, run from the repository root. On a multi-configuration build pass the directory containing the executables, usually build/Release. The optional plot needs matplotlib. Windows CI builds the full Release grids with the Visual Studio ClangCL toolset (`cmake -S engine -B build -T ClangCL`). Separate jobs exercise the airborne contract in MSVC Debug and Release. See the [MSVC probe](tests/msvc/README.md) for compiler coverage.
 
 ```sh
 python -m engine.tests.throw_labs --bin build --jobs 4
 python -m engine.tests.throw_labs --report-only
 python -m engine.tests.plot_air
+python -m engine.tests.plot_spin
 ```
 
 The default output is audit/native/cx/air. Use `--out` for another directory. Workers divide the distance grid and results are sorted before hashing. The signature covers every raw table in row order, including 2,000 stream probes. The report records misses without changing lab targets. CI compares both the verdict list and the raw data signatures to the reviewed branch data.
 
-## CX-3B moving throws
+## CX-3C moving throws and spin
 
-[Protocol and results](../audit/native/HP-002_CX3B_CHECKPOINT.md). A `Request` specifies a technique, standing-equivalent speed up to `cap`, azimuth, elevation, throwing hand and `ThrowMode::OnRun` or `ThrowMode::Planted`. The caller chooses. For a nominal launch supply the approach velocity. `Delivery` reports the body velocity at release, relative arm and world velocities, movement factor, motor standard deviations and the plant, load and action intervals. A plant commits the initial approach at windup start and applies the block once at step end. The fixture leaves that residual unchanged through release. Movement-driven replanning belongs to the decision layer.
+[Protocol and results](../audit/native/HP-002_CX3C_CHECKPOINT.md). A `Request` specifies a technique, standing-equivalent speed up to `cap`, azimuth, elevation, hand and mode. For spin, pass a nonzero world-axis vector and a nonnegative command up to `spin_max` rad/s. `Delivery::ball()` carries position, world velocity and angular velocity into `Flight`. A sampled windup uses distinct aim, pace, spin-rate and spin-axis streams. Zero spin consumes neither spin stream. The Magnus coefficient defaults to zero.
 
-The same `throw_labs` command runs T1–T9. T1 isolates vector addition, T2 isolates motor accuracy, and T9 exercises complete moving commands. The harness partitions T9 by bearing and T2 by distance. Compare `signature.txt` and `gates.csv` after a run. `reversals-cx3.csv` preserves the original 55 CX-3 disk-rate reversals. The live `reversals.csv` uses the new accuracy factor. The [MSVC repro and benchmark](tests/msvc/README.md) run separately from the deterministic grids.
+Use approach velocity for nominal `launch`. A planted `Windup` brakes along the initial travel direction as required, halves the plant-entry velocity once and holds that residual through release. The caller owns position integration. `Delivery` reports the body, arm and world vectors, arm ceiling, dispersions and brake, plant, load and action intervals. An on-run release uses the current travel velocity. The decision layer will choose the technique and mode.
+
+The same `throw_labs` command runs T1–T10. T2 isolates motor accuracy, T9 measures complete moving commands and T10 measures impact, spin, noise and optional curve. T9 disk-rate order is descriptive. Compare `signature.txt` and `gates.csv` after a run. The [compiler probes](tests/msvc/README.md) run separately from the deterministic grids.

@@ -130,12 +130,21 @@ void schedule(const Match &m) {
   Request q{Style::Over, v, 0, 0, false, ThrowMode::Planted};
   auto w = Windup::begin(a, q, ms, model);
   Cycle c(3);
-  check(w.planted == 64 * ms && w.release == w.planted + 220 * ms,
+  auto entry = scale(before, 13.41 / 18);
+  auto extra = std::llround(second * norm(sub(before, entry)) / (30.9 * .7));
+  check(w.braked == ms + extra && w.planted == extra + 64 * ms &&
+            w.release == w.planted + 220 * ms,
         "plant time");
-  check(!w.finish(a, w.planted - 1, model, c) && a.body.velocity == before,
+  check(!w.finish(a, ms + extra / 2, model, c) &&
+            std::abs(norm(sub(a.body.velocity, before)) -
+                     30.9 * .7 * double(extra / 2) / second) < .00002,
+        "deceleration");
+  check(!w.finish(a, w.planted - 1, model, c) &&
+            norm(sub(a.body.velocity, entry)) < 1e-10,
         "approach");
   for (auto now = w.planted; now < w.release; now += ms)
-    check(!w.finish(a, now, model, c) && a.body.velocity == scale(before, .5),
+    check(!w.finish(a, now, model, c) &&
+              norm(sub(a.body.velocity, scale(entry, .5))) < 1e-10,
           "single plant");
   auto d = w.finish(a, w.release, model, c);
   check(d && d->body == a.body.velocity &&
@@ -194,7 +203,8 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
   CSV data(
       out / "moving.csv",
       "mode,u,phi,tp,ta,standing_mps,arm_mps,ground_mps,ratio,body_mps,plant_"
-      "us,M,angle_sd_deg,speed_sd_mps,reachable,elevation_deg,n,hits,rate,se");
+      "us,M,angle_sd_deg,speed_sd_mps,reachable,elevation_deg,n,hits,rate,se,"
+      "brake_us,arm_max,ground_ratio");
   const double top = t.p["top"];
   for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
     for (double u :
@@ -213,17 +223,21 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
             a.ratings.set(Rating::ThrowAccuracy, ta);
             auto d = t.launch(a, q);
             bool planted = mode == ThrowMode::Planted;
-            check(d.body == scale(a.body.velocity, planted ? .5 : 1.) &&
-                      d.plant == (planted ? 63 * ms : 0),
-                  "plant body and step");
-            check(d.world == add(d.body, d.relative), "nominal vector sum");
-            double ratio = norm(planted ? d.world : d.relative) / v;
             double c = std::cos(phi * deg), s = std::sin(phi * deg);
+            double entry = planted && u * c > 13.41 ? 13.41 / c : u;
+            auto extra = std::llround((u - entry) * second / (30.9 * .7));
+            check(std::abs(norm(d.body) - entry * (planted ? .5 : 1.)) <
+                          1e-10 &&
+                      d.plant == (planted ? 63 * ms : 0) &&
+                      std::abs(d.brake - extra) <= 1,
+                  "plant and brake");
+            check(d.world == add(d.body, d.relative), "nominal vector sum");
+            double ratio = norm(d.relative) / v;
             double expected =
-                planted ? 1 + .5 * std::clamp(u * c, 0., 13.41) / 22.352
+                planted ? 1 + std::clamp(u * c, 0., 13.41) / (3 * 22.352)
                         : 1 - u / 22.352 * (.2 + .2 * (1 - c) / 2);
-            check(std::abs(ratio - expected) < 1e-12, "speed factor");
-            double M = 1 + u / 22.352 *
+            check(std::abs(ratio - expected) < 1e-12, "arm speed factor");
+            double M = 1 + entry / 22.352 *
                                (.5 + .6 * std::abs(s) + .3 * (1 - c) / 2) *
                                (planted ? .25 : 1.);
             check(std::abs(d.movement - M) < 1e-12, "movement dispersion");
@@ -237,7 +251,8 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
               n = tp == 1 && phi % 90 == 0 ? 10000 : 1000;
               for (int j = 0; j < n; j++) {
                 auto trial = t.launch(a, q, &angles, &pace);
-                check(trial.world == add(trial.body, trial.relative),
+                check(norm(trial.relative) <= d.arm_limit + 1e-10 &&
+                          trial.world == add(trial.body, trial.relative),
                       "motor vector sum");
                 hits += error(f, trial, aim.axis) <= radius;
               }
@@ -247,7 +262,8 @@ void moving(const Match &m, const std::filesystem::path &out, int sector) {
                      norm(d.world), ratio, norm(d.body), d.plant, d.movement,
                      d.sigma_angle / deg, d.sigma_speed, int(aim.reachable),
                      q.elevation / deg, n, hits, rate,
-                     n ? std::sqrt(rate * (1 - rate) / n) : 0);
+                     n ? std::sqrt(rate * (1 - rate) / n) : 0, d.brake,
+                     d.arm_limit, norm(d.world) / v);
           }
         }
 }
@@ -258,6 +274,6 @@ int main(int argc, char **argv) try {
   lab::moving(cx::load_match(argv[1]), argv[2],
               argc == 4 ? std::stoi(argv[3]) : -1);
 } catch (const std::exception &e) {
-  std::cerr << "CX-3B SPEC failed: " << e.what() << '\n';
+  std::cerr << "CX-3C SPEC failed: " << e.what() << '\n';
   return 1;
 }

@@ -1,16 +1,33 @@
-# MSVC 19.52 arm calculation
+# MSVC x64 reach probe
 
-This is a standalone reproducer for the access violation at the nested minimum and maximum in `Handling::arms`. From a Visual Studio x64 developer shell in this directory, run each executable separately.
+The standalone [reproducer](repro.cpp) uses standard headers, two arms, a target, and vector arithmetic. [Microsoft report](MICROSOFT_REPORT.md) contains the commands and results. The report awaits filing in [Visual Studio Developer Community](https://developercommunity.visualstudio.com/cpp) with a signed-in account. No ticket has been issued.
+
+## Retest
+
+The default Windows x64 compiler was 19.52.37032. [Windows job 154564951867](https://github.com/drelenj/beastball_simulator/actions/runs/50127307380/job/154564951867) also ran the two toolsets pinned in [toolsets.json](toolsets.json), downloaded from Microsoft's Visual Studio Insiders 18.14.12515.351 catalog into temporary directories and checked by SHA-256. Versions below come from the compiler banner. The serviced package's tools directory is still named 14.52.37025.
+
+| x64 compiler | /O2 standalone | /O2 unguarded arms and contact | /Od controls | Shipped flags, arms and contact |
+|---|---|---|---|---|
+| 19.52.37032 | 0xc0000005 | 0xc0000005 | pass | pass |
+| 19.52.37035 | 0xc0000005 | 0xc0000005 | pass | pass |
+| 19.53.37101 Preview | pass | pass | pass | pass |
+
+Native MSVC 19.52 disables optimization only within `Handling::arms` in [contest.cpp](../../src/contest.cpp), restoring command-line optimization immediately afterward. The unguarded engine probe defines `CX_PROBE_RAW` to disable that pragma. The standalone case has no pragma. An optimized 19.52 access violation is expected only in diagnostic children. Every production contract must complete normally.
+
+Run in an x64 Native Tools Command Prompt from `engine/` with Python 3.13. The second command needs network access and leaves the installed tools unchanged. A push with `[toolsets]` in the head commit message runs both commands in CI.
 
 ```bat
-cl /std:c++20 /EHsc /MD /fp:strict /DNDEBUG /O2 /Zi repro.cpp /Fefast.exe
-fast.exe
-cl /std:c++20 /EHsc /MD /fp:strict /DNDEBUG /Od /Zi repro.cpp /Fecontrol.exe
-control.exe
+python tests/msvc/probe.py
+python tests/msvc/service.py
 ```
 
-The target is half a metre from the shoulder. The tip should be at 0.625 m. The program prints that value and returns zero on success. On x64 19.52.37032 the optimized build raised 0xc0000005 and the control returned zero in [job 154505676553](https://github.com/drelenj/beastball_simulator/actions/runs/50110447733/job/154505676553). The test contains only standard headers, two arms, one target and vector arithmetic. The isolated scalar clamp alone returned the expected value in job 154504606907.
+## Cost
 
-From `engine/`, run `python tests/msvc/probe.py` to repeat the reduction, both engine probes and nine pairs of timed trials. Each trial processes 100,000 simultaneous catch contests on the same precomputed contacts. Only the flags on contest.cpp change. The timing includes possession, grip and live deflection resolution. It excludes contact detection, which faults in the optimized binary. Require a matching checksum. Raw measurements in [msvc.csv](../../../audit/native/cx/air/msvc.csv) are from [job 154503407553](https://github.com/drelenj/beastball_simulator/actions/runs/50109800698/job/154503407553). Wall time varies with runner load.
+[Same-job timings](../../../audit/native/cx/air/msvc-full-3c.csv) use 100,000 two-player contests per trial with identical inputs, rotated compiler-option order and a checksum per workload. All non-contest sources build with /O2. On native 19.52.37032 the medians were
 
-Keep the single-file workaround on native 19.52. Retest on the next serviced 19.52 build and 19.53 x64 with the same strict floating-point options. Check the reduction, both full probes and airborne contracts before retiring the workaround. The diagnostic subprocesses allow the known optimized access violation. The shipped library must pass its contracts.
+| Timed work | Trials per option | /O2 raw | /O2 except arms | File /Od | Checksum |
+|---|---:|---:|---:|---:|---:|
+| Resolve precomputed contacts | 9 | 103.964 ms | 91.520 ms | 371.631 ms | 70185110 |
+| Generate both contacts and resolve | 10 | crashes | 297.070 ms | 918.541 ms | 3070208274 |
+
+The latter measures the guarded function directly in context. No valid fully optimized timing exists for that path on this compiler. The resolution-only row excludes the affected function and varies with layout and runner load. [Earlier timings](../../../audit/native/cx/air/msvc-3c.csv) are from [job 154558611590](https://github.com/drelenj/beastball_simulator/actions/runs/50125498818/job/154558611590).

@@ -14,6 +14,7 @@ Vec unit(Vec);
 Vec direction(double yaw, double elevation);
 struct State {
   Vec p, v;
+  Vec spin{};
 };
 struct Impact {
   double time;
@@ -21,12 +22,13 @@ struct Impact {
 };
 struct Flight {
   Material material;
-  double gravity, dt;
+  double gravity, dt, inertia_ratio, friction, tangent, magnus;
   explicit Flight(const Match &);
   State free(State, double seconds) const;
   State advance(State, double seconds,
                 std::vector<Impact> *impacts = nullptr) const;
   // First contact with ground. Plane observations stop before a bounce.
+  State rebound(State) const;
   Impact ground(State) const;
   std::optional<State> plane(State, double x) const;
 };
@@ -38,6 +40,9 @@ struct Request {
   double speed, azimuth, elevation;
   bool left{};
   ThrowMode mode{ThrowMode::OnRun};
+  // Field-frame axis, normalized on use. A zero rate needs no axis.
+  Vec spin_axis{};
+  double spin_rate{};
 };
 struct Delivery {
   Vec point, relative, world;
@@ -46,6 +51,10 @@ struct Delivery {
   Vec body;
   Tick plant;
   double movement;
+  Tick brake;
+  Vec spin; // rad/s
+  double sigma_rate, sigma_axis, arm_limit;
+  State ball() const { return {point, world, spin}; }
 };
 struct Arm {
   Vec shoulder, wrist, tip, velocity;
@@ -57,12 +66,13 @@ struct Throwing {
   Arm release_arm(const Body &, Style, bool left) const;
   double dispersion(double accuracy, double fraction, double body_speed) const;
   Delivery launch(const Athlete &, Request, Random *aim = nullptr,
-                  Random *pace = nullptr) const;
+                  Random *pace = nullptr, Random *rate = nullptr,
+                  Random *axis = nullptr) const;
 };
 struct Windup {
   Request request;
   Id actor;
-  Tick loaded, release, planted;
+  Tick loaded, release, planted, start, braked;
   Vec approach;
   bool blocked{};
   static Windup begin(const Athlete &, Request, Tick, const Throwing &);

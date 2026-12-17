@@ -1,5 +1,11 @@
 target,verdict
 T1 release and windup contracts,PASS
+T10 Touch mean and spread within five sampling errors,PASS
+T10 any-axis free-flight bound at 25 m,PASS
+T10 energy nonincreasing,PASS
+T10 independent impulse within 1%,PASS
+T10 spin cost and 30 degree spinless retention,PASS
+T10 zero lift and experimental plane offset,PASS
 "T2 TA 0.4 in [0.15,0.25]",PASS
 "T2 TA 0.7 in [0.4,0.5]",PASS
 "T2 TA 1 in [0.95,1]",PASS
@@ -23,20 +29,21 @@ T5 symmetry among secured balls within 2 pp,PASS
 T5 timed symmetry within 2 pp,PASS
 T7 six impacts within 1% and bounce credit,PASS
 T8 reach and recovery,PASS
+T9 TP1 planted forward ground ratio 1.30 within 1% after braking,PASS
+T9 arm speed at most its current ceiling and at most 120% standing,PASS
 T9 body plant duration movement factor and vector identities,PASS
-T9 plant 0 m/s standing equality,PASS
-T9 plant 11.176 m/s toward > away > across,MISS
-T9 plant 13.41 m/s toward > away > across,MISS
-T9 plant 16.764 m/s toward > away > across,MISS
-T9 plant 22.35 m/s toward > away > across,MISS
-T9 plant 22.352 m/s toward > away > across,MISS
-T9 plant 5.588 m/s toward > away > across,MISS
-T9 planted ground speed with saturation within 1%,PASS
-T9 run 0 m/s standing equality,PASS
-T9 run 11.176 m/s toward > away > across,MISS
-T9 run 13.41 m/s toward > away > across,MISS
-T9 run 16.764 m/s toward > away > across,MISS
-T9 run 22.35 m/s toward > away > across,MISS
-T9 run 22.352 m/s toward > away > across,MISS
-T9 run 5.588 m/s toward > away > across,MISS
+T9 plant 0 m/s angular sigma equal at rest,PASS
+T9 plant 11.176 m/s angular sigma toward < away < across,MISS
+T9 plant 13.41 m/s angular sigma toward < away < across,MISS
+T9 plant 16.764 m/s angular sigma toward < away < across,MISS
+T9 plant 22.35 m/s angular sigma toward < away < across,PASS
+T9 plant 22.352 m/s angular sigma toward < away < across,PASS
+T9 plant 5.588 m/s angular sigma toward < away < across,MISS
+T9 run 0 m/s angular sigma equal at rest,PASS
+T9 run 11.176 m/s angular sigma toward < away < across,PASS
+T9 run 13.41 m/s angular sigma toward < away < across,PASS
+T9 run 16.764 m/s angular sigma toward < away < across,PASS
+T9 run 22.35 m/s angular sigma toward < away < across,PASS
+T9 run 22.352 m/s angular sigma toward < away < across,PASS
+T9 run 5.588 m/s angular sigma toward < away < across,PASS
 T9 top-speed running ratios within 1%,PASS

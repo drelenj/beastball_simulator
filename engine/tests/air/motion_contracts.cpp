@@ -33,16 +33,18 @@ int main(int argc, char **argv) try {
                   "running accuracy");
             request.mode = ThrowMode::Planted;
             auto plant = t.launch(a, request);
-            auto G = effort * cap *
-                     (1 + (toward ? .5 * std::min(v, 13.41) / 22.352 : 0));
-            check(norm(sub(plant.world, scale(direction(line * deg, 0), G))) <
-                          1e-10 &&
+            double entry = toward ? std::min(v, 13.41) : v;
+            double arm =
+                effort * cap * (1 + (toward ? entry / (3 * 22.352) : 0));
+            auto body = scale(direction((line + phi) * deg, 0), entry / 2);
+            check(norm(sub(plant.relative,
+                           scale(direction(line * deg, 0), arm))) < 1e-10 &&
                       plant.plant == 63 * ms &&
-                      plant.body == scale(a.body.velocity, .5) &&
-                      plant.world == add(plant.body, plant.relative),
-                  "single momentum contribution");
-            check(std::abs(plant.movement - (1 + u * cost / 4)) < 1e-12,
-                  "planted accuracy");
+                      norm(sub(plant.body, body)) < 1e-10 &&
+                      plant.world == add(plant.body, plant.relative) &&
+                      std::abs(plant.movement -
+                               (1 + entry / 22.352 * cost / 4)) < 1e-12,
+                  "corrected plant");
             for (auto &d : {run, plant}) {
               double arm = norm(d.relative);
               double style_cost = style == Style::Side ? 1.15 : 1;
@@ -53,9 +55,49 @@ int main(int argc, char **argv) try {
                     "arm error");
             }
           }
+  // Diagnostic control. Hold actual arm speed at the lowest of the
+  // three directional ceilings. T9 still gates the full commands.
+  for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
+    for (double u : {5.588, 11.176, 13.41, 16.764, 22.35, 22.352}) {
+      auto cap = t.cap(a, Style::Over);
+      a.body.velocity = scale(direction(180 * deg, 0), u);
+      double common =
+          t.launch(a, {Style::Over, cap, 0, 0, false, mode}).arm_limit;
+      double previous = 0;
+      for (double phi : {0., 180., 90.}) {
+        a.body.velocity = scale(direction(phi * deg, 0), u);
+        Request request{Style::Over, cap, 0, 0, false, mode};
+        request.speed *= common / t.launch(a, request).arm_limit;
+        auto d = t.launch(a, request);
+        check(std::abs(norm(d.relative) - common) < 1e-10 &&
+                  d.sigma_angle > previous,
+              "matched actual speed control");
+        previous = d.sigma_angle;
+      }
+    }
   Cycle rng(5);
   Request q{Style::Over, t.cap(a, Style::Over), 0, 0,
             false,       ThrowMode::Planted};
+  for (double decel : ratings) {
+    a.body.velocity = {22.352, 0, 0};
+    a.ratings.set(Rating::Deceleration, decel);
+    auto plant = t.launch(a, q);
+    check(std::abs(plant.brake - std::llround(second * (22.352 - 13.41) /
+                                              (30.9 * decel))) <= 1 &&
+              std::abs(plant.relative[0] - 80.47) < .01 &&
+              std::abs(plant.body[0] - 6.705) < 1e-10 &&
+              std::abs(plant.world[0] / q.speed - 1.3) < .013,
+          "brake-first check");
+  }
+  a.ratings.set(Rating::Deceleration, 0);
+  bool rejected = false;
+  try {
+    t.launch(a, q);
+  } catch (const std::invalid_argument &) {
+    rejected = true;
+  }
+  check(rejected, "a brake cannot complete without deceleration");
+  a.body.velocity = {};
   a.body.pose = Pose::Tucked;
   auto w = Windup::begin(a, q, ms, t);
   check(w.planted == 64 * ms && w.loaded == 224 * ms && w.release == 444 * ms,
@@ -63,6 +105,6 @@ int main(int argc, char **argv) try {
   a.body.right_pinned = true;
   check(!w.finish(a, w.release, t, rng) && w.ended, "pin cancels plant");
 } catch (const std::exception &e) {
-  std::cerr << "CX-3B contract failed: " << e.what() << '\n';
+  std::cerr << "CX-3C contract failed: " << e.what() << '\n';
   return 1;
 }

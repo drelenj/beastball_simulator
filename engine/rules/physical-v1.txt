@@ -33,6 +33,13 @@ air_base air_balance = .85 .15 # §§3–4 aerial control and grip
 deflect cone_deg = .3 30 # §3 failure
 simultaneous_ms swat_window hand_mass swat = 10 .20 3 .5 # §4
 dive_share rise_s = .8 .38 # §4.1
-plant_s plant_keep plant_gain plant_limit = .063 .5 .5 13.41 # Part 2 v2.2 §2.3 plant duration, residual, gain and saturation (m/s)
+plant_s plant_keep plant_divisor plant_limit = .063 .5 3 13.41 # Part 2 v2.3 §2.3 duration, residual, boost denominator and maximum approach (m/s)
 run_loss away_loss = .20 .20 # Part 2 v2.2 §2.3 speed loss on the run
 cross_cost away_cost plant_cost = .6 .3 .5 # Part 2 v2.2 §2.2 cross, fade and planted movement error weights
+spin_max spin_cost = 190 .15 # Part 2 v2.3 §1.1 rad/s command and maximum release cost
+spin_sd spin_touch = .05 .25 # §1.1 relative rate error floor and Touch coefficient
+axis_deg axis_touch_deg = 5 25 # §1.1 axis angle error in degrees
+inertia_ratio = .6666666666666666 # §1.1 thin spherical shell I/(m r²) = 2/3
+floor_mu = 1.5160165559994545 # T7 dry grip bound (1-retained)/((1+restitution) tan 13°), shallowest T7 incidence rounded down
+tangent_restitution = .4 # T10 §1.1 contact slip reversal (1-retained)(1+1/inertia_ratio)-1
+magnus = 0 # §1.1 owner ruling, a = magnus × (spin cross v), dimensionless

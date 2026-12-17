@@ -65,7 +65,7 @@ void releases(const Match &m, const std::filesystem::path &out,
                 "TP scale");
           Request q{s, cap, 0, .5};
           // T1 isolates composition at the prescribed arm velocity.
-          auto step = detail::motion(p, a.body.velocity, q);
+          auto step = detail::motion(p, a.ratings, a.body.velocity, q);
           step.factor = 1;
           auto d = detail::motor(t, a, q, step);
           auto full = t.launch(a, q);
@@ -154,10 +154,12 @@ void trajectory(const Match &m, const std::filesystem::path &out) {
     bounce.row(mark, hi, angle, 3, h.before.p[0], h.time, h.before.v[0],
                h.before.v[2], h.after.v[0], h.after.v[2], end, state.p[2],
                points);
-    check(f.advance(s, 10).v == Vec{}, "settles");
+    auto stopped = f.advance(s, h.time + 2 * norm(s.v) / f.material.roll +
+                                    2 * norm(s.v) / f.gravity);
+    check(stopped.v == Vec{} && stopped.spin == Vec{}, "settles");
   }
   double z = f.material.diameter / 2;
-  auto roll = f.advance({{0, 0, z}, {3, 4, 0}}, 3);
+  auto roll = f.advance({{0, 0, z}, {3, 4, 0}, {-4 / z, 3 / z, 0}}, 3);
   check(roll.v == Vec{} &&
             std::abs(norm(sub(roll.p, {0, 0, z})) - 25. / 6) < 1e-9,
         "rolling stop");

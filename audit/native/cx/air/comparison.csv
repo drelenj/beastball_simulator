@@ -42,13 +42,14 @@ T9,run 22.352 m/s 180 deg,ground release m/s,23.915578903654694,no paired plant/
 T9,plant 0 m/s 0 deg,ground release m/s,67.060000000000016,no paired plant/run model
 T9,plant 0 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
 T9,plant 0 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
-T9,plant 13.41 m/s 0 deg,ground release m/s,87.176199892627054,no paired plant/run model
-T9,plant 13.41 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
-T9,plant 13.41 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
-T9,plant 22.352 m/s 0 deg,ground release m/s,87.176199892627054,no paired plant/run model
-T9,plant 22.352 m/s 90 deg,ground release m/s,67.060000000000016,no paired plant/run model
-T9,plant 22.352 m/s 180 deg,ground release m/s,67.060000000000016,no paired plant/run model
-T6,10,save share (different grids),0.6128537679990078,0.4900925925925926
-T6,20,save share (different grids),0.39656201563280646,0.48212962962962963
-T6,30,save share (different grids),0.40350270789797804,0.4374074074074074
-T6,40,save share (different grids),0.4122944936267916,0.3940740740740741
+T9,plant 13.41 m/s 0 deg,ground release m/s,87.164465898020694,no paired plant/run model
+T9,plant 13.41 m/s 90 deg,ground release m/s,67.394366418863243,no paired plant/run model
+T9,plant 13.41 m/s 180 deg,ground release m/s,60.396415699466914,no paired plant/run model
+T9,plant 22.352 m/s 0 deg,ground release m/s,87.164465898020694,no paired plant/run model
+T9,plant 22.352 m/s 90 deg,ground release m/s,67.984899617488608,no paired plant/run model
+T9,plant 22.352 m/s 180 deg,ground release m/s,55.971253108501152,no paired plant/run model
+T10,30 deg spinless,horizontal retention,0.44,"0.44 fixed, no spin state"
+T6,10,save share (different grids),0.6115089947956837,0.4900925925925926
+T6,20,save share (different grids),0.396027147937155,0.48212962962962963
+T6,30,save share (different grids),0.40319723813249064,0.4374074074074074
+T6,40,save share (different grids),0.4119653086360975,0.3940740740740741

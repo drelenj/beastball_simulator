@@ -41,7 +41,7 @@ void accuracy(const Match &m, const std::filesystem::path &out, int selection) {
         for (double ta : ratings) {
           a.ratings.set(Rating::ThrowAccuracy, ta);
           // T2 holds the actual arm speed fixed. T9 measures full commands.
-          auto step = detail::motion(p, a.body.velocity, *q);
+          auto step = detail::motion(p, a.ratings, a.body.velocity, *q);
           step.factor = 1;
           auto expected = detail::motor(model, a, *q, step);
           auto crossing = f.plane({expected.point, expected.world}, target[0]);

@@ -81,7 +81,8 @@ double Throwing::dispersion(double accuracy, double fraction,
          (p["precision"] + p["speed_cost"] * fraction) *
          (1 + p["run_cost"] * speed / p["top"]);
 }
-detail::Motion detail::motion(const Rules &p, Vec approach, const Request &q) {
+detail::Motion detail::motion(const Rules &p, const Ratings &ratings,
+                              Vec approach, const Request &q) {
   // Phi is a bearing in the field plane. A lob and a line drive in
   // the same direction use the same approach mechanics.
   auto axis = direction(q.azimuth, 0);
@@ -95,24 +96,41 @@ detail::Motion detail::motion(const Rules &p, Vec approach, const Request &q) {
       p["run_cost"] + p["cross_cost"] * across + p["away_cost"] * fade;
   double share = u / p["top"];
   if (q.mode == ThrowMode::Planted) {
-    double gain =
-        p["plant_gain"] * std::clamp(along, 0., p["plant_limit"]) / p["top"];
-    auto residual = p["plant_keep"];
-    return {scale(approach, residual), 1 + gain,
-            1 + share * residual * p["plant_cost"] * cost, ticks(p["plant_s"])};
+    // Brake along the current bearing until its component toward the
+    // target fits the plant. No brake is needed across or retreating.
+    double projection = std::min(along, p["plant_limit"]);
+    double fraction = along > projection ? projection / along : 1;
+    Tick brake = 0;
+    if (fraction < 1) {
+      double decel = p["brake"] * skill(ratings, Rating::Deceleration);
+      if (!(decel > 0))
+        throw std::invalid_argument("no braking capacity");
+      brake = ticks(u * (1 - fraction) / decel);
+    }
+    Vec entry = {approach[0] * fraction, approach[1] * fraction, approach[2]};
+    double gain = std::max(0., projection) / (p["plant_divisor"] * p["top"]);
+    double keep = p["plant_keep"];
+    return {scale(entry, keep),
+            1 + gain,
+            1 + share * fraction * keep * p["plant_cost"] * cost,
+            ticks(p["plant_s"]),
+            brake,
+            entry};
   }
   return {approach, 1 - share * (p["run_loss"] + p["away_loss"] * fade),
           1 + share * cost, 0};
 }
 
 Delivery Throwing::launch(const Athlete &a, Request q, Random *aim,
-                          Random *pace) const {
-  return detail::motor(*this, a, q, detail::motion(p, a.body.velocity, q), aim,
-                       pace);
+                          Random *pace, Random *rate, Random *axis) const {
+  return detail::motor(*this, a, q,
+                       detail::motion(p, a.ratings, a.body.velocity, q), aim,
+                       pace, rate, axis);
 }
 
 Delivery detail::motor(const Throwing &model, const Athlete &a, Request q,
-                       Motion step, Random *aim, Random *pace) {
+                       Motion step, Random *aim, Random *pace, Random *rate,
+                       Random *axis) {
   auto &p = model.p;
   double limit = model.cap(a, q.style);
   if (!(q.speed > 0 && q.speed <= limit &&
@@ -124,41 +142,39 @@ Delivery detail::motor(const Throwing &model, const Athlete &a, Request q,
   double mult = p[errors[size_t(q.style)]];
   if (q.style == Style::Touch)
     mult = 1 + mult * (1 - ta);
-  double commanded = q.speed * step.factor;
-  Vec relative = scale(direction(q.azimuth, q.elevation), commanded);
-  // The plant specifies ground velocity inclusive of the run-up.
-  // Perturb the actual arm vector in both modes.
-  bool compensated = q.mode == ThrowMode::Planted && step.body != Vec{};
-  if (compensated)
-    relative = sub(relative, step.body);
-  double speed = compensated ? norm(relative) : commanded;
-  double sigma = model.dispersion(ta, speed / limit, 0) * step.movement * mult;
-  double sd = speed * (p["speed_sd"] +
-                       p["touch_sd"] * (1 - skill(a.ratings, Rating::Touch)));
-  if (aim || pace) {
-    double yaw = 0, pitch = 0;
-    if (aim) {
-      yaw = sigma * normal(*aim);
-      pitch = sigma * normal(*aim);
+  double touch_loss = 1 - skill(a.ratings, Rating::Touch);
+  double spin_max = p["spin_max"];
+  if (!(q.spin_rate >= 0 && q.spin_rate <= spin_max))
+    throw std::invalid_argument("spin rate");
+  Vec spin{};
+  double rate_sd = 0, axis_sd = 0;
+  if (q.spin_rate > 0) {
+    if (!std::isfinite(norm(q.spin_axis)))
+      throw std::invalid_argument("spin axis");
+    auto pole = unit(q.spin_axis);
+    rate_sd = q.spin_rate * (p["spin_sd"] + p["spin_touch"] * touch_loss);
+    axis_sd = deg * (p["axis_deg"] + p["axis_touch_deg"] * touch_loss);
+    double rate_value = q.spin_rate;
+    if (rate)
+      rate_value += normal(*rate) * rate_sd;
+    if (axis) {
+      double tilt = normal(*axis) * axis_sd;
+      double bearing = axis->random() * 2 * std::numbers::pi;
+      pole = unit(around(pole, tilt, bearing));
     }
-    double actual = pace ? std::max(0., speed + sd * normal(*pace)) : speed;
-    if (!compensated)
-      relative = scale(direction(q.azimuth + yaw, q.elevation + pitch), actual);
-    else if (speed > 0) {
-      // Rotate in elevation, then about z. Avoid libm atan2 differences.
-      double planar = norm({relative[0], relative[1], 0});
-      auto bearing = planar ? Vec{relative[0] / planar, relative[1] / planar, 0}
-                            : direction(q.azimuth, 0);
-      auto rot = direction(yaw, pitch);
-      double cp = sine(std::numbers::pi / 2 + pitch);
-      double h = (planar * cp - relative[2] * rot[2]) / speed;
-      auto turn = direction(yaw, 0);
-      relative = scale({h * (bearing[0] * turn[0] - bearing[1] * turn[1]),
-                        h * (bearing[1] * turn[0] + bearing[0] * turn[1]),
-                        (relative[2] * cp + planar * rot[2]) / speed},
-                       actual);
-    }
+    spin = scale(pole, rate_value);
   }
+  double share = step.factor * (1 - p["spin_cost"] * q.spin_rate / spin_max);
+  double speed = q.speed * share, ceiling = limit * share;
+  double sigma = model.dispersion(ta, speed / limit, 0) * step.movement * mult;
+  double sd = speed * (p["speed_sd"] + p["touch_sd"] * touch_loss);
+  if (aim) {
+    q.azimuth += sigma * normal(*aim);
+    q.elevation += sigma * normal(*aim);
+  }
+  if (pace)
+    speed = std::clamp(speed + sd * normal(*pace), 0., ceiling);
+  auto relative = scale(direction(q.azimuth, q.elevation), speed);
   return {arm.tip,
           relative,
           add(step.body, relative),
@@ -169,16 +185,19 @@ Delivery detail::motor(const Throwing &model, const Athlete &a, Request q,
           sd,
           step.body,
           step.plant,
-          step.movement};
+          step.movement,
+          step.brake,
+          spin,
+          rate_sd,
+          axis_sd,
+          ceiling};
 }
 Windup Windup::begin(const Athlete &a, Request q, Tick now, const Throwing &t) {
   auto d = t.launch(a, q);
-  return {q,
-          a.id,
-          now + d.plant + d.load,
-          now + d.plant + d.load + d.action,
-          now + d.plant,
-          a.body.velocity};
+  auto braked = now + d.brake, planted = braked + d.plant,
+       loaded = planted + d.load;
+  return {q,       a.id, loaded, loaded + d.action,
+          planted, now,  braked, a.body.velocity};
 }
 std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
                                        Cycle &c) {
@@ -189,8 +208,18 @@ std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
     ended = true;
     return {};
   }
-  if (request.mode == ThrowMode::Planted && !blocked && now >= planted) {
-    a.body.velocity = detail::motion(t.p, approach, request).body;
+  if (request.mode == ThrowMode::Planted && !blocked) {
+    auto step = detail::motion(t.p, a.ratings, approach, request);
+    if (now < braked) {
+      double f = double(now - start) / double(braked - start);
+      a.body.velocity = add(approach, scale(sub(step.entry, approach), f));
+      return {};
+    }
+    if (now < planted) {
+      a.body.velocity = step.entry;
+      return {};
+    }
+    a.body.velocity = step.body;
     blocked = true;
   }
   if (now < loaded)
@@ -200,10 +229,13 @@ std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
   if (now < release)
     return {};
   ended = true;
-  auto step =
-      detail::motion(t.p, blocked ? approach : a.body.velocity, request);
-  auto d = detail::motor(t, a, request, step, &c.stream("throw.aim", actor),
-                         &c.stream("throw.touch", actor));
+  auto step = detail::motion(t.p, a.ratings,
+                             blocked ? approach : a.body.velocity, request);
+  auto d = detail::motor(
+      t, a, request, step, &c.stream("throw.aim", actor),
+      &c.stream("throw.touch", actor),
+      request.spin_rate ? &c.stream("throw.spin.rate", actor) : nullptr,
+      request.spin_rate ? &c.stream("throw.spin.axis", actor) : nullptr);
   a.body.pose = Pose::Empty;
   return d;
 }

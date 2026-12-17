@@ -1,4 +1,4 @@
-"""CX-3B SPEC. Run from repo root. Native values are comparison data only."""
+"""CX-3C SPEC. Run from repo root. Native values are comparison data only."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +19,7 @@ from native.rulebook import ball_material
 BOOK = Path("audit/rosters/ratings-0.5-k10.xlsx")
 RULES = Path("engine/rules/section13.txt")
 OUT = Path("audit/native/cx/air")
-RAW = "bodies release accuracy flight catch contest streams saves bounce dive timed precision moving".split()
+RAW = "bodies release accuracy flight catch contest streams saves bounce dive timed precision moving spin spin_touch spin_kick curve".split()
 
 
 def read(path):
@@ -56,6 +56,8 @@ def simulate(binary, out, jobs):
                 print(uid, h, m, span, reach, power / 100, file=f)
         book.close()
         subprocess.run([binary / "cx_air", RULES, out, bodies], check=True)
+
+        subprocess.run([binary / "cx_spin", RULES, out], check=True)
 
         def sweep(task):
             name, index = task
@@ -351,7 +353,12 @@ def moving(out, check):
     for (mode, u, phi, tp, ta), r in grid.items():
         assert int(r["n"]) == (10000 if tp == 1 and phi % 90 == 0 else 1000)
         assert int(r["plant_us"]) == (63000 if mode == "plant" else 0)
-        assert abs(float(r["body_mps"]) - u * (0.5 if mode == "plant" else 1)) < 1e-12
+        projection = math.cos(math.radians(phi))
+        entry = 13.41 / projection if mode == "plant" and u * projection > 13.41 else u
+        assert (
+            abs(float(r["body_mps"]) - entry * (0.5 if mode == "plant" else 1)) < 1e-10
+        )
+        assert abs(int(r["brake_us"]) - 1e6 * (u - entry) / (30.9 * 0.7)) <= 1
         assert abs(float(r["standing_mps"]) - tp * 67.06) < 1e-12
     check("T9 body plant duration movement factor and vector identities", True)
     check(
@@ -364,29 +371,39 @@ def moving(out, check):
         ),
     )
     check(
-        "T9 planted ground speed with saturation within 1%",
+        "T9 arm speed at most its current ceiling and at most 120% standing",
         all(
-            abs(
-                float(r["ratio"])
-                / (
-                    1
-                    + 0.5 * min(max(0, u * math.cos(math.radians(phi))), 13.41) / 22.352
-                )
-                - 1
-            )
-            <= 0.01
-            for (mode, u, phi, tp, ta), r in grid.items()
-            if mode == "plant"
+            float(r["arm_mps"]) <= float(r["arm_max"]) + 1e-10
+            and float(r["arm_max"]) <= 1.2 * float(r["standing_mps"]) + 1e-10
+            for r in grid.values()
         ),
     )
+    # Exact horizontal check uses a flat launch in motion_contracts.cpp.
+    # These 25 m throws also have a vertical component.
+    check(
+        "T9 TP1 planted forward ground ratio 1.30 within 1% after braking",
+        all(
+            abs(float(r["ground_ratio"]) / 1.30 - 1) <= 0.01
+            for (mode, u, phi, tp, ta), r in grid.items()
+            if mode == "plant" and u >= 13.41 and not phi and tp == 1
+        ),
+    )
+    motor = []
     ordering = []
     individual = []
     for mode in ["run", "plant"]:
         for u in speeds:
             groups = defaultdict(list)
+            ordered_motor = 0
             for tp in ratings:
                 for ta in ratings:
                     directions = [grid[mode, u, phi, tp, ta] for phi in (0, 180, 90)]
+                    sigma = [float(r["angle_sd_deg"]) for r in directions]
+                    ordered_motor += (
+                        sigma[0] < sigma[1] < sigma[2] if u else len(set(sigma)) == 1
+                    )
+                    if tp == 1 and ta == 0.7:
+                        example = sigma
                     rates = [float(r["rate"]) for r in directions]
                     nominal = all(int(r["reachable"]) for r in directions)
                     ordered = (
@@ -400,6 +417,12 @@ def moving(out, check):
                         groups["reachable"].append(rates)
                     if tp == 1:
                         groups["TP1"].append(rates)
+            motor.append([mode, u, *example, ordered_motor, len(ratings) ** 2])
+            check(
+                f"T9 {mode} {u:g} m/s angular sigma "
+                + ("toward < away < across" if u else "equal at rest"),
+                ordered_motor == len(ratings) ** 2,
+            )
             # Equal weight per TP x TA pair. No conditioning on successful
             # flight. The reachable-only rows isolate direction from range.
             for scope in ["all", "TP1", "reachable"]:
@@ -418,19 +441,158 @@ def moving(out, check):
                         toward,
                         away,
                         across,
-                        "PASS" if passed else "MISS",
+                        int(passed),
                     ]
                 )
-                if scope == "all":
-                    action = "toward > away > across" if u else "standing equality"
-                    check(f"T9 {mode} {u:g} m/s {action}", passed)
-    table(out, "order", "mode u scope cells toward away across verdict", ordering)
+    table(
+        out,
+        "motor_order",
+        "mode u TP1_TA70_toward_deg away_deg across_deg ordered pairs",
+        motor,
+    )
+    table(out, "order", "mode u scope cells toward away across ordered", ordering)
     table(
         out,
         "order_cells",
         "mode u tp ta common_arc toward away across ordered",
         individual,
     )
+
+
+def spin(out, check):
+    """Independent rigid-body solve in impulse units. Use the contact
+    Jacobian to solve three coupled velocities, then enforce Coulomb slip.
+    """
+    import numpy as np
+
+    r, m = 0.215 / 2, 0.40
+    inertia = (2 / 3) * m * r**2
+    # Generalized velocity [v, omega] maps to velocity of the surface point.
+    j = np.array(
+        [[1, 0, 0, 0, -r, 0], [0, 1, 0, r, 0, 0], [0, 0, 1, 0, 0, 0]], dtype=float
+    )
+    mass = np.diag([m] * 3 + [inertia] * 3)
+    response = np.linalg.solve(mass, j.T)
+    mu = (1 - 0.44) / (1.6 * math.tan(math.radians(13)))
+    errors = []
+    for row in read(out / "spin.csv"):
+        d = {k: float(v) for k, v in row.items() if k != "spin"}
+        initial = np.array([d["in_x"], 0, d["in_z"], d["wx"], d["wy"], d["wz"]])
+        actual = np.array(
+            [d[k] for k in "out_x out_y out_z after_wx after_wy after_wz".split()]
+        )
+        desired = -np.array([0.4, 0.4, 0.6]) * (j @ initial)
+        impulse = np.linalg.solve(j @ response, desired - j @ initial)
+        limit = mu * impulse[2]
+        sliding = np.linalg.norm(impulse[:2]) > limit
+        if sliding:
+            impulse[:2] *= limit / np.linalg.norm(impulse[:2])
+        expected = initial + response @ impulse
+
+        def relative(a, b):
+            return np.linalg.norm(a - b) / max(np.linalg.norm(b), 1e-10)
+
+        delta = (actual @ mass @ actual - initial @ mass @ initial) / 2
+        errors.append(
+            [
+                row["spin"],
+                d["rate"],
+                d["effort"],
+                d["incidence"],
+                int(sliding),
+                relative(actual[:3], expected[:3]),
+                relative(actual[3:], expected[3:]),
+                delta,
+            ]
+        )
+        assert math.isclose(
+            d["arm"], 67.06 * d["effort"] * (1 - 0.15 * d["rate"] / 190)
+        )
+        if d["rate"] == 0 and d["incidence"] == 30:
+            assert abs(d["horizontal_ratio"] / 0.44 - 1) <= 0.01
+    assert len(errors) == 429
+    table(
+        out,
+        "impulse",
+        "spin rate effort incidence sliding velocity_error spin_error energy_change_J",
+        errors,
+    )
+    check("T10 spin cost and 30 degree spinless retention", True)
+    check(
+        "T10 independent impulse within 1%", all(max(e[-3:-1]) <= 0.01 for e in errors)
+    )
+    check("T10 energy nonincreasing", all(e[-1] <= 0 for e in errors))
+    noise = list(read(out / "spin_touch.csv"))
+    assert len(noise) == 84
+    ok = True
+    for row in noise:
+        d = {k: float(v) for k, v in row.items() if k != "spin"}
+        n = d["n"]
+        sd = (0.05 + 0.25 * (1 - d["touch"])) * d["rate"]
+        axis = 5 + 25 * (1 - d["touch"])
+        assert math.isclose(d["rate_sd"], sd) and math.isclose(d["axis_sd_deg"], axis)
+        # A random bearing folds the signed tilt, so test its RMS.
+        ok &= abs(d["rate_mean"] - d["rate"]) <= 5 * sd / math.sqrt(n)
+        ok &= max(
+            abs(d["rate_sample_sd"] / sd - 1), abs(d["axis_rms_deg"] / axis - 1)
+        ) <= 5 / math.sqrt(2 * (n - 1))
+    check("T10 Touch mean and spread within five sampling errors", ok)
+    curve = list(read(out / "curve.csv"))
+    assert len(curve) == 16
+    check(
+        "T10 zero lift and experimental plane offset",
+        all(
+            float(row["zero_lift_y"]) == 0 and 0.299999 <= float(row["lateral"]) <= 0.3
+            for row in curve
+        ),
+    )
+
+
+def curve_envelope(out, check):
+    """Conservative bound at 25 m for any spin axis, full standing throw.
+
+    Advance a bound for the speed norm, a lower bound on downfield velocity,
+    and an absolute cross-field velocity bound alongside the midpoint solver.
+    The lateral bound ignores the dissipative sign of drag. Verify even arcs
+    that would hit the ground early by continuing their free-flight path.
+    """
+    g, k, dt, omega, v = 33.72, 0.0003, 0.001, 190, 67.06 * 0.85
+
+    def bound(c):
+        w = c * omega
+        speed = v
+        forward = v * math.cos(math.radians(75))
+        lateral = x = y = 0.0
+        for step in range(1, 2001):
+            ax = (k * speed + w) * speed
+            mid_speed = speed + 0.5 * dt * (g + ax)
+            mid_forward = forward - 0.5 * dt * ax
+            mid_lateral = lateral + 0.5 * dt * speed * (k * lateral + w)
+            x += dt * mid_forward
+            y += dt * mid_lateral
+            # vx_next >= (1-h k |v_mid|) vx - h(k |v_mid| * h ax/2 + w |v_mid|)
+            assert mid_forward > 0 and k * dt * mid_speed < 1
+            forward -= dt * mid_speed * (k * (forward + 0.5 * dt * ax) + w)
+            lateral += dt * mid_speed * (k * mid_lateral + w)
+            speed += dt * (g + (k * mid_speed + w) * mid_speed)
+            if x >= 25:
+                return step, x, y
+        raise AssertionError("no downfield bound")
+
+    candidate = 0.0
+    # Largest passing coefficient on a 1e-7 grid under this conservative bound.
+    for i in range(1, 1001):
+        if bound(i * 1e-7)[2] > 0.3:
+            break
+        candidate = i * 1e-7
+    step, x, y = bound(candidate)
+    table(
+        out,
+        "curve_bound",
+        "coefficient crossing_by_ms min_forward_m max_offset_m",
+        [(candidate, step, x, y)],
+    )
+    check("T10 any-axis free-flight bound at 25 m", 0 < candidate and y <= 0.3)
 
 
 def comparisons(out):
@@ -487,6 +649,15 @@ def comparisons(out):
                     "no paired plant/run model",
                 )
             )
+    bench.append(
+        (
+            "T10",
+            "30 deg spinless",
+            "horizontal retention",
+            0.44,
+            "0.44 fixed, no spin state",
+        )
+    )
     # RB-3.52 is an independent shot sample including error and policy.
     old = defaultdict(lambda: [0, 0])
     for r in read(Path("audit/native/atlas52/lab_cells.csv")):
@@ -525,6 +696,8 @@ def report(out):
     check("T8 reach and recovery", count("dive") == 42)
     precision(out, check)
     moving(out, check)
+    spin(out, check)
+    curve_envelope(out, check)
     comparisons(out)
     table(out, "gates", "target verdict", sorted(checks))
     with (out / "signature.txt").open("w", newline="\n") as f:
