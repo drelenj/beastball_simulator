@@ -23,6 +23,10 @@ python tests/msvc/service.py
 
 ## Cost
 
+The [spin build trials](../../../audit/native/cx/air/msvc-spin-3c.csv) in [job 154572714301](https://github.com/drelenj/beastball_simulator/actions/runs/50129511083/job/154572714301) repeated the two workloads with the updated ball state. Full reach and resolution took 277.318 ms guarded and 836.689 ms file-wide. Precomputed contacts took 81.708 ms raw, 85.000 ms guarded and 309.509 ms file-wide. All checksums were unchanged. The compiler versions and outcomes in the retest table also reproduced.
+
+### Pre-spin comparison
+
 [Same-job timings](../../../audit/native/cx/air/msvc-full-3c.csv) use 100,000 two-player contests per trial with identical inputs, rotated compiler-option order and a checksum per workload. All non-contest sources build with /O2. On native 19.52.37032 the medians were
 
 | Timed work | Trials per option | /O2 raw | /O2 except arms | File /Od | Checksum |
