@@ -98,5 +98,5 @@ ctypes.windll.kernel32.SetErrorMode(2)
 for payloads in json.loads(Path("tests/msvc/toolsets.json").read_text()).values():
     with tempfile.TemporaryDirectory() as temp:
         for entry in payloads:
-            extract(entry, Path(temp))
-        exercise(Path(temp))
+            extract(entry, Path(temp).resolve())
+        exercise(Path(temp).resolve())
