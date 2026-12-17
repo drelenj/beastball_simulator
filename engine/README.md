@@ -28,3 +28,20 @@ python -m engine.tests.bench
 PARITY compares geometry against the installed Native implementation on the 100 captures in audit/native/cx/data. An assertion reports the first differing field and the exact input. The gzip files are capture envelopes. Use `engine.python.snapshot.harvest(path)[1]` to get a wire file for `cx hash FILE`. The two printed SHA-256 digests cover the Python projection and the entire message, respectively. SPEC cases live in tests/spec.json. Add a case type with a reference independent of the Python simulation and a separate Python comparison. Each physical case owns its tolerances. The current proof step visits recorded geometry. No match throughput may be inferred from it.
 
 The [field contract](../audit/native/cx/STATE.md) defines defaults, limits and floating point policy. The [checkpoint](../audit/native/HP-002_CX1_CHECKPOINT.md) links the reference study.
+
+## CX-2 movement labs
+
+[Steps 1–2 checkpoint](../audit/native/HP-002_CX2_CHECKPOINT.md) and [ideal specification](../audit/native/cx/IDEAL_SPEC_v1.md). The earlier state document records CX-1. Live CX-2 timestamps use integer microseconds. Historical CX-1 wire captures retain their original time units. The CX-1 flight comparison explicitly requests the Earth anchor for that archived proof.
+
+Load a rules path with `cx::load_match`. It also reads the sibling physical-v1.txt. Use `Cycle::step` for a one-tick advancement with supplied sensing and policy callbacks. ID registration is scoped to one Cycle and its fixed roster. Freeze fixtures are already validated hits. This is a movement harness with no match policy or game loop. Body segments, hand and eye heights are local offsets from the field origin of the body. The running jump follows the current horizontal velocity. Test schedules use a 1 ms grid with updates aligned to the start of the tick.
+
+With the Python extension built as above, run from the checkout root
+
+```sh
+python -m engine.tests.standards
+python -m engine.tests.labs
+python -m engine.tests.python_chase
+python -m engine.tests.plot_labs
+```
+
+Only the plot step needs matplotlib (3.10.8). The labs command accepts an output directory. Without it the CSVs, plots and roster signature are written by their respective commands under audit/native/cx/labs. Copy the build directory's trajectory.txt from CTest for the tick signature. Inspect gates.csv for measurements outside the spec. CI checks that the recorded verdicts and both bit signatures reproduce across platforms. Updating a signature requires a reviewed explanation of the changed measurement.
