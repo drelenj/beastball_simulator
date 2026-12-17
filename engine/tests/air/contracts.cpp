@@ -79,7 +79,7 @@ int main(int argc, char **argv) try {
             cycle.witnesses[0].actor == a.id,
         "offensive touch witness");
   // Every actor can leave the ball. A swat can reach beyond a one-hand catch.
-  std::cerr << "handoff\n";
+  std::cerr << "capture window\n";
   q.action = Action::Leave;
   check(!h.contact(a, q, ball, now, mat), "leave");
   q.hold = Hold::One;
