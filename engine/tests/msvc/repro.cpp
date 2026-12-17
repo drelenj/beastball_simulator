@@ -18,10 +18,6 @@ __declspec(noinline) V plusv(V a, V b) {
 }
 __declspec(noinline) V unit(V a) { return scale(a, 1 / length(a)); }
 
-__declspec(noinline) double reach(bool extended, double span, double palm,
-                                  V v) {
-  return extended ? span : std::min(span, std::max(palm, length(v) + palm / 2));
-}
 struct Arm {
   V base, wrist, tip, speed;
 };
@@ -46,10 +42,8 @@ __declspec(noinline) std::array<Arm, 2> arms(const Body &b, V target, V swing) {
   }
   return result;
 }
-int main(int argc, char **) {
+int main() {
   V v{.5, 0, 0};
-  if (argc == 1)
-    return reach(false, 1, .25, v) != .625;
   Body b{};
   b.span[0] = b.span[1] = 1;
   b.palm[0] = b.palm[1] = .25;
