@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 2: throwing, the ball, catching and the one airborne contest (CX-3)
 
-Lead: Claude · 17 Dec 2026, version 2.1 (adds throwing on the move, section 2.3, for CX-3B; T2 and T5 protocols amended after the CX-3 review) · status: DESIGN COMPLETE (lead defaults; no owner questions open).
+Lead: Claude · 17 Dec 2026, version 2.2 (adds throwing on the move, section 2.3, for CX-3B, with the planted throw corrected the same day; T2 and T5 protocols amended after the CX-3 review) · status: DESIGN COMPLETE (lead defaults; no owner questions open).
 Builds on `IDEAL_SPEC_v1.md` v1.1 (scale standard, contracts, body, movement, timing, leap) and `BEASTBALL_RULEBOOK.md` v1.1. Registers addressed: BT-01..11, BM-02..04, BM-07, BM-08, BM-09, BM-15, FN-03, FN-04, KA-02, KA-04, KA-05, PM-06 (as an input), RT-09.
 Scale (canon 17 Dec): λv 2.170, λL 1.370, λt 0.631, λa 3.438, gravity 33.72 m/s². Every number below is either canon or a human anchor scaled by these factors (marked "anchor × scale"), and lives in the physical-standards file.
 
@@ -37,7 +37,7 @@ Range check at Throw Power 1.0 from 3 m release height: 10° 58 m, 30° 118 m, 4
 
 ### 2.3 Throwing on the move (CX-3B; owner direction 17 Dec 2026)
 Throwing power comes from the legs and hips through the trunk to the arm, and the front-foot plant is what converts the body's momentum into rotation. So a moving thrower has two different throws:
-- **Planted throw** (the crow hop, the javelin plant): the athlete brakes into one plant step lasting 0.063 s (0.1 s × λt) at his Deceleration capacity, then throws. Release speed = max × share × (1 + 0.15 × u_t / 22.352), where u_t is his approach speed toward the target at the start of the plant (0 if moving away), so a run-up toward the target adds up to 15%. Ball velocity = body velocity left after the plant + release velocity. Cost: the plant time and the speed lost braking.
+- **Planted throw** (the crow hop, the javelin plant): one plant step of 0.063 s (0.1 s × λt); the front leg blocks and the run-up's momentum goes into the throw. Measured as ball speed over the ground toward the target, momentum included: G = max × share × (1 + 0.5 × min(u_t, 13.41) / 22.352), where u_t is the approach speed toward the target at the start of the plant (0 if moving away). The gain is +30% at an approach of 13.41 m/s (0.6 of top speed at Speed 1.0) and no more above it: a faster approach cannot be blocked (javelin throwers approach well below their sprint speed). The body keeps half its approach velocity through the plant; the release velocity relative to the body is whatever makes ball = body + release equal G toward the target. Cost: the plant time. (Corrected 17 Dec: the first version added a 15% arm gain and the full residual body speed, counting the run-up twice.)
 - **On-the-run throw** (the scrambling quarterback, the shortstop): no plant time. Release speed = max × share × P, with P = 1 − (u / 22.352) × (0.20 + 0.20 × (1 − cos φ) / 2), where u is body speed and φ the angle between running direction and throw direction. At top speed: about 20% lost running toward the target, about 30% across, about 40% fading away. Ball velocity = body velocity + release velocity (so running toward the target still adds its speed to the ball).
 - The choice between them is the thrower's (part 3); at rest both are the standing throw.
 
@@ -82,7 +82,7 @@ Every interaction between athletes and a ball in the air goes through this one s
 | T6 shot map | Shots 5–45 m, speed share 0.6–1.0, placement across the semicircle, against a 10 ft Keeper at Goalkeeping and Catching 0.4–1.0 with ideal positioning | report the save map; no pass gate (yardstick for part 4) |
 | T7 bounce | Bounce throws to marked spots; bounced shots | bounce geometry matches section 1 material within 1% |
 | T8 dive | Dive reach envelope by Jump rating; get-up time | 4.1 targets |
-| T9 throws on the move (CX-3B) | Planted and on-the-run throws at body speeds 0–22.35 m/s, φ 0–180° by 15°, Throw Power and Throw Accuracy sweeps; standing reference | release ratios at top speed 0.80 / 0.70 / 0.60 (toward / across / away, ±1%); planted gain up to 1.15 at full approach toward; plant 0.063 s; 25 m hit-rate order toward > away > across at each speed; ball velocity = body + release exactly |
+| T9 throws on the move (CX-3B) | Planted and on-the-run throws at body speeds 0–22.35 m/s, φ 0–180° by 15°, Throw Power and Throw Accuracy sweeps; standing reference | release ratios at top speed 0.80 / 0.70 / 0.60 (toward / across / away, ±1%); planted ball-speed ratio to standing 1 + 0.5 × min(u_t, 13.41)/22.352 (1.30 at 13.41 m/s and above, ±1%), body after the plant 0.5 × approach; plant 0.063 s; 25 m hit-rate order toward > away > across at each speed; ball velocity = body + release exactly |
 Python's results are logged beside each as comparison only (Python runs the superseded 100 mph scale and the old ladder).
 
 ## 7. What this part does not decide
