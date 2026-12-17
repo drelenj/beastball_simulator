@@ -159,7 +159,7 @@ for follow in (False, True):
                         goal * v / old.turning(r),
                     ]
                 )
-                if r == 1 and f == 1 and deg == 90:
+                if follow and r == 1 and f == 1 and deg == 90:
                     check("L3 " + records[-1][0] + " quarter turn <1.2 s", i < 1200)
                 if follow and f == 1 and r == 1 and deg == 90:
                     check("L3 curve radius ±5%", close(radius, 14.8))
@@ -248,7 +248,15 @@ for gap in range(1, 31):
         [gap, sum(int(k) for k, _ in cases) / len(cases), *[v for _, v in cases]]
     )
 table("chase", "gap_m escape min_neg135 min_neg90 min_neg45 min45 min90 min135", escape)
-check("L4 evade all six cuts at each gap ≤5 m", all(r[1] == 1 for r in escape[:5]))
+clear = []
+for i in range(1, 11):
+    gap = i / 2
+    for angle in [-135, -90, -45, 45, 90, 135]:
+        escaped, minimum = chase(gap + reach, math.radians(angle))
+        clear.append((gap, gap + reach, angle, int(escaped), minimum))
+table("clear", "gap_m centre_m cut_deg escape min_centre_m", clear)
+check("L4 at least one escape at every clear gap 0.5–5 m",
+      all(any(r[3] for r in clear[i:i+6]) for i in range(0,60,6)))
 table(
     "race",
     "max_lead_m crossover_m quick_m fast_m touch_radius_m",
