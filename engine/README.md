@@ -55,7 +55,7 @@ Only the plot step needs matplotlib (3.10.8). The labs command accepts an output
 * For each millisecond of a scenario call `Handling::contact` with the actual body, prescribed reach point, palm normal, swing relative to body, commitment time and sight flag. Pass the resulting set of touches to `Window::sample` in a single frame, including empty frames. Through the simultaneous window the trajectory is provisional. Flush on a terminal frame. Resume from the resolved contact with the returned ball state, invalidating any unused predictions. `resolve` takes an already collected set of first contacts for a single encounter. It uses the same rolls as the window.
 * Initialise `Credit` from release, call `touch` for actual touches and `crossing` for an eligible plane crossing. It tests the aperture and emits the §5 event and witness. Restart eligibility, own goals and non-throw awards belong to later adjudication work.
 
-Build Release with CMake as above. With openpyxl and NumPy installed, run from the repository root. On a multi-configuration build pass the directory containing the executables, usually build/Release. The optional plot needs matplotlib.
+Build Release with CMake as above. With openpyxl and NumPy installed, run from the repository root. On a multi-configuration build pass the directory containing the executables, usually build/Release. The optional plot needs matplotlib. Windows CI builds the full Release grids with the Visual Studio ClangCL toolset (`cmake -S engine -B build -T ClangCL`). Separate jobs exercise the airborne contract in MSVC Debug and Release. See the [platform note](../audit/native/HP-002_CX3_CHECKPOINT.md#platform-check) for the MSVC 19.52 limitation.
 
 ```sh
 python -m engine.tests.throw_labs --bin build --jobs 4
