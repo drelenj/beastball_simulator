@@ -6,6 +6,7 @@ L2 stop ±5% and monotone,PASS
 L3 anticipate quarter turn <1.2 s,MISS
 L3 tangent quarter turn <1.2 s,PASS
 L3 curve radius ±5%,PASS
+L3 adjacent probes within one tick,PASS
 L4 peak lead ≥0.5 and crossover 5–25 m,PASS
 L4 fast wins 25 m,PASS
 L4 evade all six cuts at each gap ≤5 m,MISS

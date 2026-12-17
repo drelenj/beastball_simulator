@@ -96,8 +96,66 @@ static std::string replay(const char *file, bool reverse, bool hidden,
   }
   return bytes;
 }
+// A movement-only scheduler run for each rating verifies actual event
+// intervals, independent of division or rounding in the reporting code.
+static void sweep(const char *file) {
+  auto m = load_match(file);
+  for (int i = 4; i <= 10; ++i) {
+    Athlete a;
+    a.team = "A";
+    a.id = a.team + ":" + std::to_string(i);
+    for (auto &r : a.ratings.value)
+      r = i / 10.;
+    m.roster.push_back(a);
+  }
+  Cycle cycle(3);
+  while (cycle.instant() < second)
+    cycle.step(m, sample, policy);
+  for (auto &a : m.roster) {
+    auto c = timing(a.ratings, m.standards);
+    std::map<Id, Tick> next{{"capture", 0},
+                            {"delivery", c.sense},
+                            {"decision", 0},
+                            {"motor", c.reaction}};
+    for (auto &e : cycle.events)
+      if (e.actor == a.id) {
+        verify(next.at(e.kind) == e.instant);
+        next.at(e.kind) +=
+            e.kind == "decision" || e.kind == "motor" ? c.cadence : c.sense;
+      }
+    for (auto &[name, t] : next)
+      verify(t >= second);
+    verify(c.may_revise(0, c.latest_lead) && !c.may_revise(1, c.latest_lead));
+    // Mixed demand never exceeds the normalized traction ellipse.
+    Limits l(a.ratings, m.standards);
+    for (double drive : {-1., 1.}) {
+      Body b;
+      double start = l.top / 2;
+      b.velocity[0] = start;
+      move(b, l, {std::numbers::pi / 2, 0, 0, Mode::Forward, drive});
+      double dv = (std::hypot(b.velocity[0], b.velocity[1]) - start) / l.dt;
+      double x = dv / (drive > 0 ? l.drive : l.brake);
+      double y = start * b.travel.rate / l.side;
+      verify(x * x + y * y <= 1 + 1e-10 && y > 0 && y < 1 && x * drive > 0);
+    }
+  }
+  // Boundary heights, overhead mass closure and no role override.
+  for (auto key : {"min_ft", "max_ft"}) {
+    Body b;
+    b.height = m.standards[key] * m.standards["foot_m"];
+    b.mass = 100;
+    b.arm_span = b.height;
+    b.standing_reach = b.height * 1.25;
+    build_body(b, m.standards);
+    double sum = 0;
+    for (auto &part : b.parts)
+      sum += part.mass;
+    verify(std::abs(sum - b.mass) < 1e-10);
+  }
+}
 int main(int argc, char **argv) {
   verify(argc == 3);
+  sweep(argv[1]);
   auto first = replay(argv[1], false, false);
   // Compare complete trajectories after canonicalizing iteration order.
   verify(first == replay(argv[1], true, false));

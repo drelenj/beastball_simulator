@@ -18,6 +18,11 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
 # Whitelist algebraic 0,1,2, SI time conversion, angular conversion, array
 # extents and fixed polynomial order. Keep CX1 hashes/RNG and wire code separate.
 for module in [
+    "src/core.cpp",
+    "src/main.cpp",
+    "include/cx/core.hpp",
+    "include/cx/state.hpp",
+    "python/bind.cpp",
     "src/motion.cpp",
     "src/cycle.cpp",
     "include/cx/motion.hpp",
@@ -29,6 +34,30 @@ for module in [
         for v in re.findall(
             r"(?<![\w.])(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", text
         ):
+            # CX1 serialization widths, MT state, public rating units,
+            # geometry tolerance, duration conversion and proof iteration guard.
+            if module == "src/core.cpp" and (
+                (
+                    v in ("4", "8")
+                    and any(token in line for token in ("bytes.", "k <", "8 *", "k *"))
+                )
+                or (v == "1e-7" and "legal_goal" in line)
+                or (v == "1000000" and "llround" in line)
+                or (v == "10000000" and "step <" in line)
+            ):
+                continue
+            if module == "include/cx/state.hpp" and (
+                (v == "8" and "sizeof" in line) or (v == "100" and "offence" in line)
+            ):
+                continue
+            if module == "python/bind.cpp" and (
+                (v == "32" and "rshift" in line)
+                or (
+                    v in ("624", "625")
+                    and any(t in line for t in ("tuple w", "i <", "w[", "w.size"))
+                )
+            ):
+                continue
             if "array<Tick, 4>" in line and v == "4":
                 continue
             if float(v) in {0, 1, 2, 3}:

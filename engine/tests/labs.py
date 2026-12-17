@@ -125,25 +125,27 @@ for f in [0.5, 1]:
 check("L2 stop ±5% and monotone", close(i / 1000, 0.72) and close(z[0], 8.1))
 table("brake", "fraction decel s m Py_s Py_m", records)
 records = []
+
+
+def cut(r, v, goal, follow):
+    a = trial(ag=r, initial=v)
+    for i in range(1, 9001):
+        z = step(a, d=goal, torso=(0 if i == 1 else z[6]) if follow else goal)
+        if i == 1:
+            radius = v / abs(z[9])
+        if abs(math.remainder(z[6] - goal, 2 * pi)) < 1e-10 and speed(z) >= 0.9 * v:
+            break
+    assert i < 9000
+    return i, radius, z
+
+
 for follow in (False, True):
     for r in grid:
         for f in [0.25, 0.5, 1]:
             for deg in [45, 90, 135, 180]:
                 goal = math.radians(deg)
                 v = 22.35 * f
-                a = trial(ag=r, initial=v)
-                for i in range(1, 9001):
-                    z = step(
-                        a, d=goal, torso=(0 if i == 1 else z[6]) if follow else goal
-                    )
-                    if i == 1:
-                        radius = v / abs(z[9])
-                    if (
-                        abs(math.remainder(z[6] - goal, 2 * pi)) < 1e-10
-                        and speed(z) >= 0.9 * v
-                    ):
-                        break
-                assert i < 9000
+                i, radius, z = cut(r, v, goal, follow)
                 records.append(
                     [
                         "tangent" if follow else "anticipate",
@@ -169,6 +171,35 @@ table(
 
 
 # L4 matched starting speed, follower behind, one cut then straight.
+# One-sided at the 180-degree wrap. Report discrete crossing jitter.
+near = []
+for hips, r, f, deg, _, seconds, *rest in records:
+    v = 22.35 * f
+
+    def offset(speed_delta, angle_delta):
+        return abs(
+            cut(r, v + speed_delta, math.radians(deg + angle_delta), hips == "tangent")[
+                0
+            ]
+            - round(1000 * seconds)
+        )
+
+    near.append(
+        [
+            hips,
+            r,
+            f,
+            deg,
+            max(offset(d, 0) for d in (-1e-6, 1e-6)),
+            max(offset(0, d) for d in (-1e-6, 1e-6)),
+        ]
+    )
+table(
+    "continuity", "hips agility fraction degrees speed_change_ms angle_change_ms", near
+)
+check("L3 adjacent probes within one tick", max(max(row[-2:]) for row in near) <= 1)
+
+
 def race():
     a, b = trial(0.6, 1), trial(1, 0.6)
     lead = 0
