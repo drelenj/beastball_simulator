@@ -68,3 +68,13 @@ jobs:
           cmake -S engine -B build
           cmake --build build --config ${{ matrix.build }} --target cx_air_contracts --parallel 4
           ctest --test-dir build -C ${{ matrix.build }} -R airborne -V
+  compiler-probe:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - working-directory: engine
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          python tests/msvc/probe.py
