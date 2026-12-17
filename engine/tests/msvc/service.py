@@ -63,15 +63,19 @@ def exercise(folder):
         cmd + ["/MP", "/c", f"/Fo{folder}\\", "tests/msvc/bench.cpp", *support], env=env
     )
     deps = list(folder.glob("*.obj"))
-    for opt in ["O2", "Od"]:
+    for opt in ["O2", "Od", "shipped"]:
         for test, args in [
             ("reduce", ["tests/msvc/repro.cpp"]),
             ("engine", ["/DCX_PROBE_RAW", "src/contest.cpp", *deps, "dbghelp.lib"]),
         ]:
+            if opt == "shipped":
+                if test == "reduce":
+                    continue
+                args = args[1:]  # Include the native 19.52 guard.
             sp.check_call(
                 cmd
                 + [
-                    "/" + opt,
+                    "/Od" if opt == "Od" else "/O2",
                     *args,
                     f"/Fo{folder}/test.obj",
                     f"/Fe{folder}/test.exe",
@@ -90,7 +94,7 @@ def exercise(folder):
                     hex(result.returncode),
                     flush=True,
                 )
-                if opt == "Od" or result.returncode not in (0, 0xC0000005):
+                if opt != "O2" or result.returncode not in (0, 0xC0000005):
                     result.check_returncode()
 
 

@@ -55,10 +55,18 @@ int main(int argc, char **argv) {
     t.grip = 1.4;
     t.chance = .5;
   }
+  auto b = a;
+  b.id = "B:lab";
+  b.team = "B";
+  const bool include_reach = mode == "full";
   Cycle c(17);
   auto begin = std::chrono::steady_clock::now();
   unsigned checksum = 0;
   for (int n = 0; n < 100000; n++) {
+    if (include_reach) {
+      pair[0] = h.contact(a, q, ball, 200 * ms, mat).value();
+      pair[1] = h.contact(b, q, ball, 200 * ms, mat).value();
+    }
     auto out = resolve(pair, mat, m.standards, c);
     checksum = checksum * 31 + out.holder.size() + (out.holder == pair[0].id);
   }

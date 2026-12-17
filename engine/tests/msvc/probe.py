@@ -131,3 +131,17 @@ with tempfile.TemporaryDirectory() as tmp:
             times[opt].append(float(elapsed))
     assert len(hashes) == 1
     print("CXPROBE medians", {o: statistics.median(t) for o, t in times.items()})
+
+    # Raw /O2 crashes before resolution. Time the two usable builds
+    # including both reach calculations, capture and grip resolution.
+    full = {"Od": [], "arms": []}
+    hashes.clear()
+    for i in range(10):
+        for opt in list(full)[:: 1 if i % 2 else -1]:
+            data = sp.check_output([dest / f"{opt}.exe", "full"], text=True, timeout=20)
+            digest, elapsed = data.split()
+            print("CXFULL", i, opt, digest, elapsed, flush=True)
+            hashes.add(digest)
+            full[opt].append(float(elapsed))
+    assert len(hashes) == 1
+    print("CXFULL medians", {o: statistics.median(t) for o, t in full.items()})
