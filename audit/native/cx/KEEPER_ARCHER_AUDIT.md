@@ -28,6 +28,7 @@ Protected from contact on offence in his own zone, immunities only inside it (`r
 
 ### KA-07 Keeper bodies (CHECK; owner)
 FINAL5 K10 roster: Garvian's active Keeper 10.0 ft, 243 kg; Ala's 11.41 ft, 568 kg (height normalised around 10 ft with mass ratio kept, Dec 5 ruling). A 568 kg Keeper is 2.3 times the other's mass and about 2.9 times a field player's canon 197 kg. Owner to confirm this is intended.
+**Owner ruling (16 Dec 2026):** the height range for all players is 6 ft to 12 ft, so the 11.41 ft Keeper is legal and his record stands (KEEP the K10 record). Heights outside 6–12 ft are invalid roster data. The 568 kg mass follows from the Dec 5 rule (mass ratio to height kept).
 
 ## Archer
 

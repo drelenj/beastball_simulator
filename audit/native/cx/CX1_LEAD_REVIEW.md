@@ -20,9 +20,9 @@ Concur with the classification as delivered (16 KEEP / 83 REBUILD / 9 NEW techni
 RR-05b is no longer pending: the owner answered all section 14 items on 16 Dec (CX-1 amendment 2), and rulebook 1.1 at 41608b745 already carries them.
 
 ## Items for CX-2
-1. **Deceleration rating (owner question).** The state model adds a separate `Deceleration` rating. The owner ruled on 16 Nov that braking and turning come from Agility (no Deceleration knob); on 16 Dec he ruled that ratings must allow a fast player slow to speed up and slow down and an efficient speed-changer without top end. Leave the slot unset and derive braking from Agility until the owner rules.
+1. **Deceleration rating (RULED 16 Dec 2026).** The owner ruled that Deceleration is its own rating (supersedes 16 Nov). Keep the slot; the roster needs Deceleration authored for every athlete before the locomotion lab (the K10 workbook has none).
 2. **Archer ratings.** The K10 workbook's `disruption` column predates the 27 Nov rename (the top agent is now Archery, with Disruption and Suppression as sub-agents). The adapter stores it as Disruption and leaves Archery and Suppression unset. Record the mapping as a roster-data item (KA-13); author the three separately before Archer decisions are built.
-3. **KA-07** stays an owner question (the 5 Dec ruling normalised league Keepers around 10 ft; the K10 record shows 11.41 ft and 568 kg).
+3. **KA-07 (RULED 16 Dec 2026).** Height range for all players is 6–12 ft; the 11.41 ft Keeper is legal and the record stands. Validate every roster height against 6–12 ft at load.
 4. **CX-2 order.** Concur with the proposed order: contracts and the first ideal-spec tests, then the body, locomotion and timing labs, then the throw lab and one airborne contest, then perception, beliefs, contact and open menus, then calibration, with tendencies last. Step 1 waits on the lead's ideal-spec document.
 
 ## Recommendation

@@ -42,7 +42,8 @@ Purpose: record every anatomical or motion abnormality found so that CX-1's C0 c
 - What: body heading always equals travel direction (BM-01 lines). A defender giving ground must turn his back. Locomotion limits (`c3_desired`, `core_src/match.py:1204`) act on the velocity vector only; there is no gait that faces one way and moves another.
 - CX: NEW (locomotion modes: run, backpedal, shuffle, each with its own speed and transition costs from ratings).
 
-### BM-06 Speeds scaled to Beastball, accelerations not (CONFIRMED; canon question)
+### BM-06 Speeds scaled to Beastball, accelerations not (CONFIRMED; owner rulings 16 Dec 2026)
+- **Owner ruling (16 Dec 2026, evening):** Deceleration is its own rating, independent of Acceleration and Agility (supersedes the 16 Nov ruling that braking comes from Agility). The physical set is Speed, Acceleration, Deceleration and Agility (turning), all independent and all scaled with speed.
 - What: top speed is 44.7 m/s × Speed (Nov 15 canon). Acceleration 12.5 × rating, braking 16.875 × Agility, lateral (turning) 16.25 × Agility, all m/s² with `traction_scale` 1.0 (`native/roster.py:55–64`, `native/rulebook/config.py:94`). Lateral acceleration is a constant, so turning radius = v²/a:
 
   | Agility | Lateral m/s² | Radius at 20 m/s | Radius at 40 m/s |
