@@ -25,3 +25,6 @@ Shared traction (diamond-to-ellipse by Balance), hip-mismatch speed shares, Refl
 
 ## Recommendation
 CX-2 steps 1–2 are IMPLEMENTED and TESTED, with both protocol questions settled and passing; recommend the owner ACCEPT. Next: spec part 2 (throw lab, ball, the one airborne contest).
+
+## Owner decision
+ACCEPTED by DreLen, 17 Dec 2026.
