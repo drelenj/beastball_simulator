@@ -1,8 +1,9 @@
 #include "../air/lab.hpp"
 #include <chrono>
 #define NOMINMAX
-#include <dbghelp.h>
 #include <windows.h>
+
+#include <dbghelp.h>
 
 static LONG WINAPI location(EXCEPTION_POINTERS *e) {
   auto proc = GetCurrentProcess();
