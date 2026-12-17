@@ -1,9 +1,12 @@
+#include "cx/motion.hpp"
 #include "cx/random.hpp"
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 namespace py = pybind11;
 using namespace cx;
+void bind_movement(py::module_ &);
 PYBIND11_MODULE(_cx, m) {
+  bind_movement(m);
   py::enum_<Rating>(m, "Rating")
       .value("Speed", Rating::Speed)
       .value("Acceleration", Rating::Acceleration)
@@ -66,6 +69,14 @@ PYBIND11_MODULE(_cx, m) {
       .def("random", &Random::random)
       .def("uniform", &Random::uniform)
       .def("getrandbits", &Random::bits)
+      .def("geometry",
+           [](const Match &s, size_t i) {
+             auto &b = s.roster.at(i).body;
+             return std::vector<double>{b.eye_height, b.standing_reach,
+                                        b.com_height,
+                                        b.parts[size_t(Part::Torso)].to[2],
+                                        b.parts[size_t(Part::Torso)].from[2]};
+           })
       .def("index", &Random::choice)
       .def("shuffle",
            [](Random &r, std::vector<unsigned> items) {
@@ -98,8 +109,7 @@ PYBIND11_MODULE(_cx, m) {
       });
   m.def("streams", &streams);
   py::class_<Match>(m, "Match")
-      .def(py::init(
-          [](const std::string &path) { return Match(Rules::load(path)); }))
+      .def(py::init([](const std::string &path) { return load_match(path); }))
       .def("add",
            [](Match &s, Id id, Id team, Id role,
               const std::map<Rating, double> &ratings, double height,
@@ -115,7 +125,16 @@ PYBIND11_MODULE(_cx, m) {
              a.body.arm_span = 2 * reach;
              a.body.mass = mass;
              a.body.standing_reach = standing;
+             build_body(a.body, s.standards);
              s.roster.push_back(a);
+           })
+      .def("geometry",
+           [](const Match &s, size_t i) {
+             auto &b = s.roster.at(i).body;
+             return std::vector<double>{b.eye_height, b.standing_reach,
+                                        b.com_height,
+                                        b.parts[size_t(Part::Torso)].to[2],
+                                        b.parts[size_t(Part::Torso)].from[2]};
            })
       .def("index", &Match::index_roster)
       .def("rating",
@@ -134,8 +153,11 @@ PYBIND11_MODULE(_cx, m) {
       .def("landing",
            [](const Match &s, Vec point, double speed, double el, double az,
               double dt) {
-             return landing({point, speed, el, az}, s.ball.material, dt);
+             return landing({point, speed, el, az}, s.ball.material, dt,
+                            s.standards["earth_g"]);
            })
+      .def_property_readonly("standards",
+                             [](const Match &s) { return s.standards.values; })
       .def_property_readonly("rules",
                              [](const Match &s) { return s.rules.values; });
   py::class_<Snapshot>(m, "Snapshot")

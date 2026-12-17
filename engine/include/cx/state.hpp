@@ -11,7 +11,7 @@
 namespace cx {
 static_assert(sizeof(double) == 8 && std::numeric_limits<double>::is_iec559);
 using Id = std::string;
-using Tick = std::int64_t;
+using Tick = std::int64_t; // match microseconds
 using Values = std::map<std::string, double>;
 using Vec = std::array<double, 3>;
 struct Rules {
@@ -198,6 +198,8 @@ struct Play {
   std::string outcome;
 };
 struct PublicState {
+  Values zone_seconds;
+  std::vector<Id> rule_events;
   Values opponent_frequencies; // Derived from published history only.
   std::array<int, 2> score{};
   std::array<Budget, 2> budget{};
@@ -224,6 +226,7 @@ struct Settings {
   std::optional<double> long_conversion;
 };
 struct Match {
+  Rules standards;
   Rules rules;
   Settings settings;
   Field field;
@@ -232,7 +235,7 @@ struct Match {
   std::array<Coach, 2> coaches;
   std::vector<Athlete> roster;
   std::vector<Contact> contacts;
-  explicit Match(Rules r);
+  explicit Match(Rules r, Rules standards);
   void index_roster();
 };
 } // namespace cx

@@ -1,6 +1,6 @@
 # Beastball Rulebook, version 1.1
 
-16 Dec 2026 (owner answers to the section 14 questions folded in the same day) · owner DreLen · consolidated by the lead (Claude)
+16 Dec 2026, amended 17 Dec 2026 (arrow speed) · owner DreLen · consolidated by the lead (Claude)
 
 This is the single rules source for the sport and for the compiled engine (CX). It starts from **Rulebook Draft 1.0** (14 Nov 2026, ratified in full by DreLen the same day; original PDF at `rulebook_source/Beastball_Rulebook_Draft_1.0.pdf`). Every owner ruling made since, through the pre-build audit answers of 16 Dec 2026, is folded in. Where a later ruling replaced Draft 1.0, only the later rule appears here; the change log at the end lists each change and its source.
 
@@ -245,7 +245,7 @@ A disqualified player cannot return. The team may bring a substitute on once tha
 
 ### 9.1 Platform and arrow
 - One Archer per team, on the platform behind his own goal (section 3.2).
-- Arrow speed is a fixed 250 m/s, with no cap.
+- Arrow speed is a fixed 125 m/s, with no cap (17 Dec 2026, provisional: may be recalibrated; was 250 m/s, halved with the 17 Dec scale standard).
 - The Archer may draw, aim and release on his own cycle, and may abort a draw without spending an arrow.
 
 ### 9.2 Targets
@@ -359,7 +359,7 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Missed snap / offside spot change | 5 m |
 | Toss-in clearance / ready / deadline | 3 m / 1.5 s / 4 s after ready |
 | Archer platform height / setback | 5 m / 5 m |
-| Arrow speed | 250 m/s |
+| Arrow speed | 125 m/s (provisional) |
 | Arrows per possession | 5 |
 | Freeze points per period | 5 in regulation, 3 per overtime period (carrier 2, off-ball 1) |
 | Strike band | 20–80% of body height |
@@ -413,3 +413,4 @@ None. The six questions of 16 Dec 2026 were answered the same day:
 | Line rule | Not covered | At least 4 set on the line, including the snapper | Owner, 19 Nov, 16 Dec 2026 |
 | Overtime freeze points | — | 3 per overtime period | Owner, 16 Dec 2026 |
 | Ball specification | Engine standard, unstated | Present engine default stated until the throw lab reports | Owner, 16 Dec 2026 |
+| Arrow speed | 250 m/s | 125 m/s, provisional, with the scale standard (top speed 50 mph at rating 1.0, gravity 3.44× Earth) | Owner, 17 Dec 2026 |

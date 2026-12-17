@@ -1,0 +1,15 @@
+target,verdict
+L1 50 m ±5%,PASS
+L1 T90 and D90 ±5%,PASS
+L1 progress monotone at 1 s,PASS
+L2 stop ±5% and monotone,PASS
+L3 anticipate quarter turn <1.2 s,MISS
+L3 tangent quarter turn <1.2 s,PASS
+L3 curve radius ±5%,PASS
+L4 peak lead ≥0.5 and crossover 5–25 m,PASS
+L4 fast wins 25 m,PASS
+L4 evade all six cuts at each gap ≤5 m,MISS
+L6 distances ±5% and rounded clocks,PASS
+"L5 rates and independent gaze, modes ±0.1%",PASS
+"L8 height ±3%, speed ±0.1 m/s, duration ±10 ms",PASS
+L7 712 bodies reach ±2% and eye .90–.95 H,PASS

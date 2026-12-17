@@ -1,0 +1,17 @@
+# SI unless key indicates otherwise. Source after each #. IDs refer to IDEAL_SPEC_v1 v1.1.
+lambda_v lambda_L lambda_t lambda_a = 2.170 1.370 0.631 3.438 # owner 17 Dec §1.2 rounded
+human_top human_tau human_brake human_side = 10.3 0.80 9.0 9.8 # §1.3 and lead 17 Dec
+human_react human_decision human_percept human_reflex = .17 .30 .10 .20 # §3.5
+earth_g gravity = 9.81 33.72 # §1.2 ruled rounded value
+top throw_ratio throw_max leap = 22.352 3 67.06 3 # §1.2 arrow_speed owned by section13
+tick_us = 1000 # §2.2
+foot_m min_ft max_ft = .3048 6 12 # international foot and §3.1
+drive brake lateral = 44.3 30.9 33.7 # §§3.2–3.3 rounded scaled anchors
+torso_deg gaze_deg human_torso_deg human_gaze_deg = 570 950 360 600 # §3.4
+back shuffle = .6 .5 # §3.4
+sense_ms cadence_ms response_ms reflex_ms = 63 189 107 126 # §3.5
+centre spread = .7 .4 # §3.5
+shoulder hip shoulder_width hip_width = .865 .53 .23 .18 # L7 fit median shoulder height from reach less half span net of breadth, approximate hip and breadth fractions
+eye_in_head hand_fraction = .58 .25 # L7 eye within head and hand share of shoulder-to-tip
+foot_length limb_radius = .15 .045 # L7 foot/H and simplified limb envelope/H
+head trunk arm hand leg foot = .08 .50 .044 .006 .145 .015 # L7 rounded Dempster mass fractions, leg combines thigh and shank

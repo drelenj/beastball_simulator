@@ -16,8 +16,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
       - run: python -m pip install pybind11==3.0.1 numpy==2.5.3 openpyxl==3.1.5
@@ -26,6 +26,12 @@ jobs:
           cmake --build build --config Release --parallel 2
           ctest --test-dir build -C Release --output-on-failure
           python -m engine.tests.rules
+          python -m engine.tests.standards
+          if [[ "$RUNNER_OS" == Windows ]]; then export PYTHONPATH=build/Release; else export PYTHONPATH=build; fi
+          python -m engine.tests.labs build
+          for f in trajectory.txt roster.txt gates.csv; do
+            diff --strip-trailing-cr audit/native/cx/labs/$f build/$f
+          done
       - if: runner.os == 'Linux'
         env:
           PYTHONPATH: build

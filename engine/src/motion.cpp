@@ -1,0 +1,138 @@
+#include "cx/motion.hpp"
+#include <numbers>
+namespace cx {
+constexpr double pi = std::numbers::pi, degree = pi / 180;
+double skill(const Ratings &r, Rating k) {
+  return r.value.at(size_t(k)).value();
+}
+void build_body(Body &b, const Rules &p) {
+  double h = b.height, m = b.mass, w = b.arm_span;
+  if (!(h >= p["min_ft"] * p["foot_m"] && h <= p["max_ft"] * p["foot_m"] &&
+        b.standing_reach > 0 && m > 0 &&
+        std::isfinite(m + w + b.standing_reach)))
+    throw std::invalid_argument("body dimensions");
+  // Reconcile height-based and overhead measurements with equal weight.
+  double breadth = p["shoulder_width"] * h, length = (w - breadth) / 2;
+  double shoulder = (h * p["shoulder"] + (b.standing_reach - length)) / 2,
+         hip = p["hip"] * h;
+  if (!(length > 0 && shoulder > hip && shoulder < h))
+    throw std::invalid_argument("invalid span/reach");
+  b.centre_of_mass = {};
+  auto segment = [&](Part part, Vec start, Vec end, double mass) {
+    b.parts[size_t(part)] = {start, end, {}, h * p["limb_radius"], mass * m};
+    for (int i = 0; i < 3; i++)
+      b.centre_of_mass[i] += mass * (start[i] + end[i]) / 2;
+  };
+  segment(Part::Head, {0, 0, shoulder}, {0, 0, h}, p["head"]);
+  segment(Part::Torso, {0, 0, hip}, {0, 0, shoulder}, p["trunk"]);
+  for (int i = 0; i < 2; i++) {
+    double sign = i ? 1 : -1, y = sign * breadth / 2,
+           z = shoulder + length * (1 - p["hand_fraction"]),
+           leg = sign * h * p["hip_width"] / 2;
+    segment(i ? Part::RArm : Part::LArm, {0, y, shoulder}, {0, y, z}, p["arm"]);
+    segment(i ? Part::RHand : Part::LHand, {0, y, z}, {0, y, shoulder + length},
+            p["hand"]);
+    segment(i ? Part::RLeg : Part::LLeg, {0, leg, hip}, {0, leg, 0}, p["leg"]);
+    segment(i ? Part::RFoot : Part::LFoot, {0, leg, 0},
+            {h * p["foot_length"], leg, 0}, p["foot"]);
+    b.hand_height[i] = shoulder + length;
+  }
+  b.standing_reach = b.hand_height[0];
+  b.eye_height = shoulder + (h - shoulder) * p["eye_in_head"];
+  b.com_height = b.centre_of_mass[2];
+}
+Timing timing(const Ratings &r, const Rules &p) {
+  double scale = 1 + p["spread"] * (p["centre"] - skill(r, Rating::Reaction));
+  auto tick = [](double x) { return ms * std::llround(x); };
+  return {tick(p["sense_ms"]), tick(p["cadence_ms"] * scale),
+          tick(p["response_ms"] * scale),
+          tick(p["reflex_ms"] * (1 - skill(r, Rating::Reflex)))};
+}
+Limits::Limits(const Ratings &r, const Rules &p)
+    : dt(p["tick_us"] / second), top(p["top"] * skill(r, Rating::Speed)),
+      drive(p["drive"] * skill(r, Rating::Acceleration)),
+      brake(p["brake"] * skill(r, Rating::Deceleration)),
+      side(p["lateral"] * skill(r, Rating::Agility)),
+      torso(p["torso_deg"] * degree * skill(r, Rating::Agility)),
+      gaze(p["gaze_deg"] * degree), back(p["back"]), shuffle(p["shuffle"]),
+      balance(skill(r, Rating::Balance)), gravity(p["gravity"]),
+      leap(p["leap"] * skill(r, Rating::Jump)) {}
+static double wrap(double x) {
+  return x - 2 * pi * std::floor((x + pi) / (2 * pi));
+}
+// Fixed evaluation order for cross-platform bit reproducibility.
+static double sine(double x) {
+  x = wrap(x);
+  if (x > pi / 2)
+    x = pi - x;
+  if (x < -pi / 2)
+    x = -pi - x;
+  double term = x, sum = x;
+  for (int n = 2; n <= 22; n += 2) {
+    term *= -x * x / (n * (n + 1));
+    sum += term;
+  }
+  return sum;
+}
+static void turn(Heading &h, double goal, double limit, double dt) {
+  double delta = std::clamp(wrap(goal - h.angle), -limit * dt, limit * dt);
+  h.rate = delta / dt;
+  h.angle = wrap(h.angle + delta);
+}
+void move(Body &b, const Limits &l, Command c) {
+  double dt = l.dt;
+  turn(b.torso, c.torso, l.torso, dt);
+  turn(b.gaze, c.gaze, l.gaze, dt);
+  auto &v = b.velocity;
+  if (b.jump == Jump::Landing)
+    b.jump = Jump::Grounded;
+  if (b.jump == Jump::Grounded && c.jump && l.leap > 0) {
+    b.jump = Jump::Takeoff;
+    v[2] = std::sqrt(2 * l.gravity * l.leap);
+  }
+  if (b.jump != Jump::Grounded) {
+    if (b.position[2] > 0)
+      b.jump = Jump::Airborne;
+    b.position[2] += v[2] * dt - l.gravity * dt * dt / 2;
+    v[2] -= l.gravity * dt;
+    if (b.position[2] <= 0) {
+      v[2] = 0;
+      b.position[2] = 0;
+      b.jump = Jump::Landing;
+    }
+    for (int i = 0; i < 2; i++) {
+      b.position[i] += v[i] * dt;
+      b.hand_height[i] = b.standing_reach + b.position[2];
+    }
+    return;
+  }
+  double speed = std::sqrt(v[0] * v[0] + v[1] * v[1]);
+  double hip = std::abs(wrap(b.travel.angle - b.torso.angle));
+  double fraction = hip < pi / 2 ? 1 - (1 - l.shuffle) * hip / (pi / 2)
+                                 : l.shuffle + (l.back - l.shuffle) *
+                                                   (hip - pi / 2) / (pi / 2);
+  double cap = l.top * std::min(fraction, c.mode == Mode::Forward ? 1.
+                                          : c.mode == Mode::Back  ? l.back
+                                                                  : l.shuffle);
+  double request = std::clamp(c.drive, -1., 1.);
+  double a = request < 0   ? request * l.brake
+             : speed > cap ? -std::min(l.brake, (speed - cap) / dt)
+             : cap > 0     ? request * l.drive * (1 - speed / cap)
+                           : 0;
+  // L1 to L2 traction envelope. Balance changes combined effort only.
+  double rate = speed > 0 ? l.side / speed : l.torso;
+  double y = rate > 0
+                 ? std::min(1., std::abs(wrap(c.direction - b.travel.angle)) /
+                                    (dt * rate))
+                 : 0;
+  double x = a > 0 ? a / l.drive : a < 0 ? -a / l.brake : 0;
+  double norm = std::max(1., (1 - l.balance) * (x + y) +
+                                 l.balance * std::sqrt(x * x + y * y));
+  turn(b.travel, c.direction, rate * y / norm, dt);
+  double u = std::max(0., speed + dt * a / norm);
+  Vec next = {u * sine(pi / 2 + b.travel.angle), u * sine(b.travel.angle), 0};
+  for (int i = 0; i < 2; i++)
+    b.position[i] += (v[i] + next[i]) * dt / 2;
+  v = next;
+}
+} // namespace cx

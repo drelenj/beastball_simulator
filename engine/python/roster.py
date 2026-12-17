@@ -59,3 +59,53 @@ def import_k10(match, teams):
             expected.append(ratings)
     match.index()
     return expected
+
+
+def import_v05(match, book):
+    """Workbook already provides SI. Do not re-round or derive any skills."""
+    import openpyxl
+
+    wb = openpyxl.load_workbook(book, read_only=True, data_only=True)
+    try:
+        rows = wb["All 712 Players"].values
+        fields = next(rows)
+        aliases = {
+            "Jump": "Jumping",
+            "BowAccuracy": "Archery Accuracy",
+            "InAirPursuit": "In Air Ball Pursuit",
+            "StiffArm": "Stiff Arm",
+        }
+        cols = {
+            name.replace(" ", ""): i
+            for i, value in enumerate(fields)
+            if value.endswith(" (rating)")
+            for name in [value.split(" (")[0]]
+        }
+        names = {
+            code: cols[aliases.get(name, name).replace(" ", "")]
+            for name, code in Rating.__members__.items()
+            if name not in ("Injury", "Archery", "Suppression")
+        }
+        for row in rows:
+
+            def get(name):
+                return row[fields.index(name)]
+
+            values = {
+                code: row[i] / 100 for code, i in names.items() if row[i] is not None
+            }
+            team = get("Franchise")
+            uid = team + ":" + get("Player ID")
+            match.add(
+                uid,
+                team,
+                get("Position"),
+                values,
+                get("Height (m)"),
+                get("Arm span (m)") / 2,
+                get("Standing reach (m)"),
+                get("Mass (kg)"),
+            )
+            yield uid, row, values
+    finally:
+        wb.close()

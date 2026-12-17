@@ -1,0 +1,28 @@
+id,given,expected,status
+5-01,Carry goal,7,pending
+5-02,Close throw,2,pending
+5-03,Mid throw,3,pending
+5-04,Deep throw,4,pending
+5-05,Half goal,1,pending
+5-06,Full-goal award,3,pending
+5-07,Own goal,2,pending
+12-01,Play clock expires,Turnover: scrimmage at the spot or the other team's own 40 m line,pending
+12-02,Third grounding tackle,"Turnover, as above",pending
+12-03,Missed snap,"Count +1, spot 5 m back",pending
+12-04,Offence offside,"Count +1, spot 5 m back (procedural)",pending
+12-05,Defence offside,"Count −1, spot 5 m forward; no half goal at 0 (procedural)",pending
+12-06,Offence minor,Count +1 (turnover at 3),pending
+12-07,Defence minor,"Count −1; at 0, half goal (P1–3) or full-goal award (P4, OT)",pending
+12-08,Kicking,Minor,pending
+12-09,Attacker 5 s in the zone he attacks,Turnover at the other team's 20 m line,pending
+12-10,Defender unmarked 5 s in his own zone,Defence minor,pending
+12-11,Ball 5 s in the possessing team's own zone,"Turnover, centre-line contact scrimmage",pending
+12-12,Zone return,"Turnover, centre-line contact scrimmage",pending
+12-13,Off-ball contact outside the band; non-carrier hold,Minor,pending
+12-14,Delay of game,"Warning, then minor",pending
+12-15,Too many players,Minor,pending
+12-16,Illegal arrow,"Arrow spent and nullified, minor",pending
+12-17,"Head or neck contact (intentional), off-ball trip or tackle, contact after the whistle, contact on an immune Keeper or in the thaw buffer",Major: 120 s exclusion; second major is DQ,pending
+12-18,Fourth minor by a player,60 s exclusion,pending
+12-19,Fifth minor by a player,DQ,pending
+12-20,Toss not thrown within 4 s of ready,"Toss timeout: ball to the other team at its own 40 m line or the spot, whichever is closer to its attack goal",pending

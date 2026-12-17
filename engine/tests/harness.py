@@ -175,7 +175,7 @@ def spec():
             keys = ("thaw_ms", "immunity_end_ms")
             thaw = row["hit"] + round(cx.rules["freeze_s"] * 1000)
             gold = (thaw, thaw + round(cx.rules["immunity_s"] * 1000))
-            result = cx.freeze(row["hit"])
+            result = [t / 1000 for t in cx.freeze(row["hit"] * 1000)]
             previous = native_freeze(port, row["hit"])
         elif row["kind"] == "landing":
             keys = ("x", "y", "z")

@@ -9,7 +9,7 @@
 int main(int argc, char **argv) {
   using namespace cx;
   CHECK(argc == 2);
-  Match m(Rules::load(argv[1]));
+  auto m = load_match(argv[1]);
   CHECK(m.rules.values.size() > 60);
   CHECK(m.field.goal_point(0, 0, m.field.goal_radius));
   CHECK(!m.field.goal_point(m.field.goal_depth, 0, 1));

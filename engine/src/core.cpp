@@ -1,5 +1,6 @@
 #include "cx/core.hpp"
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <utility>
@@ -10,6 +11,7 @@ Rules Rules::load(const std::string &path) {
     throw std::runtime_error("missing rules");
   Rules r;
   for (std::string line; std::getline(input, line);) {
+    line = line.substr(0, line.find('#'));
     if (line.empty() || line.front() == '#')
       continue;
     auto at = line.find('=');
@@ -28,8 +30,14 @@ Rules Rules::load(const std::string &path) {
   }
   return r;
 }
-Match::Match(Rules r)
-    : rules(std::move(r)),
+Match load_match(const std::string &p) {
+  return Match(
+      Rules::load(p),
+      Rules::load((std::filesystem::path(p).parent_path() / "physical-v1.txt")
+                      .string()));
+}
+Match::Match(Rules r, Rules params)
+    : standards(std::move(params)), rules(std::move(r)),
       field{rules["length"],          rules["width"],
             rules["goal_radius"],     rules["goal_depth"],
             rules["zone_radius"],     rules["platform_height"],
@@ -100,18 +108,18 @@ bool goal(const Field &f, double y, double z, double radius) {
          std::hypot(y - f.width / 2, z) + radius <= f.goal_radius + eps;
 }
 std::array<Tick, 2> freeze(const Rules &r, Tick hit) {
-  Tick end = hit + std::llround(1000 * r["freeze_s"]);
-  return {end, end + std::llround(1000 * r["immunity_s"])};
+  Tick end = hit + std::llround(1000000 * r["freeze_s"]);
+  return {end, end + std::llround(1000000 * r["immunity_s"])};
 }
 // Isolated proof only. Midpoint integration to the first surface crossing.
-Vec landing(const Throw &t, const Material &m, double dt) {
+Vec landing(const Throw &t, const Material &m, double dt, double gravity) {
   Vec x = t.release;
   double planar = t.speed * std::cos(t.elevation);
   Vec v{planar * std::cos(t.azimuth), planar * std::sin(t.azimuth),
         t.speed * std::sin(t.elevation)};
   auto acceleration = [&](Vec w) {
     double k = -m.drag * std::hypot(w[0], w[1], w[2]);
-    return Vec{k * w[0], k * w[1], k * w[2] - 9.81};
+    return Vec{k * w[0], k * w[1], k * w[2] - gravity};
   };
   if (!(dt > 0 && x[2] > m.diameter / 2))
     throw std::domain_error("initial state");
