@@ -1,6 +1,6 @@
 """Frozen scenarios for CX-2. Drive the same C++ integration in every trial."""
 
-import csv, math, sys, statistics, json, hashlib, struct
+import csv, math, sys, statistics, hashlib, struct
 from pathlib import Path
 import _cx
 from _cx import Rating as R
@@ -23,7 +23,7 @@ def check(name, ok):
 
 
 def table(name, header, rows):
-    with (out / (name + ".csv")).open("w", newline="") as f:
+    with (out / (name + ".csv")).open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(header.split())
         w.writerows(rows)

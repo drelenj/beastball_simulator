@@ -2,6 +2,8 @@ name: CX foundation
 on:
   push:
     branches: ['codex/cx-**']
+env:
+  PYTHONUTF8: "1"
 permissions:
   contents: read
 jobs:
