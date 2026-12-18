@@ -24,3 +24,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6b` @ d5701f4c · spec part 3c
 
 ## Owner question raised
 Does illegal head contact apply between teammates? (Rulebook 8.3a says "another player".)
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026 ("I accept all the cx-6 series").

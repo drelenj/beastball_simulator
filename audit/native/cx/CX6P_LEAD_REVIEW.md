@@ -24,3 +24,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6p` @ f04fa0b5 · spec part 3c
 
 ## Whole-match picture
 Perception and contact 13–21 µs per tick; decisions about 27 µs per live ms (carrier dominant). Projected match roughly 100 s, about 2.5× faster than Python; the 25 s gate needs the carrier fix, cheap dead time and adaptive stepping.
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026 ("I accept all the cx-6 series").

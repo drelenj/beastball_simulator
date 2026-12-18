@@ -19,3 +19,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6q` @ 790caab0 · no spec chan
 - Returns per round are falling (21.6× in CX-6P, 1.6× in CX-6Q); the remainder (about 2 ms) is trajectory construction and valuation spread over the whole search.
 - The fixtures have stub defenders and short plays. CX-6B changes what carriers face, and CX-7 gives whole matches whose real distribution of carrier situations is what the budget must be met on. Optimising against fixtures risks optimising the wrong cases.
 - Projection now: decisions about 39 s per match plus perception and contact about 36 s, roughly 75 s per match, about 3.3× faster than Python. The 25 s gate is still the requirement; the performance block after CX-7 (dead-ball handling, adaptive stepping, carrier search batching as Codex proposes) is where it gets met, measured on whole matches.
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026 ("I accept all the cx-6 series").

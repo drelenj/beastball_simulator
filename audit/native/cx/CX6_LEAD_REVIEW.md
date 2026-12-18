@@ -25,3 +25,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6` @ 8b8f2c4e · spec part 3c 
 
 ## Next
 CX-6P: flight tables and closed-form races; reuse across consecutive decisions; conditional calibration per spec v1.1; first-touch, arrival and hand-readiness decomposition; tackle grid. Then CX-6B (defence).
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026 ("I accept all the cx-6 series").
