@@ -25,16 +25,20 @@ inline double rad(double x) {
 inline double fraction(double x) { return std::clamp(x, 0., 1.); }
 inline bool called(const AthleteView &v, const Id &id, Meaning kind,
                    const League &l) {
+  // Each threatened path can query several signal kinds for every
+  // track. Resolve the actor's hearing window once per lookup and
+  // ignore unrelated words before touching variable-length IDs.
+  auto span =
+      ms * std::llround(
+               l.c.period *
+               (1 + l.c.spread * (l.c.centre -
+                                  skill(v.self.ratings, Rating::Reaction)))) +
+      Tick(l.c.say_ms) * ms;
   for (auto i = v.board.heard.rbegin(); i != v.board.heard.rend(); ++i) {
-    if (v.clocks.now - i->arrival >
-        ms * std::llround(
-                 l.c.period *
-                 (1 + l.c.spread * (l.c.centre -
-                                    skill(v.self.ratings, Rating::Reaction)))) +
-            Tick(l.c.say_ms) * ms)
+    if (v.clocks.now - i->arrival > span)
       break;
-    if (i->sender == id && i->team == v.team &&
-        i->probability[size_t(kind)] == 1)
+    if (i->probability[size_t(kind)] == 1 && i->sender == id &&
+        i->team == v.team)
       return true;
   }
   return false;
@@ -43,8 +47,8 @@ double decay(double);
 Racer racer(const prism::Motion &, const prism::Knowledge &);
 inline const prism::Word *incoming(const AthleteView &v, const Id &id) {
   for (auto i = v.board.heard.rbegin(); i != v.board.heard.rend(); ++i)
-    if (i->subject == id && i->team == v.team &&
-        i->probability[size_t(Meaning::Pass)] == 1)
+    if (i->probability[size_t(Meaning::Pass)] == 1 && i->subject == id &&
+        i->team == v.team)
       return i->meet > v.clocks.now ? &*i : nullptr;
   return nullptr;
 }

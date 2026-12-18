@@ -18,8 +18,20 @@ def summarize(path):
             w.writerow(header.split())
             w.writerows(data)
 
-    # Held-out physics comparisons. Keep the original 32 per lane
-    # alongside the equal-sized independent 512 vs 512 experiment.
+    # Held-out physics comparisons. The 32 and 512 observations are
+    # unchanged. Report the original 512 forecast prefix for every
+    # outcome beside the refined estimate using all 8192 draws.
+    lanes = [r for r in rows("conditional") if int(r["n"])==512]
+    prefix = []
+    for label in sorted({r["type"] for r in lanes}):
+        group = [r for r in lanes if r["type"]==label]
+        probs = [float(r["p512"]) for r in group]
+        n = len(group)*512
+        se = math.sqrt(sum(p*(1-p)*512 for p in probs))/n
+        y = sum(int(r["actual"]) for r in group)/n
+        gap = abs(mean(probs)-y)
+        prefix.append([label,n,mean(probs),y,gap,se,"PASS" if gap<=2*se else "MISS"])
+    write("prefix", "outcome n forecast observed abs_gap se result",prefix)
     held = list(csv.DictReader(Path("audit/native/cx/decisions/perf/holdout.csv").open()))
     conditional = []
     bins = []

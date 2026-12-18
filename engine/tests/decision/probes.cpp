@@ -90,7 +90,7 @@ size_t number(const Menu &m, Family f) {
 // No actual ball trajectory or contest output enters this estimator.
 using Lane = std::array<double, 9>;
 Lane imposed(const Scene &s, const Option &o, const Athlete &receiver,
-             const Athlete &defender, int sequence) {
+             const Athlete &defender, int sequence, Lane &prefix) {
   auto &l = s.l;
   Handling hands{l.p};
   struct Target {
@@ -108,7 +108,9 @@ Lane imposed(const Scene &s, const Option &o, const Athlete &receiver,
   };
   std::array targets{prep(receiver), prep(defender)};
   Lane mean{};
-  constexpr int n = 512;
+  // Give the forecast one quarter the simulation SE of the 512
+  // independent observed trials. Preserve the original prefix in each row.
+  constexpr int n = 16 * 512;
   Cycle sample(1000000 + sequence);
   auto &aim = sample.stream("forecast.aim", s.a.id);
   auto &pace = sample.stream("forecast.touch", s.a.id);
@@ -159,6 +161,9 @@ Lane imposed(const Scene &s, const Option &o, const Athlete &receiver,
     row[2] = 1 - row[0] - row[1] - row[3];
     for (size_t i = 0; i < row.size(); i++)
       mean[i] += row[i] / n;
+    if (j == 511)
+      for (size_t i = 0; i < row.size(); ++i)
+        prefix[i] = mean[i] * 16;
   }
   return mean;
 }
@@ -175,7 +180,8 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
   defender.body.position = s.mem.tracks.at(defender.id).position;
   receiver.body.pose = defender.body.pose = Pose::Empty;
   receiver.body.torso.angle = defender.body.torso.angle = -std::numbers::pi / 2;
-  auto predicted = imposed(s, o, receiver, defender, sequence);
+  Lane prefix{};
+  auto predicted = imposed(s, o, receiver, defender, sequence, prefix);
   constexpr std::array names{"catch",
                              "intercept",
                              "drop",
@@ -251,7 +257,7 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
       totals[k] += observed[k];
       if (i == 32 || i == 512)
         conditional.row(names[k], sequence, range, int(o.arc), i, predicted[k],
-                        totals[k]);
+                        totals[k], prefix[k]);
     }
     if (i > 32)
       continue;
@@ -266,7 +272,8 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
 }
 void audit(Match &m, const League &l, const Path &out) {
   int sequence = 0;
-  CSV conditional(out / "conditional.csv", "type,cell,metres,arc,n,p,actual");
+  CSV conditional(out / "conditional.csv",
+                  "type,cell,metres,arc,n,p,actual,p512");
   CSV cases(out / "replay.csv", "metres,arc,seed,p_catch,p_intercept,p_drop,p_"
                                 "boundary,catch,intercept,drop,boundary");
   CSV gates(out / "boundary.csv",

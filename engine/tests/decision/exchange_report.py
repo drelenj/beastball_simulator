@@ -76,12 +76,12 @@ def evidence(p, label, tables, misses):
 
 
 if __name__=='__main__':
-    before,step,warning,initial,final,out=map(Path,sys.argv[1:])
+    before,step,warning,initial,single,final,out=map(Path,sys.argv[1:])
     out.mkdir(parents=True,exist_ok=True)
     tables=defaultdict(list)
     misses={x['seed'] for x in rows(out.parent/'cx6d','shot_audit') if x['sample']=='combined'
             and x['stage']=='forecast_or_target' and x['reachable']=='1'}
-    for directory,label in zip((before,step,warning,final),('baseline','rise','warning','combined')):
+    for directory,label in zip((before,step,warning,single,final),('baseline','rise','warning','single','combined')):
         evidence(directory,label,tables,misses)
     for p,label in [(initial,'before_continuation'),(final,'combined')]:
         pass_grid(rows(p,'P1'),label,tables)

@@ -18,6 +18,7 @@ void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
+void audit(Match &, const League &, const Path &);
 void passing_lab(const Match &, const League &, const Path &);
 void keeper_lab(const Match &, const League &, const Path &);
 struct Stats {
@@ -789,6 +790,11 @@ int main(int argc, char **argv) {
     pairs = std::make_unique<CSV>(out / "pairs.csv",
                                   "lab,seed,instant,actor,actions,same,missing,"
                                   "gap,exact,fast,n_ref,n_fast,trials");
+  }
+  if (argc >= 5 && Id(argv[4]) == "lanes") {
+    lab_id = "D1";
+    audit(m, league, out);
+    return 0;
   }
   if (argc < 5 || Id(argv[4]) == "p1") {
     passing_lab(m, league, out);
