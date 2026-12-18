@@ -104,7 +104,7 @@ void move(Body &b, const Limits &l, Command c) {
     for (int i = 0; i < 2; i++)
       b.position[i] += t * v[i];
     b.dive_tilt =
-        std::min(1., b.dive_tilt + t * (l.gravity * t / 2 - v[2]) / fall);
+        std::clamp(b.dive_tilt + t * (l.gravity * t / 2 - v[2]) / fall, 0., 1.);
     v[2] -= l.gravity * t;
     b.jump = Jump::Airborne;
     if (t < dt || b.dive_tilt >= 1) {

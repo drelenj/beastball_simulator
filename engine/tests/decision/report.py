@@ -53,6 +53,17 @@ def summarize(path):
     header="type trials_per_cell n p y abs_gap se"
     write("controlled",header+" verdict worst_bin worst_gap",conditional)
     write("controlled_bins",header+" bin",bins)
+    body = rows("body_calibration")
+    total = sum(int(r["n"]) for r in body)
+    p, y = (sum(float(r[k])*int(r["n"]) for r in body)/total for k in ("p", "observed"))
+    se = math.sqrt(sum(float(r["p"])*(1-float(r["p"]))*int(r["n"]) for r in body))/total
+    write("body_summary","n forecast observed se abs_z worst_cell_abs_z",
+          [[total,p,y,se,abs(y-p)/se,max(abs(float(r["z"])) for r in body)]])
+    assert abs(y-p)<=2*se, "D3 conditional body"
+    assert len(rows("B1"))==8 and len(rows("A1"))==16
+    drives = rows("drives")
+    assert all(any(int(r[k]) for r in drives) for k in ("tackle","strip","change","arrows"))
+    assert any(int(r["play"])>1 for r in drives)
     pairs=rows("pairs")
     summary_pairs=[]
     for key in [*sorted(set(r["lab"] for r in pairs)), "actions", "carrier", "all"]:
@@ -157,9 +168,16 @@ def summarize(path):
     assert len(rows('quality'))==7
     assert any(int(r['spin']) for r in rows('boundary'))
     assert any(int(r['high']) for r in rows('boundary'))
-    claims = rows('claims')
-    assert sum(int(row['claimed_pursuit']) - int(row['silent_pursuit'])
-               for row in claims) < 0, 'duplicate pursuit rate'
+    # At one metre the collision-priced menu can produce no pursuits at
+    # all. Preserve that row. Test strict reduction in the approach scene
+    # as well as across both distances, and guard each against an increase.
+    change = {}
+    for name in ('claims','approach'):
+        trials = rows(name)
+        assert len(trials)==30
+        change[name]=sum(int(r['claimed_pursuit']) - int(r['silent_pursuit']) for r in trials)
+        assert change[name]<=0, name
+    assert change['approach']<0 and sum(change.values())<0, 'duplicate pursuit rate'
     risk = rows('risk')
     def conditional(sd):
         return sum(int(row['hits_if_committed']) for row in risk if float(row['sd']) == sd)
@@ -175,13 +193,13 @@ def summarize(path):
     # includes losing prices, outcome probabilities and rating draws.
     with Path('audit/native/cx/decisions/values.csv').open() as expected:
         if rows('values') != list(csv.DictReader(expected)):
-            raise SystemExit('CX-6B menu value bits changed')
+            raise SystemExit('CX-6C menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_forces','impulses.csv.distribution','head_forces.csv.distribution','shots','passes','drives']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

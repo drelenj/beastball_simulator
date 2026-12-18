@@ -97,6 +97,7 @@ struct Option {
   double perceived{}, change{};
   bool planned{};
   int variant{};
+  double collision_cost{};
   double height{}, takeoff{}, hit{}, shadow{};
   bool dive{}, jump{}, drive{}, drag{};
   air::Action contest{air::Action::Leave};
@@ -317,6 +318,8 @@ struct League {
   const air::Flight flight;
   const FlightTable table;
   bool exact{};
+  // Ablations for the matched CX-6C lab only.
+  bool solid = true, avoidance = true;
   const contact::Law law;
   const Field pitch;
   std::vector<Cell> cells;
@@ -366,6 +369,7 @@ struct Predictor {
     Mix weights{};
     std::array<Vec, size_t(Tactic::Count)> expected{};
     Tick last{-1};
+    Vec observed{}; // origin of the five one-frame intent forecasts
     Vec anchor{};
   };
   Flat<Belief> beliefs;
@@ -469,6 +473,10 @@ std::optional<Arrow> release_arrow(const League &, const Athlete &,
                                    Cycle &, bool hold);
 bool land_arrow(const League &, const Arrow &, const prism::Officials &,
                 PublicState &, Athlete &, const Id &holder, Tick now);
+double body_chance(double lateral, double height, double extent, double radius,
+                   double transverse_sd, double vertical_sd);
+Command steer(const prism::AthleteView &, const League &, const Option &,
+              Command);
 struct Motor {
   Command command{};
   Option action{};

@@ -438,6 +438,7 @@ void Predictor::observe(const AthleteView &v, const League &l) {
       for (auto &w : b.weights)
         w /= sum;
     }
+    b.observed = m.position;
     b.last = m.captured;
     b.expected = hypotheses(v, l, m, v.others.at(id), b.anchor,
                             l.c.sense_ms * ms / second, ball_cache);

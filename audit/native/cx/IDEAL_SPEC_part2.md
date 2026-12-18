@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 2: throwing, the ball, catching and the one airborne contest (CX-3)
 
-Lead: Claude · 17 Dec 2026, version 2.4 (accuracy measured by effort in the situation, owner ruling 17 Dec 2026; throwing on the move, section 2.3, with the planted throw corrected twice; T2, T5 and T9 protocols amended after the CX-3 and CX-3B reviews; handball-style spin, section 1.1, owner ruling 17 Dec 2026) · status: DESIGN COMPLETE (lead defaults; no owner questions open).
+Lead: Claude · 17 Dec 2026, version 2.5 (18 Dec: the ball collides with bodies, section 4.2, a lead spec gap found in the CX-6B review; accuracy measured by effort in the situation, owner ruling 17 Dec 2026; throwing on the move, section 2.3, with the planted throw corrected twice; T2, T5 and T9 protocols amended after the CX-3 and CX-3B reviews; handball-style spin, section 1.1, owner ruling 17 Dec 2026) · status: DESIGN COMPLETE (lead defaults; no owner questions open).
 Builds on `IDEAL_SPEC_v1.md` v1.1 (scale standard, contracts, body, movement, timing, leap) and `BEASTBALL_RULEBOOK.md` v1.1. Registers addressed: BT-01..11, BM-02..04, BM-07, BM-08, BM-09, BM-15, FN-03, FN-04, KA-02, KA-04, KA-05, PM-06 (as an input), RT-09.
 Scale (canon 17 Dec): λv 2.170, λL 1.370, λt 0.631, λa 3.438, gravity 33.72 m/s². Every number below is either canon or a human anchor scaled by these factors (marked "anchor × scale"), and lives in the physical-standards file.
 
@@ -72,9 +72,16 @@ Every interaction between athletes and a ball in the air goes through this one s
 - Jump: standing leap 3.0 m × Jump (part 1, 3.6); a running jump keeps horizontal momentum; takeoff timing is the athlete's choice.
 - **Dive (universal, BM-08):** a horizontal launch at up to 0.8 × the athlete's leap takeoff speed (11.4 m/s at Jump 1.0) in any direction, arms extended to full span. The athlete lands prone and needs 0.38 s to rise (0.6 s × λt). Keepers dive with the same law; Goalkeeping is only their decision rating.
 
+### 4.2 The ball meets a body (v2.5, 18 Dec; closes a lead spec gap)
+v2.4 defined only hand contacts inside a catch or swat attempt, so a ball could pass through a torso, a leg or a Keeper standing in the goal mouth. Every body is solid to the ball:
+- **Geometry:** the same segment capsules as contact (part 3b), for every athlete, Keepers included. The thrower's own arm is ignored until the ball has left his reach after release.
+- **Impulse:** a ball touching any segment outside a successful catch rebounds by an impulse along the contact normal with restitution 0.35 (padded uniform over muscle; human anchor 0.3–0.4, lead default) and Coulomb friction μ 0.5 on the tangential part, against the segment's velocity with the athlete's effective mass by posture (part 3b, so the body barely moves). Spin changes by the friction impulse (thin-shell I = 2/3 mr², section 1.1).
+- **What it means:** a shot into a Keeper's body is blocked; a pass into a defender's chest is knocked down; a ball can still hit a hand that is not attempting anything (it bounces off like any segment). Deflections are live balls; a defender's deflection into his own goal scores for the shooter (canon 16 Nov), an offensive tip counts from that point (4, item 6).
+- **No collision through a catch:** a ball inside a capture window during a catch or trap attempt is resolved by section 3 first; only a failed attempt falls back to the failure deflection (3) and then to this law for anything else it meets.
+
 ## 5. Shots and the Keeper
 - A shot is a throw aimed at the goal with the same model (all techniques). A goal needs the whole ball inside the 3 m semicircle; bounced shots are allowed and score by release distance (rulebook 5).
-- The Keeper saves only through section 4: positioning, jumping, diving, catching or swatting, with his own body (10 ft roster default) and the same catch model.
+- The Keeper saves only through section 4: positioning, jumping, diving, catching, swatting or simply being in the way (4.2), with his own body (10 ft roster default) and the same catch model.
 - **Yardstick (owner, 4 Dec 2026):** Keeper save rates of 20% and 40% are the reference band. Part 2 reports the save map (shot speed × placement × distance × Keeper ratings); part 4 calibrates whole-match rates against it.
 
 ## 6. Labs (CX-3) and their acceptance

@@ -884,6 +884,10 @@ static void defence_lab(Match &m, const League &l, const Path &out) {
       sweep.row(velocity, sd, 64, hits, risk, conditional);
       sweep.out.flush();
     }
+  // Preserve the engaged one-metre condition. Also test pursuit at
+  // ordinary D10 line separation, before the pair are in contact.
+  CSV approach(out / "approach.csv",
+               "side,others,rating,n,silent_pursuit,claimed_pursuit");
   CSV claims(out / "claims.csv",
              "side,others,rating,n,silent_pursuit,claimed_pursuit");
   CSV table(out / "defence.csv", "side,others,comm,options,chase,zone,claim,"
@@ -946,16 +950,23 @@ static void defence_lab(Match &m, const League &l, const Path &out) {
                   zone.score.value, menu.send ? int(menu.send->meaning) : -1,
                   int(menu.choice.family), high, low, strips, sheds);
       }
-      for (double r : {.4, .7, .9, .99, 1.}) {
-        s.a.ratings.set(Rating::Defending, r);
-        s.a.ratings.set(Rating::ZoneCoverage, r);
-        int count[2]{};
-        for (int seed = 1; seed <= 256; seed++)
-          for (int enabled : {0, 1}) {
-            s.f.silent = !enabled;
-            count[enabled] += s.pick(seed).choice.family == Family::Chase;
-          }
-        claims.row(side, n, r, 256, count[0], count[1]);
+      for (bool separated : {false, true}) {
+        if (separated) {
+          s.f.engaged = false;
+          s.a.body.position[0] = 41 - 6;
+        }
+        for (double r : {.4, .7, .9, .99, 1.}) {
+          s.a.ratings.set(Rating::Defending, r);
+          s.a.ratings.set(Rating::ZoneCoverage, r);
+          int count[2]{};
+          for (int seed = 1; seed <= 256; seed++)
+            for (int enabled : {0, 1}) {
+              s.f.silent = !enabled;
+              count[enabled] += s.pick(seed).choice.family == Family::Chase;
+            }
+          (separated ? approach : claims)
+              .row(side, n, r, 256, count[0], count[1]);
+        }
       }
     }
 }
@@ -1179,7 +1190,14 @@ static void signal_test(Match &m, const League &l) {
                            before[size_t(prism::Meaning::Claim)],
         "opponent motion evidence");
 }
+} // namespace labs6
+#include "surface.hpp"
+namespace labs6 {
 void probes(Match m, const League &l, const Path &out) {
+  lab_id = "B1";
+  surface_lab(m, l, out);
+  lab_id = "A1";
+  crossing_lab(m, l, out);
   lab_id = "D11";
   defence_lab(m, l, out);
   signal_test(m, l);

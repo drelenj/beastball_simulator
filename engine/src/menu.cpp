@@ -972,6 +972,8 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   }
   for (auto &r : s.menu.failures)
     remember(r);
+  if (league.avoidance && f.role != "Archer")
+    s.price_paths();
   rank(v, f, s.menu, s.limits, s.timing_self.cadence);
   return s.menu;
 }

@@ -140,6 +140,7 @@ class Window {
   std::optional<Tick> previous;
 
 public:
+  bool pending() const {return !candidates.empty();}
   std::optional<Outcome> sample(Tick, std::span<const Touch>, const Material &,
                                 const Rules &, Cycle &,
                                 bool final_frame = false);

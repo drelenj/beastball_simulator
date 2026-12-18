@@ -151,6 +151,12 @@ struct Impact {
   double impulse{}, reaction_a{}, reaction_b{}, mass_a{}, mass_b{};
   Vec dv_a{}, dv_b{};
 };
+double effective(const Law &,const Player &,const Capsule &,Vec);
+struct PairImpulse {
+  size_t i,j;
+  Touch contact;
+  Impact impact;
+};
 Impact impact(const Law &, const Player &, const Player &, const Touch &);
 struct Effort {
   double request, applied;
@@ -186,6 +192,7 @@ struct Event {
   Vec spot;
   std::vector<Id> credit{};
   int tackle_count{};
+  bool initiated{};
 };
 struct HeadHistory {
   struct Sample {
@@ -295,6 +302,8 @@ public:
   int tackles{};
   bool turnover{}, live{true}, hold_clear{true};
   Stage *profile{};
+  std::vector<PairImpulse>* head_diagnostic{};
+  std::vector<PairImpulse>* diagnostic{}; // optional live observer, one resolved impulse per pair
   struct ContactPoint {
     size_t first, second;
     Site source, destination;

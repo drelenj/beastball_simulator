@@ -309,6 +309,55 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       c.account(op, hazard, grip, position);
     }
   }
+  // Residual body contact conditional on surviving the active hand windows.
+  // Project the nearest horizontal meeting on each ballistic leg. Resolve
+  // transverse miss and height separately at the resulting flight time.
+  if (l.solid) {
+    for (auto &op : people) {
+      if (!survival)
+        break;
+      if (&op == t)
+        continue;
+      double hazard = 0, from = 0;
+      State start = d.ball();
+      Vec at{};
+      for (size_t leg = 0; leg <= hits.size(); leg++) {
+        double length = (leg == hits.size() ? o.flight : hits[leg].time) - from;
+        if (length <= 0)
+          break;
+        auto x = leg == hits.size() ? end.p : hits[leg].before.p;
+        auto centre = add(op.run.pos, scale(op.run.velocity, elapsed + from));
+        auto delta =
+            horizontal(sub(sub(x, start.p), scale(op.run.velocity, length)));
+        double f =
+            dot(delta, delta)
+                ? fraction(dot(sub(centre, start.p), delta) / dot(delta, delta))
+                : 0;
+        double time = length * f, age = elapsed + from + time;
+        auto ball = l.flight.free(start, time);
+        auto body = add(centre, scale(op.run.velocity, time));
+        double radius =
+            op.build[0] * l.c.limb_radius + l.flight.material.diameter / 2;
+        double sd =
+            quadrature(quadrature(op.variance, op.run.uncertainty * age),
+                       quadrature(grow * age * age / 2,
+                                  deviation * (from + time) / o.flight));
+        double z = quadrature(l.c.reach_error * op.build[0],
+                              deviation * (from + time) / o.flight);
+        double q = silhouette(l, distance(ball.p, body), ball.p[2] - body[2],
+                              op.build[0], op.build[1], radius, sd, z);
+        if (q > hazard) {
+          hazard = q;
+          at = ball.p;
+        }
+        if (leg < hits.size()) {
+          from = hits[leg].time;
+          start = hits[leg].after;
+        }
+      }
+      c.account(op, hazard, 0, at);
+    }
+  }
   auto loose = [&](Vec x) {
     return l.at(x, self.attack, count, clock - total, Phase::Live, Side::Loose,
                 1 - near);

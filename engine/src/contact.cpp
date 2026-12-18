@@ -384,7 +384,6 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
   d.base = add(d.base, shift);
   d.step_target = add(d.step_target, shift);
 }
-namespace {
 // Project a segment's remaining body mass onto the strike normal.
 // Model the uncoupled portion as recoil at the striking segment.
 double effective(const Law &l, const Player &p, const Capsule &s, Vec n) {
@@ -396,7 +395,6 @@ double effective(const Law &l, const Player &p, const Capsule &s, Vec n) {
              ? mass * (1 + l.truck * skill(p.a.ratings, Rating::Truck))
              : mass;
 }
-} // namespace
 Impact impact(const Law &l, const Player &a, const Player &b, const Touch &t) {
   Vec n = t.normal;
   double ma = effective(l, a, t.a, n), mb = effective(l, b, t.b, n);

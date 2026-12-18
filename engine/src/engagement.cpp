@@ -155,8 +155,11 @@ void Arena::witness(size_t i, size_t j, const Touch &t, double force, Tick now,
 void Arena::head(size_t i, size_t j, size_t x, size_t y, const Touch &t,
                  double f, Tick now) {
   bool foul = motion.paths[i].initiated(x, motion.paths[j], y);
-  witness(i, j, t, f, now, foul ? Finding::Flagrant : Finding::NoCall,
+  witness(i, j, t, f, now,
+          foul && players[i].a.team != players[j].a.team ? Finding::Flagrant
+                                                         : Finding::NoCall,
           "head contact", "8.3a");
+  events.back().initiated = foul;
 }
 void Arena::lose(size_t i, size_t j, const Touch &t, double force, Tick now) {
   auto &b = players[j];
@@ -344,8 +347,10 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     if (prev[idx])
       return;
     auto time = profile ? Stage::Clock::now() : Stage::Clock::time_point{};
-    head(i, j, x, y, t, impact(law, players[i], players[j], t).impulse / law.dt,
-         now);
+    auto q = impact(law, players[i], players[j], t);
+    if (head_diagnostic)
+      head_diagnostic->push_back({i, j, t, q});
+    head(i, j, x, y, t, q.impulse / law.dt, now);
     if (profile) {
       profile->verdict += Stage::Clock::now() - time;
       ++profile->rays;
@@ -439,6 +444,8 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     if (profile)
       ++profile->contacts;
     auto q = impact(law, a, b, t);
+    if (diagnostic)
+      diagnostic->push_back({i, j, t, q});
     a.delta = add(a.delta, q.dv_a);
     b.delta = add(b.delta, q.dv_b);
     a.d.spent += q.reaction_a / law.dt;

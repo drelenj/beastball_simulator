@@ -170,6 +170,11 @@ struct Workspace {
 
   Menu menu;
   std::vector<TrackView> people;
+  struct PathPrice {
+    Option *action;
+    Vec velocity;
+  };
+  std::vector<PathPrice> moving;
   std::vector<Look> points;
   std::vector<Id> symbols;
   std::vector<Impact> hits;
@@ -185,6 +190,7 @@ struct Workspace {
     menu.actions.reserve(
         (n * 3 + size_t(l.c.aperture_cols * l.c.aperture_rows)) * 2 *
         size_t(l.c.fan_count) * 2);
+    moving.reserve(menu.actions.capacity());
     menu.signals.reserve(n * 3);
     menu.failures.reserve(menu.actions.capacity());
     times.resize(n * 2);
@@ -194,6 +200,8 @@ struct Workspace {
     hits.reserve(std::numeric_limits<double>::digits);
   }
 };
+double silhouette(const League &, double lateral, double z, double height,
+                  double reach, double radius, double sx, double sz);
 struct Search {
   const League &l;
   const Rules &p;
@@ -220,6 +228,7 @@ struct Search {
   double risk(Vec, double) const;
   const TrackView *nearest(Vec, bool teammate = false) const;
   void fail(const Id &, Arc, const char *);
+  void price_paths();
   void ground();
   void support();
   void signals();

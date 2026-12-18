@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 3c: decisions (CX-6, CX-6B)
 
-Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; Archer ratings ruled 18 Dec, section 14; v1.1 18 Dec after CX-6 review: calibration split into conditional and marginal, section 2 and D3).
+Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; Archer ratings ruled 18 Dec, section 14; v1.1 18 Dec after CX-6 review: calibration split into conditional and marginal, section 2 and D3; v1.2 18 Dec after CX-6B review: unintended collisions priced and avoided, section 7.1).
 Builds on parts 1, 2, 3a and 3b (v1.2) and `BEASTBALL_RULEBOOK.md` (amended 18 Dec). Registers addressed: the autonomy audit's 54 findings (`audit/native/atlas/designer_audit_v1/Reviewed-findings.csv`, cited as #01–#54), FN-11, KA-02, KA-03, KA-08, KA-14, AT items that touch players, and the decision halves of parts 3a and 3b.
 Scale (canon 17 Dec): λL 1.370, λt 0.631. Every number is canon, a human anchor scaled, or a lead default (marked) in the standards file.
 
@@ -64,6 +64,11 @@ Parts 1–3b say what an athlete can perceive and what his body can do. This par
 - **Switching:** each decision re-values the menu, the current plan included. The athlete switches when the best alternative beats the current plan by more than the real cost of changing (lost speed, extra time, a broken team expectation priced as teammates' forecast error) plus a small hysteresis, 0.03 EP (lead default). No other lock.
 - **Called plays are not orders:** a called route gets the coordination benefit through teammates' narrow forecasts (section 5) and the passer's narrow belief of it; deviating is allowed whenever it pays more. A coach's discipline preference is a tendency (flat now).
 - **Abandon:** a plan whose believed value collapses (target covered, lane closed, partner frozen) is dropped at the next decision; the specific failure is remembered (section 4).
+
+### 7.1 Unintended contact (v1.2, 18 Dec)
+CX-6B's live plays had athletes running into each other, teammates included, tens of times per play (528 of 893 head-contact verdicts were between teammates). Athletes do not plan to collide unless contact is the point:
+- **Paths are priced with collision risk:** every movement option carries the believed chance of meeting another body (teammates' believed paths from plans and forecasts, opponents' from intent mixtures) times its cost (time and speed lost, fall risk from 3b, and foul risk where contact would be illegal).
+- **Motor-level avoidance:** between decisions the motor layer steers around bodies on a collision course within the next 0.3 s (lead default, about 1.5 decision cadences) inside part 1's limits, unless the athlete's intent is contact with that body (block, takedown, strip, stiff arm, truck, hit stick, contested ball). Avoidance is limited by his own perception: he avoids what he has seen.
 
 ## 8. The ball carrier (Playmaking; Passing, Finishing, Evasion)
 - **Family choice:** carry, pass, shoot, handoff, hold or protect, compared in EP (section 2). No family is forced by pressure (#09); pressure changes the believed outcomes.

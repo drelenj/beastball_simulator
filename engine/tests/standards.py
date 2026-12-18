@@ -27,7 +27,7 @@ for module in [
     "include/cx/geometry.hpp",
     "src/geometry.cpp",
     "include/cx/contact.hpp",
-    "src/contact.cpp",
+    "src/contact.cpp","src/solid.cpp","include/cx/solid.hpp","src/navigation.cpp",
     "src/head.cpp",
     "src/engagement.cpp",
     "src/sight.cpp",

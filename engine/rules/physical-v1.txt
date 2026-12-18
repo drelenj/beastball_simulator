@@ -99,6 +99,8 @@ ep_carrier_us ep_near_us ep_far_us ep_keeper_us ep_archer_us = 150 30 10 30 25 #
 arc_samples = 2 # CX6 §4 coarse stepped samples per target, release time and arc, expand until feasible
 # CX-6P numerical resolutions. Speed coordinates include both signs vertically.
 flight_grid_mps flight_grid_ms flight_grid_s = 2.5 50 7 # engineering, checked in interpolation.csv
+ball_body_e ball_body_mu = .35 .5 # CX-6C part 2 §4.2 padded uniform, lead defaults
+avoid_s = .30 # CX-6C part 3c §7.1 lead default steering horizon
 bow_draw_s bow_aim_s bow_limit_s bow_scale = 1 .8 4.5 .6 # CX-6B provisional KA-10 cycle, human seconds before lambda_t
 panel_divisor = 100 # Rule 9.3 percent to fraction
 # Fitted decision responses
