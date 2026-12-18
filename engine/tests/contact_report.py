@@ -8,6 +8,27 @@ from engine.tests.throw_labs import digest, read, table
 from native.rulebook.handoff_block import push_force_n
 
 
+def verify_balance(folder):
+    """Cross-run checks in addition to the tick-local capture tests."""
+    thresholds = defaultdict(set)
+    for row in read(folder / "balance.csv"):
+        thresholds[float(row['balance'])].add(float(row['critical_error']))
+    assert all(len(v) == 1 for v in thresholds.values())
+    ordered = [next(iter(v)) for _, v in sorted(thresholds.items())]
+    assert all(x < y for x, y in zip(ordered, ordered[1:]))
+    # Holding force and entry speed fixed, increasing either mass or
+    # Balance must not create a new fall within the exposure interval.
+    sweeps = defaultdict(list)
+    for row in read(folder / "push.csv"):
+        key = row["run_mps"], row["push_N"]
+        sweeps[key].append(tuple(float(row[field]) for field in ("mass", "balance", "falls")))
+    for key, points in sweeps.items():
+        for m, b, fall in points:
+            for other_m, other_b, other_fall in points:
+                if m >= other_m and b >= other_b:
+                    assert fall <= other_fall, (key, m, b, other_m, other_b)
+
+
 def block_report(folder):
     groups = defaultdict(list)
     line = next(line for line in Path("engine/rules/physical-v1.txt").read_text().splitlines()
@@ -60,6 +81,7 @@ def main(folder):
                 print(name, digest(path), file=f)
             gates.append((f"C{i}", names or "cost", n or "-", "PASS" if names else "REPORT"))
     table(folder, "gates", "lab tables rows result", gates)
+    verify_balance(folder)
     block_report(folder)
     comparisons(folder)
 

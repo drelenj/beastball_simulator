@@ -420,7 +420,7 @@ void Arena::groundings(Tick now) {
     if (p.d.grounded)
       continue;
     advance_balance(law, p, now);
-    auto site = ground(p);
+    auto site = p.d.falling ? landing_site(law, p.a.body) : ground(p);
     if (!site)
       continue;
     p.d.grounded = true;

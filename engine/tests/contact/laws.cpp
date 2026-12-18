@@ -144,6 +144,7 @@ void balance(Match m, const Path &out) {
           peak = std::max(peak, error);
           high = std::max(high, norm(t.a.body.velocity));
           advance_balance(l, t, now);
+          near(capture(l, t).distance, 0);
           check(!t.d.falling && error < 1e-9, "unopposed gait");
         }
         if (kind == "stop")
@@ -176,6 +177,13 @@ void balance(Match m, const Path &out) {
   p.a.body.velocity = {1, 0, 0};
   advance_balance(l, p, 0);
   check(p.d.falling, "frozen topple");
+  for (int i = 0; i <= 1000; i++) {
+    auto &b = p.a.body;
+    b.dive_tilt = i / 1000.;
+    b.dive_axis = direction(i * .1, 0);
+    p.refresh(l);
+    check(landing_site(l, b) == ground(p), "vertical support vs full pose");
+  }
   Player mover{athlete(m, "A", 200, 1)};
   k = Limits(mover.a.ratings, m.standards);
   locomote(l, mover, k, {});

@@ -104,6 +104,7 @@ struct Drive {
   double spent{}, support{}, fall_speed{};
   // Velocity reference and heading of the commanded, undisturbed gait.
   Vec reference{};
+  bool gait{}; // false for contact-only fixtures with externally planted feet
   Heading planned{};
   Vec base{}, step_target{};
   Tick next_step{};
@@ -131,6 +132,7 @@ struct Capture {
 Capture capture(const Law &, const Player &);
 void advance_balance(const Law &, Player &, Tick);
 std::optional<Site> ground(const Player &);
+std::optional<Site> landing_site(const Law &, const Body &);
 void replan(Player &);
 void locomote(const Law &, Player &, Limits, Command);
 bool begin_move(const Law &, Player &, Move, int side = 1);

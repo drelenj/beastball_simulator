@@ -83,19 +83,8 @@ Rig anatomy(const Body &b, const Law &l) {
   subdivide(result, pose, l);
   return result;
 }
-void subdivide(Rig &result, const WorldPose &pose, const Law &l) {
-  size_t index = 0;
-  auto put = [&](Part p, Site site, double start = 0, double end = 1) {
-    auto &s = pose.parts[size_t(p)];
-    auto delta = pose.axes[size_t(p)];
-    result[index++] = {add(s.from, scale(delta, start)),
-                       add(s.from, scale(delta, end)),
-                       s.velocity,
-                       s.radius,
-                       s.mass * (end - start),
-                       site,
-                       p};
-  };
+namespace {
+template <class F> void partition(const Law &l, F put) {
   put(Part::Head, Site::Head, l.neck);
   put(Part::Head, Site::Neck, 0, l.neck);
   put(Part::Torso, Site::Hip, 0, l.hip);
@@ -111,6 +100,22 @@ void subdivide(Rig &result, const WorldPose &pose, const Law &l) {
     put(leg, Site::Shin, l.knee);
     put(left ? Part::LFoot : Part::RFoot, Site::Foot);
   }
+}
+} // namespace
+void subdivide(Rig &result, const WorldPose &pose, const Law &l) {
+  size_t index = 0;
+  auto put = [&](Part p, Site site, double start = 0, double end = 1) {
+    auto &s = pose.parts[size_t(p)];
+    auto delta = pose.axes[size_t(p)];
+    result[index++] = {add(s.from, scale(delta, start)),
+                       add(s.from, scale(delta, end)),
+                       s.velocity,
+                       s.radius,
+                       s.mass * (end - start),
+                       site,
+                       p};
+  };
+  partition(l, put);
 }
 Gap closest(const Capsule &x, const Capsule &y) {
   auto u = sub(x.b, x.a), v = sub(y.b, y.a), w = sub(x.a, y.a);
@@ -171,8 +176,9 @@ Capture capture(const Law &l, const Player &p) {
                         l.step_balance * skill(p.a.ratings, Rating::Balance));
   // A motor step transports the support with the runner. External
   // translations relative to planted feet still move the COM.
-  double dist = b.position == p.d.base ? norm(offset)
-                                       : norm(sub(point, horizontal(p.d.base)));
+  double dist = p.d.gait || b.position == p.d.base
+                    ? norm(offset)
+                    : norm(sub(point, horizontal(p.d.base)));
   return {point, reach, dist, omega, dist > reach};
 }
 std::optional<Site> ground(const Player &p) {
@@ -201,7 +207,8 @@ void advance_balance(const Law &l, Player &p, Tick now) {
     if ((cp.outside || (d.held && p.intent.controlled)) &&
         d.support < b.mass * l.g) {
       d.falling = true;
-      auto dir = sub(cp.point, horizontal(d.base));
+      auto dir = d.gait ? horizontal(sub(b.velocity, d.reference))
+                        : sub(cp.point, horizontal(d.base));
       b.dive_axis = norm(dir) ? unit(dir) : direction(b.torso.angle, 0);
       b.diving = true;
     } else if (!d.frozen && now >= d.next_step) {
@@ -223,10 +230,35 @@ void advance_balance(const Law &l, Player &p, Tick now) {
                       (d.fall_speed * l.dt + a * l.dt * l.dt / 2) /
                           (b.com_height - b.parts[size_t(Part::Torso)].radius));
   d.fall_speed += a * l.dt;
-  p.refresh(l);
+}
+// The fall may reach the floor during resolution. Compute only the new
+// vertical supports. Never rewrite the tick-start rig, bounds or history.
+std::optional<Site> landing_site(const Law &l, const Body &b) {
+  if (b.prone)
+    return Site::Upper;
+  double c = 1 - b.dive_tilt, d = std::sqrt(1 - c * c);
+  double z =
+      b.position[2] +
+      (c * b.com_height + b.dive_tilt * b.parts[size_t(Part::Torso)].radius);
+  std::optional<Site> hit;
+  partition(l, [&](Part p, Site site, double start = 0, double end = 1) {
+    if (hit || site == Site::Foot || p == Part::LHand || p == Part::RHand)
+      return;
+    auto &part = b.parts[size_t(p)];
+    double from = z + (-d * part.from[0] + c * (part.from[2] - b.com_height));
+    double delta =
+        -d * (part.to[0] - part.from[0]) + c * (part.to[2] - part.from[2]);
+    double low = from + start * delta;
+    if (site != Site::Shin && site != Site::Forearm)
+      low = std::min(low, from + end * delta);
+    if (low <= part.radius)
+      hit = site;
+  });
+  return hit;
 }
 void replan(Player &p) {
   auto &b = p.a.body;
+  p.d.gait = true;
   p.d.reference = horizontal(b.velocity);
   p.d.planned = b.travel;
   p.d.base = p.d.step_target = b.position;
@@ -271,6 +303,7 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
         *v = scale(*v, k.top / speed);
     }
   }
+  d.gait = true;
   if (p.air() || b.diving) {
     move(b, k, c);
     return;
@@ -305,7 +338,9 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
   d.spent += std::min(p.available(l), norm(change) * b.mass / k.dt);
   // Foot transport is independent of the velocity reference. In the
   // moving support frame the distance to recover is exactly |e|/omega.
-  d.base = b.position;
+  auto shift = sub(b.position, old);
+  d.base = add(d.base, shift);
+  d.step_target = add(d.step_target, shift);
 }
 namespace {
 // Project a segment's remaining body mass onto the strike normal.
