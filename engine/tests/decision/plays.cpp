@@ -1,4 +1,5 @@
 #include "cx/solid.hpp"
+#include "live.hpp"
 #include "observer.hpp"
 #include <cstdlib>
 #include <new>
@@ -17,19 +18,20 @@ void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
 struct Stats {
+  Live live;
   Recorder observer;
   CSV scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
-      : observer(path),
+      : live(path), observer(path),
         scenes(
             path / "plays.csv",
             "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
             "handoffs,blocks,signals,arrows,hits,inert,veto,contacts,flagrant"),
         events(path / "predictions.csv", "seed,ms,type,p,actual"),
         heads(path / "heads.csv", "seed,ms,actor,target,team,possession,source,"
-                                  "destination,force,verdict"),
+                                  "destination,impulse_Ns,verdict"),
         actions(path / "roles.csv", "seed,ms,actor,choice,partner,signal") {}
   void record(int seed, Tick time, const Option &o, Result result) {
     auto event = [&](Id key, Result label) {
@@ -171,6 +173,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   m.ball.velocity = {};
   m.roster[1].body.pose = Pose::Tucked;
   contact::Arena arena(m, seed);
+  const auto guard = arena.players[24];
   Observe watch{s.observer, seed, snap};
   arena.diagnostic = &watch.impulses;
   arena.head_diagnostic = &watch.strikes;
@@ -180,6 +183,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     brains.emplace_back(l, a, seed);
   std::optional<Windup> motor;
   std::optional<Option> issued, flight, running;
+  Live::Offer pending, chosen;
+  Reach reach;
+  std::map<Id, Tick> announced;
   Tick released = 0;
   int flight_bounces = 0;
   Id source;
@@ -300,6 +306,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         continue;
       boundary(*result, *alternate);
       learn_signals(view, core.minds.at(a.id).board, b.learned, l);
+      if (f.control && !motor)
+        pending.read(*result);
+      if (watch.current && a.id == (watch.current->action.family == Family::Pass
+                                        ? watch.current->action.partner
+                                        : "B:11"))
+        s.live.choice(seed, time, released, a, view, *result);
       n++;
       int group = i % 13 == 12                                        ? 4
                   : i % 13 == 11                                      ? 3
@@ -315,6 +327,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       b.command.gaze = result->gaze_angle;
       if (result->send && time - b.last_call >= Tick(l.p["say_ms"]) * ms) {
         messages.push_back(*result->send);
+        if (result->send->meaning == prism::Meaning::Pass)
+          announced[result->send->key] = time;
         b.last_call = time;
       }
       if (result->actions.empty())
@@ -381,6 +395,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         }
       return true;
     });
+    if (watch.current && watch.current->action.family == Family::Shot &&
+        watch.current->seen >= 0) {
+      reach.ready = released + watch.current->seen * ms +
+                    timing(m.roster[24].ratings, l.p).reaction;
+      if (time == reach.ready)
+        reach.start = arena.players[24];
+    }
     for (auto &word : messages)
       signals += core.signal(m, word);
     for (size_t i = 0; i < brains.size(); ++i) {
@@ -435,6 +456,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               a.body.pose != Pose::Empty && !a.body.prone) {
             motor = Windup::begin(a, q, time, throwing);
             issued = b.action;
+            chosen = pending;
           }
         }
       }
@@ -451,6 +473,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           solid.release(source, issued->request.left);
           watch.release(time, *flight, ball, arena.players[24].a,
                         brains[24].action.family, source);
+          reach = Reach{};
+          s.live.launch(seed, time, *issued, chosen,
+                        announced.contains(issued->partner)
+                            ? announced[issued->partner]
+                            : -1);
           flight_bounces = 0;
           released = time;
           if (issued->family == Family::Pass)
@@ -471,7 +498,43 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
     auto startBall = ball.position;
     auto before = ball.holder;
+    auto shot = watch.current && watch.current->action.family == Family::Shot;
+
     arena.step(time);
+    if (watch.current) {
+      if (shot && watch.current->first_contact < 0)
+        reach.sample(ball);
+      if ((time - released) % (10 * ms) == 0)
+        for (size_t k = 0; k < brains.size(); k++)
+          if (arena.players[k].a.id ==
+              (shot ? "B:11" : watch.current->action.partner))
+            s.live.track(seed, time, released, arena.players[k].a, brains[k],
+                         ball, handling);
+    }
+    for (size_t k = watch.cursor; k < arena.events.size(); k++) {
+      auto &e = arena.events[k];
+      if (e.name != "head contact")
+        continue;
+      auto idx = [](const Id &id) {
+        return size_t((id[0] == 'A' ? 0 : 13) + std::stoi(id.substr(2)));
+      };
+      size_t i = idx(e.actor), j = idx(e.target);
+      auto v = core.view(m, m.roster[i]);
+      auto it = std::find_if(v.memory.tracks.begin(), v.memory.tracks.end(),
+                             [&](auto &x) { return x.first == e.target; });
+      bool seen = it != v.memory.tracks.end(), radar = false;
+      for (auto &r : v.memory.radar)
+        if (distance(r.position, m.roster[j].body.position) <
+            m.roster[j].body.arm_span / 2)
+          radar = true;
+      auto &o = brains[i].action;
+      s.live.strikes.row(
+          seed, time / ms, e.actor, e.target, i / 13 == j / 13, int(e.source),
+          stance(arena.players[j]), int(o.family), o.partner, seen,
+          seen ? (v.clocks.now - it->second.captured) / ms : -1, radar,
+          e.initiated, e.verdict == contact::Finding::Flagrant,
+          e.force * l.law.dt);
+    }
     watch.frame(arena, time);
     if (!before.empty() && ball.holder.empty()) {
       if (running)
@@ -578,6 +641,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                (prev_vz < 0 && ball.velocity[2] > 0));
       }
     }
+    if (shot && (!watch.current || end != Judge::Live))
+      reach.solve(s.live.oracle, seed, released, l, guard);
     if (end != Judge::Live) {
       if (flight)
         s.record(seed, time, *flight,
@@ -595,8 +660,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           ++contacts;
           flags += e.verdict == contact::Finding::Flagrant;
           s.heads.row(seed, e.time / ms, e.actor, e.target, e.team,
-                      e.possession, int(e.source), int(e.destination), e.force,
-                      int(e.verdict));
+                      e.possession, int(e.source), int(e.destination),
+                      e.force * l.law.dt, int(e.verdict));
         }
       for (auto &arr : active)
         ++m.situation.budget[arr.side].arrows;
