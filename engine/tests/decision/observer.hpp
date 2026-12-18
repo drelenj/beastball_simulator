@@ -9,16 +9,17 @@ struct Force {
                  double, double, double, double, double, double>;
   std::multimap<double, Row> top;
   std::vector<double> values;
-  Force(Path path, const char *header)
+  bool head;
+  Force(Path path, const char *header, bool impact = false)
       : largest(path, header),
-        summary(path.string() + ".distribution.csv", "n,mean,p50,p90,p99,max") {
-  }
+        summary(path.string() + ".distribution.csv", "n,mean,p50,p90,p99,max"),
+        head(impact) {}
   void row(int seed, Tick t, size_t i, size_t j, int src, int dst,
            double overlap, double dt, double closing, double ma, double mb,
            double a, double b, double impulse, double force) {
-    values.push_back(force);
-    top.emplace(force, Row{seed, t, i, j, src, dst, overlap, dt, closing, ma,
-                           mb, a, b, impulse, force});
+    values.push_back(head ? impulse : force);
+    top.emplace(values.back(), Row{seed, t, i, j, src, dst, overlap, dt,
+                                   closing, ma, mb, a, b, impulse, force});
     if (top.size() > 20)
       top.erase(top.begin());
   }
@@ -31,7 +32,13 @@ struct Force {
                 values[n / 2], values[n * 9 / 10], values[n * 99 / 100],
                 values.back());
     for (auto i = top.rbegin(); i != top.rend(); i++)
-      std::apply([&](auto... v) { largest.row(v...); }, i->second);
+      if (head) {
+        auto [seed, t, a, b, src, dst, overlap, dt, closing, ma, mb, x, y, j,
+              f] = i->second;
+        largest.row(seed, t, a, b, src, dst, overlap, dt, closing, ma, mb, x, y,
+                    j);
+      } else
+        std::apply([&](auto... v) { largest.row(v...); }, i->second);
   }
 };
 struct Recorder {
@@ -53,9 +60,10 @@ struct Recorder {
                "effective_b,support_a,support_b,impulse,force"),
         incidents(path / "incidents.csv",
                   "seed,start_ms,end_ms,a,b,teammates,initiators,flagrant"),
-        strikes(path / "head_forces.csv",
+        strikes(path / "head_impulses.csv",
                 "seed,ms,a,b,site_a,site_b,overlap_m,dt,closing,effective_a,"
-                "effective_b,support_a,support_b,impulse,force") {}
+                "effective_b,support_a,support_b,impulse_Ns",
+                true) {}
 };
 struct Observe {
   Recorder &out;

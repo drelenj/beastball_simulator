@@ -133,11 +133,13 @@ struct Reach {
 };
 inline Id stance(const contact::Player &u) {
   auto &b = u.a.body;
-  return b.diving                  ? "diving"
-         : b.prone || u.d.grounded ? "prone"
-         : u.d.falling             ? "falling"
-         : u.air()                 ? "airborne"
-                                   : "standing";
+  // A loss of balance borrows the diving transform, including after
+  // landing. The dynamics state disambiguates it from an intentional dive.
+  return b.prone || u.d.grounded ? "prone"
+         : u.d.falling           ? "falling"
+         : b.diving              ? "diving"
+         : u.air()               ? "airborne"
+                                 : "standing";
 }
 struct Live {
   CSV oracle, choices, path, strikes, menus;

@@ -57,6 +57,7 @@ struct Motion {
   Tick captured{}, updated{};
   Id team;
   unsigned parts{};
+  bool low_profile{}; // optical posture cue, never attached to radar
   bool operator==(const Motion &) const = default;
 };
 struct Reading {
@@ -284,6 +285,8 @@ struct Word {
   Tick arrival;
   Distribution probability;
   Id subject{}, recipient{}; // only known to teammates
+  Vec point{};
+  Tick meet{};
   bool operator==(const Word &) const = default;
 };
 struct MessageBoard {

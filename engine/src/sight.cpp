@@ -410,6 +410,10 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
       f.seen.data.back().first = id;
     obs.track = read(pos, body.velocity, parts != 0, rays.targets[j].gain);
     obs.track.parts = parts;
+    // Only an optically exposed trunk carries a visible posture cue.
+    // Never transmit true tilt, joints, height or a hidden fall state.
+    obs.track.low_profile = (parts & (Upper|Lower)) &&
+                            (body.dive_tilt>0 || body.diving || body.prone);
     obs.track.team = b->team;
     if (!parts) {
       f.anonymous.push_back(obs.track);

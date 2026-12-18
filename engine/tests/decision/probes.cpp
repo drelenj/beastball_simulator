@@ -1174,6 +1174,57 @@ static void special_lab(Match &m, const League &l, const Path &out) {
         "carrier freeze");
 }
 static void signal_test(Match &m, const League &l) {
+  for (int mirror : {-1, 1}) {
+    Scene target(m, l);
+    target.f.control = false;
+    target.mem.ball.reset();
+    target.a.body.pose = Pose::Empty;
+    Vec aim{42, 50. + mirror, 2};
+    auto &word = target.board.heard.emplace_back();
+    word.team = "A";
+    word.sender = "A:S";
+    word.subject = target.f.id;
+    word.probability[size_t(prism::Meaning::Pass)] = 1;
+    word.meet = target.ref.now + second;
+    word.point = aim;
+    auto called = [&] {
+      auto options = target.pick();
+      return std::any_of(
+          options.actions.begin(), options.actions.end(), [&](const Option &o) {
+            return o.meaning == prism::Meaning::Pass && o.target == aim &&
+                   o.family == Family::Run && o.flight == 1;
+          });
+    };
+    check(called(), "received pass has timed route before sight");
+    word.team = "B";
+    check(!called(), "no opponent route");
+    word.team = "A";
+    word.meet = target.ref.now;
+    check(!called(), "expired pass");
+    for (bool ally : {true, false}) {
+      Scene low(m, l);
+      low.f.control = false;
+      low.mem.ball.reset();
+      low.a.body.velocity = {8, 0, 0};
+      auto id = ally ? "A:1" : "B:1";
+      Vec ahead{42, 50. + mirror * .1, 0};
+      low.track(id, ahead);
+      low.mem.tracks[id].low_profile = true;
+      Option meet;
+      meet.family = Family::Meet;
+      meet.target = ahead;
+      Command cmd{};
+      check(steer(low.read(), l, meet, cmd).direction != cmd.direction,
+            "avoid low body at catch");
+      auto offer = low.pick();
+      check(std::any_of(offer.actions.begin(), offer.actions.end(),
+                        [](auto &o) { return o.collision_cost > 0; }),
+            "low body priced");
+      low.mem.tracks[id].low_profile = false;
+      check(steer(low.read(), l, meet, cmd).direction == cmd.direction,
+            "standing contest");
+    }
+  }
   Scene s(m, l);
   s.track("B:4", {42, 50, 0}, {-4, 0, 0});
   s.board.heard.push_back({"B", "B:4", "untranslated", s.ref.now, {}});

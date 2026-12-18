@@ -396,19 +396,20 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
   } else {
     auto next = add(target, scale(t->run.velocity, cadence));
 
-    double sd = quadrature(t->variance, grow * total * total / 2);
-    auto expected = add(t->run.pos, scale(t->run.velocity, total));
-    if (t->projected.known)
-      expected = prediction.forecast(v, l, t->id, total).pos;
-    else
-      sd = quadrature(sd, distance(expected, t->projected.pos));
+    // Keep the original contact and grip model. The receiver's
+    // movement prior must be evaluated at arrival, not at a fixed cadence.
+    auto projected = prediction.forecast(v, l, t->id, total);
+    auto expected = projected.pos;
+    double sd = projected.sd;
     auto [contact, grip] = capture(end, o.flight, *t);
     // The receiver can correct to the observed trajectory during
     // flight. Use the same acceleration law as the interception race.
     double response =
         std::max(0., o.flight - (l.c.sense_ms + l.c.response_ms) * ms / second);
-    double recovery =
-        std::max(0., travel(t->run, sub(target, expected), response));
+    double recovery = std::max(
+        0., travel(t->run, sub(target, expected), response) -
+                dot(horizontal(t->run.velocity), axis(sub(target, expected))) *
+                    response);
     double spatial = contact * probability(t->reach + recovery - error -
                                                distance(target, expected),
                                            sd);
@@ -934,7 +935,24 @@ void Search::passes() {
     exchange(t);
     auto space =
         add(t.projected.pos, scale(forward, travel(t.run, forward, cadence)));
-    for (auto target : {t.run.pos, t.projected.pos, space}) {
+    // The window projection ignores load + release time. Also offer
+    // an intercept led through the entire motion, even before a runner
+    // has accelerated to his route speed. Retain the three old aims.
+    const auto &prep = styles[size_t(Style::Over)].sample;
+    Vec led = t.run.pos;
+    if (prep.cap > 0)
+      for (int step = 0; step < l.c.correction_steps; ++step) {
+        double duration =
+            secs(prep.action + prep.load) + distance(led, here) / prep.cap;
+        led = prediction.forecast(v, l, t.id, duration).pos;
+      }
+    int index = 0;
+    for (auto target : {t.run.pos, t.projected.pos, space, led}) {
+      if (++index == int(PassAim::Count) &&
+          (distance(target, t.run.pos) == 0 ||
+           distance(target, t.projected.pos) == 0 ||
+           distance(target, space) == 0))
+        continue;
       target[2] = t.build[0] * l.c.shoulder;
       if (!legal(target, true)) {
         fail(t.id, Arc::Direct, "zone return or boundary §7");

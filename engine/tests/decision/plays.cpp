@@ -144,6 +144,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           {{}, a.id, team, a.role, true, false, false, false});
       m.roster.push_back(a);
     }
+  m.situation.restart = snap ? "snap40" : "scrim";
+  m.situation.spot = {line, 50, 0};
   m.ball.position = {line, 50, 2};
   m.ball.holder = "A:00";
   for (auto &b : m.situation.budget)
@@ -207,6 +209,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     h.ratings.set(Rating::Speed, .01);
   }
   hidden.ball.position = {100, 1, 2};
+  std::vector<Id> posture(arena.players.size());
   for (Tick time = 0; time <= 30 * second; time += ms) {
     // The ground supports a settled body. A grounded noncarrier has no
     // locomotion in Arena, so its motor must not accumulate an unapplied
@@ -460,7 +463,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         } else {
           auto &q = b.action.request;
           if (!(q.left ? a.body.left_pinned : a.body.right_pinned) &&
-              a.body.pose != Pose::Empty && !a.body.prone) {
+              a.body.pose != Pose::Empty && !a.body.prone && !a.body.diving) {
             motor = Windup::begin(a, q, time, throwing);
             issued = b.action;
             chosen = pending;
@@ -507,6 +510,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     auto before = ball.holder;
     auto shot = watch.current && watch.current->action.family == Family::Shot;
 
+    for (size_t i = 0; i < posture.size(); ++i)
+      posture[i] = stance(arena.players[i]);
     arena.step(time);
     if (watch.current) {
       if (shot && watch.current->first_contact < 0)
@@ -537,10 +542,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &o = brains[i].action;
       s.live.strikes.row(
           seed, time / ms, e.actor, e.target, i / 13 == j / 13, int(e.source),
-          stance(arena.players[j]), int(o.family), o.partner, seen,
+          posture[j], int(o.family), o.partner, seen,
           seen ? (v.clocks.now - it->second.captured) / ms : -1, radar,
-          e.initiated, e.verdict == contact::Finding::Flagrant,
-          e.force * l.law.dt);
+          e.initiated, e.verdict == contact::Finding::Flagrant, e.impulse);
     }
     watch.frame(arena, time);
     if (!before.empty() && ball.holder.empty()) {
@@ -656,10 +660,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                  end == Judge::Goal       ? Result::Goal
                  : end == Judge::Boundary ? Result::Boundary
                                           : Result::Drop);
+      // The minimal judge ends on grounding. Only §6.2 credit from
+      // the contact ledger makes this a tackle (e.g. seed 37 falls
+      // over a teammate). Neither the stop nor credit is discretionary.
+      const bool credited =
+          down && std::any_of(arena.events.begin(), arena.events.end(),
+                              [&](const auto &e) {
+                                return e.time == time && e.name == "tackle" &&
+                                       e.target == ball.holder;
+                              });
+      const auto outcome =
+          down && !credited && name(end) == "tackle" ? Id("ground") : name(end);
       if (running)
         s.record(seed, time, *running,
-                 down ? Result::Tackle : Result::Progress);
-      watch.result(time, name(end), m);
+                 credited ? Result::Tackle : Result::Progress);
+      watch.result(time, outcome, m);
       watch.finish();
       int contacts = 0, flags = 0;
       for (auto &e : arena.events)
@@ -668,11 +683,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           flags += e.verdict == contact::Finding::Flagrant;
           s.heads.row(seed, e.time / ms, e.actor, e.target, e.team,
                       e.possession, int(e.source), int(e.destination),
-                      e.force * l.law.dt, int(e.verdict));
+                      e.impulse, int(e.verdict));
         }
       for (auto &arr : active)
         ++m.situation.budget[arr.side].arrows;
-      s.scenes.row(seed, line, snap, side, call, time / ms, name(end),
+      s.scenes.row(seed, line, snap, side, call, time / ms, outcome,
                    ball.position[0], ball.position[1], n, passes, throws, gives,
                    blocks, signals, arrows - int(active.size()), hits, inert,
                    veto, contacts, flags);

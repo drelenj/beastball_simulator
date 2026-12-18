@@ -41,6 +41,14 @@ inline bool called(const AthleteView &v, const Id &id, Meaning kind,
 }
 double decay(double);
 Racer racer(const prism::Motion &, const prism::Knowledge &);
+inline const prism::Word *incoming(const AthleteView &v, const Id &id) {
+  for (auto i = v.board.heard.rbegin(); i != v.board.heard.rend(); ++i)
+    if (i->subject == id && i->team == v.team &&
+        i->probability[size_t(Meaning::Pass)] == 1)
+      return i->meet > v.clocks.now ? &*i : nullptr;
+  return nullptr;
+}
+enum class PassAim { Current, Window, Space, Arrival, Count };
 struct TrackView {
   Id id;
   bool own{}, active{}, keeper{}, marked{};
@@ -55,6 +63,7 @@ struct TrackView {
     std::array<double, 3> grip{};
   };
   mutable Matchup matchup{};
+  bool low{};
 };
 struct Look {
   Id key;
@@ -187,14 +196,16 @@ struct Workspace {
     people.reserve(n * 2);
     threats.reserve(n * 2);
     points.reserve(n * 2);
-    menu.actions.reserve(
-        (n * 3 + size_t(l.c.aperture_cols * l.c.aperture_rows)) * 2 *
-        size_t(l.c.fan_count) * 2);
+    menu.actions.reserve((n * size_t(PassAim::Count) +
+                          size_t(l.c.aperture_cols * l.c.aperture_rows)) *
+                         2 * size_t(l.c.fan_count) * 2);
     moving.reserve(menu.actions.capacity());
     menu.signals.reserve(n * 3);
     menu.failures.reserve(menu.actions.capacity());
     times.resize(n * 2);
-    sets.resize((n * 3 + size_t(l.c.aperture_cols * l.c.aperture_rows)) * 2);
+    sets.resize((n * size_t(PassAim::Count) +
+                 size_t(l.c.aperture_cols * l.c.aperture_rows)) *
+                2);
     for (auto &set : sets)
       set.coarse.reserve(3 * size_t(l.c.arc_samples) + 1);
     hits.reserve(std::numeric_limits<double>::digits);

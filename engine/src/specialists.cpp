@@ -146,7 +146,7 @@ void Search::contest() {
                           x[2] <= top + lift + l.c.two_window;
       // A distant, moving ball can give many equally unreachable
       // samples. Do not drive through the intended point after its time.
-      if (!within && dt < cadence)
+      if (!low && !within && dt < cadence)
         o.effort = 0;
       o.jump = within && jump;
       o.dive = within && dive_low;
@@ -417,7 +417,8 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
   command.jump = false;
-  if (action.family == Family::Guard || action.contest != Action::Leave) {
+  if (action.family == Family::Guard || action.contest != Action::Leave ||
+      (action.family == Family::Run && action.meaning == Meaning::Pass)) {
     // Close the loop on a point command. A held acceleration would
     // drive straight through the target between successive decisions.
     auto dx = horizontal(sub(action.target, b.position));

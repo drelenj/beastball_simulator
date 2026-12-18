@@ -93,9 +93,9 @@ def summarize(path):
     for call in ['vertical','block','free','all']:
         group = [x for x in plays if call in [x['call'],'all']]
         counts = Counter(r['end'] for r in group)
-        summary.append([call,len(group),*(counts[k] for k in ['goal','boundary','tackle','change','drive_clock']),
+        summary.append([call,len(group),*(counts[k] for k in ['goal','boundary','tackle','ground','change','drive_clock']),
                         *(sum(int(r[k]) for r in group) for k in ['decisions','passes','shots','handoffs','blocks','signals'])])
-    write('outcomes','call plays goals boundary tackle turnover expired decisions passes shots handoffs block_choices signals',summary)
+    write('outcomes','call plays goals boundary tackle ground turnover expired decisions passes shots handoffs block_choices signals',summary)
     print(*summary,sep='\n')
     predictions = rows('predictions')
     for trial in rows("replay"):
@@ -193,13 +193,13 @@ def summarize(path):
     # includes losing prices, outcome probabilities and rating draws.
     with Path('audit/native/cx/decisions/values.csv').open() as expected:
         if rows('values') != list(csv.DictReader(expected)):
-            raise SystemExit('CX-6C menu value bits changed')
+            raise SystemExit('CX-6D menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_forces','impulses.csv.distribution','head_forces.csv.distribution','shots','passes','drives']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

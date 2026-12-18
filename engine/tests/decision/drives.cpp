@@ -1,4 +1,4 @@
-#include "fixture.hpp"
+#include "live.hpp"
 namespace labs6 {
 // Reduced possession fixture. Impose a run, wrap or punch as in C8/C9.
 // The Archer still gets only delayed §3a views, on his own clock.
@@ -7,6 +7,8 @@ void drives(Match base, const League &l, const Path &out) {
   CSV results(out / "drives.csv",
               "seed,play,start_x,tackles_before,ms,metres,action,tackle,strip,"
               "change,arrows,freezes,arrows_left,points_left,end");
+  CSV head(out / "drive_heads.csv",
+           "seed,play,ms,actor,target,state,impulse_Ns");
   lab_id = "drives";
   for (int seed = 1; seed <= 16; seed++) {
     auto m = match(base, 220, 200);
@@ -121,7 +123,21 @@ void drives(Match base, const League &l, const Path &out) {
               punch ? contact::Act::Punch : contact::Act::Wrap, true};
         }
         ar.ball.position = add(ar.players[1].a.body.position, offset);
+        auto event_start = ar.events.size();
+        std::array<Id, 3> state;
+        for (size_t j = 0; j < ar.players.size(); ++j)
+          state.at(j) = stance(ar.players[j]);
         ar.step(t);
+        for (auto i = event_start; i < ar.events.size(); ++i) {
+          auto &e = ar.events[i];
+          if (e.name != "head contact")
+            continue;
+          for (auto &v : ar.players)
+            if (v.a.id == e.target) {
+              head.row(seed, play, t / ms, e.actor, e.target,
+                       state.at(&v - ar.players.data()), e.impulse);
+            }
+        }
         bool lost = ar.ball.holder.empty(), down = ar.players[1].d.grounded;
         if (!down && !lost && !hits && ref.state.drive > 0)
           continue;

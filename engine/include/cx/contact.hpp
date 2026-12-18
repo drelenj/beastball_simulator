@@ -193,6 +193,7 @@ struct Event {
   std::vector<Id> credit{};
   int tackle_count{};
   bool initiated{};
+  double impulse{}; // native head witness in N s, before pair resolution
 };
 struct HeadHistory {
   struct Sample {

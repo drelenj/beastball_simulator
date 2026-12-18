@@ -82,9 +82,16 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
       b = {l.c.avg_height, l.c.avg_reach, l.c.avg_mass};
     auto grip = k.traits[size_t(Ability::Grip)];
     people.push_back(
-        {id, k.team == v.team, active, keeper,
-         !defending && called(v, id, Meaning::Request, l), racer(m, k), b,
-         fraction(grip.mean), grip.sd, k.traits[size_t(Ability::Catch)].mean,
+        {id,
+         k.team == v.team,
+         active,
+         keeper,
+         !defending && called(v, id, Meaning::Request, l),
+         racer(m, k),
+         b,
+         fraction(grip.mean),
+         grip.sd,
+         k.traits[size_t(Ability::Catch)].mean,
          b[1] - b[0] * l.c.shoulder,
          defending || !f.control || f.role == "Archer"
              ? Projection{add(m.position, scale(m.velocity, window)),
@@ -101,7 +108,9 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
                           false}
              : prior.forecast(v, l, id, window),
          std::sqrt((m.variance[0] + m.variance[1]) / 2),
-         std::max(0., k.traits[size_t(Ability::Leap)].mean)});
+         std::max(0., k.traits[size_t(Ability::Leap)].mean),
+         {},
+         m.low_profile});
   }
 }
 double Search::ep(Vec x, double t, int extra, Side who, Phase phase) const {
@@ -535,6 +544,34 @@ void Search::support() {
     if (k != j->second.route.end())
       run(k->second, 1, true, -2);
   }
+  auto call = incoming(v, a.id);
+  if (call) {
+    run(call->point, 1, true, -int(PassAim::Count));
+    auto &o = menu.actions.back();
+    o.flight = secs(call->meet - v.clocks.now);
+    o.partner = call->sender;
+    o.meaning = Meaning::Pass;
+    // A named, timed pass changes the predicted outcome of running
+    // elsewhere. Hearing the call does not confer ball sight or control.
+    const double span = a.body.standing_reach - a.body.height * l.c.shoulder;
+    const double left = o.flight;
+    const double spread = quadrature(
+        l.c.two_window,
+        prism::growth(skill(a.ratings, Rating::Anticipation), left, p));
+    const double room = span + l.c.two_window;
+    const double lost = ep(o.target, left, 0, Side::Loose);
+    for (auto &path : menu.actions) {
+      auto dir = horizontal(sub(path.target, here));
+      auto progress = std::min(distance(here, path.target),
+                               std::max(0., travel(own, dir, left)));
+      auto step = add(here, scale(axis(dir), progress));
+      auto available = probability(room - distance(step, o.target), spread);
+      auto caught = path.score.mass[size_t(Result::Catch)] * available;
+      path.score = {};
+      path.score.add(Result::Catch, caught, ep(o.target, left));
+      path.score.add(Result::Drop, 1 - caught, lost);
+    }
+  }
   if (handler) {
     run(handler->projected.pos, 1, false, -3);
     auto &o = menu.actions.back();
@@ -636,8 +673,9 @@ void Search::signals() {
     menu.signals.push_back(o);
   };
   if (best != menu.actions.end()) {
-    offer(self.control ? Meaning::Pass : Meaning::Request, best->partner,
-          best->target, best->score.value - ep(ball));
+    if (!self.control)
+      offer(Meaning::Request, best->partner, best->target,
+            best->score.value - ep(ball));
     for (auto &o : menu.actions)
       if (o.family == Family::Exchange || o.meaning == Meaning::Handoff)
         offer(Meaning::Handoff, o.partner, o.target, o.score.value - ep(ball));
@@ -818,6 +856,39 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                 v.clocks.now});
     plan = m.choice;
   }
+  // The prospective teammate is the recipient of the selected pass,
+  // not the partner of the raw EP leader (often "goal"). Price the call
+  // with the existing hearing and information costs before comparing it.
+  if (m.choice.family == Family::Pass && !f.silent) {
+    auto &pass = m.choice;
+    auto d = Throwing{p}.launch(
+        {.id = f.id, .ratings = v.self.ratings, .body = b}, pass.request);
+    Option call{};
+    call.family = Family::Signal;
+    call.meaning = Meaning::Pass;
+    call.play = pass.partner;
+    call.target = pass.target;
+    call.flight =
+        pass.delay + pass.flight + secs(d.load + d.action + d.plant + d.brake);
+    double listen = 0, leak = 0;
+    for (auto &t : work->people) {
+      double chance = league.c.audible(distance(b.position, t.run.pos));
+      double gain =
+          chance * fraction(t.projected.sd / (t.reach + t.projected.sd));
+      if (t.id == pass.partner)
+        listen = gain;
+      if (!t.own)
+        leak = std::max(leak, gain * skill(v.self.ratings, Rating::Instinct));
+    }
+    call.score.add(
+        Result::Progress, 1,
+        (listen - leak) *
+                std::abs(pass.score.value - league.at(b.position, f.attack,
+                                                      v.public_state.tackles,
+                                                      secs(v.clocks.drive))) -
+            league.baseline * league.c.say_ms * ms / second / league.c.drive_s);
+    m.signals.push_back(call);
+  }
   double highest = 0;
   for (auto &o : m.signals) {
     o.owner = parent;
@@ -829,10 +900,16 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
         m.send.reset();
         continue;
       }
-      m.send = Message{f.id,      std::to_string(int(o.meaning)),
-                       o.meaning, false,
-                       o.play,    v.clocks.now + dt,
-                       o.target,  o.partner};
+      m.send = Message{f.id,
+                       std::to_string(int(o.meaning)),
+                       o.meaning,
+                       false,
+                       o.play,
+                       v.clocks.now + (o.meaning == Meaning::Pass
+                                           ? std::llround(o.flight * second)
+                                           : dt),
+                       o.target,
+                       o.partner};
     }
   }
   if (m.send && m.send->meaning == Meaning::Cover)
@@ -870,6 +947,22 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   if (v.memory.ball && !f.control)
     add_track("ball", *v.memory.ball);
 
+  // With no optical ball track the public restart and the called
+  // receiver still locate the source of a potential pass. Give gaze a
+  // candidate there rather than treating uncertainty as zero.
+  if (!f.control && !v.memory.ball && f.role == "field" &&
+      v.team == v.clocks.offence && v.public_state.restart != "") {
+    auto call = incoming(v, f.id);
+    auto &sender = call ? call->sender : v.clocks.receiver;
+    Vec origin = v.public_state.spot;
+    for (auto &[id, t] : v.memory.tracks)
+      if (id == sender)
+        origin = t.position;
+    auto worth = league.baseline;
+    for (size_t j = 0; j < used; ++j)
+      worth += std::abs(dependencies[j]->score.value);
+    points.push_back({"ball", bearing(sub(origin, b.position)), worth});
+  }
   double cone =
       deg * (p["cone_base"] +
              p["cone_vision"] * skill(v.self.ratings, Rating::Vision));
@@ -1006,10 +1099,10 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                ? now + std::llround(m.choice.takeoff * second)
                : -1;
   action = m.choice;
-  aim=action.target;
-  meeting=now+std::llround(action.flight*second);
-  last_sample=-1;
-  sighted=action.contest!=Action::Leave;
+  aim = action.target;
+  meeting = now + std::llround(action.flight * second);
+  last_sample = -1;
+  sighted = action.contest != Action::Leave;
   due = now + std::llround(action.delay * second);
   auto &a = player.a;
   if (action.family == Family::Exchange)

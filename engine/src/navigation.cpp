@@ -111,14 +111,25 @@ void Search::price_paths() {
   for (auto &d : people) {
     auto dx = horizontal(sub(d.run.pos, here));
     double width = breadth * (b.height + d.build[0]);
+    // A tipped trunk spreads the occupied space along the ground.
+    // No orientation estimate is delivered, so use the larger of
+    // head/foot excursions about the COM for this optical cue.
+    double extension = d.low
+                           ? d.build[0] * std::max(b.com_height / b.height,
+                                                   1 - b.com_height / b.height)
+                           : 0;
+    width += extension;
     // Project from the delivered track using the five already computed
     // one-frame intent velocities. Keep their dispersion and the part 3a
     // drift. Route and voice priors still use the planned point at h.
     Projection forecast{};
-    if (d.own && (v.own.play.jobs.contains(d.id) ||
-                  called(v, d.id, Meaning::Handoff, l) || d.marked ||
-                  called(v, d.id, Meaning::Request, l) ||
-                  called(v, d.id, Meaning::Pass, l))) {
+    if (d.low) {
+      forecast.pos = add(d.run.pos, scale(horizontal(d.run.velocity), h));
+      forecast.sd = quadrature(d.variance, h * d.run.uncertainty);
+    } else if (d.own && (v.own.play.jobs.contains(d.id) ||
+                         called(v, d.id, Meaning::Handoff, l) || d.marked ||
+                         called(v, d.id, Meaning::Request, l) ||
+                         called(v, d.id, Meaning::Pass, l))) {
       forecast = prediction.forecast(v, l, d.id, h);
     } else {
       auto &mix = prediction.beliefs.at(d.id);
@@ -144,12 +155,12 @@ void Search::price_paths() {
           frozen = s.frozen;
           break;
         }
-    double neck_band = (b.height + d.build[0]) * l.c.limb_radius;
+    double neck_band = (b.height + d.build[0]) * l.c.limb_radius + extension;
     double loss_scale =
         (1 + law.restitution) * d.build[2] / (d.build[2] + b.mass);
     for (auto &[ptr, planned] : moving) {
       auto &o = *ptr;
-      if (intentional(o, d.id, forecast.pos, width))
+      if (!d.low && intentional(o, d.id, forecast.pos, width))
         continue;
       Vec relative = sub(planned, velocity);
       double t = closest_time(dx, relative, h);
@@ -177,8 +188,9 @@ void Search::price_paths() {
         if (dot(planned, dx) > 0) {
           double high = fraction(probability(sep + neck_band, sd) -
                                  probability(sep - neck_band, sd));
-          high *= probability(b.height - l.c.shoulder * d.build[0],
-                              sd + b.height * l.c.limb_radius);
+          if (!d.low)
+            high *= probability(b.height - l.c.shoulder * d.build[0],
+                                sd + b.height * l.c.limb_radius);
           o.collision_cost += high * (l.c.flagrant_award + l.baseline +
                                       l.baseline * l.c.major_s /
                                           (l.c.drive_s * l.c.surface_players));
@@ -187,6 +199,40 @@ void Search::price_paths() {
           cost += l.baseline;
       }
       o.collision_cost += hit * cost;
+    }
+  }
+  // Radar has neither identity nor posture. Charge a collision once
+  // for unmatched returns, without assuming that an anonymous body
+  // has committed an offence or is an opponent.
+  for (auto &r : v.memory.radar) {
+    double radius = breadth * (b.height + l.c.avg_height);
+    if (std::any_of(people.begin(), people.end(), [&](auto &d) {
+          return distance(d.run.pos, r.position) <= radius;
+        }))
+      continue;
+    auto dx = horizontal(sub(r.position, here));
+    auto sd = std::sqrt(r.variance[0] + r.variance[1]);
+    if (norm(dx) > radius + self_span + h * norm(r.velocity) &&
+        probability(norm(dx) - radius - self_span - h * norm(r.velocity), sd) ==
+            1)
+      continue;
+    for (auto &[ptr, planned] : moving) {
+      auto dv = horizontal(sub(planned, r.velocity));
+      double t = closest_time(dx, dv, h);
+      if (!t)
+        continue;
+      double sep = norm(sub(dx, scale(dv, t)));
+      double chance =
+          probability(sep + radius, sd) - probability(sep - radius, sd);
+      double lost = (1 + law.restitution) * norm(dv) * l.c.avg_mass /
+                    (b.mass + l.c.avg_mass);
+      ptr->collision_cost +=
+          chance * l.baseline *
+          ((law.step_time +
+            lost / std::max(limits.drive,
+                            std::numeric_limits<double>::epsilon())) /
+               l.c.drive_s +
+           probability(lost / omega - reach, sd));
     }
   }
   const Option *last = nullptr;
@@ -211,32 +257,40 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
   Vec u = horizontal(b.velocity);
   double soon = h + 1;
   Vec correction{};
-  for (auto &[id, m] : v.memory.tracks) {
+  auto consider = [&](const Id &id, const prism::Motion &m) {
     auto dx = horizontal(sub(m.position, b.position)),
          gain = sub(u, horizontal(m.velocity));
     double a = dot(gain, gain), approach = dot(gain, dx);
     if (approach <= 0 || !a)
-      continue;
+      return;
     auto k = v.others.find(id);
     double height = k == v.others.end() ? 0 : k->second.build[0];
     double radius = width * (b.height + (height > 0 ? height : l.c.avg_height));
+    if (m.low_profile)
+      radius += (height > 0 ? height : l.c.avg_height) *
+                std::max(b.com_height / b.height, 1 - b.com_height / b.height);
     auto t = std::min(h, approach / a);
     Vec miss = sub(dx, scale(gain, t));
     if (dot(miss, miss) >= square(radius) ||
-        intentional(o, id, add(m.position, scale(m.velocity, t)), radius))
-      continue;
+        (!m.low_profile && !id.empty() &&
+         intentional(o, id, add(m.position, scale(m.velocity, t)), radius)))
+      return;
     double entry =
         (approach -
          std::sqrt(std::max(0., square(approach) -
                                     a * (dot(dx, dx) - square(radius))))) /
         a;
     if (entry >= soon)
-      continue;
+      return;
     soon = entry;
     auto right = axis({gain[1], -gain[0], 0});
     correction =
         axis(sub(scale(right, dot(miss, right) > 0 ? -1 : 1), axis(dx)));
-  }
+  };
+  for (auto &[id, m] : v.memory.tracks)
+    consider(id, m);
+  for (auto &m : v.memory.radar)
+    consider({}, m);
   if (soon <= h) {
     c.direction = bearing(correction);
     c.drive = 0; // request lateral traction only. Part 1 limits the turn.

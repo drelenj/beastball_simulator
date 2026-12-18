@@ -199,6 +199,10 @@ void Core::dispatch(const Scene &scene, Tick now, const Rules &p) {
         word.probability[size_t(u.meaning)] = 1;
         word.subject = u.meaning==Meaning::Cover ? u.job.responsibility : u.key;
         word.recipient = u.meaning==Meaning::Cover ? u.key : u.job.responsibility;
+        if(u.meaning==Meaning::Pass && !u.job.route.empty()){
+          word.meet=u.job.route.begin()->first;
+          word.point=u.job.route.begin()->second;
+        }
         auto &own = mind.own;
         if (u.meaning == Meaning::SwitchPlay &&
             own.alternatives.contains(u.key))
