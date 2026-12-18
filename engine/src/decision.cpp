@@ -464,9 +464,37 @@ Projection Predictor::forecast(const AthleteView &v, const League &l,
   double variance = (m.variance[0] + m.variance[1]) / 2 + square(growth) +
                     square(k.traits[size_t(Ability::Speed)].sd * t);
   if (route || signal) {
-    auto q = prism::forecast(m, std::max(m.updated, end), k,
+    auto start = m;
+    // A noisy initial reading against a route is evidence of deviation,
+    // not a cancellation. Condition the contradictory component on the
+    // delivered velocity error, preserving a genuinely reversing track.
+    double contrary = 0;
+    if (route) {
+      auto delta = sub(job->second.route.upper_bound(now)->second, m.position);
+      auto normal = axis(delta);
+      auto along = dot(m.velocity, normal);
+      if (along < 0) {
+        double variance_along = 0;
+        for (int i = 0; i < 2; ++i)
+          variance_along += square(normal[i]) * m.velocity_variance[i];
+        contrary = square(along) / (square(along) + variance_along);
+        start.velocity = {};
+      }
+    }
+    auto q = prism::forecast(start, std::max(m.updated, end), k,
                              skill(v.self.ratings, Rating::Anticipation), l.p,
                              route ? &job->second : nullptr);
+    if (contrary) {
+      auto free = prism::forecast(m, std::max(m.updated, end), k,
+                                  skill(v.self.ratings, Rating::Anticipation),
+                                  l.p, nullptr);
+      variance += contrary * (1 - contrary) *
+                  square(distance(q.position, free.position));
+      q.position =
+          add(scale(q.position, 1 - contrary), scale(free.position, contrary));
+      q.velocity =
+          add(scale(q.velocity, 1 - contrary), scale(free.velocity, contrary));
+    }
     if (meet && !route) {
       auto delta = sub(v.self.body.position, m.position);
       q.position = add(

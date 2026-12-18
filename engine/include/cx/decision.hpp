@@ -406,6 +406,7 @@ struct Facts {
   Bow bow{};
   bool silent{};
   Tick unmarked{};
+  Tick voice_wait{},set_elapsed{};
 };
 struct Clock {
   Tick next{}, last_ball{-1};

@@ -912,6 +912,17 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                        o.partner};
     }
   }
+  // A planned pass and its warning are one decision. It cannot lose
+  // its own signal to an unrelated request (or to the silence option).
+  if (m.choice.family == Family::Pass && !f.silent) {
+    auto &call = m.signals.back();
+    m.send = Message{
+        f.id,          std::to_string(int(Meaning::Pass)),
+        Meaning::Pass, false,
+        call.play,     v.clocks.now + std::llround(call.flight * second),
+        call.target,   {}};
+    m.hurry = false;
+  }
   if (m.send && m.send->meaning == Meaning::Cover)
     std::swap(m.send->key, m.send->responsibility);
   // One cone can refresh multiple dependencies, including the ball and nearby
@@ -947,21 +958,42 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   if (v.memory.ball && !f.control)
     add_track("ball", *v.memory.ball);
 
-  // With no optical ball track the public restart and the called
-  // receiver still locate the source of a potential pass. Give gaze a
-  // candidate there rather than treating uncertainty as zero.
-  if (!f.control && !v.memory.ball && f.role == "field" &&
-      v.team == v.clocks.offence && v.public_state.restart != "") {
+  // A runner needs the passer before he sees the launch. Include
+  // the cost of missing the set window, even with an old ball track.
+  if (!f.control && v.team == v.clocks.offence && f.role != "Archer") {
     auto call = incoming(v, f.id);
-    auto &sender = call ? call->sender : v.clocks.receiver;
-    Vec origin = v.public_state.spot;
-    for (auto &[id, t] : v.memory.tracks)
-      if (id == sender)
-        origin = t.position;
-    auto worth = league.baseline;
-    for (size_t j = 0; j < used; ++j)
-      worth += std::abs(dependencies[j]->score.value);
-    points.push_back({"ball", bearing(sub(origin, b.position)), worth});
+    auto sender = call ? call->sender : v.clocks.receiver;
+    auto track = std::find_if(v.memory.tracks.begin(), v.memory.tracks.end(),
+                              [&](auto &pair) { return pair.first == sender; });
+    bool source = track != v.memory.tracks.end();
+    bool route = v.own.play.jobs.contains(f.id) &&
+                 !v.own.play.jobs.at(f.id).route.empty();
+    double opportunity = 0;
+    for (auto &o : m.actions)
+      if (o.family == Family::Run)
+        opportunity =
+            std::max(opportunity, o.score.mass[size_t(Result::Catch)]);
+    bool expecting = call || route || opportunity > 0;
+    if ((source || !v.public_state.restart.empty()) &&
+        (!v.memory.ball || expecting)) {
+      Vec origin = source ? track->second.position : v.public_state.spot;
+      double worth = league.baseline;
+      for (size_t j = 0; j < used; ++j)
+        worth += std::abs(dependencies[j]->score.value);
+      double value = worth * (call || route ? 1. : opportunity);
+      if (!v.memory.ball)
+        value = std::max(value, worth);
+      // Refresh the approaching ball itself if its motion is known.
+      if (v.memory.ball && (!call || v.memory.ball->captured > call->arrival) &&
+          m.choice.contest != Action::Leave)
+        points.back().worth += value;
+      else if (source) {
+        for (auto &point : points)
+          if (point.key == sender)
+            point.worth += value;
+      } else if (!v.memory.ball)
+        points.push_back({"ball", bearing(sub(origin, b.position)), value});
+    }
   }
   double cone =
       deg * (p["cone_base"] +
@@ -1048,7 +1080,56 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   if (!f.windup_locked) {
     if (f.role == "Archer")
       s.archer();
-    else if (!f.control && s.free_ball())
+    else if (!f.control && incoming(v, f.id) &&
+             (!s.free_ball() ||
+              v.memory.ball->captured <= incoming(v, f.id)->arrival)) {
+      s.support();
+      // A heard plan can set hands but cannot grant a ball sighting.
+      // Compare the timed catch with alternatives on the same horizon.
+      auto it = std::find_if(
+          s.menu.actions.begin(), s.menu.actions.end(), [](auto &o) {
+            return o.family == Family::Run && o.meaning == Meaning::Pass;
+          });
+      if (it != s.menu.actions.end()) {
+        Option meet = *it;
+        meet.family = Family::Meet;
+        meet.contest = Action::Catch;
+        meet.hands = (v.self.body.left_pinned || v.self.body.right_pinned)
+                         ? Hold::One
+                         : Hold::Two;
+        meet.height = meet.target[2];
+        meet.variant = 0;
+        auto time = meet.flight;
+        auto at = meet.target;
+        auto missed = s.ep(at, time, 0, Side::Loose);
+        // The announced destination and clock replace the unsignalled
+        // stationary pass assumption for the intended receiver.
+        auto &b = v.self.body;
+        double room = b.standing_reach - b.parts[size_t(Part::LArm)].from[2];
+        double remaining =
+            distance(at, b.position) - travel(s.own, sub(at, b.position), time);
+        double spread = quadrature(
+            league.c.two_window,
+            prism::growth(skill(v.self.ratings, Rating::Anticipation), time,
+                          league.p));
+        double ready = probability(room - remaining, spread);
+        auto sender = std::find_if(
+            v.memory.tracks.begin(), v.memory.tracks.end(),
+            [&](auto &pair) { return pair.first == meet.partner; });
+        auto source = sender != v.memory.tracks.end() ? sender->second.position
+                                                      : v.public_state.spot;
+        double speed = distance(source, at) /
+                       (time + secs(v.clocks.now - incoming(v, f.id)->arrival));
+        auto capacity = Handling{league.p}.capacity(
+            s.a, meet.hands, time + secs(f.set_elapsed) >= league.c.set_s,
+            false);
+        auto catches = ready * Handling{league.p}.probability(speed, capacity);
+        meet.score = {};
+        meet.score.add(Result::Catch, catches, s.ep(at, time));
+        meet.score.add(Result::Drop, 1 - catches, missed);
+        s.menu.actions.insert(s.menu.actions.begin(), meet);
+      }
+    } else if (!f.control && s.free_ball())
       s.contest();
     else if (!f.control && f.role == "Keeper")
       s.keeper();
@@ -1102,7 +1183,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   aim = action.target;
   meeting = now + std::llround(action.flight * second);
   last_sample = -1;
-  sighted = action.contest != Action::Leave;
+  sighted = action.contest != Action::Leave && action.meaning != Meaning::Pass;
   due = now + std::llround(action.delay * second);
   auto &a = player.a;
   if (action.family == Family::Exchange)

@@ -471,7 +471,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
   }
   menu.actions.push_back(o);
 }
-void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
+void Search::throws(const TrackView *t, Vec aim, int key, bool late,
+                    bool lead) {
   Throwing model{p};
   auto motion = [&](const Request &q, Vec axis) -> air::detail::Motion {
     auto approach = own.velocity;
@@ -550,7 +551,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
   auto &cache = pool.sets.at(pool.next++);
   double cap0 = skill(a.ratings, Rating::ThrowPower);
   double yaw = a.body.torso.angle;
-  bool same = !l.exact && cache.present && cache.id == name &&
+  bool same = !t && !l.exact && cache.present && cache.id == name &&
               cache.aim == aim && cache.velocity == own.velocity &&
               cache.position == here && cache.late == delay &&
               cache.cap == cap0 && cache.yaw == yaw &&
@@ -582,16 +583,17 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
   auto budget = size_t(l.c.arc_samples);
   auto &hits = pool.hits;
   auto price = [&](const Proposal &plan, Passage &column) {
-    auto &[variant, arc, q, span, error, elapsed, end, launch, hit] = plan;
+    auto &[variant, arc, q, span, error, elapsed, end, launch, hit, point,
+           wait] = plan;
     Option o{};
     o.family = t ? Family::Pass : Family::Shot;
     o.partner = name;
-    o.target = aim;
+    o.target = point;
     o.variant = variant;
 
     o.arc = arc;
     o.request = q;
-    o.delay = delay;
+    o.delay = wait;
     o.flight = span;
     o.pose = a.body.pose;
     o.heading = q.azimuth;
@@ -599,7 +601,14 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     hits.clear();
     if (arc == Arc::Bounce)
       hits.push_back(hit);
-    deliver(column, o, launch, end, elapsed, error, aim, t, hits);
+    // Moving endpoints have different closing angles and race times.
+    if (t) {
+      prepare(point);
+      batch(&plan, 1);
+      deliver(pool.passages.front(), o, launch, end, elapsed, error, point, t,
+              hits);
+    } else
+      deliver(column, o, launch, end, elapsed, error, point, t, hits);
   };
   std::array<Proposal, 2> refinements;
   size_t added = 0;
@@ -624,6 +633,18 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     if (cap <= 0 || span <= 0)
       return;
     auto target = aim;
+    // Include speech, receiver reaction and hand preparation in the same
+    // clock as the windup. The receiver's exact reaction is not public.
+    auto wait = [&](double prep) {
+      if (!t || self.silent)
+        return delay;
+      double speech =
+          secs(self.voice_wait) +
+          (l.c.say_ms + l.c.response_ms + l.c.sense_ms) * ms / second;
+      auto needed =
+          std::max(delay, speech + std::max(0., l.c.set_s - span) - prep);
+      return prep + needed < clock ? needed : delay;
+    };
     Vec correction{};
     q.speed = cap;
     double action = secs(prep.action);
@@ -632,7 +653,21 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
       q.speed = cap;
       if (l.exact && iter)
         step = motion(q, az);
-      auto dt = delay + action + secs(prep.load + step.plant + step.brake);
+      double setup = action + secs(prep.load + step.plant + step.brake);
+      auto dt = wait(setup) + setup;
+      if (t) {
+        auto proj = prediction.forecast(v, l, t->id, dt + span);
+        Vec path = horizontal(sub(proj.pos, t->run.pos));
+        // No unannounced return to a vacated spot. Keep space in front
+        // and the actual route (including a called cut back). For each
+        // technique solve through its own release and flight.
+        if (lead || dot(sub(aim, proj.pos), path) < 0) {
+          target = proj.pos;
+          target[2] = aim[2];
+          if (!legal(target, true))
+            return;
+        }
+      }
       auto point = add(prep.point, displacement(dt));
       if (point[2] < rad || !legal(point, false))
         return;
@@ -684,7 +719,8 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
       if (!l.exact)
         step = motion(q, az);
       auto d = launch(q, dir, step);
-      double ready = delay + secs(d.load + d.action + d.plant + d.brake);
+      double prep_time = secs(d.load + d.action + d.plant + d.brake);
+      double ready = wait(prep_time) + prep_time;
       d.point = add(d.point, displacement(ready));
       if (!refine) {
         cache.expired |= ready >= clock;
@@ -734,10 +770,17 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
           q.azimuth = bearing(rel);
           q.elevation = bearing({norm(horizontal(rel)), rel[2], 0});
         }
-        Proposal solution{
-            variant, arc,        q,
-            span,    norm(miss), ready + span,
-            landed,  d,          hits.empty() ? Impact{} : hits.front()};
+        Proposal solution{variant,
+                          arc,
+                          q,
+                          span,
+                          norm(miss),
+                          ready + span,
+                          landed,
+                          d,
+                          hits.empty() ? Impact{} : hits.front(),
+                          target,
+                          wait(prep_time)};
         ++found[index];
         if (!refine)
           cache.coarse.push_back(solution);
@@ -822,11 +865,14 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     cache.unsearched = menu.unsearched - unsearched;
   }
   if (!cache.coarse.empty()) {
-    prepare(aim);
-    batch(cache.coarse.data(), cache.coarse.size());
+    if (!t) {
+      prepare(aim);
+      batch(cache.coarse.data(), cache.coarse.size());
+    } else
+      pool.passages.resize(1);
     if (!same) {
       for (size_t j = 0; j < cache.coarse.size(); j++)
-        price(cache.coarse[j], pool.passages[j]);
+        price(cache.coarse[j], pool.passages[t ? 0 : j]);
     } else {
       // Reprice the incumbent first, then restore canonical order before
       // refinement, tie resolution and rating draws.
@@ -899,15 +945,16 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
       // leg before solving. For positive spans the same request therefore
       // gives identical motor inputs and outcomes. Keep both variants,
       // sample counts and independent noise slots, sharing only the price.
-      if (!l.exact && added == 2 && best.arc == Arc::Bounce) {
+      if (!t && !l.exact && added == 2 && best.arc == Arc::Bounce) {
         batch(refinements.data(), 1);
         price(refinements.front(), pool.passages.front());
         menu.actions.push_back(menu.actions.back());
         menu.actions.back().variant = refinements.back().variant;
       } else {
-        batch(refinements.data(), added);
+        if (!t)
+          batch(refinements.data(), added);
         for (size_t j = 0; j < added; j++)
-          price(refinements[j], pool.passages[j]);
+          price(refinements[j], pool.passages[t ? 0 : j]);
       }
       consider(first);
     }
@@ -992,7 +1039,7 @@ void Search::passes() {
         continue;
       }
       for (bool late : {false, true})
-        throws(&t, target, key += stride, late);
+        throws(&t, target, key += stride, late, index == int(PassAim::Count));
     }
   };
   // Warm the previous receiver's candidates even on a changed view.

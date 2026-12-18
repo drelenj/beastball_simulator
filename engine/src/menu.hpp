@@ -93,6 +93,8 @@ struct Proposal {
   State end;
   Delivery launch;
   Impact hit;
+  Vec target{};
+  double wait{};
 };
 struct Target {
   Vec aim, velocity, position;
@@ -259,7 +261,7 @@ struct Search {
   std::array<StyleData, size_t(Style::Pitch) + 1> styles{};
   double grow{}, precision{}, error_rate{};
   void passes();
-  void throws(const TrackView *, Vec, int, bool);
+  void throws(const TrackView *, Vec, int, bool, bool lead = false);
   void prepare(Vec);
   void batch(const Proposal *, size_t);
   void deliver(Passage &, Option &, const Delivery &, const State &, double,

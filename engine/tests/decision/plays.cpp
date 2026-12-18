@@ -88,6 +88,7 @@ struct Brain : Motor {
   std::optional<Agent> exact;
   Limits k;
   Tick last_call{-second};
+  std::optional<Message> queued;
   explicit Brain(const League &l, const Athlete &a, int seed)
       : f{a.id, a.role, a.team == "A" ? 1 : -1}, main(l, f, seed, a.ratings),
         twin(l, f, seed, a.ratings), k(a.ratings, l.p) {
@@ -267,6 +268,20 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &player = arena.players[i];
       auto &f = b.f;
       f.control = a.id == ball.holder;
+      f.voice_wait =
+          std::max<Tick>(0, b.last_call + Tick(l.c.say_ms) * ms - time);
+      f.set_elapsed =
+          b.action.contest != Action::Leave ? time - b.hands_since : 0;
+      if (!f.voice_wait && b.queued) {
+        if (f.control && b.action.family == Family::Pass &&
+            b.action.partner == b.queued->key) {
+          messages.push_back(*b.queued);
+          announced[b.queued->key] = time;
+          b.last_call = time;
+          f.voice_wait = Tick(l.c.say_ms) * ms;
+        }
+        b.queued.reset();
+      }
       f.leg_pin = player.d.leg_pin;
       f.engaged = player.d.held;
       if (a.team == "B")
@@ -342,6 +357,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (group == 0 && !result->actions.empty())
         s.cost[5].push_back(s.cost[group].back());
       b.command.gaze = result->gaze_angle;
+      if (result->send && result->send->meaning == prism::Meaning::Pass &&
+          f.voice_wait)
+        b.queued = result->send;
       if (result->send && time - b.last_call >= Tick(l.p["say_ms"]) * ms) {
         messages.push_back(*result->send);
         if (result->send->meaning == prism::Meaning::Pass)

@@ -156,7 +156,7 @@ void Search::contest() {
                     : Hold::Two;
       double speed = norm(sub(state.v, own.velocity));
       double cap = two;
-      if (dt < l.c.set_s)
+      if (dt + secs(self.set_elapsed) < l.c.set_s)
         cap *= l.c.unset_share;
       if (o.hands == Hold::One)
         cap *= one;
@@ -497,6 +497,11 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now) {
   if (action.contest == Action::Leave || !v.memory.ball || now > meeting)
     return;
   auto &m = *v.memory.ball;
+  if (action.meaning == Meaning::Pass) {
+    if (m.captured <= v.clocks.now - (now - hands_since))
+      return;
+    sighted = true;
+  }
   if (m.captured == last_sample)
     return;
   last_sample = m.captured;
