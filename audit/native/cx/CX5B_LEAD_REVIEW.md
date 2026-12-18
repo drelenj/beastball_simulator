@@ -22,3 +22,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-5b` @ 538d70f2 · spec part 3b
 
 ## Next
 CX-5C performance block in parallel with spec part 3c.
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026.
