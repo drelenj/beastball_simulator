@@ -35,7 +35,9 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
           "$bin/cx_contact" engine/rules/section13.txt build/contact --cost
           "$bin/cx_shared" engine/rules/section13.txt build/shared 1
+          CX_WITNESS=1 "$bin/cx_shared" engine/rules/section13.txt build/verified 1
           for f in spread crowd; do
+            diff --strip-trailing-cr "audit/native/cx/performance/${f}_evidence.csv" "build/verified/${f}_evidence.csv"
             diff --strip-trailing-cr "audit/native/cx/contact/moving/$f.csv" "build/shared/$f.csv"
             cat "build/shared/${f}1.csv"
           done
@@ -101,3 +103,23 @@ jobs:
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
           python tests/msvc/service.py
+  contact-sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check perception, contact and both moving fixtures
+        run: |
+          cmake -S engine -B san -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined -no-pie"
+          cmake --build san --parallel 2 --target cx_shared cx_contact cx_prism
+          ctest --test-dir san --output-on-failure -R 'contact|prism'
+          CX_WITNESS=1 san/cx_shared engine/rules/section13.txt san/moving 1
+          for f in spread crowd; do
+            cmp "audit/native/cx/contact/moving/$f.csv" "san/moving/$f.csv"
+            cmp "audit/native/cx/performance/${f}_evidence.csv" "san/moving/${f}_evidence.csv"
+          done

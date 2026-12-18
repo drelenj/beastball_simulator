@@ -17,7 +17,10 @@ public:
   explicit Random(std::span<const uint32_t>);
   State getstate() const { return s; }
   void setstate(State state);
-  double random();
+  double random() {
+    uint64_t upper = next() >> 5;
+    return ((upper << 26) | (next() >> 6)) * 0x1p-53;
+  }
   double uniform(double a, double b) { return a + (b - a) * random(); }
   double gauss(double mu = 0, double sd = 1);
   double gamma(double alpha, double beta);
@@ -31,7 +34,17 @@ public:
 private:
   State s{};
   void init(std::span<const uint32_t>);
-  uint32_t next();
+  void twist();
+  uint32_t next() {
+    if (s.index == s.words.size())
+      twist();
+    auto &a = s.words;
+    uint32_t n = a[s.index++];
+    n ^= n >> 11;
+    n ^= (n << 7) & 0x9d2c5680U;
+    n ^= (n << 15) & 0xefc60000U;
+    return n ^ (n >> 18);
+  }
 };
 std::map<Id, Random> streams(int64_t seed, const std::vector<Id> &players);
 } // namespace cx

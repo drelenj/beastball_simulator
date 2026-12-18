@@ -1,6 +1,25 @@
 #include "cx/perception.hpp"
 #include "lab.hpp"
 #include <bit>
+#include <cstdlib>
+#include <new>
+// Instrument the single-threaded lab executable only. Exclude harness I/O.
+namespace {
+bool counting{};
+size_t allocations{};
+} // namespace
+void *operator new(std::size_t n) {
+  if (counting)
+    ++allocations;
+  if (auto p = std::malloc(n ? n : 1))
+    return p;
+  throw std::bad_alloc();
+}
+void operator delete(void *p) noexcept { std::free(p); }
+void operator delete(void *p, std::size_t) noexcept { std::free(p); }
+void *operator new[](std::size_t n) { return ::operator new(n); }
+void operator delete[](void *p) noexcept { ::operator delete(p); }
+void operator delete[](void *p, std::size_t) noexcept { ::operator delete(p); }
 
 #ifdef CX5_BASELINE
 namespace cx::prism {
@@ -8,7 +27,7 @@ extern StageCost::Duration old_geometry;
 }
 #endif
 namespace cx::contact::tests {
-#ifndef CX5_BASELINE
+#if !defined(CX5_BASELINE) && !defined(CX5B_REFERENCE)
 void frame_test(Match m) {
   m.roster = {athlete(m, "A")};
   auto &a = m.roster.front();
@@ -38,6 +57,7 @@ void frame_test(Match m) {
     fresh.transform(b);
     const auto &pose = scene.volume(0);
     check(&pose == &frame.poses.front() && pose.eye == fresh.eye &&
+              pose.radius == fresh.radius &&
               pose.bounds.lo == fresh.bounds.lo &&
               pose.bounds.hi == fresh.bounds.hi,
           "pose not shared");
@@ -46,6 +66,13 @@ void frame_test(Match m) {
       auto &y = fresh.parts[j];
       check(x.from == y.from && x.to == y.to && x.velocity == y.velocity,
             "pose cache");
+    }
+    for (size_t j = 0; j < count; j++) {
+      auto point = track.restore(i * ms, j);
+      auto &c = p.rig[j];
+      check(point.a == c.a && point.b == c.b && point.velocity == c.velocity &&
+                point.radius == c.radius,
+            "journal reconstruction");
     }
     size_t v = scene.revision;
     scene.refresh();
@@ -87,6 +114,8 @@ void moving(Match m, const Path &out, bool crowd, int repeat) {
   core.profile = &perceive;
   constexpr int ticks = 30000;
   Stage::Cost total{};
+  bool proof = std::getenv("CX_WITNESS") != nullptr;
+  std::string chain, pairs;
   std::string bytes;
   int choices = 0;
   for (int t = 0; t < ticks; t++) {
@@ -108,18 +137,74 @@ void moving(Match m, const Path &out, bool crowd, int repeat) {
       m.roster[i].body = b;
     }
     auto start = Stage::Clock::now();
+#if !defined(CX5B_REFERENCE) && !defined(CX5_BASELINE)
+    counting = true;
+#endif
 #ifdef CX5_BASELINE
     auto &answers = core.step(m);
 #else
     auto &answers = core.step(m, {}, prism::stub, &arena.prepare(t * ms));
 #endif
     arena.step(t * ms);
+    counting = false;
     total += Stage::Clock::now() - start;
+    if (allocations)
+      throw std::runtime_error("heap traffic on moving tick " +
+                               std::to_string(t));
+    if (proof) {
+      auto word = [&](uint64_t v) {
+        for (unsigned i = 0; i < sizeof(v); i++)
+          pairs += char(v >> (8 * i));
+      };
+      word(t);
+      word(arena.contacts.size());
+      for (auto &c : arena.contacts) {
+        word(c.first);
+        word(c.second);
+        word(size_t(c.source));
+        word(size_t(c.destination));
+        for (auto v : {c.point, c.normal})
+          for (double d : v)
+            word(std::bit_cast<uint64_t>(d));
+      }
+      if (pairs.size() > 1024 * 1024) {
+        chain = sha256(chain + pairs);
+        pairs.clear();
+      }
+    }
     for (auto &[id, choice] : answers) {
       ++choices;
       bytes += id + "=" + choice + "\n";
     }
   }
+  if (proof) {
+    CSV evidence(out / (label + "_evidence.csv"), "kind,sha256");
+    evidence.row("contacts", sha256(chain + pairs));
+    size_t n = 0;
+    for (auto &e : arena.events)
+      if (e.name == "head contact") {
+        std::string detail =
+            e.actor + " " + e.target + " " + e.team + " " + e.possession;
+        auto field = [&](auto x) { detail += " " + std::to_string(x); };
+        field(e.time);
+        field(int(e.source));
+        field(int(e.destination));
+        field(int(e.verdict));
+        field(std::bit_cast<uint64_t>(e.force));
+        for (double x : e.spot)
+          field(std::bit_cast<uint64_t>(x));
+        evidence.row(++n, sha256(detail));
+      }
+    check(n == contact.rays, "head event coverage");
+  }
+#if !defined(CX5B_REFERENCE) && !defined(CX5_BASELINE)
+  size_t indexed = 0;
+  for (auto &path : arena.history().paths)
+    indexed += path.indexed;
+  std::cout << label << " indexed " << indexed << " of " << ticks * 28 << "\n";
+  check(crowd ? indexed == ticks * 28 : indexed < ticks * 28,
+        "history selection");
+#endif
   check(choices == 28 * 159, "decision cadence");
   check(!crowd || (contact.rays && contact.contacts), "empty crowd");
   CSV sig(out / (label + ".csv"), "id,sha256");
@@ -170,7 +255,7 @@ int main(int argc, char **argv) try {
   check(argc == 4, "cx_shared RULES OUTPUT TRIALS");
   Path dest(argv[2]);
   std::filesystem::create_directories(dest);
-#ifndef CX5_BASELINE
+#if !defined(CX5_BASELINE) && !defined(CX5B_REFERENCE)
   frame_test(cx::load_match(argv[1]));
 #endif
   for (int k = 1; k <= std::stoi(argv[3]); k++)

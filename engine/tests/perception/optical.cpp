@@ -19,6 +19,10 @@ static void changing_scene(Match m) {
     Camera c(eye, m.standards);
     auto i = live.index(eye.id);
     rays.project(live, i, c, m.ball.position, noise);
+    for (size_t j = 0; j < live.roster.size(); ++j)
+      if (j != i)
+        check(rays.targets[j].mask == live.visible(c, i, j),
+              "grouped rays disagree with three independent rays");
     Frame actual;
     expose(actual, m, live, i, 0, {}, a, c, noise, rays);
     auto fresh = capture(m, Scene(m), eye, 0, {}, b);
@@ -57,6 +61,18 @@ static void changing_scene(Match m) {
   verify();
   std::swap(block, far);
   verify();
+  // Move both a blocker and the observer through grazing sight lines.
+  Random sample("CX5C/optics");
+  block = athlete(m, block.id);
+  far = athlete(m, far.id);
+  for (int i = 0; i < 1024; ++i) {
+    far.body.position = {10, 0, sample.random()};
+    eye.body.position[2] = sample.random();
+    block.body.position = {sample.random() * 12, 2 * sample.random() - 1,
+                           sample.random()};
+    block.body.torso.angle = sample.random() * std::numbers::pi;
+    verify();
+  }
 }
 void optical(Match m, const Path &out) {
   changing_scene(m);

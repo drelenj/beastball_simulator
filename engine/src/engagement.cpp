@@ -121,7 +121,7 @@ Arena::Arena(const Match &m, int64_t seed)
     Player p{a};
     p.d.base = p.d.step_target = a.body.position;
     players.push_back(p);
-    motion.paths.emplace_back(law);
+    motion.paths.emplace_back(law, true);
     motion.frame.ids.push_back(a.id);
   }
   size_t n = players.size();
@@ -134,7 +134,14 @@ Arena::Arena(const Match &m, int64_t seed)
       throw std::invalid_argument("duplicate athlete");
   motion.frame.poses.resize(n);
   local.resize(n);
+  possible.reserve(n * n);
+  ranges.resize(n);
+  for (auto &p : players)
+    streams.stream("contact_motor", p.a.id);
+  contacts.reserve(n * (n - 1) / 2 * count * count);
+  events.reserve(2 * n * n);
   links.resize(n * n);
+  nearby.resize(n * n);
   candidates.reserve(n * n);
   active.reserve(n * n);
 }
@@ -353,32 +360,61 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
         return false;
     return true;
   };
-  std::array<size_t, count> possible;
-  size_t n = 0;
-  for (size_t y = 0; y < count; y++)
-    if (inside(b.rig[y], motion.frame.poses[i].bounds))
-      possible[n++] = y;
-  for (size_t x = 0; x < count; x++)
-    if (inside(a.rig[x], motion.frame.poses[j].bounds))
-      for (size_t k = 0; k < n; k++) {
-        size_t y = possible[k];
-        auto c = meet(a.rig[x], b.rig[y]);
-        if (!c)
-          continue;
-        contacts.push_back({i, j, c->a.site, c->b.site, c->point, c->normal});
-        auto rev = c->reverse();
-        high(i, j, x, y, ab, *c);
-        high(j, i, y, x, ba, rev);
-        ab.consider(*c);
-        ba.consider(rev);
-        double speed =
-            std::max(0., dot(sub(c->a.velocity, c->b.velocity), c->normal));
-        if (speed > closing ||
-            (speed == closing && collision->overlap < c->overlap)) {
-          collision = c;
-          closing = speed;
-        }
+  // A buffered neighbour list. Reuse only under pure translation and
+  // only while both actual translations fit their individual skins.
+  // A changed rotation/shape or a large jump invalidates immediately.
+  auto &list = nearby[i * players.size() + j];
+  auto &pa = motion.frame.poses[i];
+  auto &pb = motion.frame.poses[j];
+  const double skin = law.top * double(law.sample) / second;
+  auto fits = [&](Vec x, Vec y) {
+    for (size_t k = 0; k < 3; k++)
+      if (std::abs(x[k] - y[k]) >= skin)
+        return false;
+    return true;
+  };
+  if (list.a != local[i].generation || list.b != local[j].generation ||
+      !fits(pa.centre, list.centre_a) || !fits(pb.centre, list.centre_b)) {
+    list.centre_a = pa.centre;
+    list.centre_b = pb.centre;
+    list.a = local[i].generation;
+    list.b = local[j].generation;
+    list.used = 0;
+    // Extra skin for roundoff at the boundary.
+    for (size_t x = 0; x < count; x++) {
+      auto &sx = a.rig[x];
+      Bounds box;
+      for (size_t k = 0; k < 3; k++) {
+        box.lo[k] = std::min(sx.a[k], sx.b[k]) - sx.radius - 3 * skin;
+        box.hi[k] = std::max(sx.a[k], sx.b[k]) + sx.radius + 3 * skin;
       }
+      for (size_t y = 0; y < count; y++)
+        if (inside(b.rig[y], box))
+          list.cells[list.used++] = {static_cast<unsigned char>(x),
+                                     static_cast<unsigned char>(y)};
+    }
+  }
+  for (size_t k = 0; k < list.used; k++) {
+    auto [x, y] = list.cells[k];
+    if (!inside(a.rig[x], pb.bounds) || !inside(b.rig[y], pa.bounds))
+      continue;
+    auto c = meet(a.rig[x], b.rig[y]);
+    if (!c)
+      continue;
+    contacts.push_back({i, j, c->a.site, c->b.site, c->point, c->normal});
+    auto rev = c->reverse();
+    high(i, j, x, y, ab, *c);
+    high(j, i, y, x, ba, rev);
+    ab.consider(*c);
+    ba.consider(rev);
+    double speed =
+        std::max(0., dot(sub(c->a.velocity, c->b.velocity), c->normal));
+    if (speed > closing ||
+        (speed == closing && collision->overlap < c->overlap)) {
+      collision = c;
+      closing = speed;
+    }
+  }
   links[i * players.size() + j].high = ab.high;
   links[j * players.size() + i].high = ba.high;
   auto hit = [&](size_t i, size_t j, const Touch &t, double impulse) {
@@ -420,7 +456,13 @@ void Arena::groundings(Tick now) {
     if (p.d.grounded)
       continue;
     advance_balance(law, p, now);
-    auto site = p.d.falling ? landing_site(law, p.a.body) : ground(p);
+    auto &floor = p.floor;
+    auto &body = p.a.body;
+    if (!p.d.falling &&
+        (floor.generation != local[j].generation ||
+         floor.z != body.position[2] || floor.prone != body.prone))
+      floor = {local[j].generation, body.position[2], body.prone, ground(p)};
+    auto site = p.d.falling ? landing_site(law, body) : floor.site;
     if (!site)
       continue;
     p.d.grounded = true;
@@ -480,8 +522,64 @@ const GeometryFrame &Arena::prepare(Tick now) {
     profile->pose += end - start;
     start = end;
   }
-  for (size_t i = 0; i < players.size(); ++i)
-    motion.paths[i].record(now, players[i].rig);
+  // Two conservative boxes per athlete. One surrounds the current
+  // anatomy. The other dilates the horizontal reach by the maximum
+  // approach over the rewind interval plus an interpolation sample.
+  // Padding affects only rebuild frequency. Every containment test
+  // uses the actual tick, even after a teleport or an impulse.
+  auto radius = [&](size_t i) {
+    auto &b = players[i].a.body;
+    double vmax =
+        std::max({law.top, std::abs(b.velocity[0]), std::abs(b.velocity[1])});
+    double reach = std::max(
+        {b.standing_reach, b.arm_span, b.height, frame.poses[i].radius});
+    return reach + vmax * double(law.rewind + law.sample) / second;
+  };
+  for (size_t i = 0; ready && i < players.size(); i++) {
+    auto &bound = ranges[i];
+    auto &box = frame.poses[i].bounds;
+    auto &x = players[i].a.body.position;
+    ready = std::max(std::abs(x[0] - bound.x), std::abs(x[1] - bound.y)) +
+                radius(i) <
+            bound.r;
+    for (size_t k = 0; k < 3; k++)
+      ready &= bound.envelope.lo[k] <= box.lo[k] &&
+               bound.envelope.hi[k] >= box.hi[k];
+  }
+  if (!ready) {
+    // Geometric mean of the short sample and full rewind displacements.
+    double skin = law.top * std::sqrt(double(law.sample) * law.rewind) / second;
+    for (size_t i = 0; i < players.size(); i++) {
+      auto &x = players[i].a.body.position;
+      ranges[i] = {frame.poses[i].bounds, x[0], x[1], radius(i) + skin, false};
+      for (size_t k = 0; k < 3; k++) {
+        ranges[i].envelope.lo[k] -= skin;
+        ranges[i].envelope.hi[k] += skin;
+      }
+    }
+    possible.clear();
+    for (size_t a = 0; a < order.size(); a++)
+      for (size_t b = a + 1; b < order.size(); b++) {
+        auto i = order[a], j = order[b];
+        auto &x = ranges[i];
+        auto &y = ranges[j];
+        if (std::abs(x.x - y.x) <= x.r + y.r &&
+            std::abs(x.y - y.y) <= x.r + y.r)
+          x.near = y.near = true;
+        bool overlap = true;
+        for (size_t k = 0; k < 3; k++)
+          overlap &= x.envelope.lo[k] <= y.envelope.hi[k] &&
+                     y.envelope.lo[k] <= x.envelope.hi[k];
+        if (overlap)
+          possible.emplace_back(i, j);
+      }
+    ready = true;
+  }
+  for (size_t i = 0; i < players.size(); i++) {
+    auto &p = players[i];
+    motion.paths[i].append(now, p.a.body, local[i], frame.poses[i], p.rig,
+                           ranges[i].near);
+  }
   if (profile)
     profile->history += Clock::now() - start;
   prepared = true;
@@ -517,20 +615,18 @@ void Arena::step(Tick now) {
   }
   carrier_at_start = holder;
   candidates.clear();
-  for (size_t x = 0; x < order.size(); x++)
-    for (size_t y = x + 1; y < order.size(); y++) {
-      auto i = order[x], j = order[y];
-      auto &a = motion.frame.poses[i].bounds;
-      auto &b = motion.frame.poses[j].bounds;
-      bool separate = false;
-      for (size_t k = 0; k < 3; k++)
-        if (a.hi[k] < b.lo[k] || b.hi[k] < a.lo[k]) {
-          separate = true;
-          break;
-        }
-      if (!separate)
-        candidates.emplace_back(i, j);
-    }
+  for (auto [i, j] : possible) {
+    auto &a = motion.frame.poses[i].bounds;
+    auto &b = motion.frame.poses[j].bounds;
+    bool separate = false;
+    for (size_t k = 0; k < 3; k++)
+      if (a.hi[k] < b.lo[k] || b.hi[k] < a.lo[k]) {
+        separate = true;
+        break;
+      }
+    if (!separate)
+      candidates.emplace_back(i, j);
+  }
   split(&Stage::detection);
   for (auto [i, j] : active) {
     if (std::find(candidates.begin(), candidates.end(), std::pair{i, j}) !=
@@ -556,6 +652,14 @@ void Arena::step(Tick now) {
       auto &a = players[i];
       if (a.a.team == players[holder].a.team || a.d.frozen || !live ||
           !hold_clear || protected_target(players[holder]))
+        continue;
+      auto &box = motion.frame.poses[i].bounds;
+      bool outside = false;
+      for (size_t k = 0; k < 3; k++)
+        if (target.a[k] + target.radius < box.lo[k] ||
+            target.a[k] - target.radius > box.hi[k])
+          outside = true;
+      if (outside)
         continue;
       for (auto &s : a.rig) {
         auto touch = meet(s, target);

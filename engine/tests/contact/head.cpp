@@ -8,7 +8,14 @@ void heads(Match m, const Path &out) {
     for (int phase : {0, 1})
       for (int target : {0, 1})
         for (auto site : {Site::Upper, Site::Forearm}) {
-          HeadHistory a(l), b(l);
+          HeadHistory a(l), b(l), sa(l, true), sb(l, true);
+          WorldPose wa{}, wb{};
+          LocalPose ka{}, kb{};
+          ka.generation = kb.generation = 1;
+          Body ba{}, bb{};
+          for (auto *pose : {&wa, &wb})
+            for (auto &part : pose->parts)
+              part.radius = .125;
           check(a.targets.size() == 64, "victim sample count");
           Rig ra{}, rb{};
           // Cross a full buffer rollover and both possible interpolation
@@ -49,9 +56,18 @@ void heads(Match m, const Path &out) {
                           .125, 1, target ? Site::Neck : Site::Head};
             a.record(t * ms, ra);
             b.record(t * ms, rb);
+            // Force re-entry into the recorded set just before contact,
+            // including odd-phase interpolation across the inactive gap.
+            wa.centre = q;
+            wb.centre = p;
+            bb.velocity = {0, vy, 0};
+            sa.append(t * ms, ba, ka, wa, ra, t + 1 >= end);
+            sb.append(t * ms, bb, kb, wb, rb, t + 1 >= end);
           }
           check(bool(meet(ra[4], rb[target])), "real contact");
           bool foul = a.initiated(4, b, target);
+          check(foul == sa.initiated(4, sb, target),
+                "compressed rewind disagrees with dense C11");
           check(foul ==
                     (kind != "duck" && kind != "lunge" && kind != "outside"),
                 "rewind verdict");

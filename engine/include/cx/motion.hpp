@@ -3,6 +3,7 @@
 #include <set>
 namespace cx {
 constexpr Tick ms = 1000, second = 1000000;
+inline constexpr int sine_terms = 22;
 double sine(double radians);
 double skill(const Ratings &, Rating);
 void build_body(Body &, const Rules &);

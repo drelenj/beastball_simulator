@@ -55,32 +55,22 @@ void Random::setstate(State state) {
     throw std::invalid_argument("MT index");
   s = state;
 }
-uint32_t Random::next() {
+void Random::twist() {
   auto &a = s.words;
-  if (s.index == 624) {
-    // MT19937 twists in place. Split at the wrap so adjacent words
-    // and the tapped words are both linear loads in each loop.
-    auto twist = [](uint32_t x, uint32_t y, uint32_t tap) {
-      auto combined = (x & 0x80000000U) | (y & 0x7fffffffU);
-      return tap ^ (combined >> 1) ^ ((0u - (combined & 1u)) & 0x9908b0dfU);
-    };
-    constexpr size_t wrap = 624 - 397;
-    for (size_t i = 0; i < wrap; ++i)
-      a[i] = twist(a[i], a[i + 1], a[i + 397]);
-    for (size_t i = wrap; i + 1 < a.size(); ++i)
-      a[i] = twist(a[i], a[i + 1], a[i - wrap]);
-    a.back() = twist(a.back(), a.front(), a[396]);
-    s.index = 0;
-  }
-  uint32_t n = a[s.index++];
-  n ^= n >> 11;
-  n ^= (n << 7) & 0x9d2c5680U;
-  n ^= (n << 15) & 0xefc60000U;
-  return n ^ (n >> 18);
-}
-double Random::random() {
-  uint64_t upper = next() >> 5;
-  return ((upper << 26) | (next() >> 6)) * 0x1p-53;
+
+  // MT19937 twists in place. Split at the wrap so adjacent words
+  // and the tapped words are both linear loads in each loop.
+  auto twist = [](uint32_t x, uint32_t y, uint32_t tap) {
+    auto combined = (x & 0x80000000U) | (y & 0x7fffffffU);
+    return tap ^ (combined >> 1) ^ ((0u - (combined & 1u)) & 0x9908b0dfU);
+  };
+  constexpr size_t wrap = 624 - 397;
+  for (size_t i = 0; i < wrap; ++i)
+    a[i] = twist(a[i], a[i + 1], a[i + 397]);
+  for (size_t i = wrap; i + 1 < a.size(); ++i)
+    a[i] = twist(a[i], a[i + 1], a[i - wrap]);
+  a.back() = twist(a.back(), a.front(), a[396]);
+  s.index = 0;
 }
 uint64_t Random::bits(unsigned k) {
   if (k > 64)

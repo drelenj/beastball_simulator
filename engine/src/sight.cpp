@@ -187,6 +187,89 @@ unsigned Scene::visible(const Camera &c, size_t observer, size_t target) const {
   return (in(scale(add(head.from, head.to), 1. / 2)) ? Head : 0u) |
          (in(torso.to) ? Upper : 0u) | (in(torso.from) ? Lower : 0u);
 }
+namespace {
+// In upright poses the three rays to an athlete have the same ground
+// projection. One rectangle/line test rejects a blocker for all three.
+// Ambiguous edges (including tangencies) go to the original 3D tests.
+struct Column {
+  double x, y, dx, dy, loX, hiX, loY, hiY, len, pad;
+  Column(Vec a, Vec b)
+      : x(a[0]), y(a[1]), dx(b[0] - x), dy(b[1] - y), loX(std::min(x, b[0])),
+        hiX(std::max(x, b[0])), loY(std::min(y, b[1])), hiY(std::max(y, b[1])),
+        len(std::sqrt(dx * dx + dy * dy)),
+        pad(std::sqrt(std::numeric_limits<double>::epsilon()) *
+            (1 + std::abs(x) + std::abs(y) + len)) {}
+  bool possible(const Bounds &b) const {
+    if (b.lo[0] > hiX + pad || b.lo[1] > hiY + pad || b.hi[0] < loX - pad ||
+        b.hi[1] < loY - pad)
+      return false;
+    double a = (dx >= 0 ? b.lo[1] : b.hi[1]) - y,
+           c = (dy >= 0 ? b.hi[0] : b.lo[0]) - x;
+    double d = (dx >= 0 ? b.hi[1] : b.lo[1]) - y,
+           e = (dy >= 0 ? b.lo[0] : b.hi[0]) - x;
+    return dx * a - dy * c <= len * pad && dx * d - dy * e >= -len * pad;
+  }
+  bool possible(const Segment &s) const {
+    double a = dx * (s.from[1] - y) - dy * (s.from[0] - x);
+    double b = dx * (s.to[1] - y) - dy * (s.to[0] - x);
+    double bound = len * (s.radius + pad);
+    return std::min(a, b) <= bound && std::max(a, b) >= -bound;
+  }
+};
+unsigned column_mask(const Scene &s, size_t observer, size_t j, const Camera &c,
+                     Vec head, Vec upper, Vec lower) {
+  Column ray(c.eye, head);
+  unsigned mask = Full;
+  auto occlude = [&](Vec to, const Segment &part, unsigned flag) {
+    if (!(mask & flag))
+      return;
+    if (std::max(part.from[2], part.to[2]) + part.radius + ray.pad <
+            std::min(c.eye[2], to[2]) ||
+        std::min(part.from[2], part.to[2]) - part.radius - ray.pad >
+            std::max(c.eye[2], to[2]))
+      return;
+    if (hit(c.eye, to, part))
+      mask &= ~flag;
+  };
+  for (size_t k = 0; k < s.roster.size(); k++) {
+    if (k == observer || k == j)
+      continue;
+    auto &v = s.volume(k);
+    if (!ray.possible(v.bounds))
+      continue;
+    for (auto &part : v.parts) {
+      if (!ray.possible(part))
+        continue;
+      occlude(head, part, Head);
+      occlude(upper, part, Upper);
+      occlude(lower, part, Lower);
+      if (!mask)
+        return 0;
+    }
+  }
+  return mask;
+}
+// Four independent sine polynomials side by side. Same range reduction,
+// operation order and rounding as motion.cpp, no change to the draws.
+auto bearings(double a, double b) {
+  constexpr auto pi = std::numbers::pi;
+  std::array<double, 2 * 2> v{pi / 2 + a, a, pi / 2 + b, b};
+  for (auto &x : v) {
+    x -= 2 * pi * std::floor((x + pi) / (2 * pi));
+    if (x > pi / 2)
+      x = pi - x;
+    if (x < -pi / 2)
+      x = -pi - x;
+  }
+  auto term = v, sum = v;
+  for (int n = 2; n <= sine_terms; n += 2)
+    for (size_t k = 0; k < v.size(); k++) {
+      term[k] *= -v[k] * v[k] / (n * (n + 1));
+      sum[k] += term[k];
+    }
+  return sum;
+}
+} // namespace
 double velocity_sd(const Rules &p, double blur, double speed) {
   return p["lambda_v"] * (p["motion_min"] + p["motion_loss"] * blur) +
          speed * p["motion_fraction"];
@@ -217,10 +300,9 @@ static Motion sample(const Camera &c, Vec point, Vec v, double factor,
   // direction(azimuth,0) and direction(0,elevation) share the
   // same deterministic quarter-turn factors. Keep their rounded values.
   static const double quarter = sine(std::numbers::pi / 2);
-  Vec local{quarter * sine(std::numbers::pi / 2 + azimuth),
-            quarter * sine(azimuth), 0};
-  Vec tilt{sine(std::numbers::pi / 2 + elevation) * quarter, 0,
-           sine(elevation)};
+  auto angles = bearings(azimuth, elevation);
+  Vec local{quarter * angles[0], quarter * angles[1], 0};
+  Vec tilt{angles[2] * quarter, 0, angles[3]};
   auto axis =
       add(scale(add(scale(forward, local[0]), scale(side, local[1])), tilt[0]),
           scale(up, tilt[2]));
@@ -261,15 +343,30 @@ void Rays::project(const Scene &s, size_t i, const Camera &c, Vec pos,
     for (size_t j = 0; j < targets.size(); ++j) {
       if (j == i)
         continue;
-      auto mask = s.visible(c, i, j);
+      auto &parts = s.volume(j).parts;
+      auto &h = parts[size_t(Part::Head)];
+      auto &t = parts[size_t(Part::Torso)];
+      auto head = scale(add(h.from, h.to), 1. / 2);
       auto x = s.roster[j]->body.position;
-      targets[j] = {mask, mask ? factor(x) : n.radar};
+      auto same = [&](Vec v) { return v[0] == head[0] && v[1] == head[1]; };
+      if (same(t.to) && same(t.from)) {
+        auto angle = c.angle(head);
+        unsigned mask =
+            angle <= c.half ? column_mask(s, i, j, c, head, t.to, t.from) : 0;
+        targets[j] = {
+            mask, mask ? (same(x) ? 1 + n.edge * sq(angle / c.half) : factor(x))
+                       : n.radar};
+      } else {
+        auto mask = s.visible(c, i, j);
+        targets[j] = {mask, mask ? factor(x) : n.radar};
+      }
     }
   }
   if (dirty || ball != pos) {
     ball = pos;
-    detail = c.angle(pos) <= c.half && s.clear(c.eye, pos, i, s.roster.size());
-    gain = detail ? factor(pos) : n.radar;
+    double angle = c.angle(pos);
+    detail = angle <= c.half && s.clear(c.eye, pos, i, s.roster.size());
+    gain = detail ? 1 + n.edge * sq(angle / c.half) : n.radar;
   }
 }
 Frame capture(const Match &m, const Scene &scene, const Athlete &a, Tick now,
@@ -288,6 +385,7 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
             const Noise &p, const Rays &rays) {
   auto &a = *scene.roster[i];
   f.seen.clear();
+  Reading scratch;
   f.anonymous.clear();
   f.ball.reset();
   f.at = now;
@@ -306,7 +404,10 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
     auto parts = rays.targets[j].mask;
     if (!parts && norm(sub(pos, a.body.position)) > c.radar)
       continue;
-    Reading obs;
+    // The roster is already sorted and unique.
+    auto &obs = parts ? f.seen.data.emplace_back().second : scratch;
+    if (parts)
+      f.seen.data.back().first = id;
     obs.track = read(pos, body.velocity, parts != 0, rays.targets[j].gain);
     obs.track.parts = parts;
     obs.track.team = b->team;
@@ -326,7 +427,6 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
     }
     if ((parts & Upper) && cues.contains(id))
       obs.cue = cues.at(id);
-    f.seen[id] = obs;
   }
   std::sort(
       f.anonymous.begin(), f.anonymous.end(),

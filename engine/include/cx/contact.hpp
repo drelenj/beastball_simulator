@@ -43,7 +43,7 @@ struct Law {
       elbow;
   std::array<double, size_t(Pose::Extended) + 1> poses;
   Tick tear, credit, rewind, sample, buffer;
-  double hand_floor, hand_loss, jitter_floor, jitter_loss;
+  double top, hand_floor, hand_loss, jitter_floor, jitter_loss;
   int tackles;
   explicit Law(const Match &);
   double efficiency(const Athlete &, Rating) const;
@@ -118,6 +118,16 @@ struct Player {
   Rig rig{};
   Intent intent{};
   HandMotor hand;
+  struct Floor {
+    size_t generation{};
+    double z{};
+    bool prone{};
+    std::optional<Site> site;
+  };
+  Floor floor;
+  mutable double cached_angle{std::numeric_limits<double>::infinity()};
+  mutable Vec facing{};
+  Vec axis() const;
   Vec delta{}, offset{};
   void refresh(const Law &);
   double traction(const Law &) const;
@@ -190,7 +200,31 @@ struct HeadHistory {
   std::vector<std::array<Strike, count>> path;
   Tick first{}, last{}, interval{}, window{};
   size_t samples{}, written{};
-  explicit HeadHistory(const Law &);
+  // For supplied raw rigs, retain the uncompressed C11 reference.
+  // Arena stores a pose-change journal. Only near pairs are indexed
+  // for contact. Even a teleport can replay a missing index exactly.
+  struct Root {
+    Vec centre, velocity;
+    size_t key;
+  };
+  struct Shape {
+    std::array<Vec, size_t(Part::Count)> origin, axis, velocity;
+    std::array<double, size_t(Part::Count)> radius;
+  };
+  struct Slice {
+    Part part;
+    Site site;
+    double from, to;
+  };
+  std::array<Slice, count> slices{};
+  std::vector<Shape> shapes;
+  std::vector<Root> roots;
+  size_t generation{}, key{}, indexed{};
+  explicit HeadHistory(const Law &, bool compact = false);
+  void append(Tick, const Body &, const LocalPose &, const WorldPose &,
+              const Rig &, bool nearby);
+  Capsule restore(Tick, size_t) const;
+  Capsule target(Tick, size_t) const;
   void record(Tick, const Rig &);
   bool initiated(size_t striking, const HeadHistory &victim,
                  size_t struck) const;
@@ -223,9 +257,23 @@ class Arena {
     std::array<bool, count * 2> high{};
   };
   size_t carrier_at_start{};
+  struct Neighbours {
+    size_t a{}, b{}, used{};
+    Vec centre_a{}, centre_b{};
+    std::array<std::pair<unsigned char, unsigned char>, count * count> cells;
+  };
+  std::vector<Neighbours> nearby;
   std::vector<Link> links;
   MotionStore motion;
   std::vector<LocalPose> local;
+  struct Range {
+    Bounds envelope;
+    double x, y, r;
+    bool near;
+  };
+  std::vector<std::pair<size_t, size_t>> possible;
+  bool ready{};
+  std::vector<Range> ranges;
   Cycle streams;
   bool prepared{};
   std::vector<size_t> order;

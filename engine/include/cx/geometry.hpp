@@ -7,6 +7,11 @@ struct Bounds {
   Vec lo, hi;
 };
 struct LocalPose {
+  size_t generation{};
+  std::array<unsigned char, size_t(Part::Count)> outer{};
+  size_t exterior{};
+  double radius_limit{};
+  double z{}, vz{};
   bool valid{}, inclined{};
   double rise{}, tilt{}, heading{}, com{}, eyes{};
   Vec eye{}, axis{};

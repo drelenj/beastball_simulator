@@ -85,7 +85,7 @@ for module in [
                 continue
             if (
                 ("deg" in line and v == "180")
-                or ("n <= 22" in line and v == "22")
+                or ("sine_terms" in line and v == "22")
                 or ("Tick ms" in line and v in ("1000", "1000000"))
             ):
                 continue

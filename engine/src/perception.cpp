@@ -24,10 +24,25 @@ Id stub(AthleteView v) {
   }
   return best;
 }
+void Core::Schedule::enqueue(Tick at, size_t i) {
+  heap.emplace_back(at, i);
+  std::push_heap(heap.begin(), heap.end(), std::greater<Due>{});
+}
+void Core::Schedule::pop(Tick now) {
+  ready.clear();
+  while (!heap.empty() && heap.front().first <= now) {
+    std::pop_heap(heap.begin(), heap.end(), std::greater<Due>{});
+    if (heap.back().first == now)
+      ready.push_back(heap.back().second);
+    heap.pop_back();
+  }
+}
 Core::Core(const Match &m, int64_t seed)
     : physics(m), streams(seed), scene(m, false), build(m.standards), ref(m) {
   auto n = m.roster.size();
   decisions.data.reserve(n);
+  senses.ready.reserve(n);
+  choices.ready.reserve(n);
   for (auto &[id, a] : scene.players) {
     auto &mind = minds[id];
     slots.push_back(
@@ -45,6 +60,8 @@ Core::Core(const Match &m, int64_t seed)
     copies.try_emplace(id);
     mind.next =
         ms * streams.stream("phase", id).choice(Tick(m.standards["sense_ms"]));
+    senses.enqueue(mind.next, slots.size() - 1);
+    choices.enqueue(mind.decision, slots.size() - 1);
     for (auto &[other, b] : scene.players)
       if (other != id) {
         mind.profiles.start(*a, *b, m.standards,
@@ -207,11 +224,10 @@ const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
     }
   };
   auto now = ref.state.now;
-  bool capture_due = false, decision_due = false;
-  for (auto &slot : slots) {
-    capture_due |= slot.mind->next == now;
-    decision_due |= slot.mind->decision == now;
-  }
+  senses.pop(now);
+  choices.pop(now);
+  bool capture_due = !senses.ready.empty(),
+       decision_due = !choices.ready.empty();
   if (capture_due || decision_due || !messages.empty() || !signs.empty() ||
       synced != ref.revision)
     scene.bind(m);
@@ -224,11 +240,9 @@ const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
       scene.borrow(*frame);
     } else
       scene.refresh();
-    for (size_t i = 0; i < slots.size(); ++i) {
+    for (size_t i : senses.ready) {
       auto &s = slots[i];
       auto &mind = *s.mind;
-      if (mind.next != now)
-        continue;
       auto &c = s.camera;
       c.eye = scene.volume(i).eye;
       c.axis = direction(scene.roster[i]->body.gaze.angle, 0);
@@ -243,34 +257,41 @@ const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
   if (!messages.empty() || !signs.empty())
     dispatch(scene, now, m.standards);
   split(&StageCost::mesh);
-  if (capture_due || decision_due) {
-    for (size_t i = 0; i < slots.size(); ++i) {
-      auto &s = slots[i];
-      auto &mind = *s.mind;
-      if (mind.next == now) {
-        mind.write ^= 1;
-        if (mind.pending)
-          mind.memory.receive(mind.frames[mind.write], mind.profiles,
-                              *scene.roster[i], m.standards, s.retention, build,
-                              profile);
-        mind.pending = true;
-        mind.next += s.timing.sense;
-      }
-      if (mind.decision == now)
-        mind.memory.advance(now, ref.state.phase == Phase::Live, physics,
-                            s.retention, *s.drift);
+  // Merge the two due lists so delivery still precedes drift for
+  // each athlete, with no full-roster clock scan.
+  size_t x = 0, y = 0;
+  while (x < senses.ready.size() || y < choices.ready.size()) {
+    auto a = x < senses.ready.size() ? senses.ready[x] : slots.size();
+    auto b = y < choices.ready.size() ? choices.ready[y] : slots.size();
+    auto i = std::min(a, b);
+    auto &s = slots[i];
+    auto &mind = *s.mind;
+    if (a == i) {
+      ++x;
+      mind.write ^= 1;
+      if (mind.pending)
+        mind.memory.receive(mind.frames[mind.write], mind.profiles,
+                            *scene.roster[i], m.standards, s.retention, build,
+                            profile);
+      mind.pending = true;
+      mind.next += s.timing.sense;
+      senses.enqueue(mind.next, i);
+    }
+    if (b == i) {
+      ++y;
+      mind.memory.advance(now, ref.state.phase == Phase::Live, physics,
+                          s.retention, *s.drift);
     }
   }
   split(&StageCost::memory);
   decisions.clear();
   if (decision_due)
-    for (size_t i = 0; i < slots.size(); ++i) {
+    for (size_t i : choices.ready) {
       auto &s = slots[i];
-      if (s.mind->decision != now)
-        continue;
       auto &a = *scene.roster[i];
       decisions[a.id] = choose(view(m, a));
       s.mind->decision += s.timing.cadence;
+      choices.enqueue(s.mind->decision, i);
     }
   split(&StageCost::view);
   ref.step();

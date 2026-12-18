@@ -69,7 +69,7 @@ double sine(double x) {
   if (x < -pi / 2)
     x = -pi - x;
   double term = x, sum = x;
-  for (int n = 2; n <= 22; n += 2) {
+  for (int n = 2; n <= sine_terms; n += 2) {
     term *= -x * x / (n * (n + 1));
     sum += term;
   }

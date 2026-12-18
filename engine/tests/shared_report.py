@@ -28,9 +28,9 @@ def compile_reference(source, archive, temp):
                     temp / 'reference.cpp', archive, '-o', temp / 'before'], check=True)
 
 
-def collect(build, source, archive, temp, cpu):
+def collect(build, source, archive, temp, cpu, reference=compile_reference):
     temp.mkdir(exist_ok=True, parents=True)
-    compile_reference(source, archive, temp)
+    reference(source, archive, temp)
     stages = {}
     # Alternate execution order. Geometry includes shared world transforms and
     # contact subdivision. History is separate. Occlusion excludes transforms.

@@ -5,6 +5,9 @@ void Cycle::claim(const Id &id) {
     throw std::invalid_argument("reused id");
 }
 Random &Cycle::stream(const Id &system, const Id &id) {
+  auto it = bank.find({system, id});
+  if (it != bank.end())
+    return it->second;
   return bank
       .try_emplace({system, id}, "cx/2/" + std::to_string(seed) + "/" +
                                      std::to_string(system.size()) + "/" +

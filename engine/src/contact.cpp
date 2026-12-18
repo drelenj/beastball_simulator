@@ -12,6 +12,7 @@ Vec horizontal(Vec v) {
 } // namespace
 Law::Law(const Match &m) {
   auto &p = m.standards;
+  top = p["top"];
   hand_floor = p["hand_noise_base"];
   hand_loss = p["hand_noise_loss"];
   jitter_floor = p["hand_jitter_s"] * p["lambda_t"];
@@ -102,18 +103,37 @@ template <class F> void partition(const Law &l, F put) {
   }
 }
 } // namespace
+HeadHistory::HeadHistory(const Law &l, bool compact)
+    : interval(l.sample), window(l.rewind) {
+  if (interval <= 0 || window % interval || interval % ms)
+    throw std::invalid_argument("head grid");
+  targets.resize(window / interval + 1);
+  if (compact) {
+    // One preceding tick for interpolation of the rewind position.
+    roots.resize((window + interval) / ms + 1);
+    shapes.resize(roots.size());
+    size_t i = 0;
+    partition(l, [&](Part p, Site s, double from = 0, double to = 1) {
+      slices[i++] = {p, s, from, to};
+    });
+    for (auto &x : targets)
+      x.t = std::numeric_limits<Tick>::min();
+  } else
+    path.resize(window / ms + 1);
+}
 void subdivide(Rig &result, const WorldPose &pose, const Law &l) {
   size_t index = 0;
   auto put = [&](Part p, Site site, double start = 0, double end = 1) {
-    auto &s = pose.parts[size_t(p)];
-    auto delta = pose.axes[size_t(p)];
-    result[index++] = {add(s.from, scale(delta, start)),
-                       add(s.from, scale(delta, end)),
-                       s.velocity,
-                       s.radius,
-                       s.mass * (end - start),
-                       site,
-                       p};
+    const auto &s = pose.parts[size_t(p)];
+    const auto &delta = pose.axes[size_t(p)];
+    auto &out = result[index++];
+    out.a = add(s.from, scale(delta, start));
+    out.b = add(s.from, scale(delta, end));
+    out.velocity = s.velocity;
+    out.radius = s.radius;
+    out.mass = s.mass * (end - start);
+    out.site = site;
+    out.part = p;
   };
   partition(l, put);
 }
@@ -154,6 +174,13 @@ bool Player::air() const {
          a.body.position[2] > 0;
 }
 void Player::refresh(const Law &l) { rig = anatomy(a.body, l); }
+Vec Player::axis() const {
+  if (cached_angle != a.body.torso.angle) {
+    cached_angle = a.body.torso.angle;
+    facing = direction(cached_angle, 0);
+  }
+  return facing;
+}
 double Player::traction(const Law &l) const {
   if (air() || d.frozen || d.grounded)
     return 0;
@@ -348,7 +375,7 @@ namespace {
 double effective(const Law &l, const Player &p, const Capsule &s, Vec n) {
   auto &b = p.a.body;
   bool set = p.d.feet_set && p.d.braced && !p.air();
-  double link = set ? 1 : std::abs(dot(direction(b.torso.angle, 0), n));
+  double link = set ? 1 : std::abs(dot(p.axis(), n));
   double mass = s.mass + (b.mass - s.mass) * std::min(1., link);
   return p.d.move == Move::Truck
              ? mass * (1 + l.truck * skill(p.a.ratings, Rating::Truck))

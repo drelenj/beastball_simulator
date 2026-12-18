@@ -232,8 +232,15 @@ void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
                      const BuildLaw &law, StageCost *cost) {
   cues.clear();
   radar = f.anonymous;
+  size_t pos = 0;
   for (auto &[id, r] : f.seen) {
-    tracks[id] = r.track;
+    while (pos < tracks.size() && tracks.data[pos].first < id)
+      ++pos;
+    if (pos < tracks.size() && tracks.data[pos].first == id)
+      tracks.data[pos].second = r.track;
+    else
+      tracks.data.emplace(tracks.begin() + pos, id, r.track);
+    ++pos;
     if (r.build) {
       auto start =
           cost ? StageCost::Clock::now() : StageCost::Clock::time_point{};

@@ -338,6 +338,14 @@ class Core {
     Noise noise;
     Camera camera;
   };
+  // Whole-tick clocks. Only due slots are visited, in stable id order.
+  struct Schedule {
+    using Due = std::pair<Tick, size_t>;
+    std::vector<Due> heap;
+    std::vector<size_t> ready;
+    void enqueue(Tick at, size_t i);
+    void pop(Tick now);
+  } senses, choices;
   std::vector<Slot> slots;
   Rows<Id> decisions;
   std::map<Id, Playbook> copies;

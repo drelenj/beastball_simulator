@@ -1,5 +1,6 @@
 #pragma once
 #include "cx/air.hpp"
+#include <bit>
 namespace cx::air {
 // Fixed evaluation order across MSVC and GCC. Log via atanh of a
 // range-reduced mantissa, exponential via Taylor on [0, ln 2].
@@ -38,8 +39,14 @@ template <size_t N> inline std::array<double, N> normals(Random &r) {
       double b = 2 * r.random() - 1;
       s[j] = a[j] * a[j] + b * b;
     } while (!(s[j] > 0 && s[j] < 1));
-    int e;
-    double m = std::frexp(s[j], &e);
+    // A nonzero polar radius squared is >= 2^-104 for MT draws.
+    // Thus the input is always normal, and field replacement gives
+    // exactly the frexp mantissa and exponent.
+    constexpr auto shift = std::numeric_limits<double>::digits - 1;
+    constexpr auto half = std::bit_cast<uint64_t>(1. / 2);
+    auto bits = std::bit_cast<uint64_t>(s[j]);
+    int e = int(bits >> shift) - int(half >> shift);
+    double m = std::bit_cast<double>((bits % (uint64_t{1} << shift)) | half);
     exponent[j] = e * std::numbers::ln2;
     double z = (m - 1) / (m + 1);
     sum[j] = term[j] = z;

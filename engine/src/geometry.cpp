@@ -26,6 +26,7 @@ void WorldPose::transform(const Body &b, LocalPose &cache) {
     auto rotate = [&](Vec x) {
       return add(scale(front, x[0]), add(scale(side, x[1]), scale(up, x[2])));
     };
+    ++cache.generation;
     cache.valid = true;
     cache.parts = b.parts;
     cache.axis = b.dive_axis;
@@ -48,26 +49,64 @@ void WorldPose::transform(const Body &b, LocalPose &cache) {
       w.mass = s.mass;
       w.radius = s.radius;
     }
+    // Only endpoints on the outer shell can define the sphere after
+    // translation. Include ties and near-ties. For the fast path, the
+    // translation is bounded by eps^(-1/4) times the local scale.
+    // The sqrt(eps) guard exceeds the rounding of both additions,
+    // subtraction and norm even at that limit.
+    std::array<double, size_t(Part::Count)> extent{};
+    double outer = 0;
+    for (size_t i = 0; i < parts.size(); i++) {
+      auto x = cache.offset[i], y = add(x, axes[i]);
+      extent[i] = parts[i].radius + std::sqrt(std::max(dot(x, x), dot(y, y)));
+      outer = std::max(outer, extent[i]);
+    }
+    auto guard = std::sqrt(std::numeric_limits<double>::epsilon());
+    cache.radius_limit = (1 + outer) / std::sqrt(guard);
+    cache.exterior = 0;
+    for (size_t i = 0; i < extent.size(); i++)
+      if (outer - extent[i] <= (1 + outer) * guard)
+        cache.outer[cache.exterior++] = static_cast<unsigned char>(i);
   }
   centre = b.position;
   centre[2] += cache.rise;
   eye = add(centre, cache.eye);
-  bounds.lo = bounds.hi = b.position;
+  bool level =
+      !changed && cache.z == b.position[2] && cache.vz == b.velocity[2];
+  cache.z = b.position[2];
+  cache.vz = b.velocity[2];
+  auto update = [&]<size_t N>() {
+    for (size_t k = 0; k < N; k++)
+      bounds.lo[k] = bounds.hi[k] = b.position[k];
+    for (size_t i = 0; i < parts.size(); i++) {
+      auto &w = parts[i];
+      for (size_t k = 0; k < N; k++) {
+        w.from[k] = centre[k] + cache.offset[i][k];
+        w.to[k] = w.from[k] + axes[i][k];
+        w.velocity[k] = b.velocity[k] + cache.velocity[i][k];
+        bounds.lo[k] =
+            std::min(bounds.lo[k], std::min(w.from[k], w.to[k]) - w.radius);
+        bounds.hi[k] =
+            std::max(bounds.hi[k], std::max(w.from[k], w.to[k]) + w.radius);
+      }
+    }
+  };
+  if (level)
+    update.template operator()<2>();
+  else
+    update.template operator()<3>();
   radius = 0;
-  for (size_t i = 0; i < parts.size(); i++) {
-    auto &w = parts[i];
-    w.from = add(centre, cache.offset[i]);
-    w.to = add(w.from, axes[i]);
-    w.velocity = add(b.velocity, cache.velocity[i]);
+  auto extend = [&](const Segment &w) {
     auto x = sub(w.from, centre), y = sub(w.to, centre);
     radius =
         std::max(radius, w.radius + std::sqrt(std::max(dot(x, x), dot(y, y))));
-    for (size_t k = 0; k < 3; k++) {
-      bounds.lo[k] =
-          std::min(bounds.lo[k], std::min(w.from[k], w.to[k]) - w.radius);
-      bounds.hi[k] =
-          std::max(bounds.hi[k], std::max(w.from[k], w.to[k]) + w.radius);
-    }
-  }
+  };
+  if (std::max({std::abs(centre[0]), std::abs(centre[1]),
+                std::abs(centre[2])}) <= cache.radius_limit) {
+    for (size_t j = 0; j < cache.exterior; j++)
+      extend(parts[cache.outer[j]]);
+  } else
+    for (auto &w : parts)
+      extend(w);
 }
 } // namespace cx
