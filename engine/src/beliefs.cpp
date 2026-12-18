@@ -26,12 +26,15 @@ double cdf(double x) {
   }
   return 1. / 2 + density * sum;
 }
-double build_effect(const Rules &p, const Id &name, Vec b) {
-  return p["coef_h_" + name] * (b[0] - p["avg_height"]) +
-         p["coef_r_" + name] * (b[1] - p["avg_reach"]) +
-         p["coef_m_" + name] * (b[2] - p["avg_mass"]);
-}
 } // namespace
+BuildLaw::BuildLaw(const Rules &p)
+    : mean{p["avg_height"], p["avg_reach"], p["avg_mass"]} {
+  for (size_t i = 0; i < key.size(); ++i) {
+    auto &name = key[i];
+    slope[i] = {p["coef_h_" + name], p["coef_r_" + name], p["coef_m_" + name]};
+    sd[i] = p["sd_" + name];
+  }
+}
 void Profiles::start(const Athlete &a, const Athlete &b, const Rules &p,
                      Random &r) {
   if (a.id == b.id)
@@ -63,19 +66,25 @@ void Profiles::start(const Athlete &a, const Athlete &b, const Rules &p,
   }
 }
 void Profiles::see(const Id &id, Vec build, const Id &own, const Rules &p) {
-  auto &k = known.at(id);
-  auto before =
-      k.samples ? k.build : Vec{p["avg_height"], p["avg_reach"], p["avg_mass"]};
+  see(id, build, own, p, BuildLaw(p), known.at(id));
+}
+void Profiles::see(const Id &id, Vec build, const Id &own, const Rules &p,
+                   const BuildLaw &law, Knowledge &k) {
+  auto before = k.samples ? k.build : law.mean;
   ++k.samples;
   k.build = add(k.build, scale(sub(build, k.build), 1. / k.samples));
   if (k.team == own)
     return;
+  auto current = sub(k.build, law.mean), previous = sub(before, law.mean);
   for (size_t i = 0; i < key.size(); ++i) {
     // Shift the prior without overwriting accumulated evidence.
     auto &t = k.traits[i];
-    double w = sq(t.sd / p["sd_" + key[i]]);
-    double shift =
-        build_effect(p, key[i], k.build) - build_effect(p, key[i], before);
+    double w = sq(t.sd / law.sd[i]);
+    double shift = dot(law.slope[i], current) - dot(law.slope[i], previous);
+    if (bounds.empty() || (Ability(i) != Speed && Ability(i) != Arm)) {
+      t.mean += w * shift;
+      continue;
+    }
     auto pair = std::pair{id, Ability(i)};
     auto b = bounds.extract(pair);
     if (b) {
@@ -216,12 +225,22 @@ Vec estimate_landing(const Motion &m, const Flight &flight) {
 }
 void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
                      const Rules &p) {
+  receive(f, profiles, a, p, Retention(a, p), BuildLaw(p), nullptr);
+}
+void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
+                     const Rules &p, const Retention &params,
+                     const BuildLaw &law, StageCost *cost) {
   cues.clear();
   radar = f.anonymous;
   for (auto &[id, r] : f.seen) {
     tracks[id] = r.track;
-    if (r.build)
-      profiles.see(id, *r.build, a.team, p);
+    if (r.build) {
+      auto start =
+          cost ? StageCost::Clock::now() : StageCost::Clock::time_point{};
+      profiles.see(id, *r.build, a.team, p, law, profiles.known.at(id));
+      if (cost)
+        cost->beliefs += StageCost::Clock::now() - start;
+    }
     if (r.cue == Cue::None)
       continue;
     cues[id] = r.cue;
@@ -245,9 +264,7 @@ void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
   }
   if (f.ball)
     ball = f.ball;
-  size_t limit = std::lround(
-      p["track_base"] +
-      p["track_focus"] * (skill(a.ratings, Rating::Focus) - p["focus_mid"]));
+  auto limit = params.limit;
   while (tracks.size() + radar.size() > limit) {
     if (tracks.empty()) {
       radar.pop_back();
@@ -261,19 +278,32 @@ void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
     tracks.erase(it);
   }
 }
-void Memory::advance(Tick at, bool live, const Flight &flight, const Athlete &a,
-                     const Rules &p, Random &r) {
+Retention::Retention(const Athlete &a, const Rules &p) {
+  limit = std::lround(p["track_base"] +
+                      p["track_focus"] *
+                          (skill(a.ratings, Rating::Focus) - p["focus_mid"]));
   double focus = skill(a.ratings, Rating::Focus),
          anticipation = skill(a.ratings, Rating::Anticipation);
-  Tick lifetime = std::llround(second * p["lambda_t"] *
-                               (p["retain_base"] + focus * p["retain_focus"]));
+  lifetime = std::llround(second * p["lambda_t"] *
+                          (p["retain_base"] + focus * p["retain_focus"]));
+  drift = p["lambda_L"] * (p["drift_min"] + p["drift_loss"] * (1 - focus));
+  spread =
+      (p["predict_min"] + p["predict_loss"] * (1 - anticipation)) * p["drive"];
+}
+void Memory::advance(Tick at, bool live, const Flight &flight, const Athlete &a,
+                     const Rules &p, Random &r) {
+  advance(at, live, flight, Retention(a, p), r);
+}
+void Memory::advance(Tick at, bool live, const Flight &flight,
+                     const Retention &params, Random &r) {
+  auto lifetime = params.lifetime;
+  auto drift = params.drift;
+  auto spread = [&](double t) { return params.spread * t * t / 2; };
   auto stale = [&](const Motion &m) { return at - m.captured > lifetime; };
-  std::erase_if(tracks, [&](auto &x) { return stale(x.second); });
+  std::erase_if(tracks.data, [&](auto &x) { return stale(x.second); });
   std::erase_if(radar, stale);
   if (!live && ball && stale(*ball))
     ball.reset();
-  double drift =
-      p["lambda_L"] * (p["drift_min"] + p["drift_loss"] * (1 - focus));
   auto update = [&](Motion &m, bool isball) {
     double dt = double(at - m.updated) / second;
     if (dt <= 0)
@@ -287,13 +317,13 @@ void Memory::advance(Tick at, bool live, const Flight &flight, const Athlete &a,
     } else
       m.position = add(m.position, scale(m.velocity, dt));
     double amount = drift * std::sqrt(dt);
+    auto errors = normals<3>(r);
     for (size_t i = 0; i < 3; i++) {
-      m.position[i] += amount * normal(r);
+      m.position[i] += amount * errors[i];
       m.variance[i] +=
           sq(amount) + m.velocity_variance[i] * (sq(age) - sq(age - dt));
       if (!isball)
-        m.variance[i] += sq(growth(anticipation, age, p)) -
-                         sq(growth(anticipation, age - dt, p));
+        m.variance[i] += sq(spread(age)) - sq(spread(age - dt));
     }
     m.updated = at;
   };

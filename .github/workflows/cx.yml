@@ -28,6 +28,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then flags=(-T ClangCL); fi
           cmake -S engine -B build "${flags[@]}" -DCMAKE_BUILD_TYPE=Release -DCX_PYTHON=ON -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" -DPython_EXECUTABLE="$(python -c 'import sys;print(sys.executable)')"
           cmake --build build --config Release --parallel 2
+          if [[ "$RUNNER_OS" == Linux ]]; then python -m engine.tests.p10 build/cx_prism build/p10; fi
           ctest --test-dir build -C Release --output-on-failure
           python -m engine.tests.rules
           python -m engine.tests.standards

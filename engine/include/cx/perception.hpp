@@ -1,5 +1,6 @@
 #pragma once
 #include "air.hpp"
+#include <chrono>
 #include <deque>
 namespace cx::prism {
 enum class Ability { Speed, Start, Brake, Side, Leap, Catch, Arm, Grip, Count };
@@ -22,6 +23,13 @@ struct Observed {
   bool secured{};
   double modifier{1}; // observed technique or hand state
 };
+// Owned by Core. All values come from the match's immutable standards.
+struct BuildLaw {
+  Vec mean;
+  Capacities<Vec> slope;
+  Capacities<double> sd;
+  explicit BuildLaw(const Rules &);
+};
 struct Profiles {
   std::map<Id, Knowledge> known;
   struct Bound {
@@ -32,6 +40,8 @@ struct Profiles {
   std::map<std::pair<Id, Ability>, Bound> bounds;
   void start(const Athlete &, const Athlete &, const Rules &, Random &);
   void see(const Id &, Vec, const Id &own_team, const Rules &);
+  void see(const Id &, Vec, const Id &, const Rules &, const BuildLaw &,
+           Knowledge &);
   void learn(const Id &, Observed, double instinct, const Rules &);
 };
 enum Parts : unsigned {
@@ -57,11 +67,49 @@ struct Camera {
   Vec eye, axis;
   double half, radar, blur;
   Camera(const Athlete &, const Rules &);
+  void orient(const Body &);
   double angle(Vec point) const;
+};
+// Small ordered collections, retaining capacity between frames. Stable
+// lexicographic order is significant for drift draws and eviction ties.
+template <class T> struct Rows {
+  using Pair = std::pair<Id, T>;
+  std::vector<Pair> data;
+  auto begin() const { return data.begin(); }
+  auto end() const { return data.end(); }
+  auto begin() { return data.begin(); }
+  auto end() { return data.end(); }
+  size_t size() const { return data.size(); }
+  bool empty() const { return data.empty(); }
+  void clear() { data.clear(); }
+  void erase(typename std::vector<Pair>::iterator it) { data.erase(it); }
+  auto lower(const Id &k) const {
+    return std::lower_bound(begin(), end(), k,
+                            [](auto &r, auto &id) { return r.first < id; });
+  }
+  bool contains(const Id &k) const {
+    auto i = lower(k);
+    return i != end() && i->first == k;
+  }
+  const T &at(const Id &k) const {
+    auto i = lower(k);
+    if (i == end() || i->first != k)
+      throw std::out_of_range(k);
+    return i->second;
+  }
+  T &operator[](const Id &k) {
+    if (empty() || data.back().first < k)
+      return data.emplace_back(k, T{}).second;
+    auto i = begin() + (lower(k) - begin());
+    if (i == end() || i->first != k)
+      i = data.emplace(i, k, T{});
+    return i->second;
+  }
+  bool operator==(const Rows &) const = default;
 };
 struct Frame {
   Tick at{};
-  std::map<Id, Reading> seen;
+  Rows<Reading> seen;
   std::vector<Motion> anonymous;
   std::optional<Motion> ball;
   bool ball_detail{};
@@ -73,11 +121,48 @@ struct Scene {
     Vec centre{};
     double radius{};
   };
-  std::map<Id, Volume> volumes;
+  struct Geometry {
+    Vec position{}, dive_axis{};
+    double tilt{}, heading{}, centre{};
+    bool inclined{};
+    std::array<Segment, size_t(Part::Count)> parts{};
+    bool same(const Body &) const;
+  };
+  std::vector<const Athlete *> roster;
+  std::vector<size_t> source;
+  std::vector<const Id *> keys;
+  std::vector<Geometry> previous;
+  std::vector<Volume> volumes;
+  size_t revision{};
+  void bind(const Match &);
+  void refresh();
+  size_t index(const Id &) const;
+  bool clear(Vec, Vec, size_t, size_t) const;
+  unsigned visible(const Camera &, size_t, size_t) const;
   explicit Scene(const Match &, bool geometry = true);
   bool clear(Vec from, Vec to, const Id &observer, const Id &target) const;
   unsigned visible(const Camera &, const Id &observer, const Id &target) const;
 };
+struct Noise {
+  double range, bearing, motion, fraction, radar, edge, ball_divisor;
+  Vec build;
+  Noise(const Rules &, double blur);
+};
+struct Rays {
+  struct Target {
+    unsigned mask;
+    double gain;
+  };
+  std::vector<Target> targets;
+  size_t revision{};
+  Vec eye{}, axis{}, ball{};
+  bool detail{};
+  double gain{};
+  void project(const Scene &, size_t, const Camera &, Vec, const Noise &);
+};
+void expose(Frame &, const Match &, const Scene &, size_t, Tick,
+            const std::map<Id, Cue> &, Random &, const Camera &, const Noise &,
+            const Rays &);
 double velocity_sd(const Rules &, double blur, double speed);
 Motion sample(const Camera &, Vec, Vec, double multiplier, const Rules &,
               Random &, bool radar = false);
@@ -99,14 +184,28 @@ struct Playbook {
   bool operator==(const Playbook &) const = default;
 };
 struct Tracks {
-  std::map<Id, Motion> tracks;
+  Rows<Motion> tracks;
   std::vector<Motion> radar;
   std::map<Id, Cue> cues;
   std::optional<Motion> ball;
   bool operator==(const Tracks &) const = default;
 };
+struct Retention {
+  size_t limit;
+  Tick lifetime;
+  double drift, spread;
+  Retention(const Athlete &, const Rules &);
+};
+struct StageCost {
+  using Clock = std::chrono::steady_clock;
+  using Duration = Clock::duration;
+  Duration capture{}, occlusion{}, memory{}, beliefs{}, mesh{}, view{};
+};
 struct Memory : Tracks {
+  void receive(const Frame &, Profiles &, const Athlete &, const Rules &,
+               const Retention &, const BuildLaw &, StageCost *);
   void receive(const Frame &, Profiles &, const Athlete &, const Rules &);
+  void advance(Tick, bool, const air::Flight &, const Retention &, Random &);
   void advance(Tick, bool live, const air::Flight &, const Athlete &,
                const Rules &, Random &);
   bool operator==(const Memory &) const = default;
@@ -133,6 +232,8 @@ struct Transmission {
 struct Referee {
   const Rules &rules, &p;
   Officials state;
+  size_t revision{};
+  Tick cutoff, protect;
   std::vector<Witness> log;
   std::map<Id, Playbook> coaches;
   std::map<Id, std::pair<Tick, Playbook>> prior;
@@ -149,6 +250,8 @@ struct Referee {
 
 private:
   Phase paused{};
+  std::optional<Witness> terminal;
+  Witness blank() const;
   void close();
   void record(Id, Id, Id);
 };
@@ -195,7 +298,12 @@ struct Utterance {
 double audible(double, const Rules &);
 struct Mind {
   Tick next{}, decision{};
-  std::deque<Frame> frames;
+  // Delivery lag equals the capture period. Read the old buffer only
+  // after all new frames have been captured.
+  std::array<Frame, 2> frames;
+  size_t write{};
+  bool pending{};
+  Rays rays;
   Profiles profiles;
   Memory memory;
   MessageBoard board;
@@ -218,7 +326,21 @@ class Core {
   Cycle streams;
   std::map<Tick, std::vector<Utterance>> messages;
   std::map<Tick, std::vector<std::pair<Id, Utterance>>> signs;
+  Scene scene;
+  BuildLaw build;
+  struct Slot {
+    Mind *mind;
+    Random *sense, *drift;
+    Timing timing;
+    Retention retention;
+    Noise noise;
+    Camera camera;
+  };
+  std::vector<Slot> slots;
+  Rows<Id> decisions;
   std::map<Id, Playbook> copies;
+  size_t synced{};
+  void dispatch(const Scene &, Tick, const Rules &);
   void sync(const Scene &);
   void broadcast(const Scene &, const Utterance &);
 
@@ -231,7 +353,11 @@ public:
                  bool fresh, Id chosen = {});
   AthleteView view(const Match &, const Athlete &) const;
   bool signal(const Match &, Utterance);
-  std::map<Id, Id> step(const Match &, const std::map<Id, Cue> &cues = {},
-                        Id (*choose)(AthleteView) = stub);
+  Core(const Core &) = delete;
+  Core &operator=(const Core &) = delete;
+  StageCost *profile{};
+  // Borrowed until the next tick. Copy to retain the results.
+  const Rows<Id> &step(const Match &, const std::map<Id, Cue> &cues = {},
+                       Id (*choose)(AthleteView) = stub);
 };
 } // namespace cx::prism

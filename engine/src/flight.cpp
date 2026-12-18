@@ -2,29 +2,6 @@
 #include <algorithm>
 #include <numeric>
 namespace cx::air {
-Vec add(Vec a, Vec b) {
-  for (size_t i = 0; i < a.size(); ++i)
-    a[i] += b[i];
-  return a;
-}
-Vec sub(Vec a, Vec b) {
-  for (size_t i = 0; i < a.size(); ++i)
-    a[i] -= b[i];
-  return a;
-}
-Vec scale(Vec a, double k) {
-  for (auto &x : a)
-    x *= k;
-  return a;
-}
-double dot(Vec a, Vec b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
-double norm(Vec a) { return std::sqrt(dot(a, a)); }
-Vec unit(Vec a) {
-  auto d = norm(a);
-  if (!(d > 0))
-    throw std::invalid_argument("zero direction");
-  return scale(a, 1 / d);
-}
 Vec direction(double yaw, double elevation) {
   auto c = sine(std::numbers::pi / 2 + elevation);
   return {c * sine(std::numbers::pi / 2 + yaw), c * sine(yaw), sine(elevation)};

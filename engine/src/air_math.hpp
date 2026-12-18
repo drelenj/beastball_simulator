@@ -9,7 +9,12 @@ inline double log_positive(double u) {
   double z = (m - 1) / (m + 1), term = z, sum = z;
   for (int i = 3; i <= std::numeric_limits<double>::digits; i += 2) {
     term *= z * z;
-    sum += term / i;
+    // m in [1/2,1), so each later increment is smaller by at
+    // least a factor of nine. Once rounded away, none can change sum.
+    auto next = sum + term / i;
+    if (next == sum)
+      break;
+    sum = next;
   }
   return exponent * std::numbers::ln2 + 2 * sum;
 }
@@ -19,6 +24,35 @@ inline double normal(Random &r) {
     if (s > 0 && s < 1)
       return a * std::sqrt(-2 * log_positive(s) / s);
   }
+}
+// Batch independent polar deviates without consuming the discarded
+// partner. This preserves both stream position and summation order. frexp
+// gives |z| <= 1/3, so terms after i=33 are below half an ulp of the
+// partial sum (3^-34 / 35 < 2^-54). The loop bound is deliberately loose.
+template <size_t N> inline std::array<double, N> normals(Random &r) {
+  using Pack = std::array<double, N>;
+  Pack a, s, exponent, z2, term, sum;
+  for (size_t j = 0; j < N; ++j) {
+    do {
+      a[j] = 2 * r.random() - 1;
+      double b = 2 * r.random() - 1;
+      s[j] = a[j] * a[j] + b * b;
+    } while (!(s[j] > 0 && s[j] < 1));
+    int e;
+    double m = std::frexp(s[j], &e);
+    exponent[j] = e * std::numbers::ln2;
+    double z = (m - 1) / (m + 1);
+    sum[j] = term[j] = z;
+    z2[j] = z * z;
+  }
+  for (int i = 3; i <= 2 * std::numeric_limits<double>::digits / 3; i += 2)
+    for (size_t j = 0; j < N; ++j) {
+      term[j] *= z2[j];
+      sum[j] += term[j] / i;
+    }
+  for (size_t j = 0; j < N; ++j)
+    a[j] *= std::sqrt(-2 * (exponent[j] + 2 * sum[j]) / s[j]);
+  return a;
 }
 inline double exponential(double x) {
   if (x > std::numeric_limits<double>::max_exponent * std::numbers::ln2)

@@ -5,12 +5,31 @@
 #include <utility>
 namespace cx::air {
 constexpr double deg = std::numbers::pi / 180;
-Vec add(Vec, Vec);
-Vec sub(Vec, Vec);
-Vec scale(Vec, double);
-double dot(Vec, Vec);
-double norm(Vec);
-Vec unit(Vec);
+inline Vec add(Vec a, Vec b) {
+  for (size_t i = 0; i < a.size(); ++i)
+    a[i] += b[i];
+  return a;
+}
+inline Vec sub(Vec a, Vec b) {
+  for (size_t i = 0; i < a.size(); ++i)
+    a[i] -= b[i];
+  return a;
+}
+inline Vec scale(Vec a, double k) {
+  for (auto &x : a)
+    x *= k;
+  return a;
+}
+inline double dot(Vec a, Vec b) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+inline double norm(Vec a) { return std::sqrt(dot(a, a)); }
+inline Vec unit(Vec a) {
+  auto d = norm(a);
+  if (!(d > 0))
+    throw std::invalid_argument("zero direction");
+  return scale(a, 1 / d);
+}
 Vec direction(double yaw, double elevation);
 struct State {
   Vec p, v;

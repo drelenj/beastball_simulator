@@ -1,5 +1,24 @@
 #include "labs.hpp"
 #include <bit>
+#include <cstdlib>
+#include <new>
+// Instrument the single-threaded lab executable only. Exclude harness I/O.
+namespace {
+bool counting{};
+size_t allocations{};
+} // namespace
+void *operator new(std::size_t n) {
+  if (counting)
+    ++allocations;
+  if (auto p = std::malloc(n ? n : 1))
+    return p;
+  throw std::bad_alloc();
+}
+void operator delete(void *p) noexcept { std::free(p); }
+void operator delete(void *p, std::size_t) noexcept { std::free(p); }
+void *operator new[](std::size_t n) { return ::operator new(n); }
+void operator delete[](void *p) noexcept { ::operator delete(p); }
+void operator delete[](void *p, std::size_t) noexcept { ::operator delete(p); }
 namespace vision {
 void clocks(const Match &m, const Path &out) {
   Referee ref(m);
@@ -191,7 +210,7 @@ void boundary(Match m, Match other, const Path &out) {
           "public declaration");
   }
 }
-void cost(Match m, const Path &out) {
+void cost(Match m, const Path &out, bool stages = false) {
   m.roster.clear();
   for (int i = 0; i < 28; i++) {
     auto a = athlete(m, std::string(i % 2 ? "B:" : "A:") + std::to_string(i));
@@ -209,11 +228,17 @@ void cost(Match m, const Path &out) {
   core.ref.whistle("A", "A:0", "B:1", true);
   core.ref.hurry("A:0");
   core.ref.release(true, true);
+  StageCost perf;
+  if (stages)
+    core.profile = &perf;
   size_t choices = 0;
   std::string bytes;
   auto start = std::chrono::steady_clock::now();
   for (int i = 0; i < 30000; i++) {
-    for (auto &[id, chosen] : core.step(m)) {
+    counting = stages;
+    auto &answers = core.step(m);
+    counting = false;
+    for (auto &[id, chosen] : answers) {
       choices++;
       bytes += id + "=" + chosen + "\n";
     }
@@ -221,6 +246,18 @@ void cost(Match m, const Path &out) {
   double duration =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
           .count();
+  if (stages) {
+    std::cout << "P10 new calls in Core::step " << allocations << "\n";
+    check(!allocations, "P10 heap traffic");
+    auto us = [](auto d) {
+      return std::chrono::duration<double, std::micro>(d).count() / 30000;
+    };
+    std::cout << "stage us/tick capture " << us(perf.capture) << " occlusion "
+              << us(perf.occlusion) << " memory "
+              << us(perf.memory - perf.beliefs) << " beliefs "
+              << us(perf.beliefs) << " mesh " << us(perf.mesh)
+              << " view+choice " << us(perf.view) << "\n";
+  }
   std::cout << "P10 " << duration << " s " << duration * 1e6 / 30000
             << " us/tick " << choices << " choices\n";
   check(core.ref.state.drive == 0 && choices == 28 * 159, "stress");
@@ -304,13 +341,14 @@ void mesh(Match m, const Path &out) {
 } // namespace vision
 int main(int argc, char **argv) try {
   using namespace vision;
-  check(argc == 3 || (argc == 4 && Id(argv[3]) == "--cost"),
+  check(argc == 3 || (argc == 4 &&
+                      (Id(argv[3]) == "--stages" || Id(argv[3]) == "--cost")),
         "rules output [--cost]");
   auto m = load_match(argv[1]);
   Path out(argv[2]);
   std::filesystem::create_directories(out);
   if (argc == 4) {
-    cost(m, out);
+    cost(m, out, Id(argv[3]) == "--stages");
     return 0;
   }
   optical(m, out);

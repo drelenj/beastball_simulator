@@ -1,6 +1,65 @@
 #include "labs.hpp"
 namespace vision {
+// Exercise invalidation independently of the stationary P10 fixture. The
+// reference discards the whole scene and every ray at each capture.
+static void changing_scene(Match m) {
+  m.roster = {athlete(m, "A:eye"), athlete(m, "B:blocker"),
+              athlete(m, "B:far")};
+  auto &eye = m.roster[0], &block = m.roster[1], &far = m.roster[2];
+  block.body.position = {5, 0, 0};
+  far.body.position = {10, 0, 0};
+  m.ball.position = {13, 0, 2};
+  Scene live(m, false);
+  Rays rays;
+  Noise noise(m.standards, 1 - skill(eye.ratings, Rating::Clarity));
+  Random a("cx4b/projection"), b("cx4b/projection");
+  auto verify = [&]() {
+    live.bind(m);
+    live.refresh();
+    Camera c(eye, m.standards);
+    auto i = live.index(eye.id);
+    rays.project(live, i, c, m.ball.position, noise);
+    Frame actual;
+    expose(actual, m, live, i, 0, {}, a, c, noise, rays);
+    auto fresh = capture(m, Scene(m), eye, 0, {}, b);
+    check(actual.ball == fresh.ball &&
+              actual.ball_detail == fresh.ball_detail &&
+              actual.anonymous == fresh.anonymous &&
+              actual.seen.size() == fresh.seen.size(),
+          "ray refresh");
+    for (auto &[id, x] : fresh.seen) {
+      auto &y = actual.seen.at(id);
+      check(x.track == y.track && x.build == y.build, "stale subject");
+    }
+  };
+  verify();
+  check(!rays.targets[live.index(far.id)].mask, "blocked");
+  auto epoch = live.revision;
+  far.body.velocity = {1, 2, 3};
+  verify();
+  check(epoch == live.revision, "unchanged geometry");
+  block.body.position[1] = 4;
+  verify();
+  check(rays.targets[live.index(far.id)].mask == Full, "opened");
+  m.ball.position[1] = 7;
+  verify();
+  eye.body.gaze.angle = std::numbers::pi;
+  verify();
+  eye.body.gaze.angle = 0;
+  verify();
+  block.body.torso.angle = 1;
+  verify();
+  block.body.diving = true;
+  block.body.dive_tilt = .7;
+  block.body.dive_axis = {0, 1, 0};
+  verify();
+  block.body.parts[size_t(Part::Torso)].radius = 5;
+  verify();
+  std::swap(block, far);
+  verify();
+}
 void optical(Match m, const Path &out) {
+  changing_scene(m);
   auto &p = m.standards;
   m.roster = {athlete(m, "A:eye", 2), athlete(m, "B:near", 1.9),
               athlete(m, "B:far", 3.5)};

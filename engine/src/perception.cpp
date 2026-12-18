@@ -24,10 +24,25 @@ Id stub(AthleteView v) {
   }
   return best;
 }
-Core::Core(const Match &m, int64_t seed) : physics(m), streams(seed), ref(m) {
-  Scene scene(m);
+Core::Core(const Match &m, int64_t seed)
+    : physics(m), streams(seed), scene(m, false), build(m.standards), ref(m) {
+  auto n = m.roster.size();
+  decisions.data.reserve(n);
   for (auto &[id, a] : scene.players) {
     auto &mind = minds[id];
+    slots.push_back(
+        {&mind, &streams.stream("sense", id), &streams.stream("drift", id),
+         timing(a->ratings, m.standards), Retention(*a, m.standards),
+         Noise(m.standards, 1 - skill(a->ratings, Rating::Clarity)),
+         Camera(*a, m.standards)});
+    for (auto &f : mind.frames) {
+      f.seen.data.reserve(n);
+      f.anonymous.reserve(n);
+    }
+    mind.rays.targets.reserve(n);
+    mind.memory.tracks.data.reserve(n);
+    mind.memory.radar.reserve(n);
+    copies.try_emplace(id);
     mind.next =
         ms * streams.stream("phase", id).choice(Tick(m.standards["sense_ms"]));
     for (auto &[other, b] : scene.players)
@@ -134,29 +149,18 @@ void Core::broadcast(const Scene &s, const Utterance &u) {
   }
 }
 void Core::sync(const Scene &s) {
+  if (synced == ref.revision)
+    return;
+  synced = ref.revision;
   for (auto &[id, a] : s.players) {
-    auto &plan = ref.coaches[a->team];
+    static const Playbook empty;
+    auto it = ref.coaches.find(a->team);
+    const auto &plan = it == ref.coaches.end() ? empty : it->second;
     if (!copies.contains(id) || copies.at(id) != plan)
       minds.at(id).own = copies[id] = plan;
   }
 }
-std::map<Id, Id> Core::step(const Match &m, const std::map<Id, Cue> &cues,
-                            Id (*choose)(AthleteView)) {
-  Tick now = ref.state.now;
-  bool capture_due =
-      std::any_of(minds.begin(), minds.end(),
-                  [&](const auto &pair) { return pair.second.next == now; });
-  Scene scene(m, capture_due);
-  auto &p = m.standards;
-  sync(scene);
-  for (auto &[id, a] : scene.players) {
-    auto &mind = minds.at(id);
-    if (mind.next == now) {
-      mind.frames.push_back(
-          capture(m, scene, *a, now, cues, streams.stream("sense", id)));
-      mind.next += timing(a->ratings, p).sense;
-    }
-  }
+void Core::dispatch(const Scene &scene, Tick now, const Rules &p) {
   if (auto events = messages.extract(now); events)
     for (auto &u : events.mapped())
       broadcast(scene, u);
@@ -184,28 +188,81 @@ std::map<Id, Id> Core::step(const Match &m, const std::map<Id, Cue> &cues,
       }
       mind.board.heard.push_back(word);
     }
-  for (auto &[id, a] : scene.players) {
-    auto &mind = minds.at(id);
-    if (!mind.frames.empty() &&
-        mind.frames.front().at + timing(a->ratings, p).sense == now) {
-      mind.memory.receive(mind.frames.front(), mind.profiles, *a, p);
-      mind.frames.pop_front();
+}
+const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
+                           Id (*choose)(AthleteView)) {
+  using Clock = StageCost::Clock;
+  auto start = profile ? Clock::now() : Clock::time_point{};
+  auto split = [&](StageCost::Duration StageCost::*stage) {
+    if (profile) {
+      auto end = Clock::now();
+      profile->*stage += end - start;
+      start = end;
     }
-    // Random walk and propagation advance lazily to the decision instant.
-    if (mind.decision == now)
-      mind.memory.advance(now, ref.state.phase == Phase::Live, physics, *a, p,
-                          streams.stream("drift", id));
+  };
+  auto now = ref.state.now;
+  bool capture_due = false, decision_due = false;
+  for (auto &slot : slots) {
+    capture_due |= slot.mind->next == now;
+    decision_due |= slot.mind->decision == now;
   }
-  std::map<Id, Id> decisions;
-  for (auto &[id, a] : scene.players) {
-    auto &mind = minds.at(id);
-    if (mind.decision == now) {
-      decisions[id] = choose(view(m, *a));
-      mind.decision += timing(a->ratings, p).cadence;
+  if (capture_due || decision_due || !messages.empty() || !signs.empty() ||
+      synced != ref.revision)
+    scene.bind(m);
+  sync(scene);
+  split(&StageCost::mesh);
+  if (capture_due) {
+    scene.refresh();
+    for (size_t i = 0; i < slots.size(); ++i) {
+      auto &s = slots[i];
+      auto &mind = *s.mind;
+      if (mind.next != now)
+        continue;
+      auto &c = s.camera;
+      c.orient(scene.roster[i]->body);
+      mind.rays.project(scene, i, c, m.ball.position, s.noise);
+      split(&StageCost::occlusion);
+      expose(mind.frames[mind.write], m, scene, i, now, cues, *s.sense, c,
+             s.noise, mind.rays);
+      split(&StageCost::capture);
     }
   }
+  if (!messages.empty() || !signs.empty())
+    dispatch(scene, now, m.standards);
+  split(&StageCost::mesh);
+  if (capture_due || decision_due) {
+    for (size_t i = 0; i < slots.size(); ++i) {
+      auto &s = slots[i];
+      auto &mind = *s.mind;
+      if (mind.next == now) {
+        mind.write ^= 1;
+        if (mind.pending)
+          mind.memory.receive(mind.frames[mind.write], mind.profiles,
+                              *scene.roster[i], m.standards, s.retention, build,
+                              profile);
+        mind.pending = true;
+        mind.next += s.timing.sense;
+      }
+      if (mind.decision == now)
+        mind.memory.advance(now, ref.state.phase == Phase::Live, physics,
+                            s.retention, *s.drift);
+    }
+  }
+  split(&StageCost::memory);
+  decisions.clear();
+  if (decision_due)
+    for (size_t i = 0; i < slots.size(); ++i) {
+      auto &s = slots[i];
+      if (s.mind->decision != now)
+        continue;
+      auto &a = *scene.roster[i];
+      decisions[a.id] = choose(view(m, a));
+      s.mind->decision += s.timing.cadence;
+    }
+  split(&StageCost::view);
   ref.step();
   sync(scene);
+  split(&StageCost::mesh);
   return decisions;
 }
 } // namespace cx::prism

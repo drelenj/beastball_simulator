@@ -1,25 +1,34 @@
 #include "cx/perception.hpp"
 namespace cx::prism {
 Referee::Referee(const Match &m) : rules(m.rules), p(m.standards) {
+  cutoff = Tick(rules["cutoff_s"]) * second;
+  protect = Tick(p["protected_s"]) * second;
   state.game = Tick(rules["period_s"]) * second;
   state.drive = Tick(rules["drive_s"]) * second;
 }
-void Referee::record(Id type, Id section, Id actor) {
-  Values keys;
+Witness Referee::blank() const {
+  Witness w;
   for (Id key : {"period_s", "drive_s", "snap_s", "cutoff_s"})
-    keys[key] = rules[key];
-  log.push_back({std::to_string(log.size()),
-                 actor,
-                 state.now,
-                 type,
-                 section,
-                 keys,
-                 {{"game_us", double(state.game)},
-                  {"drive_us", double(state.drive)},
-                  {"snap_us", double(state.snap)},
-                  {"radio", double(state.radio)},
-                  {"hurry", double(state.hurry)},
-                  {"protected_s", p["protected_s"]}}});
+    w.keys[key] = rules[key];
+  for (Id key : {"game_us", "drive_us", "snap_us", "radio", "hurry"})
+    w.state[key] = 0;
+  w.state["protected_s"] = p["protected_s"];
+  return w;
+}
+void Referee::record(Id type, Id section, Id actor) {
+  auto w = terminal ? std::move(*terminal) : blank();
+  terminal.reset();
+  w.id = std::to_string(log.size());
+  w.actor = std::move(actor);
+  w.instant = state.now;
+  w.type = std::move(type);
+  w.section = std::move(section);
+  w.state.at("game_us") = double(state.game);
+  w.state.at("drive_us") = double(state.drive);
+  w.state.at("snap_us") = double(state.snap);
+  w.state.at("radio") = double(state.radio);
+  w.state.at("hurry") = double(state.hurry);
+  log.push_back(std::move(w));
 }
 void Referee::close() {
   for (auto &[team, q] : pending)
@@ -31,6 +40,7 @@ void Referee::close() {
 void Referee::whistle(Id offence, Id receiver, Id defence, bool fresh,
                       bool toss) {
   close();
+  ++revision;
   coaches.clear();
   prior.clear();
   state.phase = toss ? Phase::Toss : Phase::Scrimmage;
@@ -71,6 +81,7 @@ bool Referee::hurry(const Id &id) {
   // A declaration at the same instant as a completion wins the tie.
   for (auto &[team, last] : prior)
     if (last.first == state.now) {
+      ++revision;
       coaches[team] = last.second;
       record("discard at hurry", "6.6", team);
     }
@@ -92,6 +103,9 @@ bool Referee::release(bool set, bool legal) {
   state.phase = Phase::Live;
   record(snap ? "snap" : "toss released", snap ? "6.6" : "6.5", state.offence);
   record("live clocks", "10.1", state.offence);
+  // Provision the next stoppage witness outside the live clock loop.
+  log.reserve(log.size() + 1);
+  terminal = blank();
   return true;
 }
 void Referee::timeout(bool start) {
@@ -125,8 +139,7 @@ void Referee::step() {
       record("drive turnover", "10.1", state.offence);
     }
   } else if (state.phase == Phase::Scrimmage) {
-    Tick cutoff = Tick(rules["cutoff_s"]) * second;
-    Tick protect = Tick(p["protected_s"]) * second;
+
     if (state.snap <= cutoff && state.game > protect) {
       run(state.game);
       if (state.game == protect)
@@ -154,6 +167,7 @@ void Referee::step() {
   for (auto &[team, q] : pending) {
     if (q.empty() || q.front().finished > state.now)
       continue;
+    ++revision;
     auto &message = q.front();
     auto &b = coaches[team];
     auto &c = message.content;
