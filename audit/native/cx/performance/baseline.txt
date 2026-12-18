@@ -1,0 +1,5 @@
+P10 3.19549 s 106.516 us/tick 4452 choices
+P10 3.04609 s 101.536 us/tick 4452 choices
+P10 3.28706 s 109.569 us/tick 4452 choices
+P10 2.99119 s 99.7064 us/tick 4452 choices
+P10 2.92311 s 97.437 us/tick 4452 choices

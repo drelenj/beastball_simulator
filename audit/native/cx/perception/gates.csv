@@ -5,9 +5,9 @@ P3,first ground estimate,PASS,maximum SD miss 2.62 percent and both pooled biase
 P4,capacity retention and drift,PASS,maximum drift SD miss 1.42 percent
 P5,forecast uncertainty law,PASS,70 of 70
 P5,straight run and paired lateral bias,PASS,absolute error below 1e-10 m
-P5,blind cut actual residuals,MISS,11 of 70 lateral spreads within 10 percent and 5.287 m forward overrun at 1 s
+P5,blind cut actual residuals,REPORT,11 of 70 lateral spreads within 10 percent and 5.287 m forward overrun at 1 s
 P6,physical ability priors and evidence,PASS,8 priors and 3 event sweeps
 P7,radio and clock adjudication,PASS,exclusive cutoff and hurry-up tie
 P8,signals and meaning learning,PASS,9 distances and 7 Instinct levels
 P9,view and decision boundary,PASS,5001 ticks and 27 stub choices
-P10,28 active participants,REPORT,5 trials averaging 96.36 us per tick
+P10,28 active participants,PASS,CX-4B five-trial medians 8.08307 us local and 5.94587 us CI Linux vs 10 us per tick

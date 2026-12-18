@@ -1,0 +1,11 @@
+https://github.com/drelenj/beastball_simulator/actions/runs/50214511465/job/154866829977
+P10 CPU 0, x86_64
+P10 0.178008 s 5.93359 us/tick 4452 choices
+P10 0.177847 s 5.92822 us/tick 4452 choices
+P10 0.178641 s 5.95471 us/tick 4452 choices
+P10 0.178984 s 5.96614 us/tick 4452 choices
+P10 0.178376 s 5.94587 us/tick 4452 choices
+P10 new calls in Core::step 0
+stage us/tick capture 4.03032 occlusion 0.416084 memory 1.24078 beliefs 0.400934 mesh 0.131458 view+choice 0.103609
+P10 0.190733 s 6.35776 us/tick 4452 choices
+P10 median 5.94587 us/tick

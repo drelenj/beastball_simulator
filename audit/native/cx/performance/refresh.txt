@@ -1,0 +1,8 @@
+P10 0.48544 s 16.1813 us/tick 4452 choices
+P10 0.500671 s 16.689 us/tick 4452 choices
+P10 0.448753 s 14.9584 us/tick 4452 choices
+P10 0.482153 s 16.0718 us/tick 4452 choices
+P10 0.514516 s 17.1505 us/tick 4452 choices
+P10 new calls in Core::step 0
+stage us/tick capture 5.02349 occlusion 9.54454 memory 1.55956 beliefs 0.650718 mesh 0.182029 view+choice 0.185635
+P10 0.515752 s 17.1917 us/tick 4452 choices

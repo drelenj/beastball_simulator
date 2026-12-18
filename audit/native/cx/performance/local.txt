@@ -1,0 +1,10 @@
+P10 CPU 2, x86_64
+P10 0.254036 s 8.46787 us/tick 4452 choices
+P10 0.239985 s 7.9995 us/tick 4452 choices
+P10 0.244413 s 8.14711 us/tick 4452 choices
+P10 0.242492 s 8.08307 us/tick 4452 choices
+P10 0.22463 s 7.48768 us/tick 4452 choices
+P10 new calls in Core::step 0
+stage us/tick capture 5.13776 occlusion 0.618491 memory 1.71254 beliefs 0.667633 mesh 0.179081 view+choice 0.182185
+P10 0.256225 s 8.54084 us/tick 4452 choices
+P10 median 8.08307 us/tick
