@@ -51,55 +51,133 @@ void collisions(Match m, const Path &out) {
 }
 void balance(Match m, const Path &out) {
   Law l(m);
-  CSV rows(out / "balance.csv",
-           "mass,balance,run_mps,load_Ns,reachable_m,distance_m,falls");
-  for (double speed : {0., 3.})
+  CSV rows(out / "balance.csv", "mass,balance,run_mps,load_Ns,reachable_m,"
+                                "distance_m,falls,critical_error");
+  CSV gait(out / "gait.csv",
+           "rating,start_mps,command,peak_error,peak_mps,end_mps,falls");
+  CSV loads(out / "push.csv",
+            "mass,balance,run_mps,push_N,duration_ms,peak_error,falls");
+  for (double speed : {0., 5., 10., 15., m.standards["top"]}) {
     for (int j = 0; j <= 35; ++j) {
-      int prev = 1;
+      int prev[7] = {1, 1, 1, 1, 1, 1, 1};
       for (double mass : {100., 200., 300.}) {
-        int first = 0, prior = 1;
+        int prior = 1;
+        size_t col = 0;
         for (double r : ratings) {
-          Player p{athlete(m, "A", mass, r)};
-          p.a.body.velocity = {speed + 60 * j / mass, 0, 0};
-          auto c = capture(l, p);
-          near(c.reach, m.standards["hip"] * 2.5 * (.6 + .4 * r));
-          near(c.distance,
-               (speed + 60 * j / mass) / std::sqrt(l.g / p.a.body.com_height));
-          advance_balance(l, p, 0);
-          check(p.d.falling == (c.distance > c.reach) &&
-                    int(p.d.falling) <= prior,
-                "fall threshold");
-          if (r == .4)
-            first = p.d.falling;
-          prior = p.d.falling;
-          rows.row(mass, r, speed, j * 60, c.reach, c.distance, p.d.falling);
+          Player p{athlete(m, "A", mass)};
+          p.a.ratings.set(Rating::Balance, r);
+          p.a.ratings.set(Rating::Speed, 1.);
+          p.a.body.velocity = {speed, 0, 0};
+          replan(p);
+          // External impulse after the motor command, including overload
+          // at rated top. Check both longitudinal and lateral responses.
+          for (size_t axis : {0, 1}) {
+            auto test = p;
+            test.a.body.velocity[axis] += 60 * j / mass;
+            auto c = capture(l, test);
+            near(c.reach, m.standards["hip"] * 2.5 * (.6 + .4 * r));
+            near(c.distance,
+                 (60 * j / mass) / std::sqrt(l.g / test.a.body.com_height));
+            advance_balance(l, test, 0);
+            check(test.d.falling == (60 * j / mass > c.reach * c.omega) &&
+                      int(test.d.falling) <= prior &&
+                      int(test.d.falling) <= prev[col],
+                  "fall threshold");
+            if (axis == 1) {
+              rows.row(mass, r, speed, 60 * j, c.reach, c.distance,
+                       test.d.falling, c.reach * c.omega);
+              prev[col++] = prior = test.d.falling;
+            }
+          }
         }
-        check(first <= prev, "mass ordering");
-        prev = first;
       }
     }
-  // A sustained push has the same capture threshold as an impulse.
-  for (double r : ratings)
-    for (double kg : {100., 200., 300.}) {
-      Player target{athlete(m, "A", kg, r)}, pusher{athlete(m, "B")};
-      for (int step = 0; step < 500; ++step) {
-        target.a.body.velocity[0] +=
-            push(l, pusher, Act::Push).applied * l.dt / kg;
-        target.a.body.position[0] += target.a.body.velocity[0] * l.dt;
-        auto outside = capture(l, target).outside;
-        advance_balance(l, target, step * ms);
-        check(outside == target.d.falling, "push threshold");
-        if (outside)
-          break;
+    for (double r : ratings)
+      for (double kg : {100., 200., 300.}) {
+        Player p{athlete(m, "A", kg)};
+        p.a.ratings.set(Rating::Balance, r);
+        p.a.ratings.set(Rating::Speed, 1.);
+        p.a.body.velocity = {speed, 0, 0};
+        replan(p);
+        Limits k(p.a.ratings, m.standards);
+        double threshold = capture(l, p).reach * capture(l, p).omega;
+        for (double force : {0., 2000., 4000., 6000., 8000., 10000.}) {
+          auto t = p;
+          double peak = 0;
+          int elapsed = 0;
+          Command coast;
+          coast.drive = 0;
+          while (elapsed < 500 && !t.d.falling) {
+            t.d.spent = 0;
+            locomote(l, t, k, coast);
+            t.a.body.velocity[1] += force * l.dt / kg;
+            double error = norm(sub(t.a.body.velocity, t.d.reference));
+            peak = std::max(peak, error);
+            advance_balance(l, t, elapsed * ms);
+            check(t.d.falling == (error > threshold), "sustained push");
+            ++elapsed;
+          }
+          loads.row(kg, r, speed, force, elapsed, peak, t.d.falling);
+        }
       }
-    }
+  }
+  for (double r : ratings) {
+    Player p{athlete(m, "A", 200, r)};
+    Limits k(p.a.ratings, m.standards);
+    for (int band = 0; band <= 10; ++band)
+      for (Id kind : {"sprint", "cut_left", "cut_right", "stop"}) {
+        auto t = p;
+        double start = k.top * band / 10;
+        t.a.body.velocity = {start, 0, 0};
+        replan(t);
+        Command cmd;
+        if (kind == "stop")
+          cmd.drive = -1;
+        if (kind.starts_with("cut"))
+          cmd.direction = cmd.torso =
+              (kind == "cut_left" ? 1 : -1) * std::numbers::pi / 2;
+        double peak = 0, high = start;
+        for (Tick now = 0; now < 3 * second; now += ms) {
+          t.d.spent = 0;
+          locomote(l, t, k, cmd);
+          auto error = norm(sub(t.a.body.velocity, t.d.reference));
+          peak = std::max(peak, error);
+          high = std::max(high, norm(t.a.body.velocity));
+          advance_balance(l, t, now);
+          check(!t.d.falling && error < 1e-9, "unopposed gait");
+        }
+        if (kind == "stop")
+          near(norm(t.a.body.velocity), 0);
+        if (kind.starts_with("cut"))
+          near(t.a.body.travel.angle, cmd.direction);
+        gait.row(r, start, kind, peak, high, norm(t.a.body.velocity),
+                 t.d.falling);
+      }
+  }
+  Player t{athlete(m, "A")};
+  Limits k(t.a.ratings, m.standards);
+  Command coast;
+  coast.drive = 0;
+  t.a.body.velocity = {5, 0, 0};
+  replan(t);
+  t.a.body.velocity[1] += 2;
+  t.d.spent = t.traction(l);
+  locomote(l, t, k, coast);
+  near(t.a.body.velocity[1], 2);
+  near(t.d.reference[1], 0);
+  t.d.spent = 0;
+  locomote(l, t, k, coast);
+  check(t.a.body.velocity[1] < 2 && t.d.reference[1] == 0,
+        "recovery without rebasing");
+  replan(t);
+  check(t.d.reference == t.a.body.velocity, "explicit replan");
   Player p{athlete(m, "A")};
   p.d.frozen = true;
   p.a.body.velocity = {1, 0, 0};
   advance_balance(l, p, 0);
   check(p.d.falling, "frozen topple");
   Player mover{athlete(m, "A", 200, 1)};
-  Limits k(mover.a.ratings, m.standards);
+  k = Limits(mover.a.ratings, m.standards);
   locomote(l, mover, k, {});
   near(norm(mover.a.body.velocity), l.g * l.dt);
   near(push(l, mover, Act::Block).applied, 0);
@@ -214,6 +292,7 @@ void pins(Match m, const Path &out) {
             "late pin");
       Limits k(c.a.ratings, m.standards);
       b.velocity = {k.top, 0, 0};
+      replan(c);
       Command cmd;
       cmd.jump = true;
       locomote(l, c, k, cmd);

@@ -85,3 +85,5 @@ spin_human_s spin_time spin_gain slip_q truck_gain = .25 1.4 .6 .6 .3 # lead §7
 credit_s = .32 # lead §8, human 0.5 s scaled by lambda_t
 rewind_s head_sample_ms = .126 2 # lead §9 motion witness, owner §8.3a verdict
 neck_share hip_share knee_share elbow_share = .25 .125 .5 .5 # CX-5 anatomy convention: partition existing capsules at local length fractions
+hand_noise_base hand_noise_loss = .05 .20 # CX-5B lead default §5 v1.2 multiplicative force SD by Blocking
+hand_jitter_s hand_jitter_loss_s = .02 .06 # CX-5B lead default §5 v1.2 human seconds before lambda_t scaling

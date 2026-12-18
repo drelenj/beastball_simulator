@@ -111,9 +111,14 @@ AthleteView Core::view(const Match &m, const Athlete &a) const {
       a.team,   {a.body, a.ratings}, mind.memory,          mind.profiles.known,
       mind.own, mind.board,          std::move(published), ref.state};
 }
-bool Core::signal(const Match &m, Utterance u) {
+bool Core::signal(const Match &m, Utterance u, const GeometryFrame *frame) {
   auto &clock = ref.state;
-  Scene scene(m);
+  Scene scene(m, u.hand && !frame);
+  if (u.hand && frame) {
+    if (frame->time != clock.now)
+      throw std::logic_error("stale geometry");
+    scene.borrow(*frame);
+  }
   if (!scene.players.contains(u.sender))
     return false;
   bool attack = scene.players.at(u.sender)->team == clock.offence;
@@ -190,7 +195,8 @@ void Core::dispatch(const Scene &scene, Tick now, const Rules &p) {
     }
 }
 const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
-                           Id (*choose)(AthleteView)) {
+                           Id (*choose)(AthleteView),
+                           const GeometryFrame *frame) {
   using Clock = StageCost::Clock;
   auto start = profile ? Clock::now() : Clock::time_point{};
   auto split = [&](StageCost::Duration StageCost::*stage) {
@@ -212,14 +218,20 @@ const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
   sync(scene);
   split(&StageCost::mesh);
   if (capture_due) {
-    scene.refresh();
+    if (frame) {
+      if (frame->time != now)
+        throw std::logic_error("stale geometry");
+      scene.borrow(*frame);
+    } else
+      scene.refresh();
     for (size_t i = 0; i < slots.size(); ++i) {
       auto &s = slots[i];
       auto &mind = *s.mind;
       if (mind.next != now)
         continue;
       auto &c = s.camera;
-      c.orient(scene.roster[i]->body);
+      c.eye = scene.volume(i).eye;
+      c.axis = direction(scene.roster[i]->body.gaze.angle, 0);
       mind.rays.project(scene, i, c, m.ball.position, s.noise);
       split(&StageCost::occlusion);
       expose(mind.frames[mind.write], m, scene, i, now, cues, *s.sense, c,
@@ -227,6 +239,7 @@ const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
       split(&StageCost::capture);
     }
   }
+  scene.shared = nullptr;
   if (!messages.empty() || !signs.empty())
     dispatch(scene, now, m.standards);
   split(&StageCost::mesh);

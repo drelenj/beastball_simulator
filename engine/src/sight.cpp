@@ -113,7 +113,7 @@ size_t Scene::index(const Id &id) const {
 }
 bool Scene::Geometry::same(const Body &b) const {
   if (position != b.position || heading != b.torso.angle ||
-      centre != b.com_height || tilt != b.dive_tilt ||
+      centre != b.com_height || eyes != b.eye_height || tilt != b.dive_tilt ||
       inclined != (b.diving || b.prone) || dive_axis != b.dive_axis)
     return false;
   for (size_t i = 0; i < parts.size(); ++i) {
@@ -124,31 +124,30 @@ bool Scene::Geometry::same(const Body &b) const {
   return true;
 }
 void Scene::refresh() {
-  bool initial = !revision;
+  bool initial = !revision || borrowed;
+  borrowed = false;
+  shared = nullptr;
   for (size_t i = 0; i < roster.size(); ++i) {
     auto &a = *roster[i];
     auto &b = a.body;
     if (!initial && previous[i].same(b))
       continue;
-    previous[i] = {b.position,    b.dive_axis,  b.dive_tilt,
-                   b.torso.angle, b.com_height, b.diving || b.prone,
-                   b.parts};
+    previous[i] = {b.position,          b.dive_axis,  b.dive_tilt,
+                   b.torso.angle,       b.com_height, b.eye_height,
+                   b.diving || b.prone, b.parts};
     ++revision;
-    auto f = b.diving || b.prone ? b.dive_axis : direction(b.torso.angle, 0);
-    auto &volume = volumes[i];
-    volume.radius = 0;
-    auto &parts = volume.parts;
-    parts = a.body.parts;
-    volume.centre = world(a.body, {0, 0, a.body.com_height}, f);
-    auto point = [&](Vec v) { return world(a.body, v, f); };
-    for (auto &s : parts) {
-      s.from = point(s.from);
-      s.to = point(s.to);
-      volume.radius = std::max(
-          volume.radius, s.radius + std::max(norm(sub(s.from, volume.centre)),
-                                             norm(sub(s.to, volume.centre))));
-    }
+    volumes[i].transform(b);
   }
+}
+void Scene::borrow(const GeometryFrame &frame) {
+  if (frame.poses.size() != roster.size() || frame.ids.size() != roster.size())
+    throw std::invalid_argument("frame size");
+  for (size_t i = 0; i < source.size(); ++i)
+    if (frame.ids[source[i]] != *keys[i])
+      throw std::invalid_argument("frame order");
+  shared = &frame;
+  borrowed = true;
+  ++revision;
 }
 bool Scene::clear(Vec from, Vec to, const Id &observer,
                   const Id &target) const {
@@ -160,7 +159,7 @@ bool Scene::clear(Vec from, Vec to, size_t observer, size_t target) const {
   if (length2 == 0)
     return true;
   for (size_t id = 0; id < volumes.size(); ++id) {
-    auto &body = volumes[id];
+    auto &body = volume(id);
     if (id == observer || id == target)
       continue;
     // Encloses every endpoint plus its radius, hence every capsule.
@@ -179,7 +178,7 @@ unsigned Scene::visible(const Camera &c, const Id &observer,
   return visible(c, index(observer), index(target));
 }
 unsigned Scene::visible(const Camera &c, size_t observer, size_t target) const {
-  auto &parts = volumes[target].parts;
+  auto &parts = volume(target).parts;
   auto &torso = parts[size_t(Part::Torso)];
   auto &head = parts[size_t(Part::Head)];
   auto in = [&](Vec point) {

@@ -34,6 +34,11 @@ jobs:
           diff --strip-trailing-cr audit/native/cx/contact/signature.txt build/contact/signature.txt
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
           "$bin/cx_contact" engine/rules/section13.txt build/contact --cost
+          "$bin/cx_shared" engine/rules/section13.txt build/shared 1
+          for f in spread crowd; do
+            diff --strip-trailing-cr "audit/native/cx/contact/moving/$f.csv" "build/shared/$f.csv"
+            cat "build/shared/${f}1.csv"
+          done
           python -m engine.tests.rules
           python -m engine.tests.standards
           python -m engine.tests.prism_report build/perception
@@ -65,6 +70,7 @@ jobs:
             build/air
             build/perception
             build/contact
+            build/shared
           retention-days: 3
   windows-contract:
     runs-on: windows-latest

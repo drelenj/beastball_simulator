@@ -1,4 +1,5 @@
 #include "cx/contact.hpp"
+#include "air_math.hpp"
 namespace cx::contact {
 using namespace air;
 namespace {
@@ -11,6 +12,10 @@ Vec horizontal(Vec v) {
 } // namespace
 Law::Law(const Match &m) {
   auto &p = m.standards;
+  hand_floor = p["hand_noise_base"];
+  hand_loss = p["hand_noise_loss"];
+  jitter_floor = p["hand_jitter_s"] * p["lambda_t"];
+  jitter_loss = p["hand_jitter_loss_s"] * p["lambda_t"];
   dt = p["tick_us"] / second;
   g = p["gravity"];
   run = p["mu_run"];
@@ -72,26 +77,20 @@ bool Capsule::left() const {
          part == Part::LFoot;
 }
 Rig anatomy(const Body &b, const Law &l) {
+  WorldPose pose;
+  pose.transform(b);
   Rig result;
-  auto f = (b.prone || b.diving) ? b.dive_axis : direction(b.torso.angle, 0);
-  double c = 1 - b.dive_tilt, d = std::sqrt(1 - c * c);
-  Vec up{d * f[0], d * f[1], c}, front{c * f[0], c * f[1], -d},
-      side{-f[1], f[0], 0};
-  auto centre = b.position;
-  centre[2] +=
-      c * b.com_height + b.dive_tilt * b.parts[size_t(Part::Torso)].radius;
-  auto rotate = [&](Vec x) {
-    return add(scale(front, x[0]), add(scale(side, x[1]), scale(up, x[2])));
-  };
+  subdivide(result, pose, l);
+  return result;
+}
+void subdivide(Rig &result, const WorldPose &pose, const Law &l) {
   size_t index = 0;
   auto put = [&](Part p, Site site, double start = 0, double end = 1) {
-    auto &s = b.parts[size_t(p)];
-    auto origin = s.from;
-    origin[2] -= b.com_height;
-    Vec a = add(centre, rotate(origin)), delta = rotate(sub(s.to, s.from));
-    result[index++] = {add(a, scale(delta, start)),
-                       add(a, scale(delta, end)),
-                       add(b.velocity, rotate(s.velocity)),
+    auto &s = pose.parts[size_t(p)];
+    auto delta = pose.axes[size_t(p)];
+    result[index++] = {add(s.from, scale(delta, start)),
+                       add(s.from, scale(delta, end)),
+                       s.velocity,
                        s.radius,
                        s.mass * (end - start),
                        site,
@@ -112,7 +111,6 @@ Rig anatomy(const Body &b, const Law &l) {
     put(leg, Site::Shin, l.knee);
     put(left ? Part::LFoot : Part::RFoot, Site::Foot);
   }
-  return result;
 }
 Gap closest(const Capsule &x, const Capsule &y) {
   auto u = sub(x.b, x.a), v = sub(y.b, y.a), w = sub(x.a, y.a);
@@ -163,14 +161,18 @@ double Player::available(const Law &l) const {
 Capture capture(const Law &l, const Player &p) {
   auto &b = p.a.body;
   double omega = std::sqrt(l.g / b.com_height);
-  auto point = horizontal(add(b.position, scale(b.velocity, 1 / omega)));
+  auto offset = scale(horizontal(sub(b.velocity, p.d.reference)), 1 / omega);
+  auto point = horizontal(add(b.position, offset));
   auto leg = b.parts[size_t(Part::LLeg)];
   double reach =
       p.d.frozen ? 0
                  : norm(sub(leg.from, leg.to)) *
                        (l.step_base +
                         l.step_balance * skill(p.a.ratings, Rating::Balance));
-  double dist = norm(sub(point, horizontal(p.d.base)));
+  // A motor step transports the support with the runner. External
+  // translations relative to planted feet still move the COM.
+  double dist = b.position == p.d.base ? norm(offset)
+                                       : norm(sub(point, horizontal(p.d.base)));
   return {point, reach, dist, omega, dist > reach};
 }
 std::optional<Site> ground(const Player &p) {
@@ -223,34 +225,87 @@ void advance_balance(const Law &l, Player &p, Tick now) {
   d.fall_speed += a * l.dt;
   p.refresh(l);
 }
+void replan(Player &p) {
+  auto &b = p.a.body;
+  p.d.reference = horizontal(b.velocity);
+  p.d.planned = b.travel;
+  p.d.base = p.d.step_target = b.position;
+}
+namespace {
+// Part 1's blended traction envelope, with the same speed-dependent
+// propulsive limit. A zero rating disables just that correction axis.
+Vec correction(Vec dv, Vec velocity, const Heading &heading, const Limits &k) {
+  const auto speed = norm(velocity);
+  const Vec f = speed ? unit(velocity) : direction(heading.angle, 0);
+  const Vec side{-f[1], f[0], 0};
+  double x = dot(dv, f), y = dot(dv, side);
+  const auto ax =
+      k.dt * (x > 0 ? (k.top ? k.drive * std::max(0., 1 - speed / k.top) : 0)
+                    : k.brake);
+  const auto ay = k.dt * k.side;
+  if (!ax)
+    x = 0;
+  if (!ay)
+    y = 0;
+  const double a = ax ? std::abs(x) / ax : 0, b = ay ? std::abs(y) / ay : 0;
+  const double demand =
+      (1 - k.balance) * (a + b) + k.balance * std::sqrt(a * a + b * b);
+  return scale(add(scale(f, x), scale(side, y)), 1 / std::max(1., demand));
+}
+} // namespace
 void locomote(const Law &l, Player &p, Limits k, Command c) {
   auto &b = p.a.body;
-  if (p.d.frozen || p.d.grounded)
+  auto &d = p.d;
+  if (d.frozen || d.grounded)
     return;
-  if (p.d.falling) {
+  if (d.falling) {
     b.position = add(b.position, scale(horizontal(b.velocity), l.dt));
     return;
   }
-  if (p.d.leg_pin) {
+  if (d.leg_pin) {
     c.jump = false;
     k.top *= l.pin;
-    double speed = norm(horizontal(b.velocity));
-    if (speed > k.top && !p.air())
-      b.velocity = scale(b.velocity, k.top / speed);
+    for (auto v : {&d.reference, &b.velocity}) {
+      double speed = norm(horizontal(*v));
+      if (speed > k.top && !p.air())
+        *v = scale(*v, k.top / speed);
+    }
   }
-  Vec before = b.velocity, old = b.position;
-  bool free = p.air() || b.diving;
-  move(b, k, c);
-  if (free || p.air())
+  if (p.air() || b.diving) {
+    move(b, k, c);
     return;
-  Vec dv = horizontal(sub(b.velocity, before));
-  double demand = norm(dv) * b.mass / l.dt;
-  if (demand > p.available(l)) {
-    auto actual = scale(dv, p.available(l) / demand);
-    b.velocity = add(before, actual);
-    b.position = add(old, scale(add(before, b.velocity), l.dt / 2));
   }
-  p.d.spent += std::min(demand, p.available(l));
+  const Vec old = b.position, before = b.velocity, ref = d.reference;
+  // Run the ordinary part-1 command at reference speed. Preserve
+  // heading, stance, leap and all vertical integration from that law.
+  b.velocity = ref;
+  b.travel = d.planned;
+  move(b, k, c);
+  d.planned = b.travel;
+  if (p.air()) {
+    b.velocity[0] = before[0];
+    b.velocity[1] = before[1];
+    b.position = add(b.position, scale(sub(before, ref), k.dt));
+    return;
+  }
+  auto limited = [](Vec change, double budget) {
+    double size = norm(change);
+    return size > budget ? scale(change, budget / size) : change;
+  };
+  Vec nominal = limited(sub(b.velocity, ref), p.traction(l) * k.dt / b.mass);
+  d.reference = add(ref, nominal);
+  Vec request = before == ref ? nominal
+                              : correction(sub(d.reference, before), before,
+                                           d.planned, k);
+  Vec change = before == ref && d.spent == 0
+                   ? nominal
+                   : limited(request, p.available(l) * k.dt / b.mass);
+  b.velocity = add(before, change);
+  b.position = add(old, scale(add(before, b.velocity), k.dt / 2));
+  d.spent += std::min(p.available(l), norm(change) * b.mass / k.dt);
+  // Foot transport is independent of the velocity reference. In the
+  // moving support frame the distance to recover is exactly |e|/omega.
+  d.base = b.position;
 }
 namespace {
 // Project a segment's remaining body mass onto the strike normal.
@@ -301,12 +356,46 @@ double drive(const Law &l, const Player &p) {
                       skill(p.a.ratings, Rating::Strength),
                   p.available(l) * balance);
 }
+void HandMotor::advance(Tick now) {
+  if (pending.act != Act::Passive && now >= pending.start) {
+    active = pending;
+    pending = {};
+  }
+}
+void HandMotor::command(const Law &l, Cycle &streams, const Athlete &a, Act act,
+                        Tick now, std::optional<Tick> due) {
+  advance(now);
+  if (act != Act::Block && act != Act::Refit && act != Act::Rip &&
+      act != Act::Swim && act != Act::StiffArm) {
+    *this = {};
+    return;
+  }
+  if (act == request && due == at)
+    return;
+  request = act;
+  at = due;
+  auto &rng = streams.stream("contact_motor", a.id);
+  double miss = 1 - skill(a.ratings, Rating::Blocking);
+  double force = 1 + normal(rng) * (l.hand_floor + l.hand_loss * miss);
+  double seconds = normal(rng) * (l.jitter_floor + l.jitter_loss * miss);
+  auto nominal = due.value_or(now);
+  pending = {act, nominal, nominal + ms * std::llround(seconds * second / ms),
+             std::max(0., force)};
+  advance(now);
+}
+double HandMotor::multiplier(Act act) const {
+  // An uncommanded probe asks for the athlete's intrinsic capacity.
+  if (request == Act::Passive || act == Act::Push)
+    return 1;
+  auto set = [](Act x) { return x == Act::Refit ? Act::Block : x; };
+  return set(active.act) == set(act) ? active.factor : 0;
+}
 Effort push(const Law &l, const Player &p, Act act) {
   double k = (act == Act::Rip || act == Act::Swim) ? l.shed : l.push;
   auto efficiency = l.efficiency(p.a, act == Act::StiffArm ? Rating::StiffArm
                                                            : Rating::Blocking);
-  double request =
-      k * p.a.body.mass * skill(p.a.ratings, Rating::Strength) * efficiency;
+  double request = k * p.a.body.mass * skill(p.a.ratings, Rating::Strength) *
+                   efficiency * p.hand.multiplier(act);
   auto cp = capture(l, p);
   double support = cp.reach ? clamp(1 - cp.distance / cp.reach) : 0;
   double applied = std::min(request, p.available(l) * support);
@@ -332,11 +421,13 @@ bool begin_move(const Law &l, Player &p, Move move, int side) {
   if (move == Move::Juke) {
     double r = skill(p.a.ratings, Rating::Juke);
     b.velocity = scale(b.velocity, l.juke_base + l.juke * r);
+    d.reference = scale(d.reference, l.juke_base + l.juke * r);
     d.cue = ticks(r * l.step_time);
   } else if (move == Move::Spin) {
     double r = skill(p.a.ratings, Rating::Spin);
     d.duration = ticks(l.spin_duration * (l.spin_time - l.spin_gain * r));
     b.velocity = scale(b.velocity, l.spin_base + l.spin * r);
+    d.reference = scale(d.reference, l.spin_base + l.spin * r);
   } else if (move == Move::Hurdle) {
     d.cue = ticks((1 - skill(p.a.ratings, Rating::Hurdle)) * l.step_time);
     d.duration = d.cue + ms;
@@ -357,7 +448,9 @@ void advance_move(const Law &l, Player &p, const Limits &k) {
   } else if (d.move == Move::Juke) {
     auto f = direction(b.travel.angle, 0);
     auto a = p.available(l) / b.mass;
-    b.velocity = add(b.velocity, scale(Vec{-f[1], f[0], 0}, a * d.side * dt));
+    Vec step = scale(Vec{-f[1], f[0], 0}, a * d.side * dt);
+    b.velocity = add(b.velocity, step);
+    d.reference = add(d.reference, step);
     d.spent += a * b.mass;
     b.torso.rate = (elapsed < d.cue ? -1 : 1) * d.side * k.torso;
     b.torso.angle += dt * b.torso.rate;

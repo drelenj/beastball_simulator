@@ -1,5 +1,5 @@
 #pragma once
-#include "air.hpp"
+#include "geometry.hpp"
 #include <chrono>
 #include <deque>
 namespace cx::prism {
@@ -116,14 +116,16 @@ struct Frame {
 };
 struct Scene {
   std::map<Id, const Athlete *> players;
-  struct Volume {
-    std::array<Segment, size_t(Part::Count)> parts;
-    Vec centre{};
-    double radius{};
-  };
+  using Volume = WorldPose;
+  const GeometryFrame *shared{};
+  bool borrowed{};
+  const Volume &volume(size_t i) const {
+    return shared ? shared->poses[source[i]] : volumes[i];
+  }
+  void borrow(const GeometryFrame &);
   struct Geometry {
     Vec position{}, dive_axis{};
-    double tilt{}, heading{}, centre{};
+    double tilt{}, heading{}, centre{}, eyes{};
     bool inclined{};
     std::array<Segment, size_t(Part::Count)> parts{};
     bool same(const Body &) const;
@@ -352,12 +354,13 @@ public:
   void scrimmage(const Match &, Id offence, Id snapper, Vec receiver_spot,
                  bool fresh, Id chosen = {});
   AthleteView view(const Match &, const Athlete &) const;
-  bool signal(const Match &, Utterance);
+  bool signal(const Match &, Utterance, const GeometryFrame *frame = nullptr);
   Core(const Core &) = delete;
   Core &operator=(const Core &) = delete;
   StageCost *profile{};
   // Borrowed until the next tick. Copy to retain the results.
   const Rows<Id> &step(const Match &, const std::map<Id, Cue> &cues = {},
-                       Id (*choose)(AthleteView) = stub);
+                       Id (*choose)(AthleteView) = stub,
+                       const GeometryFrame *frame = nullptr);
 };
 } // namespace cx::prism

@@ -114,14 +114,15 @@ bool Block::update(const Law &l, Tick now, const Player &a, const Player &b,
   }
   return engaged;
 }
-Arena::Arena(const Match &m)
-    : law(m), flight(m), ball(m.ball), possession(m.situation.possession),
-      tackles(m.situation.tackles) {
+Arena::Arena(const Match &m, int64_t seed)
+    : streams(seed), law(m), flight(m), ball(m.ball),
+      possession(m.situation.possession), tackles(m.situation.tackles) {
   for (auto &a : m.roster) {
     Player p{a};
     p.d.base = p.d.step_target = a.body.position;
     players.push_back(p);
-    history.emplace_back(law);
+    motion.paths.emplace_back(law);
+    motion.frame.ids.push_back(a.id);
   }
   size_t n = players.size();
   order.resize(n);
@@ -131,7 +132,8 @@ Arena::Arena(const Match &m)
   for (size_t i = 1; i < n; i++)
     if (players[order[i]].a.id == players[order[i - 1]].a.id)
       throw std::invalid_argument("duplicate athlete");
-  boxes.resize(n);
+  motion.frame.poses.resize(n);
+  local.resize(n);
   links.resize(n * n);
   candidates.reserve(n * n);
   active.reserve(n * n);
@@ -145,7 +147,7 @@ void Arena::witness(size_t i, size_t j, const Touch &t, double force, Tick now,
 }
 void Arena::head(size_t i, size_t j, size_t x, size_t y, const Touch &t,
                  double f, Tick now) {
-  bool foul = history[i].initiated(x, history[j], y);
+  bool foul = motion.paths[i].initiated(x, motion.paths[j], y);
   witness(i, j, t, f, now, foul ? Finding::Flagrant : Finding::NoCall,
           "head contact", "8.3a");
 }
@@ -279,6 +281,8 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     }
   }
   auto &block = link.block;
+  if (act == Act::Refit)
+    act = Act::Block;
   if (act == Act::Block && finding == Finding::Legal && !carrier) {
     if (!block.update(law, now, a, b, t, b.intent.act))
       return;
@@ -352,10 +356,10 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
   std::array<size_t, count> possible;
   size_t n = 0;
   for (size_t y = 0; y < count; y++)
-    if (inside(b.rig[y], boxes[i]))
+    if (inside(b.rig[y], motion.frame.poses[i].bounds))
       possible[n++] = y;
   for (size_t x = 0; x < count; x++)
-    if (inside(a.rig[x], boxes[j]))
+    if (inside(a.rig[x], motion.frame.poses[j].bounds))
       for (size_t k = 0; k < n; k++) {
         size_t y = possible[k];
         auto c = meet(a.rig[x], b.rig[y]);
@@ -455,7 +459,37 @@ void Arena::groundings(Tick now) {
     }
   }
 }
+const GeometryFrame &Arena::prepare(Tick now) {
+  auto &frame = motion.frame;
+  if (prepared) {
+    if (frame.time != now)
+      throw std::logic_error("unresolved frame");
+    return frame;
+  }
+  using Clock = Stage::Clock;
+  auto start = profile ? Clock::now() : Clock::time_point{};
+  frame.time = now;
+  for (size_t i = 0; i < players.size(); ++i) {
+    auto &p = players[i];
+    auto &pose = frame.poses[i];
+    pose.transform(p.a.body, local[i]);
+    subdivide(p.rig, pose, law);
+  }
+  if (profile) {
+    auto end = Clock::now();
+    profile->pose += end - start;
+    start = end;
+  }
+  for (size_t i = 0; i < players.size(); ++i)
+    motion.paths[i].record(now, players[i].rig);
+  if (profile)
+    profile->history += Clock::now() - start;
+  prepared = true;
+  return frame;
+}
 void Arena::step(Tick now) {
+  prepare(now);
+  prepared = false;
   using Clock = Stage::Clock;
   auto start = profile ? Clock::now() : Clock::time_point{};
   auto split = [&](Stage::Cost Stage::*field) {
@@ -477,26 +511,17 @@ void Arena::step(Tick now) {
     p.d.held = p.d.leg_pin = b.left_pinned = b.right_pinned = false;
     p.delta = {};
     p.d.support = 0;
-    p.refresh(law);
-    auto &box = boxes[i];
-    box.lo = box.hi = b.position;
-    for (auto &s : p.rig)
-      for (size_t k = 0; k < 3; ++k) {
-        box.lo[k] = std::min(box.lo[k], std::min(s.a[k], s.b[k]) - s.radius);
-        box.hi[k] = std::max(box.hi[k], std::max(s.a[k], s.b[k]) + s.radius);
-      }
+    p.hand.command(law, streams, p.a,
+                   p.d.move == Move::StiffArm ? Act::StiffArm : p.intent.act,
+                   now, p.intent.hand_at);
   }
   carrier_at_start = holder;
-  split(&Stage::pose);
-  for (auto i : order)
-    history[i].record(now, players[i].rig);
-  split(&Stage::history);
   candidates.clear();
   for (size_t x = 0; x < order.size(); x++)
     for (size_t y = x + 1; y < order.size(); y++) {
       auto i = order[x], j = order[y];
-      auto &a = boxes[i];
-      auto &b = boxes[j];
+      auto &a = motion.frame.poses[i].bounds;
+      auto &b = motion.frame.poses[j].bounds;
       bool separate = false;
       for (size_t k = 0; k < 3; k++)
         if (a.hi[k] < b.lo[k] || b.hi[k] < a.lo[k]) {

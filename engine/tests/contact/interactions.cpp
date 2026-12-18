@@ -232,12 +232,59 @@ void strips(Match m, const Path &out) {
             "carrier at impact");
   }
 }
+// Conditional on physical contact. Commands are planned in advance so
+// signed jitter can land on either side of an engagement or re-fit.
+void stroke_lab(const Match &m, const Path &out) {
+  Law l(m);
+  CSV rows(out / "hand_noise.csv",
+           "blocking,n,force_mean,force_sd,timing_mean_s,timing_sd_s");
+  for (double r : ratings) {
+    auto a = athlete(m, "A", 200, r);
+    Cycle streams(42);
+    double f = 0, ff = 0, t = 0, tt = 0;
+    int n = 0;
+    for (int repeat = 0; repeat < 2000; repeat++)
+      for (Act act :
+           {Act::Block, Act::Rip, Act::Swim, Act::Refit, Act::StiffArm}) {
+        HandMotor motor;
+        motor.command(l, streams, a, act, -second, 0);
+        auto next = motor.pending;
+        motor.command(l, streams, a, act, -second + ms, 0);
+        check(next.factor == motor.pending.factor &&
+                  next.start == motor.pending.start,
+              "one draw per hand action");
+        motor.advance(next.start - ms);
+        check(motor.multiplier(act) == 0, "early hand");
+        motor.advance(next.start);
+        check(motor.multiplier(act) == next.factor && motor.active.act == act,
+              "hand onset");
+        double x = next.factor, y = double(next.start) / second;
+        f += x;
+        ff += x * x;
+        t += y;
+        tt += y * y;
+        ++n;
+      }
+    f /= n;
+    t /= n;
+    double sd = std::sqrt(ff / n - f * f), j = std::sqrt(tt / n - t * t);
+    double force = .05 + .20 * (1 - r),
+           seconds = (.02 + .06 * (1 - r)) * m.standards["lambda_t"];
+    near(f, 1, 5 * force / std::sqrt(n));
+    near(sd, force, 5 * force / std::sqrt(2 * n));
+    near(t, 0, 5 * seconds / std::sqrt(n));
+    near(j, seconds, 5 * seconds / std::sqrt(2 * n));
+    rows.row(r, n, f, sd, t, j);
+  }
+}
 void blocks(Match m, const Path &out) {
   Law l(m);
-  CSV rows(
-      out / "block.csv",
-      "block_kg,shed_kg,strength,blocking,shed_strength,shed_technique,action,"
-      "offset,request_N,push_N,traction_cap,shed_N,shed_cap,ms,disengaged");
+  stroke_lab(m, out);
+  CSV rows(out / "block.csv",
+           "block_kg,shed_kg,strength,blocking,shed_strength,shed_technique,"
+           "action,offset,request_N,push_N,traction_cap,shed_N,shed_cap,ms,"
+           "disengaged,repeated,seed,set_ms,shed_ms,attempts");
+  int seed = 0;
   for (double mass : {150., 200., 250.})
     for (double str : {.4, .7, 1.})
       for (double tech : {.4, .7, 1.})
@@ -252,11 +299,7 @@ void blocks(Match m, const Path &out) {
               a.a.ratings.set(Rating::Blocking, tech);
               b.a.ratings.set(Rating::Strength, rival);
               b.a.ratings.set(Rating::Blocking, counter);
-              auto pa = push(l, a, Act::Block), pb = push(l, b, act);
-              near(pa.applied, std::min(mass * 50 * str * (.6 + .4 * tech),
-                                        1.3 * l.g * mass));
-              near(pb.applied, std::min(200 * 50 * rival * (.6 + .4 * counter),
-                                        1.3 * l.g * 200));
+              auto cadence = timing(b.a.ratings, m.standards).cadence;
               for (int k = -3; k <= 3; k++) {
                 auto i = s.roster[0].body;
                 auto goal = centre(at(anatomy(b.a.body, l), Site::Upper));
@@ -268,19 +311,66 @@ void blocks(Match m, const Path &out) {
                 b.refresh(l);
                 auto t = meet(at(a.rig, Site::Forearm), at(b.rig, Site::Upper));
                 check(bool(t), "block contact");
-                Block block;
-                for (Tick now = 0; now <= 2 * second; now += ms)
-                  if (!block.update(l, now, a, b, &*t, act))
-                    break;
-                check(block.engaged || block.slip > 0, "hands off frame");
-                if (!block.engaged)
-                  check(!block.update(l, 2 * second, a, b, &*t, act),
-                        "no phantom reattachment");
-                rows.row(mass, 200, str, tech, rival, counter, int(act),
-                         goal[1], pa.request, pa.applied, pa.capped, pb.applied,
-                         pb.capped, block.elapsed / ms, !block.engaged);
-                check(!block.update(l, 2 * second + ms, a, b, nullptr, act),
-                      "disconnected block");
+                ++seed;
+                for (bool repeated : {false, true}) {
+                  if (repeated && act != Act::Rip)
+                    continue;
+                  Block block;
+                  Cycle streams(seed);
+                  a.hand = {};
+                  b.hand = {};
+                  a.hand.command(l, streams, a.a, Act::Block, -cadence, 0);
+                  b.hand.command(l, streams, b.a, act, -cadence, 0);
+                  auto first = [](const HandMotor &h) {
+                    return h.pending.act == Act::Passive ? h.active : h.pending;
+                  };
+                  auto sa = first(a.hand), sb = first(b.hand);
+                  auto initial = [&](const Player &p, Act action,
+                                     HandStroke stroke) {
+                    auto applied = p;
+                    applied.hand.advance(stroke.start);
+                    auto f = push(l, applied, action);
+                    double expected =
+                        p.a.body.mass * 50 *
+                        skill(p.a.ratings, Rating::Strength) *
+                        (.6 + .4 * skill(p.a.ratings, Rating::Blocking)) *
+                        stroke.factor;
+                    near(f.request, expected);
+                    near(f.applied,
+                         std::min(expected, 1.3 * l.g * p.a.body.mass));
+                    return f;
+                  };
+                  auto pa = initial(a, Act::Block, sa),
+                       pb = initial(b, act, sb);
+                  Tick next = cadence;
+                  int attempts = 0;
+                  for (Tick now = 0; now <= 2 * second; now += ms) {
+                    a.hand.advance(now);
+                    b.hand.advance(now);
+                    if (b.hand.active.act == act)
+                      attempts = int(b.hand.active.nominal / cadence) + 1;
+                    if (repeated && a.hand.pending.act == Act::Passive &&
+                        b.hand.pending.act == Act::Passive &&
+                        next <= 2 * second && now >= next - cadence) {
+                      a.hand.command(l, streams, a.a, Act::Refit, now, next);
+                      b.hand.command(l, streams, b.a, act, now, next);
+                      next += cadence;
+                    }
+                    if (!block.update(l, now, a, b, &*t, act))
+                      break;
+                  }
+                  check(block.engaged || block.slip > 0, "hands off frame");
+                  if (!block.engaged)
+                    check(!block.update(l, 2 * second, a, b, &*t, act),
+                          "no phantom reattachment");
+                  rows.row(mass, 200, str, tech, rival, counter, int(act),
+                           goal[1], pa.request, pa.applied, pa.capped,
+                           pb.applied, pb.capped, block.elapsed / ms,
+                           !block.engaged, repeated, seed, sa.start / ms,
+                           sb.start / ms, attempts);
+                  check(!block.update(l, 2 * second + ms, a, b, nullptr, act),
+                        "disconnected block");
+                }
               }
             }
 }
@@ -370,6 +460,13 @@ void integrated_moves(Match m) {
     p.d.left_ball = carrying_left;
     check(begin_move(ar.law, p, Move::StiffArm), "stiff arm");
     ar.step(0);
+    if (p.hand.pending.act == Act::StiffArm) {
+      auto onset = p.hand.pending.start;
+      for (Tick now = ms; now <= onset; now += ms) {
+        near(norm(ar.players[1].a.body.velocity), 0);
+        ar.step(now);
+      }
+    }
     check((norm(ar.players[1].a.body.velocity) > 0) == carrying_left,
           "free hand");
   }

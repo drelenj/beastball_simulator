@@ -22,6 +22,8 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
 for module in [
     "include/cx/air.hpp",
     "include/cx/perception.hpp",
+    "include/cx/geometry.hpp",
+    "src/geometry.cpp",
     "include/cx/contact.hpp",
     "src/contact.cpp",
     "src/head.cpp",

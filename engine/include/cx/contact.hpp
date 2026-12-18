@@ -1,5 +1,5 @@
 #pragma once
-#include "air.hpp"
+#include "geometry.hpp"
 #include <chrono>
 namespace cx::contact {
 // The fixture supplies joint positions and motor intent. A label is generated
@@ -30,7 +30,8 @@ enum class Act {
   Punch,
   Strip,
   StiffArm,
-  BlockHold
+  BlockHold,
+  Refit
 };
 enum class Move { None, Juke, Spin, Hurdle, StiffArm, Truck };
 enum class Finding { Legal, Obstacle, Minor, Major, Flagrant, NoCall };
@@ -42,6 +43,7 @@ struct Law {
       elbow;
   std::array<double, size_t(Pose::Extended) + 1> poses;
   Tick tear, credit, rewind, sample, buffer;
+  double hand_floor, hand_loss, jitter_floor, jitter_loss;
   int tackles;
   explicit Law(const Match &);
   double efficiency(const Athlete &, Rating) const;
@@ -58,6 +60,7 @@ struct Capsule {
 constexpr size_t count = size_t(Part::Count) + 1 + 2 + 2 + 2;
 using Rig = std::array<Capsule, count>;
 Rig anatomy(const Body &, const Law &);
+void subdivide(Rig &, const WorldPose &, const Law &);
 struct Gap {
   Vec a, b;
   double squared;
@@ -76,11 +79,32 @@ struct Intent {
   bool takedown{}, jersey{}, controlled{};
   Vec direction{};
   double effort{};
+  // Set a new nominal instant to issue another action of the same kind.
+  std::optional<Tick> hand_at;
+};
+struct HandStroke {
+  Act act{};
+  Tick nominal{}, start{};
+  double factor{1};
+};
+struct HandMotor {
+  HandStroke active{}, pending{};
+  Act request{};
+  std::optional<Tick> at;
+  // Each command consumes two normal deviates exactly once. The player
+  // may schedule the next stroke before its nominal start.
+  void command(const Law &, Cycle &, const Athlete &, Act, Tick now,
+               std::optional<Tick> at = {});
+  void advance(Tick now);
+  double multiplier(Act) const;
 };
 struct Drive {
   bool braced{}, frozen{}, thawing{}, protected_keeper{}, feet_set{true};
   bool held{}, left_ball{}, leg_pin{}, falling{}, grounded{};
   double spent{}, support{}, fall_speed{};
+  // Velocity reference and heading of the commanded, undisturbed gait.
+  Vec reference{};
+  Heading planned{};
   Vec base{}, step_target{};
   Tick next_step{};
   Move move{};
@@ -92,6 +116,7 @@ struct Player {
   Drive d;
   Rig rig{};
   Intent intent{};
+  HandMotor hand;
   Vec delta{}, offset{};
   void refresh(const Law &);
   double traction(const Law &) const;
@@ -106,6 +131,7 @@ struct Capture {
 Capture capture(const Law &, const Player &);
 void advance_balance(const Law &, Player &, Tick);
 std::optional<Site> ground(const Player &);
+void replan(Player &);
 void locomote(const Law &, Player &, Limits, Command);
 bool begin_move(const Law &, Player &, Move, int side = 1);
 void advance_move(const Law &, Player &, const Limits &);
@@ -185,18 +211,21 @@ struct Stage {
   Cost pose{}, history{}, detection{}, resolution{}, verdict{}, balance{};
   size_t contacts{}, rays{};
 };
+struct MotionStore {
+  GeometryFrame frame;
+  std::vector<HeadHistory> paths;
+};
 class Arena {
-  struct Bounds {
-    Vec lo, hi;
-  };
   struct Link {
     Pair pair;
     std::array<bool, count * 2> high{};
   };
   size_t carrier_at_start{};
   std::vector<Link> links;
-  std::vector<Bounds> boxes;
-  std::vector<HeadHistory> history;
+  MotionStore motion;
+  std::vector<LocalPose> local;
+  Cycle streams;
+  bool prepared{};
   std::vector<size_t> order;
   std::vector<std::pair<size_t, size_t>> candidates;
   std::vector<std::pair<size_t, size_t>> active;
@@ -223,10 +252,14 @@ public:
   };
   std::vector<ContactPoint> contacts; // current tick, indices into players
   std::vector<Event> events;
-  explicit Arena(const Match &);
+  explicit Arena(const Match &, int64_t seed = 0);
   Pair &pair(size_t i, size_t j) {
     return links.at(i * players.size() + j).pair;
   }
+  // Call after installing the input poses. Consumers borrow this
+  // immutable frame until the next tick. step prepares it if necessary.
+  const GeometryFrame &prepare(Tick);
+  const MotionStore &history() const { return motion; }
   void step(Tick);
 };
 } // namespace cx::contact

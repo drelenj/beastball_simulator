@@ -18,7 +18,7 @@ def block_report(folder):
         ds = round(x["strength"] - x["shed_strength"], 1)
         db = round(x["blocking"] - x["shed_technique"], 1)
         mass = int(x["block_kg"])
-        for tag in ("both", "rip" if x["action"] == 7 else "swim"):
+        for tag in (("repeated_rip",) if x["repeated"] else ("both", "rip" if x["action"] == 7 else "swim")):
             groups[mass, ds, db, tag].append(x)
 
     def records():
@@ -48,8 +48,8 @@ def comparisons(folder):
 
 
 def main(folder):
-    labs = ("collision", "balance", "grip escape", "pins", "tackle", "strip",
-            "block", "moves", "legality", "", "head")
+    labs = ("collision", "balance gait push", "grip escape", "pins", "tackle", "strip",
+            "block hand_noise", "moves", "legality", "", "head")
     gates = []
     with (folder / "signature.txt").open("w", newline="\n") as f:
         for i, names in enumerate(labs, 1):
