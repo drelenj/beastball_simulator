@@ -1,6 +1,6 @@
 # Beastball Rulebook, version 1.1
 
-16 Dec 2026, amended 17 Dec 2026 (arrow speed) · owner DreLen · consolidated by the lead (Claude)
+16 Dec 2026, amended 17 Dec 2026 (arrow speed; clocks and play calls) · owner DreLen · consolidated by the lead (Claude)
 
 This is the single rules source for the sport and for the compiled engine (CX). It starts from **Rulebook Draft 1.0** (14 Nov 2026, ratified in full by DreLen the same day; original PDF at `rulebook_source/Beastball_Rulebook_Draft_1.0.pdf`). Every owner ruling made since, through the pre-build audit answers of 16 Dec 2026, is folded in. Where a later ruling replaced Draft 1.0, only the later rule appears here; the change log at the end lists each change and its source.
 
@@ -24,8 +24,9 @@ Two teams play on a 100 m by 100 m surface and score by carrying or throwing one
 | Object | Move the ball into the opponent's goal by carrying or throwing it, and stop the opponent doing the same |
 | Ball movement | Thrown or carried only. No kicking. No dribbling |
 | Periods | Four periods of 600 s of game time |
-| Game clock | Stops on every dead ball |
-| Play clock | 30 s per possession; expiry is a turnover |
+| Game Clock | 600 s per period; stops on every dead ball |
+| Drive Clock | 30 s of live play per possession; stops on every dead ball; expiry is a turnover |
+| Snap Clock | 25 s from the whistle to the snap at every scrimmage; coaches radio every player until 10 s are left |
 | Period starts | A coin flip decides the first offence; every period and overtime starts with a 40 m scrimmage (section 6.1) |
 | Restarts | Scrimmages after tackles, scores, turnovers and period starts; toss-ins after the ball leaves the surface |
 | Possession | Three tackles per possession; the third ends it |
@@ -140,7 +141,7 @@ Every value below is canon for now and **PROVISIONAL**: match evidence may revis
 
 ### 6.1 Period starts (replaces the First Hunt)
 - A seeded coin flip before the match decides the first offence. The winner starts periods 1 and 4 on offence; the loser starts periods 2 and 3.
-- Each period starts with the same scrimmage as after a score: the offence snaps at its own 40 m line, at the field's centre line (y = 50), tackle count 0, fresh 30 s play clock.
+- Each period starts with the same scrimmage as after a score: the offence snaps at its own 40 m line, at the field's centre line (y = 50), tackle count 0, fresh 30 s Drive Clock.
 - Another coin flip decides the first overtime's offence. Later overtime periods alternate the starting offence.
 - Teams exchange ends at the start of periods 2, 3 and 4 and of each overtime period.
 - The First Hunt, the centre circle and the Hunt violations of Draft 1.0 are retired (17 Nov 2026).
@@ -150,15 +151,15 @@ Every value below is canon for now and **PROVISIONAL**: match evidence may revis
 |---|---|
 | Tackle | A legal grounding tackle of the ball carrier. The first and second legal grounding tackles in a possession keep the ball with the offence and start a contact scrimmage at the tackle spot. **The third ends the possession: turnover** (27 Nov 2026) |
 | Tackle count | Rises by 1 for each grounding tackle, each offence minor foul, each missed snap and each offence offside. Any increase that brings the count to 3 is a turnover. A defence minor or defence offside lowers it by 1 (not below 0) |
-| Play clock | 30 s. Starts when a team gains the ball and carries through tackles. A fresh 30 s starts after a score or a turnover. Expiry is a turnover, including a possession that runs out after two tackles (28 Nov 2026). A timeout stops it; it resumes with the same time left |
-| Keeper holding the ball | Must play it within the play clock, which keeps running |
+| Drive Clock | 30 s of live play per possession (section 10.1). It carries through tackles; a fresh 30 s starts after a score, a turnover or a period start. Expiry is a turnover, including a possession that runs out after two tackles (28 Nov 2026) |
+| Keeper holding the ball | Must play it within the Drive Clock, which keeps running while the ball is live |
 
 ### 6.3 Scrimmages
 These apply to every scrimmage: after a tackle, after a score, at period starts, after turnovers and on toss-timeout awards. Toss-ins are not scrimmages.
 | Item | Rule |
 |---|---|
 | Ball spot | The spot sets only the line (x). The ball is always placed on the field's centre line (y = 50). The line is held at least 10 m from either end line, including inside a Keeper Zone |
-| Snapper | The tackled carrier if he is an eligible field player; otherwise the nearest eligible field player. Snap within 10 s of the referee setting the ball |
+| Snapper | The tackled carrier if he is an eligible field player; otherwise the nearest eligible field player. The snap must come before the Snap Clock expires (section 6.6) |
 | Receiver | The snap goes straight back (never forward) to a designated receiver directly behind the snapper: 5 m deep (10 m on the 40 m scrimmage). A team may designate any eligible field player; the default is the teammate nearest the receiver spot |
 | Neutral zone | A strip across the field from the ball line toward the defence: 5 m deep, or 20 m on the 40 m scrimmage (each team at its own 40 m line). Nobody may be in it or cross into it before the snap. The tackler lines up directly across from the snapper at the edge of the neutral zone |
 | Snap lane | When the snap is initiated, no offensive player other than the snapper and the receiver may be in the lane between them (5 Dec 2026) |
@@ -170,16 +171,24 @@ These apply to every scrimmage: after a tackle, after a score, at period starts,
 | Frozen players | Every frozen player is unfrozen when the scrimmage formation is set, with no immunity or thaw buffer after this unfreeze |
 | Missed snap | Tackle count +1 and the spot moves 5 m back |
 | Offside | Offence offside: count +1 and the spot moves 5 m back. Defence offside: count −1 (not below 0) and the spot moves 5 m toward the goal attacked. Offside is a procedural penalty, never a minor foul, so defensive offside at count 0 gives no half goal |
-| After a score | 40 m scrimmage for the conceding team at its own 40 m line, count 0, fresh 30 s clock, everyone at or behind their own 40 m line |
+| After a score | 40 m scrimmage for the conceding team at its own 40 m line, count 0, fresh 30 s Drive Clock, everyone at or behind their own 40 m line |
 
 ### 6.4 Turnovers
-The other team takes the ball by scrimmage at the spot, or at its own 40 m line if that is closer to the goal it attacks, after: a third legal grounding tackle; the play clock expiring; an offence foul, missed snap or offside that brings the count to 3; a toss timeout. Keeper Zone violations restart as in section 7.
+The other team takes the ball by scrimmage at the spot, or at its own 40 m line if that is closer to the goal it attacks, after: a third legal grounding tackle; the Drive Clock expiring; an offence foul, missed snap or offside that brings the count to 3; a toss timeout. Keeper Zone violations restart as in section 7.
 
 ### 6.5 Out of play: toss-ins
 - Possession stays where it was until the restart awards it.
 - The toss-in is taken at the crossing point (slid to the edge of the Keeper Zone on a goal line) by a field player with his feet outside the line. Opponents stand at least 3 m away.
 - The ball is ready after 1.5 s and must be thrown within 4 s of ready. A tossed ball cannot score until another player controls it, and the thrower cannot recover it himself.
 - **Toss timeout:** the other team is awarded the ball at its own 40 m line or the spot of the ball, whichever is closer to the goal it attacks. This applies to every toss timeout, side or end line (17 Nov 2026; replaces the 5 m goal-line placement).
+
+### 6.6 Play calls, the radio and the Snap Clock (owner rulings 17 Dec 2026)
+- **Headsets.** Every player, the Keeper and the Archer included, wears a radio headset. Each team's coach can speak to all of his players at once.
+- **Snap Clock.** At every scrimmage (after tackles, scores, turnovers and at period starts) the Snap Clock runs 25 s from the whistle that ended the previous play. The snap must come before it expires; expiry is delay of game (a warning, then a minor). A timeout pauses it; after a timeout it restarts at 25 s. Toss-ins have no Snap Clock and no radio (section 6.5 timings).
+- **Radio window.** The radio is live from the whistle until 10 s are left on the Snap Clock (the cutoff), and during timeouts. It is never live while the ball is live. In the window the coach calls the play, makes tactical adjustments and may preload several plays for his players to choose between; every call and adjustment takes time to get across, so what fits in the window is limited.
+- **Hurry-up.** The offence may declare a hurry-up at any time during the Snap Clock. From that moment there is no radio for either team, and the offence may snap as soon as the ball is set and its formation is legal. Without a hurry-up, the snap comes after the radio cutoff, in the last 10 s of the Snap Clock.
+- **On the field.** After the cutoff (or the hurry-up), adjustments are made only by on-field signals: the snap receiver for the offence, the defence's signal caller for the defence. Opponents can see and hear them.
+- **Snap receiver.** The coach names the receiver for each play (rule 6.3). Which player a coach picks is coaching, not a rule.
 
 ## 7. The Keeper Zone
 
@@ -273,8 +282,13 @@ A disqualified player cannot return. The team may bring a substitute on once tha
 
 ## 10. Time
 
-### 10.1 Game clock
-Four periods of 600 s. The clock stops on every dead ball (score, tackle, out of play, foul, stoppage) and restarts on the live ball: the release of a toss-in or the snap of a scrimmage.
+### 10.1 The clocks
+| Clock | Length | Runs | Stops | Resets |
+|---|---|---|---|---|
+| Game Clock | 600 s per period; 300 s first overtime | while the ball is live | at every dead ball (score, tackle, out of play, foul, injury, review, timeout, any stoppage) and at the end of the period | at each period |
+| Drive Clock | 30 s per possession | while the ball is live and a team has possession (including passive possession: a pass in flight or a loose ball) | at every dead ball and every timeout | fresh 30 s after a score, a turnover or a period start; carries over, without reset, through tackles, fouls and toss-ins; expiry is a turnover |
+| Snap Clock | 25 s at each scrimmage | from the whistle ending the previous play until the snap | paused by a timeout | restarts at 25 s after a timeout; expiry is delay of game |
+Every clock restarts on the live ball: the release of a toss-in or the snap of a scrimmage (owner, 17 Dec 2026: the Drive Clock counts live play only).
 
 ### 10.2 Breaks
 | Break | Length |
@@ -286,7 +300,7 @@ Four periods of 600 s. The clock stops on every dead ball (score, tackle, out of
 
 ### 10.3 Timeouts
 - 2 per team per half, each 45 s; 1 per team in overtime, none in sudden death. Unused timeouts do not carry from the first half to the second.
-- Only the team in possession, or either team at a dead ball, may call one. A timeout stops the game clock and the play clock; the play clock resumes with the same time left.
+- Only the team in possession, or either team at a dead ball, may call one. A timeout stops the Game Clock and the Drive Clock, which resume with the same time left, and pauses the Snap Clock, which restarts at 25 s; the radio is live during it.
 - **Default coach policy (not a restriction on coaches):** a team with a timeout left calls one at the first dead ball where (1) the opponent has scored twice in a row without a reply, or (2) it is the last 60 s of period 4 or of overtime and the team is trailing or level. At most one timeout per trigger, never in sudden death. A coach may call a timeout for any other reason within these rules.
 
 ### 10.4 Overtime
@@ -301,7 +315,7 @@ If level after four periods, the first overtime is a whole period of 300 s under
 | Goal judges (2) | One at each goal plane; goal or no goal by the whole-ball-inside-the-semicircle test |
 | Line judges (2) | Boundary, toss-in crossing point and 5 m marking |
 | Zone judge | Keeper Zone: the 5 s limits, marking and Keeper immunity |
-| Clock official | Game clock, play clock, timeouts and breaks |
+| Clock official | Game Clock, Drive Clock, Snap Clock, the radio cutoff, timeouts and breaks |
 
 A whistle stops play. The referee announces the foul, the grade (minor or major), the team and the player, then the restart.
 
@@ -312,7 +326,8 @@ A whistle stops play. The referee announces the foul, the grade (minor or major)
 ## 12. Violations quick reference
 | Violation | Penalty |
 |---|---|
-| Play clock expires | Turnover: scrimmage at the spot or the other team's own 40 m line |
+| Drive Clock expires | Turnover: scrimmage at the spot or the other team's own 40 m line |
+| Snap Clock expires | Delay of game: warning, then minor |
 | Third grounding tackle | Turnover, as above |
 | Missed snap | Count +1, spot 5 m back |
 | Offence offside | Count +1, spot 5 m back (procedural) |
@@ -342,7 +357,8 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Gameday roster | 22 |
 | Periods | 4 x 600 s |
 | First overtime | 300 s, whole period |
-| Play clock | 30 s |
+| Drive Clock | 30 s of live play per possession |
+| Snap Clock | 25 s; radio cutoff with 10 s left |
 | Tackles per possession | 3 (the third is a turnover) |
 | Direct possession | 500 ms uncontested |
 | Held ball | 1 s |
@@ -355,7 +371,6 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Neutral zone depth | 5 m (40 m scrimmage: 20 m) |
 | Receiver depth | 5 m (40 m scrimmage: 10 m) |
 | Snap hold | until the snap has travelled 5 m |
-| Snap deadline | 10 s after the ball is set |
 | Missed snap / offside spot change | 5 m |
 | Toss-in clearance / ready / deadline | 3 m / 1.5 s / 4 s after ready |
 | Archer platform height / setback | 5 m / 5 m |
@@ -414,3 +429,4 @@ None. The six questions of 16 Dec 2026 were answered the same day:
 | Overtime freeze points | — | 3 per overtime period | Owner, 16 Dec 2026 |
 | Ball specification | Engine standard, unstated | Present engine default stated until the throw lab reports | Owner, 16 Dec 2026 |
 | Arrow speed | 250 m/s | 125 m/s, provisional, with the scale standard (top speed 50 mph at rating 1.0, gravity 3.44× Earth) | Owner, 17 Dec 2026 |
+| Clocks and play calls | Play clock 30 s; snap within 10 s of the ball being set | Game Clock, Drive Clock (live play only) and Snap Clock (25 s); coach radio to every player until 10 s left; hurry-up; preloaded plays | Owner, 17 Dec 2026 |
