@@ -166,7 +166,9 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
   auto &b = players[j];
   auto &link = pair(i, j);
   auto act = a.d.move == Move::StiffArm ? Act::StiffArm : a.intent.act;
-  bool carrier = b.a.id == ball.holder && a.a.team != b.a.team;
+  // Legality and attempts refer to possession at the impact. The same
+  // impulse can already have jarred the ball out of the carrier's hand.
+  bool carrier = j == carrier_at_start && a.a.team != b.a.team;
   bool hand = t && t->a.hand();
   auto finding =
       t ? legality(a, b, t->b.site, carrier, live, hold_clear) : Finding::Legal;
@@ -193,16 +195,35 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
   if ((!t && !link.hold.active) || !carrier || !a.intent.takedown)
     link.attempting = false;
   auto &h = link.hold;
-  if (!carrier || !wrap(act) || protected_target(b) || a.d.frozen || !live ||
-      !hold_clear)
+  if (!carrier || ball.holder.empty() || !wrap(act) || protected_target(b) ||
+      a.d.frozen || !live || !hold_clear)
     h.active = false;
   if (!hand)
     link.grabbing = false;
-  if (!h.active && hand && carrier && wrap(act) && finding == Finding::Legal &&
-      !link.grabbing && !a.d.frozen) {
+  if (!h.active && hand && carrier && !ball.holder.empty() && wrap(act) &&
+      finding == Finding::Legal && !link.grabbing && !a.d.frozen) {
     double q = quality(law, t->b.site, both, a.intent.jersey);
     if (q > 0) {
       h = {t->b, q, grip(law, a, q, both), both, true};
+      // Allow elbow extension up to anatomical reach. Measure slack
+      // from each shoulder to the gripped capsule at acquisition.
+      double slack = std::numeric_limits<double>::infinity();
+      for (auto &upper : a.rig) {
+        if (upper.site != Site::Arm || (!both && upper.left() != t->a.left()))
+          continue;
+        const auto &parts = a.a.body.parts;
+        auto &arm = parts[size_t(upper.part)];
+        auto &hand = parts[size_t(upper.left() ? Part::LHand : Part::RHand)];
+        auto shoulder = upper;
+        shoulder.b = shoulder.a;
+        double reach = norm(sub(arm.from, arm.to)) +
+                       norm(sub(hand.from, hand.to)) + hand.radius +
+                       t->b.radius;
+        slack =
+            std::min(slack, reach - std::sqrt(closest(shoulder, t->b).squared));
+      }
+      h.span =
+          norm(sub(b.a.body.position, a.a.body.position)) + std::max(0., slack);
       link.grabbing = true;
     }
   }
@@ -360,7 +381,7 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     auto &link = pair(i, j);
     auto &carrier = players[j];
     link.force = impulse / law.dt;
-    if (ball.holder != carrier.a.id || players[i].a.team == carrier.a.team ||
+    if (j != carrier_at_start || players[i].a.team == carrier.a.team ||
         !impulse || t.b.high())
       return;
     if (legality(players[i], carrier, t.b.site, true, live, hold_clear) !=
@@ -465,6 +486,7 @@ void Arena::step(Tick now) {
         box.hi[k] = std::max(box.hi[k], std::max(s.a[k], s.b[k]) + s.radius);
       }
   }
+  carrier_at_start = holder;
   split(&Stage::pose);
   for (auto i : order)
     history[i].record(now, players[i].rig);
@@ -532,6 +554,39 @@ void Arena::step(Tick now) {
     }
   }
   split(&Stage::resolution);
+  // A closed wrap cannot stretch indefinitely. Resolve the separating
+  // component as an inelastic constraint after external impulses. Each
+  // pair transfers equal and opposite momentum. Sliding and closing are
+  // free. The overload timer still controls when the grip opens.
+  auto constrain = [&](size_t i, size_t j) {
+    auto &link = pair(i, j);
+    if (!link.hold.active)
+      return;
+    auto &a = players[i];
+    auto &b = players[j];
+    if (ball.holder.empty()) {
+      link.hold.active = false;
+      return;
+    }
+    auto &u = a.a.body;
+    auto &v = b.a.body;
+    auto d = sub(v.position, u.position);
+    if (!norm(d))
+      return;
+    auto axis = unit(d);
+    double separating =
+        dot(axis, sub(add(v.velocity, b.delta), add(u.velocity, a.delta)));
+    separating -= std::max(0., link.hold.span - norm(d)) / law.dt;
+    if (separating <= 0)
+      return;
+    Vec impulse = scale(axis, separating / (1 / u.mass + 1 / v.mass));
+    a.delta = add(a.delta, scale(impulse, 1 / u.mass));
+    b.delta = sub(b.delta, scale(impulse, 1 / v.mass));
+  };
+  for (auto [i, j] : active) {
+    constrain(i, j);
+    constrain(j, i);
+  }
   for (auto &p : players) {
     auto &b = p.a.body;
     b.velocity = add(b.velocity, p.delta);

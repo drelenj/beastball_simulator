@@ -43,73 +43,95 @@ Match setup(Match m, double ma = 240, double mb = 180, bool low = false,
   return m;
 }
 void tackles(Match m, const Path &out) {
-  CSV rows(
-      out / "tackle.csv",
-      "case,holder_kg,carrier_kg,rating,attempts,ground_ms,spot_x,turnover");
+  CSV rows(out / "tackle.csv",
+           "case,holder_kg,carrier_kg,rating,initial_carrier_mps,attempts,"
+           "ground_ms,spot_x,turnover");
+  // With the same initial pace and no contact, the carrier can
+  // complete this interval without falling.
+  for (double speed : {0., 3., 5.}) {
+    auto trial = match(m);
+    Player solo{trial.roster[1]};
+    Law l(trial);
+    solo.a.body.velocity[0] = speed;
+    for (Tick t = 0; t < second; t += ms) {
+      solo.a.body.position[0] += speed * l.dt;
+      advance_balance(l, solo, t);
+      check(!solo.d.falling, "unopposed carrier");
+    }
+  }
   for (Id kind :
        {"ankle", "drag", "drag_slow", "hit", "high", "contain_drive"}) {
     int grounded = 0;
-    for (double mass : {180., 260.})
-      for (double rating : {.5, .8, 1.}) {
-        auto scene = setup(m, mass, 180, kind == "ankle");
-        auto &d = scene.roster[0];
-        d.ratings.set(Rating::Strength, rating);
-        d.ratings.set(Rating::Tackling, rating);
-        if (kind == "hit")
-          d.body.velocity = {18, 0, 0};
-        if (kind == "drag_slow")
-          d.body.velocity = {-8, 0, 0};
-        if (kind == "drag")
-          d.body.velocity = {-Limits(d.ratings, m.standards).top, 0, 0};
-        Arena ar(scene);
-        auto &a = ar.players[0];
-        auto &b = ar.players[1];
-        a.intent = {kind == "hit"              ? Act::Hit
-                    : kind.starts_with("drag") ? Act::Wrap
-                    : kind == "contain_drive"  ? Act::Contain
-                                               : Act::Drive,
-                    true};
-        ar.tackles = 2;
-        auto &l = ar.law;
-        for (Tick t = 0; t < second && ar.live; t += ms) {
-          if (kind == "contain_drive" && t >= 100 * ms)
-            a.intent.act = Act::Drive;
-          if (kind == "contain_drive" && t < 100 * ms)
-            check(!b.d.falling, "contain");
-          for (auto &p : ar.players)
-            p.a.body.position =
-                add(p.a.body.position, scale(p.a.body.velocity, l.dt));
-          ar.ball.position = add(b.a.body.position, {.35, .22, 1.45});
-          ar.step(t);
-          if (!t && kind != "hit") {
-            check(ar.pair(0, 1).hold.active, "initial wrap");
-            if (kind == "ankle")
-              check(b.d.leg_pin, "ankle wrap");
-            else
-              check(b.a.body.left_pinned && b.a.body.right_pinned, "high wrap");
+    for (double speed : {0., 3., 5.})
+      for (double mass : {180., 260.})
+        for (double rating : {.5, .8, 1.}) {
+          auto scene = setup(m, mass, 180, kind == "ankle");
+          auto &d = scene.roster[0];
+          if (speed && (kind.starts_with("drag") || kind == "hit"))
+            continue;
+          d.body.velocity[0] = scene.roster[1].body.velocity[0] = speed;
+          d.ratings.set(Rating::Strength, rating);
+          d.ratings.set(Rating::Tackling, rating);
+          if (kind == "hit")
+            d.body.velocity = {18, 0, 0};
+          if (kind == "drag_slow")
+            d.body.velocity = {-8, 0, 0};
+          if (kind == "drag")
+            d.body.velocity = {-Limits(d.ratings, m.standards).top, 0, 0};
+          Arena ar(scene);
+          auto &a = ar.players[0];
+          auto &b = ar.players[1];
+          a.intent = {kind == "hit"              ? Act::Hit
+                      : kind.starts_with("drag") ? Act::Wrap
+                      : kind == "contain_drive"  ? Act::Contain
+                                                 : Act::Drive,
+                      true};
+          ar.tackles = 2;
+          auto &l = ar.law;
+          for (Tick t = 0; t < second && ar.live; t += ms) {
+            if (kind == "contain_drive" && t >= 100 * ms)
+              a.intent.act = Act::Drive;
+            if (kind == "contain_drive" && t < 100 * ms)
+              check(!b.d.falling, "contain");
+            for (auto &p : ar.players)
+              p.a.body.position =
+                  add(p.a.body.position, scale(p.a.body.velocity, l.dt));
+            ar.ball.position = add(b.a.body.position, {.35, .22, 1.45});
+            ar.step(t);
+            if (kind.starts_with("drag") && ar.pair(0, 1).hold.active) {
+              check(norm(sub(a.a.body.position, b.a.body.position)) <=
+                        ar.pair(0, 1).hold.span + 1e-9,
+                    "closed grip separation");
+            }
+            if (!t && kind != "hit") {
+              check(ar.pair(0, 1).hold.active, "initial wrap");
+              if (kind == "ankle")
+                check(b.d.leg_pin, "ankle wrap");
+              else
+                check(b.a.body.left_pinned && b.a.body.right_pinned,
+                      "high wrap");
+            }
           }
-        }
-        int attempts = 0;
-        Tick when = -1;
-        double spot = 0;
-        for (auto &e : ar.events) {
-          if (e.name == "attempt")
-            attempts++;
-          if (e.name == "tackle") {
-            check(e.spot == ar.ball.position &&
-                      e.credit == std::vector<Id>{a.a.id} && ar.turnover &&
-                      e.tackle_count == 3,
-                  "credit and spot");
-            when = e.time / ms;
-            spot = e.spot[0];
-            grounded++;
+          int attempts = 0;
+          Tick when = -1;
+          double spot = 0;
+          for (auto &e : ar.events) {
+            if (e.name == "attempt")
+              attempts++;
+            if (e.name == "tackle") {
+              check(e.spot == ar.ball.position &&
+                        e.credit == std::vector<Id>{a.a.id} && ar.turnover &&
+                        e.tackle_count == 3,
+                    "credit and spot");
+              when = e.time / ms;
+              spot = e.spot[0];
+              grounded++;
+            }
           }
+          check(attempts >= 1, "committed engagement");
+          rows.row(kind, mass, 180, rating, speed, attempts, when, spot,
+                   ar.turnover);
         }
-        check(attempts >= 1, "committed engagement");
-        rows.row(kind, mass, 180, rating, attempts, when, spot, ar.turnover);
-      }
-    if (kind == "drag_slow")
-      continue;
     if (!grounded)
       std::cerr << "ungrounded " << kind << "\n";
     check(grounded > 0, "open tackle");
@@ -201,8 +223,13 @@ void strips(Match m, const Path &out) {
     s.ball.position = {.7, 0, 1};
     Arena ar(s);
     ar.players[1].d.left_ball = left;
+    ar.players[0].intent = {Act::Hit, true};
     ar.step(0);
     check(ar.ball.holder.empty() == !left, "carrying arm jar");
+    check(has(ar, "attempt"), "attempt at impact even on a fumble");
+    for (const auto &e : ar.events)
+      check(e.actor != ar.players[0].a.id || e.verdict != Finding::Major,
+            "carrier at impact");
   }
 }
 void blocks(Match m, const Path &out) {

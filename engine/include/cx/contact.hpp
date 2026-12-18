@@ -128,6 +128,7 @@ struct Hold {
   double q{}, limit{};
   bool two{}, active{};
   Tick overload{};
+  double span{};
   bool load(const Law &, double, Tick);
   void pin(Player &) const;
 };
@@ -192,6 +193,7 @@ class Arena {
     Pair pair;
     std::array<bool, count * 2> high{};
   };
+  size_t carrier_at_start{};
   std::vector<Link> links;
   std::vector<Bounds> boxes;
   std::vector<HeadHistory> history;
