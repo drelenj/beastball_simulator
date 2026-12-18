@@ -123,6 +123,10 @@ void boundary(Match m, Match other, const Path &out) {
     core->ref.send("A", Message::Preload, {"alternate"});
   }
   auto id = hidden.id;
+  // Hold practice evidence fixed. The teammate's subsequently hidden
+  // ability and input iteration order must also be immaterial.
+  other.roster[1].ratings.set(Rating::Catching, .05);
+  std::reverse(other.roster.begin() + 1, other.roster.end());
   auto phase = one.minds.at(a.id).next;
   CSV boundary(out / "boundary.csv", "tick,decision,n_seen,ball,own_play");
   for (int t = 0; t <= 5000; t++) {
@@ -180,6 +184,12 @@ void boundary(Match m, Match other, const Path &out) {
     one.step(m);
   check(enemy.heard.back().probability[0] > enemy.heard.front().probability[0],
         "inferred meaning");
+  check(one.ref.hurry(a.id), "hurry signal");
+  for (const auto &u : m.roster) {
+    auto v = one.view(m, u);
+    check(!v.clocks.radio && v.clocks.hurry && v.clocks.receiver == a.id,
+          "public declaration");
+  }
 }
 void cost(Match m, const Path &out) {
   m.roster.clear();

@@ -162,16 +162,26 @@ Motion forecast(const Motion &m, Tick at, const Knowledge &k,
   double pace = norm(v);
   if (pace > cap)
     v = scale(v, cap / pace);
+  // The latest sighting can contradict the route. Once the prediction
+  // starts, a later planned bend is not evidence of abandoning the job.
+  Tick cursor = m.updated;
   if (prior) {
-    auto next = prior->route.upper_bound(m.updated);
-    if (next != prior->route.end()) {
-      auto d = sub(next->second, m.position);
-      if (dot(d, m.velocity) >= 0 && norm(d) > 0)
-        v = scale(unit(d),
-                  std::min(cap, norm(d) * second / (next->first - m.updated)));
+    for (auto next = prior->route.upper_bound(cursor);
+         next != prior->route.end() && cursor < at; ++next) {
+      auto d = sub(next->second, f.position);
+      if (cursor == m.updated && dot(d, m.velocity) < 0)
+        break;
+      double length = norm(d);
+      double remaining = double(next->first - cursor) / second;
+      v = length > 0 ? scale(unit(d), std::min(cap, length / remaining))
+                     : Vec{};
+      Tick stop = std::min(at, next->first);
+      f.position = add(f.position, scale(v, double(stop - cursor) / second));
+      cursor = stop;
     }
   }
-  f.position = add(m.position, scale(v, dt));
+  if (cursor < at)
+    f.position = add(f.position, scale(v, double(at - cursor) / second));
   f.velocity = v;
   f.updated = at;
   for (auto &x : f.variance)

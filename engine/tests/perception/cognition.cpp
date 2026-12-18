@@ -108,6 +108,9 @@ void cognition(Match m, const Path &out) {
   check(std::abs(norm(forecast(runner, second, k, 1, p, &route).position) -
                  12) < 1e-12,
         "capacity");
+  Assignment bend{{{second / 2, {4, 0, 0}}, {second, {4, 5, 0}}}};
+  check(forecast(runner, second, k, 1, p, &bend).position == Vec{4, 5, 0},
+        "second route segment");
   runner.velocity = {-5, 0, 0};
   check(forecast(runner, second, k, 1, p, &route).position[0] == -5,
         "route contradiction");
