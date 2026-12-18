@@ -21,3 +21,6 @@ Interim gate: perception and beliefs at most 10 µs per tick on one core for 28 
 
 ## Recommendation
 CX-4 is functionally IMPLEMENTED and TESTED; recommend the owner ACCEPT it, with CX-4B to bring its cost within budget before part 3c decisions are built on top.
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026 ("I accept up to cx-5").

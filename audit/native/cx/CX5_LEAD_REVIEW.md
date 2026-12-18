@@ -24,3 +24,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-5` @ 215a8a71 · spec part 3b 
 
 ## Next
 CX-5B: gait-relative capture point, hand-fight execution noise, shared per-tick geometry and motion history across perception and contact. Then spec part 3c (decisions) and CX-6.
+
+## Owner decision
+**ACCEPTED** by DreLen, 18 Dec 2026 ("I accept up to cx-5").
