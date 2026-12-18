@@ -13,12 +13,19 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
     names, values = data.split("=")
     assert source.strip() and names.split()
     for k, v in zip(names.split(), values.split(), strict=True):
-        assert k not in keys and (float(v) > 0 or (k == "magnus" and float(v) == 0))
+        assert k not in keys and (
+            float(v) > 0 or k.startswith("coef_") or (k == "magnus" and float(v) == 0)
+        )
         keys.add(k)
 # Whitelist algebraic 0,1,2, SI time conversion, angular conversion, array
 # extents and fixed polynomial order. Keep CX1 hashes/RNG and wire code separate.
 for module in [
     "include/cx/air.hpp",
+    "include/cx/perception.hpp",
+    "src/sight.cpp",
+    "src/beliefs.cpp",
+    "src/mesh.cpp",
+    "src/perception.cpp",
     "src/flight.cpp",
     "src/air_math.hpp",
     "src/throw.cpp",
@@ -92,9 +99,16 @@ for section in [5, 12]:
                 f"{section}-{i:02}",
                 line.split("|")[1].strip(),
                 line.split("|")[-2].strip(),
-                "band tested" if section == 5 and i <= 4 else "pending",
+                (
+                    "band tested"
+                    if section == 5 and i <= 4
+                    else "clock tested" if section == 12 and i <= 2 else "pending"
+                ),
             ]
         )
 with (root / "tests/pending.csv").open(encoding="utf8") as f:
     assert list(csv.reader(f))[1:] == cases
-print(sum(row[-1] == "pending" for row in cases), "SPEC cases pending production adjudicators")
+print(
+    sum(row[-1] == "pending" for row in cases),
+    "SPEC cases pending production adjudicators",
+)

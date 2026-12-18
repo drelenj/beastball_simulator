@@ -20,7 +20,7 @@ Rules Rules::load(const std::string &path) {
     std::istringstream keys(line.substr(0, at)), vals(line.substr(at + 1));
     for (std::string k; keys >> k;) {
       double v;
-      if (!(vals >> v) || !std::isfinite(v) || v < 0 ||
+      if (!(vals >> v) || !std::isfinite(v) || (v < 0 && !k.starts_with("coef_")) ||
           !r.values.emplace(k, v).second)
         throw std::runtime_error("invalid rule " + k);
     }

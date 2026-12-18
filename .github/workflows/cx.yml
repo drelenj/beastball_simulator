@@ -31,6 +31,8 @@ jobs:
           ctest --test-dir build -C Release --output-on-failure
           python -m engine.tests.rules
           python -m engine.tests.standards
+          python -m engine.tests.prism_report build/perception
+          diff --strip-trailing-cr audit/native/cx/perception/signature.txt build/perception/signature.txt
           if [[ "$RUNNER_OS" == Windows ]]; then export PYTHONPATH=build/Release; else export PYTHONPATH=build; fi
           python -m engine.tests.labs build
           for f in trajectory.txt roster.txt gates.csv; do
@@ -54,7 +56,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: air-${{ matrix.os }}
-          path: build/air
+          path: |
+            build/air
+            build/perception
           retention-days: 3
   windows-contract:
     runs-on: windows-latest

@@ -77,3 +77,22 @@ Part 2 v2.4 uses intended arm speed relative to the body divided by the arm ceil
 The same `throw_labs` command runs T1–T10. T2 retains the historical fixed-speed disk control. Its separate technique sweep uses actual movement ceilings. T9 runs the original full grid and the three cardinal directions at matched arm speed. The backward ceiling sets the common speed in the latter. Both directional σ orders are gated. Disk hit rates are descriptive. T10 includes the spin-adjusted motor and the original controlled-impact sweeps. Compare `signature.txt` and `gates.csv` after a run. The [compiler probes](tests/msvc/README.md) run separately from the deterministic grids.
 
 To reproduce the [CX-3C comparison](../audit/native/cx/air/signature-change-3d.csv), use a checkout containing the reviewed CX-3C commit `2ec994ed` and run `python -m engine.tests.effort_diff` after `throw_labs`, passing the same optional `--out` directory. It verifies every unchanged signature and checks the two changed grids by row and field.
+
+## CX-4 perception and MESH
+
+Run from repository root with the Release build above. Use `build/Release` for multi-configuration generators.
+
+```sh
+ctest --test-dir build -C Release -R prism -V
+python -m engine.tests.prism_report build/perception
+diff audit/native/cx/perception/signature.txt build/perception/signature.txt
+build/cx_prism engine/rules/section13.txt build/perception --cost
+```
+
+* Construct `prism::Core` with a stable on-field roster and match seed. Keep the match alive. Place bodies in world coordinates including platform height. Use public personnel to designate the callers via `scrimmage`, or specify fixture callers with `ref.whistle`. Queue play, adjustment or preload on `ref.send`. Use `ref.hurry`, `ref.release` with externally adjudicated set and legality flags, and `ref.timeout` for rule events.
+* Supply one immutable match frame per millisecond to `step` before physics. The core owns its clocks. Supply visible event cues at capture, with the incoming ball for a catch and outgoing ball for a release. The observer must actually sight the actor. Learning ball events additionally requires optical ball evidence. Other participants' private commands do not belong here.
+* Decision functions consume `AthleteView` synchronously. The snapshot of information lasts only for this tick. Use `predict` for players and `predict_ball` for the physical trajectory, including bounces. `estimate_landing` estimates a first ground point from an airborne sighting. It corrects curvature bias in the estimated statistic. It runs only on request.
+* Signal senders use `signal`. An opponent's subsequent observation can label a heard signal via `MessageBoard::infer`. The scenario supplies the follow-up observation in this phase. The receiver never receives the opponent's job or plan.
+* To regenerate the league coefficients from the supplied workbook use `python -m engine.tests.build_priors`. This rewrites the trailing regression section of the standards file. Tests use the committed values.
+
+See the [checkpoint](../audit/native/HP-002_CX4_CHECKPOINT.md) for the statistical controls and open limitations.
