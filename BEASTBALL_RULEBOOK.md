@@ -48,7 +48,7 @@ Two teams play on a 100 m by 100 m surface and score by carrying or throwing one
 - Substitutions are made only at a dead ball, within the roster limits. They are unlimited, and a substituted player may return any number of times, except while excluded or after disqualification. The substitute reports to the referee and is on the field before the next restart. A substitution never stops the clock or costs a timeout.
 - Gameday names are fixed before the match. Only an injury before the match allows a change.
 - **Injury stoppage.** The referee stops play when a player cannot continue. It is a dead ball, the clocks stop, and it costs no timeout. The injured player leaves, and the team may replace him at once, even during an exclusion window. He may not return in that period unless the team has no other legal Keeper or Archer.
-- **Head contact.** A player who takes illegal head contact (section 8.3) leaves for evaluation and cannot return in that period. He may return from the next period. When the referee makes no call, he plays on.
+- **Head contact.** A player who takes illegal head contact (section 8.3a) leaves for evaluation and cannot return in that period. He may return from the next period. When the referee makes no call, he plays on.
 - **Exclusions.** A player excluded by a foul cannot be replaced until the exclusion ends (section 8). An injury replacement is not subject to this.
 - Archers are substituted at any dead ball and are not part of the field roster limit. Only an Archer may replace an Archer, and only a Keeper may replace a Keeper, subject to 2.3.
 
@@ -128,6 +128,7 @@ Every value below is canon for now and **PROVISIONAL**: match evidence may revis
 | Deep throw | Released 20 m or more from the goal | 4 |
 | Half goal | Defence commits a minor foul at tackle count 0, in periods 1 to 3 | 1 |
 | Full-goal award | The same foul in period 4 and in all overtime | 3 |
+| Flagrant award | Illegal head contact (section 8.3a), any period; the fouled team also gets the ball | 3 |
 | Own goal | A ball put into a team's own goal by that team scores for the opponent | 2 |
 
 - Release distance is measured from the release point (or the last offensive touch, below) to the centre of the goal plane, per attempt. A bounced throw scores by its release distance.
@@ -238,12 +239,18 @@ Effect of any minor foul: an **offence** minor raises the tackle count by 1 (a t
 | An illegal arrow (section 9.4) |
 
 ### 8.3 Major fouls
-- Illegal head contact (ruled 18 Dec, replacing "intentional"). No player may initiate contact with another player's head or neck, with any part of his body. The referee judges what he sees, not intent: if the striking player's own motion brings the contact (he aims at the torso, misses high and hits the head), it is a foul; if the other player's head moves into a hand or body already on its way somewhere legal (he ducks or lunges into it), it is no call and play continues. Contact of any force counts.
 - An intentional trip or tackle of a player without the ball (off-ball).
 - Striking, or any contact after the whistle.
 - Contact with an immune Keeper, or with a player in the thaw buffer (section 9.3).
 
 A major foul gives the fouled team a scrimmage at the spot (held 10 m from the end line, as every scrimmage), and removes the offender: **120 s exclusion** for a first major; a second major in a match is a disqualification (DQ). The team plays shorthanded during an exclusion, and a score by the other side does not end it.
+
+### 8.3a Flagrant foul: illegal head contact (18 Dec 2026)
+- **The foul.** No player may initiate contact with another player's head or neck, with any part of his body. The referee judges what he sees, not intent: if the striking player's own motion brings the contact (he aims at the torso, misses high and hits the head), it is a foul; if the other player's head moves into a hand or body already on its way somewhere legal (he ducks or lunges into it), it is no call and play continues. Contact of any force counts. It applies to every player, on offence and defence.
+- **First offence by a player:** the fouled team scores a **flagrant award (3 points)** and has the ball: a scrimmage at the spot of the foul (held 10 m from the end line), tackle count 0, fresh 30 s Drive Clock. The offender serves a **120 s exclusion**. The struck player leaves for evaluation for the rest of the period (section 2.2).
+- **Second offence by the same player:** the same award and possession, and the offender is **disqualified**. Head contacts are counted on their own: one illegal head contact and one other major is not a DQ.
+- **Whistle.** If the offending team has the ball, the whistle blows at once. If the fouled team has the ball, play runs on until it ends. A score on that play counts as well as the award, and the restart is the normal one after a score. If the play ends any other way, everything after the foul is wiped (tackles, turnovers) and the award and possession apply as above.
+- In sudden-death overtime the flagrant award is a score and wins the match.
 
 ### 8.4 Accumulated minors
 A player's **fourth minor is a 60 s exclusion and the fifth is a DQ**. Minors count per player over the match.
@@ -305,7 +312,7 @@ Every clock restarts on the live ball: the release of a toss-in or the snap of a
 - **Default coach policy (not a restriction on coaches):** a team with a timeout left calls one at the first dead ball where (1) the opponent has scored twice in a row without a reply, or (2) it is the last 60 s of period 4 or of overtime and the team is trailing or level. At most one timeout per trigger, never in sudden death. A coach may call a timeout for any other reason within these rules.
 
 ### 10.4 Overtime
-If level after four periods, the first overtime is a whole period of 300 s under regulation rules. If still level, further overtimes are sudden death, and any score wins: a carry or thrown goal, a half goal or a full-goal award. In period 4 and all overtime a defensive minor at count 0 is a full-goal award.
+If level after four periods, the first overtime is a whole period of 300 s under regulation rules. If still level, further overtimes are sudden death, and any score wins: a carry or thrown goal, a half goal, a full-goal award or a flagrant award. In period 4 and all overtime a defensive minor at count 0 is a full-goal award.
 
 ## 11. Officials and review
 
@@ -318,7 +325,7 @@ If level after four periods, the first overtime is a whole period of 300 s under
 | Zone judge | Keeper Zone: the 5 s limits, marking and Keeper immunity |
 | Clock official | Game Clock, Drive Clock, Snap Clock, the radio cutoff, timeouts and breaks |
 
-A whistle stops play. The referee announces the foul, the grade (minor or major), the team and the player, then the restart.
+A whistle stops play. The referee announces the foul, the grade (minor, major or flagrant), the team and the player, then the restart.
 
 ### 11.2 Review
 - Each team has one review challenge per half, and two in overtime combined, asked for at a dead ball. A review covers only: goal or no goal (including own goals); Keeper immunity contact; a boundary on a scoring play or a major foul. The Archer's budget and freezes are tracked automatically and are not reviewable.
@@ -344,7 +351,8 @@ A whistle stops play. The referee announces the foul, the grade (minor or major)
 | Delay of game | Warning, then minor |
 | Too many players | Minor |
 | Illegal arrow | Arrow spent and nullified, minor |
-| Illegal head contact, off-ball trip or tackle, contact after the whistle, contact on an immune Keeper or in the thaw buffer | Major: 120 s exclusion; second major is DQ |
+| Off-ball trip or tackle, contact after the whistle, contact on an immune Keeper or in the thaw buffer | Major: 120 s exclusion; second major is DQ |
+| Illegal head contact (flagrant) | 3-point award and the fouled team's ball at the spot (count 0, fresh Drive Clock); offender 120 s exclusion; his second is also a DQ |
 | Fourth minor by a player | 60 s exclusion |
 | Fifth minor by a player | DQ |
 | Toss not thrown within 4 s of ready | Toss timeout: ball to the other team at its own 40 m line or the spot, whichever is closer to its attack goal |
@@ -383,9 +391,9 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Carry release radius | 3 m (from the release point or last offensive touch) |
 | Ball | diameter 0.215 m (0.213–0.217), mass 0.40 kg (0.39–0.41); drag k 0.0005 /m, bounce kept 0.44, restitution 0.6, roll deceleration 3 m/s² |
 | Throw bands | under 10 m: 2; 10–20 m: 3; 20 m and over: 4 |
-| Carry / half goal / full-goal award / own goal | 7 / 1 / 3 / 2 |
-| Exclusions | major 120 s; fourth minor 60 s |
-| Disqualification | second major; fifth minor |
+| Carry / half goal / full-goal award / flagrant award / own goal | 7 / 1 / 3 / 3 / 2 |
+| Exclusions | major or flagrant 120 s; fourth minor 60 s |
+| Disqualification | second major; second flagrant (counted separately); fifth minor |
 | Timeouts | 2 per half, 45 s; 1 in overtime; 0 in sudden death |
 | Reviews | 1 per half; 2 in overtime combined; tolerance 5 cm |
 | Breaks | 2 / 10 / 2 min between periods; 3 min before overtime; 1 min before sudden death |
