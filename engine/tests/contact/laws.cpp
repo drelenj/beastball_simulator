@@ -133,7 +133,10 @@ void holds(Match m, const Path &out) {
                   "contiguous overload");
             rows.row(int(site), two ? 2 : 1, s, tech, q, f);
           }
-  CSV escapes(out / "escape.csv", "strength,balance,force,capacity,escaped");
+  CSV escapes(
+      out / "escape.csv",
+      "strength,balance,force,holder_strength,tackling,hands,capacity,escaped");
+  int escaped = 0, retained = 0;
   double prev[7] = {};
   for (double s : ratings) {
     double last = 0;
@@ -145,14 +148,34 @@ void holds(Match m, const Path &out) {
       auto f = drive(l, b);
       check(f >= prev[i] && f >= last, "escape order");
       prev[i++] = last = f;
-      Hold h{at(b.rig, Site::Lower), l.torso, grip(l, a, l.torso, false), false,
-             true};
-      for (int j = 0; j < 60; j++)
-        h.load(l, f, ms);
-      check(h.active == (f <= h.limit), "escape");
-      escapes.row(s, r, f, h.limit, !h.active);
+      for (bool both : {false, true}) {
+        double q = both ? l.wrap : l.torso;
+        double prior[7] = {};
+        for (double holder : ratings) {
+          a.a.ratings.set(Rating::Strength, holder);
+          double prev_capacity = 0;
+          size_t col = 0;
+          for (double technique : ratings) {
+            a.a.ratings.set(Rating::Tackling, technique);
+            Hold h{at(b.rig, Site::Lower), q, grip(l, a, q, both), both, true};
+            check(h.limit >= prev_capacity && h.limit >= prior[col],
+                  "hold order");
+            prior[col++] = prev_capacity = h.limit;
+            for (int j = 0; j < 59; j++)
+              check(h.load(l, f, ms), "early tear");
+            check(h.load(l, f, ms) == (f <= h.limit), "escape");
+            if (h.active)
+              ++retained;
+            else
+              ++escaped;
+            escapes.row(s, r, f, holder, technique, both ? 2 : 1, h.limit,
+                        !h.active);
+          }
+        }
+      }
     }
   }
+  check(escaped && retained, "escape sweep coverage");
 }
 void pins(Match m, const Path &out) {
   Law l(m);
