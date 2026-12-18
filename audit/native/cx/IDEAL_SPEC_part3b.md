@@ -1,0 +1,82 @@
+# Beastball ideal specification, part 3b: contact (CX-5)
+
+Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; one owner question, section 9).
+Builds on parts 1, 2 and 3a and `BEASTBALL_RULEBOOK.md` (sections 4.2, 6.2, 8). Registers addressed: CN-01..14, BM-02, BM-09, BM-10, BM-11, RT-03, FN-02.
+Scale (canon 17 Dec): λL 1.370, λt 0.631, λa 3.438, gravity g′ = 33.72 m/s². Every force here is per kilogram of the athlete applying it, a human anchor × λa (the world's accelerations and gravity scale together, so forces per kilogram scale by λa), and lives in the physical-standards file. Decisions about contact (whom to hit, contain or drive, when to strip, which move) are part 3c; this part is what happens physically once a choice is made.
+
+## 0. Canon this part rests on
+- Contact follows rugby and gridiron; who goes down in a collision is left to the physics (mass, velocity, centre of gravity), no special rule (Oct 2026).
+- Strength is force per kilogram of body mass (Oct 2026); ratings are absolute, size and mass act through physics.
+- A defender may wrap and grip the ball carrier from the neck down and choose to hold him up or drive him down (Nov 1). A single defender must be able to tackle a carrier in open space: strip from behind, ankle wrap, drag from behind; the hit stick needs no grip, only knocking him off balance enough to ground him or dislodge the ball (Oct 28).
+- A high wrap pins the arms: a carrier who had not started his throw usually cannot make it and goes down with the ball or coughs it up (Oct 2026). Holds act on the body's parts: an arm pin hurts throws, a leg pin hurts the stride (Oct 29).
+- Breaking free is Strength, Balance and physics (16 Dec). A carrier with enough strength and balance can loosen a grip and escape if the wrap does not bring him down first (Oct 2026).
+- Off-ball contact only between the neck and the hip, shoulders and arms included; pushing and stabbing with the hands legal, pulling and gripping not (Nov 1; rulebook 8.1). A non-carrier hold is a defence minor (Nov 16). Blocking may push and obstruct but not grab or restrain (Nov 20).
+- From behind means directly behind only (Oct 2026). The ball is spotted where it was at first grounding, though the body may slide on (Oct 28). A tackle attempt is an engagement with the carrier with intent to take him down (Nov 25).
+- Carry poses Exposed, Tucked, Braced, Loaded, Extended (Oct 29); a juke needs Extended or below from Loaded, a spin at least Exposed, and a stiff-arm cannot be made from Braced (Oct 31). Each evasion move has its own rating (Nov 23): Juke, Spin, Hurdle, Stiff Arm, Truck. Ball Handling covers any dislodging of the ball (Nov 23). Takedown is the decision rating once a takedown is committed; Tackling, Blocking and the move ratings are techniques.
+- Fatigue degrades technique less than physical ability, scaled by the technique rating (Oct 28; fatigue is a later part).
+
+## 1. Bodies in contact
+- **Segments and contact points.** Contact is detected between the athletes' segment volumes (part 1, 3.1) and reported with the body parts touched: head, neck, upper torso, lower torso, hips, upper arm, forearm and hand, thigh, shin and foot. Legality, injury hooks and the effect on the body come from where contact lands, never from a declared surface (CN-01).
+- **Segment masses** follow one set of human mass fractions scaled to each athlete's mass (lead default: head 8%, trunk 50%, each arm 5%, each leg 16%).
+- **Traction.** One ground-force limit per athlete (part 1, 3.3, shared by starting, braking, turning and contact): μ × m × g′, with μ = 1.0 running and 1.3 when braced with both feet set (cleats dug in; human anchor; lead default). Because gravity carries λa, traction scales with the world automatically.
+
+## 2. Collisions
+- **Impulse:** when segments meet, an equal and opposite impulse along the contact normal, momentum conserved, restitution 0.2 (bodies are soft; lead default), using each athlete's effective mass at that contact point (the struck segment plus the share of the body behind it given his posture). A braced athlete adds ground reaction up to his traction limit during the impact.
+- **Hit stick (CN-05):** not a separate formula. It is a chosen collision (line, speed and contact point, part 3c) resolved by this law; it knocks the carrier off balance (section 3) and can dislodge the ball (section 6). It acts only when bodies actually touch.
+- **Contact while airborne** uses the same law, with no traction for the airborne athlete.
+
+## 3. Balance and going down (replaces the load abstraction, CN-07)
+- Each athlete is an inverted pendulum over his feet: centre of mass at about 0.55 of his height (from the segments), ω = √(g′ / h_com). His **capture point** is the centre of mass plus velocity / ω.
+- He stays up if he can get a foot to his capture point: reachable step distance = leg length × (0.6 + 0.4 × Balance), one step taking 0.16 s (0.25 s × λt), with traction bounding how hard he can push back toward his base. Applied holds and pushes move the centre of mass and the capture point through the physics.
+- If the capture point leaves the reachable region, he falls. **Grounded** = any body part other than feet and hands touches the surface (rugby and gridiron); the ball's position at that instant is the spot (rulebook 6.2, canon Oct 28).
+- **Controlled descent:** a held carrier may choose to go down (part 3c); a containing defender may support part of the carrier's weight to keep him up (contain), or drive him down (Nov 1).
+
+## 4. Holds and grips
+- **Who may grip whom:** a defender may grip the ball carrier from the neck down. Any other grip is illegal (a non-carrier hold is a minor; holding in a block is a minor; rulebook 8.2), and the engine reports it as a rule event.
+- **Grip capacity** (force the holder's grip can sustain before it tears): 40 × Strength N/kg of the holder, × 0.5 for one hand, × hold quality by location (both arms wrapped round the torso 1.0, one arm round the torso 0.8, a leg wrap 0.8, an arm 0.6, a jersey or wrist grab 0.4). Human anchor about 12 N/kg for a strong wrap, × λa. Tackling (technique) adds efficiency: × (0.6 + 0.4 × Tackling).
+- **Escape** (CN-03, RT-03): the carrier's drive, twist and leg drive load the grip through the physics; a grip tears when the force on it exceeds its capacity for 0.06 s (0.1 s × λt). The carrier's drive capacity is 50 × Strength N/kg, bounded by his traction and his balance (section 3). No flat resistance term (CN-03).
+- **What a hold does to the body (BM-02, Oct 29):** a grip on the throwing arm, or a wrap round the upper torso pinning both arms, makes a throw impossible until it breaks (part 2 hook); a throw already in its release phase completes. A leg wrap limits the stride: top speed × 0.3 and no jump while it holds. Holds pull on the held segment's mass, moving the body through the physics.
+
+## 5. Pushing, blocking and hand fighting
+- **Push capacity:** 50 × Strength N/kg (canon 35 N/kg at Strength 0.7), bounded by the pusher's traction and balance. Applied with the hands on the opponent's legal band (neck to hip).
+- **Blocking:** sustained hand contact on the defender's chest or shoulders, pushing and steering; efficiency × (0.6 + 0.4 × Blocking). The defender sheds by moving the blocker's hands off his frame (rip or swim, a hand action resolved by the same push law) and stepping past; a block ends when there is no hand contact. Grabbing or restraining is holding (minor). No blocking a frozen player or one inside the thaw buffer (rulebook 8.1).
+- **Hand fighting** off the ball (contests for position and for a ball in the air): pushes and stabs with the same law; whoever's pushes overcome the other's traction and balance moves him.
+- Frozen players are obstacles (rulebook 8.1): contact with them uses the collision law with the frozen body unable to step (it can still topple).
+
+## 6. Ball security and strips (replaces the random strip rate, CN-04)
+- **Security capacity**, the force the carrier's hands and arm can hold against: 20 × Strength × (0.5 + 0.5 × Ball Handling) N/kg of the carrier (human anchor about 6 N/kg for a tucked ball, × λa), × pose factor: Braced 1.5, Tucked 1.0, Exposed 0.5, Loaded 0.4, Extended 0.25. Arm pins and hits to the carrying arm count through the physics.
+- **Strips are chosen actions** (part 3c): a punch (an impulse from the hand: about 3 kg of hand at the hand's speed) or a rip (a grip on the ball pulling with the defender's grip capacity at hand share 0.15), with efficiency × (0.6 + 0.4 × Tackling). The ball comes loose when the force on it (impulse / 0.02 s for a punch) exceeds the security capacity.
+- **Hits jar the ball:** a collision that hits the carrying arm or the ball itself applies its impulse to the ball through the same test. A loose ball leaves with the hand's and body's velocities at the contact, under the flight law (part 2).
+
+## 7. Evasion moves (each its own technique rating)
+| Move | What it does physically | Rating effect | Pose rule (Oct 31) |
+|---|---|---|---|
+| Juke | a sharp sidestep: a lateral push at the traction limit for one step, with the upper body selling the other way | Juke sets the speed kept through the move (0.6 + 0.3 × Juke of entry speed) and how late the sell commits (forecast noise added for defenders, 3a) | needs Extended or Exposed (not Loaded) |
+| Spin | a full turn of the torso while travel carries on | Spin sets the time (0.25 s × λt × (1.4 − 0.6 × Spin)) and speed kept (0.5 + 0.4 × Spin); a grip on the torso slips if its quality is 0.6 or less | at least Exposed |
+| Hurdle | a running jump over a low defender | Hurdle sets the clearance timing; the height is the leap law (part 1, 3.6) | any |
+| Stiff arm | the free arm pushes the defender's upper body | push law with efficiency × (0.6 + 0.4 × Stiff Arm); legal on the neck-to-hip band | not from Braced (the off arm is busy) |
+| Truck | lowering the shoulder into the defender | brace μ 1.3 and posture raise his effective mass at the contact by (1 + 0.3 × Truck); the collision law decides | any |
+Evasion (the carrier's decision rating) chooses among them in part 3c.
+
+## 8. Tackles and the record
+- **Tackle attempt:** an engagement with the carrier with intent to take him down (canon Nov 25): the defender's committed takedown choice plus contact (part 3c supplies the intent).
+- **Tackle:** the carrier grounded (section 3) while one or more defenders are in contact through a hold, a drive or a collision within the last 0.32 s (0.5 s × λt); credited to the defenders in contact. The ball is spotted where it was when he grounded (canon Oct 28); the tackle count follows rulebook 6.2.
+- Witnesses: every grounding, tackle, illegal grip, block hold, contact on a frozen or thawing player, and head or neck contact emits a rule event with the body parts and forces involved.
+
+## 9. Owner question
+**Accidental head contact.** Part 3b can detect head and neck contact wherever it lands. Rulebook 8.3 makes *intentional* head or neck contact a major foul, and 2.2 removes a player for the period after "head or neck contact flagged by the referee". When contact lands on the head by accident (a carrier ducks into a wrap), should the referee flag it (player out for the period, no foul), flag it only above a force threshold, or let it play on? Until ruled, the engine reports it as a witness and takes no action.
+
+## 10. Labs (CX-5) and their acceptance
+| Lab | Content | Pass |
+|---|---|---|
+| C1 collisions | Head-on, glancing and from-behind collisions across masses, speeds, braced or not | momentum conserved to 1e-9; energy never increases; restitution 0.2; the heavier or faster athlete moves the other as the law says |
+| C2 balance | Pushes and impulses of growing size on standing and running athletes, Balance sweep | falls begin exactly where the capture point leaves the reachable step; monotone in Balance and mass |
+| C3 holds | One-hand and two-hand grips at each location, Strength and Tackling sweeps; carrier driving to escape, Strength and Balance sweeps | grip capacities as section 4; escapes happen when force exceeds capacity for 0.06 s; monotone in each rating, each moving only its own direction |
+| C4 arm and leg pins | Wraps on a carrier before and during a throw; leg wraps on a runner | no throw starts under a pin; a throw in release completes; leg wrap caps speed at 0.3 and blocks jumps |
+| C5 tackling | One defender against one carrier in the open: ankle wrap, drag from behind, hit stick, high wrap, contain then drive; masses and ratings swept | each canon open-field tackle can ground a carrier; grounding spot = ball position at grounding; tackle credited to defenders in contact |
+| C6 strips | Punches and rips on each carry pose, Ball Handling and Strength sweeps; hits to the carrying arm | ball comes loose exactly when force exceeds security (section 6); pose order Braced > Tucked > Exposed > Loaded > Extended |
+| C7 blocking | Blocker against defender, masses and ratings swept; rip and swim sheds | push law and traction bounds respected; sheds happen when the hands come off the frame |
+| C8 evasion moves | Each move against a reaching defender, rating sweeps; pose rules | move effects as section 7; illegal pose transitions refused |
+| C9 legality | Contacts on every body part, carrier and off-ball, frozen and thawing players | correct rule event and legality for every case (rulebook 8) |
+| C10 cost | 28 athletes in a crowded scrimmage for 30 s | report µs per tick by stage; propose a budget within the engine plan |
+Python's results are logged as comparison where an equivalent exists.
