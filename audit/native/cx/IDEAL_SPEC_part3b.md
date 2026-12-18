@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 3b: contact (CX-5)
 
-Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; one owner question, section 9).
+Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; v1.1 18 Dec: illegal head contact ruled, section 9; blocking forces made calibration knobs, section 5).
 Builds on parts 1, 2 and 3a and `BEASTBALL_RULEBOOK.md` (sections 4.2, 6.2, 8). Registers addressed: CN-01..14, BM-02, BM-09, BM-10, BM-11, RT-03, FN-02.
 Scale (canon 17 Dec): λL 1.370, λt 0.631, λa 3.438, gravity g′ = 33.72 m/s². Every force here is per kilogram of the athlete applying it, a human anchor × λa (the world's accelerations and gravity scale together, so forces per kilogram scale by λa), and lives in the physical-standards file. Decisions about contact (whom to hit, contain or drive, when to strip, which move) are part 3c; this part is what happens physically once a choice is made.
 
@@ -38,7 +38,8 @@ Scale (canon 17 Dec): λL 1.370, λt 0.631, λa 3.438, gravity g′ = 33.72 m/s�
 - **What a hold does to the body (BM-02, Oct 29):** a grip on the throwing arm, or a wrap round the upper torso pinning both arms, makes a throw impossible until it breaks (part 2 hook); a throw already in its release phase completes. A leg wrap limits the stride: top speed × 0.3 and no jump while it holds. Holds pull on the held segment's mass, moving the body through the physics.
 
 ## 5. Pushing, blocking and hand fighting
-- **Push capacity:** 50 × Strength N/kg (canon 35 N/kg at Strength 0.7), bounded by the pusher's traction and balance. Applied with the hands on the opponent's legal band (neck to hip).
+- **Push capacity:** k_push × Strength N/kg, bounded by the pusher's traction and balance, applied with the hands on the opponent's legal band (neck to hip). **Owner ruling 18 Dec: the pushing and blocking forces are whatever gives useful engagement and disengagement rates** (the earlier 35 N/kg at 0.7 is no longer canon). k_push and the shed force k_shed are calibration knobs in the standards file, starting at 50 (k_shed = k_push); the structure (traction, balance, legal band, ratings) stays fixed. Note that braced traction is 1.3 g′ = 43.8 N/kg, so above Strength about 0.88 the starting push is already traction-limited; if calibration needs more, the lab says so rather than quietly raising traction.
+- **Engagement targets** (behavioural, lead default, set in part 4 calibration): football's pass-block win rate counts a block as won when it holds 2.5 s, which is 1.58 s at Beastball tempo (× λt). Default: an even matchup (same Strength, Blocking and mass against the defender's shed) holds past 1.58 s about half the time; a 0.3 rating edge makes it about 80/20 either way. CX-5 lab C7 reports hold-time distributions and shed rates against rating gap and mass at the starting values; the knobs are then tuned to the targets, not the targets to the knobs.
 - **Blocking:** sustained hand contact on the defender's chest or shoulders, pushing and steering; efficiency × (0.6 + 0.4 × Blocking). The defender sheds by moving the blocker's hands off his frame (rip or swim, a hand action resolved by the same push law) and stepping past; a block ends when there is no hand contact. Grabbing or restraining is holding (minor). No blocking a frozen player or one inside the thaw buffer (rulebook 8.1).
 - **Hand fighting** off the ball (contests for position and for a ball in the air): pushes and stabs with the same law; whoever's pushes overcome the other's traction and balance moves him.
 - Frozen players are obstacles (rulebook 8.1): contact with them uses the collision law with the frozen body unable to step (it can still topple).
@@ -61,10 +62,14 @@ Evasion (the carrier's decision rating) chooses among them in part 3c.
 ## 8. Tackles and the record
 - **Tackle attempt:** an engagement with the carrier with intent to take him down (canon Nov 25): the defender's committed takedown choice plus contact (part 3c supplies the intent).
 - **Tackle:** the carrier grounded (section 3) while one or more defenders are in contact through a hold, a drive or a collision within the last 0.32 s (0.5 s × λt); credited to the defenders in contact. The ball is spotted where it was when he grounded (canon Oct 28); the tackle count follows rulebook 6.2.
-- Witnesses: every grounding, tackle, illegal grip, block hold, contact on a frozen or thawing player, and head or neck contact emits a rule event with the body parts and forces involved.
+- Witnesses: every grounding, tackle, illegal grip, block hold, contact on a frozen or thawing player, and head or neck contact emits a rule event with the body parts and forces involved; head or neck contact is then judged as section 9.
 
-## 9. Owner question
-**Accidental head contact.** Part 3b can detect head and neck contact wherever it lands. Rulebook 8.3 makes *intentional* head or neck contact a major foul, and 2.2 removes a player for the period after "head or neck contact flagged by the referee". When contact lands on the head by accident (a carrier ducks into a wrap), should the referee flag it (player out for the period, no foul), flag it only above a force threshold, or let it play on? Until ruled, the engine reports it as a witness and takes no action.
+## 9. Illegal head contact (owner ruling 18 Dec)
+**Rule.** No player may initiate contact with another player's head or neck. Judged on what happened, never on intent: a strike aimed at the torso that lands high is a foul; a head that moves into a hand or body already on a legal path is no call and play continues. Any force counts (force is still recorded). Penalty: major foul (rulebook 8.3); the struck player leaves for the period (2.2).
+
+**How the engine judges "who initiated"** (lead default, ENGINEERING): when any segment of player A touches player B's head or neck at time t_c, rewind B alone. Take B's head position and velocity at t_c − τ, τ = 0.126 s (0.2 s × λt, about the referee's sense of an established course), and carry it forward at constant velocity to t_c, while A keeps his actual motion. If A's actual striking segment would still have met that counterfactual head (within the contact radius at any instant in [t_c − τ, t_c]), A initiated: foul on A. If not, B's head moved into the contact: no call. Both directions are tested, so in a head-to-head clash each player whose own motion brought the contact is flagged (lead default: both flagged when both did).
+
+**Cost.** Each athlete keeps a ring buffer of head position and velocity over the last 0.126 s (sampled every 2 ms: 64 entries × 28 athletes, written each tick for a few nanoseconds); the test itself is a swept-sphere check run only when head or neck contact actually happens, a handful of times a match. It is negligible against the engine budget, and C10 reports it separately.
 
 ## 10. Labs (CX-5) and their acceptance
 | Lab | Content | Pass |
@@ -78,5 +83,6 @@ Evasion (the carrier's decision rating) chooses among them in part 3c.
 | C7 blocking | Blocker against defender, masses and ratings swept; rip and swim sheds | push law and traction bounds respected; sheds happen when the hands come off the frame |
 | C8 evasion moves | Each move against a reaching defender, rating sweeps; pose rules | move effects as section 7; illegal pose transitions refused |
 | C9 legality | Contacts on every body part, carrier and off-ball, frozen and thawing players | correct rule event and legality for every case (rulebook 8) |
+| C11 head contact | A strike aimed at the torso that lands high on a still, steady or moving player; a player ducking or lunging into a hand or shoulder on a legal path; head-to-head clashes; glancing contacts at the edge of the 0.126 s window | aimed-high strikes are fouls on the striker; duck-ins are no call; clashes flag each player whose own motion brought the contact; the verdict is the same at any tick phase |
 | C10 cost | 28 athletes in a crowded scrimmage for 30 s | report µs per tick by stage; propose a budget within the engine plan |
 Python's results are logged as comparison where an equivalent exists.

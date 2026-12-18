@@ -48,7 +48,7 @@ Two teams play on a 100 m by 100 m surface and score by carrying or throwing one
 - Substitutions are made only at a dead ball, within the roster limits. They are unlimited, and a substituted player may return any number of times, except while excluded or after disqualification. The substitute reports to the referee and is on the field before the next restart. A substitution never stops the clock or costs a timeout.
 - Gameday names are fixed before the match. Only an injury before the match allows a change.
 - **Injury stoppage.** The referee stops play when a player cannot continue. It is a dead ball, the clocks stop, and it costs no timeout. The injured player leaves, and the team may replace him at once, even during an exclusion window. He may not return in that period unless the team has no other legal Keeper or Archer.
-- **Head contact.** A player who takes head or neck contact flagged by the referee leaves for evaluation and cannot return in that period. He may return from the next period.
+- **Head contact.** A player who takes illegal head contact (section 8.3) leaves for evaluation and cannot return in that period. He may return from the next period. When the referee makes no call, he plays on.
 - **Exclusions.** A player excluded by a foul cannot be replaced until the exclusion ends (section 8). An injury replacement is not subject to this.
 - Archers are substituted at any dead ball and are not part of the field roster limit. Only an Archer may replace an Archer, and only a Keeper may replace a Keeper, subject to 2.3.
 
@@ -238,7 +238,7 @@ Effect of any minor foul: an **offence** minor raises the tackle count by 1 (a t
 | An illegal arrow (section 9.4) |
 
 ### 8.3 Major fouls
-- Intentional head or neck contact.
+- Illegal head contact (ruled 18 Dec, replacing "intentional"). No player may initiate contact with another player's head or neck, with any part of his body. The referee judges what he sees, not intent: if the striking player's own motion brings the contact (he aims at the torso, misses high and hits the head), it is a foul; if the other player's head moves into a hand or body already on its way somewhere legal (he ducks or lunges into it), it is no call and play continues. Contact of any force counts.
 - An intentional trip or tackle of a player without the ball (off-ball).
 - Striking, or any contact after the whistle.
 - Contact with an immune Keeper, or with a player in the thaw buffer (section 9.3).
@@ -344,7 +344,7 @@ A whistle stops play. The referee announces the foul, the grade (minor or major)
 | Delay of game | Warning, then minor |
 | Too many players | Minor |
 | Illegal arrow | Arrow spent and nullified, minor |
-| Head or neck contact (intentional), off-ball trip or tackle, contact after the whistle, contact on an immune Keeper or in the thaw buffer | Major: 120 s exclusion; second major is DQ |
+| Illegal head contact, off-ball trip or tackle, contact after the whistle, contact on an immune Keeper or in the thaw buffer | Major: 120 s exclusion; second major is DQ |
 | Fourth minor by a player | 60 s exclusion |
 | Fifth minor by a player | DQ |
 | Toss not thrown within 4 s of ready | Toss timeout: ball to the other team at its own 40 m line or the spot, whichever is closer to its attack goal |
