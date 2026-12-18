@@ -32,9 +32,23 @@ def summarize(path):
     for trial in rows("replay"):
         for k in ("catch","intercept","drop","boundary"):
             predictions.append(dict(type='lane_'+k,p=trial['p_'+k],actual=trial[k]))
+    by_arc = []
+    passes = rows("replay")
+    for arc,name in enumerate(("direct","high","bounce")):
+        group = [r for r in passes if int(r["arc"]) == arc]
+        for label in ("catch","intercept","drop","boundary"):
+            by_arc.append([name,label,len(group),
+                           mean(float(r['p_'+label]) for r in group),
+                           mean(int(r[label]) for r in group)])
+    write("arc", "arc label n forecast observed", by_arc)
+    for trial in rows("collision"):
+        predictions.append(dict(type="wrap_"+trial["event"],p=trial["p"],actual=trial["actual"]))
+    for trial in rows("meet"):
+        if int(trial["give"]):
+            predictions.append(dict(type="meet_failure",p=trial["p_failure"],actual=1-int(trial["complete"])))
     reliability = []
     verdicts = []
-    for label in ['catch','intercept','drop','boundary','goal','tackle','strip','failure','lane_catch','lane_intercept','lane_drop','lane_boundary']:
+    for label in ['catch','intercept','drop','boundary','goal','tackle','strip','failure','lane_catch','lane_intercept','lane_drop','lane_boundary','wrap_strip','wrap_tackle','meet_failure']:
         group = [r for r in predictions if r['type']==label]
         if not group:
             verdicts.append([label,0,'','','','','NO_SAMPLE',''])
@@ -88,10 +102,16 @@ def summarize(path):
         except ValueError:
             return field
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','gaze','exchanges','meet','duels','plays','predictions','replay']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)
+
+
+    if "--gate" in sys.argv:
+        failed = [r[0] for r in verdicts if r[-2] == "MISS"]
+        if failed:
+            raise SystemExit("D3 missed 2 SE for " + ", ".join(failed))
 
 
 if __name__=='__main__':

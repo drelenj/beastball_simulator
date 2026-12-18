@@ -90,6 +90,7 @@ hand_jitter_s hand_jitter_loss_s = .02 .06 # CX-5B lead default §5 v1.2 human s
 # CX-6, part 3c. Search settings control samples, never eligibility.
 ep_bin ep_short ep_mid ep_wide ep_early ep_late = 5 7.5 22.5 40 5 20 # atlas51/fit.py x width and band centres, clock seconds
 quality_ep persistence_ticks switch_ep = .5 2 .03 # lead defaults §§3,7 (persistence in cadences)
+disk_nodes = 8 # CX-6 §2 engineering angular quadrature for a transverse catch disk
 fan_count aperture_cols aperture_rows = 12 5 3 # §4 engineering quadrature, refined locally
 refine_steps correction_steps = 2 3 # §4 engineering local and ballistic solver iterations
 horizon_steps = 3 # §4 engineering lookahead in decision intervals

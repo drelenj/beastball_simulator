@@ -107,6 +107,7 @@ struct League {
   const contact::Law law;
   const Field pitch;
   std::vector<Cell> cells;
+  std::vector<double> disk_angles;
   double baseline{}, best{};
   size_t nx{};
   explicit League(const Match &, const std::string &);

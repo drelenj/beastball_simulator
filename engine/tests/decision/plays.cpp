@@ -2,7 +2,7 @@
 namespace labs6 {
 struct Stats {
   CSV scenes, events;
-  std::array<std::vector<double>, 5> cost;
+  std::array<std::vector<double>, 6> cost;
   explicit Stats(const Path &path)
       : scenes(path / "plays.csv",
                "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
@@ -33,13 +33,16 @@ struct Stats {
   void report(const Path &path, const League &l) {
     CSV times(path / "cost.csv", "group,decisions,median_us,p90_us,target_us");
     int i = 0;
-    for (Id key : {"carrier", "near", "far", "keeper", "archer"}) {
+    for (Id key :
+         {"carrier", "near", "far", "keeper", "archer", "carrier_search"}) {
       auto &row = cost[i++];
       std::sort(row.begin(), row.end());
-      double mid = row.empty() ? 0 : row[row.size() / 2];
-      times.row(key, row.size(), mid,
-                row.empty() ? 0 : row[row.size() * 9 / 10],
-                l.p["ep_" + key + "_us"]);
+      double mid = row.empty()
+                       ? 0
+                       : (row[(row.size() - 1) / 2] + row[row.size() / 2]) / 2;
+      times.row(
+          key, row.size(), mid, row.empty() ? 0 : row[row.size() * 9 / 10],
+          l.p[key == "carrier_search" ? "ep_carrier_us" : "ep_" + key + "_us"]);
       std::cout << key << ' ' << row.size() << " median " << mid << " us\n";
     }
   }
@@ -134,6 +137,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   std::optional<Windup> motor;
   std::optional<Option> issued, flight, running;
   Tick released = 0;
+  int flight_bounces = 0;
   Id source;
   int passes = 0, throws = 0, gives = 0, blocks = 0, signals = 0, n = 0;
   Window hands;
@@ -207,6 +211,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                                                       : 2;
       s.cost[group].push_back(
           std::chrono::duration<double, std::micro>(end - started).count());
+      if (group == 0 && !result->actions.empty())
+        s.cost[5].push_back(s.cost[group].back());
       b.command.gaze = result->gaze_angle;
       if (result->send && time - b.last_call >= Tick(l.p["say_ms"]) * ms) {
         messages.push_back(*result->send);
@@ -283,6 +289,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           ball.holder.clear();
           source = a.id;
           flight = issued;
+          flight_bounces = 0;
           released = time;
           if (issued->family == Family::Pass)
             passes++;
@@ -320,6 +327,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                           !ball.holder.empty() ||
                               ball.position[2] <= ball.material.diameter / 2 ||
                               (prev_vz < 0 && ball.velocity[2] > 0));
+    // Forecast and observe the same event. An unclaimed in-bounds
+    // landing is loose, even if the subsequent roll goes out. The first
+    // bounce of a deliberate bounce pass belongs to its trajectory.
+    if (flight && flight->family == Family::Pass && end == Judge::Live &&
+        prev_vz < 0 && ball.velocity[2] >= 0 &&
+        ++flight_bounces > int(flight->arc == Arc::Bounce)) {
+      s.record(seed, time, *flight, Result::Drop);
+      flight.reset();
+    }
     if (ball.holder.empty() && end == Judge::Live) {
       std::vector<air::Touch> touches;
       for (auto &p : arena.players) {

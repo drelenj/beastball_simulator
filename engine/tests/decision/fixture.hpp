@@ -18,6 +18,7 @@ inline bool equal(const Option &a, const Option &b) {
          a.delay == b.delay && a.flight == b.flight &&
          a.perceived == b.perceived && a.change == b.change &&
          a.score.value == b.score.value && a.score.mass == b.score.mass &&
+         a.request.left == b.request.left &&
          a.request.speed == b.request.speed &&
          a.request.elevation == b.request.elevation &&
          a.request.azimuth == b.request.azimuth &&
@@ -32,6 +33,20 @@ inline void boundary(const Menu &a, const Menu &b) {
                 << o.score.value << "\n";
       throw std::runtime_error("nan");
     }
+  if (a.send && b.send)
+    check(a.send->sender == b.send->sender && a.send->code == b.send->code &&
+              a.send->hand == b.send->hand && a.send->key == b.send->key &&
+              a.send->meaning == b.send->meaning && a.send->job == b.send->job,
+          "D2 message");
+  check(a.trials == b.trials && a.refined == b.refined &&
+            a.bounded == b.bounded && a.unsearched == b.unsearched &&
+            std::equal(a.failures.begin(), a.failures.end(), b.failures.begin(),
+                       b.failures.end(),
+                       [](auto &x, auto &y) {
+                         return x.receiver == y.receiver && x.arc == y.arc &&
+                                x.reason == y.reason && x.at == y.at;
+                       }),
+        "D2 search");
   check(a.gaze == b.gaze && a.gaze_angle == b.gaze_angle &&
             a.hurry == b.hurry && a.selected == b.selected &&
             a.send.has_value() == b.send.has_value() &&

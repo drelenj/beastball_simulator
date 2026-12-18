@@ -122,7 +122,10 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
   double hit = self.engaged ? 1 : probability(margin, uncertainty);
   double closing = norm(sub(own.velocity, opp.run.velocity)) * opp.build[2] /
                    (opp.build[2] + b.mass);
-  double impact = law.hold * opp.grip * opp.build[2];
+  // Knowledge carries grip strength but no Tackling estimate in 3a.
+  // Marginalize the linear technique term at the public rating centre.
+  double technique = law.base + law.skill * p["centre"];
+  double impact = law.hold * opp.grip * opp.build[2] * technique;
   double drive = b.mass * std::min(law.drive * own_rating(Rating::Strength),
                                    law.run * law.g);
   double escape = l.response(
@@ -135,7 +138,13 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
                      (b.parts[size_t(Part::LLeg)].from[2] *
                       (law.step_base + law.step_balance * limits.balance)),
                  opp.grip_sd);
-  double tackle = l.response("tackle", closing, opp.run.uncertainty);
+  // The drive grid includes pursuers already matched to the runner's
+  // speed. Closing speed alone is zero in that experiment.
+  double massShare = opp.build[2] / (opp.build[2] + b.mass);
+  double tackle =
+      l.response("tackle", norm(horizontal(own.velocity)) * massShare,
+                 norm(horizontal(own.velocity)) * massShare * (1 - massShare) *
+                     p["mass_error"]);
   if (o.move == Move::Juke || o.move == Move::Spin || o.move == Move::Hurdle) {
     double avoid = own_rating(o.move == Move::Juke   ? Rating::Juke
                               : o.move == Move::Spin ? Rating::Spin
@@ -152,9 +161,19 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     escape += s * (1 - escape) * drive /
               (drive + impact + std::numeric_limits<double>::epsilon());
   }
-  double loss = security > 0 ? l.response("strip", impact * law.rip / security,
-                                          opp.grip_sd)
-                             : 1;
+  double ripRatio = security > 0 ? impact * law.rip / security : 0;
+  double loss =
+      security > 0
+          ? l.response(
+                "strip", ripRatio,
+                ripRatio *
+                    quadrature(
+                        opp.grip_sd /
+                            std::max(opp.grip,
+                                     std::numeric_limits<double>::epsilon()),
+                        p["mass_error"]))
+          : 1;
+  // Tipping from the impact and a subsequent unbroken drive are separate paths.
   double down = 1 - (1 - topple) * (1 - tackle * (1 - escape));
   if (o.pose == Pose::Braced)
     down /= law.set;

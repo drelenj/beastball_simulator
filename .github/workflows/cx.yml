@@ -32,6 +32,7 @@ jobs:
           ctest --test-dir build -C Release --output-on-failure
           python engine/tests/decision/report.py build/decisions
           cat build/decisions/signature.txt build/decisions/cost.csv
+          diff --strip-trailing-cr audit/native/cx/decisions/signature.txt build/decisions/signature.txt
           if [[ "$RUNNER_OS" == Linux ]]; then python engine/tests/decision/seed.py --check; fi
           python -m engine.tests.contact_report build/contact audit/native/cx/contact
           diff --strip-trailing-cr audit/native/cx/contact/signature.txt build/contact/signature.txt
@@ -140,4 +141,4 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: decision-*
-      - run: diff decision-Linux/signature.txt decision-Windows/signature.txt
+      - run: diff decision-ubuntu-latest/signature.txt decision-windows-latest/signature.txt

@@ -11,24 +11,66 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
   double deviation =
       quadrature(d.sigma_angle * range, d.sigma_speed * o.flight);
   double survival = 1, keeper = 0, block = 0, near = 0;
-  // Linearize launch dispersion in the two axes normal to the pass.
-  // Timing shifts along the path are not a lateral miss. A contact
-  // still needs a successful hands roll before it is control.
+  // First-order error transport. Use the nominal stepped path for
+  // impact times and velocities. Derivatives keep nominal tangential
+  // retention and omit drag variation and spin-axis uncertainty.
+  auto arm = unit(d.relative);
+  auto side = Vec{-arm[1], arm[0], 0};
+  auto pitch = add(scale(axis(arm), -arm[2]), Vec{0, 0, norm(side)});
+  auto angular = norm(d.relative) * d.sigma_angle;
+  std::array<Vec, 3> innovations{scale(side, angular), scale(pitch, angular),
+                                 scale(arm, d.sigma_speed)};
+  auto errors = [&](double span) {
+    auto x = innovations;
+    for (auto &dv : x) {
+      if (hits.empty() || span <= hits[0].time) {
+        dv = scale(dv, span);
+        continue;
+      }
+      auto &bounce = hits.front();
+      auto in = bounce.before.v, out = bounce.after.v;
+      double after = span - bounce.time;
+      auto dx = scale(dv, bounce.time);
+      double dt = in[2] ? -dx[2] / in[2] : 0;
+      // A change of incidence shifts both time and vertical speed
+      // at the floor. Compare the two paths at equal absolute time.
+      dx = add(dx, scale(sub(in, out), dt));
+      auto impulse = scale(horizontal(dv), l.flight.material.horizontal);
+      impulse[2] = -l.flight.material.restitution * dv[2] +
+                   (1 + l.flight.material.restitution) * l.flight.gravity * dt;
+      dv = add(dx, scale(impulse, after));
+    }
+    return x;
+  };
+  // Polar quadrature in standard normal coordinates. Uniform angle,
+  // exact radial integral. Avoid assigning unit hit probability to a
+  // narrow ellipse with one very long axis.
+  auto &directions = l.disk_angles;
   auto capture = [&](State sample, double span, const TrackView &player) {
     auto relative = sub(sample.v, player.run.velocity);
     double speed = norm(relative);
     auto tangent = speed ? scale(relative, 1 / speed) : Vec{};
-    auto arm = unit(d.relative);
-    auto transverse = norm(sub(arm, scale(tangent, dot(tangent, arm))));
-    auto bearing_error = norm(d.relative) * span * d.sigma_angle;
-    auto pitch_error =
-        quadrature(bearing_error, transverse * span * d.sigma_speed);
-    // Elliptical Gaussian approximated by an equal-area isotropic disk.
-    double variance = bearing_error * pitch_error;
-    double hit = variance ? 1 - exponential(-std::min(
+    // Principal variances follow from the trace and determinant.
+    // Cauchy-Binet avoids constructing a basis for the transverse plane.
+    auto displacement = errors(span);
+    double det = 0, trace = 0;
+    for (size_t i = 0; i < displacement.size(); i++) {
+      auto a = displacement[i], b = displacement[(i + 1) % displacement.size()];
+      Vec area{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+               a[0] * b[1] - a[1] * b[0]};
+      det += square(dot(tangent, area));
+      trace += square(norm(sub(a, scale(tangent, dot(a, tangent)))));
+    }
+    double spread = std::sqrt(std::max(0., square(trace / 2) - det));
+    double hit = 0;
+    for (double w : directions) {
+      auto variance = trace / 2 + spread * (2 * w - 1);
+      hit += variance > 0 ? 1 - exponential(-std::min(
                                     double(std::numeric_limits<double>::digits),
                                     square(p["two_window"]) / (2 * variance)))
-                          : 1;
+                          : 1.;
+    }
+    hit /= directions.size();
     double ready = elapsed + span >= p["set_s"] ? 1 : p["unset_share"];
     double capacity = std::max(std::numeric_limits<double>::epsilon(),
                                player.catching * ready);
@@ -55,14 +97,41 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         auto sample = l.flight.free(start, span);
         auto point = sample.p;
         double at = elapsed + from + span;
-        double sd =
-            quadrature(op.projected.sd, deviation * (from + span) / o.flight);
-        double reach = op.reach + travel(op.run, sub(point, op.run.pos), at);
-        auto jump = v.others.at(op.id).traits[size_t(Ability::Leap)].mean;
+        // A defender cannot respond to the direction of the throw
+        // before seeing it. Ball travel and recovery use separate clocks.
+        double response = std::max(
+            0., from + span - (p["sense_ms"] + p["response_ms"]) * ms / second);
+        auto origin = add(op.run.pos, scale(op.run.velocity, at - response));
+        auto &m = v.memory.tracks.at(op.id);
+        double sd = quadrature(
+            std::sqrt((m.variance[0] + m.variance[1]) / 2),
+            quadrature(
+                op.run.uncertainty * at,
+                prism::growth(skill(a.ratings, Rating::Anticipation), at, p)));
+        double reach = op.reach + travel(op.run, sub(point, origin), response);
+        auto jump =
+            std::max(0., v.others.at(op.id).traits[size_t(Ability::Leap)].mean);
+        auto lift = std::min(response, std::sqrt(2 * jump / l.flight.gravity));
         double vertical =
-            op.build[1] + std::min(jump, square(at) * l.flight.gravity / 2);
-        auto chance = probability(reach - distance(point, op.run.pos), sd) *
-                      probability(vertical - point[2], sd);
+            op.build[1] + lift * (std::sqrt(2 * jump * l.flight.gravity) -
+                                  l.flight.gravity * lift / 2);
+        // Lower as well as upper reach matters for a dipping bounce.
+        double low = op.build[1] - 2 * op.reach;
+        // At the floor itself height is fixed. Else use transverse
+        // uncertainty at the plane through this point, not speed error
+        // along the trajectory.
+        double z_var = square(p["reach_error"] * op.build[1]);
+        if (!(i && f == 0) && !(i < hits.size() && f == 1)) {
+          auto normal = axis(sample.v);
+          auto along = dot(sample.v, normal);
+          for (auto dx : errors(from + span))
+            z_var += square(
+                dx[2] - (along ? sample.v[2] * dot(dx, normal) / along : 0));
+        }
+        double height_sd = std::sqrt(z_var);
+        auto chance = probability(reach - distance(point, origin), sd) *
+                      fraction(probability(vertical - point[2], height_sd) +
+                               probability(point[2] - low, height_sd) - 1);
         auto [touch, success] = capture(sample, from + span, op);
         chance *= touch;
         if (chance > hazard) {
@@ -98,9 +167,20 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
   };
   if (!t) {
     double radius = l.pitch.goal_radius;
-    double on = probability(radius - quadrature(end.p[1] - goal[1], end.p[2]),
-                            deviation) *
-                probability(end.p[2], deviation);
+    // A faster release mostly changes crossing time. Only its
+    // components across the goal plane change the aperture hit.
+    auto aperture = sub(end.p, goal);
+    aperture[0] = 0;
+    double edge = norm(aperture);
+    double radial = 0, vertical = 0;
+    for (auto dx : errors(o.flight)) {
+      if (end.v[0])
+        dx = sub(dx, scale(end.v, dx[0] / end.v[0]));
+      radial += square(edge ? dot(dx, aperture) / edge : norm(dx));
+      vertical += square(dx[2]);
+    }
+    double on = probability(radius - edge, std::sqrt(radial)) *
+                probability(end.p[2], std::sqrt(vertical));
     double dist = distance(d.point, goal);
     auto &r = l.r;
     double pts = dist <= r["carry_radius"] ? r["carry_points"]
@@ -128,9 +208,15 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
     else
       sd = quadrature(sd, distance(expected, t->projected.pos));
     auto [contact, grip] = capture(end, o.flight, *t);
-    double spatial =
-        contact *
-        probability(t->reach - error - distance(target, expected), sd);
+    // The receiver can correct to the observed trajectory during
+    // flight. Use the same acceleration law as the interception race.
+    double response = std::max(
+        0., o.flight - (p["sense_ms"] + p["response_ms"]) * ms / second);
+    double recovery =
+        std::max(0., travel(t->run, sub(target, expected), response));
+    double spatial = contact * probability(t->reach + recovery - error -
+                                               distance(target, expected),
+                                           sd);
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
     // contact using the same drag and ground crossing as the flight lab.

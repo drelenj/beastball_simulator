@@ -1,9 +1,11 @@
+#include "../../src/air_math.hpp"
 #include "fixture.hpp"
 #include <set>
 namespace labs6 {
 using contact::Move;
 struct Scene {
   const League &l;
+  const Match &base;
   Athlete a;
   Facts f;
   prism::Tracks mem;
@@ -14,7 +16,7 @@ struct Scene {
   prism::Officials ref;
   Random r{621};
   explicit Scene(Match &m, const League &l)
-      : l(l), a(athlete(m, "A", 200, 1)), f{a.id, "field", 1, true} {
+      : l(l), base(m), a(athlete(m, "A", 200, 1)), f{a.id, "field", 1, true} {
     a.body.position = {40, 50, 0};
     a.body.pose = Pose::Loaded;
     ref.offence = pub.possession = "A";
@@ -44,7 +46,34 @@ struct Scene {
   Menu pick(int seed = 42) {
     Agent brain(l, f, seed, a.ratings), twin(l, f, seed, a.ratings);
     auto result = brain.decide(read(), f);
-    boundary(result, twin.decide(read(), f));
+    // Rebuild the view from the delivered evidence in a world with
+    // different hidden skills, positions and routes. Do not sense again.
+    Match world = base;
+    world.roster = {a};
+    world.ball.position = {2, 2, 2};
+    for (auto &[id, k] : profile.known) {
+      auto unseen = a;
+      unseen.id = id;
+      unseen.team = k.team;
+      unseen.body.position = {90, 90, 0};
+      unseen.body.velocity = {-9, 1, 0};
+      for (auto &r : unseen.ratings.value)
+        r = .01;
+      world.roster.push_back(unseen);
+    }
+    world.situation = pub;
+    prism::Core shadow(world, seed);
+    auto &mind = shadow.minds.at(f.id);
+    static_cast<prism::Tracks &>(mind.memory) = mem;
+    mind.profiles = profile;
+    mind.board = board;
+    mind.own = book;
+    shadow.ref.state = ref;
+    auto other = shadow.view(world, a);
+    check(other.memory == mem && other.others == profile.known &&
+              other.own == book,
+          "D2 evidence");
+    boundary(result, twin.decide(other, f));
     return result;
   }
 };
@@ -54,7 +83,8 @@ size_t number(const Menu &m, Family f) {
 }
 // D3 alternate deliveries. Prescribed hand targets at the lane midpoint
 // and at the catch point. No Monte Carlo sampling from a decision score.
-void replay(const Scene &s, const Option &o, double range, CSV &table) {
+void replay(const Scene &s, const Option &o, double range, CSV &table,
+            int sequence) {
   auto &l = s.l;
   auto receiver = s.a, defender = s.a;
   receiver.id = "A:R";
@@ -64,7 +94,10 @@ void replay(const Scene &s, const Option &o, double range, CSV &table) {
   defender.body.position = s.mem.tracks.at(defender.id).position;
   receiver.body.pose = defender.body.pose = Pose::Empty;
   receiver.body.torso.angle = defender.body.torso.angle = -std::numbers::pi / 2;
-  for (int seed = 1; seed <= 32; seed++) {
+  // Independent motor streams across candidate paths as well as within one
+  // path.
+  for (int i = 1; i <= 32; i++) {
+    int seed = 32 * sequence + i;
     Cycle draws(seed);
     auto sample =
         Throwing{l.p}.launch(s.a, o.request, &draws.stream("throw.aim", s.a.id),
@@ -119,6 +152,7 @@ void replay(const Scene &s, const Option &o, double range, CSV &table) {
   }
 }
 void audit(Match &m, const League &l, const Path &out) {
+  int sequence = 0;
   CSV cases(out / "replay.csv", "metres,arc,seed,p_catch,p_intercept,p_drop,p_"
                                 "boundary,catch,intercept,drop,boundary");
   CSV gates(out / "boundary.csv",
@@ -166,7 +200,7 @@ void audit(Match &m, const League &l, const Path &out) {
             (!best || o.score.value > best->score.value))
           best = &o;
       if (best)
-        replay(s, *best, d, cases);
+        replay(s, *best, d, cases, sequence++);
     }
     gates.row(d, pass, shot, arcs[0], arcs[1], arcs[2], styles.size(),
               aperture.size(), spins, late, fastest, actions.trials,
@@ -223,13 +257,10 @@ void quality(Match &m, const League &l, const Path &out) {
   double peak = -100, runner = -100;
   for (auto &o : grid.actions)
     if (o.score.value > peak) {
-      runner = peak;
       peak = o.score.value;
-    } else if (o.score.value < peak && o.score.value > runner)
-      runner = o.score.value;
+    }
   // Replay an unchanged pair of physical options, under common normal
   // innovations.
-  runner = -100;
   for (auto &o : grid.actions)
     if (o.score.value < peak && o.score.value > runner)
       runner = o.score.value;
@@ -294,6 +325,53 @@ void perception(Match &m, const League &l, const Path &out) {
               distance(target, planned.pos) < distance(target, free.pos),
           "D7 prior");
   }
+  // Signed error with the same delivered trajectory mirrored across
+  // midfield. Exercise both chase and mark hypotheses (distinct bearings).
+  CSV bias(out / "direction.csv",
+           "mode,sign,continue,pursue,mark,zone,loose,dx,dy");
+  for (bool mark : {false, true}) {
+    Vec sum{};
+    for (int sign : {-1, 1}) {
+      Scene s(m, l);
+      s.a.body.position = {50., 50., 0};
+      s.mem.ball->position = {50., 50. + sign * 15., 2.};
+      s.track("B:mark", {50., 50., 0.});
+      s.track("A:lead", {50. + sign * 5., 50., 0.});
+      // A self on top of the opponent would be the nearest mark.
+      s.a.body.position = {50. - sign * 15., 50., 0.};
+      Predictor pred;
+      auto &t = s.mem.tracks["B:mark"];
+      Vec start = t.position;
+      auto &k = s.profile.known.at("B:mark");
+      double a = k.traits[size_t(prism::Ability::Start)].mean;
+      double vmax = k.traits[size_t(prism::Ability::Speed)].mean;
+      auto sample = [&](double time) {
+        Vec z = start;
+        z[mark ? 0 : 1] +=
+            sign * (vmax * time -
+                    vmax * vmax / a * (1 - exponential(-time * a / vmax)));
+        return z;
+      };
+      for (int i = 0; i < 6; i++) {
+        double at = i * .063;
+        t.position = sample(at);
+        t.velocity[mark ? 0 : 1] =
+            sign * vmax * (1 - exponential(-at * a / vmax));
+        t.captured = t.updated = s.ref.now;
+        pred.observe(s.read(), l);
+        if (i < 5)
+          s.ref.now += 63 * ms;
+      }
+      auto y = pred.forecast(s.read(), l, "B:mark", .063);
+      auto residual = sub(y.pos, sample(6 * .063));
+      sum = add(sum, residual);
+      auto w = pred.beliefs.at("B:mark").weights;
+      bias.row(mark ? "mark" : "chase", sign, w[0], w[1], w[2], w[3], w[4],
+               residual[0], residual[1]);
+      check(w[mark ? 2 : 1] > w[3], "D7 action likelihood");
+    }
+    check(norm(sum) < 1e-9, "D7 signed bias");
+  }
   CSV looks(out / "gaze.csv", "attack,side,track,yaw,first_step");
   for (bool attack : {true, false})
     for (int side : {-1, 1}) {
@@ -352,7 +430,7 @@ void exchanges(Match &m, const League &l, const Path &out) {
       }
   // Isolate the three agreements. The runner is already at the
   // meeting point and the carrier can still choose to decline.
-  CSV meet(out / "meet.csv", "kind,snap,x,seed,give,complete");
+  CSV meet(out / "meet.csv", "kind,snap,x,seed,give,complete,p_failure");
   for (int type = 0; type < 3; type++)
     for (int snap : {0, 1})
       for (double x : {20., 50., 80.}) {
@@ -386,7 +464,8 @@ void exchanges(Match &m, const League &l, const Path &out) {
           receive.family = Family::Run;
           receive.meaning = prism::Meaning::Handoff;
           bool ok = give && compatible(s.a, other, receive);
-          meet.row(type, snap, x, k, give, ok);
+          meet.row(type, snap, x, k, give, ok,
+                   action.score.mass[size_t(Result::Failure)]);
         }
       }
   auto game = m;
@@ -437,11 +516,83 @@ void duels(Match &m, const League &l, const Path &out) {
                     best->controlled, int(menu.choice.family));
         }
 }
+// Independent, prescribed postures as in the part 3b high wrap and rip labs.
+// These test a carrier's live forecast for the straight-ahead option against
+// Arena rather than testing the logistic fit against its training rows.
+void collision_replay(const Match &base, const League &l, const Path &out) {
+  using namespace contact::tests;
+  CSV data(out / "collision.csv", "event,pose,kg,strength,speed,p,actual");
+  for (auto pose : {Pose::Exposed, Pose::Tucked, Pose::Braced, Pose::Loaded,
+                    Pose::Extended})
+    for (double kg : {160., 200., 240.})
+      for (double strength : {.4, .7, 1.})
+        for (double speed : {0., 5., 10., 15.})
+          for (bool rip : {false, true}) {
+            auto m = match(base, kg, 180);
+            Scene s(m, l);
+            auto &d = m.roster.front();
+            auto &c = m.roster.back();
+            c.body.pose = pose;
+            c.body.velocity = d.body.velocity = {speed, 0, 0};
+            c.ratings.set(Rating::Strength, strength);
+            c.ratings.set(Rating::ThrowPower, 0);
+            d.body.position = {rip ? -1. : -.82, 0, 0};
+            if (rip) {
+              m.ball.position = {-.35, .3, 1.7};
+              reach(d.body, m.ball.position);
+            } else {
+              auto goal = centre(
+                  at(contact::anatomy(c.body, l.law), contact::Site::Upper));
+              goal[0] = -.12;
+              for (bool left : {false, true}) {
+                goal[1] = left ? -.06 : .06;
+                reach(d.body, goal, left);
+              }
+              m.ball.position = {.35, .22, 1.45};
+            }
+            s.a = c;
+            s.f.id = c.id;
+            s.f.engaged = true;
+            s.a.body.position = {40, 50, 0};
+            s.ref.offence = s.pub.possession = c.team;
+            s.track(d.id, add(s.a.body.position, d.body.position),
+                    d.body.velocity);
+            auto menu = s.pick();
+            auto option = std::find_if(
+                menu.actions.begin(), menu.actions.end(), [&](auto &o) {
+                  return o.family == Family::Carry && o.pose == pose &&
+                         o.effort == 1 && o.heading == 0;
+                });
+            check(option != menu.actions.end(), "D3 straight continuation");
+            contact::Arena ar(m);
+            ar.players[0].intent = {
+                rip ? contact::Act::Strip : contact::Act::Drive, !rip};
+            auto start = m.ball.position;
+            Tick horizon = rip ? ms
+                               : timing(c.ratings, l.p).cadence *
+                                     Tick(l.p["horizon_steps"]);
+            for (Tick t = 0; t < horizon && ar.live && !ar.ball.holder.empty();
+                 t += ms) {
+              for (auto &player : ar.players)
+                player.a.body.position =
+                    add(player.a.body.position,
+                        scale(player.a.body.velocity, l.law.dt));
+              ar.ball.position = add(ar.players[1].a.body.position, start);
+              ar.step(t);
+            }
+            bool y = rip ? ar.ball.holder.empty() : has(ar, "tackle");
+            data.row(rip ? "strip" : "tackle", int(pose), kg, strength, speed,
+                     option->score
+                         .mass[size_t(rip ? Result::Strip : Result::Tackle)],
+                     y);
+          }
+}
 void probes(Match m, const League &l, const Path &out) {
   audit(m, l, out);
   quality(m, l, out);
   perception(m, l, out);
   exchanges(m, l, out);
   duels(m, l, out);
+  collision_replay(m, l, out);
 }
 } // namespace labs6

@@ -63,6 +63,12 @@ void Score::add(Result y, double w, double after, double now) {
 League::League(const Match &m, const std::string &file)
     : p(m.standards), r(m.rules), flight(m), law(m), pitch(m.field) {
   nx = size_t(pitch.length / p["ep_bin"]);
+  int order = int(p["disk_nodes"]);
+  if (order <= 0)
+    throw std::invalid_argument("disk quadrature");
+  for (int i = 0; i < order; i++)
+    disk_angles.push_back(
+        square(sine(std::numbers::pi * (i + 1. / 2) / (2 * order))));
   std::ifstream input(file);
   Id schema, digest;
   input >> schema >> digest;
