@@ -12,8 +12,18 @@ class FlightTable {
   air::Flight law;
   int n, steps;
   double du, time_step;
+  // Interleave nearby launch components inside short time tiles.
+  static constexpr int tile = 2 * 2;
   std::vector<Sample> data;
-  air::State path(air::State, double) const;
+  size_t address(int u, int w, int k) const {
+    return size_t(((k / tile * (n + 1) + u) * (2 * n + 1) + w) * tile +
+                  k % tile);
+  }
+  struct Interval {
+    int index{-1};
+    Sample lower{}, upper{};
+  };
+  air::State path(air::State, double, Interval &) const;
 
 public:
   explicit FlightTable(const Match &);

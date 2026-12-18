@@ -154,6 +154,11 @@ def summarize(path):
             return float(field).hex()
         except ValueError:
             return field
+    # f04fa0b5 with the value witness added only to the lab. The check
+    # includes losing prices, outcome probabilities and rating draws.
+    with Path('audit/native/cx/decisions/values.csv').open() as expected:
+        if rows('values') != list(csv.DictReader(expected)):
+            raise SystemExit('CX-6P menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]

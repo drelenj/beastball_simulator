@@ -49,11 +49,28 @@ struct TrackView {
   double grip, grip_sd, catching, reach;
   Projection projected;
   double variance, jump;
+  struct Matchup {
+    bool ready{};
+    double drive{}, impact{}, escape{}, topple{}, gap{};
+    std::array<double, 3> grip{};
+  };
+  mutable Matchup matchup{};
 };
 struct Look {
   Id key;
   double yaw, worth;
 };
+// The lane price is the largest leg probability. The transverse and
+// handling factors lie in [0,1], so 'upper' bounds every possible update.
+// Test absorption in binary64, never against a chosen tolerance.
+inline bool absorbed(double upper, double prior, double live, double largest,
+                     double stopped, double held) {
+  if (upper <= prior)
+    return true;
+  double bound = live * upper;
+  return bound <= largest && 1 - upper == 1 && stopped + bound == stopped &&
+         held + bound == held;
+}
 struct RaceMemo {
   Racer r{};
   Vec aim{};
@@ -79,7 +96,56 @@ struct Target {
   bool expired{};
   std::vector<Proposal> coarse;
 };
+// All launches at one aim share the catch-zone approach geometry.
+constexpr int table_stride = std::numeric_limits<unsigned char>::max() + 1;
+struct Curves {
+  static constexpr int coefficients = 3 + 1; // cubic, including constant
+  using Row =
+      std::array<double,
+                 (table_stride * std::numeric_limits<double>::digits + 1) *
+                     coefficients>;
+  Row cdf{}, negexp{};
+  Curves();
+};
+const Curves &curves();
+// One independent column per double lane of an AVX-512 register.
+using Column = std::array<double, std::numeric_limits<unsigned char>::digits>;
+struct Pack {
+  Column x, y, z, vx, vy, vz, k, top, side, brake, uncertainty, variance, reach,
+      high, low, lift, leap, zvar, catching;
+};
+struct Approach {
+  const TrackView *actor;
+  double start, turn, range, k;
+  double at(double) const;
+};
+struct Passage {
+  double near{}, survival{1}, keeper{}, block{}, secured{}, weight{};
+  Vec lost{};
+  std::array<Vec, 3> innovations;
+  std::array<Vec, 2> initial;
+  void account(const TrackView &op, double hazard, double grip, Vec position) {
+    double stopped = survival * hazard;
+    secured += stopped * grip;
+    if (op.keeper)
+      keeper += stopped;
+    else
+      block += stopped;
+    if (stopped > weight) {
+      lost = position;
+      weight = stopped;
+    }
+    survival *= 1 - hazard;
+  }
+};
 struct Workspace {
+  std::vector<Approach> approaches;
+  std::vector<Pack> packs;
+  bool vectorized{};
+  std::vector<Passage> passages;
+  Vec last_aim{};
+  bool prepared{};
+  double partner_best{};
   Policy::Reuse *stats{};
   const Option *best{};
   std::vector<Target> sets;
@@ -87,6 +153,15 @@ struct Workspace {
   std::array<Vec, size_t(Style::Pitch) + 1> tips{};
   std::array<double, 3> abilities{};
   size_t next{};
+  std::optional<Limits> dynamics;
+  Ratings rated;
+  const Limits &resolve(const Ratings &r, const Rules &p) {
+    if (!dynamics || r.value != rated.value) {
+      rated = r;
+      dynamics.emplace(r, p);
+    }
+    return *dynamics;
+  }
 
   Menu menu;
   std::vector<TrackView> people;
@@ -95,6 +170,9 @@ struct Workspace {
   std::vector<Impact> hits;
   Workspace(const League &l) {
     auto n = size_t(l.c.surface_players) * 2 + 2;
+    packs.reserve(n * 2 / Column{}.size() + 1);
+    approaches.reserve(n * 2);
+    passages.reserve(3 * size_t(l.c.arc_samples) + 1);
     symbols.reserve(n * 3);
     people.reserve(n * 2);
     points.reserve(n * 2);
@@ -148,8 +226,10 @@ struct Search {
   double grow{}, precision{}, error_rate{};
   void passes();
   void throws(const TrackView *, Vec, int, bool);
-  void deliver(Option &, const Delivery &, const State &, double, double, Vec,
-               const TrackView *, const std::vector<Impact> &);
+  void prepare(Vec);
+  void batch(const Proposal *, size_t);
+  void deliver(Passage &, Option &, const Delivery &, const State &, double,
+               double, Vec, const TrackView *, const std::vector<Impact> &);
   void exchange(const TrackView &);
   void contact_price(Option &, Vec, double, const TrackView *, double);
   Score foul(const TrackView &, double, double, double, double, double);

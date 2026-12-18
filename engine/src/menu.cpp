@@ -22,7 +22,7 @@ bool Option::same_plan(const Option &o) const {
 Search::Search(const League &league, const AthleteView &view, const Facts &f,
                const Predictor &prior, Workspace &w)
     : l(league), p(l.p), v(view), self(f), prediction(prior),
-      limits(v.self.ratings, p),
+      limits(w.resolve(v.self.ratings, p)),
       own{v.self.body.position, v.self.body.velocity, limits.top, limits.drive,
           limits.brake,         limits.side,          0},
       here(own.pos), forward{double(f.attack), 0, 0},
@@ -138,28 +138,46 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
   }
   auto &opp = *d;
   Vec toward = sub(x, opp.run.pos);
-  double margin =
-      travel(opp.run, toward, elapsed) + opp.reach - distance(x, opp.run.pos);
+  const double covered = travel(opp.run, toward, elapsed);
+  double margin = covered + opp.reach - distance(x, opp.run.pos);
   double uncertainty = opp.projected.sd;
   double hit = self.engaged ? 1 : probability(margin, uncertainty);
-  double closing = norm(sub(own.velocity, opp.run.velocity)) * opp.build[2] /
-                   (opp.build[2] + b.mass);
-  // Knowledge carries grip strength but no Tackling estimate in 3a.
-  // Marginalize the linear technique term at the public rating centre.
-  double technique = law.base + law.skill * l.c.centre;
-  double impact = law.hold * opp.grip * opp.build[2] * technique;
-  double drive = b.mass * std::min(law.drive * own_rating(Rating::Strength),
-                                   law.run * law.g);
-  double escape = l.response(
-      "escape",
-      drive / std::max(impact, std::numeric_limits<double>::epsilon()),
-      opp.grip_sd);
-  double topple =
-      l.response("fall",
-                 closing / std::sqrt(law.g / b.com_height) /
-                     (b.parts[size_t(Part::LLeg)].from[2] *
-                      (law.step_base + law.step_balance * limits.balance)),
-                 opp.grip_sd);
+  // Opposed-body terms depend on this decision's two athletes,
+  // not on the many carrier poses, moves or drive directions.
+  auto &factors = opp.matchup;
+  if (!factors.ready) {
+    double closing = norm(sub(own.velocity, opp.run.velocity)) * opp.build[2] /
+                     (opp.build[2] + b.mass);
+    // Knowledge carries grip strength but no Tackling estimate in 3a.
+    // Marginalize the linear technique term at the public rating centre.
+    double technique = law.base + law.skill * l.c.centre;
+    double impact = law.hold * opp.grip * opp.build[2] * technique;
+    double drive = b.mass * std::min(law.drive * own_rating(Rating::Strength),
+                                     law.run * law.g);
+    double escape = l.response(
+        "escape",
+        drive / std::max(impact, std::numeric_limits<double>::epsilon()),
+        opp.grip_sd);
+    double topple =
+        l.response("fall",
+                   closing / std::sqrt(law.g / b.com_height) /
+                       (b.parts[size_t(Part::LLeg)].from[2] *
+                        (law.step_base + law.step_balance * limits.balance)),
+                   opp.grip_sd);
+    auto other = horizontal(opp.run.velocity), mine = horizontal(own.velocity);
+    double angle =
+        bearing({dot(other, mine), other[0] * mine[1] - other[1] * mine[0], 0});
+
+    factors = {true,
+               drive,
+               impact,
+               escape,
+               topple,
+               distance(here, opp.run.pos) - opp.reach,
+               l.given_grip(norm(mine), angle, opp.grip)};
+  }
+  double escape = factors.escape, drive = factors.drive,
+         impact = factors.impact, topple = factors.topple;
   if (o.move == Move::Juke || o.move == Move::Spin || o.move == Move::Hurdle) {
     double avoid = own_rating(o.move == Move::Juke   ? Rating::Juke
                               : o.move == Move::Spin ? Rating::Spin
@@ -192,13 +210,9 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
   // Condition on contact. A known hold is immediate. Otherwise the
   // projected reach crossing supplies the acquisition time. No learned
   // defender policy exists yet, so marginalize uniformly over four actions.
-  auto other = horizontal(opp.run.velocity), mine = horizontal(own.velocity);
-  double angle =
-      bearing({dot(other, mine), other[0] * mine[1] - other[1] * mine[0], 0});
   Tick horizon = std::llround(elapsed * second);
-  double gap = distance(here, opp.run.pos) - opp.reach;
-  double path =
-      distance(x, here) + std::max(0., travel(opp.run, toward, elapsed));
+  double gap = factors.gap;
+  double path = distance(x, here) + std::max(0., covered);
   auto when =
       self.engaged
           ? 0
@@ -207,7 +221,7 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
                      gap /
                      std::max(path, std::numeric_limits<double>::epsilon())));
   ContactPrior prior{1, 1. / (3 + 1), {1. / 3, 1. / 3, 1. / 3}, when};
-  auto response = l.given_grip(norm(mine), angle, opp.grip);
+  auto &response = factors.grip;
   ContactLaw condition{response, loss, topple, escape};
   auto [stripped, down] = condition.mix(prior, horizon);
   loss = stripped;
@@ -218,11 +232,10 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     loss = 0;
     hit = 1;
   }
-  auto z = add(
-      here, scale(dx, fraction((distance(here, opp.run.pos) - opp.reach) /
-                               (distance(here, x) +
-                                std::max(0., travel(opp.run, toward, elapsed)) +
-                                std::numeric_limits<double>::epsilon()))));
+  auto z =
+      add(here, scale(dx, fraction((distance(here, opp.run.pos) - opp.reach) /
+                                   (distance(here, x) + std::max(0., covered) +
+                                    std::numeric_limits<double>::epsilon()))));
   o.score.add(Result::Strip, hit * loss,
               l.at(z, self.attack, count, clock - elapsed, Phase::Live,
                    Side::Loose, b.mass / (b.mass + opp.build[2])));
@@ -690,6 +703,9 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     }
     return uint64_t(it - ids.begin() + 1);
   };
+  // A family has one parent draw at a given instant. Keep the first
+  // access in menu order, just as Noise::perturb does for repeated keys.
+  Families<std::optional<double>> parent_draw{};
   Families<std::optional<size_t>> lead{};
   std::optional<size_t> current;
   for (size_t i = 0; i < m.actions.size(); i++) {
@@ -699,8 +715,9 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
               : o.family == Family::Pass ? Rating::Passing
               : o.family == Family::Duel ? Rating::Evasion
                                          : parent;
-    o.perceived =
-        o.score.value + tendencies.delta[n] + error((n + 1) * 2 * 2, parent);
+    if (!parent_draw[n])
+      parent_draw[n] = error((n + 1) * 2 * 2, parent);
+    o.perceived = o.score.value + tendencies.delta[n] + *parent_draw[n];
     if (o.owner != parent) {
       // Mixed radix over family, actor and enumerated motor variants.
       uint64_t key = uint32_t(o.variant);

@@ -16,12 +16,12 @@ FlightTable::FlightTable(const Match &m) : law(m) {
   steps = int(std::ceil(p["flight_grid_s"] / time_step));
   if (law.magnus)
     return;
-  data.reserve(size_t(n + 1) * (2 * n + 1) * (steps + 1));
+  data.resize(address(0, 0, (steps / tile + 1) * tile));
   for (int u = 0; u <= n; u++)
     for (int w = -n; w <= n; w++) {
       State s{{}, {du * u, 0, du * w}};
       for (int k = 0; k <= steps; k++) {
-        data.push_back({s.p[0], s.p[2], s.v[0], s.v[2]});
+        data[address(u, w + n, k)] = {s.p[0], s.p[2], s.v[0], s.v[2]};
         for (int i = 0; i < ticks; i++)
           s = law.free(s, law.dt);
       }
@@ -35,27 +35,42 @@ Weights4 cubic(double t) {
           -t * (t - 1) * (t - 3) / 2, t * (t - 1) * (t - 2) / (2 * 3)};
 }
 } // namespace
-State FlightTable::path(State s, double t) const {
-  double r = std::sqrt(s.v[0] * s.v[0] + s.v[1] * s.v[1]), u = r / du,
-         w = s.v[2] / du + n;
-  int x = std::clamp(int(u) - 1, 0, n - 3),
-      z = std::clamp(int(w) - 1, 0, 2 * n - 3);
-  auto a = cubic(u - x), b = cubic(w - z);
+// The four channels of each endpoint can use a packed multiply/add
+// without changing the order of the sixteen terms of any one channel.
+#if defined(__GNUC__) && !defined(__clang__) && defined(__x86_64__) &&         \
+    !defined(__SANITIZE_ADDRESS__)
+__attribute__((target_clones("avx2", "default")))
+#endif
+State FlightTable::path(State s, double t, Interval &cache) const {
+  double r = std::sqrt(s.v[0] * s.v[0] + s.v[1] * s.v[1]);
   int k = std::min(int(t / time_step), steps - 1);
-  Sample p{}, q{};
-  for (int i = 0; i <= 3; i++) {
-    auto ptr = &data[((x + i) * (2 * n + 1) + z) * (steps + 1) + k];
-    for (int j = 0; j <= 3; j++) {
-      auto &l = ptr[j * (steps + 1)], &h = ptr[j * (steps + 1) + 1];
-      double d = a[i] * b[j];
-      p.x += d * l.x;
-      p.z += d * l.z;
-      p.u += d * l.u;
-      p.w += d * l.w;
-      q.x += d * h.x;
-      q.z += d * h.z;
-      q.u += d * h.u;
-      q.w += d * h.w;
+  auto &p = cache.lower, &q = cache.upper;
+  // All Newton corrections solve for the very same launch. Reuse
+  // the 16-term stencil while both bracketing time knots agree.
+  if (cache.index != k) {
+    cache.index = k;
+    p = q = {};
+    double u = r / du, w = s.v[2] / du + n;
+    int x = std::clamp(int(u) - 1, 0, n - 3),
+        z = std::clamp(int(w) - 1, 0, 2 * n - 3);
+    auto a = cubic(u - x), b = cubic(w - z);
+
+    auto base = &data[address(x, z, k)];
+    auto next = &data[address(x, z, k + 1)];
+    for (int i = 0; i <= 3; i++) {
+      auto delta = i * (2 * n + 1) * tile;
+      for (int j = 0; j <= 3; j++) {
+        auto &l = base[delta + j * tile], &h = next[delta + j * tile];
+        double d = a[i] * b[j];
+        p.x += d * l.x;
+        p.z += d * l.z;
+        p.u += d * l.u;
+        p.w += d * l.w;
+        q.x += d * h.x;
+        q.z += d * h.z;
+        q.u += d * h.u;
+        q.w += d * h.w;
+      }
     }
   }
   double y = t / time_step - k;
@@ -84,10 +99,11 @@ Impact FlightTable::ground(State s) const {
                                2 * law.gravity * std::max(0., s.p[2] - z))) /
            law.gravity;
   State h{};
+  Interval cache;
   for (int i = 0; i <= 3; i++) {
     if (!(t >= 0 && t < steps * time_step))
       return law.ground(s);
-    h = path(s, t);
+    h = path(s, t, cache);
     if (h.v[2] >= 0)
       return law.ground(s);
     if (std::abs(h.p[2] - z) <
@@ -132,7 +148,8 @@ State FlightTable::advance(State s, double dt,
       return law.advance(s, left);
     if (law.magnus || left > steps * time_step || norm(s.v) > extent())
       break;
-    auto end = path(s, left);
+    Interval bracket;
+    auto end = path(s, left, bracket);
     if (end.p[2] > z)
       return end;
     auto hit = ground(s);

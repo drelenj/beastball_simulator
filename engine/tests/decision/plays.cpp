@@ -476,5 +476,8 @@ int main(int argc, char **argv) {
         }
     stats.report(out, league);
   }
+  CSV values(out / "values.csv", "menus,actions,signals,sha256");
+  values.row(witness.menus, witness.actions, witness.signals,
+             sha256(witness.bytes));
   std::cout << "D2 " << checks << " mirrored evaluations\n";
 }

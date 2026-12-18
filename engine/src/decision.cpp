@@ -60,37 +60,44 @@ static double gaussian(double x, double sd) {
 
 // Numerical tables over the representable normal tail. Cubic Hermite
 // uses the analytic derivative at each knot. No gameplay threshold.
-namespace {
-constexpr int resolution = std::numeric_limits<unsigned char>::max() + 1;
+constexpr int resolution = table_stride;
 constexpr int extent = std::numeric_limits<double>::digits;
-struct Functions {
-  struct Knot {
-    double value, slope;
-  };
-  std::array<Knot, resolution * extent + 1> cdf, negexp;
-  Functions() {
-    double unit = 1. / resolution;
-    for (int i = 0; i <= resolution * extent; i++) {
-      double x = i * unit;
-      double e = exponential(-x);
-      cdf[i] = {gaussian(-x, 1), -exponential(-x * x / 2) * unit /
-                                     std::sqrt(2 * std::numbers::pi)};
-      negexp[i] = {e, -e * unit};
-    }
+Curves::Curves() {
+  double unit = 1. / resolution;
+  for (int i = 0; i <= resolution * extent; i++) {
+    double x = i * unit, e = exponential(-x);
+    auto put = [&](Row &row, double value, double slope) {
+      auto b = row.data() + Curves::coefficients * i;
+      b[0] = value;
+      b[1] = slope;
+      if (i) {
+        auto a = b - coefficients;
+        double d = value - a[0];
+        a[2] = 3 * d - 2 * a[1] - slope;
+        a[3] = a[1] + slope - 2 * d;
+      }
+    };
+    put(cdf, gaussian(-x, 1),
+        -exponential(-x * x / 2) * unit / std::sqrt(2 * std::numbers::pi));
+    put(negexp, e, -e * unit);
   }
-};
-const Functions fn;
+  // sample() returns zero at and above the last index.
+  for (auto row : {cdf.data(), negexp.data()})
+    std::fill_n(row + coefficients * extent * resolution, coefficients, 0.);
+}
+namespace {
+const Curves fn;
 inline double sample(const auto &row, double x) {
   if (!(x < extent))
     return 0;
   double y = x * resolution;
   int i = int(y);
-  auto a = row[i], b = row[i + 1];
-  double t = y - i, d = b.value - a.value;
-  return a.value + t * (a.slope + t * ((3 * d - 2 * a.slope - b.slope) +
-                                       t * (a.slope + b.slope - 2 * d)));
+  double t = y - i;
+  auto a = row.data() + Curves::coefficients * i;
+  return a[0] + t * (a[1] + t * (a[2] + t * a[3]));
 }
 } // namespace
+const Curves &curves() { return fn; }
 double decay(double x) {
   if (reference_math)
     return exponential(-x);
@@ -241,10 +248,16 @@ double League::at(Vec x, int sign, int count, double clock, Phase phase,
       };
       return point(i) + (u - i) * (point(std::min(i + 1, nx - 1)) - point(i));
     };
-    return row(b) + fraction((y - lo) / (hi - lo)) * (row(b + 1) - row(b));
+    double base = row(b);
+    return y <= lo
+               ? base
+               : base + fraction((y - lo) / (hi - lo)) * (row(b + 1) - base);
   };
-  return width(0) + fraction((clock - c.ep_early) / (c.ep_late - c.ep_early)) *
-                        (width(1) - width(0));
+  double early = width(0);
+  return clock <= c.ep_early ? early
+                             : early + fraction((clock - c.ep_early) /
+                                                (c.ep_late - c.ep_early)) *
+                                           (width(1) - early);
 }
 double League::response(const Id &name, double ratio, double sd) const {
   auto [mid, width] = response_params[name == "strip"    ? 0
@@ -264,13 +277,9 @@ Racer racer(const prism::Motion &m, const prism::Knowledge &k) {
           mean(Ability::Side),
           k.traits[size_t(Ability::Speed)].sd};
 }
-double travel(const Racer &r, Vec d, double t, double effort) {
-  if (t <= 0 || !r.top)
-    return 0;
-  auto u = axis(d);
-  double start = dot(horizontal(r.velocity), u);
-  auto across = norm(sub(horizontal(r.velocity), scale(u, start)));
-  double turn = r.side ? across / r.side : 0;
+// In the approach frame only the time varies across launch samples.
+static double advance_run(const Racer &r, double start, double turn, double k,
+                          double t) {
   t = std::max(0., t - turn);
   double x = 0;
   if (start < 0) {
@@ -279,11 +288,24 @@ double travel(const Racer &r, Vec d, double t, double effort) {
     t -= h;
     start = 0;
   }
-  double k = r.drive * effort / r.top;
+
   if (k && k * t > std::numeric_limits<double>::max_exponent)
     return x + r.top * t - (r.top - start) / k;
   return x +
          (k ? r.top * t - (r.top - start) * (1 - decay(k * t)) / k : start * t);
+}
+double travel(const Racer &r, Vec d, double t, double effort) {
+  if (t <= 0 || !r.top)
+    return 0;
+  auto u = axis(d);
+  double start = dot(horizontal(r.velocity), u);
+  auto across = norm(sub(horizontal(r.velocity), scale(u, start)));
+  double turn = r.side ? across / r.side : 0;
+  return advance_run(r, start, turn, r.drive * effort / r.top, t);
+}
+double Approach::at(double t) const {
+  auto &r = actor->run;
+  return t > 0 && r.top ? advance_run(r, start, turn, k, t) : 0.;
 }
 double arrival(const Racer &r, Vec point) {
   auto d = horizontal(sub(point, r.pos));
@@ -332,11 +354,10 @@ double arrival(const Racer &r, Vec point) {
   return t + x / k;
 }
 namespace {
-auto hypotheses(const AthleteView &v, const League &l, const Id &id, Vec anchor,
-                double t, BallCache &cache,
-                Predictor::Horizon *memo = nullptr) {
-  auto &m = v.memory.tracks.at(id);
-  auto r = racer(m, v.others.at(id));
+auto hypotheses(const AthleteView &v, const League &l, const prism::Motion &m,
+                const prism::Knowledge &knowledge, Vec anchor, double t,
+                BallCache &cache, Predictor::Horizon *memo = nullptr) {
+  auto r = racer(m, knowledge);
   auto x = m.position;
   auto ball = v.memory.ball ? v.memory.ball->position : x;
   auto future =
@@ -418,8 +439,8 @@ void Predictor::observe(const AthleteView &v, const League &l) {
         w /= sum;
     }
     b.last = m.captured;
-    b.expected =
-        hypotheses(v, l, id, b.anchor, l.c.sense_ms * ms / second, ball_cache);
+    b.expected = hypotheses(v, l, m, v.others.at(id), b.anchor,
+                            l.c.sense_ms * ms / second, ball_cache);
   }
 }
 Projection Predictor::forecast(const AthleteView &v, const League &l,
@@ -459,7 +480,7 @@ Projection Predictor::forecast(const AthleteView &v, const League &l,
   empty.weights.fill(1. / empty.weights.size());
   empty.anchor = m.position;
   auto &b = it == beliefs.end() ? empty : it->second;
-  auto estimates = hypotheses(v, l, id, b.anchor, t, ball_cache, &b.previous);
+  auto estimates = hypotheses(v, l, m, k, b.anchor, t, ball_cache, &b.previous);
   Vec mean{};
   for (size_t i = 0; i < b.weights.size(); i++)
     mean = add(mean, scale(estimates[i], b.weights[i]));

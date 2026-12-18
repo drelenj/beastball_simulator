@@ -21,7 +21,7 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
 # extents and fixed polynomial order. Keep CX1 hashes/RNG and wire code separate.
 for module in [
     "include/cx/flight_table.hpp", "src/flight_table.cpp",
-    "include/cx/decision.hpp", "src/decision.cpp", "src/menu.cpp", "src/delivery.cpp", "src/menu.hpp",
+    "include/cx/decision.hpp", "src/decision.cpp", "src/menu.cpp", "src/delivery.cpp", "src/menu.hpp", "src/lanes.hpp",
     "include/cx/air.hpp",
     "include/cx/perception.hpp",
     "include/cx/geometry.hpp",

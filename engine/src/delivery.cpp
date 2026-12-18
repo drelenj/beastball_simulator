@@ -1,25 +1,148 @@
+#include "lanes.hpp"
 #include "menu.hpp"
 #include "throw_motor.hpp"
 namespace cx::decision {
-// Aiming samples are proposals. A proposal is valued only on Flight's stepped
-// path. Opponents are priced at nearest projected passage on EACH leg.
-void Search::deliver(Option &o, const Delivery &d, const State &end,
+// For each defender project once into the frame of the catch zone.
+// Neither the target clock nor the approach to it depends on the arc.
+void Search::prepare(Vec aim) {
+  if (pool.prepared && pool.last_aim == aim)
+    return;
+  pool.last_aim = aim;
+  pool.prepared = true;
+  pool.approaches.clear();
+  pool.vectorized = false;
+#ifdef CX_PACKED_LANES
+  pool.vectorized = !l.exact && !l.flight.magnus && packed::available();
+  if (pool.vectorized && pool.packs.empty()) {
+    size_t count = 0;
+    for (auto &op : people)
+      if (!op.own && op.active) {
+        auto j = count++ % Column{}.size();
+        if (!j)
+          pool.packs.emplace_back();
+        auto &b = pool.packs.back();
+        auto &r = op.run;
+        b.x[j] = r.pos[0];
+        b.y[j] = r.pos[1];
+        b.z[j] = r.pos[2];
+        b.vx[j] = r.velocity[0];
+        b.vy[j] = r.velocity[1];
+        b.vz[j] = r.velocity[2];
+        b.k[j] = r.top ? r.drive / r.top : 0;
+        b.top[j] = r.top;
+        b.side[j] = r.side;
+        b.brake[j] = r.brake;
+        b.variance[j] = op.variance;
+        b.uncertainty[j] = r.uncertainty;
+        b.reach[j] = op.reach;
+        b.high[j] = op.build[1];
+        b.low[j] = op.build[1] - 2 * op.reach;
+        b.lift[j] = std::sqrt(2 * op.jump / l.flight.gravity);
+        b.leap[j] = std::sqrt(2 * op.jump * l.flight.gravity);
+        b.catching[j] = op.catching;
+        b.zvar[j] = square(l.c.reach_error * op.build[1]);
+      }
+  }
+#endif
+  for (auto &op : people)
+    if (!op.own && op.active) {
+      auto &r = op.run;
+      auto d = horizontal(sub(aim, r.pos));
+      auto u = axis(d);
+      auto v = horizontal(r.velocity);
+      auto start = dot(v, u);
+      auto turn = r.side ? norm(sub(v, scale(u, start))) / r.side : 0;
+      pool.approaches.push_back(
+          {&op, start, turn, norm(d), r.top ? r.drive / r.top : 0});
+    }
+}
+// Adjacent launches are independent columns. Each still sees each
+// defender in the original order. This max also prices loose recovery.
+void Search::batch(const Proposal *plans, size_t n) {
+  auto &columns = pool.passages;
+  columns.resize(n);
+  auto accel = [&](Vec v) {
+    auto a = scale(v, -l.flight.material.drag * norm(v));
+    a[2] -= l.flight.gravity;
+    return a;
+  };
+  for (size_t i = 0; i < n; i++) {
+    auto &c = columns[i];
+    auto &plan = plans[i];
+    auto &d = plan.launch;
+    c.near = c.keeper = c.block = c.secured = c.weight = 0;
+    c.survival = 1;
+    c.lost = plan.end.p;
+    auto arm = unit(d.relative);
+    auto side = Vec{-arm[1], arm[0], 0};
+    auto pitch = add(scale(axis(arm), -arm[2]), Vec{0, 0, norm(side)});
+    auto angular = norm(d.relative) * d.sigma_angle;
+    c.innovations = {scale(side, angular), scale(pitch, angular),
+                     scale(arm, d.sigma_speed)};
+    c.initial[0] = accel(d.world);
+    if (plan.arc == Arc::Bounce)
+      c.initial[1] = accel(plan.hit.after.v);
+  }
+  for (const auto &a : pool.approaches) {
+    auto &op = *a.actor;
+    for (size_t i = 0; i < n; i++) {
+      auto &near = columns[i].near;
+      if (near >= 1)
+        continue;
+      double margin = op.reach + a.at(plans[i].elapsed + cadence) - a.range;
+      // A negative margin has a CDF no greater than a half.
+      if (margin < 0 && near >= 1. / 2)
+        continue;
+      near = std::max(near, probability(margin, op.projected.sd));
+    }
+  }
+#ifdef CX_PACKED_LANES
+  if (pool.vectorized) {
+    size_t first = 0;
+    for (auto &pack : pool.packs) {
+      // Keep one defender block hot across every launch in this batch.
+      for (size_t j = 0; j < n; ++j) {
+        auto &c = columns[j];
+        if (c.survival == 0)
+          continue;
+        auto &plan = plans[j];
+        auto &hit = plan.hit;
+        auto elapsed = plan.elapsed - plan.flight;
+        bool bounce = plan.arc == Arc::Bounce;
+        packed::ResultBlock result{};
+        for (int i = 0; i <= int(bounce); ++i) {
+          auto start = i ? hit.after : plan.launch.ball();
+          bool first_leg = !i && bounce;
+          auto delta =
+              horizontal(sub(first_leg ? hit.before.p : plan.end.p, start.p));
+          packed::project(l, pack, start, delta, c.initial[i], elapsed,
+                          i ? hit.time : 0, first_leg ? hit.time : plan.flight,
+                          i != 0, first_leg, grow, c.innovations,
+                          i ? &hit : nullptr, result);
+        }
+        for (size_t k = 0;
+             k < Column{}.size() && first + k < pool.approaches.size(); k++) {
+          if (result.hazard[k] > 0)
+            c.account(*pool.approaches[first + k].actor, result.hazard[k],
+                      result.grip[k], {result.x[k], result.y[k], result.z[k]});
+        }
+      }
+      first += Column{}.size();
+    }
+  }
+#endif
+}
+void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                      double total, double error, Vec target, const TrackView *t,
                      const std::vector<Impact> &hits) {
   auto u = horizontal(sub(end.p, d.point));
   double range = norm(u), elapsed = total - o.flight;
   double deviation =
       quadrature(d.sigma_angle * range, d.sigma_speed * o.flight);
-  double survival = 1, keeper = 0, block = 0, near = 0;
-  // First-order error transport. Use the nominal stepped path for
-  // impact times and velocities. Derivatives keep nominal tangential
-  // retention and omit drag variation and spin-axis uncertainty.
-  auto arm = unit(d.relative);
-  auto side = Vec{-arm[1], arm[0], 0};
-  auto pitch = add(scale(axis(arm), -arm[2]), Vec{0, 0, norm(side)});
-  auto angular = norm(d.relative) * d.sigma_angle;
-  std::array<Vec, 3> innovations{scale(side, angular), scale(pitch, angular),
-                                 scale(arm, d.sigma_speed)};
+  auto &[near, survival, keeper, block, secured, weight, lost, innovations,
+         initial] = c;
+  // First-order error transport at nominal impact, with nominal
+  // tangential retention and no drag or spin-axis variation.
   auto errors = [&](double span) {
     auto x = innovations;
     for (auto &dv : x) {
@@ -49,29 +172,33 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
   auto capture = [&](State sample, double span, const TrackView &player) {
     auto relative = sub(sample.v, player.run.velocity);
     double speed = norm(relative);
-    auto tangent = speed ? scale(relative, 1 / speed) : Vec{};
-    // Principal variances follow from the trace and determinant.
-    // Cauchy-Binet avoids constructing a basis for the transverse plane.
-    auto displacement = errors(span);
-    double det = 0, trace = 0;
-    for (size_t i = 0; i < displacement.size(); i++) {
-      auto a = displacement[i], b = displacement[(i + 1) % displacement.size()];
-      Vec area{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
-               a[0] * b[1] - a[1] * b[0]};
-      det += square(dot(tangent, area));
-      trace += square(norm(sub(a, scale(tangent, dot(a, tangent)))));
+    double hit = 1;
+    if (span != 0) {
+      auto tangent = speed ? scale(relative, 1 / speed) : Vec{};
+      // Principal variances follow from the trace and determinant.
+      // Cauchy-Binet avoids constructing a basis for the transverse plane.
+      auto displacement = errors(span);
+      double det = 0, trace = 0;
+      for (size_t i = 0; i < displacement.size(); i++) {
+        auto a = displacement[i],
+             b = displacement[(i + 1) % displacement.size()];
+        Vec area{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
+                 a[0] * b[1] - a[1] * b[0]};
+        det += square(dot(tangent, area));
+        trace += square(norm(sub(a, scale(tangent, dot(a, tangent)))));
+      }
+      double spread = std::sqrt(std::max(0., square(trace / 2) - det));
+      hit = 0;
+      for (double w : directions) {
+        auto variance = trace / 2 + spread * (2 * w - 1);
+        hit += variance > 0
+                   ? 1 - decay(std::min(
+                             double(std::numeric_limits<double>::digits),
+                             square(l.c.two_window) / (2 * variance)))
+                   : 1.;
+      }
+      hit /= directions.size();
     }
-    double spread = std::sqrt(std::max(0., square(trace / 2) - det));
-    double hit = 0;
-    for (double w : directions) {
-      auto variance = trace / 2 + spread * (2 * w - 1);
-      hit +=
-          variance > 0
-              ? 1 - decay(std::min(double(std::numeric_limits<double>::digits),
-                                   square(l.c.two_window) / (2 * variance)))
-              : 1.;
-    }
-    hit /= directions.size();
     auto secure = [&](double share) {
       double capacity = std::max(std::numeric_limits<double>::epsilon(),
                                  player.catching * share);
@@ -87,19 +214,11 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
     LaneLaw grip{1, set ? secure(1) : 0, set ? 0 : secure(l.c.unset_share)};
     return std::pair(hit, grip.secure({1, double(set)}));
   };
-  auto acceleration = [&](Vec v) {
-    auto dv = scale(v, -l.flight.material.drag * norm(v));
-    dv[2] -= l.flight.gravity;
-    return dv;
-  };
-  std::array<Vec, 2> initial = {acceleration(d.world),
-                                hits.empty() ? Vec{}
-                                             : acceleration(hits[0].after.v)};
-  double secured = 0;
-  Vec lost = end.p;
-  double weight = 0;
-  for (auto &op : people)
-    if (!op.own && op.active) {
+  if (!pool.vectorized) {
+    for (auto &race : pool.approaches) {
+      if (survival == 0)
+        break;
+      auto &op = *race.actor;
       double hazard = 0, grip = 0;
       State start = d.ball();
       double from = 0;
@@ -121,7 +240,9 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         else {
           auto mid = add(start.v, scale(initial[i], span / 2));
           sample.p = add(start.p, scale(mid, span));
-          sample.v = add(start.v, scale(acceleration(mid), span));
+          auto a = scale(mid, -l.flight.material.drag * norm(mid));
+          a[2] -= l.flight.gravity;
+          sample.v = add(start.v, scale(a, span));
         }
         auto point = sample.p;
         double at = elapsed + from + span;
@@ -138,7 +259,15 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         // cannot increase this defender's maximum across legs.
         double horizontal_chance =
             probability(reach - distance(point, origin), sd);
-        if (horizontal_chance > hazard) {
+        // With chance bounded by p, downstream multiplications are
+        // monotone in [0,1]. A defender whose largest possible stopped
+        // mass is absorbed in BOTH sums, cannot win the location argmax,
+        // and cannot change survival has no effect on this leg.
+        auto inert = [&](double p) {
+          return absorbed(p, hazard, survival, weight,
+                          op.keeper ? keeper : block, secured);
+        };
+        if (!inert(horizontal_chance)) {
           auto jump = op.jump;
           auto lift =
               std::min(response, std::sqrt(2 * jump / l.flight.gravity));
@@ -162,7 +291,7 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
           auto chance = horizontal_chance *
                         fraction(probability(vertical - point[2], height_sd) +
                                  probability(point[2] - low, height_sd) - 1);
-          if (chance > hazard) {
+          if (!inert(chance)) {
             auto [touch, success] = capture(sample, from + span, op);
             chance *= touch;
             if (chance > hazard) {
@@ -177,24 +306,9 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
           from = until;
         }
       }
-      double stopped = survival * hazard;
-      secured += stopped * grip;
-      if (op.keeper)
-        keeper += stopped;
-      else
-        block += stopped;
-      if (stopped > weight) {
-        lost = position;
-        weight = stopped;
-      }
-      survival *= 1 - hazard;
-      auto diff = sub(target, op.run.pos);
-      if (near < 1)
-        near = std::max(
-            near, probability(op.reach + travel(op.run, diff, total + cadence) -
-                                  distance(target, op.run.pos),
-                              op.projected.sd));
+      c.account(op, hazard, grip, position);
     }
+  }
   auto loose = [&](Vec x) {
     return l.at(x, self.attack, count, clock - total, Phase::Live, Side::Loose,
                 1 - near);
@@ -317,12 +431,12 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     return {approach, 1 - share * (l.c.run_loss + l.c.away_loss * fade),
             1 + share * cost, 0};
   };
-  auto launch = [&](const Request &q, Vec dir, Vec az) {
+  auto launch = [&](const Request &q, Vec dir,
+                    const air::detail::Motion &step) {
     if (l.exact)
       return model.launch(a, q);
     auto &data = styles[size_t(q.style)];
     auto d = data.sample;
-    auto step = motion(q, az);
     auto factor =
         step.factor * (1 - l.c.spin_cost * q.spin_rate / l.c.spin_max);
     auto speed = q.speed * factor;
@@ -384,14 +498,14 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
   // dropping receivers. Rotate the starting technique across the quadrature.
   auto budget = size_t(l.c.arc_samples);
   auto &hits = pool.hits;
-  auto price = [&](const Proposal &plan) {
+  auto price = [&](const Proposal &plan, Passage &column) {
     auto &[variant, arc, q, span, error, elapsed, end, launch, hit] = plan;
     Option o{};
     o.family = t ? Family::Pass : Family::Shot;
     o.partner = name;
     o.target = aim;
     o.variant = variant;
-    found[size_t(arc)]++;
+
     o.arc = arc;
     o.request = q;
     o.delay = delay;
@@ -402,8 +516,10 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     hits.clear();
     if (arc == Arc::Bounce)
       hits.push_back(hit);
-    deliver(o, launch, end, elapsed, error, aim, t, hits);
+    deliver(column, o, launch, end, elapsed, error, aim, t, hits);
   };
+  std::array<Proposal, 2> refinements;
+  size_t added = 0;
   auto axis0 = axis(sub(aim, here));
   if (!norm(axis0))
     axis0 = {1, 0, 0};
@@ -428,9 +544,11 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     Vec correction{};
     q.speed = cap;
     double action = secs(prep.action);
+    auto step = motion(q, az);
     for (int iter = 0; iter < int(l.c.correction_steps); iter++) {
       q.speed = cap;
-      auto step = motion(q, az);
+      if (l.exact && iter)
+        step = motion(q, az);
       auto dt = delay + action + secs(prep.load + step.plant + step.brake);
       auto point = add(prep.point, displacement(dt));
       if (point[2] < rad || !legal(point, false))
@@ -480,7 +598,9 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
       q.speed = std::min(cap, magnitude / factor);
       if (q.speed <= 0)
         return;
-      auto d = launch(q, dir, az);
+      if (!l.exact)
+        step = motion(q, az);
+      auto d = launch(q, dir, step);
       double ready = delay + secs(d.load + d.action + d.plant + d.brake);
       d.point = add(d.point, displacement(ready));
       if (!refine) {
@@ -535,9 +655,11 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
             variant, arc,        q,
             span,    norm(miss), ready + span,
             landed,  d,          hits.empty() ? Impact{} : hits.front()};
+        ++found[index];
         if (!refine)
           cache.coarse.push_back(solution);
-        price(solution);
+        else
+          refinements[added++] = solution;
         return;
       }
       if (q.speed == cap && dot(miss, rel) > 0 && arc != Arc::Bounce)
@@ -555,25 +677,8 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     menu.unsearched += cache.unsearched;
     pool.stats->trajectories += cache.coarse.size();
     pool.stats->plans++;
-    // Reprice the incumbent first, then restore canonical order before
-    // refinement, tie resolution and rating draws.
-    auto &list = cache.coarse;
-    auto old = list.end();
-    if (pool.best)
-      old = std::find_if(list.begin(), list.end(), [&](auto &o) {
-        return pool.best->partner == name && pool.best->variant == o.variant;
-      });
-    if (old != list.end()) {
-      price(*old);
-      pool.stats->warm++;
-    }
-    for (auto it = list.begin(); it != list.end(); ++it)
-      if (it != old)
-        price(*it);
-    if (old != list.end())
-      std::rotate(menu.actions.begin() + start,
-                  menu.actions.begin() + start + 1,
-                  menu.actions.begin() + start + (old - list.begin()) + 1);
+    for (auto &plan : cache.coarse)
+      ++found[size_t(plan.arc)];
   } else {
     auto trials = menu.trials, unsearched = menu.unsearched;
     auto nstyles = int(Style::Pitch) + 1;
@@ -633,16 +738,49 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     cache.trials = menu.trials - trials;
     cache.unsearched = menu.unsearched - unsearched;
   }
+  if (!cache.coarse.empty()) {
+    prepare(aim);
+    batch(cache.coarse.data(), cache.coarse.size());
+    if (!same) {
+      for (size_t j = 0; j < cache.coarse.size(); j++)
+        price(cache.coarse[j], pool.passages[j]);
+    } else {
+      // Reprice the incumbent first, then restore canonical order before
+      // refinement, tie resolution and rating draws.
+      auto &list = cache.coarse;
+      auto old = list.end();
+      if (pool.best)
+        old = std::find_if(list.begin(), list.end(), [&](auto &o) {
+          return pool.best->partner == name && pool.best->variant == o.variant;
+        });
+      if (old != list.end()) {
+        price(*old, pool.passages[old - list.begin()]);
+        pool.stats->warm++;
+      }
+      for (auto it = list.begin(); it != list.end(); ++it)
+        if (it != old)
+          price(*it, pool.passages[it - list.begin()]);
+      if (old != list.end())
+        std::rotate(menu.actions.begin() + start,
+                    menu.actions.begin() + start + 1,
+                    menu.actions.begin() + start + (old - list.begin()) + 1);
+    }
+  }
   for (auto arc : {Arc::Direct, Arc::High, Arc::Bounce})
     if (!found[size_t(arc)])
       fail(name, arc, "no convergence on sampled arc");
   if (start == menu.actions.size())
     return;
-  auto winner = [&]() {
-    return *std::max_element(
-        menu.actions.begin() + start, menu.actions.end(),
-        [](auto &x, auto &y) { return x.score.value < y.score.value; });
+  // Previous targets can only bound the current refinement when
+  // they represent this same family and partner. Cache the bound once.
+  double prior = pool.partner_best;
+  size_t winner = start;
+  auto consider = [&](size_t first) {
+    for (size_t j = first; j < menu.actions.size(); j++)
+      if (menu.actions[j].score.value > menu.actions[winner].score.value)
+        winner = j;
   };
+  consider(start + 1);
   double upper = t ? l.best : l.c.carry_points;
   if (!t) {
     // Bound all speed refinements at a fixed aperture by a perfect goal
@@ -659,24 +797,43 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
   }
   double step = 1. / 2;
   for (int i = 0; i < int(l.c.refine_steps); i++) {
-    auto best = winner();
+    const auto &best = menu.actions[winner];
     // Bound refinements by the envelope of all terminal values.
-    auto incumbent = best.score.value;
-    for (auto &o : menu.actions)
-      if (o.family == best.family && o.partner == name)
-        incumbent = std::max(incumbent, o.score.value);
+    auto incumbent = std::max(prior, best.score.value);
     if (incumbent >= upper) {
       menu.bounded++;
       break;
     }
     step /= 2;
+    added = 0;
     for (int sign : {-1, 1}) {
       variant = key + stride - 1 - 2 * i - int(sign > 0);
       test(best.request, best.arc, best.flight * (1 + sign * step), true);
     }
+    if (added) {
+      auto first = menu.actions.size();
+      // Both bounce refinements replace their trial span with ground +
+      // leg before solving. For positive spans the same request therefore
+      // gives identical motor inputs and outcomes. Keep both variants,
+      // sample counts and independent noise slots, sharing only the price.
+      if (!l.exact && added == 2 && best.arc == Arc::Bounce) {
+        batch(refinements.data(), 1);
+        price(refinements.front(), pool.passages.front());
+        menu.actions.push_back(menu.actions.back());
+        menu.actions.back().variant = refinements.back().variant;
+      } else {
+        batch(refinements.data(), added);
+        for (size_t j = 0; j < added; j++)
+          price(refinements[j], pool.passages[j]);
+      }
+      consider(first);
+    }
   }
+  pool.partner_best = std::max(prior, menu.actions[winner].score.value);
 }
 void Search::passes() {
+  pool.packs.clear();
+  pool.prepared = false;
   if (a.body.pose == Pose::Empty || a.body.prone || a.body.diving ||
       (a.body.left_pinned && a.body.right_pinned)) {
     fail("", Arc::Direct, "no control or arm §2");
@@ -719,6 +876,7 @@ void Search::passes() {
   int key = 0;
   auto stride = int(l.c.fan_count) * int(l.c.fan_count);
   auto visit = [&](const TrackView &t) {
+    pool.partner_best = -std::numeric_limits<double>::infinity();
     key = 0;
     if (!t.active) {
       fail(t.id, Arc::Direct, "unavailable player §9");
@@ -765,6 +923,7 @@ void Search::passes() {
   key = 0;
   if (a.role == "Keeper")
     return;
+  pool.partner_best = -std::numeric_limits<double>::infinity();
   auto radius = l.pitch.goal_radius;
   for (int i = 0; i < int(l.c.aperture_cols); i++) {
     double y = radius * ((2 * i + 1) / l.c.aperture_cols - 1);

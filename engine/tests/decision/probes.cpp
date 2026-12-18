@@ -1,4 +1,4 @@
-#include "../../src/air_math.hpp"
+#include "../../src/menu.hpp"
 #include "fixture.hpp"
 #include <set>
 namespace labs6 {
@@ -808,7 +808,38 @@ void tables(const League &l, const Path &out) {
     log.row(name, v.size(), v[v.size() / 2], v[v.size() * 99 / 100], v.back());
   }
 }
+// Exercise absorption at binary64 rounding boundaries. Neither a small
+// probability by itself nor an unchanged survival term is sufficient.
+void pruning_bounds() {
+  const auto tiny = std::numeric_limits<double>::epsilon() / 8;
+  check(absorbed(tiny, 0, 1, .5, .5, .5), "rounded all contributions");
+  check(!absorbed(tiny, 0, 1, .5, .5, 0), "first catch mass matters");
+  check(!absorbed(tiny, 0, 1, 0, .5, .5), "interception location matters");
+  check(!absorbed(tiny, 0, 1, .5, 0, .5), "first stop matters");
+  check(!absorbed(4 * tiny, 0, .5, .5, .5, .5),
+        "next defender survival matters");
+  check(absorbed(.5, .5, 1, 0, 0, 0), "equal leg cannot win strict tie");
+  Random rng(537);
+  for (int i = 0; i < 32768; ++i) {
+    auto live = rng.random(), stop = rng.random(), held = rng.random(),
+         max = rng.random();
+    auto upper = std::ldexp(rng.random(), -int(rng.choice(128)));
+    double prior = i % 2 ? rng.random() : 0;
+    if (!absorbed(upper, prior, live, max, stop, held))
+      continue;
+    for (double proposal : {upper, upper * rng.random(), 0.}) {
+      auto state = [&](double h) {
+        auto mass = live * h;
+        return std::array{live * (1 - h), stop + mass, held + mass,
+                          double(mass > max)};
+      };
+      check(state(prior) == state(std::max(prior, proposal)),
+            "conservative lane bound");
+    }
+  }
+}
 void probes(Match m, const League &l, const Path &out) {
+  pruning_bounds();
   tables(l, out);
   lab_id = "D1";
   audit(m, l, out);

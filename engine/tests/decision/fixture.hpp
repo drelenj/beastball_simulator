@@ -1,5 +1,6 @@
 #pragma once
 #include "../contact/lab.hpp"
+#include "cx/core.hpp"
 #include "cx/decision.hpp"
 #include <numeric>
 namespace labs6 {
@@ -49,6 +50,72 @@ inline void paired(const Menu &fast, const Menu &ref, int seed, Tick time,
              fast.actions.size(), fast.trials);
 }
 
+// D2 runs outside the timing window. Pin exact field bits in evaluation
+// order, including options which never win and refinements of those options.
+struct MenuWitness {
+  std::string bytes;
+  size_t menus{}, actions{}, signals{};
+  void put(uint64_t word) {
+    for (int i = 0; i < 8; i++) {
+      bytes.push_back(char(word & 255));
+      word >>= 8;
+    }
+  }
+  void real(double x) { put(std::bit_cast<uint64_t>(x)); }
+  void text(std::string_view s) {
+    put(s.size());
+    bytes.append(s);
+  }
+  void option(const Option &o) {
+    put(size_t(o.family));
+    put(o.variant);
+    text(o.partner);
+    text(o.play);
+    put(size_t(o.owner));
+    put(size_t(o.pose));
+    put(size_t(o.move));
+    put(size_t(o.hand));
+    put(size_t(o.arc));
+    put(size_t(o.kind));
+    put(size_t(o.meaning));
+    put(o.controlled);
+    put(o.planned);
+    put(size_t(o.request.style));
+    put(size_t(o.request.mode));
+    put(o.request.left);
+    for (auto x : o.target)
+      real(x);
+    for (auto x : o.request.spin_axis)
+      real(x);
+    for (auto x : o.score.mass)
+      real(x);
+    for (auto x : {o.request.spin_rate, o.request.speed, o.request.azimuth,
+                   o.request.elevation, o.heading, o.effort, o.delay, o.flight,
+                   o.score.value, o.perceived, o.change})
+      real(x);
+  }
+  void record(const Menu &m) {
+    menus++;
+    actions += m.actions.size();
+    signals += m.signals.size();
+    put(m.actions.size());
+    put(m.signals.size());
+    put(m.selected);
+    put(m.trials);
+    put(m.refined);
+    put(m.bounded);
+    put(m.unsearched);
+    text(m.gaze);
+    real(m.gaze_angle);
+    for (const auto &o : m.actions)
+      option(o);
+    for (const auto &o : m.signals)
+      option(o);
+    if (bytes.size() > 1024 * 1024)
+      bytes = sha256(bytes);
+  }
+};
+inline MenuWitness witness;
 inline void boundary(const Menu &a, const Menu &b) {
   for (auto &o : a.actions)
     if (!std::isfinite(o.score.value)) {
@@ -84,6 +151,7 @@ inline void boundary(const Menu &a, const Menu &b) {
                                        0.) -
                        1) < 1e-8,
           "outcomes");
+  witness.record(a);
   ++checks;
 }
 void probes(Match, const League &, const Path &);
