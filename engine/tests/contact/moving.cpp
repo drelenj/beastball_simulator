@@ -35,9 +35,14 @@ void frame_test(Match m) {
   Arena arena(m);
   auto &p = arena.players[0];
   prism::Scene scene(m);
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 9; i++) {
     auto &b = p.a.body;
     b.position[0] += 1;
+    b.velocity[0] += 1;
+    if (i == 6)
+      b.position[2] += 1;
+    if (i == 7)
+      b.velocity[2] += 1;
     if (i == 2)
       b.torso.angle += .2;
     if (i == 3)
@@ -67,9 +72,15 @@ void frame_test(Match m) {
       check(x.from == y.from && x.to == y.to && x.velocity == y.velocity,
             "pose cache");
     }
+    auto all = anatomy(b, arena.law);
     for (size_t j = 0; j < count; j++) {
+      auto &v = all[j];
       auto point = track.restore(i * ms, j);
       auto &c = p.rig[j];
+      check(v.a == c.a && v.b == c.b && v.velocity == c.velocity &&
+                v.radius == c.radius && v.mass == c.mass && v.site == c.site &&
+                v.part == c.part,
+            "level subdivision");
       check(point.a == c.a && point.b == c.b && point.velocity == c.velocity &&
                 point.radius == c.radius,
             "journal reconstruction");

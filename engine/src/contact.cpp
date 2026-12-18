@@ -121,8 +121,23 @@ HeadHistory::HeadHistory(const Law &l, bool compact)
   } else
     path.resize(window / ms + 1);
 }
-void subdivide(Rig &result, const WorldPose &pose, const Law &l) {
+void subdivide(Rig &result, const WorldPose &pose, const Law &l, bool level) {
   size_t index = 0;
+  if (level) {
+    // Translation preserves the split heights, vertical velocities,
+    // anatomical labels, mass and radii. Retain the two rounded adds.
+    partition(l, [&](Part p, Site, double start = 0, double end = 1) {
+      const auto &s = pose.parts[size_t(p)];
+      const auto &d = pose.axes[size_t(p)];
+      auto &out = result[index++];
+      for (size_t k = 0; k < 2; ++k) {
+        out.a[k] = s.from[k] + d[k] * start;
+        out.b[k] = s.from[k] + d[k] * end;
+        out.velocity[k] = s.velocity[k];
+      }
+    });
+    return;
+  }
   auto put = [&](Part p, Site site, double start = 0, double end = 1) {
     const auto &s = pose.parts[size_t(p)];
     const auto &delta = pose.axes[size_t(p)];

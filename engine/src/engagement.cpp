@@ -514,8 +514,8 @@ const GeometryFrame &Arena::prepare(Tick now) {
   for (size_t i = 0; i < players.size(); ++i) {
     auto &p = players[i];
     auto &pose = frame.poses[i];
-    pose.transform(p.a.body, local[i]);
-    subdivide(p.rig, pose, law);
+    bool level = pose.transform(p.a.body, local[i]);
+    subdivide(p.rig, pose, law, level);
   }
   if (profile) {
     auto end = Clock::now();

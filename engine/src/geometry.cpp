@@ -14,7 +14,7 @@ void WorldPose::transform(const Body &b) {
   LocalPose temp;
   transform(b, temp);
 }
-void WorldPose::transform(const Body &b, LocalPose &cache) {
+bool WorldPose::transform(const Body &b, LocalPose &cache) {
   // The cache belongs to this athlete and this output pose. The stored
   // axes and radii are already in the output when only translation changed.
   bool changed = !cache.matches(b);
@@ -108,5 +108,6 @@ void WorldPose::transform(const Body &b, LocalPose &cache) {
   } else
     for (auto &w : parts)
       extend(w);
+  return level;
 }
 } // namespace cx

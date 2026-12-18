@@ -26,7 +26,8 @@ struct WorldPose {
   Bounds bounds;
   double radius{};
   void transform(const Body &);
-  void transform(const Body &, LocalPose &);
+  // True when only horizontal translation and speed may have changed.
+  bool transform(const Body &, LocalPose &);
 };
 struct GeometryFrame {
   Tick time{-1};

@@ -60,7 +60,7 @@ struct Capsule {
 constexpr size_t count = size_t(Part::Count) + 1 + 2 + 2 + 2;
 using Rig = std::array<Capsule, count>;
 Rig anatomy(const Body &, const Law &);
-void subdivide(Rig &, const WorldPose &, const Law &);
+void subdivide(Rig &, const WorldPose &, const Law &, bool level = false);
 struct Gap {
   Vec a, b;
   double squared;
