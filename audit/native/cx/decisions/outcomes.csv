@@ -1,5 +1,5 @@
-call,plays,goals,boundary,tackle,turnover,expired,decisions,passes,shots,handoffs,block_choices,signals
-vertical,14,11,3,0,0,0,5042,2,12,0,94,475
-block,14,9,4,0,0,1,9266,2,12,0,231,543
-free,14,10,2,0,0,2,12733,1,13,0,199,611
-all,42,30,9,0,0,3,27041,5,37,0,524,1629
+call,plays,goals,boundary,tackle,ground,turnover,expired,decisions,passes,shots,handoffs,block_choices,signals
+vertical,14,9,2,0,0,0,3,18341,2,12,0,302,1338
+block,14,8,4,0,0,0,2,14009,2,12,0,377,1126
+free,14,6,4,0,0,0,4,22009,2,12,0,438,1412
+all,42,23,10,0,0,0,9,54359,6,36,0,1117,3876

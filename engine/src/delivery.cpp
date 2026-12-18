@@ -346,6 +346,39 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                               deviation * (from + time) / o.flight);
         double q = silhouette(l, distance(ball.p, body), ball.p[2] - body[2],
                               op.build[0], op.build[1], radius, sd, z);
+        // The same arrival that brings hands into the lane can also put
+        // the trunk across it. Previously the residual body forecast
+        // extrapolated the pre-release velocity even for a planned Meet.
+        // As for hand contact, take the best reachable point per opponent,
+        // then price the silhouette conditional on reaching that point.
+        double span = from + time;
+        double response = span - (l.c.sense_ms + l.c.response_ms) * ms / second;
+        if (!op.own && op.active && response > 0) {
+          auto origin = add(op.run.pos, scale(op.run.velocity, age - response));
+          double margin = travel(op.run, sub(ball.p, origin), response) -
+                          distance(ball.p, origin);
+          double uncertainty =
+              quadrature(op.variance, quadrature(op.run.uncertainty * age,
+                                                 grow * age * age / 2));
+          double arrive = probability(margin, uncertainty);
+          if (arrive > q) {
+            // Project launch errors onto the crossing plane. An error
+            // along the path changes passage time, not lateral position.
+            auto normal = axis(ball.v);
+            auto across = Vec{-normal[1], normal[0], 0};
+            double along = dot(normal, ball.v);
+            double sy2 = 0, sz2 = square(l.c.reach_error * op.build[0]);
+            for (auto dx : errors(span)) {
+              sy2 += square(dot(dx, across));
+              sz2 += square(dx[2] -
+                            (along ? ball.v[2] * dot(dx, normal) / along : 0));
+            }
+            double conditional =
+                silhouette(l, 0, ball.p[2] - body[2], op.build[0], op.build[1],
+                           radius, std::sqrt(sy2), std::sqrt(sz2));
+            q = std::max(q, arrive * conditional);
+          }
+        }
         if (q > hazard) {
           hazard = q;
           at = ball.p;
