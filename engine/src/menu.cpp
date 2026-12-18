@@ -1006,6 +1006,10 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                ? now + std::llround(m.choice.takeoff * second)
                : -1;
   action = m.choice;
+  aim=action.target;
+  meeting=now+std::llround(action.flight*second);
+  last_sample=-1;
+  sighted=action.contest!=Action::Leave;
   due = now + std::llround(action.delay * second);
   auto &a = player.a;
   if (action.family == Family::Exchange)

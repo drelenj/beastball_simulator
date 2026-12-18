@@ -17,6 +17,7 @@ void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
+void keeper_lab(const Match &, const League &, const Path &);
 struct Stats {
   Live live;
   Recorder observer;
@@ -412,6 +413,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         continue;
       if (time < a.body.thaw || p.d.grounded)
         continue;
+      if (b.action.contest != Action::Leave) {
+        auto twin = static_cast<const Motor &>(b);
+        b.track(core.view(m, m.roster[i]), l, time);
+        twin.track(core.view(hidden, m.roster[i]), l, time);
+        check(b.aim == twin.aim, "D2 hand aim");
+      }
       b.execute(p, time, l, b.k);
       if (!motor || motor->actor != a.id ||
           motor->request.mode != ThrowMode::Planted) {
@@ -700,6 +707,11 @@ int main(int argc, char **argv) {
     pairs = std::make_unique<CSV>(out / "pairs.csv",
                                   "lab,seed,instant,actor,actions,same,missing,"
                                   "gap,exact,fast,n_ref,n_fast,trials");
+  }
+  if (argc < 5 || Id(argv[4]) == "k1") {
+    keeper_lab(m, league, out);
+    if (argc >= 5)
+      return 0;
   }
   if (argc < 5 || Id(argv[4]) == "test") {
     probes(m, league, out);

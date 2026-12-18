@@ -485,6 +485,10 @@ struct Motor {
   Bow bow{};
   bool arms_set{};
   Tick launch{-1}, hands_since{}, engage{};
+  Tick meeting{}, last_sample{-1};
+  Vec aim{};
+  bool sighted{};
+  void track(const prism::AthleteView &,const League &,Tick);
   void execute(contact::Player &, Tick, const League &, const Limits &);
   air::Attempt attempt(const Body &) const;
   void accept(const Menu &, contact::Player &, Tick, const League &, Cycle &);
