@@ -186,7 +186,8 @@ The other team takes the ball by scrimmage at the spot, or at its own 40 m line 
 - **Headsets.** Every player, the Keeper and the Archer included, wears a radio headset. Each team's coach can speak to all of his players at once.
 - **Snap Clock.** At every scrimmage (after tackles, scores, turnovers and at period starts) the Snap Clock runs 25 s from the whistle that ended the previous play. The snap must come before it expires; expiry is delay of game (a warning, then a minor). A timeout pauses it; after a timeout it restarts at 25 s. Toss-ins have no Snap Clock and no radio (section 6.5 timings).
 - **Radio window.** The radio is live from the whistle until 10 s are left on the Snap Clock (the cutoff), and during timeouts. It is never live while the ball is live. In the window the coach calls the play, makes tactical adjustments and may preload several plays for his players to choose between; every call and adjustment takes time to get across, so what fits in the window is limited.
-- **Hurry-up.** The offence may declare a hurry-up at any time during the Snap Clock. From that moment there is no radio for either team, and the offence may snap as soon as the ball is set and its formation is legal. Without a hurry-up, the snap comes after the radio cutoff, in the last 10 s of the Snap Clock.
+- **Hurry-up.** The offence may declare a hurry-up at any time during the Snap Clock. From that moment there is no radio for either team, and the offence may snap as soon as the ball is set and its formation is legal. Without a hurry-up, the snap may come only after the radio cutoff, in the last 10 s of the Snap Clock, so each coach has the full window unless the offence declares (owner, 17 Dec 2026).
+- **Game Clock in the window.** The Game Clock runs during the last 10 s of the Snap Clock (from the cutoff to the snap), except in the last two minutes of a period (section 10.1).
 - **On the field.** After the cutoff (or the hurry-up), adjustments are made only by on-field signals: the snap receiver for the offence, the defence's signal caller for the defence. Opponents can see and hear them.
 - **Snap receiver.** The coach names the receiver for each play (rule 6.3). Which player a coach picks is coaching, not a rule.
 
@@ -285,10 +286,10 @@ A disqualified player cannot return. The team may bring a substitute on once tha
 ### 10.1 The clocks
 | Clock | Length | Runs | Stops | Resets |
 |---|---|---|---|---|
-| Game Clock | 600 s per period; 300 s first overtime | while the ball is live | at every dead ball (score, tackle, out of play, foul, injury, review, timeout, any stoppage) and at the end of the period | at each period |
+| Game Clock | 600 s per period; 300 s first overtime | while the ball is live, and also during the last 10 s of each Snap Clock (after the radio cutoff), except in the last two minutes of a period | at every dead ball (score, tackle, out of play, foul, injury, review, timeout, any stoppage) apart from that 10 s run, and at the end of the period | at each period |
 | Drive Clock | 30 s per possession | while the ball is live and a team has possession (including passive possession: a pass in flight or a loose ball) | at every dead ball and every timeout | fresh 30 s after a score, a turnover or a period start; carries over, without reset, through tackles, fouls and toss-ins; expiry is a turnover |
 | Snap Clock | 25 s at each scrimmage | from the whistle ending the previous play until the snap | paused by a timeout | restarts at 25 s after a timeout; expiry is delay of game |
-Every clock restarts on the live ball: the release of a toss-in or the snap of a scrimmage (owner, 17 Dec 2026: the Drive Clock counts live play only).
+Every clock restarts on the live ball: the release of a toss-in or the snap of a scrimmage (owner, 17 Dec 2026: the Drive Clock counts live play only). The Game Clock's run in the last 10 s of a Snap Clock begins at the radio cutoff and ends at the snap; a hurry-up snap before the cutoff therefore saves that time, and in the last two minutes of a period the Game Clock stays stopped until the snap (owner, 17 Dec 2026). The Drive Clock never runs at a dead ball.
 
 ### 10.2 Breaks
 | Break | Length |
