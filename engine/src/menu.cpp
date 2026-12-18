@@ -44,6 +44,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
   menu.hurry = false;
   menu.choice = {};
   menu.gaze.clear();
+  menu.finish.reset();
   menu.trials = menu.refined = menu.bounded = menu.unsearched = menu.selected =
       0;
   a.id = f.id;
@@ -54,15 +55,28 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
   if (f.windup_locked)
     return;
   bool defending = v.team != v.clocks.offence;
+  const auto &roster = v.public_state.personnel;
+  auto next = roster.begin();
+  const bool ordered =
+      !f.control && std::is_sorted(next, roster.end(), [](auto &x, auto &y) {
+        return x.id < y.id;
+      });
   for (auto &[id, m] : v.memory.tracks) {
     auto &k = v.others.at(id);
     bool active = true, keeper = false;
-    for (auto &s : v.public_state.personnel)
+    if (ordered)
+      while (next != roster.end() && next->id < id)
+        ++next;
+    for (auto it = next; it != roster.end(); ++it) {
+      auto &s = *it;
       if (id == s.id) {
         active = s.on_field && !s.frozen && !s.excluded && s.role != "Archer";
         keeper = s.role == "Keeper";
         break;
       }
+      if (ordered)
+        break;
+    }
     auto b = k.build;
     if (b[0] <= 0)
       b = {l.c.avg_height, l.c.avg_reach, l.c.avg_mass};
@@ -761,6 +775,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       top = i;
   }
   if (auto i = lead[size_t(Family::Finish)]) {
+    m.finish = i;
     auto &technique = m.actions[*i];
     auto commit = error((size_t(Family::Commit) + 1) * 2 * 2, parent);
     technique.perceived = technique.score.value + commit +
@@ -861,19 +876,65 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   best = -std::numeric_limits<double>::infinity();
   m.gaze_angle = b.gaze.angle;
 
-  for (auto &x : points) {
-    double value = error(3 + 2 * 2 * symbol(x.key), parent) -
-                   league.baseline * std::abs(rad(x.yaw - b.gaze.angle)) /
-                       (limits.gaze * league.c.drive_s);
-    for (auto &y : points) {
+  // Each gaze key occurs once. Evaluate adjacent independent polar
+  // draws together. Keep the scalar path for repeated calls at one instant.
+  constexpr size_t lanes = 2 * 2;
+  auto now = v.clocks.now;
+  double width =
+      league.c.quality * (1 - v.self.ratings.value[size_t(parent)].value_or(1));
+  Tick previous = -2;
+  double rho = 0, innovation = 0;
+  for (size_t i = 0; i < points.size();) {
+    if (!f.control && !league.exact && i + lanes <= points.size()) {
+      std::array<Noise::Error *, lanes> group;
+      bool fresh = true;
+      for (size_t j = 0; j < lanes; j++) {
+        group[j] = &noise.sample(3 + 2 * 2 * symbol(points[i + j].key));
+        fresh &= group[j]->at != now;
+      }
+      if (fresh) {
+        auto samples = normals<lanes>(quality);
+        for (size_t j = 0; j < lanes; j++) {
+          auto &e = *group[j];
+          if (previous != e.at) {
+            previous = e.at;
+            rho = e.at < 0 ? 0
+                           : exponential(-double(now - e.at) /
+                                         (league.c.persistence * dt));
+            innovation = std::sqrt(std::max(0., 1 - rho * rho));
+          }
+          e.z = rho * e.z + innovation * samples[j];
+          e.at = now;
+          points[i + j].value = e.z * width;
+        }
+        i += lanes;
+        continue;
+      }
+    }
+    auto &x = points[i++];
+    x.value = error(3 + 2 * 2 * symbol(x.key), parent);
+  }
+  for (auto &x : points)
+    x.value -= league.baseline * std::abs(rad(x.yaw - b.gaze.angle)) /
+               (limits.gaze * league.c.drive_s);
+  // Both directions use the same cone separation. Traverse upper triangle
+  // so that every row still adds contributions in original track order.
+  for (size_t i = 0; i < points.size(); ++i) {
+    auto &x = points[i];
+    x.value += x.worth;
+    for (size_t j = i + 1; j < points.size(); ++j) {
+      auto &y = points[j];
       double delta = std::abs(y.yaw - x.yaw);
       if (delta > std::numbers::pi)
         delta = 2 * std::numbers::pi - delta;
-      if (delta <= cone)
-        value += y.worth / (1 + league.c.edge * square(delta / cone));
+      if (delta <= cone) {
+        double d = 1 + league.c.edge * square(delta / cone);
+        x.value += y.worth / d;
+        y.value += x.worth / d;
+      }
     }
-    if (value > best) {
-      best = value;
+    if (x.value > best) {
+      best = x.value;
       m.gaze = x.key;
       m.gaze_angle = x.yaw;
     }

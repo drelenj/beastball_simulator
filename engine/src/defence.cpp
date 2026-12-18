@@ -300,7 +300,8 @@ void learn_signals(const prism::AthleteView &v, prism::MessageBoard &board,
     auto &w = board.heard[next];
     if (w.team == v.team)
       continue;
-    auto it = std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto&t){return t.first==w.sender;});
+    auto it = std::find_if(v.memory.tracks.begin(), v.memory.tracks.end(),
+                           [&](auto &t) { return t.first == w.sender; });
     if (it == v.memory.tracks.end() || it->second.captured <= w.arrival ||
         !v.memory.ball) {
       if (v.clocks.now - w.arrival <= l.c.clocks(v.self.ratings).cadence)

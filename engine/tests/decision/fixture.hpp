@@ -154,7 +154,7 @@ inline void boundary(const Menu &a, const Menu &b) {
         "D2 search");
   check(a.gaze == b.gaze && a.gaze_angle == b.gaze_angle &&
             a.hurry == b.hurry && a.selected == b.selected &&
-            a.send.has_value() == b.send.has_value() &&
+            a.finish == b.finish && a.send.has_value() == b.send.has_value() &&
             std::equal(a.actions.begin(), a.actions.end(), b.actions.begin(),
                        b.actions.end(), equal) &&
             std::equal(a.signals.begin(), a.signals.end(), b.signals.begin(),

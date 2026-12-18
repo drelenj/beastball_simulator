@@ -157,6 +157,13 @@ def summarize(path):
     assert len(rows('quality'))==7
     assert any(int(r['spin']) for r in rows('boundary'))
     assert any(int(r['high']) for r in rows('boundary'))
+    claims = rows('claims')
+    assert sum(int(row['claimed_pursuit']) - int(row['silent_pursuit'])
+               for row in claims) < 0, 'duplicate pursuit rate'
+    risk = rows('risk')
+    def conditional(sd):
+        return sum(int(row['hits_if_committed']) for row in risk if float(row['sd']) == sd)
+    assert conditional(.5) < conditional(.01), 'conditional strike rate'
     # Use round-trip representations of numbers so different C runtime
     # exponent padding does not affect the digest.
     def canonical(field):
@@ -174,7 +181,7 @@ def summarize(path):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','specialists','roles','heads']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

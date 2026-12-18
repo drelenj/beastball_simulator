@@ -127,6 +127,8 @@ struct Menu {
   std::vector<Rejection> failures;
   size_t trials{}, refined{}, bounded{}, unsearched{};
   size_t selected{};
+  std::optional<size_t>
+      finish; // conditional technique before the Defending comparison
   Option choice{};
   Id gaze;
   double gaze_angle{};

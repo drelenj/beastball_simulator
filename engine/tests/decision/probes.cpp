@@ -856,6 +856,36 @@ static void defending(Scene &s) {
   s.ref.game = 600 * second;
 }
 static void defence_lab(Match &m, const League &l, const Path &out) {
+  // Vary uncertainty with identical motion, priors and draws. This
+  // compares selected techniques as well as their foul prices.
+  CSV sweep(out / "risk.csv",
+            "velocity,sd,n,high_strikes,p_flagrant,hits_if_committed");
+  for (double velocity : {-16., -8., -4., 0., 4., 8., 16.})
+    for (double sd : {.01, .1, .5}) {
+      Scene s(m, l);
+      defending(s);
+      s.f.engaged = true;
+      s.track("B:1", {41, 50, 0}, {velocity, 0, 0}, sd);
+      s.mem.ball->position = {41, 50, 1};
+      s.mem.ball->velocity = {velocity, 0, 0};
+      s.a.ratings.set(Rating::Defending, .7);
+      s.a.ratings.set(Rating::Takedown, .7);
+      int hits = 0, conditional = 0;
+      double risk = 0;
+      for (int seed = 1; seed <= 64; seed++) {
+        auto menu = s.pick(seed);
+        hits += menu.choice.hand == contact::Act::Hit;
+        conditional +=
+            menu.actions.at(menu.finish.value()).hand == contact::Act::Hit;
+        for (auto &o : menu.actions)
+          if (o.hand == contact::Act::Hit)
+            risk = std::max(risk, o.score.mass[size_t(Result::Flagrant)]);
+      }
+      sweep.row(velocity, sd, 64, hits, risk, conditional);
+      sweep.out.flush();
+    }
+  CSV claims(out / "claims.csv",
+             "side,others,rating,n,silent_pursuit,claimed_pursuit");
   CSV table(out / "defence.csv", "side,others,comm,options,chase,zone,claim,"
                                  "choice,head_risk,wrap_risk,strips,sheds");
   for (int side : {-1, 1})
@@ -915,6 +945,17 @@ static void defence_lab(Match &m, const League &l, const Path &out) {
         table.row(side, n, comm, menu.actions.size(), chase.score.value,
                   zone.score.value, menu.send ? int(menu.send->meaning) : -1,
                   int(menu.choice.family), high, low, strips, sheds);
+      }
+      for (double r : {.4, .7, .9, .99, 1.}) {
+        s.a.ratings.set(Rating::Defending, r);
+        s.a.ratings.set(Rating::ZoneCoverage, r);
+        int count[2]{};
+        for (int seed = 1; seed <= 256; seed++)
+          for (int enabled : {0, 1}) {
+            s.f.silent = !enabled;
+            count[enabled] += s.pick(seed).choice.family == Family::Chase;
+          }
+        claims.row(side, n, r, 256, count[0], count[1]);
       }
     }
 }
@@ -1015,6 +1056,17 @@ static void special_lab(Match &m, const League &l, const Path &out) {
   for (auto &o : distribution.actions)
     check(o.family != Family::Shot, "Keeper distribution");
   row("distribute", 0, 0, distribution.choice);
+  keeper.a.body.position = {20.1, 50, 0};
+  keeper.track("A:back", {5, 50, 0});
+  auto outside = keeper.pick();
+  for (auto &o : outside.actions) {
+    if (o.family == Family::Pass || o.family == Family::Exchange)
+      check(o.partner != "A:back", "Keeper illegal return");
+    if (o.family == Family::Carry || o.family == Family::Duel)
+      check(distance(o.target, {0, 50, 0}) > l.pitch.zone_radius,
+            "Keeper carry back");
+  }
+  row("outside", 0, 0, outside.choice);
   Scene s(m, l);
   defending(s);
   s.f.role = s.a.role = "Archer";
@@ -1033,7 +1085,21 @@ static void special_lab(Match &m, const League &l, const Path &out) {
   s.pub.budget[0] = {5, 5};
   auto draw = s.pick();
   find_action(draw, Family::Draw);
-  s.f.bow = {0, s.ref.now + second, 0, "B:1", true};
+  // Exercise the actual motor rather than assuming immediate readiness.
+  contact::Player archer{};
+  archer.a = s.a;
+  Motor motor;
+  Cycle cycle(23);
+  draw.choice = find_action(draw, Family::Draw, "B:1");
+  motor.accept(draw, archer, s.ref.now, l, cycle);
+  s.f.bow = motor.bow;
+  s.ref.now = s.f.bow.aimed - 1;
+  auto drawing = s.pick();
+  find_action(drawing, Family::Aim, "B:1");
+  for (auto &o : drawing.actions)
+    check(o.family != Family::ShootArrow, "premature arrow");
+  row("aim", 0, 0, find_action(drawing, Family::Aim, "B:1"));
+  s.ref.now = s.f.bow.aimed;
   double scarce = 0;
   for (int arrows : {1, 5}) {
     s.pub.budget[0].arrows = arrows;

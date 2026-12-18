@@ -58,7 +58,7 @@ struct TrackView {
 };
 struct Look {
   Id key;
-  double yaw, worth;
+  double yaw, worth, value{};
 };
 // The lane price is the largest leg probability. The transverse and
 // handling factors lie in [0,1], so 'upper' bounds every possible update.
