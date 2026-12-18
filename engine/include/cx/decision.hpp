@@ -357,7 +357,13 @@ struct BallCache {
   std::array<Entry, std::numeric_limits<double>::digits> data{};
   size_t cursor{};
 };
+// Private estimate made only from successive delivered ball sightings.
+struct FlightRead {
+  std::optional<prism::Motion> latest;
+  void observe(const prism::AthleteView &, const League &);
+};
 struct Predictor {
+  FlightRead flight;
   struct Horizon {
     Racer athlete{};
     Vec anchor{}, ball{}, future{}, mark{};
@@ -489,7 +495,7 @@ struct Motor {
   Tick meeting{}, last_sample{-1};
   Vec aim{};
   bool sighted{};
-  void track(const prism::AthleteView &,const League &,Tick);
+  void track(const prism::AthleteView &,const League &,Tick,const FlightRead * = nullptr);
   void execute(contact::Player &, Tick, const League &, const Limits &);
   air::Attempt attempt(const Body &) const;
   void accept(const Menu &, contact::Player &, Tick, const League &, Cycle &);

@@ -104,8 +104,8 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
       motor.accept(*next, u, t, l, rng);
     }
     auto copy = motor;
-    motor.track(view, l, t);
-    copy.track(shadow, l, t);
+    motor.track(view, l, t, &agent.predictor.flight);
+    copy.track(shadow, l, t, &twin.predictor.flight);
     check(copy.aim == motor.aim, "K1 tracking");
     motor.execute(u, t, l, limits);
     contact::locomote(l.law, u, limits, motor.command);

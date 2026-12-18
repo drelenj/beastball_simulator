@@ -1,8 +1,45 @@
 #include "cx/core.hpp"
 #include "menu.hpp"
 namespace cx::decision {
+void FlightRead::observe(const prism::AthleteView &v, const League &l) {
+  auto &sample = v.memory.ball;
+  if (!sample) {
+    latest.reset();
+    return;
+  }
+  if (latest && latest->captured == sample->captured)
+    return;
+  auto past = latest;
+  latest = sample;
+  if (!past ||
+      sample->captured - past->captured != l.c.clocks(v.self.ratings).sense ||
+      sample->updated <= past->updated)
+    return;
+  // Propagate to the sample epoch, never the delivery instant. Do not
+  // difference positions for velocity. An innovation beyond the joint
+  // variance goes into process variance (e.g. a release or a deflection).
+  double dt = secs(sample->updated - past->updated);
+  auto x = past->position;
+  x[2] = std::max(x[2], l.flight.material.diameter / 2);
+  State prior = l.table.advance({x, past->velocity, past->spin}, dt);
+  auto combine = [](double &z, double &r, double mean, double var) {
+    if (r <= 0 || var <= 0)
+      return;
+    double residual = z - mean;
+    double total = std::max(r + var, square(residual));
+    z -= r / total * residual;
+    r *= 1 - r / total;
+  };
+  for (size_t i = 0; i < 3; i++) {
+    combine(latest->position[i], latest->variance[i], prior.p[i],
+            past->variance[i] + square(dt) * past->velocity_variance[i]);
+    combine(latest->velocity[i], latest->velocity_variance[i], prior.v[i],
+            past->velocity_variance[i]);
+  }
+}
 void Search::contest() {
-  auto m = *v.memory.ball;
+  auto m = prediction.flight.latest.value_or(*v.memory.ball);
+  ball = m.position;
   // Perception and decision clocks have independent phases. A newly
   // delivered sample can still be at capture time on an event wake-up.
   const double lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
@@ -493,10 +530,14 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
 // Fine control of an already chosen reach. The latest delivered sample
 // replaces an obsolete hand point, subject to the same reflex deadline.
 // No new action, body translation or hidden ball data in this controller.
-void Motor::track(const prism::AthleteView &v, const League &l, Tick now) {
+void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
+                  const FlightRead *read) {
   if (action.contest == Action::Leave || !v.memory.ball || now > meeting)
     return;
-  auto &m = *v.memory.ball;
+  auto &m =
+      read && read->latest && read->latest->captured == v.memory.ball->captured
+          ? *read->latest
+          : *v.memory.ball;
   if (action.meaning == Meaning::Pass) {
     if (m.captured <= v.clocks.now - (now - hands_since))
       return;

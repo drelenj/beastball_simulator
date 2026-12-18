@@ -449,8 +449,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         continue;
       if (b.action.contest != Action::Leave) {
         auto twin = static_cast<const Motor &>(b);
-        b.track(core.view(m, m.roster[i]), l, time);
-        twin.track(core.view(hidden, m.roster[i]), l, time);
+        b.track(core.view(m, m.roster[i]), l, time, &b.main.predictor.flight);
+        twin.track(core.view(hidden, m.roster[i]), l, time,
+                   &b.twin.predictor.flight);
         check(b.aim == twin.aim, "D2 hand aim");
       }
       b.execute(p, time, l, b.k);

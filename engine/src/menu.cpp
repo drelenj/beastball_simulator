@@ -1069,6 +1069,7 @@ Menu Policy::decide(const AthleteView &v, const Facts &f) {
   return build(v, f);
 }
 const Menu &Policy::build(const AthleteView &v, const Facts &f) {
+  predictor.flight.observe(v,league);
   if (f.id != identity.id)
     throw std::invalid_argument("decision identity");
   ReferenceScope mode(league.exact);
@@ -1152,6 +1153,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   return s.menu;
 }
 const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
+  predictor.flight.observe(v,league);
   ReferenceScope mode(league.exact);
   if (!clock.due(v, f, league.c.clocks(v.self.ratings))) {
     // There can be several fresh tracks between two decisions.
