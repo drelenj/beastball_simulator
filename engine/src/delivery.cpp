@@ -87,6 +87,14 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
     LaneLaw grip{1, set ? secure(1) : 0, set ? 0 : secure(l.c.unset_share)};
     return std::pair(hit, grip.secure({1, double(set)}));
   };
+  auto acceleration = [&](Vec v) {
+    auto dv = scale(v, -l.flight.material.drag * norm(v));
+    dv[2] -= l.flight.gravity;
+    return dv;
+  };
+  std::array<Vec, 2> initial = {acceleration(d.world),
+                                hits.empty() ? Vec{}
+                                             : acceleration(hits[0].after.v)};
   double secured = 0;
   Vec lost = end.p;
   double weight = 0;
@@ -105,7 +113,16 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
                                   dot(delta, delta))
                        : 0;
         auto span = f * (until - from);
-        auto sample = l.flight.free(start, span);
+        // Flight::free uses the same first derivative for every observer
+        // on a leg. Share it across the threat projections.
+        auto sample = start;
+        if (l.exact || l.flight.magnus || i >= initial.size())
+          sample = l.flight.free(start, span);
+        else {
+          auto mid = add(start.v, scale(initial[i], span / 2));
+          sample.p = add(start.p, scale(mid, span));
+          sample.v = add(start.v, scale(acceleration(mid), span));
+        }
         auto point = sample.p;
         double at = elapsed + from + span;
         // A defender cannot respond to the direction of the throw
@@ -117,35 +134,42 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         double sd = quadrature(op.variance, quadrature(op.run.uncertainty * at,
                                                        grow * at * at / 2));
         double reach = op.reach + travel(op.run, sub(point, origin), response);
-        auto jump = op.jump;
-        auto lift = std::min(response, std::sqrt(2 * jump / l.flight.gravity));
-        double vertical =
-            op.build[1] + lift * (std::sqrt(2 * jump * l.flight.gravity) -
-                                  l.flight.gravity * lift / 2);
-        // Lower as well as upper reach matters for a dipping bounce.
-        double low = op.build[1] - 2 * op.reach;
-        // At the floor itself height is fixed. Else use transverse
-        // uncertainty at the plane through this point, not speed error
-        // along the trajectory.
-        double z_var = square(l.c.reach_error * op.build[1]);
-        if (!(i && f == 0) && !(i < hits.size() && f == 1)) {
-          auto normal = axis(sample.v);
-          auto along = dot(sample.v, normal);
-          for (auto dx : errors(from + span))
-            z_var += square(
-                dx[2] - (along ? sample.v[2] * dot(dx, normal) / along : 0));
-        }
-        double height_sd = std::sqrt(z_var);
-        auto chance = probability(reach - distance(point, origin), sd) *
-                      fraction(probability(vertical - point[2], height_sd) +
-                               probability(point[2] - low, height_sd) - 1);
-        if (chance > hazard) {
-          auto [touch, success] = capture(sample, from + span, op);
-          chance *= touch;
+        // The height factor is in [0,1]. A smaller horizontal probability
+        // cannot increase this defender's maximum across legs.
+        double horizontal_chance =
+            probability(reach - distance(point, origin), sd);
+        if (horizontal_chance > hazard) {
+          auto jump = op.jump;
+          auto lift =
+              std::min(response, std::sqrt(2 * jump / l.flight.gravity));
+          double vertical =
+              op.build[1] + lift * (std::sqrt(2 * jump * l.flight.gravity) -
+                                    l.flight.gravity * lift / 2);
+          // Lower as well as upper reach matters for a dipping bounce.
+          double low = op.build[1] - 2 * op.reach;
+          // At the floor itself height is fixed. Else use transverse
+          // uncertainty at the plane through this point, not speed error
+          // along the trajectory.
+          double z_var = square(l.c.reach_error * op.build[1]);
+          if (!(i && f == 0) && !(i < hits.size() && f == 1)) {
+            auto normal = axis(sample.v);
+            auto along = dot(sample.v, normal);
+            for (auto dx : errors(from + span))
+              z_var += square(
+                  dx[2] - (along ? sample.v[2] * dot(dx, normal) / along : 0));
+          }
+          double height_sd = std::sqrt(z_var);
+          auto chance = horizontal_chance *
+                        fraction(probability(vertical - point[2], height_sd) +
+                                 probability(point[2] - low, height_sd) - 1);
           if (chance > hazard) {
-            grip = success;
-            hazard = chance;
-            position = point;
+            auto [touch, success] = capture(sample, from + span, op);
+            chance *= touch;
+            if (chance > hazard) {
+              grip = success;
+              hazard = chance;
+              position = point;
+            }
           }
         }
         if (i < hits.size()) {
@@ -165,10 +189,11 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
       }
       survival *= 1 - hazard;
       auto diff = sub(target, op.run.pos);
-      near = std::max(
-          near, probability(op.reach + travel(op.run, diff, total + cadence) -
-                                distance(target, op.run.pos),
-                            op.projected.sd));
+      if (near < 1)
+        near = std::max(
+            near, probability(op.reach + travel(op.run, diff, total + cadence) -
+                                  distance(target, op.run.pos),
+                              op.projected.sd));
     }
   auto loose = [&](Vec x) {
     return l.at(x, self.attack, count, clock - total, Phase::Live, Side::Loose,

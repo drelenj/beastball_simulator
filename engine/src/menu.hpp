@@ -152,6 +152,6 @@ struct Search {
                const TrackView *, const std::vector<Impact> &);
   void exchange(const TrackView &);
   void contact_price(Option &, Vec, double, const TrackView *, double);
-  Score foul(const TrackView &, double, double, double);
+  Score foul(const TrackView &, double, double, double, double, double);
 };
 } // namespace cx::decision

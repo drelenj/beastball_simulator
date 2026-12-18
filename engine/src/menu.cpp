@@ -29,7 +29,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
       goal{f.attack > 0 ? l.pitch.length : 0, l.pitch.width / 2, 0},
       home{l.pitch.length - goal[0], goal[1], 0},
       ball(v.memory.ball && !f.control ? v.memory.ball->position : here),
-      timing_self(timing(v.self.ratings, p)),
+      timing_self(l.c.clocks(v.self.ratings)),
       cadence(secs(timing_self.cadence)), window(cadence * l.c.horizon_steps),
       clock(secs(v.clocks.drive)), count(v.public_state.tackles), pool(w),
       people(w.people), menu(w.menu) {
@@ -412,7 +412,7 @@ void Search::exchange(const TrackView &t) {
   menu.actions.push_back(o);
 }
 Score Search::foul(const TrackView &t, double contact, double benefit,
-                   double height) {
+                   double height, double minor, double cost) {
   auto z = t.build[0];
   double spread =
       quadrature(z * l.c.limb_radius * (1 - skill(a.ratings, Rating::Blocking)),
@@ -427,10 +427,10 @@ Score Search::foul(const TrackView &t, double contact, double benefit,
   double major =
       (contact - high - low) * probability(l.law.punch - l.law.step_time,
                                            spread_force * l.law.step_time);
-  auto cost = ep(ball, cadence, 0, Side::Other, Phase::Scrim);
+
   auto missing = l.baseline * l.c.major_s / (l.c.drive_s * l.c.surface_players);
   Score s;
-  s.add(Result::Minor, low, ep(ball, cadence, 1, Side::Own, Phase::Scrim));
+  s.add(Result::Minor, low, minor);
   s.add(Result::Major, major, cost - missing);
   s.add(Result::Flagrant, high, cost - missing, -l.c.flagrant_award);
   s.add(Result::Progress, 1 - low - high - major, benefit);
@@ -443,6 +443,9 @@ void Search::support() {
   auto progress =
       add(ball,
           scale(forward, handler ? travel(handler->run, forward, window) : 0));
+  const auto advanced = ep(progress, window);
+  const auto v50 =
+      l.c.catch_base + l.c.catch_slope * skill(a.ratings, Rating::Catching);
   auto run = [&](Vec x, double effort, bool planned, int n) {
     Option o{};
     o.family = Family::Run;
@@ -456,11 +459,9 @@ void Search::support() {
                                   d->projected.sd)
                     : 1;
     double time = distance(x, ball) / l.c.mean_throw_max;
+    double speed = distance(x, ball) / std::max(window, time);
     double available =
-        free * Handling{p}.probability(
-                   distance(x, ball) / std::max(window, time),
-                   l.c.catch_base +
-                       l.c.catch_slope * skill(a.ratings, Rating::Catching));
+        free * (1 / (1 + exponential((speed - v50) / (l.c.catch_width * v50))));
     double open = mark ? fraction((distance(mark->run.pos, x) -
                                    distance(mark->run.pos, here)) /
                                   (l.pitch.width))
@@ -471,7 +472,7 @@ void Search::support() {
                 legal(x, false) ? ep(x, time + window)
                                 : ep(x, window, 0, Side::Other, Phase::Toss));
     o.score.add(Result::Progress, 1 - available,
-                base + open * (ep(progress, window) - base));
+                base + open * (advanced - base));
     menu.actions.push_back(o);
   };
   auto speed = norm(own.velocity);
@@ -499,11 +500,17 @@ void Search::support() {
     o.target = progress;
     o.effort = 1;
     o.heading = bearing(sub(progress, here));
-    o.score.add(Result::Progress, 1, ep(progress, window));
+    o.score.add(Result::Progress, 1, advanced);
     menu.actions.push_back(o);
   }
   if (self.snap_hold)
     return;
+  const auto gain = advanced - ep(ball, window, 1, Side::Own, Phase::Scrim);
+  const auto minor = ep(ball, cadence, 1, Side::Own, Phase::Scrim);
+  const auto cost = ep(ball, cadence, 0, Side::Other, Phase::Scrim);
+  const auto job = v.own.play.jobs.find(self.id);
+  const auto strength = skill(a.ratings, Rating::Strength);
+  const auto efficiency = l.law.efficiency(a, Rating::Blocking);
   for (auto &t : people)
     if (!t.own && t.active && !t.keeper) {
       auto &race = pool.times.at(&t - people.data());
@@ -512,8 +519,7 @@ void Search::support() {
       else
         ++pool.stats->races;
       auto dt = race.t;
-      auto gain =
-          ep(progress, window) - ep(ball, window, 1, Side::Own, Phase::Scrim);
+
       double timely = probability(
           window - dt,
           t.projected.sd /
@@ -525,11 +531,10 @@ void Search::support() {
       double hand_bearing = bearing(sub(t.projected.pos, here));
       for (Act action : {Act::Block, Act::Rip, Act::Swim, Act::Refit}) {
         bool shed = action == Act::Rip || action == Act::Swim;
-        double applied = std::min((shed ? l.law.shed : l.law.push) *
-                                      skill(a.ratings, Rating::Strength) *
-                                      l.law.efficiency(a, Rating::Blocking),
-                                  l.law.g * l.law.run) *
-                         a.body.mass;
+        double applied =
+            std::min((shed ? l.law.shed : l.law.push) * strength * efficiency,
+                     l.law.g * l.law.run) *
+            a.body.mass;
         double win = probability(applied - l.law.shed * t.grip * t.build[2],
                                  l.law.shed * t.grip_sd * t.build[2]);
         Option o{};
@@ -539,8 +544,7 @@ void Search::support() {
         o.target = t.projected.pos;
         o.effort = 1;
         o.heading = hand_bearing;
-        if (auto job = v.own.play.jobs.find(self.id);
-            job != v.own.play.jobs.end())
+        if (job != v.own.play.jobs.end())
           o.planned = job->second.responsibility == t.id;
         o.target[2] =
             t.build[0] * (action == Act::Swim  ? l.c.shoulder
@@ -552,7 +556,7 @@ void Search::support() {
                                 ? probability(t.reach, handler->projected.sd)
                                 : 1;
         double benefit = base + gain * win * timely * threatened * continuity;
-        o.score = foul(t, timely, benefit, o.target[2]);
+        o.score = foul(t, timely, benefit, o.target[2], minor, cost);
         menu.actions.push_back(o);
       }
     }
@@ -582,7 +586,7 @@ void Search::signals() {
   double gain = 0, leak = 0;
   for (auto &t : people)
     if (t.active) {
-      double chance = prism::audible(distance(t.run.pos, here), p);
+      double chance = l.c.audible(distance(t.run.pos, here));
       double w = chance * fraction(t.projected.sd / (t.reach + t.projected.sd));
       if (t.own)
         gain = std::max(gain, w);
@@ -661,10 +665,11 @@ void Policy::remember(Rejection why) {
     }
   failures.push_back(why);
 }
-void Policy::rank(const AthleteView &v, const Facts &f, Menu &m) {
+void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
+                  const Limits &limits, Tick dt) {
   auto &p = league.p;
   auto &b = v.self.body;
-  auto dt = timing(v.self.ratings, p).cadence;
+
   Rating parent = f.role == "Keeper"           ? Rating::Goalkeeping
                   : f.role == "Archer"         ? Rating::Archery
                   : v.team == v.clocks.offence ? Rating::Playmaking
@@ -722,8 +727,9 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m) {
         auto &prev = m.actions[*current];
         double turn = norm(horizontal(b.velocity));
         double yaw = std::abs(rad(o.heading - b.travel.angle));
-        Limits lim(v.self.ratings, p);
-        double lost = lim.side ? turn * std::abs(sine(yaw)) / lim.side : 0;
+
+        double lost =
+            limits.side ? turn * std::abs(sine(yaw)) / limits.side : 0;
         if (prev.planned)
           lost += secs(dt) * fraction(distance(prev.target, o.target) /
                                       league.pitch.width);
@@ -791,7 +797,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m) {
     add_track(id, t);
   if (v.memory.ball && !f.control)
     add_track("ball", *v.memory.ball);
-  Limits limits(v.self.ratings, p);
+
   double cone =
       deg * (p["cone_base"] +
              p["cone_vision"] * skill(v.self.ratings, Rating::Vision));
@@ -842,12 +848,12 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   }
   for (auto &r : s.menu.failures)
     remember(r);
-  rank(v, f, s.menu);
+  rank(v, f, s.menu, s.limits, s.timing_self.cadence);
   return s.menu;
 }
 const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
   ReferenceScope mode(league.exact);
-  if (!clock.due(v, f, timing(v.self.ratings, league.p))) {
+  if (!clock.due(v, f, league.c.clocks(v.self.ratings))) {
     // There can be several fresh tracks between two decisions.
     for (auto &[id, t] : v.memory.tracks) {
       auto i = predictor.beliefs.find(id);

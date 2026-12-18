@@ -116,6 +116,20 @@ struct Menu {
 };
 // Resolve names once. All searches on a build share immutable numbers.
 struct Parameters {
+  double hearing, hearing_edge, hearing_full, reflex;
+  Timing clocks(const Ratings &r) const {
+    const double factor = 1 + spread * (centre - skill(r, Rating::Reaction));
+    return {ms * std::llround(sense_ms), ms * std::llround(period * factor),
+            ms * std::llround(response_ms * factor),
+            ms * std::llround(reflex * (1 - skill(r, Rating::Reflex)))};
+  }
+  double audible(double distance) const {
+    const double portion = distance / hearing;
+    return portion > 1
+               ? 0
+               : 1 - (1 - hearing_edge) * std::max(0., portion - hearing_full) /
+                         (1 - hearing_full);
+  }
   double time_scale, hand_jitter, jitter_loss, up, down, period, spread,
       persistence, quality, edge;
   double accuracy_deg;
@@ -197,7 +211,9 @@ struct Parameters {
   double unset_share;
   double up_deg;
   Parameters(const Rules &p, const Rules &r)
-      : time_scale(p["lambda_t"]), hand_jitter(p["hand_jitter_s"]),
+      : hearing(p["hearing_m"]), hearing_edge(p["hear_edge"]),
+        hearing_full(p["hear_full"]), reflex(p["reflex_ms"]),
+        time_scale(p["lambda_t"]), hand_jitter(p["hand_jitter_s"]),
         jitter_loss(p["hand_jitter_loss_s"]), up(sine(p["up_deg"] * air::deg)),
         down(sine(p["down_deg"] * air::deg)), period(p["cadence_ms"]),
         spread(p["spread"]), persistence(p["persistence_ticks"]),
@@ -378,7 +394,8 @@ class Policy {
   Cycle rng;
   Noise noise;
   std::optional<Option> plan;
-  void rank(const prism::AthleteView &, const Facts &, Menu &);
+  void rank(const prism::AthleteView &, const Facts &, Menu &, const Limits &,
+            Tick);
 
 public:
   Predictor predictor;
