@@ -1,0 +1,122 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total
+ time   seconds   seconds    calls  ms/call  ms/call  name
+ 11.45      0.26     0.26  4417014     0.00     0.00  cx::prism::Camera::angle(std::array<double, 3ul>) const
+ 10.57      0.50     0.24  2520005     0.00     0.00  cx::contact::HeadHistory::record(long, std::array<cx::contact::Capsule, 17ul> const&)
+ 10.13      0.73     0.23  2138013     0.00     0.00  cx::prism::Scene::clear(std::array<double, 3ul>, std::array<double, 3ul>, unsigned long, unsigned long) const
+  9.25      0.94     0.21  2520016     0.00     0.00  cx::WorldPose::transform(cx::Body const&, cx::LocalPose&)
+  8.37      1.13     0.19 12511873     0.00     0.00  cx::sine(double)
+  8.37      1.32     0.19   567687     0.00     0.00  cx::prism::sample(cx::prism::Camera const&, std::array<double, 3ul>, std::array<double, 3ul>, double, cx::prism::Noise const&, cx::Random&, bool)
+  5.29      1.44     0.12    90005     0.00     0.01  cx::contact::Arena::step(long)
+  4.19      1.54     0.10 28093599     0.00     0.00  cx::Random::next()
+  3.96      1.63     0.09  2520005     0.00     0.00  cx::contact::subdivide(std::array<cx::contact::Capsule, 17ul>&, cx::WorldPose const&, cx::contact::Law const&)
+  3.52      1.71     0.08  2560281     0.00     0.00  cx::air::direction(double, double)
+  3.08      1.78     0.07    40020     0.00     0.01  cx::prism::expose(cx::prism::Frame&, cx::Match const&, cx::prism::Scene const&, unsigned long, long, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, cx::prism::Cue, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::prism::Cue> > > const&, cx::Random&, cx::prism::Camera const&, cx::prism::Noise const&, cx::prism::Rays const&)
+  2.64      1.84     0.06        3    20.00   754.92  cx::contact::tests::moving(cx::Match, std::filesystem::__cxx11::path const&, bool, int)
+  2.20      1.89     0.05  1080540     0.00     0.00  cx::prism::Scene::visible(cx::prism::Camera const&, unsigned long, unsigned long) const
+  1.76      1.93     0.04 14046756     0.00     0.00  cx::Random::random()
+  1.76      1.97     0.04  2520001     0.00     0.00  cx::contact::ground(cx::contact::Player const&)
+  1.76      2.01     0.04  1223481     0.00     0.00  cx::air::Flight::free(cx::air::State, double) const
+  1.76      2.05     0.04    13356     0.00     0.01  cx::prism::Memory::advance(long, bool, cx::air::Flight const&, cx::prism::Retention const&, cx::Random&)
+  1.32      2.08     0.03 21420000     0.00     0.00  cx::contact::meet(cx::contact::Capsule const&, cx::contact::Capsule const&)
+  1.32      2.11     0.03  2340005     0.00     0.00  cx::contact::capture(cx::contact::Law const&, cx::contact::Player const&)
+  1.32      2.14     0.03   533694     0.00     0.00  cx::prism::Rows<cx::prism::Motion>::operator[](std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  1.32      2.17     0.03    39936     0.00     0.00  cx::prism::Memory::receive(cx::prism::Frame const&, cx::prism::Profiles&, cx::Athlete const&, cx::Rules const&, cx::prism::Retention const&, cx::prism::BuildLaw const&, cx::prism::StageCost*)
+  0.88      2.19     0.02  2520005     0.00     0.00  cx::contact::advance_balance(cx::contact::Law const&, cx::contact::Player&, long)
+  0.88      2.21     0.02       85     0.24     0.24  cx::contact::HeadHistory::HeadHistory(cx::contact::Law const&)
+  0.44      2.22     0.01  2520016     0.00     0.00  cx::LocalPose::matches(cx::Body const&) const
+  0.44      2.23     0.01   507570     0.00     0.00  cx::prism::Profiles::see(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::array<double, 3ul>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, cx::Rules const&, cx::prism::BuildLaw const&, cx::prism::Knowledge&)
+  0.44      2.24     0.01    90005     0.00     0.00  cx::contact::Arena::groundings(long)
+  0.44      2.25     0.01    90000     0.00     0.01  cx::prism::Core::step(cx::Match const&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, cx::prism::Cue, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::prism::Cue> > > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > (*)(cx::prism::AthleteView), cx::GeometryFrame const*)
+  0.44      2.26     0.01    40020     0.00     0.01  cx::prism::Rays::project(cx::prism::Scene const&, unsigned long, cx::prism::Camera const&, std::array<double, 3ul>, cx::prism::Noise const&)
+  0.44      2.27     0.01     2520     0.00     0.00  cx::Random::init(std::span<unsigned int const, 18446744073709551615ul>)
+  0.22      2.27     0.01                             cx::Random::setstate(cx::Random::State)
+  0.00      2.27     0.00  2520005     0.00     0.00  cx::contact::HandMotor::advance(long)
+  0.00      2.27     0.00  2520005     0.00     0.00  cx::contact::HandMotor::command(cx::contact::Law const&, cx::Cycle&, cx::Athlete const&, cx::contact::Act, long, std::optional<long>)
+  0.00      2.27     0.00  2520005     0.00     0.00  cx::contact::Player::air() const
+  0.00      2.27     0.00  2351681     0.00     0.00  cx::skill(cx::Ratings const&, cx::Rating)
+  0.00      2.27     0.00   534819     0.00     0.00  cx::prism::Rows<cx::prism::Reading>::operator[](std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00   180015     0.00     0.00  cx::contact::Arena::prepare(long)
+  0.00      2.27     0.00   180000     0.00     0.00  cx::prism::Core::sync(cx::prism::Scene const&)
+  0.00      2.27     0.00   133834     0.00     0.00  void std::deque<cx::prism::Transmission, std::allocator<cx::prism::Transmission> >::_M_push_back_aux<cx::prism::Transmission>(cx::prism::Transmission&&)
+  0.00      2.27     0.00    90000     0.00     0.00  cx::prism::Referee::step()
+  0.00      2.27     0.00    81226     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose()
+  0.00      2.27     0.00    49995     0.00     0.00  cx::contact::HeadHistory::initiated(unsigned long, cx::contact::HeadHistory const&, unsigned long) const
+  0.00      2.27     0.00    40164     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&)
+  0.00      2.27     0.00    36360     0.00     0.00  cx::prism::forecast(cx::prism::Motion const&, long, cx::prism::Knowledge const&, double, cx::Rules const&, cx::prism::Assignment const*)
+  0.00      2.27     0.00    30014     0.00     0.00  cx::prism::Scene::borrow(cx::GeometryFrame const&)
+  0.00      2.27     0.00    30009     0.00     0.00  cx::prism::Scene::bind(cx::Match const&)
+  0.00      2.27     0.00    26712     0.00     0.00  cx::PublicState::~PublicState()
+  0.00      2.27     0.00    13452     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_assign(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00    13356     0.00     0.00  cx::prism::Rows<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >::operator[](std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00    13356     0.00     0.00  cx::prism::stub[abi:cxx11](cx::prism::AthleteView)
+  0.00      2.27     0.00    13356     0.00     0.00  cx::prism::Core::view(cx::Match const&, cx::Athlete const&) const
+  0.00      2.27     0.00    10902     0.00     0.00  cx::prism::predict_ball(cx::prism::Motion const&, double, cx::air::Flight const&)
+  0.00      2.27     0.00    10902     0.00     0.00  cx::air::Flight::advance(cx::air::State, double, std::vector<cx::air::Impact, std::allocator<cx::air::Impact> >*) const
+  0.00      2.27     0.00     2928     0.00     0.00  cx::air::impact(cx::air::Flight const&, cx::air::State, double)
+  0.00      2.27     0.00     2928     0.00     0.00  cx::air::Flight::rebound(cx::air::State) const
+  0.00      2.27     0.00     2520     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > cx::(anonymous namespace)::sha2<unsigned long>(std::basic_string_view<char, std::char_traits<char> >)
+  0.00      2.27     0.00     2520     0.00     0.00  cx::sha512_bytes[abi:cxx11](std::basic_string_view<char, std::char_traits<char> >)
+  0.00      2.27     0.00     2520     0.00     0.00  cx::Cycle::stream(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00     2520     0.00     0.00  cx::Random::Random(std::basic_string_view<char, std::char_traits<char> >)
+  0.00      2.27     0.00     2520     0.00     0.00  std::_Rb_tree<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random>, std::_Select1st<std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random> >, std::less<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::allocator<std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random> > >::_M_get_insert_hint_unique_pos(std::_Rb_tree_const_iterator<std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&)
+  0.00      2.27     0.00     2268     0.00     0.00  cx::prism::Profiles::start(cx::Athlete const&, cx::Athlete const&, cx::Rules const&, cx::Random&)
+  0.00      2.27     0.00     1340     0.00     0.00  std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, double> > std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, double>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, double> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, double> > >::_M_emplace_hint_unique<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, double&>(std::_Rb_tree_const_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, double> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, double&)
+  0.00      2.27     0.00     1092     0.00     0.00  cx::air::(anonymous namespace)::air_control(cx::Rules const&, cx::Athlete const&, bool)
+  0.00      2.27     0.00     1092     0.00     0.00  cx::Limits::Limits(cx::Ratings const&, cx::Rules const&)
+  0.00      2.27     0.00     1092     0.00     0.00  cx::air::Handling::capacity(cx::Athlete const&, cx::air::Hold, bool, bool) const
+  0.00      2.27     0.00     1092     0.00     0.00  cx::air::Throwing::cap(cx::Athlete const&, cx::air::Style) const
+  0.00      2.27     0.00      754     0.00     0.00  frame_dummy
+  0.00      2.27     0.00      406     0.00     0.00  std::_Rb_tree_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::Athlete const*> > std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::Athlete const*>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::Athlete const*> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::Athlete const*> > >::_M_emplace_hint_unique<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, cx::Athlete const*>(std::_Rb_tree_const_iterator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, cx::Athlete const*> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, cx::Athlete const*&&)
+  0.00      2.27     0.00      345     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_append(char const*, unsigned long)
+  0.00      2.27     0.00      255     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::reserve(unsigned long)
+  0.00      2.27     0.00      235     0.00     0.00  std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, double, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, double> > >::at(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const
+  0.00      2.27     0.00      178     0.00     0.00  cx::Athlete::~Athlete()
+  0.00      2.27     0.00      170     0.00     0.00  cx::build_body(cx::Body&, cx::Rules const&)
+  0.00      2.27     0.00      168     0.00     0.00  bool std::operator==<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00      147     0.00     0.00  cx::sha256[abi:cxx11](std::basic_string_view<char, std::char_traits<char> >)
+  0.00      2.27     0.00      104     0.00     0.00  cx::Athlete::Athlete(cx::Athlete const&)
+  0.00      2.27     0.00       87     0.00     0.00  cx::Random::bits(unsigned int)
+  0.00      2.27     0.00       84     0.00     0.00  cx::prism::Noise::Noise(cx::Rules const&, double)
+  0.00      2.27     0.00       84     0.00     0.00  cx::prism::Camera::orient(cx::Body const&)
+  0.00      2.27     0.00       84     0.00     0.00  cx::prism::Camera::Camera(cx::Athlete const&, cx::Rules const&)
+  0.00      2.27     0.00       84     0.00     0.00  cx::prism::Retention::Retention(cx::Athlete const&, cx::Rules const&)
+  0.00      2.27     0.00       84     0.00     0.00  cx::Random::choice(unsigned long)
+  0.00      2.27     0.00       84     0.00     0.00  cx::timing(cx::Ratings const&, cx::Rules const&)
+  0.00      2.27     0.00       84     0.00     0.00  cx::prism::AthleteView::predict(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, long, cx::Rules const&) const
+  0.00      2.27     0.00       39     0.00     0.00  cx::contact::tests::moving(cx::Match, std::filesystem::__cxx11::path const&, bool, int)::{lambda(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::chrono::duration<long, std::ratio<1l, 1000000000l> >)#1}::operator()(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::chrono::duration<long, std::ratio<1l, 1000000000l> >) const
+  0.00      2.27     0.00       19     0.00     0.27  cx::contact::tests::frame_test(cx::Match)
+  0.00      2.27     0.00       18     0.00     0.00  cx::prism::Referee::record(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)
+  0.00      2.27     0.00       18     0.00     0.00  cx::prism::Referee::blank() const
+  0.00      2.27     0.00       15     0.00     0.00  cx::Witness::Witness(cx::Witness&&)
+  0.00      2.27     0.00       13     0.00     0.00  std::filesystem::__cxx11::path::~path()
+  0.00      2.27     0.00       12     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_replace(unsigned long, unsigned long, char const*, unsigned long)
+  0.00      2.27     0.00       11     0.00     0.00  cx::WorldPose::transform(cx::Body const&)
+  0.00      2.27     0.00        9     0.00     0.00  cx::prism::Referee::close()
+  0.00      2.27     0.00        8     0.00     0.00  cx::Rules::load(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00        8     0.00     0.00  cx::prism::Scene::Scene(cx::Match const&, bool)
+  0.00      2.27     0.00        8     0.00     0.00  std::ctype<char>::do_widen(char) const
+  0.00      2.27     0.00        7     0.00     0.00  cx::air::Flight::Flight(cx::Match const&)
+  0.00      2.27     0.00        7     0.00     0.00  lab::check(bool, char const*)
+  0.00      2.27     0.00        6     0.00     0.00  cx::prism::Scene::refresh()
+  0.00      2.27     0.00        6     0.00     0.00  cx::Witness::~Witness()
+  0.00      2.27     0.00        6     0.00     0.00  lab::CSV::CSV(std::filesystem::__cxx11::path const&, char const*)
+  0.00      2.27     0.00        4     0.00     0.00  cx::load_match(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00        4     0.00     0.00  cx::Match::Match(cx::Rules, cx::Rules)
+  0.00      2.27     0.00        4     0.00     0.00  cx::contact::landing_site(cx::contact::Law const&, cx::Body const&)
+  0.00      2.27     0.00        4     0.00     0.00  cx::contact::Law::Law(cx::Match const&)
+  0.00      2.27     0.00        4     0.00     5.00  cx::contact::Arena::Arena(cx::Match const&, long)
+  0.00      2.27     0.00        4     0.00     0.00  cx::contact::Arena::~Arena()
+  0.00      2.27     0.00        4     0.00     0.00  void std::__introsort_loop<__gnu_cxx::__normal_iterator<unsigned long*, std::vector<unsigned long, std::allocator<unsigned long> > >, long, __gnu_cxx::__ops::_Iter_comp_iter<cx::contact::Arena::Arena(cx::Match const&, long)::{lambda(auto:1, auto:2)#1}> >(__gnu_cxx::__normal_iterator<unsigned long*, std::vector<unsigned long, std::allocator<unsigned long> > >, __gnu_cxx::__normal_iterator<unsigned long*, std::vector<unsigned long, std::allocator<unsigned long> > >, long, __gnu_cxx::__ops::_Iter_comp_iter<cx::contact::Arena::Arena(cx::Match const&, long)::{lambda(auto:1, auto:2)#1}>)
+  0.00      2.27     0.00        3     0.00     3.41  cx::prism::Core::Core(cx::Match const&, long)
+  0.00      2.27     0.00        3     0.00     1.60  cx::prism::Core::~Core()
+  0.00      2.27     0.00        3     0.00     0.00  cx::prism::Referee::hurry(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00      2.27     0.00        3     0.00     0.00  cx::prism::Referee::release(bool, bool)
+  0.00      2.27     0.00        3     0.00     0.00  cx::prism::Referee::whistle(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, bool)
+  0.00      2.27     0.00        3     0.00     0.00  cx::prism::Referee::Referee(cx::Match const&)
+  0.00      2.27     0.00        3     0.00     0.00  cx::prism::BuildLaw::BuildLaw(cx::Rules const&)
+  0.00      2.27     0.00        3     0.00     0.00  std::__cxx11::to_string(int)
+  0.00      2.27     0.00        3     0.00     0.00  std::_Rb_tree<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random>, std::_Select1st<std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random> >, std::less<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::allocator<std::pair<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const, cx::Random> > >::_M_get_insert_unique_pos(std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > const&)
+  0.00      2.27     0.00        1     0.00     0.00  cx::Match::~Match()
