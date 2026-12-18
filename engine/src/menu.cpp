@@ -1,0 +1,794 @@
+#include "menu.hpp"
+namespace cx::decision {
+using contact::Act;
+using contact::Move;
+Weights::Weights(const Tendencies &source) {
+  constexpr std::array names{"carry",   "pass",  "shot", "exchange", "hold",
+                             "protect", "reset", "duel", "run",      "block",
+                             "release", "chase", "mark", "look",     "signal"};
+  static_assert(names.size() == size_t(Family::Count));
+  for (size_t i = 0; i < names.size(); i++) {
+    auto it = source.weights.find(names[i]);
+    if (it != source.weights.end())
+      delta[i] = it->second;
+  }
+}
+bool Option::same_plan(const Option &o) const {
+  return family == o.family && partner == o.partner && pose == o.pose &&
+         move == o.move && hand == o.hand && variant == o.variant &&
+         arc == o.arc && kind == o.kind && controlled == o.controlled &&
+         request.style == o.request.style && request.mode == o.request.mode;
+}
+Search::Search(const League &league, const AthleteView &view, const Facts &f,
+               const Predictor &prior)
+    : l(league), p(l.p), v(view), self(f), prediction(prior),
+      limits(v.self.ratings, p),
+      own{v.self.body.position, v.self.body.velocity, limits.top, limits.drive,
+          limits.brake,         limits.side,          0},
+      here(own.pos), forward{double(f.attack), 0, 0},
+      goal{f.attack > 0 ? l.pitch.length : 0, l.pitch.width / 2, 0},
+      home{l.pitch.length - goal[0], goal[1], 0},
+      ball(v.memory.ball && !f.control ? v.memory.ball->position : here),
+      timing_self(timing(v.self.ratings, p)),
+      cadence(secs(timing_self.cadence)), window(cadence * p["horizon_steps"]),
+      clock(secs(v.clocks.drive)), count(v.public_state.tackles) {
+  a.id = f.id;
+  a.team = v.team;
+  a.role = f.role;
+  a.ratings = v.self.ratings;
+  a.body = v.self.body;
+  for (auto &[id, m] : v.memory.tracks) {
+    auto &k = v.others.at(id);
+    bool active = true, keeper = false;
+    for (auto &s : v.public_state.personnel)
+      if (id == s.id) {
+        active = s.on_field && !s.frozen && !s.excluded && s.role != "Archer";
+        keeper = s.role == "Keeper";
+        break;
+      }
+    auto b = k.build;
+    if (b[0] <= 0)
+      b = {p["avg_height"], p["avg_reach"], p["avg_mass"]};
+    auto grip = k.traits[size_t(Ability::Grip)];
+    people.push_back(
+        {id, k.team == v.team, active, keeper,
+         called(v, id, Meaning::Request, l), racer(m, k), b,
+         fraction(grip.mean), grip.sd, k.traits[size_t(Ability::Catch)].mean,
+         b[1] - b[0] * p["shoulder"], prior.forecast(v, l, id, window)});
+  }
+}
+double Search::ep(Vec x, double t, int extra, Side who, Phase phase) const {
+  return l.at(x, self.attack, count + extra, clock - t, phase, who);
+}
+bool Search::returning(Vec x) const {
+  return distance(here, home) > l.pitch.zone_radius &&
+         distance(x, home) <= l.pitch.zone_radius;
+}
+bool Search::legal(Vec x, bool transfer) const {
+  return x[0] >= 0 && x[0] <= l.pitch.length && x[1] >= 0 &&
+         x[1] <= l.pitch.width && !(transfer && returning(x));
+}
+double Search::risk(Vec x, double sigma) const {
+  double safe = 1;
+  for (size_t i = 0; i < 2; i++)
+    safe *= fraction(
+        probability(x[i], sigma) +
+        probability((i ? l.pitch.width : l.pitch.length) - x[i], sigma) - 1);
+  return 1 - safe;
+}
+const TrackView *Search::nearest(Vec x, bool team) const {
+  const TrackView *n = nullptr;
+  for (auto &t : people)
+    if (t.own == team && t.active &&
+        (!n || distance(t.run.pos, x) < distance(n->run.pos, x)))
+      n = &t;
+  return n;
+}
+void Search::fail(const Id &id, Arc arc, const char *why) {
+  menu.failures.push_back({id, arc, why, v.clocks.now});
+}
+
+void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
+                           double extra) {
+  auto &law = l.law;
+  auto &b = a.body;
+  auto own_rating = [&](Rating r) { return skill(a.ratings, r); };
+  double security =
+      law.security * b.mass * own_rating(Rating::Strength) *
+      (law.control + law.handling * own_rating(Rating::BallHandling)) *
+      law.poses[size_t(o.pose)];
+  auto dx = sub(x, here);
+  auto end = ep(x, elapsed + extra);
+  double border = risk(x, 0);
+  if ((x[0] - goal[0]) * self.attack >= 0 && distance(x, here) > 0 &&
+      a.role != "Keeper" && dx[0] != 0) {
+    auto cross = add(here, scale(dx, (goal[0] - here[0]) / dx[0]));
+    if (l.pitch.goal_point(0, cross[1] - goal[1], b.com_height)) {
+      end = l.r["carry_points"] + ep(goal, 0, 0, Side::Other, Phase::Snap40);
+      border = 0;
+    }
+  }
+  if (!d) {
+    o.score.add(Result::Boundary, border,
+                ep(x, elapsed, 0, Side::Other, Phase::Toss));
+    o.score.add(Result::Progress, 1 - border, end);
+    return;
+  }
+  auto &opp = *d;
+  Vec toward = sub(x, opp.run.pos);
+  double margin =
+      travel(opp.run, toward, elapsed) + opp.reach - distance(x, opp.run.pos);
+  double uncertainty = opp.projected.sd;
+  double hit = self.engaged ? 1 : probability(margin, uncertainty);
+  double closing = norm(sub(own.velocity, opp.run.velocity)) * opp.build[2] /
+                   (opp.build[2] + b.mass);
+  double impact = law.hold * opp.grip * opp.build[2];
+  double drive = b.mass * std::min(law.drive * own_rating(Rating::Strength),
+                                   law.run * law.g);
+  double escape = l.response(
+      "escape",
+      drive / std::max(impact, std::numeric_limits<double>::epsilon()),
+      opp.grip_sd);
+  double topple =
+      l.response("fall",
+                 closing / std::sqrt(law.g / b.com_height) /
+                     (b.parts[size_t(Part::LLeg)].from[2] *
+                      (law.step_base + law.step_balance * limits.balance)),
+                 opp.grip_sd);
+  double tackle = l.response("tackle", closing, opp.run.uncertainty);
+  if (o.move == Move::Juke || o.move == Move::Spin || o.move == Move::Hurdle) {
+    double avoid = own_rating(o.move == Move::Juke   ? Rating::Juke
+                              : o.move == Move::Spin ? Rating::Spin
+                                                     : Rating::Hurdle);
+    double displacement =
+        o.move == Move::Hurdle
+            ? limits.leap
+            : limits.side * square(std::min(elapsed, law.step_time)) / 2;
+    hit *= 1 - avoid * probability(displacement - opp.reach, uncertainty);
+  }
+  if (o.move == Move::StiffArm || o.move == Move::Truck) {
+    auto s =
+        own_rating(o.move == Move::Truck ? Rating::Truck : Rating::StiffArm);
+    escape += s * (1 - escape) * drive /
+              (drive + impact + std::numeric_limits<double>::epsilon());
+  }
+  double loss = security > 0 ? l.response("strip", impact * law.rip / security,
+                                          opp.grip_sd)
+                             : 1;
+  double down = 1 - (1 - topple) * (1 - tackle * (1 - escape));
+  if (o.pose == Pose::Braced)
+    down /= law.set;
+  if (o.controlled) {
+    down = 1;
+    loss = 0;
+    hit = 1;
+  }
+  auto z = add(
+      here, scale(dx, fraction((distance(here, opp.run.pos) - opp.reach) /
+                               (distance(here, x) +
+                                std::max(0., travel(opp.run, toward, elapsed)) +
+                                std::numeric_limits<double>::epsilon()))));
+  o.score.add(Result::Strip, hit * loss,
+              l.at(z, self.attack, count, clock - elapsed, Phase::Live,
+                   Side::Loose, b.mass / (b.mass + opp.build[2])));
+  o.score.add(Result::Tackle, hit * (1 - loss) * down,
+              ep(z, elapsed, 1, Side::Own, Phase::Scrim));
+  double survive = hit * (1 - loss) * (1 - down);
+  o.score.add(Result::Boundary, (survive + 1 - hit) * border,
+              ep(x, elapsed, 0, Side::Other, Phase::Toss));
+  o.score.add(Result::Break, survive * (1 - border), end);
+  o.score.add(Result::Progress, (1 - hit) * (1 - border), end);
+}
+void Search::ground() {
+  auto pose_time = [&](Pose pose) {
+    if (pose == Pose::Braced)
+      return p["braced_s"];
+    if (pose == Pose::Tucked)
+      return p["tucked_s"];
+    if (pose == Pose::Exposed)
+      return p["exposed_s"];
+    return pose == Pose::Extended ? p["extend_s"] : 0.;
+  };
+  auto add_plan = [&](Option o, double theta, double effort, double dt) {
+    o.heading = rad(theta);
+    o.effort = effort;
+    Vec u = direction(theta, 0);
+    o.target = add(here, scale(u, effort ? travel(own, u, dt, effort) : 0));
+    if (returning(o.target))
+      return;
+    contact_price(o, o.target, dt, nearest(o.target), pose_time(o.pose));
+    menu.actions.push_back(o);
+  };
+  double angle = bearing(forward),
+         spacing = 2 * std::numbers::pi / p["fan_count"];
+  for (Pose pose : {Pose::Loaded, Pose::Tucked, Pose::Braced, Pose::Exposed,
+                    Pose::Extended}) {
+    Option o{};
+    o.pose = pose;
+    o.family = pose == Pose::Loaded   ? Family::Reset
+               : pose == Pose::Braced ? Family::Protect
+                                      : Family::Hold;
+    add_plan(o, angle, 0, cadence);
+    o.family = Family::Carry;
+    for (int i = 0; i < int(p["fan_count"]); ++i)
+      for (double e : {1. / 2, 1.}) {
+        o.variant = 2 * i + int(e == 1);
+        add_plan(o, angle + i * spacing, e, window);
+      }
+  }
+  for (int i = 0; i < int(p["refine_steps"]); i++) {
+    auto best = *std::max_element(
+        menu.actions.begin(), menu.actions.end(),
+        [](auto &x, auto &y) { return x.score.value < y.score.value; });
+    if (best.family != Family::Carry)
+      break;
+    spacing /= 2;
+    for (int side : {-1, 1}) {
+      auto o = best;
+      o.score = {};
+      o.variant = -int(menu.actions.size());
+      add_plan(o, best.heading + side * spacing, best.effort, window);
+      menu.refined++;
+    }
+  }
+  if (auto *d = nearest(here)) {
+    for (auto move : {Move::None, Move::Juke, Move::Spin, Move::Hurdle,
+                      Move::StiffArm, Move::Truck}) {
+      for (int side : {-1, 1}) {
+        contact::Player player{};
+        player.a = a;
+        player.d.leg_pin = self.leg_pin;
+        if (move != Move::None &&
+            !contact::begin_move(l.law, player, move, side))
+          continue;
+        Option o{};
+        o.family = Family::Duel;
+        o.move = move;
+        o.pose = a.body.pose;
+        o.variant = side;
+        o.partner = d->id;
+        bool cut = move == Move::Spin || move == Move::Juke;
+        add_plan(o, angle + (cut ? side * std::numbers::pi / 2 : 0),
+                 cut ? l.law.juke_base +
+                           l.law.juke * skill(a.ratings, Rating::Juke)
+                     : 1,
+                 window);
+        if (move == Move::None) {
+          o.pose = Pose::Braced;
+          o.variant = 1;
+          add_plan(o, angle, 1, window);
+          o.controlled = true;
+          o.variant = 0;
+          add_plan(o, angle, 0, cadence);
+        }
+        if (!cut)
+          break;
+      }
+    }
+  }
+}
+double exchange_jitter(const Ratings &r, const Rules &p) {
+  return p["lambda_t"] *
+         (p["hand_jitter_s"] +
+          p["hand_jitter_loss_s"] * (1 - skill(r, Rating::BallHandling)));
+}
+double hand_reach(const Body &b) {
+  auto &arm = b.parts[size_t(Part::LArm)];
+  return b.parts[size_t(Part::LHand)].to[2] - arm.from[2];
+}
+Tick exchange_time(const Athlete &a, double seconds, const Rules &p,
+                   Random &r) {
+  auto error = normal(r) * exchange_jitter(a.ratings, p);
+  return std::max<Tick>(ms, ms * std::llround((seconds + error) * second / ms));
+}
+bool compatible(const Athlete &giver, const Athlete &receiver,
+                const Option &run) {
+  if (giver.team != receiver.team || giver.id == receiver.id ||
+      giver.body.pose == Pose::Empty ||
+      (giver.body.left_pinned && giver.body.right_pinned) ||
+      (receiver.body.left_pinned && receiver.body.right_pinned))
+    return false;
+  auto shoulders = [&](const Body &b) {
+    auto x = b.position;
+    x[2] += b.parts[size_t(Part::LArm)].from[2];
+    return x;
+  };
+  if (norm(sub(shoulders(receiver.body), shoulders(giver.body))) >
+      hand_reach(receiver.body) + hand_reach(giver.body))
+    return false;
+  return run.family == Family::Run &&
+         (run.meaning == Meaning::Handoff || run.planned ||
+          dot(sub(giver.body.position, receiver.body.position),
+              receiver.body.velocity) >= 0);
+}
+void Search::exchange(const TrackView &t) {
+  auto diff = sub(t.run.pos, here), dv = sub(t.run.velocity, own.velocity);
+  double dt = p["extend_s"];
+  auto job = v.own.play.jobs.find(t.id);
+  bool planned =
+      job != v.own.play.jobs.end() && job->second.responsibility == a.id;
+  bool signalled = called(v, t.id, Meaning::Handoff, l);
+  double when =
+      dot(dv, dv) ? std::clamp(-dot(diff, dv) / dot(dv, dv), dt, window) : dt;
+  auto meet = add(here, scale(own.velocity, when));
+  auto x = planned || signalled ? prediction.forecast(v, l, t.id, when).pos
+                                : add(t.run.pos, scale(t.run.velocity, when));
+  double radius = t.reach + hand_reach(a.body);
+  if (distance(x, meet) > radius) {
+    fail(t.id, Arc::Direct, "exchange reach §4.2");
+    return;
+  }
+  if (!legal(x, true)) {
+    fail(t.id, Arc::Direct, "exchange return or boundary §7");
+    return;
+  }
+  Option o{};
+  o.family = Family::Exchange;
+  o.target = x;
+  o.delay = when;
+  o.partner = t.id;
+  o.kind = planned     ? Kind::Planned
+           : signalled ? Kind::Coordinated
+                       : Kind::Opportunity;
+  o.planned = planned;
+  o.pose = Pose::Extended;
+  double sd = exchange_jitter(a.ratings, p);
+  auto projection = prediction.forecast(v, l, t.id, when);
+  double success = probability(radius - distance(x, meet),
+                               quadrature(sd * norm(dv), projection.sd));
+  auto next = add(x, scale(t.run.velocity, cadence));
+  auto *d = nearest(next);
+  double down =
+      d ? probability(
+              d->reach + travel(d->run, sub(next, d->run.pos), when + cadence) -
+                  distance(next, d->run.pos),
+              d->projected.sd)
+        : 0;
+  o.score.add(Result::Transfer, success * (1 - down),
+              legal(next, false) ? ep(next, when + cadence)
+                                 : ep(next, when, 0, Side::Other, Phase::Toss));
+  o.score.add(Result::Immediate, success * down,
+              ep(x, when, 1, Side::Own, Phase::Scrim));
+  o.score.add(Result::Failure, 1 - success,
+              l.at(x, self.attack, count, clock - when, Phase::Live,
+                   Side::Loose, 1 - down));
+  menu.actions.push_back(o);
+}
+Score Search::foul(const TrackView &t, double contact, double benefit,
+                   double height) {
+  auto z = t.build[0];
+  double spread = quadrature(
+      z * p["limb_radius"] * (1 - skill(a.ratings, Rating::Blocking)),
+      t.projected.sd * z / (z + distance(t.run.pos, here)));
+  double high = contact * probability(height - z * p["shoulder"], spread);
+  double low = contact * probability(z * p["hip"] - height, spread);
+  // Low force below the hip is a minor. Major risk is a punch-like
+  // impact instead of a sustained push, estimated from motor variability.
+  double spread_force =
+      l.law.hand_floor +
+      l.law.hand_loss * (1 - skill(a.ratings, Rating::Blocking));
+  double major =
+      (contact - high - low) * probability(l.law.punch - l.law.step_time,
+                                           spread_force * l.law.step_time);
+  auto cost = ep(ball, cadence, 0, Side::Other, Phase::Scrim);
+  auto missing =
+      l.baseline * l.r["major_s"] / (l.r["drive_s"] * l.r["surface_players"]);
+  Score s;
+  s.add(Result::Minor, low, ep(ball, cadence, 1, Side::Own, Phase::Scrim));
+  s.add(Result::Major, major, cost - missing);
+  s.add(Result::Flagrant, high, cost - missing, -l.r["flagrant_award"]);
+  s.add(Result::Progress, 1 - low - high - major, benefit);
+  return s;
+}
+void Search::support() {
+  auto *mark = nearest(ball);
+  auto base = ep(ball, cadence);
+  auto *handler = nearest(ball, true);
+  auto progress =
+      add(ball,
+          scale(forward, handler ? travel(handler->run, forward, window) : 0));
+  auto run = [&](Vec x, double effort, bool planned, int n) {
+    Option o{};
+    o.family = Family::Run;
+    o.target = x;
+    o.effort = effort;
+    o.variant = n;
+    o.planned = planned;
+    o.heading = bearing(sub(x, here));
+    auto *d = nearest(x);
+    double free = d ? probability(distance(x, d->projected.pos) - d->reach,
+                                  d->projected.sd)
+                    : 1;
+    double time = distance(x, ball) / p["mean_throw_max"];
+    double available =
+        free * Handling{p}.probability(
+                   distance(x, ball) / std::max(window, time),
+                   p["catch_base"] +
+                       p["catch_slope"] * skill(a.ratings, Rating::Catching));
+    double open = mark ? fraction((distance(mark->run.pos, x) -
+                                   distance(mark->run.pos, here)) /
+                                  (l.pitch.width))
+                       : 0;
+    if (planned)
+      time = std::max(0., time - cadence);
+    o.score.add(Result::Catch, available,
+                legal(x, false) ? ep(x, time + window)
+                                : ep(x, window, 0, Side::Other, Phase::Toss));
+    o.score.add(Result::Progress, 1 - available,
+                base + open * (ep(progress, window) - base));
+    menu.actions.push_back(o);
+  };
+  auto speed = norm(own.velocity);
+  run(add(here, scale(axis(own.velocity),
+                      limits.brake ? square(speed) / (2 * limits.brake) : 0)),
+      0, false, -1);
+  for (int i = 0; i < int(p["fan_count"]); ++i) {
+    auto u = direction(i * 2 * std::numbers::pi / p["fan_count"], 0);
+    run(add(here, scale(u, travel(own, u, window))), 1, false, i);
+  }
+  if (auto j = v.own.play.jobs.find(a.id); j != v.own.play.jobs.end()) {
+    auto k = j->second.route.upper_bound(v.clocks.now);
+    if (k != j->second.route.end())
+      run(k->second, 1, true, -2);
+  }
+  if (handler) {
+    run(handler->projected.pos, 1, false, -3);
+    auto &o = menu.actions.back();
+    o.partner = handler->id;
+    o.meaning = Meaning::Handoff;
+  }
+  if (self.engaged) {
+    Option o{};
+    o.family = Family::Release;
+    o.target = progress;
+    o.effort = 1;
+    o.heading = bearing(sub(progress, here));
+    o.score.add(Result::Progress, 1, ep(progress, window));
+    menu.actions.push_back(o);
+  }
+  if (self.snap_hold)
+    return;
+  for (auto &t : people)
+    if (!t.own && t.active && !t.keeper) {
+      auto dt = arrival(own, t.projected.pos);
+      auto gain =
+          ep(progress, window) - ep(ball, window, 1, Side::Own, Phase::Scrim);
+      double timely = probability(
+          window - dt,
+          t.projected.sd /
+              std::max(limits.top, std::numeric_limits<double>::epsilon()));
+      double threatened = probability(
+          t.reach + travel(t.run, sub(progress, t.run.pos), window) -
+              distance(t.run.pos, progress),
+          t.projected.sd);
+      for (Act action : {Act::Block, Act::Rip, Act::Swim, Act::Refit}) {
+        bool shed = action == Act::Rip || action == Act::Swim;
+        double applied = std::min((shed ? l.law.shed : l.law.push) *
+                                      skill(a.ratings, Rating::Strength) *
+                                      l.law.efficiency(a, Rating::Blocking),
+                                  l.law.g * l.law.run) *
+                         a.body.mass;
+        double win = probability(applied - l.law.shed * t.grip * t.build[2],
+                                 l.law.shed * t.grip_sd * t.build[2]);
+        Option o{};
+        o.partner = t.id;
+        o.hand = action;
+        o.family = Family::Block;
+        o.target = t.projected.pos;
+        o.effort = 1;
+        o.heading = bearing(sub(o.target, here));
+        if (auto job = v.own.play.jobs.find(self.id);
+            job != v.own.play.jobs.end())
+          o.planned = job->second.responsibility == t.id;
+        o.target[2] = t.build[0] * (action == Act::Swim ? p["shoulder"]
+                                    : action == Act::Rip
+                                        ? p["hip"]
+                                        : (p["shoulder"] + p["hip"]) / 2);
+        // A coordinated gap has less timing dispersion. Uncalled blocks
+        // compete on their own forecast, including the carrier's timing error.
+        double continuity = handler && !o.planned
+                                ? probability(t.reach, handler->projected.sd)
+                                : 1;
+        double benefit = base + gain * win * timely * threatened * continuity;
+        o.score = foul(t, timely, benefit, o.target[2]);
+        menu.actions.push_back(o);
+      }
+    }
+}
+void Search::defence() {
+  auto *mark = nearest(here);
+  auto *t = nearest(ball);
+  auto x = v.memory.ball ? ball : mark ? mark->run.pos : here;
+  if (t && distance(t->run.pos, x) < t->reach)
+    x = t->projected.pos;
+  Option o{};
+  o.family = v.memory.ball ? Family::Chase : Family::Mark;
+  o.target = x;
+  o.heading = bearing(sub(x, here));
+  o.effort = x == here ? 0 : 1;
+  if (mark)
+    o.partner = mark->id;
+  o.score.add(Result::Progress, 1, -l.at(x, -self.attack, count, clock));
+  menu.actions.push_back(o);
+}
+void Search::signals() {
+  auto cost = p["say_ms"] * ms / double(second);
+  auto best = std::max_element(
+      menu.actions.begin(), menu.actions.end(),
+      [](auto &x, auto &y) { return x.score.value < y.score.value; });
+  auto offer = [&](Meaning m, Id id, Vec x, double benefit) {
+    double gain = 0, leak = 0;
+    for (auto &t : people)
+      if (t.active) {
+        double chance = prism::audible(distance(t.run.pos, here), p);
+        double w =
+            chance * fraction(t.projected.sd / (t.reach + t.projected.sd));
+        if (t.own)
+          gain = std::max(gain, w);
+        else
+          leak = std::max(leak, w * skill(a.ratings, Rating::Instinct));
+      }
+    Option o{};
+    o.family = Family::Signal;
+    o.meaning = m;
+    o.play = id;
+    o.target = x;
+    o.score.add(Result::Progress, 1,
+                (gain - leak) * std::abs(benefit) -
+                    l.baseline * cost / l.r["drive_s"]);
+    menu.signals.push_back(o);
+  };
+  if (best != menu.actions.end()) {
+    offer(self.control ? Meaning::Pass : Meaning::Request, best->partner,
+          best->target, best->score.value - ep(ball));
+    for (auto &o : menu.actions)
+      if (o.family == Family::Exchange || o.meaning == Meaning::Handoff)
+        offer(Meaning::Handoff, o.partner, o.target, o.score.value - ep(ball));
+  }
+  if (v.clocks.receiver == a.id && v.clocks.phase == prism::Phase::Scrimmage) {
+    for (auto &[id, play] : v.own.alternatives) {
+      double gain = 0;
+      for (auto &[key, job] : play.jobs)
+        if (!job.route.empty())
+          gain = std::max(gain, ep(job.route.begin()->second) - ep(ball));
+      offer(Meaning::SwitchPlay, id, ball, gain);
+    }
+    for (auto &t : people)
+      if (t.own && t.active)
+        offer(Meaning::ChangeJob, t.id, t.projected.pos,
+              ep(t.projected.pos) - ep(ball));
+    if (v.clocks.radio) {
+      // Hurry spends any remaining radio opportunity to preserve game time.
+      double saved = std::min(l.r["cutoff_s"], secs(v.clocks.snap));
+      double lost =
+          v.own.play.name.empty() ? p["play_ms"] * ms / double(second) : 0;
+      double pressure = v.public_state.score[v.team == "A" ? 0 : 1] <
+                                v.public_state.score[v.team == "A" ? 1 : 0]
+                            ? 1
+                            : -1;
+      offer(Meaning::Total, "hurry", ball, 0);
+      auto &h = menu.signals.back();
+      h.score.value =
+          l.baseline * (pressure * saved - lost - cost) / l.r["drive_s"];
+    }
+  }
+}
+Policy::Policy(const League &l, Facts f, int64_t seed, const Ratings &r)
+    : league(l), identity(f), rng(seed) {
+  clock.next =
+      ms *
+      rng.stream("decision.phase", f.id).choice(timing(r, l.p).cadence / ms);
+}
+bool Policy::switches(double current, double other, double cost,
+                      const Rules &p) {
+  return other > current + cost + p["switch_ep"];
+}
+void Policy::remember(Rejection why) {
+  failures[{why.receiver, why.arc}] = why;
+}
+void Policy::rank(const AthleteView &v, const Facts &f, Menu &m) {
+  auto &p = league.p;
+  auto &b = v.self.body;
+  auto dt = timing(v.self.ratings, p).cadence;
+  Rating parent = f.role == "Keeper"           ? Rating::Goalkeeping
+                  : f.role == "Archer"         ? Rating::Archery
+                  : v.team == v.clocks.offence ? Rating::Playmaking
+                                               : Rating::Defending;
+  auto error = [&](Id name, Rating owner) {
+    return noise.draw(league, name, v.clocks.now, dt,
+                      v.self.ratings.value[size_t(owner)].value_or(1),
+                      rng.stream("decision.quality", f.id));
+  };
+  Families<std::optional<size_t>> lead{};
+  std::optional<size_t> current;
+  for (size_t i = 0; i < m.actions.size(); i++) {
+    auto &o = m.actions[i];
+    size_t n = size_t(o.family);
+    o.owner = o.family == Family::Shot   ? Rating::Finishing
+              : o.family == Family::Pass ? Rating::Passing
+              : o.family == Family::Duel ? Rating::Evasion
+                                         : parent;
+    auto label = std::to_string(n);
+    o.perceived =
+        o.score.value + tendencies.delta[n] + error("parent/" + label, parent);
+    if (o.owner != parent)
+      o.perceived += error(
+          "tech/" + label + "/" + o.partner + "/" + std::to_string(o.variant) +
+              "/" + std::to_string(int(o.pose)) + "/" +
+              std::to_string(int(o.move)) + "/" + std::to_string(int(o.hand)),
+          o.owner);
+    if (plan && o.same_plan(*plan))
+      current = i;
+    auto &top = lead[n];
+    if (!top || o.perceived > m.actions[*top].perceived)
+      top = i;
+  }
+  double best = -std::numeric_limits<double>::infinity();
+  for (auto i : lead)
+    if (i) {
+      auto &o = m.actions[*i];
+      if (current && *i != *current) {
+        auto &prev = m.actions[*current];
+        double turn = norm(horizontal(b.velocity));
+        double yaw = std::abs(rad(o.heading - b.travel.angle));
+        Limits lim(v.self.ratings, p);
+        double lost = lim.side ? turn * std::abs(sine(yaw)) / lim.side : 0;
+        if (prev.planned)
+          lost += secs(dt) * fraction(distance(prev.target, o.target) /
+                                      league.pitch.width);
+        o.change = league.baseline * lost / league.r["drive_s"];
+      }
+      if (o.perceived - o.change > best) {
+        best = o.perceived - o.change;
+        m.selected = *i;
+      }
+    }
+  if (current &&
+      !switches(m.actions[*current].perceived, m.actions[m.selected].perceived,
+                m.actions[m.selected].change, p))
+    m.selected = *current;
+  if (!m.actions.empty()) {
+    m.choice = m.actions[m.selected];
+    if (plan && !current && !plan->partner.empty())
+      remember({plan->partner, plan->arc, "prior plan no longer available",
+                v.clocks.now});
+    plan = m.choice;
+  }
+  double highest = 0;
+  for (auto &o : m.signals) {
+    o.owner = parent;
+    o.perceived = o.score.value +
+                  error("signal/" + std::to_string(int(o.meaning)), parent);
+    if (o.perceived > highest) {
+      highest = o.perceived;
+      m.hurry = o.play == "hurry";
+      if (m.hurry) {
+        m.send.reset();
+        continue;
+      }
+      m.send = prism::Utterance{
+          f.id,      std::to_string(int(o.meaning)),
+          o.meaning, false,
+          o.play,    {{{v.clocks.now + dt, o.target}}, o.partner}};
+    }
+  }
+  // One cone can refresh multiple dependencies, including the ball and nearby
+  // threats.
+  struct Look {
+    Id key;
+    double yaw, worth;
+  };
+  std::vector<Look> points;
+  auto add_track = [&](const Id &id, const prism::Motion &t) {
+    auto d = distance(t.position, b.position);
+    double sd = std::sqrt(
+        t.variance[0] + t.variance[1] +
+        square(prism::growth(skill(v.self.ratings, Rating::Anticipation),
+                             secs(v.clocks.now - t.captured), p)));
+    double sensitivity = league.baseline / (1 + d / b.height);
+    for (auto i : lead)
+      if (i) {
+        auto &o = m.actions[*i];
+        double value = std::abs(o.score.value) + league.baseline;
+        if (id == "ball" || o.partner == id)
+          sensitivity += value;
+        else
+          sensitivity +=
+              value / (1 + distance(t.position, o.target) / b.height);
+      }
+    points.push_back({id, bearing(sub(t.position, b.position)),
+                      sensitivity * sd / (sd + b.height)});
+  };
+  for (auto &[id, t] : v.memory.tracks)
+    add_track(id, t);
+  if (v.memory.ball && !f.control)
+    add_track("ball", *v.memory.ball);
+  Limits limits(v.self.ratings, p);
+  double cone =
+      deg * (p["cone_base"] +
+             p["cone_vision"] * skill(v.self.ratings, Rating::Vision));
+  best = -std::numeric_limits<double>::infinity();
+  m.gaze_angle = b.gaze.angle;
+  for (auto &x : points) {
+    double value = error("look/" + x.key, parent) -
+                   league.baseline * std::abs(rad(x.yaw - b.gaze.angle)) /
+                       (limits.gaze * league.r["drive_s"]);
+    for (auto &y : points)
+      if (std::abs(rad(y.yaw - x.yaw)) <= cone)
+        value +=
+            y.worth / (1 + p["edge_loss"] * square(rad(y.yaw - x.yaw) / cone));
+    if (value > best) {
+      best = value;
+      m.gaze = x.key;
+      m.gaze_angle = x.yaw;
+    }
+  }
+}
+Menu Policy::decide(const AthleteView &v, const Facts &f) {
+  if (f.id != identity.id)
+    throw std::invalid_argument("decision identity");
+  predictor.observe(v, league);
+  Search s(league, v, f, predictor);
+  if (!f.windup_locked && f.role != "Archer") {
+    if (v.clocks.offence != v.team)
+      s.defence();
+    else {
+      if (f.control) {
+        s.ground();
+        s.passes();
+      } else
+        s.support();
+      s.signals();
+    }
+  }
+  for (auto &r : s.menu.failures)
+    remember(r);
+  rank(v, f, s.menu);
+  return std::move(s.menu);
+}
+std::optional<Menu> Policy::tick(const AthleteView &v, const Facts &f) {
+  if (!clock.due(v, f, timing(v.self.ratings, league.p))) {
+    // There can be several fresh tracks between two decisions.
+    for (auto &[id, t] : v.memory.tracks) {
+      auto i = predictor.beliefs.find(id);
+      if (i == predictor.beliefs.end() || t.captured > i->second.last) {
+        predictor.observe(v, league);
+        break;
+      }
+    }
+    return {};
+  }
+  return decide(v, f);
+}
+
+void Motor::accept(const Menu &m, contact::Player &player, Tick now,
+                   const League &l, Cycle &streams) {
+  command.gaze = m.gaze_angle;
+  if (m.actions.empty())
+    return;
+  action = m.choice;
+  due = now + std::llround(action.delay * second);
+  auto &a = player.a;
+  if (action.family == Family::Exchange)
+    due = now + exchange_time(a, action.delay, l.p,
+                              streams.stream("decision.exchange", a.id));
+  pending = action.family == Family::Pass || action.family == Family::Shot ||
+            action.family == Family::Exchange;
+  command.direction = command.torso = action.heading;
+  command.drive = action.effort ? action.effort : -1;
+  player.intent = {action.hand,
+                   false,
+                   false,
+                   action.controlled,
+                   direction(action.heading, 0),
+                   1,
+                   now};
+  if (action.family == Family::Chase) {
+    player.intent.act = contact::Act::Drive;
+    player.intent.takedown = true;
+  }
+  if (action.move != Move::None)
+    contact::begin_move(l.law, player, action.move, action.variant);
+  contact::replan(player);
+}
+} // namespace cx::decision

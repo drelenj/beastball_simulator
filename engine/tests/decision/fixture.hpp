@@ -1,0 +1,52 @@
+#pragma once
+#include "../contact/lab.hpp"
+#include "cx/decision.hpp"
+#include <numeric>
+namespace labs6 {
+using namespace cx;
+using namespace cx::air;
+using namespace cx::decision;
+using Agent = cx::decision::Policy;
+using contact::tests::athlete;
+using lab::check;
+using lab::CSV;
+using Path = std::filesystem::path;
+inline bool equal(const Option &a, const Option &b) {
+  return a.same_plan(b) && a.target == b.target && a.play == b.play &&
+         a.meaning == b.meaning && a.planned == b.planned &&
+         a.owner == b.owner && a.effort == b.effort && a.heading == b.heading &&
+         a.delay == b.delay && a.flight == b.flight &&
+         a.perceived == b.perceived && a.change == b.change &&
+         a.score.value == b.score.value && a.score.mass == b.score.mass &&
+         a.request.speed == b.request.speed &&
+         a.request.elevation == b.request.elevation &&
+         a.request.azimuth == b.request.azimuth &&
+         a.request.spin_axis == b.request.spin_axis &&
+         a.request.spin_rate == b.request.spin_rate;
+}
+inline size_t checks{};
+inline void boundary(const Menu &a, const Menu &b) {
+  for (auto &o : a.actions)
+    if (!std::isfinite(o.score.value)) {
+      std::cerr << "bad " << int(o.family) << " " << o.partner << " score "
+                << o.score.value << "\n";
+      throw std::runtime_error("nan");
+    }
+  check(a.gaze == b.gaze && a.gaze_angle == b.gaze_angle &&
+            a.hurry == b.hurry && a.selected == b.selected &&
+            a.send.has_value() == b.send.has_value() &&
+            std::equal(a.actions.begin(), a.actions.end(), b.actions.begin(),
+                       b.actions.end(), equal) &&
+            std::equal(a.signals.begin(), a.signals.end(), b.signals.begin(),
+                       b.signals.end(), equal),
+        "D2 hidden state");
+  for (auto &o : a.actions)
+    check(std::isfinite(o.perceived) &&
+              std::abs(std::accumulate(o.score.mass.begin(), o.score.mass.end(),
+                                       0.) -
+                       1) < 1e-8,
+          "outcomes");
+  ++checks;
+}
+void probes(Match, const League &, const Path &);
+} // namespace labs6

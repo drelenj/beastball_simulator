@@ -30,6 +30,9 @@ jobs:
           cmake --build build --config Release --parallel 2
           if [[ "$RUNNER_OS" == Linux ]]; then python -m engine.tests.p10 build/cx_prism build/p10; fi
           ctest --test-dir build -C Release --output-on-failure
+          python engine/tests/decision/report.py build/decisions
+          cat build/decisions/signature.txt build/decisions/cost.csv
+          if [[ "$RUNNER_OS" == Linux ]]; then python engine/tests/decision/seed.py --check; fi
           python -m engine.tests.contact_report build/contact audit/native/cx/contact
           diff --strip-trailing-cr audit/native/cx/contact/signature.txt build/contact/signature.txt
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
@@ -64,12 +67,18 @@ jobs:
           for f in signature.txt gates.csv; do
             diff --strip-trailing-cr audit/native/cx/air/$f build/air/$f
           done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision-${{ matrix.os }}
+          path: build/decisions/
+          retention-days: 3
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: air-${{ matrix.os }}
           path: |
             build/air
+            build/decisions
             build/perception
             build/contact
             build/shared
@@ -123,3 +132,12 @@ jobs:
             cmp "audit/native/cx/contact/moving/$f.csv" "san/moving/$f.csv"
             cmp "audit/native/cx/performance/${f}_evidence.csv" "san/moving/${f}_evidence.csv"
           done
+
+  decision-parity:
+    needs: proofs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: decision-*
+      - run: diff decision-Linux/signature.txt decision-Windows/signature.txt

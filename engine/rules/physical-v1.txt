@@ -87,3 +87,17 @@ rewind_s head_sample_ms = .126 2 # lead §9 motion witness, owner §8.3a verdict
 neck_share hip_share knee_share elbow_share = .25 .125 .5 .5 # CX-5 anatomy convention: partition existing capsules at local length fractions
 hand_noise_base hand_noise_loss = .05 .20 # CX-5B lead default §5 v1.2 multiplicative force SD by Blocking
 hand_jitter_s hand_jitter_loss_s = .02 .06 # CX-5B lead default §5 v1.2 human seconds before lambda_t scaling
+# CX-6, part 3c. Search settings control samples, never eligibility.
+ep_bin ep_short ep_mid ep_wide ep_early ep_late = 5 7.5 22.5 40 5 20 # atlas51/fit.py x width and band centres, clock seconds
+quality_ep persistence_ticks switch_ep = .5 2 .03 # lead defaults §§3,7 (persistence in cadences)
+fan_count aperture_cols aperture_rows = 12 5 3 # §4 engineering quadrature, refined locally
+refine_steps correction_steps = 2 3 # §4 engineering local and ballistic solver iterations
+horizon_steps = 3 # §4 engineering lookahead in decision intervals
+ep_near = 15 # §15 reporting only
+ep_carrier_us ep_near_us ep_far_us ep_keeper_us ep_archer_us = 150 30 10 30 25 # lead §15 medians
+arc_samples = 2 # CX6 §4 coarse stepped samples per target, release time and arc, expand until feasible
+# Fitted decision responses
+d_fall d_fall_width = 1.0017141750851448 0.003990893127829187 # CX-6 fitted contact/balance.csv alternating rows
+d_escape d_escape_width = 1.0020141992035694 0.002014199203569378 # CX-6 fitted contact/escape.csv alternating rows
+d_strip d_strip_width = 1.0083333333333333 0.018333333333333313 # CX-6 fitted contact/strip.csv alternating rows
+d_tackle d_tackle_width = 2.1363636363636362 0.36363636363636354 # CX-6 fitted contact/tackle.csv alternating rows

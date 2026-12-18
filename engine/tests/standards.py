@@ -20,6 +20,7 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
 # Whitelist algebraic 0,1,2, SI time conversion, angular conversion, array
 # extents and fixed polynomial order. Keep CX1 hashes/RNG and wire code separate.
 for module in [
+    "include/cx/decision.hpp", "src/decision.cpp", "src/menu.cpp", "src/delivery.cpp", "src/menu.hpp",
     "include/cx/air.hpp",
     "include/cx/perception.hpp",
     "include/cx/geometry.hpp",
