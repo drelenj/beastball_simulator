@@ -49,6 +49,32 @@ def public_table():
     return '\n'.join(data)+'\n'
 
 
+def tackle_grid():
+    # Alternate matched body pairs by total mass. Keep both sides of an
+    # oblique approach and both carrier strengths together to avoid leakage.
+    cells = defaultdict(list)
+    techniques=['drive','contain_drive','wrap']
+    for row in csv.DictReader((root/'perf/tackle.csv').open()):
+        assert row['grip_ms']=='0'
+        key = (float(row['speed']),abs(int(row['angle'])),float(row['strength']),techniques.index(row['technique']))
+        cells[key].append(row)
+    table=[]
+    held=[]
+    for key, group in sorted(cells.items()):
+        def body(r):
+            return float(r['holder_kg']),float(r['carrier_kg'])
+        bodies=sorted(set(map(body,group)),key=lambda b:(sum(b),b))
+        train=[int(r['tackle']) for r in group if body(r) in bodies[::2]]
+        test=[int(r['tackle']) for r in group if body(r) in bodies[1::2]]
+        assert len(train)==len(test)
+        p=statistics.mean(train)
+        table.append(' '.join(map(str,(*key,p))))
+        held.extend((key[0],p,y) for y in test)
+    assert len(held)>=500
+    save(Path('engine/rules/tackle-v1.txt'),'\n'.join(table)+'\n')
+    return held
+
+
 def fit():
     # One-dimensional monotone response to normalized challenge. Train on
     # alternating rows within each original deterministic sweep, test other rows.
@@ -58,10 +84,11 @@ def fit():
       'fall': [(float(r['distance_m'])/float(r['reachable_m']),int(r['falls'])) for r in rows('balance')],
       'escape': [(float(r['force'])/float(r['capacity']),int(r['escaped'])) for r in rows('escape')],
       'strip': [(float(r['applied_N'])/float(r['capacity_N']),int(r['loose'])) for r in rows('strip')],
-      'tackle': [(float(r['initial_carrier_mps'])*float(r['holder_kg'])/(float(r['carrier_kg'])+float(r['holder_kg'])),int(float(r['ground_ms'])>=0)) for r in rows('tackle') if r['case'] in ('high','contain_drive')],
+
     }
     stats=['grid,train,test,midpoint,width,mean_predicted,observed,brier,mae']
     params=[]
+    checks=['type,x,p,actual']
     for name,pairs in grids.items():
         train,test=pairs[::2],pairs[1::2]
         # Midpoint of the empirical transition. Width reflects grid resolution.
@@ -69,13 +96,21 @@ def fit():
         grid=[(a+b)/2 for a,b in zip(xs,xs[1:])]
         mid=min(grid,key=lambda t:sum((x>t)!=y for x,y in train))
         width=min(abs(x-mid) for x in xs)
+        if name=='tackle':
+            mid,width=logistic(train)
         def prob(x):
             return 1/(1+math.exp(min(700,(mid-x)/width)))
         ps=[prob(x) for x,y in test]
         ys=[y for x,y in test]
         err=[p-y for p,y in zip(ps,ys)]
+        checks.extend(f'{name},{x},{p},{y}' for (x,y),p in zip(test,ps))
         stats.append(','.join(map(str,[name,len(train),len(test),mid,width,statistics.mean(ps),statistics.mean(ys),statistics.mean(e*e for e in err),statistics.mean(map(abs,err))])))
         params.append(f'd_{name} d_{name}_width = {mid} {width} # CX-6 fitted contact/{dict(fall="balance").get(name,name)}.csv alternating rows')
+    held=tackle_grid()
+    err=[p-y for x,p,y in held]
+    checks.extend(f'tackle,{x},{p},{y}' for x,p,y in held)
+    stats.append(','.join(map(str,['tackle',len(held),len(held),'','',statistics.mean(p for x,p,y in held),statistics.mean(y for x,p,y in held),statistics.mean(e*e for e in err),statistics.mean(map(abs,err))])))
+    save(root/'perf/holdout.csv','\n'.join(checks)+'\n')
     return '\n'.join(stats)+'\n','\n'.join(params)+'\n'
 
 

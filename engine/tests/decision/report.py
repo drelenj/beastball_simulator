@@ -5,7 +5,7 @@ import math
 import sys
 from collections import Counter
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 
 
 def summarize(path):
@@ -18,6 +18,59 @@ def summarize(path):
             w.writerow(header.split())
             w.writerows(data)
 
+    # Held-out physics comparisons. Keep the original 32 per lane
+    # alongside the equal-sized independent 512 vs 512 experiment.
+    held = list(csv.DictReader(Path("audit/native/cx/decisions/perf/holdout.csv").open()))
+    conditional = []
+    bins = []
+    for n in [32, 512, 1, 0]:
+        data = held if n==1 else [r for r in rows("conditional") if int(r['n'])==n]
+        if n==0:
+            data=rows('imposed')
+            for r in data:
+                r['type']='imposed_'+r['type']
+            n=1
+        for name in sorted(set(r['type'] for r in data)):
+            subset = [r for r in data if r['type']==name]
+            gaps = {}
+            for k in [*range(10),-1]:
+                group=[r for r in subset if k<0 or min(9,int(float(r['p'])*10))==k]
+                if not group:
+                    continue
+                probs=[float(r['p']) for r in group]
+                count=n*len(group)
+                y=sum(int(r["actual"]) for r in group)/count
+                # Bernoulli observation SE only. Forecast MC uncertainty
+                # separately reported; it does not widen the gate.
+                se=math.sqrt(sum(p*(1-p)*n for p in probs))/count
+                gap=abs(mean(probs)-y)
+                entry=[name,n,count,mean(probs),y,gap,se]
+                if k>=0:
+                    bins.append([*entry,k])
+                    gaps[k]=gap
+                else:
+                    conditional.append([*entry, 'PASS' if gap<=2*se else 'MISS',max(gaps,key=gaps.get),max(gaps.values())])
+    header="type trials_per_cell n p y abs_gap se"
+    write("controlled",header+" verdict worst_bin worst_gap",conditional)
+    write("controlled_bins",header+" bin",bins)
+    pairs=rows("pairs")
+    summary_pairs=[]
+    for key in [*sorted(set(r["lab"] for r in pairs)), "actions", "carrier", "all"]:
+        batch=[r for r in pairs if r["lab"]==key or key=="all" or
+               (key=="actions" and int(r["actions"])) or
+               (key=="carrier" and int(r["trials"]))]
+        delta=sorted(float(r["gap"]) for r in batch)
+        n=len(batch)
+        missing=sum(int(r['missing']) for r in batch)
+        rate=sum(int(r['same']) for r in batch)/n
+        med=median(delta)
+        high=delta[math.ceil(n*.99)-1]
+        summary_pairs.append([key,n,rate,missing,med,high,max(delta)])
+    write("comparison","group n same missing signed_median p99 maximum",summary_pairs)
+    print(*summary_pairs,sep='\n')
+    failed = [r[0] for r in conditional if r[1]!=32 and r[-3]=="MISS"]
+    if missing or rate<.95 or med>.005 or high>.02:
+        failed.append("reference agreement or regret")
     plays = rows('plays')
     assert len(plays) == 42 and all(int(x['ms']) <= 30000 for x in plays)
     summary = []
@@ -101,15 +154,19 @@ def summarize(path):
             return float(field).hex()
         except ValueError:
             return field
+    if (path.parent/'tackle.csv').is_file():
+        def grid(f):
+            return [[canonical(i) for i in row] for row in csv.reader(f.open())]
+        assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)
 
 
     if "--gate" in sys.argv:
-        failed = [r[0] for r in verdicts if r[-2] == "MISS"]
+
         if failed:
             raise SystemExit("D3 missed 2 SE for " + ", ".join(failed))
 

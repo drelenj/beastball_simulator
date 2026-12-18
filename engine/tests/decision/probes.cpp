@@ -74,6 +74,10 @@ struct Scene {
               other.own == book,
           "D2 evidence");
     boundary(result, twin.decide(other, f));
+    if (oracle) {
+      Agent reference(*oracle, f, seed, a.ratings);
+      paired(result, reference.decide(read(), f), seed, ref.now, f.id);
+    }
     return result;
   }
 };
@@ -81,10 +85,87 @@ size_t number(const Menu &m, Family f) {
   return std::count_if(m.actions.begin(), m.actions.end(),
                        [&](auto &o) { return o.family == f; });
 }
+// D3 supplies the imposed motor conditions. Compute the expectation
+// before the trials, integrating catch probability instead of rolling grip.
+// No actual ball trajectory or contest output enters this estimator.
+using Lane = std::array<double, 9>;
+Lane imposed(const Scene &s, const Option &o, const Athlete &receiver,
+             const Athlete &defender, int sequence) {
+  auto &l = s.l;
+  Handling hands{l.p};
+  struct Target {
+    Vec body, left, right;
+    double radius, capacity;
+  };
+  auto prep = [&](const Athlete &a) {
+    auto point = o.target;
+    point[1] = a.body.position[1];
+    auto arms =
+        hands.arms(a.body, {Action::Catch, Hold::Two, 0, true, false, point});
+    auto centre = [](Arm x) { return scale(add(x.wrist, x.tip), .5); };
+    return Target{a.body.position, centre(arms[0]), centre(arms[1]),
+                  a.body.arm_span, hands.capacity(a, Hold::Two, true, false)};
+  };
+  std::array targets{prep(receiver), prep(defender)};
+  Lane mean{};
+  constexpr int n = 512;
+  Cycle sample(1000000 + sequence);
+  auto &aim = sample.stream("forecast.aim", s.a.id);
+  auto &pace = sample.stream("forecast.touch", s.a.id);
+  auto &rate = sample.stream("forecast.spin", s.a.id);
+  auto &axis = sample.stream("forecast.axis", s.a.id);
+  for (int j = 0; j < n; j++) {
+    auto launch =
+        Throwing{l.p}.launch(s.a, o.request, &aim, &pace, &rate, &axis);
+    Tick delay = launch.action + launch.load + launch.plant + launch.brake +
+                 Tick(o.delay * second);
+    auto ball = launch.ball();
+    Lane row{};
+    int rebounds = 0;
+    for (int k = 0; k < 5000; k++) {
+      auto at = delay + k * ms;
+      for (int id = 0; id < 2; id++) {
+        auto &t = targets[id];
+        if (distance(t.body, ball.p) > t.radius)
+          continue;
+        row[5 + id] = 1;
+        if (std::max(norm(sub(t.left, ball.p)), norm(sub(t.right, ball.p))) >
+            l.c.two_window)
+          continue;
+        bool ready = at >= std::llround(l.c.set_s * second);
+        row[4] = 1;
+        row[7] = ready;
+        row[8] = id;
+        auto speed = norm(ball.v);
+        LaneLaw conditional{
+            1, hands.probability(speed, t.capacity),
+            hands.probability(speed, t.capacity * l.c.unset_share)};
+        row[id] = conditional.secure({row[5 + id], double(ready)});
+        break;
+      }
+      if (row[4])
+        break;
+      auto previous = ball;
+      ball = l.flight.advance(ball, l.flight.dt);
+      bool floor = previous.v[2] < 0 && ball.v[2] >= 0;
+      if (Judge::end(l.pitch, previous.p, ball.p, 1, false, false, false,
+                     floor) == Judge::Boundary) {
+        row[3] = 1;
+        break;
+      }
+      if (floor && ++rebounds > (o.arc == Arc::Bounce))
+        break;
+    }
+    row[2] = 1 - row[0] - row[1] - row[3];
+    for (size_t i = 0; i < row.size(); i++)
+      mean[i] += row[i] / n;
+  }
+  return mean;
+}
 // D3 alternate deliveries. Prescribed hand targets at the lane midpoint
 // and at the catch point. No Monte Carlo sampling from a decision score.
 void replay(const Scene &s, const Option &o, double range, CSV &table,
-            int sequence) {
+            int sequence, CSV &conditional) {
   auto &l = s.l;
   auto receiver = s.a, defender = s.a;
   receiver.id = "A:R";
@@ -94,10 +175,21 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
   defender.body.position = s.mem.tracks.at(defender.id).position;
   receiver.body.pose = defender.body.pose = Pose::Empty;
   receiver.body.torso.angle = defender.body.torso.angle = -std::numbers::pi / 2;
+  auto predicted = imposed(s, o, receiver, defender, sequence);
+  constexpr std::array names{"catch",
+                             "intercept",
+                             "drop",
+                             "boundary",
+                             "first_touch",
+                             "receiver_arrival",
+                             "defender_arrival",
+                             "ready_touch",
+                             "defender_first"};
   // Independent motor streams across candidate paths as well as within one
   // path.
-  for (int i = 1; i <= 32; i++) {
-    int seed = 32 * sequence + i;
+  Lane totals{};
+  for (int i = 1; i <= 512; i++) {
+    int seed = i <= 32 ? 32 * sequence + i : 2000000 + 512 * sequence + i;
     Cycle draws(seed);
     auto sample =
         Throwing{l.p}.launch(s.a, o.request, &draws.stream("throw.aim", s.a.id),
@@ -109,6 +201,7 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
                    Tick(o.delay * second);
     Result result = Result::Drop;
     int impacts = 0;
+    Lane observed{};
     Window contest;
     for (int step = 0; step < 5000; step++) {
       Tick at = elapsed + step * ms;
@@ -116,12 +209,20 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
       for (auto *actor : {&defender, &receiver}) {
         if (distance(actor->body.position, ball.p) > actor->body.arm_span)
           continue;
+        if (!observed[4])
+          observed[actor == &receiver ? 5 : 6] = 1;
         Vec target = o.target;
         target[1] = actor->body.position[1];
         Attempt request{Action::Catch, Hold::Two, 0, true, false, target};
         if (auto touch = Handling{l.p}.contact(*actor, request, ball, at,
-                                               l.flight.material))
+                                               l.flight.material)) {
           touches.push_back(*touch);
+          if (!observed[4]) {
+            observed[4] = 1;
+            observed[7] = at >= std::llround(l.c.set_s * second);
+            observed[8] = actor == &defender;
+          }
+        }
       }
       if (auto actual =
               contest.sample(at, touches, l.flight.material, l.p, draws)) {
@@ -142,6 +243,18 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
       if (floor && ++impacts > (o.arc == Arc::Bounce))
         break;
     }
+    observed[0] = result == Result::Catch;
+    observed[1] = result == Result::Intercept;
+    observed[2] = result == Result::Drop;
+    observed[3] = result == Result::Boundary;
+    for (size_t k = 0; k < names.size(); k++) {
+      totals[k] += observed[k];
+      if (i == 32 || i == 512)
+        conditional.row(names[k], sequence, range, int(o.arc), i, predicted[k],
+                        totals[k]);
+    }
+    if (i > 32)
+      continue;
     auto &pm = o.score.mass;
     table.row(range, int(o.arc), seed,
               pm[size_t(Result::Catch)] + pm[size_t(Result::Immediate)],
@@ -153,6 +266,7 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
 }
 void audit(Match &m, const League &l, const Path &out) {
   int sequence = 0;
+  CSV conditional(out / "conditional.csv", "type,cell,metres,arc,n,p,actual");
   CSV cases(out / "replay.csv", "metres,arc,seed,p_catch,p_intercept,p_drop,p_"
                                 "boundary,catch,intercept,drop,boundary");
   CSV gates(out / "boundary.csv",
@@ -200,7 +314,7 @@ void audit(Match &m, const League &l, const Path &out) {
             (!best || o.score.value > best->score.value))
           best = &o;
       if (best)
-        replay(s, *best, d, cases, sequence++);
+        replay(s, *best, d, cases, sequence++, conditional);
     }
     gates.row(d, pass, shot, arcs[0], arcs[1], arcs[2], styles.size(),
               aperture.size(), spins, late, fastest, actions.trials,
@@ -215,7 +329,34 @@ void audit(Match &m, const League &l, const Path &out) {
   s.a.body.pose = Pose::Exposed;
   Agent agent(l, s.f, 72, s.a.ratings);
   agent.remember({"A:near", Arc::Direct, "left pinned", s.ref.now});
+  lab_id = "D5";
   auto first = agent.decide(s.read(), s.f);
+  if (!l.exact) {
+    Agent warm(l, s.f, 72, s.a.ratings);
+    auto initial = warm.decide(s.read(), s.f);
+    auto it = std::find_if(initial.actions.begin(), initial.actions.end(),
+                           [](auto &o) { return o.family == Family::Pass; });
+    check(it != initial.actions.end(), "warm candidate");
+    warm.adopt(*it);
+    auto cached = warm.decide(s.read(), s.f);
+    check(warm.reuse.plans && warm.reuse.trajectories && warm.reuse.warm,
+          "warm reprice");
+    check(cached.actions.size() == initial.actions.size(), "cache coverage");
+    for (size_t j = 0; j < cached.actions.size(); j++)
+      check(cached.actions[j].score.value == initial.actions[j].score.value,
+            "warm price");
+    auto changed = s;
+    changed.mem.tracks["A:far"].position[1] += 2;
+    auto refresh = warm.decide(changed.read(), s.f);
+    Agent clean(l, s.f, 72, s.a.ratings);
+    clean.predictor =
+        warm.predictor; // same fitted intentions, cold trajectory cache
+    auto cold = clean.decide(changed.read(), s.f);
+    check(cold.actions.size() == refresh.actions.size(), "invalidate targets");
+    for (size_t j = 0; j < cold.actions.size(); j++)
+      check(cold.actions[j].score.value == refresh.actions[j].score.value,
+            "stale geometry");
+  }
   auto old =
       std::find_if(first.actions.begin(), first.actions.end(), [](auto &o) {
         return o.family == Family::Pass && o.partner == "A:near";
@@ -225,6 +366,17 @@ void audit(Match &m, const League &l, const Path &out) {
   s.pub.personnel[0].frozen = true;
   s.ref.now += 189 * ms;
   auto after = agent.decide(s.read(), s.f);
+  if (oracle) {
+    Scene cp = s;
+    cp.pub.personnel[0].frozen = false;
+    cp.ref.now -= 189 * ms;
+    Agent exact(*oracle, s.f, 72, s.a.ratings);
+    exact.remember({"A:near", Arc::Direct, "left pinned", cp.ref.now});
+    auto before = exact.decide(cp.read(), s.f);
+    paired(first, before, 72, cp.ref.now, s.f.id);
+    exact.adopt(*old);
+    paired(after, exact.decide(s.read(), s.f), 72, s.ref.now, s.f.id);
+  }
   check(after.choice.partner != "A:near" && number(after, Family::Pass) &&
             !number(after, Family::Exchange),
         "D5 frozen");
@@ -314,6 +466,9 @@ void perception(Match &m, const League &l, const Path &out) {
     auto free = fit.forecast(s.read(), l, "A:R", .5);
     s.board.heard.push_back({"A", "A:R", "request", s.ref.now, {}});
     s.board.heard.back().probability[size_t(prism::Meaning::Request)] = 1;
+    lab_id = "D7";
+    s.pick();
+    lab_id = "D6";
     auto signal = fit.forecast(s.read(), l, "A:R", .5);
     s.board.heard.clear();
     Vec target{55, 50, 0};
@@ -521,6 +676,7 @@ void duels(Match &m, const League &l, const Path &out) {
 // Arena rather than testing the logistic fit against its training rows.
 void collision_replay(const Match &base, const League &l, const Path &out) {
   using namespace contact::tests;
+  CSV imposed(out / "imposed.csv", "type,speed,kg,pose,strength,p,actual");
   CSV data(out / "collision.csv", "event,pose,kg,strength,speed,p,actual");
   for (auto pose : {Pose::Exposed, Pose::Tucked, Pose::Braced, Pose::Loaded,
                     Pose::Extended})
@@ -571,6 +727,25 @@ void collision_replay(const Match &base, const League &l, const Path &out) {
             Tick horizon = rip ? ms
                                : timing(c.ratings, l.p).cadence *
                                      Tick(l.p["horizon_steps"]);
+            // Conditions are imposed here, before the arena advances.
+            // The fixture starts on the ball or with both hands on the
+            // carrier. A prescribed drive excludes a simultaneous rip.
+            double capacity =
+                l.law.security * c.body.mass * strength *
+                (l.law.control +
+                 l.law.handling * skill(c.ratings, Rating::BallHandling)) *
+                l.law.poses[size_t(pose)];
+            double force = l.law.rip * l.law.hold * kg *
+                           skill(d.ratings, Rating::Strength) * l.law.wrap *
+                           l.law.efficiency(d, Rating::Tackling);
+            ContactPrior fixed{1, double(rip), {1, 0, 0}, 0};
+            ContactLaw physics{
+                l.given_grip(speed, 0, skill(d.ratings, Rating::Strength)),
+                double(force > capacity), 0, 0};
+            auto [loss, down] = physics.mix(fixed, horizon);
+            check(physics.mix({1, double(rip), {1, 0, 0}, horizon + ms},
+                              horizon) == std::pair{0., 0.},
+                  "grip after horizon");
             for (Tick t = 0; t < horizon && ar.live && !ar.ball.holder.empty();
                  t += ms) {
               for (auto &player : ar.players)
@@ -581,18 +756,71 @@ void collision_replay(const Match &base, const League &l, const Path &out) {
               ar.step(t);
             }
             bool y = rip ? ar.ball.holder.empty() : has(ar, "tackle");
+            imposed.row(rip ? "strip" : "tackle", speed, kg, int(pose),
+                        strength, rip ? loss : down, y);
             data.row(rip ? "strip" : "tackle", int(pose), kg, strength, speed,
                      option->score
                          .mass[size_t(rip ? Result::Strip : Result::Tackle)],
                      y);
           }
 }
+void tables(const League &l, const Path &out) {
+  CSV log(out / "interpolation.csv", "test,n,median,p99,maximum");
+  Random r(701);
+  std::array<std::vector<double>, 6> errors;
+  for (int j = 0; j < 4096; j++) {
+    auto u = r.uniform(0, l.table.extent());
+    auto az = r.uniform(-180, 180) * deg;
+    auto tilt = r.uniform(-l.c.down_deg, l.c.up_deg) * deg;
+    auto p = Vec{0, 0, r.uniform(.2, 5)};
+    State s{p,
+            scale(direction(az, tilt), u),
+            {r.uniform(-190, 190), r.uniform(-190, 190), 0}};
+    auto exact = l.flight.ground(s);
+    auto approx = l.table.ground(s);
+    double t = r.uniform(0, exact.time);
+    auto x = l.flight.advance(s, t), y = l.table.advance(s, t);
+    errors[0].push_back(norm(sub(x.p, y.p)));
+    errors[1].push_back(norm(sub(x.v, y.v)));
+    errors[2].push_back(std::abs(approx.time - exact.time));
+    auto later =
+        exact.time + r.uniform(.05, .95) * l.flight.ground(exact.after).time;
+    x = l.flight.advance(s, later);
+    y = l.table.advance(s, later);
+    errors[3].push_back(norm(sub(x.p, y.p)));
+    errors[4].push_back(norm(sub(x.v, y.v)));
+    Racer athlete{{},
+                  scale(direction(az, 0), r.uniform(0, l.c.top)),
+                  l.c.top * r.uniform(.4, 1),
+                  l.c.drive * r.uniform(.4, 1),
+                  l.c.brake * r.uniform(.4, 1),
+                  l.p["lateral"] * r.uniform(.4, 1),
+                  0};
+    Vec d{r.uniform(-100, 100), r.uniform(-100, 100), 0};
+    errors[5].push_back(
+        std::abs(travel(athlete, d, arrival(athlete, d)) - norm(d)));
+  }
+  int i = 0;
+  for (auto name : {"position_m", "speed_mps", "first_impact_s", "second_leg_m",
+                    "second_speed_mps", "race_residual_m"}) {
+    auto &v = errors[i++];
+    std::sort(v.begin(), v.end());
+    log.row(name, v.size(), v[v.size() / 2], v[v.size() * 99 / 100], v.back());
+  }
+}
 void probes(Match m, const League &l, const Path &out) {
+  tables(l, out);
+  lab_id = "D1";
   audit(m, l, out);
+  lab_id = "D4";
   quality(m, l, out);
+  lab_id = "D6";
   perception(m, l, out);
+  lab_id = "D8";
   exchanges(m, l, out);
+  lab_id = "D9";
   duels(m, l, out);
+  lab_id = "D3";
   collision_replay(m, l, out);
 }
 } // namespace labs6

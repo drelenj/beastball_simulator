@@ -1,4 +1,5 @@
 #include "menu.hpp"
+#include <filesystem>
 #include <fstream>
 #include <numeric>
 namespace cx::decision {
@@ -32,7 +33,7 @@ double bearing(Vec d) {
     sum = std::numbers::pi - sum;
   return d[1] < 0 ? -sum : sum;
 }
-double probability(double x, double sd) {
+static double gaussian(double x, double sd) {
   if (sd <= 0)
     return x >= 0;
   x /= sd;
@@ -56,12 +57,83 @@ double probability(double x, double sd) {
   }
   return fraction(1. / 2 + density * sum);
 }
+
+// Numerical tables over the representable normal tail. Cubic Hermite
+// uses the analytic derivative at each knot. No gameplay threshold.
+namespace {
+constexpr int resolution = std::numeric_limits<unsigned char>::max() + 1;
+constexpr int extent = std::numeric_limits<double>::digits;
+struct Functions {
+  struct Knot {
+    double value, slope;
+  };
+  std::array<Knot, resolution * extent + 1> cdf, negexp;
+  Functions() {
+    double unit = 1. / resolution;
+    for (int i = 0; i <= resolution * extent; i++) {
+      double x = i * unit;
+      double e = exponential(-x);
+      cdf[i] = {gaussian(-x, 1), -exponential(-x * x / 2) * unit /
+                                     std::sqrt(2 * std::numbers::pi)};
+      negexp[i] = {e, -e * unit};
+    }
+  }
+};
+const Functions fn;
+inline double sample(const auto &row, double x) {
+  if (!(x < extent))
+    return 0;
+  double y = x * resolution;
+  int i = int(y);
+  auto a = row[i], b = row[i + 1];
+  double t = y - i, d = b.value - a.value;
+  return a.value + t * (a.slope + t * ((3 * d - 2 * a.slope - b.slope) +
+                                       t * (a.slope + b.slope - 2 * d)));
+}
+} // namespace
+double decay(double x) {
+  if (reference_math)
+    return exponential(-x);
+  return sample(fn.negexp, std::max(0., x));
+}
+double probability(double x, double sd) {
+  if (reference_math)
+    return gaussian(x, sd);
+  if (sd <= 0)
+    return x >= 0;
+  double tail = sample(fn.cdf, std::abs(x / sd));
+  return x >= 0 ? 1 - tail : tail;
+}
 void Score::add(Result y, double w, double after, double now) {
   mass[size_t(y)] += w;
   value += w * (after + now);
 }
 League::League(const Match &m, const std::string &file)
-    : p(m.standards), r(m.rules), flight(m), law(m), pitch(m.field) {
+    : p(m.standards), r(m.rules), c(p, r), flight(m), table(m), law(m),
+      pitch(m.field) {
+  response_params = {{{p["d_strip"], p["d_strip_width"]},
+                      {p["d_escape"], p["d_escape_width"]},
+                      {p["d_fall"], p["d_fall_width"]}}};
+  std::ifstream grid(std::filesystem::path(file).parent_path() /
+                     "tackle-v1.txt");
+  TackleNode row{};
+  while (grid >> row.speed >> row.angle >> row.strength) {
+    for (int i = 0; i < 3; i++) {
+      if (i) {
+        double u, h, f;
+        grid >> u >> h >> f;
+        if (u != row.speed || h != row.angle || f != row.strength)
+          throw std::runtime_error("tackle axes");
+      }
+      int key;
+      if (!(grid >> key >> row.chance[i]) || key != i)
+        throw std::runtime_error("tackle data");
+    }
+    row.angle *= deg;
+    tackles.push_back(row);
+  }
+  if (tackles.empty())
+    throw std::runtime_error("missing tackle calibration");
   nx = size_t(pitch.length / p["ep_bin"]);
   int order = int(p["disk_nodes"]);
   if (order <= 0)
@@ -96,35 +168,73 @@ League::League(const Match &m, const std::string &file)
     throw std::runtime_error("missing EPV");
   baseline /= cells.size();
 }
+std::array<double, 3> League::given_grip(double speed, double angle,
+                                         double strength) const {
+  // Interpolate the three response surfaces on the sampled support.
+  auto interp = [&](auto &&self, auto lo, auto hi,
+                    int axis) -> std::array<double, 3> {
+    if (hi - lo == 1)
+      return lo->chance;
+    auto value = [&](const auto &n) {
+      return axis == 0 ? n.speed : axis == 1 ? n.angle : n.strength;
+    };
+    double x = axis == 0 ? speed : axis == 1 ? std::abs(angle) : strength;
+    auto i = std::lower_bound(lo, hi, x,
+                              [&](auto &n, double y) { return value(n) < y; });
+    auto band = [&](auto it) {
+      auto v = value(*it);
+      auto left = std::lower_bound(
+          lo, hi, v, [&](auto &n, double y) { return value(n) < y; });
+      auto right = std::upper_bound(
+          lo, hi, v, [&](double y, auto &n) { return y < value(n); });
+      return self(self, left, right, axis + 1);
+    };
+    if (i == hi)
+      return band(i - 1);
+    if (i == lo || value(*i) == x)
+      return band(i);
+    auto a = band(i - 1), b = band(i);
+    auto t = (x - value(*(i - 1))) / (value(*i) - value(*(i - 1)));
+    return add(a, scale(sub(b, a), t));
+  };
+  return interp(interp, tackles.begin(), tackles.end(), 0);
+}
+std::pair<double, double> ContactLaw::mix(ContactPrior prior,
+                                          Tick horizon) const {
+  double engaged = prior.acquisition <= horizon ? prior.acquired : 0;
+  double lost = engaged * prior.rip * strip;
+  double driven =
+      engaged * (1 - prior.rip) * dot(prior.actions, tackle) * (1 - escape);
+  return {lost, 1 - (1 - tip) * (1 - driven)};
+}
 double League::at(Vec x, int sign, int count, double clock, Phase phase,
                   Side who, double recovery) const {
   if (who == Side::Loose)
     return recovery * at(x, sign, count, clock) +
            (1 - recovery) * at(x, sign, 0, clock, Phase::Live, Side::Other);
-  bool lost = who == Side::Other || count >= int(r["tackles"]) || clock <= 0;
+  bool lost = who == Side::Other || count >= int(c.tackles) || clock <= 0;
   if (lost) {
     sign = -sign;
     if (who == Side::Own)
       phase = Phase::Scrim;
     count = 0;
-    clock = r["drive_s"];
+    clock = c.drive_s;
   }
   double dir = sign > 0 ? x[0] : pitch.length - x[0];
   if (phase == Phase::Scrim)
-    dir = std::clamp(dir, r["line_min"], pitch.length - r["line_min"]);
+    dir = std::clamp(dir, c.line_min, pitch.length - c.line_min);
   if (phase == Phase::Snap40)
-    dir = r["snap40_spot"];
-  double u = std::clamp(dir / p["ep_bin"] - 1. / 2, 0., double(nx - 1));
+    dir = c.snap40_spot;
+  double u = std::clamp(dir / c.ep_bin - 1. / 2, 0., double(nx - 1));
   auto i = size_t(u);
   double y = std::abs(x[1] - pitch.width / 2);
-  size_t b = y > p["ep_mid"];
-  double lo = b ? p["ep_mid"] : p["ep_short"],
-         hi = b ? p["ep_wide"] : p["ep_mid"];
+  size_t b = y > c.ep_mid;
+  double lo = b ? c.ep_mid : c.ep_short, hi = b ? c.ep_wide : c.ep_mid;
   auto width = [&](size_t t) {
     auto row = [&](size_t lane) {
-      auto j = (((size_t(phase) * size_t(r["tackles"]) + count) * 2 + t) * 3 +
-                lane) *
-               nx;
+      auto j =
+          (((size_t(phase) * size_t(c.tackles) + count) * 2 + t) * 3 + lane) *
+          nx;
       auto point = [&](size_t n) {
         auto c = cells.at(j + n);
         return lost ? -c.gross : c.net;
@@ -133,13 +243,14 @@ double League::at(Vec x, int sign, int count, double clock, Phase phase,
     };
     return row(b) + fraction((y - lo) / (hi - lo)) * (row(b + 1) - row(b));
   };
-  return width(0) +
-         fraction((clock - p["ep_early"]) / (p["ep_late"] - p["ep_early"])) *
-             (width(1) - width(0));
+  return width(0) + fraction((clock - c.ep_early) / (c.ep_late - c.ep_early)) *
+                        (width(1) - width(0));
 }
 double League::response(const Id &name, double ratio, double sd) const {
-  double z = (p["d_" + name] - ratio) /
-             std::sqrt(square(p["d_" + name + "_width"]) + square(sd));
+  auto [mid, width] = response_params[name == "strip"    ? 0
+                                      : name == "escape" ? 1
+                                                         : 2];
+  double z = (mid - ratio) / std::sqrt(width * width + sd * sd);
   return z < -std::numeric_limits<double>::digits ? 1
                                                   : 1 / (1 + exponential(z));
 }
@@ -171,8 +282,8 @@ double travel(const Racer &r, Vec d, double t, double effort) {
   double k = r.drive * effort / r.top;
   if (k && k * t > std::numeric_limits<double>::max_exponent)
     return x + r.top * t - (r.top - start) / k;
-  return x + (k ? r.top * t - (r.top - start) * (1 - exponential(-k * t)) / k
-                : start * t);
+  return x +
+         (k ? r.top * t - (r.top - start) * (1 - decay(k * t)) / k : start * t);
 }
 double arrival(const Racer &r, Vec point) {
   auto d = horizontal(sub(point, r.pos));
@@ -181,18 +292,49 @@ double arrival(const Racer &r, Vec point) {
     return 0;
   if (!(r.top > 0 && r.drive > 0))
     return std::numeric_limits<double>::infinity();
-  double lo = 0, hi = length / r.top + r.top / r.drive + 1;
-  while (travel(r, d, hi) < length)
-    hi *= 2;
-  for (size_t i = 0; i < std::numeric_limits<double>::digits / 3; i++) {
-    auto t = (lo + hi) / 2;
-    (travel(r, d, t) < length ? lo : hi) = t;
+  if (reference_math) {
+    double lo = 0, hi = length / r.top + r.top / r.drive + 1;
+    while (travel(r, d, hi) < length)
+      hi *= 2;
+    for (size_t i = 0; i < std::numeric_limits<double>::digits / 3; i++) {
+      auto t = (lo + hi) / 2;
+      (travel(r, d, t) < length ? lo : hi) = t;
+    }
+    return hi;
   }
-  return hi;
+  auto u = axis(d);
+  double v = dot(horizontal(r.velocity), u);
+  double t =
+      r.side ? norm(sub(horizontal(r.velocity), scale(u, v))) / r.side : 0;
+  if (v < 0) {
+    if (!r.brake)
+      return std::numeric_limits<double>::infinity();
+    t -= v / r.brake;
+    length += v * v / (2 * r.brake);
+    v = 0;
+  }
+  double k = r.drive / r.top, m = k * length / r.top, q = 1 - v / r.top;
+  // Dimensionless monotone inverse. Start at the minimum of two upper
+  // bounds (terminal intercept, and the acceleration-envelope bound).
+  double x = q >= 0 ? m + q : m;
+  if (q >= 0)
+    x = std::min(x, m + std::sqrt(2 * m));
+  for (int i = 0; i < std::numeric_limits<unsigned char>::digits; i++) {
+    auto e = decay(x);
+    auto slope = 1 - q * e;
+    if (slope <= 0)
+      break;
+    double delta = (x - q * (1 - e) - m) / slope;
+    x = std::max(0., x - delta);
+    if (std::abs(delta) <= std::numeric_limits<double>::epsilon() * (1 + x))
+      break;
+  }
+  return t + x / k;
 }
 namespace {
 auto hypotheses(const AthleteView &v, const League &l, const Id &id, Vec anchor,
-                double t, std::map<double, Vec> &cache) {
+                double t, BallCache &cache,
+                Predictor::Horizon *memo = nullptr) {
   auto &m = v.memory.tracks.at(id);
   auto r = racer(m, v.others.at(id));
   auto x = m.position;
@@ -201,31 +343,55 @@ auto hypotheses(const AthleteView &v, const League &l, const Id &id, Vec anchor,
       v.memory.ball ? add(ball, scale(v.memory.ball->velocity, t)) : x;
   if (v.memory.ball &&
       v.memory.ball->position[2] > l.flight.material.diameter / 2) {
-    auto [entry, inserted] = cache.try_emplace(t);
-    if (inserted)
-      entry->second = prism::predict_ball(*v.memory.ball, t, l.flight).p;
-    future = entry->second;
+    auto &state = *v.memory.ball;
+    auto hit = std::find_if(cache.data.begin(), cache.data.end(), [&](auto &b) {
+      return b.dt == t && b.p == ball && b.v == state.velocity &&
+             b.w == state.spin;
+    });
+    if (hit == cache.data.end()) {
+      hit = cache.data.begin() + cache.cursor++ % cache.data.size();
+      *hit = {t, ball, state.velocity, state.spin,
+              l.exact
+                  ? prism::predict_ball(state, t, l.flight).p
+                  : l.table.advance({ball, state.velocity, state.spin}, t).p};
+    }
+    future = hit->value;
   }
   Vec mark = x;
   double best = std::numeric_limits<double>::infinity();
-  for (auto &[key, other] : v.memory.tracks)
-    if (other.team != m.team && distance(x, other.position) < best) {
-      best = distance(x, other.position);
-      mark = other.position;
+  auto consider = [&](Vec dst) {
+    double d = square(x[0] - dst[0]) + square(x[1] - dst[1]);
+    if (d < best) {
+      best = d;
+      mark = dst;
     }
-  if (m.team != v.team && distance(x, v.self.body.position) < best)
-    mark = v.self.body.position;
-  auto toward = [&](Vec dst) {
-    auto u = axis(sub(dst, x));
-    return add(x, scale(u, std::min(distance(x, dst), travel(r, u, t))));
   };
-  return std::array<Vec, size_t(Tactic::Count)>{add(x, scale(m.velocity, t)),
-                                                toward(ball), toward(mark),
-                                                toward(anchor), toward(future)};
+  for (auto &[key, other] : v.memory.tracks)
+    if (other.team != m.team)
+      consider(other.position);
+  if (m.team != v.team)
+    consider(v.self.body.position);
+  if (memo && !l.exact && memo->time == t && memo->athlete == r &&
+      memo->anchor == anchor && memo->ball == ball && memo->future == future &&
+      memo->mark == mark)
+    return memo->points;
+  auto toward = [&](Vec dst) {
+    double d = distance(x, dst);
+    if (!d)
+      return x;
+    auto u = scale(horizontal(sub(dst, x)), 1 / d);
+    return add(x, scale(u, std::min(d, travel(r, u, t))));
+  };
+  auto result = std::array<Vec, size_t(Tactic::Count)>{
+      add(x, scale(m.velocity, t)), toward(ball), toward(mark), toward(anchor),
+      toward(future)};
+  if (memo)
+    *memo = {r, anchor, ball, future, mark, t, result};
+  return result;
 }
 } // namespace
 void Predictor::observe(const AthleteView &v, const League &l) {
-  ball_cache.clear();
+
   for (auto &[id, m] : v.memory.tracks) {
     auto &b = beliefs[id];
     if (m.captured <= b.last)
@@ -236,8 +402,10 @@ void Predictor::observe(const AthleteView &v, const League &l) {
     } else {
       double sigma =
           m.variance[0] + m.variance[1] +
-          square(prism::growth(skill(v.self.ratings, Rating::Anticipation),
-                               secs(m.captured - b.last), l.p));
+          square((l.c.predict_min +
+                  l.c.predict_loss *
+                      (1 - skill(v.self.ratings, Rating::Anticipation))) *
+                 l.c.drive * square(secs(m.captured - b.last)) / 2);
       double rate = skill(v.self.ratings, Rating::Instinct);
       double sum = 0;
       for (size_t i = 0; i < b.weights.size(); ++i) {
@@ -251,8 +419,7 @@ void Predictor::observe(const AthleteView &v, const League &l) {
     }
     b.last = m.captured;
     b.expected =
-        hypotheses(v, l, id, b.anchor, secs(timing(v.self.ratings, l.p).sense),
-                   ball_cache);
+        hypotheses(v, l, id, b.anchor, l.c.sense_ms * ms / second, ball_cache);
   }
 }
 Projection Predictor::forecast(const AthleteView &v, const League &l,
@@ -269,7 +436,9 @@ Projection Predictor::forecast(const AthleteView &v, const League &l,
   bool signal = ally && (meet || called(v, id, Meaning::Request, l) ||
                          called(v, id, Meaning::Pass, l));
   double growth =
-      prism::growth(skill(v.self.ratings, Rating::Anticipation), t, l.p);
+      (l.c.predict_min +
+       l.c.predict_loss * (1 - skill(v.self.ratings, Rating::Anticipation))) *
+      l.c.drive * t * t / 2;
   double variance = (m.variance[0] + m.variance[1]) / 2 + square(growth) +
                     square(k.traits[size_t(Ability::Speed)].sd * t);
   if (route || signal) {
@@ -290,7 +459,7 @@ Projection Predictor::forecast(const AthleteView &v, const League &l,
   empty.weights.fill(1. / empty.weights.size());
   empty.anchor = m.position;
   auto &b = it == beliefs.end() ? empty : it->second;
-  auto estimates = hypotheses(v, l, id, b.anchor, t, ball_cache);
+  auto estimates = hypotheses(v, l, id, b.anchor, t, ball_cache, &b.previous);
   Vec mean{};
   for (size_t i = 0; i < b.weights.size(); i++)
     mean = add(mean, scale(estimates[i], b.weights[i]));
@@ -301,15 +470,34 @@ Projection Predictor::forecast(const AthleteView &v, const League &l,
 }
 double Noise::draw(const League &l, const Id &id, Tick now, Tick cadence,
                    double r, Random &random) {
-  auto &e = history[id];
+  return perturb(l, history[id], now, cadence, r, random);
+}
+Noise::Error &Noise::sample(uint64_t key) {
+  auto hash = key * std::bit_cast<uint64_t>(std::numbers::pi);
+  hash ^= hash >> std::numeric_limits<unsigned int>::digits;
+  auto index =
+      (hash * std::bit_cast<uint64_t>(std::numbers::e)) >>
+      (std::numeric_limits<uint64_t>::digits - std::countr_zero(slots.size()));
+  for (size_t i = 0; i < slots.size(); i++) {
+    auto &s = slots[(index + i) & (slots.size() - 1)];
+    if (!s.key || s.key == key) {
+      s.key = key;
+      return s.error;
+    }
+  }
+  throw std::overflow_error("decision noise history capacity");
+}
+double Noise::perturb(const League &l, Error &e, Tick now, Tick cadence,
+                      double r, Random &random) {
   if (e.at != now) {
-    double rho = e.at < 0 ? 0
-                          : exponential(-double(now - e.at) /
-                                        (l.p["persistence_ticks"] * cadence));
+    double rho =
+        e.at < 0
+            ? 0
+            : exponential(-double(now - e.at) / (l.c.persistence * cadence));
     e.z = rho * e.z + std::sqrt(std::max(0., 1 - rho * rho)) * normal(random);
     e.at = now;
   }
-  return e.z * l.p["quality_ep"] * (1 - r);
+  return e.z * l.c.quality * (1 - r);
 }
 void Clock::wake(Tick t, Timing limits) {
   next = std::min(next, t + limits.reaction);

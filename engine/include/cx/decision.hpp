@@ -1,6 +1,9 @@
 #pragma once
 #include "contact.hpp"
+#include "flight_table.hpp"
 #include "perception.hpp"
+#include <bit>
+#include <memory>
 
 namespace cx::decision {
 enum class Phase { Live, Scrim, Snap40, Toss };
@@ -84,8 +87,21 @@ struct Option {
 struct Rejection {
   Id receiver;
   Arc arc;
-  Id reason;
+  std::string_view reason;
   Tick at;
+};
+struct Message {
+  Id sender, code;
+  prism::Meaning meaning;
+  bool hand;
+  Id key;
+  Tick when;
+  Vec at;
+  Id responsibility;
+  bool operator==(const Message &) const = default;
+  operator prism::Utterance() const {
+    return {sender, code, meaning, hand, key, {{{when, at}}, responsibility}};
+  }
 };
 struct Menu {
   std::vector<Option> actions, signals;
@@ -95,15 +111,175 @@ struct Menu {
   Option choice{};
   Id gaze;
   double gaze_angle{};
-  std::optional<prism::Utterance> send;
+  std::optional<Message> send;
   bool hurry{};
 };
+// Resolve names once. All searches on a build share immutable numbers.
+struct Parameters {
+  double time_scale, hand_jitter, jitter_loss, up, down, period, spread,
+      persistence, quality, edge;
+  double accuracy_deg;
+  double aim_deg;
+  double aperture_cols;
+  double aperture_rows;
+  double arc_samples;
+  double avg_height;
+  double avg_mass;
+  double avg_reach;
+  double away_cost;
+  double away_loss;
+  double braced_s;
+  double brake;
+  double carry_points;
+  double carry_radius;
+  double catch_base;
+  double catch_slope;
+  double catch_width;
+  double centre;
+  double close_points;
+  double correction_steps;
+  double cross_cost;
+  double cutoff_s;
+  double deep_band;
+  double deep_points;
+  double down_deg;
+  double drive;
+  double drive_s;
+  double ep_bin;
+  double ep_early;
+  double ep_late;
+  double ep_mid;
+  double ep_short;
+  double ep_wide;
+  double exposed_s;
+  double extend_s;
+  double fan_count;
+  double flagrant_award;
+  double hip;
+  double horizon_steps;
+  double limb_radius;
+  double line_min;
+  double major_s;
+  double mass_error;
+  double mean_throw_max;
+  double middle_band;
+  double middle_points;
+  double over_s;
+  double plant_cost;
+  double plant_divisor;
+  double plant_keep;
+  double plant_limit;
+  double plant_s;
+  double play_ms;
+  double precision;
+  double predict_loss;
+  double predict_min;
+  double reach_error;
+  double refine_steps;
+  double response_ms;
+  double run_cost;
+  double run_loss;
+  double say_ms;
+  double sense_ms;
+  double set_s;
+  double shoulder;
+  double snap40_spot;
+  double speed_cost;
+  double speed_sd;
+  double spin_cost;
+  double spin_max;
+  double surface_players;
+  double tackles;
+  double top;
+  double touch_sd;
+  double tucked_s;
+  double two_window;
+  double unset_share;
+  double up_deg;
+  Parameters(const Rules &p, const Rules &r)
+      : time_scale(p["lambda_t"]), hand_jitter(p["hand_jitter_s"]),
+        jitter_loss(p["hand_jitter_loss_s"]), up(sine(p["up_deg"] * air::deg)),
+        down(sine(p["down_deg"] * air::deg)), period(p["cadence_ms"]),
+        spread(p["spread"]), persistence(p["persistence_ticks"]),
+        quality(p["quality_ep"]), edge(p["edge_loss"]),
+        accuracy_deg(p["accuracy_deg"]), aim_deg(p["aim_deg"]),
+        aperture_cols(p["aperture_cols"]), aperture_rows(p["aperture_rows"]),
+        arc_samples(p["arc_samples"]), avg_height(p["avg_height"]),
+        avg_mass(p["avg_mass"]), avg_reach(p["avg_reach"]),
+        away_cost(p["away_cost"]), away_loss(p["away_loss"]),
+        braced_s(p["braced_s"]), brake(p["brake"]),
+        carry_points(r["carry_points"]), carry_radius(r["carry_radius"]),
+        catch_base(p["catch_base"]), catch_slope(p["catch_slope"]),
+        catch_width(p["catch_width"]), centre(p["centre"]),
+        close_points(r["close_points"]),
+        correction_steps(p["correction_steps"]), cross_cost(p["cross_cost"]),
+        cutoff_s(r["cutoff_s"]), deep_band(r["deep_band"]),
+        deep_points(r["deep_points"]), down_deg(p["down_deg"]),
+        drive(p["drive"]), drive_s(r["drive_s"]), ep_bin(p["ep_bin"]),
+        ep_early(p["ep_early"]), ep_late(p["ep_late"]), ep_mid(p["ep_mid"]),
+        ep_short(p["ep_short"]), ep_wide(p["ep_wide"]),
+        exposed_s(p["exposed_s"]), extend_s(p["extend_s"]),
+        fan_count(p["fan_count"]), flagrant_award(r["flagrant_award"]),
+        hip(p["hip"]), horizon_steps(p["horizon_steps"]),
+        limb_radius(p["limb_radius"]), line_min(r["line_min"]),
+        major_s(r["major_s"]), mass_error(p["mass_error"]),
+        mean_throw_max(p["mean_throw_max"]), middle_band(r["middle_band"]),
+        middle_points(r["middle_points"]), over_s(p["over_s"]),
+        plant_cost(p["plant_cost"]), plant_divisor(p["plant_divisor"]),
+        plant_keep(p["plant_keep"]), plant_limit(p["plant_limit"]),
+        plant_s(p["plant_s"]), play_ms(p["play_ms"]), precision(p["precision"]),
+        predict_loss(p["predict_loss"]), predict_min(p["predict_min"]),
+        reach_error(p["reach_error"]), refine_steps(p["refine_steps"]),
+        response_ms(p["response_ms"]), run_cost(p["run_cost"]),
+        run_loss(p["run_loss"]), say_ms(p["say_ms"]), sense_ms(p["sense_ms"]),
+        set_s(p["set_s"]), shoulder(p["shoulder"]),
+        snap40_spot(r["snap40_spot"]), speed_cost(p["speed_cost"]),
+        speed_sd(p["speed_sd"]), spin_cost(p["spin_cost"]),
+        spin_max(p["spin_max"]), surface_players(r["surface_players"]),
+        tackles(r["tackles"]), top(p["top"]), touch_sd(p["touch_sd"]),
+        tucked_s(p["tucked_s"]), two_window(p["two_window"]),
+        unset_share(p["unset_share"]), up_deg(p["up_deg"]) {}
+};
+// Inputs are conditional on a grip and a specified technique, in order
+// Drive / Contain then drive / Wrap. The prior belongs to the actor.
+struct LanePrior {
+  double body_arrival, hands_ready;
+};
+struct LaneLaw {
+  double palm, set, unset;
+  double secure(LanePrior prior) const {
+    return prior.body_arrival * palm *
+           (prior.hands_ready * set + (1 - prior.hands_ready) * unset);
+  }
+};
+struct ContactPrior {
+  double acquired, rip;
+  std::array<double, 3> actions;
+  Tick acquisition;
+};
+struct ContactLaw {
+  std::array<double, 3> tackle;
+  double strip, tip, escape;
+  std::pair<double, double> mix(ContactPrior prior, Tick horizon) const;
+};
 struct League {
+  struct TackleNode {
+    double speed, angle, strength;
+    std::array<double, 3> chance;
+  };
+  std::vector<TackleNode> tackles;
+  std::array<std::pair<double, double>, 3> response_params;
+  std::array<double, 3> given_grip(double speed, double angle,
+                                   double strength) const;
+
   struct Cell {
     double gross, net;
   };
   const Rules p, r;
+  const Parameters c;
   const air::Flight flight;
+  const FlightTable table;
+  bool exact{};
   const contact::Law law;
   const Field pitch;
   std::vector<Cell> cells;
@@ -118,6 +294,7 @@ struct League {
 struct Racer {
   Vec pos, velocity;
   double top, drive, brake, side, uncertainty;
+  bool operator==(const Racer &) const = default;
 };
 double travel(const Racer &, Vec direction, double dt, double effort = 1);
 double arrival(const Racer &, Vec point);
@@ -126,15 +303,36 @@ struct Projection {
   double sd{};
   bool known{};
 };
+template <class T> struct Flat : prism::Rows<T> {
+  auto find(const Id &key) const {
+    auto i = this->lower(key);
+    return i == this->end() || i->first != key ? this->end() : i;
+  }
+};
+struct BallCache {
+  struct Entry {
+    double dt{-1};
+    Vec p{}, v{}, w{}, value{};
+  };
+  std::array<Entry, std::numeric_limits<double>::digits> data{};
+  size_t cursor{};
+};
 struct Predictor {
+  struct Horizon {
+    Racer athlete{};
+    Vec anchor{}, ball{}, future{}, mark{};
+    double time{-1};
+    std::array<Vec, size_t(Tactic::Count)> points{};
+  };
   struct Belief {
+    mutable Horizon previous;
     Mix weights{};
     std::array<Vec, size_t(Tactic::Count)> expected{};
     Tick last{-1};
     Vec anchor{};
   };
-  std::map<Id, Belief> beliefs;
-  mutable std::map<double, Vec> ball_cache;
+  Flat<Belief> beliefs;
+  mutable BallCache ball_cache;
   void observe(const prism::AthleteView &, const League &);
   Projection forecast(const prism::AthleteView &, const League &, const Id &,
                       double seconds) const;
@@ -145,6 +343,13 @@ struct Noise {
     Tick at{-1};
   };
   std::map<Id, Error> history;
+  struct Slot {
+    uint64_t key{};
+    Error error;
+  };
+  std::vector<Slot> slots;
+  Error &sample(uint64_t);
+  double perturb(const League &, Error &, Tick, Tick, double, Random &);
   double draw(const League &, const Id &, Tick, Tick, double, Random &);
 };
 struct Facts {
@@ -156,13 +361,18 @@ struct Facts {
 struct Clock {
   Tick next{}, last_ball{-1};
   size_t signals{}, whistles{};
-  std::map<Id, std::pair<Tick, prism::Cue>> delivered;
+  Flat<std::pair<Tick, prism::Cue>> delivered;
   bool contact{}, control{};
   prism::Phase phase{};
   void wake(Tick instant, Timing limits);
   bool due(const prism::AthleteView &, const Facts &, Timing);
 };
+struct Workspace;
 class Policy {
+  std::shared_ptr<Workspace> work;
+  const Menu &build(const prism::AthleteView &, const Facts &);
+  Random quality;
+
   const League &league;
   Facts identity;
   Cycle rng;
@@ -174,10 +384,15 @@ public:
   Predictor predictor;
   Weights tendencies{};
   Clock clock;
-  std::map<std::pair<Id, Arc>, Rejection> failures;
+  struct Reuse {
+    size_t trajectories{}, races{}, warm{}, plans{};
+  } reuse;
+  std::vector<Rejection> failures;
+  Policy(const Policy &) = delete;
+  Policy(Policy &&) = default;
   Policy(const League &, Facts, int64_t seed, const Ratings &);
   // observe() on delivered frames, tick() may also be called between frames.
-  std::optional<Menu> tick(const prism::AthleteView &, const Facts &);
+  const Menu *tick(const prism::AthleteView &, const Facts &);
   Menu decide(const prism::AthleteView &, const Facts &);
   void remember(Rejection);
   void adopt(const Option &o) { plan = o; }

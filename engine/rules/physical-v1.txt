@@ -97,8 +97,9 @@ horizon_steps = 3 # §4 engineering lookahead in decision intervals
 ep_near = 15 # §15 reporting only
 ep_carrier_us ep_near_us ep_far_us ep_keeper_us ep_archer_us = 150 30 10 30 25 # lead §15 medians
 arc_samples = 2 # CX6 §4 coarse stepped samples per target, release time and arc, expand until feasible
+# CX-6P numerical resolutions. Speed coordinates include both signs vertically.
+flight_grid_mps flight_grid_ms flight_grid_s = 2.5 50 7 # engineering, checked in interpolation.csv
 # Fitted decision responses
 d_fall d_fall_width = 1.0017141750851448 0.003990893127829187 # CX-6 fitted contact/balance.csv alternating rows
 d_escape d_escape_width = 1.0020141992035694 0.002014199203569378 # CX-6 fitted contact/escape.csv alternating rows
 d_strip d_strip_width = 1.0083333333333333 0.018333333333333313 # CX-6 fitted contact/strip.csv alternating rows
-d_tackle d_tackle_width = 2.1363636363636362 0.36363636363636354 # CX-6 fitted contact/tackle.csv alternating rows

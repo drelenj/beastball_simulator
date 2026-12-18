@@ -30,7 +30,10 @@ jobs:
           cmake --build build --config Release --parallel 2
           if [[ "$RUNNER_OS" == Linux ]]; then python -m engine.tests.p10 build/cx_prism build/p10; fi
           ctest --test-dir build -C Release --output-on-failure
-          python engine/tests/decision/report.py build/decisions
+          if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
+          "$bin/cx_tackle" engine/rules/section13.txt build/tackle.csv
+          # Compare doubles in their binary format, independent of CRT exponent spelling.
+          python engine/tests/decision/report.py build/decisions --gate
           cat build/decisions/signature.txt build/decisions/cost.csv
           diff --strip-trailing-cr audit/native/cx/decisions/signature.txt build/decisions/signature.txt
           if [[ "$RUNNER_OS" == Linux ]]; then python engine/tests/decision/seed.py --check; fi
@@ -126,8 +129,11 @@ jobs:
           cmake -S engine -B san -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined -no-pie"
-          cmake --build san --parallel 2 --target cx_shared cx_contact cx_prism
+          cmake --build san --parallel 2 --target cx_shared cx_contact cx_prism cx_decide cx_tackle
           ctest --test-dir san --output-on-failure -R 'contact|prism'
+          CX_FAST_ONLY=1 san/cx_decide engine/rules/section13.txt engine/rules/epv-v1.txt san/d test
+          san/cx_decide engine/rules/section13.txt engine/rules/epv-v1.txt san/d plays 2
+          san/cx_tackle engine/rules/section13.txt san/tackle.csv
           CX_WITNESS=1 san/cx_shared engine/rules/section13.txt san/moving 1
           for f in spread crowd; do
             cmp "audit/native/cx/contact/moving/$f.csv" "san/moving/$f.csv"

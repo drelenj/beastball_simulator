@@ -65,16 +65,27 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
     double hit = 0;
     for (double w : directions) {
       auto variance = trace / 2 + spread * (2 * w - 1);
-      hit += variance > 0 ? 1 - exponential(-std::min(
-                                    double(std::numeric_limits<double>::digits),
-                                    square(p["two_window"]) / (2 * variance)))
-                          : 1.;
+      hit +=
+          variance > 0
+              ? 1 - decay(std::min(double(std::numeric_limits<double>::digits),
+                                   square(l.c.two_window) / (2 * variance)))
+              : 1.;
     }
     hit /= directions.size();
-    double ready = elapsed + span >= p["set_s"] ? 1 : p["unset_share"];
-    double capacity = std::max(std::numeric_limits<double>::epsilon(),
-                               player.catching * ready);
-    return std::pair(hit, Handling{p}.probability(speed, capacity));
+    auto secure = [&](double share) {
+      double capacity = std::max(std::numeric_limits<double>::epsilon(),
+                                 player.catching * share);
+      if (l.exact)
+        return Handling{p}.probability(speed, capacity);
+      double z = (speed - capacity) / (l.c.catch_width * capacity),
+             e = decay(std::abs(z));
+      return (z > 0 ? e : 1.) / (1 + e);
+    };
+    // Given the observed cue and commitment at this instant, readiness
+    // is a point prior. Unknown hand alignment remains integrated above.
+    bool set = elapsed + span >= l.c.set_s;
+    LaneLaw grip{1, set ? secure(1) : 0, set ? 0 : secure(l.c.unset_share)};
+    return std::pair(hit, grip.secure({1, double(set)}));
   };
   double secured = 0;
   Vec lost = end.p;
@@ -100,17 +111,13 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         // A defender cannot respond to the direction of the throw
         // before seeing it. Ball travel and recovery use separate clocks.
         double response = std::max(
-            0., from + span - (p["sense_ms"] + p["response_ms"]) * ms / second);
+            0., from + span - (l.c.sense_ms + l.c.response_ms) * ms / second);
         auto origin = add(op.run.pos, scale(op.run.velocity, at - response));
-        auto &m = v.memory.tracks.at(op.id);
-        double sd = quadrature(
-            std::sqrt((m.variance[0] + m.variance[1]) / 2),
-            quadrature(
-                op.run.uncertainty * at,
-                prism::growth(skill(a.ratings, Rating::Anticipation), at, p)));
+
+        double sd = quadrature(op.variance, quadrature(op.run.uncertainty * at,
+                                                       grow * at * at / 2));
         double reach = op.reach + travel(op.run, sub(point, origin), response);
-        auto jump =
-            std::max(0., v.others.at(op.id).traits[size_t(Ability::Leap)].mean);
+        auto jump = op.jump;
         auto lift = std::min(response, std::sqrt(2 * jump / l.flight.gravity));
         double vertical =
             op.build[1] + lift * (std::sqrt(2 * jump * l.flight.gravity) -
@@ -120,7 +127,7 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         // At the floor itself height is fixed. Else use transverse
         // uncertainty at the plane through this point, not speed error
         // along the trajectory.
-        double z_var = square(p["reach_error"] * op.build[1]);
+        double z_var = square(l.c.reach_error * op.build[1]);
         if (!(i && f == 0) && !(i < hits.size() && f == 1)) {
           auto normal = axis(sample.v);
           auto along = dot(sample.v, normal);
@@ -132,12 +139,14 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
         auto chance = probability(reach - distance(point, origin), sd) *
                       fraction(probability(vertical - point[2], height_sd) +
                                probability(point[2] - low, height_sd) - 1);
-        auto [touch, success] = capture(sample, from + span, op);
-        chance *= touch;
         if (chance > hazard) {
-          grip = success;
-          hazard = chance;
-          position = point;
+          auto [touch, success] = capture(sample, from + span, op);
+          chance *= touch;
+          if (chance > hazard) {
+            grip = success;
+            hazard = chance;
+            position = point;
+          }
         }
         if (i < hits.size()) {
           start = hits[i].after;
@@ -183,10 +192,10 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
                 probability(end.p[2], std::sqrt(vertical));
     double dist = distance(d.point, goal);
     auto &r = l.r;
-    double pts = dist <= r["carry_radius"] ? r["carry_points"]
-                 : dist < r["middle_band"] ? r["close_points"]
-                 : dist < r["deep_band"]   ? r["middle_points"]
-                                           : r["deep_points"];
+    double pts = dist <= l.c.carry_radius ? l.c.carry_points
+                 : dist < l.c.middle_band ? l.c.close_points
+                 : dist < l.c.deep_band   ? l.c.middle_points
+                                          : l.c.deep_points;
     o.score.add(Result::Goal, survival * on,
                 ep(goal, 0, 0, Side::Other, Phase::Snap40), pts);
     o.score.add(Result::Miss, survival * (1 - on),
@@ -198,10 +207,8 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
                     (1 - held) * loose(lost));
   } else {
     auto next = add(target, scale(t->run.velocity, cadence));
-    auto &motion = v.memory.tracks.at(t->id);
-    double sd = quadrature(
-        std::sqrt((motion.variance[0] + motion.variance[1]) / 2),
-        prism::growth(skill(a.ratings, Rating::Anticipation), total, p));
+
+    double sd = quadrature(t->variance, grow * total * total / 2);
     auto expected = add(t->run.pos, scale(t->run.velocity, total));
     if (t->projected.known)
       expected = prediction.forecast(v, l, t->id, total).pos;
@@ -210,8 +217,8 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
     auto [contact, grip] = capture(end, o.flight, *t);
     // The receiver can correct to the observed trajectory during
     // flight. Use the same acceleration law as the interception race.
-    double response = std::max(
-        0., o.flight - (p["sense_ms"] + p["response_ms"]) * ms / second);
+    double response =
+        std::max(0., o.flight - (l.c.sense_ms + l.c.response_ms) * ms / second);
     double recovery =
         std::max(0., travel(t->run, sub(target, expected), response));
     double spatial = contact * probability(t->reach + recovery - error -
@@ -220,7 +227,7 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
     // contact using the same drag and ground crossing as the flight lab.
-    auto floor = l.flight.ground(end);
+    auto floor = l.exact ? l.flight.ground(end) : l.table.ground(end);
     double early = risk(end.p, deviation);
     double late = risk(floor.before.p, deviation * (1 + floor.time / o.flight));
     double live = survival * (1 - early);
@@ -244,6 +251,67 @@ void Search::deliver(Option &o, const Delivery &d, const State &end,
 }
 void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
   Throwing model{p};
+  auto motion = [&](const Request &q, Vec axis) -> air::detail::Motion {
+    auto approach = own.velocity;
+    if (l.exact)
+      return air::detail::motion(p, a.ratings, approach, q);
+    auto ticks = [](double s) { return std::llround(s * second); };
+    // Phi is a bearing in the field plane. A lob and a line drive in
+    // the same direction use the same approach mechanics.
+
+    double u = norm({approach[0], approach[1], 0});
+    double along = dot(approach, axis);
+    double cosine = u ? std::clamp(along / u, -1., 1.) : 1;
+    double across =
+        u ? std::abs(approach[0] * axis[1] - approach[1] * axis[0]) / u : 0;
+    double fade = (1 - cosine) / 2;
+    double cost = l.c.run_cost + l.c.cross_cost * across + l.c.away_cost * fade;
+    double share = u / l.c.top;
+    if (q.mode == ThrowMode::Planted) {
+      // Brake along the current bearing until its component toward the
+      // target fits the plant. No brake is needed across or retreating.
+      double projection = std::min(along, l.c.plant_limit);
+      double fraction = along > projection ? projection / along : 1;
+      Tick brake = 0;
+      if (fraction < 1) {
+        double decel = l.c.brake * skill(a.ratings, Rating::Deceleration);
+        if (!(decel > 0))
+          throw std::invalid_argument("no braking capacity");
+        brake = ticks(u * (1 - fraction) / decel);
+      }
+      Vec entry = {approach[0] * fraction, approach[1] * fraction, approach[2]};
+      double gain = std::max(0., projection) / (l.c.plant_divisor * l.c.top);
+      double keep = l.c.plant_keep;
+      return {scale(entry, keep),
+              1 + gain,
+              1 + share * fraction * keep * l.c.plant_cost * cost,
+              ticks(l.c.plant_s),
+              brake,
+              entry};
+    }
+    return {approach, 1 - share * (l.c.run_loss + l.c.away_loss * fade),
+            1 + share * cost, 0};
+  };
+  auto launch = [&](const Request &q, Vec dir, Vec az) {
+    if (l.exact)
+      return model.launch(a, q);
+    auto &data = styles[size_t(q.style)];
+    auto d = data.sample;
+    auto step = motion(q, az);
+    auto factor =
+        step.factor * (1 - l.c.spin_cost * q.spin_rate / l.c.spin_max);
+    auto speed = q.speed * factor;
+    double effort = speed / (d.cap * factor);
+    d.relative = scale(dir, speed);
+    d.world = add(step.body, d.relative);
+    d.spin = q.spin_rate ? scale(unit(q.spin_axis), q.spin_rate) : Vec{};
+    d.sigma_angle = precision * (l.c.precision + l.c.speed_cost * effort) *
+                    step.movement * data.mult;
+    d.sigma_speed = speed * error_rate;
+    d.plant = step.plant;
+    d.brake = step.brake;
+    return d;
+  };
   auto g = l.flight.gravity, rad = l.flight.material.diameter / 2;
   double delay = late ? cadence : 0;
   auto displacement = [&](double dt) {
@@ -255,13 +323,69 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
   };
   auto start = menu.actions.size();
   Id name = t ? t->id : "goal";
+  // Cache only the geometry solve. Every delivered trajectory is repriced
+  // against the current threat and receiver beliefs, including after a hit.
+  auto &cache = pool.sets.at(pool.next++);
+  double cap0 = skill(a.ratings, Rating::ThrowPower);
+  double yaw = a.body.torso.angle;
+  bool same = !l.exact && cache.present && cache.id == name &&
+              cache.aim == aim && cache.velocity == own.velocity &&
+              cache.position == here && cache.late == delay &&
+              cache.cap == cap0 && cache.yaw == yaw &&
+              cache.brake == limits.brake && cache.pose == a.body.pose &&
+              cache.left == a.body.right_pinned && cache.key == size_t(key) &&
+              (!cache.expired ? clock > cache.required : clock == cache.clock);
+  if (!same) {
+    cache.present = true;
+    cache.id = name;
+    cache.aim = aim;
+    cache.velocity = own.velocity;
+    cache.position = here;
+    cache.late = delay;
+    cache.cap = cap0;
+    cache.yaw = yaw;
+    cache.brake = limits.brake;
+    cache.clock = clock;
+    cache.pose = a.body.pose;
+    cache.left = a.body.right_pinned;
+    cache.key = key;
+    cache.required = 0;
+    cache.expired = false;
+    cache.coarse.clear();
+  }
   int variant = key;
   std::array<size_t, 3> sampled{}, found{};
   // Reduce stepping work by bounding the *next* refinement, never by
   // dropping receivers. Rotate the starting technique across the quadrature.
-  auto budget = size_t(p["arc_samples"]);
-  std::vector<Impact> hits;
+  auto budget = size_t(l.c.arc_samples);
+  auto &hits = pool.hits;
+  auto price = [&](const Proposal &plan) {
+    auto &[variant, arc, q, span, error, elapsed, end, launch, hit] = plan;
+    Option o{};
+    o.family = t ? Family::Pass : Family::Shot;
+    o.partner = name;
+    o.target = aim;
+    o.variant = variant;
+    found[size_t(arc)]++;
+    o.arc = arc;
+    o.request = q;
+    o.delay = delay;
+    o.flight = span;
+    o.pose = a.body.pose;
+    o.heading = q.azimuth;
+    o.planned = t && t->projected.known;
+    hits.clear();
+    if (arc == Arc::Bounce)
+      hits.push_back(hit);
+    deliver(o, launch, end, elapsed, error, aim, t, hits);
+  };
+  auto axis0 = axis(sub(aim, here));
+  if (!norm(axis0))
+    axis0 = {1, 0, 0};
+  auto yaw0 = bearing(axis0);
   auto test = [&](Request q, Arc arc, double span, bool refine) {
+    Vec az = refine ? direction(q.azimuth, 0) : axis0;
+
     auto index = size_t(arc);
     if (!refine && found[index] &&
         sampled[index] >= budget + size_t(arc == Arc::Bounce)) {
@@ -271,20 +395,19 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
     menu.trials++;
     if (refine)
       menu.refined++;
-    auto cap = model.cap(a, q.style);
+    auto &prep = styles[size_t(q.style)].sample;
+    auto cap = prep.cap;
     if (cap <= 0 || span <= 0)
       return;
     auto target = aim;
     Vec correction{};
     q.speed = cap;
-    double action = secs(model.launch(a, q).action);
-    for (int iter = 0; iter < int(p["correction_steps"]); iter++) {
+    double action = secs(prep.action);
+    for (int iter = 0; iter < int(l.c.correction_steps); iter++) {
       q.speed = cap;
-      auto step = air::detail::motion(p, a.ratings, own.velocity, q);
-      auto dt = delay + action +
-                secs(model.load(a, q.style) + step.plant + step.brake);
-      auto point =
-          add(model.release_arm(a.body, q.style, q.left).tip, displacement(dt));
+      auto step = motion(q, az);
+      auto dt = delay + action + secs(prep.load + step.plant + step.brake);
+      auto point = add(prep.point, displacement(dt));
       if (point[2] < rad || !legal(point, false))
         return;
       auto delta = sub(target, point);
@@ -295,7 +418,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
         // The dry impulse gives the seed. Integrate the actual spin and drag
         // below.
         auto rise = std::max(0., target[2] - rad);
-        auto upward = std::sqrt(2 * g * (rise + p["two_window"]));
+        auto upward = std::sqrt(2 * g * (rise + l.c.two_window));
         auto impact = upward / l.flight.material.restitution;
         auto vz =
             std::sqrt(std::max(0., square(impact) - 2 * g * (point[2] - rad)));
@@ -309,49 +432,87 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
         want[2] = vz;
       }
       auto rel = sub(add(want, correction), step.body);
-      q.azimuth = bearing(rel);
-      q.elevation = bearing({norm(horizontal(rel)), rel[2], 0});
-      auto factor =
-          step.factor * (1 - p["spin_cost"] * q.spin_rate / p["spin_max"]);
-      if (factor <= 0 || q.elevation > p["up_deg"] * deg ||
-          q.elevation < -p["down_deg"] * deg)
+      double magnitude = norm(rel);
+      if (!magnitude)
         return;
-      q.speed = std::min(cap, norm(rel) / factor);
+      Vec dir = scale(rel, 1 / magnitude);
+      if (l.exact) {
+        q.azimuth = bearing(rel);
+        q.elevation = bearing({norm(horizontal(rel)), rel[2], 0});
+        if (q.elevation > l.c.up_deg * deg || q.elevation < -l.c.down_deg * deg)
+          return;
+      } else {
+        if (dir[2] > l.c.up || dir[2] < -l.c.down)
+          return;
+        az = axis(rel);
+        if (!norm(az))
+          az = {1, 0, 0};
+      }
+      auto factor =
+          step.factor * (1 - l.c.spin_cost * q.spin_rate / l.c.spin_max);
+      if (factor <= 0)
+        return;
+      q.speed = std::min(cap, magnitude / factor);
       if (q.speed <= 0)
         return;
-      auto d = model.launch(a, q);
+      auto d = launch(q, dir, az);
       double ready = delay + secs(d.load + d.action + d.plant + d.brake);
       d.point = add(d.point, displacement(ready));
+      if (!refine) {
+        cache.expired |= ready >= clock;
+        cache.required = std::max(cache.required, ready);
+      }
       if (ready >= clock || d.point[2] < rad || !legal(d.point, false))
         return;
       if (iter == 0) {
         // Gravity has no horizontal component. In the absence of Magnus
         // and floor contact, drag can only reduce horizontal range.
         if (arc != Arc::Bounce && !l.flight.magnus &&
-            norm(horizontal(d.world)) * span + p["two_window"] <
+            norm(horizontal(d.world)) * span + l.c.two_window <
                 distance(d.point, target))
           return;
         sampled[index]++;
+        if (!l.exact && arc == Arc::Bounce && !l.flight.magnus) {
+          // For a fixed technique the vertical seed fixes the allowed
+          // span even on later horizontal corrections. Bound the arm by
+          // the best possible heading, including a fully blocked plant.
+          auto u = norm(horizontal(own.velocity));
+          bool plant = q.mode == ThrowMode::Planted;
+          auto residual = plant ? l.c.plant_keep : 1.;
+          auto ceiling = cap *
+                         (1 - l.c.spin_cost * q.spin_rate / l.c.spin_max) *
+                         (plant ? 1 + std::min(u, l.c.plant_limit) /
+                                          (l.c.plant_divisor * l.c.top)
+                                : 1.);
+          auto before = ceiling + residual * u;
+          // Before the one permitted impact drag only removes horizontal
+          // momentum. Horizontal impulse is a convex combination of the
+          // incident velocity and the rolling velocity of the spin.
+          auto stick =
+              (1 + l.flight.tangent) / (1 + 1 / l.flight.inertia_ratio);
+          auto bound = std::max(before, rad * q.spin_rate);
+          if (stick <= 1 && (!plant || u <= l.c.plant_limit) &&
+              bound * span + l.c.two_window < distance(d.point, target))
+            return;
+        }
       }
       hits.clear();
-      auto landed = l.flight.advance(d.ball(), span, &hits);
+      auto landed = l.exact ? l.flight.advance(d.ball(), span, &hits)
+                            : l.table.advance(d.ball(), span, &hits);
       auto miss = sub(target, landed.p);
       if (hits.size() <= 1 && hits.empty() == (arc != Arc::Bounce) &&
-          norm(miss) <= p["two_window"]) {
-        Option o{};
-        o.family = t ? Family::Pass : Family::Shot;
-        o.partner = name;
-        o.target = target;
-        o.variant = variant;
-        found[index]++;
-        o.arc = arc;
-        o.request = q;
-        o.delay = delay;
-        o.flight = span;
-        o.pose = a.body.pose;
-        o.heading = q.azimuth;
-        o.planned = t && t->projected.known;
-        deliver(o, d, landed, ready + span, norm(miss), target, t, hits);
+          norm(miss) <= l.c.two_window) {
+        if (!l.exact) {
+          q.azimuth = bearing(rel);
+          q.elevation = bearing({norm(horizontal(rel)), rel[2], 0});
+        }
+        Proposal solution{
+            variant, arc,        q,
+            span,    norm(miss), ready + span,
+            landed,  d,          hits.empty() ? Impact{} : hits.front()};
+        if (!refine)
+          cache.coarse.push_back(solution);
+        price(solution);
         return;
       }
       if (q.speed == cap && dot(miss, rel) > 0 && arc != Arc::Bounce)
@@ -363,56 +524,89 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
       correction = add(correction, scale(miss, 1 / span));
     }
   };
-  auto stride = int(p["fan_count"]) * int(p["fan_count"]);
-  auto styles = int(Style::Pitch) + 1;
-  for (int h = 0; h < styles; h++) {
-    auto style = Style((h + key / stride) % styles);
-    if (a.body.pose == Pose::Extended && style != Style::Touch)
-      continue;
-    for (int k : {0, 1}) {
-      auto mode = ThrowMode((k + key / stride / styles) % 2);
-      if (mode == ThrowMode::Planted && norm(own.velocity) > p["plant_limit"] &&
-          !limits.brake)
+  auto stride = int(l.c.fan_count) * int(l.c.fan_count);
+  if (same) {
+    menu.trials += cache.trials;
+    menu.unsearched += cache.unsearched;
+    pool.stats->trajectories += cache.coarse.size();
+    pool.stats->plans++;
+    // Reprice the incumbent first, then restore canonical order before
+    // refinement, tie resolution and rating draws.
+    auto &list = cache.coarse;
+    auto old = list.end();
+    if (pool.best)
+      old = std::find_if(list.begin(), list.end(), [&](auto &o) {
+        return pool.best->partner == name && pool.best->variant == o.variant;
+      });
+    if (old != list.end()) {
+      price(*old);
+      pool.stats->warm++;
+    }
+    for (auto it = list.begin(); it != list.end(); ++it)
+      if (it != old)
+        price(*it);
+    if (old != list.end())
+      std::rotate(menu.actions.begin() + start,
+                  menu.actions.begin() + start + 1,
+                  menu.actions.begin() + start + (old - list.begin()) + 1);
+  } else {
+    auto trials = menu.trials, unsearched = menu.unsearched;
+    auto nstyles = int(Style::Pitch) + 1;
+    for (int h = 0; h < nstyles; h++) {
+      auto style = Style((h + key / stride) % nstyles);
+      if (a.body.pose == Pose::Extended && style != Style::Touch)
         continue;
-      Request q{style, model.cap(a, style), bearing(sub(aim, here)),
-                0,     a.body.right_pinned, mode};
-      if (!q.speed)
-        continue;
-      auto point = model.release_arm(a.body, style, q.left).tip;
-      auto delta = sub(aim, point);
-      double len = std::max(rad, norm(delta));
-      double ideal = std::sqrt(2 * len / g);
-      auto step = air::detail::motion(p, a.ratings, own.velocity, q);
-      double fast = len / std::max(rad, q.speed * step.factor +
-                                            dot(step.body, axis(delta)));
-      double upper = 2 * q.speed * step.factor / g;
-      variant = key + (h * 2 + k) * int(p["fan_count"]);
-      auto direct = std::min(ideal, fast);
-      // Fast root including the vertical component, before drag correction.
-      double projected = q.speed * step.factor + dot(step.body, axis(delta));
-      double b = square(projected) - g * delta[2];
-      if (b > g * len)
-        direct = std::sqrt(2 * square(len) /
-                           (b + std::sqrt(square(b) - square(g * len)))) *
-                 (1 + l.flight.material.drag * len);
-      for (double span : {direct, (direct + ideal) / 2, ideal}) {
-        ++variant;
-        test(q, Arc::Direct, span, false);
-      }
-      ++variant;
-      if (upper > ideal)
-        test(q, Arc::High, (ideal + upper) / 2, false);
-      for (int side : {0, -1, 1}) {
-        auto along = axis(delta);
-        q.spin_axis = {-along[1], along[0], 0};
-        q.spin_rate = side ? p["spin_max"] : 0;
-        q.spin_axis = scale(q.spin_axis, side);
-        if (side && norm(q.spin_axis) == 0)
+      for (int k : {0, 1}) {
+        auto mode = ThrowMode((k + key / stride / nstyles) % 2);
+        if (mode == ThrowMode::Planted &&
+            norm(own.velocity) > l.c.plant_limit && !limits.brake)
           continue;
+        Request q{style,
+                  styles[size_t(style)].sample.cap,
+                  yaw0,
+                  0,
+                  a.body.right_pinned,
+                  mode};
+        if (!q.speed)
+          continue;
+        auto point = styles[size_t(style)].sample.point;
+        auto delta = sub(aim, point);
+        double len = std::max(rad, norm(delta));
+        double ideal = std::sqrt(2 * len / g);
+        auto step = motion(q, axis0);
+        double fast = len / std::max(rad, q.speed * step.factor +
+                                              dot(step.body, axis(delta)));
+        double upper = 2 * q.speed * step.factor / g;
+        variant = key + (h * 2 + k) * int(l.c.fan_count);
+        auto direct = std::min(ideal, fast);
+        // Fast root including the vertical component, before drag correction.
+        double projected = q.speed * step.factor + dot(step.body, axis(delta));
+        double b = square(projected) - g * delta[2];
+        if (b > g * len)
+          direct = std::sqrt(2 * square(len) /
+                             (b + std::sqrt(square(b) - square(g * len)))) *
+                   (1 + l.flight.material.drag * len);
+        for (double span : {direct, (direct + ideal) / 2, ideal}) {
+          ++variant;
+          test(q, Arc::Direct, span, false);
+        }
         ++variant;
-        test(q, Arc::Bounce, ideal, false);
+        if (upper > ideal)
+          test(q, Arc::High, (ideal + upper) / 2, false);
+        for (int side : {0, -1, 1}) {
+          auto along = axis(delta);
+          q.spin_axis = {-along[1], along[0], 0};
+          q.spin_rate = side ? l.c.spin_max : 0;
+          q.spin_axis = scale(q.spin_axis, side);
+          if (side && norm(q.spin_axis) == 0)
+            continue;
+          ++variant;
+          test(q, Arc::Bounce, ideal, false);
+        }
       }
     }
+    cache.trials = menu.trials - trials;
+    cache.unsearched = menu.unsearched - unsearched;
   }
   for (auto arc : {Arc::Direct, Arc::High, Arc::Bounce})
     if (!found[size_t(arc)])
@@ -424,22 +618,22 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late) {
         menu.actions.begin() + start, menu.actions.end(),
         [](auto &x, auto &y) { return x.score.value < y.score.value; });
   };
-  double upper = t ? l.best : l.r["carry_points"];
+  double upper = t ? l.best : l.c.carry_points;
   if (!t) {
     // Bound all speed refinements at a fixed aperture by a perfect goal
     // from the closest reachable release, with no interception or error.
     double min_range =
         distance(here, goal) - a.body.arm_span -
         norm(own.velocity) *
-            (delay + p["braced_s"] + p["over_s"] + p["plant_s"] +
+            (delay + l.c.braced_s + l.c.over_s + l.c.plant_s +
              (limits.brake ? norm(own.velocity) / limits.brake : 0));
-    if (min_range > l.r["carry_radius"])
-      upper = l.r["deep_points"];
+    if (min_range > l.c.carry_radius)
+      upper = l.c.deep_points;
     upper =
         std::max(l.best, upper + ep(goal, 0, 0, Side::Other, Phase::Snap40));
   }
   double step = 1. / 2;
-  for (int i = 0; i < int(p["refine_steps"]); i++) {
+  for (int i = 0; i < int(l.c.refine_steps); i++) {
     auto best = winner();
     // Bound refinements by the envelope of all terminal values.
     auto incumbent = best.score.value;
@@ -463,38 +657,96 @@ void Search::passes() {
     fail("", Arc::Direct, "no control or arm §2");
     return;
   }
+  Throwing model{p};
+  auto ta = skill(a.ratings, Rating::ThrowAccuracy);
+  grow = (l.c.predict_min +
+          l.c.predict_loss * (1 - skill(a.ratings, Rating::Anticipation))) *
+         l.c.drive;
+  precision = deg * (l.c.aim_deg + l.c.accuracy_deg * (1 - ta));
+  error_rate =
+      l.c.speed_sd + l.c.touch_sd * (1 - skill(a.ratings, Rating::Touch));
+  constexpr const char *errors[] = {"over_error", "side_error", "extend_error",
+                                    "pitch_error"};
+  for (size_t i = 0; i < styles.size(); i++) {
+    if (a.body.pose == Pose::Extended && Style(i) != Style::Touch)
+      continue;
+    double cap = model.cap(a, Style(i));
+    if (!cap)
+      continue;
+    Request q{Style(i), cap, 0, 0, a.body.right_pinned, ThrowMode::OnRun};
+    styles[i] = {model.launch(a, q), Style(i) == Style::Touch
+                                         ? 1 + p[errors[i]] * (1 - ta)
+                                         : p[errors[i]]};
+  }
+  // The geometry memo belongs to one player. Ratings may be revised
+  // between probes, and movement or an injury can change an arm endpoint.
+  std::array<double, 3> abilities{ta, error_rate,
+                                  skill(a.ratings, Rating::BallHandling)};
+  bool changed = pool.abilities != abilities;
+  pool.abilities = abilities;
+  for (size_t i = 0; i < styles.size(); i++) {
+    changed |= pool.tips[i] != styles[i].sample.point;
+    pool.tips[i] = styles[i].sample.point;
+  }
+  if (changed)
+    for (auto &slot : pool.sets)
+      slot.present = false;
   int key = 0;
-  auto stride = int(p["fan_count"]) * int(p["fan_count"]);
-  for (auto &t : people)
-    if (t.own) {
-      key = 0;
-      if (!t.active) {
-        fail(t.id, Arc::Direct, "unavailable player §9");
+  auto stride = int(l.c.fan_count) * int(l.c.fan_count);
+  auto visit = [&](const TrackView &t) {
+    key = 0;
+    if (!t.active) {
+      fail(t.id, Arc::Direct, "unavailable player §9");
+      return;
+    }
+    exchange(t);
+    auto space =
+        add(t.projected.pos, scale(forward, travel(t.run, forward, cadence)));
+    for (auto target : {t.run.pos, t.projected.pos, space}) {
+      target[2] = t.build[0] * l.c.shoulder;
+      if (!legal(target, true)) {
+        fail(t.id, Arc::Direct, "zone return or boundary §7");
         continue;
       }
-      exchange(t);
-      auto space =
-          add(t.projected.pos, scale(forward, travel(t.run, forward, cadence)));
-      for (auto target : {t.run.pos, t.projected.pos, space}) {
-        target[2] = t.build[0] * p["shoulder"];
-        if (!legal(target, true)) {
-          fail(t.id, Arc::Direct, "zone return or boundary §7");
-          continue;
-        }
-        for (bool late : {false, true})
-          throws(&t, target, key += stride, late);
+      for (bool late : {false, true})
+        throws(&t, target, key += stride, late);
+    }
+  };
+  // Warm the previous receiver's candidates even on a changed view.
+  // The per-target upper bound uses only that receiver's own alternatives.
+  // Undo the visit permutation before ranking, preserving random draws.
+  const TrackView *first = nullptr;
+  if (!l.exact && pool.best && pool.best->family == Family::Pass)
+    for (auto &t : people)
+      if (t.own && t.id == pool.best->partner)
+        first = &t;
+  size_t begin = menu.actions.size(), fb = menu.failures.size();
+  if (first) {
+    visit(*first);
+    ++pool.stats->warm;
+  }
+  size_t after = menu.actions.size(), fa = menu.failures.size();
+  for (auto &t : people)
+    if (t.own) {
+      if (&t != first)
+        visit(t);
+      else {
+        std::rotate(menu.actions.begin() + begin, menu.actions.begin() + after,
+                    menu.actions.end());
+        std::rotate(menu.failures.begin() + fb, menu.failures.begin() + fa,
+                    menu.failures.end());
       }
     }
   key = 0;
   if (a.role == "Keeper")
     return;
   auto radius = l.pitch.goal_radius;
-  for (int i = 0; i < int(p["aperture_cols"]); i++) {
-    double y = radius * ((2 * i + 1) / p["aperture_cols"] - 1);
+  for (int i = 0; i < int(l.c.aperture_cols); i++) {
+    double y = radius * ((2 * i + 1) / l.c.aperture_cols - 1);
     auto h = std::sqrt(square(radius) - square(y));
-    for (int j = 0; j < int(p["aperture_rows"]); j++) {
+    for (int j = 0; j < int(l.c.aperture_rows); j++) {
       double z = std::max(l.flight.material.diameter / 2,
-                          h * (j + 1. / 2) / p["aperture_rows"]);
+                          h * (j + 1. / 2) / l.c.aperture_rows);
       for (bool late : {false, true})
         throws(nullptr, {goal[0], goal[1] + y, z}, key += stride, late);
     }

@@ -1,7 +1,23 @@
 #include "fixture.hpp"
+#include <cstdlib>
+#include <new>
+// Observe allocations only between entry to and return from the hot policy.
+// The lab owns snapshots, CSVs and queued radio messages outside that span.
+static thread_local size_t allocations;
+#if defined(__linux__) && !defined(__SANITIZE_ADDRESS__)
+void *operator new(size_t n) {
+  ++allocations;
+  if (auto p = std::malloc(n ? n : 1))
+    return p;
+  throw std::bad_alloc();
+}
+void operator delete(void *p) noexcept { std::free(p); }
+void operator delete(void *p, size_t) noexcept { std::free(p); }
+#endif
 namespace labs6 {
 struct Stats {
   CSV scenes, events;
+  size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 6> cost;
   explicit Stats(const Path &path)
       : scenes(path / "plays.csv",
@@ -31,6 +47,9 @@ struct Stats {
     }
   }
   void report(const Path &path, const League &l) {
+    std::cout << "Tick allocations on " << decisions
+              << " decisions: " << allocated << " reused trajectories " << reuse
+              << " prior " << warm << " races " << races << "\n";
     CSV times(path / "cost.csv", "group,decisions,median_us,p90_us,target_us");
     int i = 0;
     for (Id key :
@@ -50,11 +69,14 @@ struct Stats {
 struct Brain : Motor {
   Facts f;
   Agent main, twin;
+  std::optional<Agent> exact;
   Limits k;
   Tick last_call{-second};
   explicit Brain(const League &l, const Athlete &a, int seed)
       : f{a.id, a.role, a.team == "A" ? 1 : -1}, main(l, f, seed, a.ratings),
         twin(l, f, seed, a.ratings), k(a.ratings, l.p) {
+    if (oracle)
+      exact.emplace(*oracle, f, seed, a.ratings);
     main.tendencies = twin.tendencies = Weights(a.tendencies);
     command.drive = 0;
     command.torso = command.gaze = a.body.torso.angle;
@@ -195,11 +217,22 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (view.memory.ball && !std::isfinite(norm(view.memory.ball->position) +
                                              norm(view.memory.ball->velocity)))
         throw std::logic_error("bad ball " + a.id);
+      allocations = 0;
       auto started = std::chrono::steady_clock::now();
       auto result = b.main.tick(view, f);
       auto end = std::chrono::steady_clock::now();
+      if (result) {
+        s.decisions++;
+        s.allocated += allocations;
+      }
       auto alternate = b.twin.tick(core.view(hidden, a), f);
-      check(result.has_value() == alternate.has_value(), "wake mismatch");
+      check(bool(result) == bool(alternate), "wake mismatch");
+      if (b.exact) {
+        auto ref = b.exact->tick(view, f);
+        check(bool(ref) == bool(result), "reference cadence");
+        if (ref)
+          paired(*result, *ref, seed, time, a.id);
+      }
       if (!result)
         continue;
       boundary(*result, *alternate);
@@ -397,6 +430,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       s.scenes.row(seed, line, snap, side, call, time / ms, name(end),
                    ball.position[0], ball.position[1], n, passes, throws, gives,
                    blocks, signals);
+      for (auto &brain : brains) {
+        auto &stats = brain.main.reuse;
+        s.warm += stats.warm;
+        s.reuse += stats.trajectories;
+        s.races += stats.races;
+      }
       s.scenes.out.flush();
       return;
     }
@@ -410,9 +449,21 @@ int main(int argc, char **argv) {
   League league(m, argv[2]);
   Path out(argv[3]);
   std::filesystem::create_directories(out);
+  std::unique_ptr<League> reference;
+  if (std::getenv("CX_REFERENCE"))
+    league.exact = true;
+  if (!league.exact && !std::getenv("CX_FAST_ONLY")) {
+    reference = std::make_unique<League>(league);
+    reference->exact = true;
+    oracle = reference.get();
+    pairs = std::make_unique<CSV>(out / "pairs.csv",
+                                  "lab,seed,instant,actor,actions,same,missing,"
+                                  "gap,exact,fast,n_ref,n_fast,trials");
+  }
   if (argc < 5 || Id(argv[4]) == "test")
     probes(m, league, out);
   if (argc < 5 || Id(argv[4]) != "test") {
+    lab_id = "D10";
     Stats stats(out);
     int seed = 0;
     for (int line : {0, 40, 50, 60, 70, 80, 90})

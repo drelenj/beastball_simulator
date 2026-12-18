@@ -26,6 +26,29 @@ inline bool equal(const Option &a, const Option &b) {
          a.request.spin_rate == b.request.spin_rate;
 }
 inline size_t checks{};
+inline const League *oracle{};
+inline std::unique_ptr<CSV> pairs;
+inline Id lab_id;
+inline void paired(const Menu &fast, const Menu &ref, int seed, Tick time,
+                   const Id &who) {
+  const auto &candidate = fast.choice;
+  const auto &best = ref.choice;
+  bool active = !ref.actions.empty();
+  bool same = active ? (!fast.actions.empty() && candidate.same_plan(best))
+                     : fast.actions.empty() && fast.gaze == ref.gaze;
+  auto it = std::find_if(ref.actions.begin(), ref.actions.end(),
+                         [&](auto &x) { return x.same_plan(candidate); });
+  bool missing = active && it == ref.actions.end();
+  // Compare like for like, under reference pricing. Fail closed when
+  // the selected option cannot be found in the reference menu.
+  double gap = missing  ? std::numeric_limits<double>::max()
+               : active ? best.score.value - it->score.value
+                        : 0;
+  pairs->row(lab_id, seed, time, who, active, same, missing, gap,
+             int(best.family), int(candidate.family), ref.actions.size(),
+             fast.actions.size(), fast.trials);
+}
+
 inline void boundary(const Menu &a, const Menu &b) {
   for (auto &o : a.actions)
     if (!std::isfinite(o.score.value)) {
@@ -36,7 +59,7 @@ inline void boundary(const Menu &a, const Menu &b) {
   if (a.send && b.send)
     check(a.send->sender == b.send->sender && a.send->code == b.send->code &&
               a.send->hand == b.send->hand && a.send->key == b.send->key &&
-              a.send->meaning == b.send->meaning && a.send->job == b.send->job,
+              a.send->meaning == b.send->meaning && *a.send == *b.send,
           "D2 message");
   check(a.trials == b.trials && a.refined == b.refined &&
             a.bounded == b.bounded && a.unsearched == b.unsearched &&
