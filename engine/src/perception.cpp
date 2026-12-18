@@ -119,14 +119,19 @@ void Core::scrimmage(const Match &m, Id offence, Id snapper, Vec receiver_spot,
   ref.whistle(offence, receiver, designate(defence, false, {}, 0), fresh);
 }
 AthleteView Core::view(const Match &m, const Athlete &a) const {
-  auto &mind = minds.at(a.id);
-  auto published = m.situation;
+  publish(m);
+  return current_view(a);
+}
+void Core::publish(const Match &m) const {
+  published = m.situation;
   published.clock = ref.state.game;
   published.play_clock = ref.state.drive;
   published.possession = ref.state.offence;
-  return {
-      a.team,   {a.body, a.ratings}, mind.memory,          mind.profiles.known,
-      mind.own, mind.board,          std::move(published), ref.state};
+}
+AthleteView Core::current_view(const Athlete &a) const {
+  auto &mind = minds.at(a.id);
+  return {a.team,   {a.body, a.ratings}, mind.memory, mind.profiles.known,
+          mind.own, mind.board,          published,   ref.state};
 }
 bool Core::signal(const Match &m, Utterance u, const GeometryFrame *frame) {
   auto &clock = ref.state;
@@ -175,7 +180,6 @@ void Core::sync(const Scene &s) {
     return;
   synced = ref.revision;
   for (auto &[id, a] : s.players) {
-    static const Playbook empty;
     auto it = ref.coaches.find(a->team);
     const auto &plan = it == ref.coaches.end() ? empty : it->second;
     if (!copies.contains(id) || copies.at(id) != plan)
@@ -285,14 +289,16 @@ const Rows<Id> &Core::step(const Match &m, const std::map<Id, Cue> &cues,
   }
   split(&StageCost::memory);
   decisions.clear();
-  if (decision_due)
+  if (decision_due) {
+    publish(m);
     for (size_t i : choices.ready) {
       auto &s = slots[i];
       auto &a = *scene.roster[i];
-      decisions[a.id] = choose(view(m, a));
+      decisions[a.id] = choose(current_view(a));
       s.mind->decision += s.timing.cadence;
       choices.enqueue(s.mind->decision, i);
     }
+  }
   split(&StageCost::view);
   ref.step();
   sync(scene);

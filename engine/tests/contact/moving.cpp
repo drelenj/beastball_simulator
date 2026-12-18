@@ -117,6 +117,7 @@ void moving(Match m, const Path &out, bool crowd, int repeat) {
   bool proof = std::getenv("CX_WITNESS") != nullptr;
   std::string chain, pairs;
   std::string bytes;
+  const std::map<Id, prism::Cue> cues;
   int choices = 0;
   for (int t = 0; t < ticks; t++) {
     for (int i = 0; i < 28; i++) {
@@ -143,14 +144,17 @@ void moving(Match m, const Path &out, bool crowd, int repeat) {
 #ifdef CX5_BASELINE
     auto &answers = core.step(m);
 #else
-    auto &answers = core.step(m, {}, prism::stub, &arena.prepare(t * ms));
+    auto &answers = core.step(m, cues, prism::stub, &arena.prepare(t * ms));
 #endif
+    auto pre_contact = allocations;
     arena.step(t * ms);
     counting = false;
     total += Stage::Clock::now() - start;
     if (allocations)
-      throw std::runtime_error("heap traffic on moving tick " +
-                               std::to_string(t));
+      throw std::runtime_error(
+          "heap traffic on moving tick " + std::to_string(t) +
+          " perception=" + std::to_string(pre_contact) +
+          " contact=" + std::to_string(allocations - pre_contact));
     if (proof) {
       auto word = [&](uint64_t v) {
         for (unsigned i = 0; i < sizeof(v); i++)

@@ -2,6 +2,7 @@
 #include "geometry.hpp"
 #include <chrono>
 #include <deque>
+#include <list>
 namespace cx::prism {
 enum class Ability { Speed, Start, Brake, Side, Leap, Catch, Arm, Grip, Count };
 using enum Ability;
@@ -236,7 +237,7 @@ struct Referee {
   Officials state;
   size_t revision{};
   Tick cutoff, protect;
-  std::vector<Witness> log;
+  std::list<Witness> log;
   std::map<Id, Playbook> coaches;
   std::map<Id, std::pair<Tick, Playbook>> prior;
   std::map<Id, std::deque<Transmission>> pending;
@@ -252,7 +253,7 @@ struct Referee {
 
 private:
   Phase paused{};
-  std::optional<Witness> terminal;
+  std::list<Witness> terminal;
   Witness blank() const;
   void close();
   void record(Id, Id, Id);
@@ -318,11 +319,13 @@ struct AthleteView {
   const std::map<Id, Knowledge> &others;
   const Playbook &own;
   const MessageBoard &board;
-  PublicState public_state;
+  const PublicState &public_state;
   const Officials &clocks;
   Motion predict(const Id &, Tick, const Rules &) const;
 };
 Id stub(AthleteView);
+// MSVC allocates a sentinel even in an empty map. Share this one.
+inline const std::map<Id, Cue> no_cues;
 class Core {
   air::Flight physics;
   Cycle streams;
@@ -349,6 +352,10 @@ class Core {
   std::vector<Slot> slots;
   Rows<Id> decisions;
   std::map<Id, Playbook> copies;
+  const Playbook empty;
+  mutable PublicState published;
+  void publish(const Match &) const;
+  AthleteView current_view(const Athlete &) const;
   size_t synced{};
   void dispatch(const Scene &, Tick, const Rules &);
   void sync(const Scene &);
@@ -361,13 +368,14 @@ public:
   // Fixture supplies the receiver spot, public roster and availability.
   void scrimmage(const Match &, Id offence, Id snapper, Vec receiver_spot,
                  bool fresh, Id chosen = {});
+  // A borrowed view, valid until the next publication or tick.
   AthleteView view(const Match &, const Athlete &) const;
   bool signal(const Match &, Utterance, const GeometryFrame *frame = nullptr);
   Core(const Core &) = delete;
   Core &operator=(const Core &) = delete;
   StageCost *profile{};
   // Borrowed until the next tick. Copy to retain the results.
-  const Rows<Id> &step(const Match &, const std::map<Id, Cue> &cues = {},
+  const Rows<Id> &step(const Match &, const std::map<Id, Cue> &cues = no_cues,
                        Id (*choose)(AthleteView) = stub,
                        const GeometryFrame *frame = nullptr);
 };

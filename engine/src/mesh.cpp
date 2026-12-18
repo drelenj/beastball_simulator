@@ -16,9 +16,14 @@ Witness Referee::blank() const {
   return w;
 }
 void Referee::record(Id type, Id section, Id actor) {
-  auto w = terminal ? std::move(*terminal) : blank();
-  terminal.reset();
-  w.id = std::to_string(log.size());
+  // Moving a map allocates a fresh sentinel on MSVC. Link the
+  // provisioned witness directly into the log on a live stoppage.
+  if (terminal.empty())
+    log.push_back(blank());
+  else
+    log.splice(log.end(), terminal);
+  auto &w = log.back();
+  w.id = std::to_string(log.size() - 1);
   w.actor = std::move(actor);
   w.instant = state.now;
   w.type = std::move(type);
@@ -28,7 +33,6 @@ void Referee::record(Id type, Id section, Id actor) {
   w.state.at("snap_us") = double(state.snap);
   w.state.at("radio") = double(state.radio);
   w.state.at("hurry") = double(state.hurry);
-  log.push_back(std::move(w));
 }
 void Referee::close() {
   for (auto &[team, q] : pending)
@@ -104,8 +108,7 @@ bool Referee::release(bool set, bool legal) {
   record(snap ? "snap" : "toss released", snap ? "6.6" : "6.5", state.offence);
   record("live clocks", "10.1", state.offence);
   // Provision the next stoppage witness outside the live clock loop.
-  log.reserve(log.size() + 1);
-  terminal = blank();
+  terminal.push_back(blank());
   return true;
 }
 void Referee::timeout(bool start) {
