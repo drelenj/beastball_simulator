@@ -551,27 +551,13 @@ void Search::support() {
     o.flight = secs(call->meet - v.clocks.now);
     o.partner = call->sender;
     o.meaning = Meaning::Pass;
-    // A named, timed pass changes the predicted outcome of running
-    // elsewhere. Hearing the call does not confer ball sight or control.
-    const double span = a.body.standing_reach - a.body.height * l.c.shoulder;
-    const double left = o.flight;
-    const double spread = quadrature(
-        l.c.two_window,
-        prism::growth(skill(a.ratings, Rating::Anticipation), left, p));
-    const double room = span + l.c.two_window;
-    const double lost = ep(o.target, left, 0, Side::Loose);
-    for (auto &path : menu.actions) {
-      auto dir = horizontal(sub(path.target, here));
-      auto progress = std::min(distance(here, path.target),
-                               std::max(0., travel(own, dir, left)));
-      auto step = add(here, scale(axis(dir), progress));
-      auto available = probability(room - distance(step, o.target), spread);
-      auto caught = path.score.mass[size_t(Result::Catch)] * available;
-      path.score = {};
-      path.score.add(Result::Catch, caught, ep(o.target, left));
-      path.score.add(Result::Drop, 1 - caught, lost);
-    }
   }
+  // Run, handoff support, release and a block do not set hands. If
+  // the warning is for me their common continuation on a missed pass
+  // is a loose ball, even when the blocker would win his own contest.
+  auto loose =
+      call ? ep(call->point, secs(call->meet - v.clocks.now), 0, Side::Loose)
+           : 0;
   if (handler) {
     run(handler->projected.pos, 1, false, -3);
     auto &o = menu.actions.back();
@@ -587,6 +573,11 @@ void Search::support() {
     o.score.add(Result::Progress, 1, advanced);
     menu.actions.push_back(o);
   }
+  if (call)
+    for (auto &path : menu.actions) {
+      path.score = {};
+      path.score.add(Result::Drop, 1, loose);
+    }
   if (self.snap_hold)
     return;
   const auto gain = advanced - ep(ball, window, 1, Side::Own, Phase::Scrim);
@@ -640,7 +631,8 @@ void Search::support() {
                                 ? probability(t.reach, handler->projected.sd)
                                 : 1;
         double benefit = base + gain * win * timely * threatened * continuity;
-        o.score = foul(t, timely, benefit, o.target[2], minor, cost);
+        o.score =
+            foul(t, timely, call ? loose : benefit, o.target[2], minor, cost);
         menu.actions.push_back(o);
       }
     }
@@ -1069,7 +1061,7 @@ Menu Policy::decide(const AthleteView &v, const Facts &f) {
   return build(v, f);
 }
 const Menu &Policy::build(const AthleteView &v, const Facts &f) {
-  predictor.flight.observe(v,league);
+  predictor.flight.observe(v, league);
   if (f.id != identity.id)
     throw std::invalid_argument("decision identity");
   ReferenceScope mode(league.exact);
@@ -1106,7 +1098,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
         // The announced destination and clock replace the unsignalled
         // stationary pass assumption for the intended receiver.
         auto &b = v.self.body;
-        double room = b.standing_reach - b.parts[size_t(Part::LArm)].from[2];
+        double room = b.standing_reach - b.height * league.c.shoulder;
         double remaining =
             distance(at, b.position) - travel(s.own, sub(at, b.position), time);
         double spread = quadrature(
@@ -1153,7 +1145,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   return s.menu;
 }
 const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
-  predictor.flight.observe(v,league);
+  predictor.flight.observe(v, league);
   ReferenceScope mode(league.exact);
   if (!clock.due(v, f, league.c.clocks(v.self.ratings))) {
     // There can be several fresh tracks between two decisions.

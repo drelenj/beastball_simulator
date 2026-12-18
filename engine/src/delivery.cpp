@@ -1,3 +1,4 @@
+#include "cx/meeting.hpp"
 #include "lanes.hpp"
 #include "menu.hpp"
 #include "throw_motor.hpp"
@@ -431,7 +432,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
 
     // Keep the original contact and grip model. The receiver's
     // movement prior must be evaluated at arrival, not at a fixed cadence.
-    auto projected = prediction.forecast(v, l, t->id, total);
+    auto projected = receiving_point(prediction, v, l, t->id, total);
     auto expected = projected.pos;
     double sd = projected.sd;
     auto [contact, grip] = capture(end, o.flight, *t);
@@ -656,7 +657,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       double setup = action + secs(prep.load + step.plant + step.brake);
       auto dt = wait(setup) + setup;
       if (t) {
-        auto proj = prediction.forecast(v, l, t->id, dt + span);
+        auto proj = receiving_point(prediction, v, l, t->id, dt + span);
         Vec path = horizontal(sub(proj.pos, t->run.pos));
         // No unannounced return to a vacated spot. Keep space in front
         // and the actual route (including a called cut back). For each
@@ -1024,7 +1025,7 @@ void Search::passes() {
       for (int step = 0; step < l.c.correction_steps; ++step) {
         double duration =
             secs(prep.action + prep.load) + distance(led, here) / prep.cap;
-        led = prediction.forecast(v, l, t.id, duration).pos;
+        led = receiving_point(prediction, v, l, t.id, duration).pos;
       }
     int index = 0;
     for (auto target : {t.run.pos, t.projected.pos, space, led}) {

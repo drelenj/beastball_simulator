@@ -18,6 +18,7 @@ void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
+void passing_lab(const Match &, const League &, const Path &);
 void keeper_lab(const Match &, const League &, const Path &);
 struct Stats {
   Readback read;
@@ -339,7 +340,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (i == 24 && watch.current &&
           watch.current->action.family == Family::Shot &&
           watch.current->first_contact < 0)
-        control.inspect(s.read, seed, time, view, result->choice, ball, l);
+        control.inspect(s.read, seed, time, view, result->choice, ball, l,
+                        b.main.predictor.flight);
       if (watch.current && a.id == (watch.current->action.family == Family::Pass
                                         ? watch.current->action.partner
                                         : "B:11"))
@@ -579,13 +581,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                             q.name == "tackle" &&
                                             q.actor == e.actor;
                                    });
-        s.read.grounds.row(seed, time / ms, e.actor,
-                           u.d.falling                         ? "fall"
-                           : u.a.body.prone || u.a.body.diving ? "dive"
-                                                               : "other",
-                           e.actor == before, tackled,
-                           int(brains[idx].action.family),
-                           norm(u.a.body.velocity), u.d.held, int(e.source));
+        s.read.grounds.row(
+            seed, time / ms, e.actor,
+            u.d.falling                         ? "fall"
+            : u.a.body.prone || u.a.body.diving ? "dive"
+                                                : "other",
+            e.actor == before, tackled, int(brains[idx].action.family),
+            norm(u.a.body.velocity), u.d.held, int(e.source),
+            u.a.body.position[2], u.a.body.velocity[2], u.a.body.dive_tilt);
       }
       if (e.name != "head contact")
         continue;
@@ -786,6 +789,11 @@ int main(int argc, char **argv) {
     pairs = std::make_unique<CSV>(out / "pairs.csv",
                                   "lab,seed,instant,actor,actions,same,missing,"
                                   "gap,exact,fast,n_ref,n_fast,trials");
+  }
+  if (argc < 5 || Id(argv[4]) == "p1") {
+    passing_lab(m, league, out);
+    if (argc >= 5)
+      return 0;
   }
   if (argc < 5 || Id(argv[4]) == "k1") {
     keeper_lab(m, league, out);

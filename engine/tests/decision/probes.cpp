@@ -118,7 +118,7 @@ Lane imposed(const Scene &s, const Option &o, const Athlete &receiver,
     auto launch =
         Throwing{l.p}.launch(s.a, o.request, &aim, &pace, &rate, &axis);
     Tick delay = launch.action + launch.load + launch.plant + launch.brake +
-                 Tick(o.delay * second);
+                 std::llround(o.delay * second / ms) * ms;
     auto ball = launch.ball();
     Lane row{};
     int rebounds = 0;
@@ -198,7 +198,7 @@ void replay(const Scene &s, const Option &o, double range, CSV &table,
                              &draws.stream("throw.spin.axis", s.a.id));
     auto ball = sample.ball();
     auto elapsed = sample.action + sample.load + sample.brake + sample.plant +
-                   Tick(o.delay * second);
+                   std::llround(o.delay * second / ms) * ms;
     Result result = Result::Drop;
     int impacts = 0;
     Lane observed{};
@@ -1174,6 +1174,22 @@ static void special_lab(Match &m, const League &l, const Path &out) {
         "carrier freeze");
 }
 static void signal_test(Match &m, const League &l) {
+  contact::Player u{};
+  u.a = athlete(m, "A");
+  Limits k(u.a.ratings, l.p);
+  contact::replan(u);
+  u.a.body.velocity[2] = -2;
+  contact::locomote(l.law, u, k, {});
+  check(u.a.body.position[2] == 0 && u.a.body.velocity[2] == 0,
+        "planted ground reaction");
+  u.d.grounded = u.d.falling = true;
+  u.a.body.dive_tilt = 1;
+  for (Tick t = 0; t < k.rise; t += ms) {
+    check(u.d.grounded, "full recovery time");
+    contact::recover(u, k, t);
+  }
+  check(!u.d.grounded && !u.d.falling && !u.a.body.prone && !u.a.body.dive_tilt,
+        "rise completes");
   for (int mirror : {-1, 1}) {
     Scene target(m, l);
     target.f.control = false;
@@ -1196,6 +1212,14 @@ static void signal_test(Match &m, const League &l) {
           });
     };
     check(called(), "received pass has timed route before sight");
+    auto heard = target.pick();
+    check(std::any_of(heard.actions.begin(), heard.actions.end(),
+                      [&](auto &o) {
+                        return o.family == Family::Meet &&
+                               o.contest == Action::Catch && o.target == aim;
+                      }),
+          "warning enables early commitment");
+
     word.team = "B";
     check(!called(), "no opponent route");
     word.team = "A";

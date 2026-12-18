@@ -7,8 +7,12 @@ void FlightRead::observe(const prism::AthleteView &v, const League &l) {
     latest.reset();
     return;
   }
-  if (latest && latest->captured == sample->captured)
+  if (latest && latest->captured == sample->captured) {
+    // An expected delivery was missed. Defer to normal memory drift.
+    if (v.clocks.now - sample->captured >= 2 * l.c.clocks(v.self.ratings).sense)
+      latest = sample;
     return;
+  }
   auto past = latest;
   latest = sample;
   if (!past ||
@@ -36,6 +40,12 @@ void FlightRead::observe(const prism::AthleteView &v, const League &l) {
     combine(latest->velocity[i], latest->velocity_variance[i], prior.v[i],
             past->velocity_variance[i]);
   }
+  // A blended sighting can have a residual upward speed too small
+  // for even one free tick on the floor. Use the play law's rest test.
+  auto floor = l.flight.material.diameter / 2;
+  if (latest->position[2] <= floor && latest->velocity[2] > 0 &&
+      2 * latest->velocity[2] <= l.flight.gravity * l.flight.dt)
+    latest->velocity[2] = 0;
 }
 void Search::contest() {
   auto m = prediction.flight.latest.value_or(*v.memory.ball);

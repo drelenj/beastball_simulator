@@ -379,6 +379,11 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
     move(b, k, c);
     return;
   }
+  // Only a leap or dive leaves support. A collision or ball impact
+  // supplies a 3D impulse, but the ground absorbs its normal component
+  // before horizontal gait correction. Never integrate a planted foot
+  // through the pitch (which creates repeated thigh groundings).
+  b.velocity[2] = 0;
   const Vec old = b.position, before = b.velocity, ref = d.reference;
   // Run the ordinary part-1 command at reference speed. Preserve
   // heading, stance, leap and all vertical integration from that law.

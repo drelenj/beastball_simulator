@@ -1,4 +1,5 @@
 #pragma once
+#include "cx/meeting.hpp"
 #include "fixture.hpp"
 
 namespace labs6 {
@@ -11,12 +12,12 @@ struct Readback {
                "vy,eta,fx,fy,tx,ty,initial_x,initial_y,release_vx,release_vy,"
                "signal,delivery"),
         controls(p / "controls.csv", "seed,release,stage,hand,stop,at_ms"),
-        estimates(
-            p / "errors.csv",
-            "seed,release,elapsed,age,observed_position_error,observed_"
-            "velocity_error,arrival_error,integrator_error,point_error,dt"),
-        grounds(p / "grounds.csv",
-                "seed,ms,id,cause,carrier,credited,action,speed,held,site") {}
+        estimates(p / "errors.csv",
+                  "seed,release,elapsed,age,observed_position_error,observed_"
+                  "velocity_error,arrival_error,integrator_error,point_error,"
+                  "dt,filtered_position,filtered_velocity,filtered_arrival"),
+        grounds(p / "grounds.csv", "seed,ms,id,cause,carrier,credited,action,"
+                                   "speed,held,site,z,vz,tilt") {}
 };
 struct Trace {
   Tick issued{};
@@ -37,7 +38,7 @@ struct Trace {
         {.ratings = v.self.ratings, .body = v.self.body}, o.request);
     eta = o.delay + o.flight +
           double(d.load + d.action + d.plant + d.brake) / second;
-    projection = a.predictor.forecast(v, l, o.partner, eta);
+    projection = receiving_point(a.predictor, v, l, o.partner, eta);
   }
   void release(Readback &out, int seed, Tick time, const Option &o,
                const Body &b, Tick message, Tick delivery) {
@@ -65,7 +66,8 @@ struct CheckFlight {
     return r;
   }
   void inspect(Readback &out, int seed, Tick now, const prism::AthleteView &v,
-               const Option &o, const Ball &b, const League &l) {
+               const Option &o, const Ball &b, const League &l,
+               const FlightRead &filter) {
     if (!v.memory.ball || o.contest == Action::Leave)
       return;
     auto &m = *v.memory.ball;
@@ -75,11 +77,17 @@ struct CheckFlight {
     auto exact = l.flight.advance({b.position, b.velocity, b.spin}, o.flight);
     auto forecast = l.flight.advance(estimated, o.flight);
     auto fast = l.table.advance(estimated, o.flight);
+    auto &used = filter.latest ? *filter.latest : m;
+    auto smooth = l.flight.advance(
+        measured(used, l), double(v.clocks.now - used.updated) / second);
+    auto final = l.flight.advance(smooth, o.flight);
     out.estimates.row(
         seed, release / ms, (now - release) / ms,
         (v.clocks.now - m.captured) / ms, norm(sub(estimated.p, b.position)),
         norm(sub(estimated.v, b.velocity)), norm(sub(exact.p, forecast.p)),
-        norm(sub(fast.p, forecast.p)), norm(sub(o.target, fast.p)), o.flight);
+        norm(sub(fast.p, forecast.p)), norm(sub(o.target, fast.p)), o.flight,
+        norm(sub(smooth.p, b.position)), norm(sub(smooth.v, b.velocity)),
+        norm(sub(final.p, exact.p)));
   }
   // Freeze the actual trunk trajectory and commitment. Change only
   // where the hands aim. Resolve each first touch in a private stream.
