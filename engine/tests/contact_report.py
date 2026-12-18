@@ -1,4 +1,5 @@
 """CX-5 SPEC outputs. Rebuild from the contact CTest directory."""
+import csv
 from collections import defaultdict
 from pathlib import Path
 from types import SimpleNamespace
@@ -86,5 +87,25 @@ def main(folder):
     comparisons(folder)
 
 
+def verify_archive(generated, archived):
+    # Validate the published raw grids as well as the two manifests. The
+    # numeric digest tolerates the platform's round-trip decimal formatting.
+    for line in (generated / "signature.txt").read_text().splitlines():
+        name, expected = line.split()
+        path = archived / (name + ".csv")
+        with path.open(encoding="utf8") as f:
+            records = csv.reader(f)
+            width = len(next(records))
+            if not all(len(row) == width for row in records):
+                raise ValueError(f"Ragged grid in {path}")
+        if digest(path) != expected:
+            raise ValueError(f"Published rows differ from rebuild in {path}")
+    if digest(archived / "hold_times.csv") != digest(generated / "hold_times.csv"):
+        raise ValueError("Published block distribution differs from rebuild")
+
+
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    generated = Path(sys.argv[1])
+    main(generated)
+    if len(sys.argv) == 3:
+        verify_archive(generated, Path(sys.argv[2]))
