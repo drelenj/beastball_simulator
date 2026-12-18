@@ -283,6 +283,7 @@ struct Word {
   Id team, sender, code;
   Tick arrival;
   Distribution probability;
+  Id subject{}, recipient{}; // only known to teammates
   bool operator==(const Word &) const = default;
 };
 struct MessageBoard {

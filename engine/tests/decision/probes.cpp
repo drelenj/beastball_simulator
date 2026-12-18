@@ -838,7 +838,287 @@ void pruning_bounds() {
     }
   }
 }
+static const Option &find_action(const Menu &menu, Family f, Id who = {}) {
+  auto it =
+      std::find_if(menu.actions.begin(), menu.actions.end(), [&](auto &o) {
+        return o.family == f && (who.empty() || who == o.partner);
+      });
+  if (it == menu.actions.end())
+    throw std::logic_error("missing family " + std::to_string(int(f)) + " " +
+                           who);
+  return *it;
+}
+static void defending(Scene &s) {
+  s.f.control = false;
+  s.a.body.pose = Pose::Empty;
+  s.ref.offence = s.pub.possession = "B";
+  s.mem.ball->updated = s.mem.ball->captured = s.ref.now;
+  s.ref.game = 600 * second;
+}
+static void defence_lab(Match &m, const League &l, const Path &out) {
+  CSV table(out / "defence.csv", "side,others,comm,options,chase,zone,claim,"
+                                 "choice,head_risk,wrap_risk,strips,sheds");
+  for (int side : {-1, 1})
+    for (int n : {1, 5, 10}) {
+      Scene s(m, l);
+      defending(s);
+      s.f.engaged = true;
+      s.ref.defender = s.f.id;
+      s.mem.ball->position = {41, 50, 1};
+      s.track("B:1", {41, 50, 0}, {-4, 0, 0});
+      s.track("B:2", {45, 50. + side * 9, 0});
+      for (int i = 0; i < n; i++)
+        s.track("A:" + std::to_string(i), {41., 50. + side * (i + .1), 0});
+      prism::Word w{"A", "A:0", "call", s.ref.now, {}, "B:1"};
+      w.probability[size_t(Meaning::Claim)] = 1;
+      s.board.heard.push_back(w);
+      double alone = 0;
+      for (bool comm : {false, true}) {
+        s.f.silent = !comm;
+        auto menu = s.pick();
+        auto &chase = find_action(menu, Family::Chase);
+        auto &zone = find_action(menu, Family::Zone);
+        check(zone.owner == Rating::ZoneCoverage, "zone owner");
+        find_action(menu, Family::Mark, "B:2");
+        find_action(menu, Family::Contain);
+        find_action(menu, Family::Help);
+        if (!comm)
+          alone = chase.score.value;
+        else
+          check(chase.score.value < alone, "claim reduces duplicate pursuit");
+        for (auto meaning :
+             {Meaning::Claim, Meaning::Help, Meaning::Switch, Meaning::Cover})
+          check(std::any_of(menu.signals.begin(), menu.signals.end(),
+                            [&](auto &o) { return o.meaning == meaning; }) ==
+                    comm,
+                "defence signal");
+        int strips = 0, sheds = 0;
+        using contact::Act;
+        double high = 0, low = 0;
+        for (auto &o : menu.actions) {
+          if (o.family == Family::Shed)
+            ++sheds;
+          if (o.family != Family::Finish)
+            continue;
+          check(o.owner == Rating::Takedown, "finish owner");
+          if (o.hand == Act::Punch || o.hand == Act::Strip)
+            ++strips;
+          double flag = o.score.mass[size_t(Result::Flagrant)];
+          if (o.hand == Act::Hit)
+            high = std::max(high, flag);
+          if (o.hand == Act::Wrap)
+            low = std::max(low, flag);
+        }
+        check(strips && sheds == 3 && high > low &&
+                  menu.choice.hand != Act::Hit,
+              "priced high contact");
+        table.row(side, n, comm, menu.actions.size(), chase.score.value,
+                  zone.score.value, menu.send ? int(menu.send->meaning) : -1,
+                  int(menu.choice.family), high, low, strips, sheds);
+      }
+    }
+}
+static void special_lab(Match &m, const League &l, const Path &out) {
+  CSV table(out / "specialists.csv",
+            "case,side,parameter,family,x,y,flight,takeoff,hit,shadow,value");
+  auto row = [&](Id label, int side, double param, const Option &o) {
+    table.row(label, side, param, int(o.family), o.target[0], o.target[1],
+              o.flight, o.takeoff, o.hit, o.shadow, o.score.value);
+  };
+  for (int side : {-1, 1}) {
+    Scene s(m, l);
+    defending(s);
+    // Incoming ball reaches a raised hand above standing reach at apex.
+    s.track("B:1", {44, 50. + side * 3, 0});
+    auto lim = Limits(s.a.ratings, l.p);
+    double apex = std::sqrt(2 * lim.leap / lim.gravity);
+    s.mem.ball->position = {40, 50. - side * 10 * apex,
+                            s.a.body.standing_reach + lim.leap / 2};
+    s.mem.ball->velocity = {0, side * 10., lim.gravity * apex / 2};
+    auto air = s.pick();
+    find_action(air, Family::Stay);
+    bool jump = false, swat = false;
+    for (auto &o : air.actions)
+      if (o.family == Family::Meet) {
+        if (o.contest == Action::Swat)
+          swat = true;
+        if (o.jump && o.flight >= apex && o.contest == Action::Catch) {
+          check(std::abs(o.flight - o.takeoff - apex) < 1e-10, "jump apex");
+          if (!jump) {
+            row("jump", side, apex, o);
+            // Drive the proposed launch through the 1 ms body law and
+            // require a physical palm contact on the stepped ball path.
+            contact::Player player{};
+            player.a = s.a;
+            Motor motor;
+            Cycle rng(22);
+            auto selected = air;
+            selected.choice = o;
+            motor.accept(selected, player, 0, l, rng);
+            Tick contact = -1;
+            State actual{s.mem.ball->position, s.mem.ball->velocity};
+            for (Tick time = 0; time < std::llround(o.flight * second);
+                 time += ms) {
+              motor.execute(player, time, l, lim);
+              move(player.a.body, lim, motor.command);
+              actual = l.flight.advance(actual, lim.dt);
+              if (Handling{l.p}.contact(player.a, motor.attempt(player.a.body),
+                                        actual, time + ms, l.flight.material)) {
+                contact = time + ms;
+                break;
+              }
+            }
+            check(contact > 0 && contact <= std::llround(o.flight * second),
+                  "D12 stepped hand contact");
+          }
+          jump = true;
+        }
+      }
+    check(jump && swat, "air menu");
+    s.mem.ball->position = {40, 50. + side * 2, l.flight.material.diameter / 2};
+    s.mem.ball->velocity = {};
+    auto loose = s.pick();
+    find_action(loose, Family::Loose);
+    row("loose", side, 0, loose.choice);
+    for (int depth : {10, 25, 55}) {
+      Scene k(m, l);
+      defending(k);
+      k.a.role = k.f.role = "Keeper";
+      k.a.body.position = {1, 50, 0};
+      k.mem.ball->position = {double(depth), 50. + side * 8, 1};
+      k.track("B:1", {double(depth), 50. + side * 8, 0});
+      auto options = k.pick();
+      bool inside = false, outside = false;
+      for (auto &o : options.actions)
+        if (o.family == Family::Guard) {
+          check(o.target[0] >= 0 && o.target[0] <= l.pitch.length &&
+                    o.target[1] >= 0 && o.target[1] <= l.pitch.width,
+                "keeper boundary");
+          if (distance(o.target, {0, 50, 0}) <= l.pitch.zone_radius)
+            inside = true;
+          else
+            outside = true;
+        }
+      row("guard", side, depth, options.choice);
+      table.out.flush();
+      check(inside && outside &&
+                (depth == 55 || side * (options.choice.target[1] - 50) > 0),
+            "keeper threats");
+    }
+  }
+  Scene keeper(m, l);
+  keeper.a.role = keeper.f.role = "Keeper";
+  keeper.a.body.position = {5, 50, 0};
+  keeper.track("A:R", {25, 50, 0});
+  auto distribution = keeper.pick();
+  find_action(distribution, Family::Pass);
+  for (auto &o : distribution.actions)
+    check(o.family != Family::Shot, "Keeper distribution");
+  row("distribute", 0, 0, distribution.choice);
+  Scene s(m, l);
+  defending(s);
+  s.f.role = s.a.role = "Archer";
+  s.a.body.position = {-5, 50, 5};
+  s.mem.ball->position = {25, 50, 1};
+  s.track("B:1", {25, 50, 0}, {}, .01);
+  s.track("B:2", {70, 70, 0});
+  s.track("B:3", {20, 50, 0});
+  s.track("B:4", {80, 50, 0});
+  s.track("B:5", {35, 50, 0});
+  s.pub.personnel.back().immune = true;
+  s.track("B:6", {40, 50, 0});
+  s.pub.personnel.back().frozen = true;
+  s.track("B:7", {50, 50, 0});
+  s.pub.personnel.back().role = "Keeper";
+  s.pub.budget[0] = {5, 5};
+  auto draw = s.pick();
+  find_action(draw, Family::Draw);
+  s.f.bow = {0, s.ref.now + second, 0, "B:1", true};
+  double scarce = 0;
+  for (int arrows : {1, 5}) {
+    s.pub.budget[0].arrows = arrows;
+    auto options = s.pick();
+    find_action(options, Family::Abort);
+    find_action(options, Family::HoldDraw);
+    auto &shot = find_action(options, Family::ShootArrow, "B:1");
+    auto &aim = find_action(options, Family::Aim, "B:2");
+    check(options.actions.size() == 4 && shot.owner == Rating::Disruption &&
+              aim.owner == Rating::Suppression,
+          "legal only");
+    if (arrows == 1)
+      scarce = shot.shadow;
+    else
+      check(scarce > shot.shadow, "arrow scarcity");
+    row("arrow", 0, arrows, shot);
+  }
+  auto menu = s.pick();
+  auto o = find_action(menu, Family::ShootArrow);
+  auto victim = s.a;
+  victim.id = "B:1";
+  victim.team = "B";
+  victim.role = "field";
+  Cycle rng(4);
+  auto shoot = [&]() {
+    return release_arrow(l, s.a, victim, s.ref, s.f.bow, o, s.pub, rng,
+                         s.f.snap_hold);
+  };
+  for (auto x : {19., 20., 80., 81.}) {
+    victim.body.position = {x, 50, 0};
+    check(!shoot(), "zone at release");
+  }
+  victim.body.position = {25, 50, 0};
+  auto &status = s.pub.personnel.front();
+  for (auto flag : {&status.immune, &status.frozen, &status.excluded}) {
+    *flag = true;
+    check(!shoot(), "late veto");
+    *flag = false;
+  }
+  s.f.snap_hold = true;
+  check(!shoot(), "snap hold");
+  s.f.snap_hold = false;
+  check(s.pub.budget[0].arrows == 5, "no launch");
+  s.ref.game = second;
+  auto late = s.pick();
+  check(find_action(late, Family::ShootArrow).shadow < o.shadow,
+        "period shadow");
+  row("last", 0, 1, find_action(late, Family::ShootArrow));
+  auto shot = shoot();
+  check(shot && s.pub.budget[0].arrows == 4, "release");
+  s.ref.now = shot->arrival;
+  victim.body.position = {18, 50, 0};
+  check(!land_arrow(l, *shot, s.ref, s.pub, victim, victim.id, 0),
+        "inert crossing");
+  victim.body.position = {25, 50, 0};
+  shot->aim = {25, 50, 1};
+  check(land_arrow(l, *shot, s.ref, s.pub, victim, victim.id, 0) &&
+            victim.body.thaw == 5 * second &&
+            victim.body.immune_until == 15 * second &&
+            s.pub.budget[0].points == 3,
+        "carrier freeze");
+}
+static void signal_test(Match &m, const League &l) {
+  Scene s(m, l);
+  s.track("B:4", {42, 50, 0}, {-4, 0, 0});
+  s.board.heard.push_back({"B", "B:4", "untranslated", s.ref.now, {}});
+  auto &dist = s.board.meanings[{"B", "untranslated"}];
+  dist.fill(l.p["signal_prior"]);
+  size_t cursor = 0;
+  auto before = dist;
+  learn_signals(s.read(), s.board, cursor, l);
+  check(before == dist && cursor == 0, "no hindsight");
+  s.mem.tracks["B:4"].captured += ms;
+  s.ref.now += ms;
+  learn_signals(s.read(), s.board, cursor, l);
+  check(cursor == 1 && dist[size_t(prism::Meaning::Claim)] >
+                           before[size_t(prism::Meaning::Claim)],
+        "opponent motion evidence");
+}
 void probes(Match m, const League &l, const Path &out) {
+  lab_id = "D11";
+  defence_lab(m, l, out);
+  signal_test(m, l);
+  lab_id = "D12";
+  special_lab(m, l, out);
   pruning_bounds();
   tables(l, out);
   lab_id = "D1";

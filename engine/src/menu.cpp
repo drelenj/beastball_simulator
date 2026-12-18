@@ -3,9 +3,12 @@ namespace cx::decision {
 using contact::Act;
 using contact::Move;
 Weights::Weights(const Tendencies &source) {
-  constexpr std::array names{"carry",   "pass",  "shot", "exchange", "hold",
-                             "protect", "reset", "duel", "run",      "block",
-                             "release", "chase", "mark", "look",     "signal"};
+  constexpr std::array names{
+      "carry",  "pass",   "shot",   "exchange",  "hold",    "protect",
+      "reset",  "duel",   "run",    "block",     "release", "chase",
+      "mark",   "look",   "signal", "contain",   "help",    "zone",
+      "commit", "finish", "shed",   "meet",      "loose",   "stay",
+      "guard",  "draw",   "aim",    "hold_draw", "arrow",   "abort"};
   static_assert(names.size() == size_t(Family::Count));
   for (size_t i = 0; i < names.size(); i++) {
     auto it = source.weights.find(names[i]);
@@ -48,7 +51,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
   a.role = f.role;
   a.ratings = v.self.ratings;
   a.body = v.self.body;
-  if (f.windup_locked || f.role == "Archer")
+  if (f.windup_locked)
     return;
   bool defending = v.team != v.clocks.offence;
   for (auto &[id, m] : v.memory.tracks) {
@@ -69,7 +72,20 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
          !defending && called(v, id, Meaning::Request, l), racer(m, k), b,
          fraction(grip.mean), grip.sd, k.traits[size_t(Ability::Catch)].mean,
          b[1] - b[0] * l.c.shoulder,
-         defending ? Projection{} : prior.forecast(v, l, id, window),
+         defending || !f.control || f.role == "Archer"
+             ? Projection{add(m.position, scale(m.velocity, window)),
+                          m.velocity,
+                          std::sqrt(
+                              (m.variance[0] + m.variance[1]) / 2 +
+                              square(k.traits[size_t(Ability::Speed)].sd *
+                                     window) +
+                              square((l.c.predict_min +
+                                      l.c.predict_loss *
+                                          (1 - skill(a.ratings,
+                                                     Rating::Anticipation))) *
+                                     l.c.drive * window * window / 2)),
+                          false}
+             : prior.forecast(v, l, id, window),
          std::sqrt((m.variance[0] + m.variance[1]) / 2),
          std::max(0., k.traits[size_t(Ability::Leap)].mean)});
   }
@@ -450,6 +466,10 @@ Score Search::foul(const TrackView &t, double contact, double benefit,
   return s;
 }
 void Search::support() {
+  // Air decisions need track dispersion only. Defer the more expensive
+  // route mixture until this athlete actually has a support menu.
+  for (auto &d : people)
+    d.projected = prediction.forecast(v, l, d.id, window);
   auto *mark = nearest(ball);
   auto base = ep(ball, cadence);
   auto *handler = nearest(ball, true);
@@ -574,22 +594,6 @@ void Search::support() {
       }
     }
 }
-void Search::defence() {
-  auto *mark = nearest(here);
-  auto *t = nearest(ball);
-  auto x = v.memory.ball ? ball : mark ? mark->run.pos : here;
-  if (t && distance(t->run.pos, x) < t->reach)
-    x = prediction.forecast(v, l, t->id, window).pos;
-  Option o{};
-  o.family = v.memory.ball ? Family::Chase : Family::Mark;
-  o.target = x;
-  o.heading = bearing(sub(x, here));
-  o.effort = x == here ? 0 : 1;
-  if (mark)
-    o.partner = mark->id;
-  o.score.add(Result::Progress, 1, -l.at(x, -self.attack, count, clock));
-  menu.actions.push_back(o);
-}
 void Search::signals() {
   auto cost = l.c.say_ms * ms / double(second);
   auto best = std::max_element(
@@ -687,6 +691,12 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                   : f.role == "Archer"         ? Rating::Archery
                   : v.team == v.clocks.offence ? Rating::Playmaking
                                                : Rating::Defending;
+  if (!m.actions.empty() && f.role != "Keeper") {
+    if (m.actions.front().family == Family::Meet)
+      parent = Rating::InAirPursuit;
+    if (m.actions.front().family == Family::Loose)
+      parent = Rating::LiveBallPursuit;
+  }
   // Per-option identity without formatting or heap storage. The partner
   // part is a stable index, including after a track has been forgotten.
   auto error = [&](uint64_t key, Rating owner) {
@@ -715,13 +725,27 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
               : o.family == Family::Pass ? Rating::Passing
               : o.family == Family::Duel ? Rating::Evasion
                                          : parent;
+    if (o.family == Family::Zone)
+      o.owner = Rating::ZoneCoverage;
+    if (o.family == Family::Finish)
+      o.owner = Rating::Takedown;
+    if (o.family == Family::ShootArrow || o.family == Family::Aim ||
+        (o.family == Family::Draw && !o.partner.empty()))
+      o.owner = o.controlled ? Rating::Disruption : Rating::Suppression;
+    if (f.role == "Keeper")
+      o.owner = Rating::Goalkeeping;
     if (!parent_draw[n])
       parent_draw[n] = error((n + 1) * 2 * 2, parent);
     o.perceived = o.score.value + tendencies.delta[n] + *parent_draw[n];
     if (o.owner != parent) {
       // Mixed radix over family, actor and enumerated motor variants.
       uint64_t key = uint32_t(o.variant);
-      key = key * size_t(Family::Count) + n;
+      // Preserve the original mixed radix for all CX-6Q decision histories.
+      if (n <= size_t(Family::Signal))
+        key = key * (size_t(Family::Signal) + 1) + n;
+      else
+        key = key * size_t(Family::Count) + n +
+              (uint64_t{1} << std::numeric_limits<unsigned int>::digits);
       key = key * (1ull << std::numeric_limits<unsigned char>::digits) +
             symbol(o.partner);
       key = key * (1 + size_t(Pose::Extended)) + size_t(o.pose);
@@ -735,6 +759,17 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     auto &top = lead[n];
     if (!top || o.perceived > m.actions[*top].perceived)
       top = i;
+  }
+  if (auto i = lead[size_t(Family::Finish)]) {
+    auto &technique = m.actions[*i];
+    auto commit = error((size_t(Family::Commit) + 1) * 2 * 2, parent);
+    technique.perceived = technique.score.value + commit +
+                          tendencies.delta[size_t(Family::Commit)];
+    if (current && m.actions[*current].family == Family::Finish) {
+      auto &prev = m.actions[*current];
+      prev.perceived =
+          prev.score.value + commit + tendencies.delta[size_t(Family::Commit)];
+    }
   }
   double best = -std::numeric_limits<double>::infinity();
   for (auto i : lead)
@@ -785,28 +820,33 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                        o.target,  o.partner};
     }
   }
+  if (m.send && m.send->meaning == Meaning::Cover)
+    std::swap(m.send->key, m.send->responsibility);
   // One cone can refresh multiple dependencies, including the ball and nearby
   // threats.
   auto &points = work->points;
   points.clear();
   double growth =
       prism::growth(skill(v.self.ratings, Rating::Anticipation), 1, p);
+  std::array<const Option *, size_t(Family::Count)> dependencies;
+  size_t used = 0;
+  for (auto i : lead)
+    if (i)
+      dependencies[used++] = &m.actions[*i];
   auto add_track = [&](const Id &id, const prism::Motion &t) {
     auto d = distance(t.position, b.position);
     double sd =
         std::sqrt(t.variance[0] + t.variance[1] +
                   square(growth * square(secs(v.clocks.now - t.captured))));
     double sensitivity = league.baseline / (1 + d / b.height);
-    for (auto i : lead)
-      if (i) {
-        auto &o = m.actions[*i];
-        double value = std::abs(o.score.value) + league.baseline;
-        if (id == "ball" || o.partner == id)
-          sensitivity += value;
-        else
-          sensitivity +=
-              value / (1 + distance(t.position, o.target) / b.height);
-      }
+    for (size_t j = 0; j < used; j++) {
+      auto &o = *dependencies[j];
+      double value = std::abs(o.score.value) + league.baseline;
+      if (id == "ball" || o.partner == id)
+        sensitivity += value;
+      else
+        sensitivity += value / (1 + distance(t.position, o.target) / b.height);
+    }
     points.push_back({id, bearing(sub(t.position, b.position)),
                       sensitivity * sd / (sd + b.height)});
   };
@@ -851,8 +891,14 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   work->best = plan ? &*plan : nullptr;
   work->next = 0;
   Search s(league, v, f, predictor, *work);
-  if (!f.windup_locked && f.role != "Archer") {
-    if (v.clocks.offence != v.team)
+  if (!f.windup_locked) {
+    if (f.role == "Archer")
+      s.archer();
+    else if (!f.control && s.free_ball())
+      s.contest();
+    else if (!f.control && f.role == "Keeper")
+      s.keeper();
+    else if (v.clocks.offence != v.team)
       s.defence();
     else {
       if (f.control) {
@@ -884,11 +930,18 @@ const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
   return &build(v, f);
 }
 
+void motor_bow(Bow &, const League &, const Athlete &, const Option &, Tick);
 void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                    const League &l, Cycle &streams) {
   command.gaze = m.gaze_angle;
   if (m.actions.empty())
     return;
+  if (action.contest == Action::Leave || m.choice.contest == Action::Leave)
+    hands_since = now;
+  motor_bow(bow, l, player.a, m.choice, now);
+  launch = m.choice.dive || m.choice.jump
+               ? now + std::llround(m.choice.takeoff * second)
+               : -1;
   action = m.choice;
   due = now + std::llround(action.delay * second);
   auto &a = player.a;
@@ -906,9 +959,12 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                    direction(action.heading, 0),
                    1,
                    now};
-  if (action.family == Family::Chase) {
-    player.intent.act = contact::Act::Drive;
-    player.intent.takedown = true;
+  if (action.family == Family::Commit || action.family == Family::Finish) {
+    player.intent.takedown = action.delay == 0;
+    engage = due;
+    player.intent.act = action.delay > 0 ? Act::Passive : action.hand;
+    player.intent.hand_at = engage;
+    player.intent.controlled = action.controlled;
   }
   if (action.move != Move::None)
     contact::begin_move(l.law, player, action.move, action.variant);

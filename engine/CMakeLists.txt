@@ -3,7 +3,7 @@ project(beastball_cx LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # Compile the four pricing sources together in optimized builds. Small vector,
 # travel and CDF helpers can be inlined without LTO on the match engine.
-add_library(cx_search OBJECT src/flight_table.cpp src/decision.cpp src/menu.cpp src/delivery.cpp)
+add_library(cx_search OBJECT src/flight_table.cpp src/decision.cpp src/menu.cpp src/delivery.cpp src/defence.cpp src/specialists.cpp)
 target_include_directories(cx_search PRIVATE include)
 target_compile_features(cx_search PRIVATE cxx_std_20)
 set_target_properties(cx_search PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -21,7 +21,7 @@ else()
   target_compile_options(cx_core PUBLIC -fno-fast-math -ffp-contract=off)
   # Permit inline hardware sqrt. No reassociation, reciprocal approximation
   # or fused multiply-add. Only the decision search ignores libm errno.
-  target_compile_options(cx_search PRIVATE -fno-fast-math -ffp-contract=off -fno-math-errno)
+  target_compile_options(cx_search PRIVATE -fno-fast-math -ffp-contract=off -fno-math-errno $<$<CXX_COMPILER_ID:GNU>:-fno-semantic-interposition>)
 endif()
 add_executable(cx src/main.cpp)
 target_link_libraries(cx PRIVATE cx_core)

@@ -62,6 +62,14 @@ def import_k10(match, teams):
 
 
 def import_v05(match, book):
+    return _workbook(match, book, False)
+
+
+def import_v06(match, book):
+    return _workbook(match, book, True)
+
+
+def _workbook(match, book, archer):
     """Workbook already provides SI. Do not re-round or derive any skills."""
     import openpyxl
 
@@ -71,7 +79,7 @@ def import_v05(match, book):
         fields = next(rows)
         aliases = {
             "Jump": "Jumping",
-            "BowAccuracy": "Archery Accuracy",
+            "BowAccuracy": "Bow Accuracy" if archer else "Archery Accuracy",
             "InAirPursuit": "In Air Ball Pursuit",
             "StiffArm": "Stiff Arm",
         }
@@ -84,7 +92,7 @@ def import_v05(match, book):
         names = {
             code: cols[aliases.get(name, name).replace(" ", "")]
             for name, code in Rating.__members__.items()
-            if name not in ("Injury", "Archery", "Suppression")
+            if name != "Injury" and (archer or name not in ("Archery", "Suppression"))
         }
         for row in rows:
 

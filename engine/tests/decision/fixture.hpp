@@ -13,8 +13,11 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.same_plan(b) && a.target == b.target && a.play == b.play &&
-         a.meaning == b.meaning && a.planned == b.planned &&
+  return a.drag == b.drag && a.height == b.height && a.takeoff == b.takeoff &&
+         a.hit == b.hit && a.shadow == b.shadow && a.jump == b.jump &&
+         a.dive == b.dive && a.drive == b.drive && a.contest == b.contest &&
+         a.hands == b.hands && a.same_plan(b) && a.target == b.target &&
+         a.play == b.play && a.meaning == b.meaning && a.planned == b.planned &&
          a.owner == b.owner && a.effort == b.effort && a.heading == b.heading &&
          a.delay == b.delay && a.flight == b.flight &&
          a.perceived == b.perceived && a.change == b.change &&
@@ -67,6 +70,18 @@ struct MenuWitness {
     bytes.append(s);
   }
   void option(const Option &o) {
+    if (o.family > Family::Signal) {
+      real(o.height);
+      real(o.takeoff);
+      real(o.hit);
+      real(o.shadow);
+      put(o.drag);
+      put(o.jump);
+      put(o.dive);
+      put(o.drive);
+      put(size_t(o.contest));
+      put(size_t(o.hands));
+    }
     put(size_t(o.family));
     put(o.variant);
     text(o.partner);

@@ -4,7 +4,7 @@ import csv, math, sys, statistics, hashlib, struct
 from pathlib import Path
 import _cx
 from _cx import Rating as R
-from engine.python.roster import import_v05
+from engine.python.roster import import_v05, import_v06
 from native import roster as old
 from native.prism_registry import reflex_seconds
 
@@ -407,3 +407,11 @@ for i, (uid, row, r) in enumerate(rows):
         digest.update(struct.pack("<13d", *step(a, n, goal, jump=jump)))
 (out / "roster.txt").write_text(digest.hexdigest() + "\n")
 print("roster", digest.hexdigest())
+
+# Check the specialist adapter without changing the frozen L7 workbook.
+specialists = _cx.Match("engine/rules/section13.txt")
+loaded = list(import_v06(specialists,"audit/rosters/ratings-0.6-k10.xlsx"))
+abilities = {R.Archery,R.Suppression,R.Disruption,R.BowAccuracy}
+assert len(loaded)==712
+assert sum(abilities <= row.keys() for _,_,row in loaded)==65
+assert all(len(abilities & row.keys()) in (0,4) for _,_,row in loaded)

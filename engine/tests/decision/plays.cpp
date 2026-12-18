@@ -16,14 +16,18 @@ void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
 struct Stats {
-  CSV scenes, events;
+  CSV scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
-  std::array<std::vector<double>, 6> cost;
+  std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
-      : scenes(path / "plays.csv",
-               "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
-               "handoffs,blocks,signals"),
-        events(path / "predictions.csv", "seed,ms,type,p,actual") {}
+      : scenes(
+            path / "plays.csv",
+            "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
+            "handoffs,blocks,signals,arrows,hits,inert,veto,contacts,flagrant"),
+        events(path / "predictions.csv", "seed,ms,type,p,actual"),
+        heads(path / "heads.csv", "seed,ms,actor,target,team,possession,source,"
+                                  "destination,force,verdict"),
+        actions(path / "roles.csv", "seed,ms,actor,choice,partner,signal") {}
   void record(int seed, Tick time, const Option &o, Result result) {
     auto event = [&](Id key, Result label) {
       events.row(seed, time / ms, key, o.score.mass[size_t(label)],
@@ -52,22 +56,26 @@ struct Stats {
               << " prior " << warm << " races " << races << "\n";
     CSV times(path / "cost.csv", "group,decisions,median_us,p90_us,target_us");
     int i = 0;
-    for (Id key :
-         {"carrier", "near", "far", "keeper", "archer", "carrier_search"}) {
+    for (Id key : {"carrier", "near", "far", "keeper", "archer",
+                   "carrier_search", "defender_near", "defender_far"}) {
       auto &row = cost[i++];
       std::sort(row.begin(), row.end());
       double mid = row.empty()
                        ? 0
                        : (row[(row.size() - 1) / 2] + row[row.size() / 2]) / 2;
-      times.row(
-          key, row.size(), mid, row.empty() ? 0 : row[row.size() * 9 / 10],
-          l.p[key == "carrier_search" ? "ep_carrier_us" : "ep_" + key + "_us"]);
+      times.row(key, row.size(), mid,
+                row.empty() ? 0 : row[row.size() * 9 / 10],
+                l.p[key == "defender_near"    ? "ep_near_us"
+                    : key == "defender_far"   ? "ep_far_us"
+                    : key == "carrier_search" ? "ep_carrier_us"
+                                              : "ep_" + key + "_us"]);
       std::cout << key << ' ' << row.size() << " median " << mid << " us\n";
     }
   }
 };
 struct Brain : Motor {
   Facts f;
+  size_t learned{};
   Agent main, twin;
   std::optional<Agent> exact;
   Limits k;
@@ -132,8 +140,16 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
   m.ball.position = {line, 50, 2};
   m.ball.holder = "A:00";
+  for (auto &b : m.situation.budget)
+    b = {int(l.r["arrows"]), int(l.r["points_reg"])};
+  std::vector<prism::Candidate> candidates;
+  for (auto &a : m.roster)
+    if (a.team == "B" && a.role == "field")
+      candidates.push_back({a.id, true, true, false, false, 0,
+                            skill(a.ratings, Rating::Defending), 0});
   prism::Core core(m, seed);
-  core.ref.whistle("A", "A:01", "B:01", true);
+  core.ref.whistle("A", "A:01", prism::designate(candidates, false, {}, 0),
+                   true);
   core.ref.coaches["A"].play = script;
   core.ref.revision++;
   for (int i = 0; i < 190; i++)
@@ -167,6 +183,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   Throwing throwing{l.p};
   auto &ball = arena.ball;
   std::map<Id, prism::Cue> cues;
+  std::vector<Arrow> active;
+  int arrows = 0, hits = 0, inert = 0, veto = 0;
+  Tick offset = core.ref.state.now + ms;
   auto hidden = m;
   for (auto &h : hidden.roster) {
     h.body.position = {999, 999, 0};
@@ -196,6 +215,29 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     m.ball = ball;
     for (size_t i = 0; i < brains.size(); i++)
       m.roster[i].body = arena.players[i].a.body;
+    for (size_t j = 0; j < brains.size(); ++j) {
+      auto &u = arena.players[j];
+      auto &body = u.a.body;
+      auto &status = m.situation.personnel[j];
+      status.frozen = time < body.thaw;
+      status.immune = time < body.immune_until;
+      Vec home{u.a.team == "A" ? 0. : l.pitch.length, l.pitch.width / 2, 0};
+      u.d.protected_keeper =
+          u.a.role == "Keeper" &&
+          distance(body.position, home) <= l.pitch.zone_radius;
+      auto &timer = brains[j].f.unmarked;
+      if (distance(body.position, home) > l.pitch.zone_radius)
+        timer = 0;
+      else {
+        bool marked = false;
+        for (auto &op : m.roster)
+          if (op.team != u.a.team && op.role != "Archer" &&
+              distance(op.body.position, body.position) <= l.r["mark_distance"])
+            marked = true;
+        timer = marked ? 0 : timer + ms;
+      }
+    }
+    hidden.situation = m.situation;
     core.step(m, cues);
     cues.clear();
     std::vector<prism::Utterance> messages;
@@ -207,7 +249,17 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       f.control = a.id == ball.holder;
       f.leg_pin = player.d.leg_pin;
       f.engaged = player.d.held;
-      f.windup_locked = player.d.grounded || player.d.falling ||
+      if (a.team == "B")
+        for (size_t j = 0; j < 11; ++j)
+          f.engaged |= arena.pair(j, i).block.engaged;
+      f.bow = b.bow;
+      if (f.bow.drawing) {
+        f.bow.ready += offset;
+        f.bow.limit += offset;
+        f.bow.aimed += offset;
+      }
+      f.windup_locked = time < a.body.thaw || player.d.grounded ||
+                        player.d.falling ||
                         (motor && motor->actor == a.id &&
                          (motor->releasing || motor->blocked));
       auto view = core.view(m, a);
@@ -236,12 +288,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (!result)
         continue;
       boundary(*result, *alternate);
+      learn_signals(view, core.minds.at(a.id).board, b.learned, l);
       n++;
       int group = i % 13 == 12                                        ? 4
                   : i % 13 == 11                                      ? 3
                   : f.control                                         ? 0
                   : distance(a.body.position, prev) <= l.p["ep_near"] ? 1
                                                                       : 2;
+      if (a.team == "B" && (group == 1 || group == 2))
+        group += 5;
       s.cost[group].push_back(
           std::chrono::duration<double, std::micro>(end - started).count());
       if (group == 0 && !result->actions.empty())
@@ -255,6 +310,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         continue;
       if (result->choice.family == Family::Block)
         blocks++;
+      if (a.team == "B" || a.role == "Keeper" ||
+          result->choice.contest != Action::Leave)
+        s.actions.row(seed, time / ms, a.id, int(result->choice.family),
+                      result->choice.partner,
+                      result->send ? int(result->send->meaning) : -1);
       b.accept(*result, player, time, l, streams);
       auto &o = b.action;
 
@@ -268,6 +328,40 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (f.control && !b.pending && !motor && o.pose != Pose::Empty)
         a.body.pose = player.a.body.pose = o.pose;
     }
+    for (auto &b : brains)
+      if (b.action.family == Family::ShootArrow) {
+        auto &archer = m.roster[b.f.attack == 1 ? 12 : 25];
+        for (auto &target : m.roster)
+          if (target.id == b.action.partner) {
+            auto shot =
+                release_arrow(l, archer, target, core.ref.state, b.f.bow,
+                              b.action, m.situation, streams, false);
+            if (shot) {
+              active.push_back(*shot);
+              arrows++;
+            } else
+              ++veto;
+          }
+        b.action = {};
+      }
+    std::erase_if(active, [&](auto &arr) {
+      if (core.ref.state.now < arr.arrival)
+        return false;
+      for (auto &u : arena.players)
+        if (u.a.id == arr.target) {
+          if (land_arrow(l, arr, core.ref.state, m.situation, u.a, ball.holder,
+                         time)) {
+            ++hits;
+            u.intent = {};
+            if (motor && motor->actor == u.a.id) {
+              motor.reset();
+              issued.reset();
+            }
+          } else
+            ++inert;
+        }
+      return true;
+    });
     for (auto &word : messages)
       signals += core.signal(m, word);
     for (size_t i = 0; i < brains.size(); ++i) {
@@ -276,6 +370,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &a = p.a;
       if (a.role == "Archer")
         continue;
+      if (time < a.body.thaw || p.d.grounded)
+        continue;
+      b.execute(p, time, l, b.k);
       if (!motor || motor->actor != a.id ||
           motor->request.mode != ThrowMode::Planted)
         contact::locomote(l.law, p, b.k, b.command);
@@ -380,15 +477,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             distance(a.body.position, ball.position) < a.body.arm_span / 2)
           continue;
 
-        auto &seen = core.view(m, a).memory.ball;
-        if (!seen)
+        if (time < a.body.thaw)
           continue;
-        auto target = prism::predict_ball(
-            *seen,
-            std::max(0., double(core.ref.state.now - seen->updated) / second),
-            l.flight);
-        Attempt catch_it{Action::Catch, Hold::Two, released,
-                         true,          false,     target.p};
+        auto catch_it =
+            brains[size_t(&p - arena.players.data())].attempt(a.body);
         if (auto t = handling.contact(a, catch_it,
                                       {ball.position, ball.velocity, ball.spin},
                                       time, ball.material))
@@ -427,9 +519,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (running)
         s.record(seed, time, *running,
                  down ? Result::Tackle : Result::Progress);
+      int contacts = 0, flags = 0;
+      for (auto &e : arena.events)
+        if (e.name == "head contact") {
+          ++contacts;
+          flags += e.verdict == contact::Finding::Flagrant;
+          s.heads.row(seed, e.time / ms, e.actor, e.target, e.team,
+                      e.possession, int(e.source), int(e.destination), e.force,
+                      int(e.verdict));
+        }
+      for (auto &arr : active)
+        ++m.situation.budget[arr.side].arrows;
       s.scenes.row(seed, line, snap, side, call, time / ms, name(end),
                    ball.position[0], ball.position[1], n, passes, throws, gives,
-                   blocks, signals);
+                   blocks, signals, arrows - int(active.size()), hits, inert,
+                   veto, contacts, flags);
       for (auto &brain : brains) {
         auto &stats = brain.main.reuse;
         s.warm += stats.warm;

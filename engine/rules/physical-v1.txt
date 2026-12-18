@@ -103,3 +103,5 @@ flight_grid_mps flight_grid_ms flight_grid_s = 2.5 50 7 # engineering, checked i
 d_fall d_fall_width = 1.0017141750851448 0.003990893127829187 # CX-6 fitted contact/balance.csv alternating rows
 d_escape d_escape_width = 1.0020141992035694 0.002014199203569378 # CX-6 fitted contact/escape.csv alternating rows
 d_strip d_strip_width = 1.0083333333333333 0.018333333333333313 # CX-6 fitted contact/strip.csv alternating rows
+bow_draw_s bow_aim_s bow_limit_s bow_scale = 1 .8 4.5 .6 # CX-6B provisional KA-10 cycle, human seconds before lambda_t
+panel_divisor = 100 # Rule 9.3 percent to fraction

@@ -138,7 +138,12 @@ struct Passage {
     survival *= 1 - hazard;
   }
 };
+struct Threat {
+  Vec y, ray;
+  double r, variance, pass, danger;
+};
 struct Workspace {
+  std::vector<Threat> threats;
   std::vector<Approach> approaches;
   std::vector<Pack> packs;
   bool vectorized{};
@@ -175,6 +180,7 @@ struct Workspace {
     passages.reserve(3 * size_t(l.c.arc_samples) + 1);
     symbols.reserve(n * 3);
     people.reserve(n * 2);
+    threats.reserve(n * 2);
     points.reserve(n * 2);
     menu.actions.reserve(
         (n * 3 + size_t(l.c.aperture_cols * l.c.aperture_rows)) * 2 *
@@ -217,7 +223,15 @@ struct Search {
   void ground();
   void support();
   void signals();
+  const TrackView *carrier() const;
+  bool free_ball() const;
   void defence();
+  void defend_signals(const TrackView *);
+  void contest();
+  void keeper();
+  void archer();
+  Option &option(Family, Vec, const Id & = {});
+  double against(Vec, double = 0, int = 0) const;
   struct StyleData {
     Delivery sample{};
     double mult{};

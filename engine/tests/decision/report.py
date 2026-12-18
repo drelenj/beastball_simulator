@@ -73,6 +73,11 @@ def summarize(path):
         failed.append("reference agreement or regret")
     plays = rows('plays')
     assert len(plays) == 42 and all(int(x['ms']) <= 30000 for x in plays)
+    assert all(int(q['hits']) + int(q['inert']) == int(q['arrows']) for q in plays)
+    for play in plays:
+        events = [r for r in rows("heads") if r["seed"] == play["seed"]]
+        assert len(events) == int(play["contacts"])
+        assert sum(r["verdict"]=="4" for r in events) == int(play["flagrant"])
     summary = []
     for call in ['vertical','block','free','all']:
         group = [x for x in plays if call in [x['call'],'all']]
@@ -122,6 +127,11 @@ def summarize(path):
             else:
                 gaps[band] = gap
                 reliability.append([label,band,*stats])
+    # D3 live decisions only. Keep the independent imposed-action and
+    # uncontrolled fixture rows out of the marginal comparison.
+    live = verdicts[:7]
+    write("marginal", "outcome n forecast observed abs_gap se result worst_bin",live)
+    failed.extend("live " + row[0] for row in live if row[-2]=="MISS")
     write('bins','outcome bin n forecast observed abs_gap se',reliability)
     write('reliability','outcome n forecast observed abs_gap se result worst_bin',verdicts)
     print(*verdicts,sep='\n')
@@ -154,17 +164,17 @@ def summarize(path):
             return float(field).hex()
         except ValueError:
             return field
-    # f04fa0b5 with the value witness added only to the lab. The check
+    # CX-6B also records contest and specialist motor parameters. This check
     # includes losing prices, outcome probabilities and rating draws.
     with Path('audit/native/cx/decisions/values.csv').open() as expected:
         if rows('values') != list(csv.DictReader(expected)):
-            raise SystemExit('CX-6P menu value bits changed')
+            raise SystemExit('CX-6B menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','specialists','roles','heads']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

@@ -35,7 +35,7 @@ for module in [
     "src/mesh.cpp",
     "src/perception.cpp",
     "src/flight.cpp",
-    "src/air_math.hpp",
+    "src/air_math.hpp", "src/defence.cpp", "src/specialists.cpp",
     "src/throw.cpp",
     "src/throw_motor.hpp",
     "src/contest.cpp",

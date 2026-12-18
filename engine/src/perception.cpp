@@ -197,6 +197,8 @@ void Core::dispatch(const Scene &scene, Tick now, const Rules &p) {
       Word word{team, u.sender, u.code, now, {}};
       if (team == scene.players.at(id)->team) {
         word.probability[size_t(u.meaning)] = 1;
+        word.subject = u.meaning==Meaning::Cover ? u.job.responsibility : u.key;
+        word.recipient = u.meaning==Meaning::Cover ? u.key : u.job.responsibility;
         auto &own = mind.own;
         if (u.meaning == Meaning::SwitchPlay &&
             own.alternatives.contains(u.key))

@@ -24,6 +24,21 @@ enum class Family {
   Mark,
   Look,
   Signal,
+  Contain,
+  Help,
+  Zone,
+  Commit,
+  Finish,
+  Shed,
+  Meet,
+  Loose,
+  Stay,
+  Guard,
+  Draw,
+  Aim,
+  HoldDraw,
+  ShootArrow,
+  Abort,
   Count
 };
 enum class Result {
@@ -82,6 +97,10 @@ struct Option {
   double perceived{}, change{};
   bool planned{};
   int variant{};
+  double height{}, takeoff{}, hit{}, shadow{};
+  bool dive{}, jump{}, drive{}, drag{};
+  air::Action contest{air::Action::Leave};
+  air::Hold hands{air::Hold::Two};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -368,11 +387,19 @@ struct Noise {
   double perturb(const League &, Error &, Tick, Tick, double, Random &);
   double draw(const League &, const Id &, Tick, Tick, double, Random &);
 };
+struct Bow {
+  Tick ready{}, limit{}, aimed{};
+  Id target{};
+  bool drawing{};
+};
 struct Facts {
   // Exact self proprioception and public role/orientation only.
   Id id, role;
   int attack{1};
   bool control{}, engaged{}, leg_pin{}, windup_locked{}, snap_hold{};
+  Bow bow{};
+  bool silent{};
+  Tick unmarked{};
 };
 struct Clock {
   Tick next{}, last_ball{-1};
@@ -425,11 +452,31 @@ double distance(Vec, Vec);
 Vec horizontal(Vec);
 Vec axis(Vec);
 // Command adapter. Only the motor resolves a release, contact or pose.
+void learn_signals(const prism::AthleteView &, prism::MessageBoard &, size_t &,
+                   const League &);
+struct Arrow {
+  Id archer, team, target;
+  Vec aim{};
+  Tick arrival{};
+  int side{};
+};
+bool eligible_arrow(const Field &, const PlayerStatus &, const Id &, Vec);
+std::optional<Arrow> release_arrow(const League &, const Athlete &,
+                                   const Athlete &, const prism::Officials &,
+                                   const Bow &, const Option &, PublicState &,
+                                   Cycle &, bool hold);
+bool land_arrow(const League &, const Arrow &, const prism::Officials &,
+                PublicState &, Athlete &, const Id &holder, Tick now);
 struct Motor {
   Command command{};
   Option action{};
   Tick due{};
   bool pending{};
+  Bow bow{};
+  bool arms_set{};
+  Tick launch{-1}, hands_since{}, engage{};
+  void execute(contact::Player &, Tick, const League &, const Limits &);
+  air::Attempt attempt(const Body &) const;
   void accept(const Menu &, contact::Player &, Tick, const League &, Cycle &);
 };
 struct Judge {
