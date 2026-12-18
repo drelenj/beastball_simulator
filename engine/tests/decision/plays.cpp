@@ -217,14 +217,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   hidden.ball.position = {100, 1, 2};
   std::vector<Id> posture(arena.players.size());
   for (Tick time = 0; time <= 30 * second; time += ms) {
-    // The ground supports a settled body. A grounded noncarrier has no
-    // locomotion in Arena, so its motor must not accumulate an unapplied
-    // velocity at a fixed position while the rest of the play continues.
-    for (auto &p : arena.players)
-      if (p.d.grounded) {
-        p.a.body.velocity = {};
-        p.intent = {};
-      }
+    for (size_t i = 0; i < brains.size(); ++i) {
+      auto &p = arena.players[i];
+      if (p.d.grounded && p.a.id != ball.holder)
+        contact::recover(p, brains[i].k, time);
+    }
     auto prev = ball.position;
     double prev_vz = ball.velocity[2];
     for (auto &p : arena.players)
@@ -569,7 +566,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                                                : "other",
                            e.actor == before, tackled,
                            int(brains[idx].action.family),
-                           norm(u.a.body.velocity), u.d.held);
+                           norm(u.a.body.velocity), u.d.held, int(e.source));
       }
       if (e.name != "head contact")
         continue;

@@ -298,6 +298,35 @@ std::optional<Site> landing_site(const Law &l, const Body &b) {
   });
   return hit;
 }
+// The first grounding is a rule witness. After that a live, grounded
+// noncarrier must still complete the part-2 rise. Never reset its timer
+// on persistent floor contact or give a frozen athlete a step.
+void recover(Player &p, const Limits &k, Tick now) {
+  auto &b = p.a.body;
+  auto &d = p.d;
+  if (!d.grounded)
+    return;
+  p.intent = {};
+  b.velocity = {};
+  if (!b.prone) {
+    b.prone = true;
+    b.diving = false;
+    b.jump = Jump::Landing;
+    if (!norm(b.dive_axis))
+      b.dive_axis = direction(b.torso.angle, 0);
+    b.rise_remaining = k.rise;
+  }
+  if (now < b.thaw)
+    return;
+  move(b, k, {});
+  if (b.prone)
+    return;
+  d.grounded = d.falling = false;
+  d.fall_speed = 0;
+  d.remaining = 0;
+  d.next_step = now;
+  replan(p);
+}
 void replan(Player &p) {
   auto &b = p.a.body;
   p.d.gait = true;

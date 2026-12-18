@@ -143,6 +143,7 @@ Capture capture(const Law &, const Player &);
 void advance_balance(const Law &, Player &, Tick);
 std::optional<Site> ground(const Player &);
 std::optional<Site> landing_site(const Law &, const Body &);
+void recover(Player &, const Limits &, Tick);
 void replan(Player &);
 void locomote(const Law &, Player &, Limits, Command);
 bool begin_move(const Law &, Player &, Move, int side = 1);

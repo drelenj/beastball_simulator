@@ -247,7 +247,7 @@ void Search::price_paths() {
 Command steer(const AthleteView &v, const League &l, const Option &o,
               Command c) {
   auto &b = v.self.body;
-  if (c.drive < 0 || b.prone || b.jump != Jump::Grounded)
+  if (b.prone || b.jump != Jump::Grounded)
     return c;
   double h = l.p["avoid_s"],
          width = std::max(l.p["shoulder_width"] / 2,
@@ -257,9 +257,28 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
   Vec u = horizontal(b.velocity);
   double soon = h + 1;
   Vec correction{};
+  bool step_around = false;
   auto consider = [&](const Id &id, const prism::Motion &m) {
+    if (c.drive < 0 && !m.low_profile)
+      return;
     auto dx = horizontal(sub(m.position, b.position)),
          gain = sub(u, horizontal(m.velocity));
+    // Coasting sideways does not clear a prone body from a standing
+    // start. Include the commanded stride, even if the instantaneous
+    // relative velocity is zero. During braking keep the brake request.
+    if (m.low_profile && c.drive > 0) {
+      auto desired = direction(c.direction, 0);
+      auto k = Limits(v.self.ratings, l.p);
+      auto step =
+          std::max(
+              0.,
+              k.drive *
+                  (1 - norm(u) /
+                           std::max(k.top,
+                                    std::numeric_limits<double>::epsilon()))) *
+          h * c.drive / 2;
+      gain = add(gain, scale(desired, step));
+    }
     double a = dot(gain, gain), approach = dot(gain, dx);
     if (approach <= 0 || !a)
       return;
@@ -280,8 +299,11 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
          std::sqrt(std::max(0., square(approach) -
                                     a * (dot(dx, dx) - square(radius))))) /
         a;
-    if (entry >= soon)
+    if (step_around && !m.low_profile)
       return;
+    if (entry >= soon && (step_around || !m.low_profile))
+      return;
+    step_around = m.low_profile;
     soon = entry;
     auto right = axis({gain[1], -gain[0], 0});
     correction =
@@ -293,7 +315,12 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
     consider({}, m);
   if (soon <= h) {
     c.direction = bearing(correction);
-    c.drive = 0; // request lateral traction only. Part 1 limits the turn.
+    if (step_around) {
+      c.torso = c.direction;
+      if (c.drive > 0 && norm(u))
+        c.drive *= fraction(dot(axis(u), correction));
+    } else
+      c.drive = 0; // request lateral traction only. Part 1 limits the turn.
   }
   return c;
 }
