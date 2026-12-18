@@ -1,0 +1,230 @@
+#pragma once
+#include "air.hpp"
+#include <chrono>
+namespace cx::contact {
+// The fixture supplies joint positions and motor intent. A label is generated
+// by anatomy, never supplied as the target of an action.
+enum class Site {
+  Head,
+  Neck,
+  Upper,
+  Lower,
+  Hip,
+  Arm,
+  Forearm,
+  Thigh,
+  Shin,
+  Foot,
+  Ball
+};
+enum class Act {
+  Passive,
+  Hit,
+  Wrap,
+  Contain,
+  Drive,
+  Block,
+  Push,
+  Rip,
+  Swim,
+  Punch,
+  Strip,
+  StiffArm,
+  BlockHold
+};
+enum class Move { None, Juke, Spin, Hurdle, StiffArm, Truck };
+enum class Finding { Legal, Obstacle, Minor, Major, Flagrant, NoCall };
+struct Law {
+  double dt, g, run, set, restitution, step_base, step_balance, step_time, hold,
+      drive, one, wrap, torso, leg, arm, fabric, base, skill, pin, push, shed,
+      security, control, handling, punch, hand, rip, juke_base, juke, spin_base,
+      spin, spin_duration, spin_time, spin_gain, slip, truck, neck, hip, knee,
+      elbow;
+  std::array<double, size_t(Pose::Extended) + 1> poses;
+  Tick tear, credit, rewind, sample, buffer;
+  int tackles;
+  explicit Law(const Match &);
+  double efficiency(const Athlete &, Rating) const;
+};
+struct Capsule {
+  Vec a{}, b{}, velocity{};
+  double radius{}, mass{};
+  Site site{};
+  Part part{};
+  bool left() const;
+  bool hand() const { return part == Part::LHand || part == Part::RHand; }
+  bool high() const { return site == Site::Head || site == Site::Neck; }
+};
+constexpr size_t count = size_t(Part::Count) + 1 + 2 + 2 + 2;
+using Rig = std::array<Capsule, count>;
+Rig anatomy(const Body &, const Law &);
+struct Gap {
+  Vec a, b;
+  double squared;
+};
+Gap closest(const Capsule &, const Capsule &);
+struct Touch {
+  Capsule a, b;
+  Vec point, normal;
+  double overlap;
+  Touch reverse() const;
+};
+std::optional<Touch> meet(const Capsule &, const Capsule &);
+bool band(Site);
+struct Intent {
+  Act act{};
+  bool takedown{}, jersey{}, controlled{};
+  Vec direction{};
+  double effort{};
+};
+struct Drive {
+  bool braced{}, frozen{}, thawing{}, protected_keeper{}, feet_set{true};
+  bool held{}, left_ball{}, leg_pin{}, falling{}, grounded{};
+  double spent{}, support{}, fall_speed{};
+  Vec base{}, step_target{};
+  Tick next_step{};
+  Move move{};
+  Tick remaining{}, duration{}, cue{};
+  int side{1};
+};
+struct Player {
+  Athlete a;
+  Drive d;
+  Rig rig{};
+  Intent intent{};
+  Vec delta{}, offset{};
+  void refresh(const Law &);
+  double traction(const Law &) const;
+  double available(const Law &) const;
+  bool air() const;
+};
+struct Capture {
+  Vec point;
+  double reach, distance, omega;
+  bool outside;
+};
+Capture capture(const Law &, const Player &);
+void advance_balance(const Law &, Player &, Tick);
+std::optional<Site> ground(const Player &);
+void locomote(const Law &, Player &, Limits, Command);
+bool begin_move(const Law &, Player &, Move, int side = 1);
+void advance_move(const Law &, Player &, const Limits &);
+struct Impact {
+  double impulse{}, reaction_a{}, reaction_b{}, mass_a{}, mass_b{};
+  Vec dv_a{}, dv_b{};
+};
+Impact impact(const Law &, const Player &, const Player &, const Touch &);
+struct Effort {
+  double request, applied;
+  bool capped;
+};
+Effort push(const Law &, const Player &, Act);
+double drive(const Law &, const Player &);
+double quality(const Law &, Site, bool two, bool jersey = false);
+double grip(const Law &, const Player &, double quality, bool two);
+double security(const Law &, const Player &);
+struct Hold {
+  Capsule held{};
+  double q{}, limit{};
+  bool two{}, active{};
+  Tick overload{};
+  bool load(const Law &, double, Tick);
+  void pin(Player &) const;
+};
+struct Block {
+  bool engaged{}, cleared{};
+  Tick start{}, elapsed{};
+  double slip{}, speed{};
+  bool update(const Law &, Tick, const Player &, const Player &, const Touch *,
+              Act shed);
+};
+struct Event {
+  Tick time;
+  Id name, section, actor, target, team, possession;
+  Site source, destination;
+  double force;
+  Finding verdict;
+  Vec spot;
+  std::vector<Id> credit{};
+  int tackle_count{};
+};
+struct HeadHistory {
+  struct Sample {
+    Tick t;
+    std::array<Capsule, 2> parts;
+  };
+  std::vector<Sample> targets;
+  struct Strike {
+    Vec a, b;
+    double radius;
+  };
+  std::vector<std::array<Strike, count>> path;
+  Tick first{}, last{}, interval{}, window{};
+  size_t samples{}, written{};
+  explicit HeadHistory(const Law &);
+  void record(Tick, const Rig &);
+  bool initiated(size_t striking, const HeadHistory &victim,
+                 size_t struck) const;
+};
+Finding legality(const Player &, const Player &, Site, bool carrier,
+                 bool live = true, bool hold_clear = true);
+struct Pair {
+  Hold hold;
+  Block block;
+  bool attempting{}, grabbing{}, touching{};
+  Finding previous{};
+  Tick latest{};
+  bool involved{};
+  Site src{}, dst{};
+  double force{};
+};
+struct Stage {
+  using Clock = std::chrono::steady_clock;
+  using Cost = Clock::duration;
+  Cost pose{}, history{}, detection{}, resolution{}, verdict{}, balance{};
+  size_t contacts{}, rays{};
+};
+class Arena {
+  struct Bounds {
+    Vec lo, hi;
+  };
+  struct Link {
+    Pair pair;
+    std::array<bool, count * 2> high{};
+  };
+  std::vector<Link> links;
+  std::vector<Bounds> boxes;
+  std::vector<HeadHistory> history;
+  std::vector<size_t> order;
+  std::vector<std::pair<size_t, size_t>> candidates;
+  std::vector<std::pair<size_t, size_t>> active;
+  void resolve(size_t, size_t, Tick);
+  void action(size_t, size_t, const Touch *, bool, Tick);
+  void head(size_t, size_t, size_t, size_t, const Touch &, double, Tick);
+  void lose(size_t, size_t, const Touch &, double, Tick);
+  void groundings(Tick);
+  void witness(size_t, size_t, const Touch &, double, Tick, Finding, Id, Id);
+
+public:
+  Law law;
+  air::Flight flight;
+  std::vector<Player> players;
+  Ball ball;
+  Id possession;
+  int tackles{};
+  bool turnover{}, live{true}, hold_clear{true};
+  Stage *profile{};
+  struct ContactPoint {
+    size_t first, second;
+    Site source, destination;
+    Vec point, normal;
+  };
+  std::vector<ContactPoint> contacts; // current tick, indices into players
+  std::vector<Event> events;
+  explicit Arena(const Match &);
+  Pair &pair(size_t i, size_t j) {
+    return links.at(i * players.size() + j).pair;
+  }
+  void step(Tick);
+};
+} // namespace cx::contact

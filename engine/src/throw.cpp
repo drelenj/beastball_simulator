@@ -208,8 +208,8 @@ std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
                                        Cycle &c) {
   if (a.id != actor || ended)
     throw std::logic_error("inactive windup");
-  if (pinned(a.body, request.left) || a.body.pose == Pose::Empty ||
-      a.body.prone || a.body.diving) {
+  if ((!releasing && pinned(a.body, request.left)) ||
+      a.body.pose == Pose::Empty || a.body.prone || a.body.diving) {
     ended = true;
     return {};
   }
@@ -231,13 +231,21 @@ std::optional<Delivery> Windup::finish(Athlete &a, Tick now, const Throwing &t,
     return {};
   if (a.body.pose != Pose::Extended)
     a.body.pose = Pose::Loaded;
-  if (now < release)
+  // Only a motor that actually crossed the loaded boundary before
+  // the grip arrived may finish. A scheduled release alone is insufficient.
+  if (now < release) {
+    releasing = true;
     return {};
+  }
   ended = true;
   auto step = detail::motion(t.p, a.ratings,
                              blocked ? approach : a.body.velocity, request);
+  auto release_body = a;
+  if (releasing)
+    (request.left ? release_body.body.left_pinned
+                  : release_body.body.right_pinned) = false;
   auto d = detail::motor(
-      t, a, request, step, &c.stream("throw.aim", actor),
+      t, release_body, request, step, &c.stream("throw.aim", actor),
       &c.stream("throw.touch", actor),
       request.spin_rate ? &c.stream("throw.spin.rate", actor) : nullptr,
       request.spin_rate ? &c.stream("throw.spin.axis", actor) : nullptr);

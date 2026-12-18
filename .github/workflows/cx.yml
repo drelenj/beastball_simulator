@@ -30,6 +30,10 @@ jobs:
           cmake --build build --config Release --parallel 2
           if [[ "$RUNNER_OS" == Linux ]]; then python -m engine.tests.p10 build/cx_prism build/p10; fi
           ctest --test-dir build -C Release --output-on-failure
+          python -m engine.tests.contact_report build/contact
+          diff --strip-trailing-cr audit/native/cx/contact/signature.txt build/contact/signature.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
+          "$bin/cx_contact" engine/rules/section13.txt build/contact --cost
           python -m engine.tests.rules
           python -m engine.tests.standards
           python -m engine.tests.prism_report build/perception
@@ -60,6 +64,7 @@ jobs:
           path: |
             build/air
             build/perception
+            build/contact
           retention-days: 3
   windows-contract:
     runs-on: windows-latest

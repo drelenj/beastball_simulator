@@ -96,7 +96,7 @@ struct Windup {
   bool blocked{};
   static Windup begin(const Athlete &, Request, Tick, const Throwing &);
   std::optional<Delivery> finish(Athlete &, Tick, const Throwing &, Cycle &);
-  bool ended{};
+  bool ended{}, releasing{};
 };
 void dive(Body &, const Limits &, double heading, double speed);
 enum class Action { Leave, Catch, Swat };

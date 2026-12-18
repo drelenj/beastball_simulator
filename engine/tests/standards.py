@@ -22,6 +22,10 @@ for line in (root / "rules/physical-v1.txt").read_text().splitlines():
 for module in [
     "include/cx/air.hpp",
     "include/cx/perception.hpp",
+    "include/cx/contact.hpp",
+    "src/contact.cpp",
+    "src/head.cpp",
+    "src/engagement.cpp",
     "src/sight.cpp",
     "src/beliefs.cpp",
     "src/mesh.cpp",
@@ -102,7 +106,10 @@ for section in [5, 12]:
                 (
                     "band tested"
                     if section == 5 and i <= 4
-                    else "clock tested" if section == 12 and i <= 2 else "pending"
+                    else "clock tested" if section == 12 and i <= 2
+                    else "contact tested" if section == 12 and i in (3,14)
+                    else "verdict tested" if section == 12 and i in (18,19)
+                    else "pending"
                 ),
             ]
         )

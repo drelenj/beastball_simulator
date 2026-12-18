@@ -1,0 +1,550 @@
+#include "cx/contact.hpp"
+#include <numeric>
+namespace cx::contact {
+using namespace air;
+namespace {
+bool arm(Site s) { return s == Site::Arm || s == Site::Forearm; }
+bool leg(Site s) {
+  return s == Site::Thigh || s == Site::Shin || s == Site::Foot;
+}
+bool wrap(Act a) {
+  return a == Act::Wrap || a == Act::Drive || a == Act::Contain;
+}
+bool shed(Act a) { return a == Act::Swim || a == Act::Rip; }
+bool protected_target(const Player &p) {
+  return p.d.frozen || p.d.thawing || p.d.protected_keeper;
+}
+} // namespace
+bool band(Site s) {
+  return arm(s) || s == Site::Upper || s == Site::Lower || s == Site::Hip;
+}
+Finding legality(const Player &a, const Player &b, Site s, bool carrier,
+                 bool live, bool clear) {
+  if (!live || b.d.thawing || b.d.protected_keeper)
+    return Finding::Major;
+  if (b.d.frozen)
+    return Finding::Obstacle;
+  if (!clear)
+    return Finding::Minor;
+  if (s == Site::Head || s == Site::Neck)
+    return Finding::NoCall; // separate §8.3a adjudicator
+  if (!carrier && a.intent.takedown)
+    return Finding::Major;
+  if (a.intent.act == Act::BlockHold ||
+      (!carrier && (wrap(a.intent.act) || !band(s))))
+    return Finding::Minor;
+  return Finding::Legal;
+}
+double quality(const Law &l, Site s, bool two, bool jersey) {
+  if (jersey)
+    return l.fabric;
+  if (leg(s))
+    return l.leg;
+  if (arm(s))
+    return l.arm;
+  if (s == Site::Head || s == Site::Neck || s == Site::Ball)
+    return 0;
+  return two ? l.wrap : l.torso;
+}
+double grip(const Law &l, const Player &p, double q, bool two) {
+  return l.hold * p.a.body.mass * skill(p.a.ratings, Rating::Strength) *
+         (two ? 1 : l.one) * q * l.efficiency(p.a, Rating::Tackling);
+}
+double security(const Law &l, const Player &p) {
+  auto &r = p.a.ratings;
+  return l.security * p.a.body.mass * skill(r, Rating::Strength) *
+         (l.control + l.handling * skill(r, Rating::BallHandling)) *
+         l.poses.at(size_t(p.a.body.pose));
+}
+bool Hold::load(const Law &l, double applied, Tick elapsed) {
+  overload = applied > limit ? overload + elapsed : 0;
+  if (overload >= l.tear)
+    active = false;
+  return active;
+}
+void Hold::pin(Player &p) const {
+  if (!active)
+    return;
+  auto &b = p.a.body;
+  if (held.site == Site::Upper && two)
+    b.left_pinned = b.right_pinned = true;
+  if (arm(held.site))
+    (held.left() ? b.left_pinned : b.right_pinned) = true;
+  if (leg(held.site))
+    p.d.leg_pin = true;
+}
+bool Block::update(const Law &l, Tick now, const Player &a, const Player &b,
+                   const Touch *t, Act counter) {
+  if (!t || !t->a.hand() || !band(t->b.site) || protected_target(b) ||
+      a.d.frozen) {
+    engaged = cleared = false;
+    return false;
+  }
+  if (cleared)
+    return false;
+  if (!engaged) {
+    start = now;
+    speed = slip = 0;
+  }
+  elapsed = now - start;
+  engaged = true;
+  if (shed(counter)) {
+    // A lateral rip clears the side of the frame, a swim clears the
+    // shoulder. Integrate relative hand travel against the blocker.
+    double attack = push(l, b, counter).applied,
+           retention = push(l, a, Act::Block).applied;
+    auto &arm = a.a.body.parts[size_t(t->a.left() ? Part::LArm : Part::RArm)];
+    double acceleration = (attack - retention) / (arm.mass + t->a.mass);
+    double next = std::max(0., speed + acceleration * l.dt);
+    slip += (speed + next) * l.dt / 2;
+    speed = next;
+    auto &body = b.a.body;
+    double edge =
+        counter == Act::Swim
+            ? body.parts[size_t(Part::Torso)].to[2] + body.position[2] -
+                  t->point[2]
+            : std::abs(body.parts[size_t(Part::RArm)].from[1]) -
+                  std::abs(dot(
+                      sub(t->point, body.position),
+                      direction(body.torso.angle + std::numbers::pi / 2, 0)));
+    if (slip >= std::max(0., edge) + t->a.radius + t->b.radius) {
+      engaged = false;
+      cleared = true;
+    }
+  }
+  return engaged;
+}
+Arena::Arena(const Match &m)
+    : law(m), flight(m), ball(m.ball), possession(m.situation.possession),
+      tackles(m.situation.tackles) {
+  for (auto &a : m.roster) {
+    Player p{a};
+    p.d.base = p.d.step_target = a.body.position;
+    players.push_back(p);
+    history.emplace_back(law);
+  }
+  size_t n = players.size();
+  order.resize(n);
+  std::iota(order.begin(), order.end(), 0);
+  std::sort(order.begin(), order.end(),
+            [&](auto i, auto j) { return players[i].a.id < players[j].a.id; });
+  for (size_t i = 1; i < n; i++)
+    if (players[order[i]].a.id == players[order[i - 1]].a.id)
+      throw std::invalid_argument("duplicate athlete");
+  boxes.resize(n);
+  links.resize(n * n);
+  candidates.reserve(n * n);
+  active.reserve(n * n);
+}
+void Arena::witness(size_t i, size_t j, const Touch &t, double force, Tick now,
+                    Finding verdict, Id name, Id section) {
+  auto &a = players[i].a;
+  events.push_back({now, std::move(name), std::move(section), a.id,
+                    players[j].a.id, a.team, possession, t.a.site, t.b.site,
+                    force, verdict, t.point});
+}
+void Arena::head(size_t i, size_t j, size_t x, size_t y, const Touch &t,
+                 double f, Tick now) {
+  bool foul = history[i].initiated(x, history[j], y);
+  witness(i, j, t, f, now, foul ? Finding::Flagrant : Finding::NoCall,
+          "head contact", "8.3a");
+}
+void Arena::lose(size_t i, size_t j, const Touch &t, double force, Tick now) {
+  auto &b = players[j];
+  if (ball.holder != b.a.id || force <= security(law, b))
+    return;
+  witness(i, j, t, force, now, Finding::Legal, "loose", "4.2");
+  auto hand = b.d.left_ball ? Part::LHand : Part::RHand;
+  for (auto &s : b.rig)
+    if (s.part == hand)
+      ball.velocity = s.velocity;
+  ball.holder.clear();
+  b.a.body.pose = Pose::Empty;
+}
+void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
+  auto &a = players[i];
+  auto &b = players[j];
+  auto &link = pair(i, j);
+  auto act = a.d.move == Move::StiffArm ? Act::StiffArm : a.intent.act;
+  bool carrier = b.a.id == ball.holder && a.a.team != b.a.team;
+  bool hand = t && t->a.hand();
+  auto finding =
+      t ? legality(a, b, t->b.site, carrier, live, hold_clear) : Finding::Legal;
+  if (t && (!link.touching || link.previous != finding) &&
+      finding != Finding::Legal && finding != Finding::NoCall) {
+    auto name = b.d.frozen                  ? "frozen obstacle"
+                : b.d.thawing               ? "thaw contact"
+                : finding == Finding::Major ? "illegal contact"
+                : act == Act::BlockHold     ? "holding in block"
+                : wrap(act) && !carrier     ? "non-carrier grip"
+                                            : "illegal contact";
+    witness(i, j, *t, link.force, now, finding, name,
+            finding == Finding::Major      ? "8.3"
+            : finding == Finding::Obstacle ? "8.1"
+                                           : "8.2");
+  }
+  link.touching = t;
+  link.previous = finding;
+  if (carrier && t && a.intent.takedown && !link.attempting &&
+      finding == Finding::Legal) {
+    witness(i, j, *t, link.force, now, Finding::Legal, "attempt", "6.2");
+    link.attempting = true;
+  }
+  if ((!t && !link.hold.active) || !carrier || !a.intent.takedown)
+    link.attempting = false;
+  auto &h = link.hold;
+  if (!carrier || !wrap(act) || protected_target(b) || a.d.frozen || !live ||
+      !hold_clear)
+    h.active = false;
+  if (!hand)
+    link.grabbing = false;
+  if (!h.active && hand && carrier && wrap(act) && finding == Finding::Legal &&
+      !link.grabbing && !a.d.frozen) {
+    double q = quality(law, t->b.site, both, a.intent.jersey);
+    if (q > 0) {
+      h = {t->b, q, grip(law, a, q, both), both, true};
+      link.grabbing = true;
+    }
+  }
+  if (h.active) {
+    auto d = sub(b.a.body.position, a.a.body.position);
+    d[2] = 0;
+    auto n = norm(d) ? unit(d) : direction(a.a.body.torso.angle, 0);
+    double effort = drive(law, b) * std::clamp(b.intent.effort, 0., 1.);
+    auto relative = sub(b.a.body.velocity, a.a.body.velocity);
+    // The holder pulls on the gripped link. Translational impulse
+    // passes to the whole body, as for a hit on the same segment.
+    auto axis = norm(relative) ? unit(relative) : n;
+    double coupled =
+        h.held.mass +
+        (b.a.body.mass - h.held.mass) *
+            std::min(1.,
+                     std::abs(dot(direction(b.a.body.torso.angle, 0), axis)));
+    double mass = 1 / (1 / a.a.body.mass + 1 / coupled);
+    double pull = mass * norm(relative) / law.step_time;
+    double load = effort + pull;
+    bool slipped = b.d.move == Move::Spin && h.q <= law.slip &&
+                   !arm(h.held.site) && !leg(h.held.site);
+    if (slipped || !h.load(law, load, ms))
+      h.active = false;
+    if (h.active) {
+      b.d.held = true;
+      h.pin(b);
+      auto dir = norm(b.intent.direction) ? unit(b.intent.direction) : n;
+      double resistance = std::min(h.limit, load);
+      Vec tension = scale(norm(relative) ? unit(relative) : dir, resistance);
+      double drive_down =
+          act == Act::Drive ? std::min(h.limit, drive(law, a)) : 0;
+      if (act == Act::Contain) {
+        double support =
+            std::min(a.available(law),
+                     std::sqrt(std::max(0., h.limit * h.limit -
+                                                resistance * resistance)));
+        b.d.support += support;
+        a.d.spent += support;
+      }
+      tension = add(tension, scale(n, -drive_down));
+      b.delta = add(b.delta, scale(sub(scale(dir, effort), tension),
+                                   law.dt / b.a.body.mass));
+      a.delta = add(a.delta, scale(add(tension, scale(n, drive_down)),
+                                   law.dt / a.a.body.mass));
+      a.d.spent += drive_down;
+      b.d.spent += effort;
+      link.force = norm(tension);
+      link.latest = now;
+      link.involved = true;
+      link.src = Site::Forearm;
+      link.dst = h.held.site;
+    }
+  }
+  auto &block = link.block;
+  if (act == Act::Block && finding == Finding::Legal && !carrier) {
+    if (!block.update(law, now, a, b, t, b.intent.act))
+      return;
+  } else
+    block = {};
+  if (!hand || finding != Finding::Legal || a.d.frozen || protected_target(b))
+    return;
+  if (act == Act::StiffArm &&
+      (a.a.body.pose == Pose::Braced || a.d.left_ball == t->a.left()))
+    return;
+  if ((act == Act::Push || act == Act::Block || act == Act::StiffArm ||
+       shed(act)) &&
+      band(t->b.site)) {
+    double f = push(law, a, act).applied;
+    auto n = norm(a.intent.direction) ? unit(a.intent.direction) : t->normal;
+    b.delta = add(b.delta, scale(n, f * law.dt / b.a.body.mass));
+    a.d.spent += f;
+    link.force = f;
+  }
+}
+void Arena::resolve(size_t i, size_t j, Tick now) {
+  auto &a = players[i];
+  auto &b = players[j];
+  struct Contacts {
+    std::optional<Touch> hand, other;
+    bool left{}, right{};
+    std::array<bool, count * 2> high{};
+    void consider(const Touch &t) {
+      if (t.b.high())
+        return;
+      if (t.a.hand()) {
+        (t.a.left() ? left : right) = true;
+        if (!hand || hand->overlap < t.overlap)
+          hand = t;
+      }
+      if (!other || other->overlap < t.overlap)
+        other = t;
+    }
+    const Touch *chosen() const {
+      return hand ? &*hand : other ? &*other : nullptr;
+    }
+  } ab, ba;
+  std::optional<Touch> collision;
+  double closing = -1;
+  auto high = [&](size_t i, size_t j, size_t x, size_t y, Contacts &c,
+                  const Touch &t) {
+    if (!t.b.high())
+      return;
+    auto idx = x * 2 + y;
+    c.high[idx] = true;
+    auto &prev = links[i * players.size() + j].high;
+    if (prev[idx])
+      return;
+    auto time = profile ? Stage::Clock::now() : Stage::Clock::time_point{};
+    head(i, j, x, y, t, impact(law, players[i], players[j], t).impulse / law.dt,
+         now);
+    if (profile) {
+      profile->verdict += Stage::Clock::now() - time;
+      ++profile->rays;
+    }
+  };
+  // Reject segments outside the other athlete's complete bounds
+  // before the quadratic narrow phase. No distance cutoffs.
+  auto inside = [](const Capsule &s, const Bounds &box) {
+    for (size_t k = 0; k < 3; k++)
+      if (std::max(s.a[k], s.b[k]) + s.radius < box.lo[k] ||
+          std::min(s.a[k], s.b[k]) - s.radius > box.hi[k])
+        return false;
+    return true;
+  };
+  std::array<size_t, count> possible;
+  size_t n = 0;
+  for (size_t y = 0; y < count; y++)
+    if (inside(b.rig[y], boxes[i]))
+      possible[n++] = y;
+  for (size_t x = 0; x < count; x++)
+    if (inside(a.rig[x], boxes[j]))
+      for (size_t k = 0; k < n; k++) {
+        size_t y = possible[k];
+        auto c = meet(a.rig[x], b.rig[y]);
+        if (!c)
+          continue;
+        contacts.push_back({i, j, c->a.site, c->b.site, c->point, c->normal});
+        auto rev = c->reverse();
+        high(i, j, x, y, ab, *c);
+        high(j, i, y, x, ba, rev);
+        ab.consider(*c);
+        ba.consider(rev);
+        double speed =
+            std::max(0., dot(sub(c->a.velocity, c->b.velocity), c->normal));
+        if (speed > closing ||
+            (speed == closing && collision->overlap < c->overlap)) {
+          collision = c;
+          closing = speed;
+        }
+      }
+  links[i * players.size() + j].high = ab.high;
+  links[j * players.size() + i].high = ba.high;
+  auto hit = [&](size_t i, size_t j, const Touch &t, double impulse) {
+    auto &link = pair(i, j);
+    auto &carrier = players[j];
+    link.force = impulse / law.dt;
+    if (ball.holder != carrier.a.id || players[i].a.team == carrier.a.team ||
+        !impulse || t.b.high())
+      return;
+    if (legality(players[i], carrier, t.b.site, true, live, hold_clear) !=
+        Finding::Legal)
+      return;
+    link.latest = now;
+    link.involved = true;
+    link.src = t.a.site;
+    link.dst = t.b.site;
+    if (arm(t.b.site) && t.b.left() == carrier.d.left_ball)
+      lose(i, j, t, impulse / law.punch, now);
+  };
+  if (collision) {
+    auto &t = *collision;
+    if (profile)
+      ++profile->contacts;
+    auto q = impact(law, a, b, t);
+    a.delta = add(a.delta, q.dv_a);
+    b.delta = add(b.delta, q.dv_b);
+    a.d.spent += q.reaction_a / law.dt;
+    b.d.spent += q.reaction_b / law.dt;
+    hit(i, j, t, q.impulse);
+    hit(j, i, t.reverse(), q.impulse);
+  } else
+    pair(i, j).force = pair(j, i).force = 0;
+  action(i, j, ab.chosen(), ab.left && ab.right, now);
+  action(j, i, ba.chosen(), ba.left && ba.right, now);
+}
+void Arena::groundings(Tick now) {
+  for (auto j : order) {
+    auto &p = players[j];
+    if (p.d.grounded)
+      continue;
+    advance_balance(law, p, now);
+    auto site = ground(p);
+    if (!site)
+      continue;
+    p.d.grounded = true;
+    bool carrier = p.a.id == ball.holder;
+    Event event{now,
+                "ground",
+                "6.2",
+                p.a.id,
+                p.a.id,
+                p.a.team,
+                possession,
+                *site,
+                *site,
+                0,
+                Finding::Legal,
+                carrier ? ball.position : p.a.body.position};
+    events.push_back(event);
+    if (!carrier)
+      continue;
+    for (auto i : order) {
+      auto &link = pair(i, j);
+      if (link.involved && now - link.latest <= law.credit &&
+          p.a.team != players[i].a.team) {
+        event.credit.push_back(players[i].a.id);
+        event.force += link.force;
+        event.source = link.src;
+        event.destination = link.dst;
+      }
+    }
+    if (!event.credit.empty()) {
+      event.name = "tackle";
+      event.tackle_count = ++tackles;
+      events.push_back(event);
+      turnover = tackles >= law.tackles;
+      live = false;
+    }
+  }
+}
+void Arena::step(Tick now) {
+  using Clock = Stage::Clock;
+  auto start = profile ? Clock::now() : Clock::time_point{};
+  auto split = [&](Stage::Cost Stage::*field) {
+    if (profile) {
+      auto end = Clock::now();
+      profile->*field += end - start;
+      start = end;
+    }
+  };
+  contacts.clear();
+  auto holder = players.size();
+  for (auto i : order) {
+    auto &p = players[i];
+    auto &b = p.a.body;
+    if (p.a.id == ball.holder)
+      holder = i;
+    p.d.frozen = now < b.thaw;
+    p.d.thawing = !p.d.frozen && b.thaw > 0 && now < b.thaw + law.buffer;
+    p.d.held = p.d.leg_pin = b.left_pinned = b.right_pinned = false;
+    p.delta = {};
+    p.d.support = 0;
+    p.refresh(law);
+    auto &box = boxes[i];
+    box.lo = box.hi = b.position;
+    for (auto &s : p.rig)
+      for (size_t k = 0; k < 3; ++k) {
+        box.lo[k] = std::min(box.lo[k], std::min(s.a[k], s.b[k]) - s.radius);
+        box.hi[k] = std::max(box.hi[k], std::max(s.a[k], s.b[k]) + s.radius);
+      }
+  }
+  split(&Stage::pose);
+  for (auto i : order)
+    history[i].record(now, players[i].rig);
+  split(&Stage::history);
+  candidates.clear();
+  for (size_t x = 0; x < order.size(); x++)
+    for (size_t y = x + 1; y < order.size(); y++) {
+      auto i = order[x], j = order[y];
+      auto &a = boxes[i];
+      auto &b = boxes[j];
+      bool separate = false;
+      for (size_t k = 0; k < 3; k++)
+        if (a.hi[k] < b.lo[k] || b.hi[k] < a.lo[k]) {
+          separate = true;
+          break;
+        }
+      if (!separate)
+        candidates.emplace_back(i, j);
+    }
+  split(&Stage::detection);
+  for (auto [i, j] : active) {
+    if (std::find(candidates.begin(), candidates.end(), std::pair{i, j}) !=
+        candidates.end())
+      continue;
+    links[i * players.size() + j].high.fill(false);
+    links[j * players.size() + i].high.fill(false);
+    if (pair(i, j).hold.active || pair(j, i).hold.active)
+      candidates.emplace_back(i, j);
+    else {
+      action(i, j, nullptr, false, now);
+      action(j, i, nullptr, false, now);
+    }
+  }
+  for (auto [i, j] : candidates)
+    resolve(i, j, now);
+  active.swap(candidates);
+  if (holder < players.size() && !ball.holder.empty()) {
+    Capsule target{ball.position,      ball.position,
+                   ball.velocity,      ball.material.diameter / 2,
+                   ball.material.mass, Site::Ball};
+    for (auto i : order) {
+      auto &a = players[i];
+      if (a.a.team == players[holder].a.team || a.d.frozen || !live ||
+          !hold_clear || protected_target(players[holder]))
+        continue;
+      for (auto &s : a.rig) {
+        auto touch = meet(s, target);
+        if (!touch)
+          continue;
+        double f;
+        if (s.hand() && a.intent.act == Act::Punch)
+          f = law.hand * norm(sub(s.velocity, ball.velocity)) / law.punch *
+              law.efficiency(a.a, Rating::Tackling);
+        else if (s.hand() && a.intent.act == Act::Strip)
+          f = law.rip * grip(law, a, law.wrap, true);
+        else
+          f = impact(law, a, players[holder], *touch).impulse / law.punch;
+        if (f > 0)
+          lose(i, holder, *touch, f, now);
+        if (ball.holder.empty())
+          break;
+      }
+      if (ball.holder.empty())
+        break;
+    }
+  }
+  split(&Stage::resolution);
+  for (auto &p : players) {
+    auto &b = p.a.body;
+    b.velocity = add(b.velocity, p.delta);
+    p.d.spent = 0;
+  }
+  groundings(now);
+  if (ball.holder.empty()) {
+    auto next =
+        flight.advance({ball.position, ball.velocity, ball.spin}, law.dt);
+    ball.position = next.p;
+    ball.velocity = next.v;
+    ball.spin = next.spin;
+  }
+  split(&Stage::balance);
+}
+} // namespace cx::contact
