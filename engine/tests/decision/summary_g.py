@@ -8,6 +8,7 @@ from catch_report import passing
 
 
 def summarize(paths, output):
+    output.mkdir(parents=True, exist_ok=True)
     tables = defaultdict(list)
     for p, label in zip(paths, ['CX-6F','filter','CX-6G'], strict=True):
         passing(p,label,tables)

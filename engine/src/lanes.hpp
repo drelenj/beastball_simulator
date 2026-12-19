@@ -157,8 +157,12 @@ inline void project(const League &l, const Pack &a, const State &start,
   auto lift = min(response, load(a.lift));
   auto high =
       load(a.high) + lift * (load(a.leap) - l.flight.gravity * lift / 2.);
-  auto chance = horizontal * clamp(cdf(high - x.z, height) +
-                                   cdf(x.z - load(a.low), height) - one);
+  auto chance =
+      horizontal *
+      clamp(cdf(high - x.z, height) +
+            cdf(x.z - choose(gt(load(a.fall), response), load(a.low), zero),
+                height) -
+            one);
   if (!gt(chance, prev))
     return;
 

@@ -45,7 +45,7 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
     if (slack >= 0 && (best.margin < 0 || recovery < best.recovery))
       best = {skill, slack, launch, recovery};
   };
-  if (dt >= step) {
+  if (dt >= step && std::abs(height) <= radius) {
     double before = travel(own, delta, dt - step);
     double speed =
         dt == step ? std::max(0., dot(horizontal(own.velocity), axis(delta)))
@@ -70,7 +70,7 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
   }
   double floor = b.parts[size_t(Part::Torso)].radius;
   double fall = std::sqrt(2 * std::max(0., b.com_height - floor) / k.gravity);
-  if (fall > 0 && dt >= fall) {
+  if (fall > 0 && dt >= fall && std::abs(x[2] - floor) <= radius) {
     double travel_before = travel(own, delta, dt - fall);
     double left = gap - travel_before - k.dive_share * k.gravity * up * fall;
     double slack =

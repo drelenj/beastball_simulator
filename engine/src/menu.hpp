@@ -127,7 +127,7 @@ const Curves &curves();
 using Column = std::array<double, std::numeric_limits<unsigned char>::digits>;
 struct Pack {
   Column x, y, z, vx, vy, vz, k, top, side, brake, uncertainty, variance, reach,
-      high, low, lift, leap, zvar, catching, palm_var;
+      high, low, lift, leap, zvar, catching, palm_var, fall;
 };
 struct Approach {
   const TrackView *actor;
@@ -266,6 +266,7 @@ struct Search {
   double grow{}, precision{}, error_rate{};
   void passes();
   void throws(const TrackView *, Vec, int, bool, bool lead = false);
+  double dive_time(const TrackView &) const;
   void prepare(Vec);
   void batch(const Proposal *, size_t);
   void deliver(Passage &, Option &, const Delivery &, const State &, double,

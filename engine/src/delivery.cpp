@@ -3,6 +3,13 @@
 #include "menu.hpp"
 #include "throw_motor.hpp"
 namespace cx::decision {
+// Use the observer's own dimensionless COM fraction as the anatomy
+// prior. No exact torso or joint locations of the opponent are available.
+double Search::dive_time(const TrackView &op) const {
+  auto fall = op.build[0] *
+              std::max(0., a.body.com_height / a.body.height - l.c.limb_radius);
+  return std::sqrt(2 * fall / l.flight.gravity);
+}
 // For each defender project once into the frame of the catch zone.
 // Neither the target clock nor the approach to it depends on the arc.
 void Search::prepare(Vec aim) {
@@ -38,6 +45,7 @@ void Search::prepare(Vec aim) {
         b.reach[j] = op.reach;
         b.high[j] = op.build[1];
         b.low[j] = op.build[1] - 2 * op.reach;
+        b.fall[j] = dive_time(op);
         b.lift[j] = std::sqrt(2 * op.jump / l.flight.gravity);
         b.leap[j] = std::sqrt(2 * op.jump * l.flight.gravity);
         b.catching[j] = op.catching;
@@ -294,7 +302,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
               op.build[1] + lift * (std::sqrt(2 * jump * l.flight.gravity) -
                                     l.flight.gravity * lift / 2);
           // Lower as well as upper reach matters for a dipping bounce.
-          double low = op.build[1] - 2 * op.reach;
+          double low =
+              response >= dive_time(op) ? 0 : op.build[1] - 2 * op.reach;
           // At the floor itself height is fixed. Else use transverse
           // uncertainty at the plane through this point, not speed error
           // along the trajectory.
@@ -392,6 +401,19 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
               sy2 += square(dot(dx, across));
               sz2 += square(dx[2] -
                             (along ? ball.v[2] * dot(dx, normal) / along : 0));
+            }
+            // Body pursuit uses the same late sighting as the palms, but
+            // the feet need the reaction interval and only correct across
+            // the path. Do not shrink vertical error or the passive branch.
+            double lag = (l.c.sense_ms + l.c.sense_ms / 2 + l.c.response_ms) *
+                         ms / second;
+            if (span >= lag) {
+              double observed =
+                  square(lag) *
+                  (square(norm(sub(ball.v, op.run.velocity)) * l.c.bearing_sd) +
+                   square(l.c.velocity_floor +
+                          l.c.velocity_share * norm(ball.v)));
+              sy2 = sy2 * observed / (sy2 + observed);
             }
             double conditional =
                 silhouette(l, 0, ball.p[2] - body[2], op.build[0], op.build[1],

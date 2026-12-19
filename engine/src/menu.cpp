@@ -267,9 +267,10 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
   if (o.pose == Pose::Braced)
     down /= law.set;
   if (o.controlled) {
+    // The athlete can choose to go down. He cannot confer tackle
+    // credit on a defender who never got to him (section 6.2).
     down = 1;
     loss = 0;
-    hit = 1;
   }
   auto z =
       add(here, scale(dx, fraction((distance(here, opp.run.pos) - opp.reach) /
@@ -280,6 +281,12 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
                    Side::Loose, b.mass / (b.mass + opp.build[2])));
   o.score.add(Result::Tackle, hit * (1 - loss) * down,
               ep(z, elapsed, 1, Side::Own, Phase::Scrim));
+  if (o.controlled) {
+    // The same grounding spot ends the play with or without credit.
+    o.score.add(Result::Progress, 1 - hit,
+                ep(x, elapsed, 0, Side::Own, Phase::Scrim));
+    return;
+  }
   double survive = hit * (1 - loss) * (1 - down);
   o.score.add(Result::Boundary, (survive + 1 - hit) * border,
               ep(x, elapsed, 0, Side::Other, Phase::Toss));
@@ -1257,7 +1264,8 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   bool fixed = continuing && meeting >= now &&
                !l.c.clocks(player.a.ratings).may_revise(now, meeting);
   action = m.choice;
-  if (action.pose == Pose::Loaded && action.family == Family::Reset &&
+  if (action.pose == Pose::Loaded &&
+      (action.family == Family::Reset || action.family == Family::Carry) &&
       athlete.body.pose != Pose::Empty) {
     // Extended can only deliver a touch pass directly. Retract to the
     // exposed carry before starting its authored loading transition.

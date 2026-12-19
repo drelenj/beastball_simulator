@@ -15,11 +15,14 @@ bool clear_path(const AthleteView &v, const League &l, Vec from, Vec to,
     auto closing = sub(d, scale(horizontal(t.velocity), seconds));
     double dd = dot(closing, closing);
     double r = dd ? fraction(dot(dx, closing) / dd) : 0;
+    // Do the profile lookup only if the projected body can reach
+    // this lane. Most tracks miss horizontally, independent of height.
+    if (norm(sub(dx, scale(closing, r))) > l.c.limb_radius * l.c.avg_height)
+      continue;
     auto at = add(from, scale(sub(to, from), r));
     auto k = v.others.find(id);
     auto h = k != v.others.end() ? k->second.build[1] : l.c.avg_reach;
-    if (at[2] <= h &&
-        norm(sub(dx, scale(closing, r))) <= l.c.limb_radius * l.c.avg_height)
+    if (at[2] <= h)
       return false;
   }
   return true;
