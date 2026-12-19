@@ -3,6 +3,7 @@
 #include "live.hpp"
 #include "observer.hpp"
 #include "readback.hpp"
+#include "replay.hpp"
 #include <cstdlib>
 #include <new>
 // Observe allocations only between entry to and return from the hot policy.
@@ -27,11 +28,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV scenes, events, heads, actions;
+  CSV arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        arms(path / "live_arms.csv", Replay::header),
+        errors(path / "live_error.csv", Replay::pathHeader),
         scenes(
             path / "plays.csv",
             "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
@@ -203,6 +206,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
 
   std::map<Id, Tick> announced;
   Tick released = 0;
+  std::optional<Replay> replay;
+  size_t recipient = 0;
   int flight_bounces = 0;
   Id source;
   int passes = 0, throws = 0, gives = 0, blocks = 0, signals = 0, n = 0;
@@ -527,6 +532,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           ball.holder.clear();
           source = a.id;
           flight = issued;
+          if (flight->family == Family::Pass) {
+            replay.emplace();
+            for (size_t i = 0; i < brains.size(); i++)
+              if (brains[i].f.id == flight->partner)
+                recipient = i;
+          }
           solid.release(source, issued->request.left);
           watch.release(time, *flight, ball, arena.players[24].a,
                         brains[24].action.family, source);
@@ -653,6 +664,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     for (auto &p : arena.players)
       if (p.a.id == ball.holder && p.d.grounded)
         down = true;
+    if (replay)
+      replay->push(l, arena.players[recipient].a.body, ball.position, time,
+                   core.ref.state.now, brains[recipient].main.predictor.flight);
     auto end = Judge::end(m.field, prev, ball.position, 1, down, false,
                           core.ref.state.drive <= 0,
                           !ball.holder.empty() ||
@@ -698,6 +712,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                 end != Judge::Live);
       if (event) {
         if (event->first) {
+          if (replay)
+            replay->first = "hand";
           watch.credit.touch(*event->first);
           watch.first(event->first->id, true, event->first->at);
         }
@@ -735,6 +751,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           block->credit(watch.credit, arena, time);
           watch.first(who.id, false, time);
           if (flight && flight->family == Family::Pass) {
+            if (replay)
+              replay->first = std::to_string(int(block->site));
             watch.result(time, "body", m);
             s.record(seed, time, *flight, Result::Drop);
             flight.reset();
@@ -747,6 +765,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                ball.position[2] <= ball.material.diameter / 2 ||
                                (prev_vz < 0 && ball.velocity[2] > 0));
       }
+    }
+    if (replay && (!flight || end != Judge::Live)) {
+      replay->write(l, arena.players[recipient].a, seed, -1, &s.arms, s.errors);
+      replay.reset();
     }
     if (shot && (!watch.current || end != Judge::Live)) {
       reach.solve(s.live.oracle, seed, released, l, guard);

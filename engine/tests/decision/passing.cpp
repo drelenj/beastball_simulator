@@ -1,13 +1,14 @@
 #include "catch_lab.hpp"
 #include "cx/solid.hpp"
+#include "replay.hpp"
 
 namespace labs6 {
 namespace {
 // An imposed pass, with matched motor draws and a prescribed initial route.
 // The receiver may break it for the warning or the sight of the free ball.
-void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
-           int metres, int route, bool away, bool warn, double passing,
-           double catching) {
+void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
+           CSV &errors, int seed, int metres, int route, bool away, bool warn,
+           double passing, double catching) {
   auto sender = athlete(m, "A"), receiver = sender;
   sender.id = "A:01";
   receiver.id = "A:02";
@@ -96,6 +97,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
   Tick closest = 0, margin = 0;
   double gap = 0, miss = std::numeric_limits<double>::max();
   CatchSample record;
+  Replay replay;
   Id first = "none";
   int floors = 0;
   for (Tick t = 0; t <= eta + timing(receiver.ratings, l.p).cadence; t += ms) {
@@ -144,9 +146,10 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
     arena.ball = m.ball;
     arena.step(t);
     auto pocket = contact::Pocket::approach(h, u.a, attempt, arena.ball, t);
-    bool body = !contact &&
-                solid.resolve(arena, previous, Window{}, false, {&pocket, 1})
-                    .has_value();
+    replay.push(l, u.a.body, flight.p, t, v.clocks.now, agent.predictor.flight);
+    auto body =
+        contact ? std::optional<cx::contact::Deflection>{}
+                : solid.resolve(arena, previous, Window{}, false, {&pocket, 1});
     previous = flight.p;
     if (delta < miss || contact || body) {
       record.sample(h, u.a, attempt, flight, t);
@@ -159,6 +162,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
     }
     if (body) {
       first = "body";
+      replay.first = std::to_string(int(body->site));
       break;
     }
     if (contact) {
@@ -175,6 +179,9 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
     flight = nextBall;
   }
   check(released, "P1 windup");
+  if (first == "hand")
+    replay.first = first;
+  replay.write(l, receiver, seed, warn, &arms, errors);
   record.write(details, seed, warn, wind.release, first,
                complete          ? "secure"
                : first == "hand" ? "deflection"
@@ -189,6 +196,8 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
           "seed,m,route,away,warn,passing,catching,heard,seen,meet,complete,"
           "gap,margin_ms,release_ms,eta_ms,sample_ms,ball_gap,tx,ty");
   CSV details(out / "P1_catch.csv", CatchSample::header);
+  CSV arms(out / "P1_arms.csv", Replay::header),
+      errors(out / "P1_error.csv", Replay::pathHeader);
   int seed = 0;
   for (int d = 5; d <= 40; d += 5)
     for (int route : {0, 1, 2})
@@ -197,8 +206,8 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
           for (int c = 4; c <= 10; c++) {
             seed++;
             for (bool warn : {false, true})
-              trial(m, l, csv, details, seed, d, route, away, warn, p / 10.,
-                    c / 10.);
+              trial(m, l, csv, details, arms, errors, seed, d, route, away,
+                    warn, p / 10., c / 10.);
           }
 }
 // Impose relative velocity at the palms. No travel, forecast or target

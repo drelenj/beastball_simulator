@@ -31,6 +31,7 @@ Gaze is the athlete's own heading (part 1, 3.4), separate from travel and torso 
 - **Motion is seen, not averaged (PM-01):** velocity is perceived directly from the frame with error σ = λv × (0.3 + 1.0 × (1 − Clarity)) m/s + 5% of speed, × the edge factor. No velocity is ever formed from two sightings separated by a gap.
 - **Body build:** height, reach and mass are perceived per sighting with σ = 3% / 3% / 8% × (1 + (1 − Clarity)) (lead default), averaged over sightings into the belief.
 - **The ball in flight** is recognised as a ballistic object: every athlete knows how a ball flies in his world (gravity, drag, bounce; league knowledge, not a rating), so his belief of its path is the world's flight law applied to his noisy estimate of its state.
+- **Fusing a flight (v1.1, 18 Dec, after CX-6F):** that estimate is the fusion of all his sightings of the current flight, not the latest snapshot: a ballistic filter with the flight law as its motion model and the sensing noise of 1.3 as its measurement noise (an optimal estimator; for a linearised flight a Kalman filter), restarted at any touch, bounce or deflection he perceives. His path uncertainty therefore shrinks with every sighting and with closeness, as a fielder's does. Every athlete, Keepers included, uses the same filter; Clarity (noise) and the sightings his gaze gives him are what make one better than another.
 
 ## 2. Memory (Focus)
 - **Tracks:** a belief per entity: estimated position and velocity with an uncertainty (a covariance), held between sightings.

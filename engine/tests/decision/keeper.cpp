@@ -1,5 +1,6 @@
 #include "cx/solid.hpp"
 #include "fixture.hpp"
+#include "replay.hpp"
 namespace labs6 {
 namespace {
 // Solve the lower, upper and single-floor roots independently. An absent
@@ -52,7 +53,8 @@ struct Stop {
   bool goal{};
   Tick first = -1, end{};
 };
-Stop trial(Match m, const League &l, State shot, double r, int seed) {
+Stop trial(Match m, const League &l, State shot, double r, int seed,
+           CSV &errors) {
   auto k = athlete(m, "B", 200, r);
   k.id = "B:11";
   k.role = "Keeper";
@@ -91,6 +93,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
   Handling h{l.p};
   contact::Solid solid(l.p);
   Stop out;
+  Replay replay;
   for (Tick t = 0; t < second * l.c.drive_s; t += ms) {
     m.roster[0].body = u.a.body;
     m.ball = ball;
@@ -113,6 +116,9 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
     motor.place(u.a.body, t, l);
     auto prev = ball.position;
     arena.step(t);
+    if (out.first < 0)
+      replay.push(l, u.a.body, ball.position, t, view.clocks.now,
+                  agent.predictor.flight);
     // Solo contest, so no rival can enter the tie window.
     auto touch =
         h.contact(u.a, motor.attempt(u.a.body),
@@ -127,6 +133,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
         out.contact = "hand";
       }
       if (!e.holder.empty()) {
+        replay.write(l, k, seed, -1, nullptr, errors);
         out.end = t;
         return out;
       }
@@ -140,6 +147,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
     }
     if (ball.position[0] >= l.pitch.length || ball.velocity[0] <= 0 ||
         !norm(ball.velocity)) {
+      replay.write(l, k, seed, -1, nullptr, errors);
       out.goal = Judge::end(m.field, prev, ball.position, 1, false, false,
                             false, false) == Judge::Goal;
       out.end = t;
@@ -151,6 +159,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
 } // namespace
 void keeper_lab(const Match &m, const League &l, const Path &out) {
   lab_id = "K1";
+  CSV errors(out / "K1_error.csv", Replay::pathHeader);
   CSV rows(out / "K1.csv", "distance,speed,y,z,family,angle,rating,seed,touch,"
                            "save,goal,first_ms,end_ms");
   int seed = 0;
@@ -169,7 +178,7 @@ void keeper_lab(const Match &m, const League &l, const Path &out) {
             continue;
           }
           for (double r : lab::ratings) {
-            auto s = trial(m, l, root->ball, r, seed);
+            auto s = trial(m, l, root->ball, r, seed, errors);
             check(s.goal || s.first >= 0, "K1 untouched off frame");
             rows.row(d, v, target[1], target[2], family, root->angle, r, seed,
                      s.contact, !s.goal, s.goal,

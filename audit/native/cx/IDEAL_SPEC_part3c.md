@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 3c: decisions (CX-6, CX-6B)
 
-Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; Archer ratings ruled 18 Dec, section 14; v1.1 18 Dec after CX-6 review: calibration split into conditional and marginal, section 2 and D3; v1.2 18 Dec after CX-6B review: unintended collisions priced and avoided, section 7.1).
+Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; Archer ratings ruled 18 Dec, section 14; v1.1 18 Dec after CX-6 review: calibration split into conditional and marginal, section 2 and D3; v1.2 18 Dec after CX-6B review: unintended collisions priced and avoided, section 7.1; v1.3 18 Dec: chained and suspended plans, section 7.2).
 Builds on parts 1, 2, 3a and 3b (v1.2) and `BEASTBALL_RULEBOOK.md` (amended 18 Dec). Registers addressed: the autonomy audit's 54 findings (`audit/native/atlas/designer_audit_v1/Reviewed-findings.csv`, cited as #01–#54), FN-11, KA-02, KA-03, KA-08, KA-14, AT items that touch players, and the decision halves of parts 3a and 3b.
 Scale (canon 17 Dec): λL 1.370, λt 0.631. Every number is canon, a human anchor scaled, or a lead default (marked) in the standards file.
 
@@ -69,6 +69,15 @@ Parts 1–3b say what an athlete can perceive and what his body can do. This par
 CX-6B's live plays had athletes running into each other, teammates included, tens of times per play (528 of 893 head-contact verdicts were between teammates). Athletes do not plan to collide unless contact is the point:
 - **Paths are priced with collision risk:** every movement option carries the believed chance of meeting another body (teammates' believed paths from plans and forecasts, opponents' from intent mixtures) times its cost (time and speed lost, fall risk from 3b, and foul risk where contact would be illegal).
 - **Motor-level avoidance:** between decisions the motor layer steers around bodies on a collision course within the next 0.3 s (lead default, about 1.5 decision cadences) inside part 1's limits, unless the athlete's intent is contact with that body (block, takedown, strip, stiff arm, truck, hit stick, contested ball). Avoidance is limited by his own perception: he avoids what he has seen.
+
+### 7.2 Chained and suspended plans (v1.3, 18 Dec; owner question)
+Until v1.2 a plan held one intent; after a catch or an evasion move the athlete started again from a blank menu at his next decision, with no memory of where he was going. Athletes think one step ahead:
+- **Chains:** a plan may hold the current intent and a follow-up (catch then shoot at that aperture; catch then carry to that spot; evade this defender then resume the carry to the spot). The option is valued as the whole chain (follow-up value through the catch or move outcome), so a receiver can choose a catch because of the shot it sets up. While the ball is in the air the receiver keeps deciding, so the follow-up is chosen and refreshed before the catch.
+- **Firing the follow-up:** when the first intent completes, the follow-up starts at once through PRISM 0's schedule (part 3d), after a validity check against current beliefs (the target still reachable, the lane not closed) rather than a full decision. If the check fails, the next decision comes at reaction time after the completion event (section 1).
+- **Catching into the next action:** the catch ends in the carry pose the follow-up needs (Loaded for a shot or pass, Tucked or Braced for a carry), with part 2's transition time counted from first contact.
+- **Suspended plans:** an interruption the athlete chooses or suffers (an evasion move, a stiff arm, a stumble, a brief engagement) suspends the current plan rather than erasing it. When the interruption ends, the suspended plan resumes if it still passes the validity check and still beats the alternatives by the switching rule (section 7); otherwise it is dropped with the reason remembered.
+- **Depth:** one follow-up and one suspended plan per athlete (lead default). Deeper chains are ORACLE's to discover later.
+- **Quality:** follow-up values carry the owning rating's valuation error like any option (section 3).
 
 ## 8. The ball carrier (Playmaking; Passing, Finishing, Evasion)
 - **Family choice:** carry, pass, shoot, handoff, hold or protect, compared in EP (section 2). No family is forced by pressure (#09); pressure changes the believed outcomes.
