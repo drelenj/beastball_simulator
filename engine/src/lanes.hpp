@@ -115,9 +115,9 @@ inline void project(const League &l, const Pack &a, const State &start,
   auto at = elapsed + from + span;
   auto response = pos(tau - (l.c.sense_ms + l.c.response_ms) * ms / second);
   auto diff = x - (origin + vel * (at - response));
-  auto d =
-      root(sq(load(a.variance)) +
-           sq(root(sq(load(a.uncertainty) * at) + sq(grow * at * at / 2.))));
+  auto d = root(sq(load(a.variance)) +
+                sq(root(sq(load(a.uncertainty) * at) +
+                        sq(grow * (at - response) * (at - response) / 2.))));
   auto horizontal = cdf(load(a.reach) + run(a, diff, response) - xy(diff), d);
   V prev = second_leg ? load(out.hazard) : zero;
   if (!gt(horizontal, prev))
@@ -172,8 +172,14 @@ inline void project(const League &l, const Pack &a, const State &start,
     trace += sq(mag(e - tangent * inner(e, tangent)));
   }
   V half = trace / 2., spread = root(pos(sq(half) - det)), hit = zero;
+  auto observed =
+      splat(square(l.c.frame_age)) *
+      (sq(speed * l.c.bearing_sd) +
+       sq(splat(l.c.velocity_floor) + l.c.velocity_share * mag(velocity)));
   auto node = [&](double w) {
     V var = half + spread * (2 * w - 1);
+    var = choose(gt(response, zero), var * observed / (var + observed), var) +
+          load(a.palm_var);
     V arg = div0(splat(square(l.c.two_window)), 2. * var);
     return choose(gt(var, zero), one - lookup(curves().negexp.data(), arg),
                   one);

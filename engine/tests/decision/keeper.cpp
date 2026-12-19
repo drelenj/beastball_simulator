@@ -112,7 +112,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed,
     copy.track(shadow, l, t, &twin.predictor.flight);
     check(copy.aim == motor.aim, "K1 tracking");
     motor.execute(u, t, l, limits);
-    contact::locomote(l.law, u, limits, motor.command);
+    motor.stride(u, t, l, limits, motor.command);
     motor.place(u.a.body, t, l);
     auto prev = ball.position;
     arena.step(t);

@@ -67,7 +67,7 @@ void FlightRead::observe(const prism::AthleteView &v, const League &l) {
     next.velocity_variance[i] = std::max(0., s * (1 - s * a / det));
     covariance[i] = r * s * pv / det;
   }
-  if (nis > l.p["flight_innovation"])
+  if (nis > l.c.innovation)
     return;
   latest = next;
   cross = covariance;
@@ -111,7 +111,7 @@ void Search::contest() {
   int steps = int(std::ceil((window + apex) / secs(timing_self.sense)));
   State state{ball, m.velocity, m.spin};
   const double shoulder = a.body.height * l.c.shoulder;
-  const double span = a.body.standing_reach - shoulder;
+
   // Missing the same ball has the same continuation as leaving it.
   // Value the threat at its projected plane crossing, not once at every
   // point in the zone or only when an opposing receiver is nearby.
@@ -172,28 +172,10 @@ void Search::contest() {
         l.c.two_window,
         std::sqrt(m.variance[0] + m.variance[1] +
                   dt * dt * (m.velocity_variance[0] + m.velocity_variance[1])));
-    double range = distance(here, x), top = a.body.standing_reach;
-
-    double reach = travel(own, sub(x, here), dt) + span;
-    bool dive_low = x[2] < top - 2 * span && a.body.jump == Jump::Grounded &&
-                    !a.body.diving;
-    bool jump = x[2] > top && a.body.jump == Jump::Grounded && !self.leg_pin;
-    double lift = jump
-                      ? limits.gravity * square(apex) / 2 -
-                            limits.gravity * square(std::max(0., apex - dt)) / 2
-                      : 0;
-    double plunge =
-        std::sqrt(2 *
-                  std::max(0., a.body.com_height -
-                                   a.body.parts[size_t(Part::Torso)].radius) /
-                  limits.gravity);
-    if (dive_low)
-      reach = travel(own, sub(x, here), std::max(0., dt - plunge)) + span +
-              std::min(dt, plunge) * limits.dive_share * limits.gravity * apex;
-    double arrive =
-        probability(reach - range, sd) * probability(top + lift - x[2], sd);
-    if (dive_low)
-      arrive *= fraction(dt / plunge);
+    Forms forms;
+    auto best = reach_plan(a, l, limits, own, x, dt, self.leg_pin, &forms);
+    if (!forms.count)
+      forms.available[forms.count++] = best;
     auto *rival = nearest(x);
     double beaten = 0;
     if (rival) {
@@ -207,53 +189,53 @@ void Search::contest() {
 
     leave = std::min(leave, lost * beaten + base * (1 - beaten));
     for (auto act : {Action::Catch, Action::Swat}) {
-      auto &o = option(low ? Family::Loose : Family::Meet, x);
-      o.contest = act;
-      o.variant = i * 2 + int(act == Action::Swat);
-      o.flight = dt;
-      o.height = x[2];
-      // Chase a later opportunity without launching at a point
-      // outside even full arm and leap reach. Never put the legs into
-      // an irreversible dive ahead of the last steering opportunity.
-      const bool within = range <= reach + l.c.two_window &&
-                          x[2] <= top + lift + l.c.two_window;
-      // A distant, moving ball can give many equally unreachable
-      // samples. Do not drive through the intended point after its time.
-      if (!low && !within && dt < cadence)
-        o.effort = 0;
-      o.jump = within && jump;
-      o.dive = within && dive_low;
-      o.takeoff = std::max(0., dt - (jump ? apex : plunge));
-      if (o.dive) {
-        // A dive commits to getting up, even on a miss. Price the
-        // lost time at the possession value per Drive Clock second.
-        o.recovery_cost = l.baseline * secs(limits.rise) / l.c.drive_s;
+      for (size_t j = 0; j < forms.count; ++j) {
+        auto form = forms.available[j];
+        bool jump = form.skill == Skill::Jump,
+             dive_low = form.skill == Skill::Dive;
+        double arrive = probability(form.margin, sd);
+        auto &o = option(low ? Family::Loose : Family::Meet, x);
+        o.contest = act;
+        o.variant = i * 2 + int(act == Action::Swat);
+        o.flight = dt;
+        o.height = x[2];
+        // Chase a later opportunity without launching at a point
+        // outside even full arm and leap reach. Never put the legs into
+        // an irreversible dive ahead of the last steering opportunity.
+        if (!low && form.margin < 0 && dt < cadence)
+          o.effort = 0;
+        o.jump = jump;
+        o.dive = dive_low;
+        o.lunge = form.skill == Skill::Lunge;
+        o.takeoff = form.takeoff;
+        o.recovery_cost = l.baseline * form.recovery / l.c.drive_s;
         o.score.value -= o.recovery_cost;
+        o.hands =
+            act == Action::Swat || a.body.left_pinned || a.body.right_pinned
+                ? Hold::One
+                : Hold::Two;
+        double speed = norm(sub(state.v, own.velocity));
+        double cap = two;
+        if (dt + secs(self.set_elapsed) < l.c.set_s)
+          cap *= l.c.unset_share;
+        if (o.hands == Hold::One)
+          cap *= one;
+        if (jump || dive_low)
+          cap *= air_factor;
+        double win = arrive * (1 - beaten / 2);
+        double secure =
+            act == Action::Catch
+                ? win * (1 / (1 + exponential((speed - cap) /
+                                              (l.c.catch_width * cap))))
+                : 0;
+        double second_leg = (own_ep + lost) / 2;
+        double swat = second_leg + skill(a.ratings, Rating::BallHandling) *
+                                       (own_ep - second_leg) / 2;
+        o.score.add(Result::Catch, secure, own_ep);
+        o.score.add(Result::Drop, win - secure,
+                    act == Action::Swat ? swat : second_leg);
+        o.score.add(Result::Miss, 1 - win, 0);
       }
-      o.hands = act == Action::Swat || a.body.left_pinned || a.body.right_pinned
-                    ? Hold::One
-                    : Hold::Two;
-      double speed = norm(sub(state.v, own.velocity));
-      double cap = two;
-      if (dt + secs(self.set_elapsed) < l.c.set_s)
-        cap *= l.c.unset_share;
-      if (o.hands == Hold::One)
-        cap *= one;
-      if (jump || dive_low)
-        cap *= air_factor;
-      double win = arrive * (1 - beaten / 2);
-      double secure =
-          act == Action::Catch
-              ? win * (1 / (1 + exponential((speed - cap) /
-                                            (l.c.catch_width * cap))))
-              : 0;
-      double second_leg = (own_ep + lost) / 2;
-      double swat = second_leg + skill(a.ratings, Rating::BallHandling) *
-                                     (own_ep - second_leg) / 2;
-      o.score.add(Result::Catch, secure, own_ep);
-      o.score.add(Result::Drop, win - secure,
-                  act == Action::Swat ? swat : second_leg);
-      o.score.add(Result::Miss, 1 - win, 0);
     }
   }
   leave -= concede;
@@ -495,6 +477,11 @@ bool land_arrow(const League &l, const Arrow &arrow,
 void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
+  if (load_due >= 0 && now >= load_due) {
+    if (b.pose != Pose::Empty && !b.left_pinned && !b.right_pinned)
+      b.pose = Pose::Loaded;
+    load_due = -1;
+  }
   command.jump = false;
   command.holding_set =
       action.contest != Action::Leave &&
@@ -536,7 +523,9 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
   }
   // The local arm chain is straight at rest. Rotate it to the selected
   // wrap or strike height, keeping both segment lengths invariant.
-  bool extend = action.family == Family::Finish && now >= engage;
+  bool extend = (action.family == Family::Finish && now >= engage) ||
+                action.family == Family::Block || action.family == Family::Shed;
+
   if (extend || arms_set)
     for (bool right : {false, true}) {
       auto &arm = b.parts[size_t(right ? Part::RArm : Part::LArm)];
@@ -545,10 +534,21 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       double length = b.standing_reach - arm.from[2];
       if (length <= 0)
         continue;
-      double dz = action.family == Family::Finish && now >= engage
-                      ? std::clamp(action.height - arm.from[2], -length, length)
-                      : length;
-      Vec offset{std::sqrt(std::max(0., length * length - dz * dz)), 0, dz};
+      double z =
+          action.family == Family::Block ? action.target[2] : action.height;
+      Vec offset{0, 0, length};
+      if (extend) {
+        auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
+        auto delta = horizontal(sub(action.target, b.position));
+        double lateral = dot(delta, side) - arm.from[1] + strike[1];
+        double forward =
+            std::sqrt(std::max(0., square(length) - square(z - arm.from[2])));
+        offset = scale(
+            unit(Vec{std::max(std::numeric_limits<double>::epsilon(),
+                              forward + strike[0]),
+                     lateral, z - b.position[2] - arm.from[2] + strike[2]}),
+            length);
+      }
       arm.to = hand.from =
           add(arm.from, scale(offset, 1 - league.p["hand_fraction"]));
       hand.to = add(arm.from, offset);
@@ -557,9 +557,15 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
   if (launch >= 0 && now >= launch && b.jump == Jump::Grounded && !b.diving &&
       !b.prone) {
     launch = -1;
-    if (action.jump)
+    if (action.lunge && planted < 0 && !u.d.leg_pin) {
+      planted = now;
+      entry = residual = horizontal(b.velocity);
+      auto need = horizontal(sub(action.target, b.position));
+      step_direction = axis(need);
+      step_distance = std::min(step_length(u.a, league), norm(need));
+    } else if (action.jump && planted < 0)
       command.jump = true;
-    else if (action.dive) {
+    else if (action.dive && planted < 0) {
       // Drive the palm, not the COM, to the chosen spot. A compulsory
       // full-speed dive would overshoot low balls already within reach.
       double fall =
@@ -578,6 +584,77 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
 // No new action, body translation or hidden ball data in this controller.
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
                   const FlightRead *read) {
+  // Servo a selected target. Positions here are delivered beliefs, never
+  // reconstructed from the arena. A changing heading is not a new intent.
+  auto &body = v.self.body;
+  const auto limits = l.c.clocks(v.self.ratings);
+  if (attention == "ball" && v.memory.ball) {
+    auto &track = read && read->latest ? *read->latest : *v.memory.ball;
+    command.gaze = bearing(sub(track.position, body.position));
+  }
+  for (auto &[id, track] : v.memory.tracks) {
+    if (id == attention)
+      command.gaze = bearing(sub(track.position, body.position));
+    if (id != action.partner || track.captured <= last_body)
+      continue;
+    last_body = track.captured;
+    bool strike_action = action.family == Family::Finish ||
+                         action.family == Family::Block ||
+                         action.family == Family::Shed;
+    if (strike_action || action.family == Family::Chase ||
+        action.family == Family::Mark || action.family == Family::Commit ||
+        action.family == Family::Draw || action.family == Family::Aim ||
+        action.family == Family::Pass) {
+      if (action.family == Family::Finish && now < engage &&
+          !limits.may_revise(now, engage))
+        continue;
+      auto lead =
+          action.family == Family::Pass ? action.flight : secs(limits.sense);
+      Vec aim_at =
+          add(track.position,
+              scale(track.velocity, lead + secs(v.clocks.now - track.updated)));
+      if (action.family == Family::Draw || action.family == Family::Aim) {
+        // The archer can update a drawn aim, never the target or release
+        // command, between decisions. All offsets use delivered build.
+        auto plane = track.position;
+        plane[2] += v.others.at(id).build[0] *
+                    (l.r["strike_high_pct"] + l.r["strike_low_pct"]) /
+                    (2 * l.p["panel_divisor"]);
+        auto wait = secs(std::max<Tick>(0, bow.aimed - now) +
+                         std::max<Tick>(0, v.clocks.now - track.updated));
+        auto predicted = plane;
+        for (int i = 0; i < l.c.correction_steps; i++)
+          predicted =
+              add(plane, scale(track.velocity,
+                               wait + norm(sub(predicted, body.position)) /
+                                          l.r["arrow_speed"]));
+        action.target = predicted;
+        command.gaze = bearing(sub(predicted, body.position));
+        continue;
+      }
+      if (action.family == Family::Pass) {
+        if (action.family == Family::Pass && pending &&
+            limits.may_revise(now, due)) {
+          auto shift = rad(bearing(sub(aim_at, body.position)) -
+                           bearing(sub(action.target, body.position)));
+          action.request.azimuth += shift;
+          aim_at[2] = action.target[2];
+          action.target = aim_at;
+        }
+
+        continue;
+      }
+      if (action.hand == contact::Act::Strip ||
+          action.hand == contact::Act::Punch) {
+        if (v.memory.ball)
+          action.height = v.memory.ball->position[2];
+      }
+      aim_at[2] = action.target[2];
+      action.target = aim_at;
+      command.direction = command.torso =
+          bearing(sub(action.target, body.position));
+    }
+  }
   if (action.contest == Action::Leave || !v.memory.ball || now > meeting)
     return;
   auto &m =
@@ -638,6 +715,16 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
     at = l.table.advance(s, lag + when);
   }
   aim = at.p;
+  if (launch < 0 || (now <= launch && timing.may_revise(now, launch))) {
+    action.target = aim;
+    if (action.jump && launch >= now) {
+      double rise = std::max(0., aim[2] - b.standing_reach);
+      double peak = l.p["leap"] * skill(v.self.ratings, Rating::Jump);
+      double air = std::sqrt(2 * peak / l.flight.gravity) -
+                   std::sqrt(2 * std::max(0., peak - rise) / l.flight.gravity);
+      launch = std::max(now, meeting - Tick(std::llround(air * second)));
+    }
+  }
 }
 void Motor::place(Body &b, Tick now, const League &l) {
   bool engaged = action.contest != Action::Leave && now >= hands_since;
@@ -645,7 +732,14 @@ void Motor::place(Body &b, Tick now, const League &l) {
     palms.active = false;
     return;
   }
-  Handling{l.p}.place(b, palms, aim, engaged, l.law.dt, l.c.palm_speed);
+  // Aim in shoulder space, allowing for progress during the next slew.
+  auto target = aim;
+  if (engaged && now < meeting && !b.diving) {
+    auto shift = scale(horizontal(b.velocity), secs(meeting - now));
+    if (dot(shift, sub(aim, b.position)) > 0)
+      target = sub(target, shift);
+  }
+  Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed);
 }
 Attempt Motor::attempt(const Body &b) const {
   return {action.contest,
@@ -657,7 +751,8 @@ Attempt Motor::attempt(const Body &b) const {
                dot(sub(aim, b.position),
                    direction(b.torso.angle + std::numbers::pi / 2, 0)) < 0),
           aim,
-          axis(sub(aim, b.position)),
+          norm(sub(aim, b.position)) ? unit(sub(aim, b.position))
+                                     : direction(b.torso.angle, 0),
           {},
           true};
 }

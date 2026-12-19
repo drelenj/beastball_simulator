@@ -467,7 +467,7 @@ Score Search::foul(const TrackView &t, double contact, double benefit,
                    double height, double minor, double cost) {
   auto z = t.build[0];
   double spread =
-      quadrature(z * l.c.limb_radius * (1 - skill(a.ratings, Rating::Blocking)),
+      quadrature(placement_sd(a.ratings, Rating::Blocking, l.p),
                  t.projected.sd * z / (z + distance(t.run.pos, here)));
   double high = contact * probability(height - z * l.c.shoulder, spread);
   double low = contact * probability(z * l.c.hip - height, spread);
@@ -702,7 +702,8 @@ void Search::signals() {
 }
 Policy::Policy(const League &l, Facts f, int64_t seed, const Ratings &r)
     : work(std::make_shared<Workspace>(l)),
-      quality(Cycle(seed).stream("decision.quality", f.id)), league(l),
+      quality(Cycle(seed).stream("decision.quality", f.id)),
+      chain_rng(Cycle(seed).stream("decision.chain", f.id)), league(l),
       identity(f), rng(seed) {
   auto n = size_t(l.c.surface_players) * 2 * 2;
   noise.slots.resize(
@@ -780,7 +781,8 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       o.owner = Rating::Goalkeeping;
     if (!parent_draw[n])
       parent_draw[n] = error((n + 1) * 2 * 2, parent);
-    o.perceived = o.score.value + tendencies.delta[n] + *parent_draw[n];
+    o.perceived = o.score.value + tendencies.delta[n] + *parent_draw[n] +
+                  o.score.mass[size_t(Result::Catch)] * o.then.error;
     if (o.owner != parent) {
       // Mixed radix over family, actor and enumerated motor variants.
       uint64_t key = uint32_t(o.variant);
@@ -846,6 +848,8 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     if (plan && !current && !plan->partner.empty())
       remember({plan->partner, plan->arc, "prior plan no longer available",
                 v.clocks.now});
+    if (m.choice.move != Move::None || f.engaged)
+      interrupt();
     plan = m.choice;
   }
   // The prospective teammate is the recipient of the selected pass,
@@ -1141,6 +1145,31 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
     remember(r);
   if (league.avoidance && f.role != "Archer")
     s.price_paths();
+  // Same meeting and hand intent, several feasible motor solutions.
+  // Reduce only after all have been priced for contact, fall and foul.
+  // Never grant an extra decision draw to another execution of one intent.
+  if (s.free_ball() && !f.control && f.role != "Archer") {
+    auto &opts = s.menu.actions;
+    size_t write = 0;
+    for (size_t first = 0; first < opts.size();) {
+      auto next = first + 1, best = first;
+      if (opts[first].contest != Action::Leave) {
+        while (next < opts.size() && opts[next].family == opts[first].family &&
+               opts[next].variant == opts[first].variant &&
+               opts[next].contest == opts[first].contest) {
+          if (opts[next].collision_cost + opts[next].recovery_cost <
+              opts[best].collision_cost + opts[best].recovery_cost)
+            best = next;
+          ++next;
+        }
+      }
+      if (write != best)
+        opts[write] = std::move(opts[best]);
+      ++write;
+      first = next;
+    }
+    opts.resize(write);
+  }
   // One capture interval of scheduling margin. The clock starts with
   // the motor instruction, independently of future decision wakeups.
   auto assign_set = [&](Option &o) {
@@ -1155,6 +1184,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   };
   for (auto &o : s.menu.actions)
     assign_set(o);
+  chain(v, f, s.menu, s.timing_self.cadence);
   rank(v, f, s.menu, s.limits, s.timing_self.cadence);
   // The announced route or a receiver holding for the pass can prepare
   // the catch without abandoning the chosen lower-body command.
@@ -1199,16 +1229,44 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
     return;
   bool continuing =
       action.contest != Action::Leave && m.choice.contest != Action::Leave;
+  attention = m.gaze;
+  last_body = -1;
+  auto &athlete = player.a;
+  if (m.choice.contest != Action::Leave && !continuing) {
+    auto &random = streams.stream("motor.palms", athlete.id);
+    for (auto &e : palms.error)
+      e = execution_error(random,
+                          placement_sd(athlete.ratings, Rating::Catching, l.p));
+  }
+  bool wrap = m.choice.family == Family::Finish;
+  if (wrap || m.choice.family == Family::Block ||
+      m.choice.family == Family::Shed) {
+    auto &random =
+        streams.stream(wrap ? "motor.tackle" : "motor.block", athlete.id);
+    strike = execution_error(
+        random, placement_sd(athlete.ratings,
+                             wrap ? Rating::Tackling : Rating::Blocking, l.p));
+  }
   auto start = now + m.choice.set_delay;
   hands_since = continuing ? std::min(hands_since, start) : start;
   motor_bow(bow, l, player.a, m.choice, now);
-  launch = m.choice.dive || m.choice.jump
+  launch = m.choice.dive || m.choice.jump || m.choice.lunge
                ? now + std::llround(m.choice.takeoff * second)
                : -1;
   // Reissuing the same catch cannot bypass the late-motor cutoff.
   bool fixed = continuing && meeting >= now &&
                !l.c.clocks(player.a.ratings).may_revise(now, meeting);
   action = m.choice;
+  if (action.pose == Pose::Loaded && action.family == Family::Reset &&
+      athlete.body.pose != Pose::Empty) {
+    // Extended can only deliver a touch pass directly. Retract to the
+    // exposed carry before starting its authored loading transition.
+    if (athlete.body.pose == Pose::Extended)
+      athlete.body.pose = Pose::Exposed;
+    if (load_due < 0)
+      load_due = now + Throwing{l.p}.load(athlete, Style::Over);
+  } else
+    load_due = -1;
   if (!fixed)
     aim = action.target;
   if (!fixed)

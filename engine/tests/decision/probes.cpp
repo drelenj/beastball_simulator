@@ -1002,7 +1002,12 @@ static void special_lab(Match &m, const League &l, const Path &out) {
         if (o.contest == Action::Swat)
           swat = true;
         if (o.jump && o.flight >= apex && o.contest == Action::Catch) {
-          check(std::abs(o.flight - o.takeoff - apex) < 1e-10, "jump apex");
+          // Ascending contact is allowed by §4. At full height the
+          // independent solution below still requires apex timing.
+          auto shoulder = s.a.body.parts[size_t(Part::LArm)].from[2];
+          double remaining = std::max(0.,lim.leap-(o.target[2]-shoulder));
+          double expected = apex - std::sqrt(2*remaining/lim.gravity);
+          check(std::abs(o.flight - o.takeoff - expected) < 1e-10, "jump timing");
           if (!jump) {
             row("jump", side, apex, o);
             // Drive the proposed launch through the 1 ms body law and
@@ -1275,9 +1280,11 @@ static void signal_test(Match &m, const League &l) {
 }
 } // namespace labs6
 #include "surface.hpp"
+#include "motor_lab.hpp"
 namespace labs6 {
 void catch_lab(Match,const League &,const Path &);
 void probes(Match m, const League &l, const Path &out) {
+  lab_id="M";motor_lab(m,l,out);
   catch_lab(m,l,out);
   lab_id = "B1";
   surface_lab(m, l, out);

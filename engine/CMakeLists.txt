@@ -3,7 +3,7 @@ project(beastball_cx LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # Compile the four pricing sources together in optimized builds. Small vector,
 # travel and CDF helpers can be inlined without LTO on the match engine.
-add_library(cx_search OBJECT src/flight_table.cpp src/decision.cpp src/menu.cpp src/delivery.cpp src/defence.cpp src/specialists.cpp src/navigation.cpp)
+add_library(cx_search OBJECT src/flight_table.cpp src/decision.cpp src/menu.cpp src/delivery.cpp src/defence.cpp src/specialists.cpp src/prism0.cpp src/plans.cpp src/navigation.cpp)
 target_include_directories(cx_search PRIVATE include)
 target_compile_features(cx_search PRIVATE cxx_std_20)
 set_target_properties(cx_search PROPERTIES POSITION_INDEPENDENT_CODE ON)

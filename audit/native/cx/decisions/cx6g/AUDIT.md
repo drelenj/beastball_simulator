@@ -30,3 +30,32 @@ Each row is ordered goal, form, limits, precision, inputs, timing choice, correc
 |Archer|P|H|P|P|P|P|H|P|P|specialists.cpp motor_bow and release_arrow. Aim refreshed at choice.|
 |Gaze and torso|P|H|P|P|P|P|H|P|P|menu.cpp rank, motion.cpp move. Held bearing.|
 |Signal|P|P|P|P|P|P|P|P|P|mesh.cpp and perception.cpp signal, plays.cpp queued warning. Spoken message immutable.|
+
+## CX-6G implementation
+
+The columns retain the same order. H identifies a limitation of the implementation or of the optimum proof, even when the named functional case passes. This inventory covers the athlete contract. The contact and flight laws themselves remain the CX-3 and CX-5 laws. Fixture paths below are under engine/tests/decision.
+
+|Skill|G|F|L|P|I|T|R|C|S|Implementation and coverage|
+|---|---|---|---|---|---|---|---|---|---|---|
+|Run, cut, brake, turn|P|H|P|P|P|P|P|P|P|motion.cpp move, navigation.cpp steer, specialists.cpp execute and track. M1 recurrence, brake and turn bound. Continuous pursuit uses a local stopping solution.|
+|Backpedal, shuffle|P|H|P|P|P|H|P|P|P|motion.cpp move. M1 maximum straight speed with mode supplied. The live body uses hip mismatch, without a separate footwork selector.|
+|Lunge|P|P|P|P|P|P|P|P|P|prism0.cpp step_length, reach_plan, stride. specialists.cpp execute plants once. defence.cpp finish uses the same step for wraps. M1 integral and M4 timing on both sides.|
+|Jump|P|H|P|P|P|P|P|P|P|specialists.cpp contest, execute, track and motion.cpp move. D12 stepped hand contact and M5 apex. The path search samples frame times and refines near passage.|
+|Dive|P|H|P|P|P|P|P|P|P|prism0.cpp reach_plan, specialists.cpp execute, contest.cpp dive. M5 and T8. The solver works on the sampled fall and meeting times.|
+|Catch|P|H|P|P|P|P|P|P|P|menu.cpp accept and assign_set, specialists.cpp track and place, contest.cpp Handling. M1 four arms condition on the shoulder path. M2, M3 and M4 exercise scatter, late delivery and start tick.|
+|Swat, tip|P|H|P|P|P|P|P|P|P|specialists.cpp attempt uses the corrected palm direction, contest.cpp contact and resolve use measured hand motion and Ball Handling. T5 first touch. No global optimum over all outbound directions demonstrated.|
+|Throw, shot|P|H|P|P|P|P|H|P|P|delivery.cpp launch search, specialists.cpp track, throw.cpp Windup. T1–T3 and T9–10. Pending pass bearing follows a fresh target. No global re-optimisation of launch family after selection.|
+|Carry pose|P|P|P|P|P|P|P|P|P|menu.cpp accept schedules Reset, specialists.cpp execute checks load_due, throw.cpp load and Windup. M1 three pose durations. Part 2 specifies timed transitions into Loaded only. Extended retracts to Exposed first.|
+|Tackle|P|H|P|P|P|P|P|P|P|defence.cpp finish, specialists.cpp track and execute, engagement.cpp. The chosen contact and lead are corrected on delivered positions. M2, M6, C2–C6. No exhaustive intercept proof.|
+|Strip|P|H|P|P|P|P|P|P|P|Same strike servo with ball height and Tackling error. engagement.cpp lose tests physical security. C6 and the extended drives. The hand targets the delivered ball height on the carrier.|
+|Block, hand fight|P|H|P|P|P|P|P|P|P|menu.cpp support, defence.cpp, specialists.cpp track and execute. contact.cpp HandMotor retains force and start jitter. M2, M6, C7. No search over finger placements.|
+|Evasion|P|P|P|P|P|P|P|P|P|contact.cpp begin_move, advance_move, plans.cpp interrupt and resume, plays.cpp. Existing phase paths. M7 tests the route after a Juke.|
+|Escape|P|P|P|P|P|P|P|P|P|engagement.cpp step under continued drive, grip overload and tearing. C4–C5. No independent escape roll.|
+|Controlled descent|P|P|P|P|P|P|P|P|P|contact.cpp and engagement.cpp integrate support and grounding. C2 and C8.|
+|Archer|P|H|P|P|P|P|P|P|P|specialists.cpp motor_bow, track, release_arrow. The active aim follows a delivered body and estimated build. D11 exercises legality, draw and interception. Constant-velocity target solve.|
+|Gaze and torso|P|P|P|P|P|P|P|P|P|menu.cpp rank, specialists.cpp track, motion.cpp move. M1 rate limits and L5.|
+|Signal|P|P|P|P|P|P|P|P|P|mesh.cpp, perception.cpp signal and plays.cpp queued warning. P7–8 and D11. No change to a spoken signal.|
+
+### Scope of the oracle
+
+M1 has independent checks of fixed-path palm reach, the discrete speed recurrence, acceleration modes, braking, turning, the reach-step displacement and terminal speed, and three authored load times. Existing T, C, P and D fixtures test the physical and timing contracts for other skills. They do not establish equality with a global optimum for each of the 18 skills. In particular, the target-time search remains finite and the flight, tackle and traffic solutions use local forecasts. M1 in that stronger sense is open. The audit does not count an angle or a law in isolation as a proof of an optimal live sequence.

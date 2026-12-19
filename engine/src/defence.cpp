@@ -168,7 +168,11 @@ void Search::defence() {
     }
   if (self.engaged) {
     for (auto h : {Act::Rip, Act::Swim, Act::Refit}) {
-      auto &o = option(Family::Shed, future);
+      auto *blocker = nearest(here);
+      auto &o = option(Family::Shed, blocker ? blocker->run.pos : future,
+                       blocker ? blocker->id : Id{});
+      o.height = (blocker ? blocker->build[0] : a.body.height) *
+                 (l.c.hip + l.c.shoulder) / 2;
       o.hand = h;
       double power = law.shed * law.efficiency(a, Rating::Blocking) *
                      skill(a.ratings, Rating::Strength);
@@ -195,9 +199,8 @@ void Search::defence() {
   double grip = law.hold * skill(a.ratings, Rating::Strength) * a.body.mass *
                 law.efficiency(a, Rating::Tackling);
   double load = t->build[2] * std::min(law.drive * t->grip, law.run * law.g);
-  double high_sd = quadrature(size * l.c.limb_radius *
-                                  (1 - skill(a.ratings, Rating::Tackling)),
-                              t->variance);
+  double high_sd =
+      quadrature(placement_sd(a.ratings, Rating::Tackling, l.p), t->variance);
   double cost = l.baseline * l.c.major_s / (l.c.drive_s * l.c.surface_players);
   double turnover = ep(point, cadence);
   int index = 0;
@@ -237,6 +240,11 @@ void Search::defence() {
           o.variant = ++index;
           o.delay = delay;
           o.hand = act;
+          if (act == Act::Wrap && !self.engaged && !self.leg_pin &&
+              gap > reach && gap <= reach + step_length(a, l)) {
+            o.lunge = true;
+            o.takeoff = delay;
+          }
           o.controlled = act == Act::Contain;
           o.drive = act == Act::Drive;
           o.drag = location == 2;

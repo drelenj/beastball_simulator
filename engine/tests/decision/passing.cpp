@@ -136,7 +136,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
         motor.action.meaning != prism::Meaning::Pass) {
       cmd = {0, face, cmd.gaze, away ? Mode::Forward : Mode::Back, 0};
     }
-    contact::locomote(l.law, u, limits, cmd);
+    motor.stride(u, t, l, limits, cmd);
     motor.place(u.a.body, t, l);
     if (!released)
       continue;

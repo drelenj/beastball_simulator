@@ -78,6 +78,12 @@ struct Score {
   double value{};
   void add(Result y, double probability, double resulting, double points = 0);
 };
+struct Follow {
+  Family family{Family::Count};
+  Vec target{};
+  double value{},error{};
+  bool operator==(const Follow&) const=default;
+};
 struct Option {
   Family family{};
   Id partner;
@@ -100,9 +106,10 @@ struct Option {
   double collision_cost{},recovery_cost{},fall_cost{},foul_cost{};
   Tick set_delay{};
   double height{}, takeoff{}, hit{}, shadow{};
-  bool dive{}, jump{}, drive{}, drag{};
+  bool lunge{}, dive{}, jump{}, drive{}, drag{};
   air::Action contest{air::Action::Leave};
   air::Hold hands{air::Hold::Two};
+  Follow then{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -218,7 +225,7 @@ struct Parameters {
   double run_loss;
   double say_ms;
   double sense_ms;
-  double set_s, palm_speed;
+  double set_s, palm_speed, innovation, hand_share, exit_share;
   double shoulder;
   double snap40_spot;
   double speed_cost;
@@ -233,6 +240,12 @@ struct Parameters {
   double two_window;
   double unset_share;
   double up_deg;
+  double bearing_sd, velocity_floor, velocity_share, frame_age, palm_base, palm_loss;
+  double placement_variance(double v50) const {
+    double r = std::clamp((v50 - catch_base) / catch_slope, 0., 1.);
+    double sd = palm_base + palm_loss * (1 - r);
+    return sd * sd;
+  }
   Parameters(const Rules &p, const Rules &r)
       : hearing(p["hearing_m"]), hearing_edge(p["hear_edge"]),
         hearing_full(p["hear_full"]), reflex(p["reflex_ms"]),
@@ -271,13 +284,24 @@ struct Parameters {
         reach_error(p["reach_error"]), refine_steps(p["refine_steps"]),
         response_ms(p["response_ms"]), run_cost(p["run_cost"]),
         run_loss(p["run_loss"]), say_ms(p["say_ms"]), sense_ms(p["sense_ms"]),
-        set_s(p["set_s"]), palm_speed(p["hand_speed"]), shoulder(p["shoulder"]),
+        set_s(p["set_s"]), palm_speed(p["hand_speed"]),
+        innovation(p["flight_innovation"]), hand_share(p["hand_fraction"]),
+        exit_share(p["step_exit"]), shoulder(p["shoulder"]),
         snap40_spot(r["snap40_spot"]), speed_cost(p["speed_cost"]),
         speed_sd(p["speed_sd"]), spin_cost(p["spin_cost"]),
         spin_max(p["spin_max"]), surface_players(r["surface_players"]),
         tackles(r["tackles"]), top(p["top"]), touch_sd(p["touch_sd"]),
         tucked_s(p["tucked_s"]), two_window(p["two_window"]),
-        unset_share(p["unset_share"]), up_deg(p["up_deg"]) {}
+        unset_share(p["unset_share"]), up_deg(p["up_deg"]),
+        bearing_sd(air::deg *
+                   (p["bearing_min"] + p["bearing_loss"] * (1 - centre))),
+        velocity_floor(p["lambda_v"] *
+                       (p["motion_min"] + p["motion_loss"] * (1 - centre))),
+        velocity_share(p["motion_fraction"]),
+        frame_age((sense_ms + sense_ms / 2 + reflex * (1 - centre)) * ms /
+                  second),
+        palm_base(p["lambda_L"] * p["palm_floor"]),
+        palm_loss(p["lambda_L"] * p["palm_loss"]) {}
 };
 // Inputs are conditional on a grip and a specified technique, in order
 // Drive / Contain then drive / Wrap. The prior belongs to the actor.
@@ -431,7 +455,11 @@ struct Workspace;
 class Policy {
   std::shared_ptr<Workspace> work;
   const Menu &build(const prism::AthleteView &, const Facts &);
-  Random quality;
+  Random quality,chain_rng;
+  Noise::Error carry_error{},shot_error{};
+  std::optional<Option> suspended;
+  void chain(const prism::AthleteView&,const Facts&,Menu&,Tick);
+
 
   const League &league;
   Facts identity;
@@ -456,6 +484,10 @@ public:
   const Menu *tick(const prism::AthleteView &, const Facts &);
   Menu decide(const prism::AthleteView &, const Facts &);
   void remember(Rejection);
+  void interrupt();
+  bool paused()const {return bool(suspended);}
+  std::optional<Option> complete(const prism::AthleteView&,const Option&);
+  std::optional<Option> resume(const prism::AthleteView&,bool control,double alternative);
   void adopt(const Option &o) { plan = o; }
   static bool switches(double current, double other, double cost,
                        const Rules &);
@@ -488,7 +520,28 @@ double body_chance(double lateral, double height, double extent, double radius,
                    double transverse_sd, double vertical_sd);
 Command steer(const prism::AthleteView &, const League &, const Option &,
               Command);
+enum class Skill { Run, Lunge, Jump, Dive };
+struct ReachPlan {
+  Skill skill{};
+  double margin{}, takeoff{}, recovery{};
+};
+double step_length(const Athlete &, const League &);
+double placement_sd(const Ratings &, Rating, const Rules &);
+Vec execution_error(Random &, double);
+struct Forms {
+  std::array<ReachPlan, size_t(Skill::Dive) + 1> available{};
+  size_t count{};
+};
+ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
+                     const Racer &, Vec, double, bool, Forms * = nullptr);
+
 struct Motor {
+  Tick planted{-1}, last_body{-1}, load_due{-1};
+  Vec step_direction{}, entry{}, residual{}, strike{};
+  double step_distance{};
+  Id attention;
+  void stride(contact::Player &, Tick, const League &, const Limits &, Command);
+
   Command command{};
   Option action{};
   Tick due{};
@@ -498,7 +551,7 @@ struct Motor {
   Tick launch{-1}, hands_since{}, engage{};
   Tick meeting{}, last_sample{-1};
   air::Palms palms{};
-  void place(Body &,Tick,const League &);
+  void place(Body &, Tick, const League &);
   Tick elapsed_set(Tick t) const {
     return action.contest==air::Action::Leave?0:std::max<Tick>(0,t-hands_since);
   }

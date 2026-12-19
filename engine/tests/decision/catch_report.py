@@ -36,7 +36,7 @@ def passing(path, label, tables):
                           median_margin_ms=med('margin_ms'), median_relative=med('relative_mps'),
                           median_palm_gap=median(max(float(r['left_m']),float(r['right_m'])) for r in g),
                           first_hand=sum(r['first']=='hand' for r in g),
-                          first_body=sum(r['first']=='body' for r in g) if label in ('6F','rigid') else '',
+                          first_body=sum(r['first']=='body' for r in g) if label in ('6F','rigid','CX-6F','filter','CX-6G') else '',
                           complete=count('complete'), rate=count('complete')/len(g))
             tables['P1_' + ('_'.join(dims) if dims else 'stages')].append(result)
 

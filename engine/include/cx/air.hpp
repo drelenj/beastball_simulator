@@ -101,7 +101,7 @@ struct Windup {
 void dive(Body &, const Limits &, double heading, double speed);
 enum class Action { Leave, Catch, Swat };
 enum class Hold { Two, One, Trap };
-struct Palms { bool active{}; std::array<Vec,2> offset{}; };
+struct Palms { bool active{}; std::array<Vec,2> offset{}, error{}; };
 struct Attempt {
   Action action = Action::Leave;
   Hold hold = Hold::Two;

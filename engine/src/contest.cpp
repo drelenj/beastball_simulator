@@ -72,7 +72,7 @@ void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
             ? state.offset[i]
             : sub(f.at(b, scale(add(hand.from, hand.to), 1. / 2)), shoulder);
     double limit = length - half;
-    auto desired = engage ? sub(target, shoulder) : scale(f.up, limit);
+    auto desired = engage ? sub(add(target, state.error[i]), shoulder) : scale(f.up, limit);
     auto d = norm(desired);
     if (d > limit || b.diving)
       desired = d ? scale(desired, limit / d) : scale(f.up, limit);

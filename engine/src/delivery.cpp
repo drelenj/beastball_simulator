@@ -41,6 +41,7 @@ void Search::prepare(Vec aim) {
         b.lift[j] = std::sqrt(2 * op.jump / l.flight.gravity);
         b.leap[j] = std::sqrt(2 * op.jump * l.flight.gravity);
         b.catching[j] = op.catching;
+        b.palm_var[j] = l.c.placement_variance(op.catching);
         b.zvar[j] = square(l.c.reach_error * op.build[1]);
       }
   }
@@ -190,8 +191,20 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       }
       double spread = std::sqrt(std::max(0., square(trace / 2) - det));
       hit = 0;
+      // Defenders can re-aim. Condition the transverse launch prior on
+      // one usable frame before the hand deadline, then add independent
+      // palm variance. No knowledge of another player's Clarity or
+      // Reflex. Frame age includes mean capture phase and delivery.
+      const double observed =
+          square(l.c.frame_age) *
+          (square(speed * l.c.bearing_sd) +
+           square(l.c.velocity_floor + l.c.velocity_share * norm(sample.v)));
+      const double placement = l.c.placement_variance(player.catching);
       for (double w : directions) {
         auto variance = trace / 2 + spread * (2 * w - 1);
+        if (span > (l.c.sense_ms + l.c.response_ms) * ms / second)
+          variance = variance * observed / (variance + observed);
+        variance += placement;
         hit += variance > 0
                    ? 1 - decay(std::min(
                              double(std::numeric_limits<double>::digits),
@@ -253,8 +266,13 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
             0., from + span - (l.c.sense_ms + l.c.response_ms) * ms / second);
         auto origin = add(op.run.pos, scale(op.run.velocity, at - response));
 
-        double sd = quadrature(op.variance, quadrature(op.run.uncertainty * at,
-                                                       grow * at * at / 2));
+        // Uncommanded intent drift accrues before reaction. In the
+        // conditional race that follows we integrate the pursuit action,
+        // not a second independent random acceleration on top of it.
+        double blind = at - response;
+        double sd =
+            quadrature(op.variance, quadrature(op.run.uncertainty * at,
+                                               grow * blind * blind / 2));
         double reach = op.reach + travel(op.run, sub(point, origin), response);
         // The height factor is in [0,1]. A smaller horizontal probability
         // cannot increase this defender's maximum across legs.
@@ -360,7 +378,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                           distance(ball.p, origin);
           double uncertainty =
               quadrature(op.variance, quadrature(op.run.uncertainty * age,
-                                                 grow * age * age / 2));
+                                                 grow * (age - response) *
+                                                     (age - response) / 2));
           double arrive = probability(margin, uncertainty);
           if (arrive > q) {
             // Project launch errors onto the crossing plane. An error

@@ -196,6 +196,8 @@ def summarize(path):
     assert conditional(.5) < conditional(.01), 'conditional strike rate'
     # Use round-trip representations of numbers so different C runtime
     # exponent padding does not affect the digest.
+    from prism0 import summarize as motor_summary
+    motor_summary(path)
     grid_cells = rows("P1")
     dims = ["route","m","away","warn","passing","catching"]
     assert len(grid_cells) == len({tuple(r[k] for k in dims) for r in grid_cells}) == 4704
@@ -231,13 +233,13 @@ def summarize(path):
     # includes losing prices, outcome probabilities and rating draws.
     with Path('audit/native/cx/decisions/values.csv').open() as expected:
         if rows('values') != list(csv.DictReader(expected)):
-            raise SystemExit('CX-6F menu value bits changed')
+            raise SystemExit('CX-6G menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle','controls','errors','leads','grounds','P1','P1_catch','live_catch','dives','landings','ccatch']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle','controls','errors','leads','grounds','P1','P1_catch','live_catch','dives','landings','ccatch','P1_arms','live_arms','P1_error','live_error','K1_error','precision','motor','lunges']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

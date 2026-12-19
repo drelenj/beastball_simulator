@@ -127,7 +127,7 @@ const Curves &curves();
 using Column = std::array<double, std::numeric_limits<unsigned char>::digits>;
 struct Pack {
   Column x, y, z, vx, vy, vz, k, top, side, brake, uncertainty, variance, reach,
-      high, low, lift, leap, zvar, catching;
+      high, low, lift, leap, zvar, catching, palm_var;
 };
 struct Approach {
   const TrackView *actor;

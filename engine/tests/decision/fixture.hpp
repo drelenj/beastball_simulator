@@ -13,7 +13,8 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.recovery_cost == b.recovery_cost && a.foul_cost == b.foul_cost &&
+  return a.then == b.then && a.lunge == b.lunge &&
+         a.recovery_cost == b.recovery_cost && a.foul_cost == b.foul_cost &&
          a.fall_cost == b.fall_cost && a.set_delay == b.set_delay &&
          a.collision_cost == b.collision_cost && a.drag == b.drag &&
          a.height == b.height && a.takeoff == b.takeoff && a.hit == b.hit &&
@@ -105,6 +106,12 @@ struct MenuWitness {
     put(size_t(o.meaning));
     put(o.controlled);
     put(o.planned);
+    put(o.lunge);
+    put(size_t(o.then.family));
+    for (auto x : o.then.target)
+      real(x);
+    real(o.then.value);
+    real(o.then.error);
     put(size_t(o.request.style));
     put(size_t(o.request.mode));
     put(o.request.left);

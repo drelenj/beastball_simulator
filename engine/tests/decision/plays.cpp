@@ -20,6 +20,7 @@ void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
+void motor_lab(Match &, const League &, const Path &);
 void audit(Match &, const League &, const Path &);
 void passing_lab(const Match &, const League &, const Path &);
 void keeper_lab(const Match &, const League &, const Path &);
@@ -28,11 +29,12 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV arms, errors, scenes, events, heads, actions;
+  CSV lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        lunges(path / "lunges.csv", "seed,ms,player,action,step_m"),
         arms(path / "live_arms.csv", Replay::header),
         errors(path / "live_error.csv", Replay::pathHeader),
         scenes(
@@ -90,7 +92,7 @@ struct Stats {
 };
 struct Brain : Motor {
   DiveLog::Price price;
-  bool diving{};
+  bool diving{}, interrupted{};
   Facts f;
   size_t learned{};
   Agent main, twin;
@@ -308,6 +310,32 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                         player.d.falling ||
                         (motor && motor->actor == a.id &&
                          (motor->releasing || motor->blocked));
+      bool stop = player.d.remaining || player.d.falling || f.engaged ||
+                  player.d.grounded;
+      if (stop && !b.interrupted) {
+        b.main.interrupt();
+        b.twin.interrupt();
+        if (b.exact)
+          b.exact->interrupt();
+      }
+      if (b.interrupted && !stop && b.main.paused()) {
+        auto restore = [&](Agent &mind, const Match &world) {
+          return mind.resume(core.view(world, a), f.control,
+                             b.action.perceived);
+        };
+        auto back = restore(b.main, m), mirror = restore(b.twin, hidden);
+        if (b.exact)
+          restore(*b.exact, m);
+        check(bool(back) == bool(mirror) && (!back || equal(*back, *mirror)),
+              "D2 resume");
+        if (back) {
+          Menu resumed;
+          resumed.choice = *back;
+          resumed.actions.push_back(*back);
+          b.accept(resumed, player, time, l, streams);
+        }
+      }
+      b.interrupted = stop;
       auto view = core.view(m, a);
       for (auto &[id, t] : view.memory.tracks)
         if (!std::isfinite(norm(t.position) + norm(t.velocity)))
@@ -406,7 +434,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       }
       if (f.control && !b.pending && !running)
         running = o;
-      if (f.control && !b.pending && !motor && o.pose != Pose::Empty)
+      if (f.control && !b.pending && !motor && o.pose != Pose::Empty &&
+          o.pose != Pose::Loaded)
         a.body.pose = player.a.body.pose = o.pose;
     }
     for (auto &b : brains)
@@ -456,19 +485,28 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &b = brains[i];
       auto &p = arena.players[i];
       auto &a = p.a;
-      if (a.role == "Archer")
-        continue;
+      if (p.d.remaining)
+        contact::advance_move(l.law, p, b.k);
       if (time < a.body.thaw || p.d.grounded)
         continue;
-      if (b.action.contest != Action::Leave) {
+      {
         auto twin = static_cast<const Motor &>(b);
         b.track(core.view(m, m.roster[i]), l, time, &b.main.predictor.flight);
         twin.track(core.view(hidden, m.roster[i]), l, time,
                    &b.twin.predictor.flight);
-        check(b.aim == twin.aim, "D2 hand aim");
+        check(b.aim == twin.aim &&
+                  b.command.direction == twin.command.direction &&
+                  b.action.target == twin.action.target &&
+                  b.command.gaze == twin.command.gaze,
+              "D2 servo");
       }
+      if (a.role == "Archer")
+        continue;
       bool already = a.body.diving;
       b.execute(p, time, l, b.k);
+      if (b.planted == time)
+        s.lunges.row(seed, time / ms, a.id, int(b.action.family),
+                     b.step_distance);
       if (!already && a.body.diving && b.action.dive) {
         b.diving = true;
         s.dives.start(seed, time, a, b.action, b.price, ball);
@@ -484,7 +522,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                     cmd.drive == hidden_cmd.drive,
                 "D2 steering");
         }
-        contact::locomote(l.law, p, b.k, cmd);
+        b.stride(p, time, l, b.k, cmd);
       }
       b.place(a.body, time, l);
       if (a.id != ball.holder)
@@ -739,9 +777,40 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           changed = ball.holder[0] == 'B';
           if (changed)
             end = Judge::Turnover;
-          for (auto &p : arena.players)
-            if (p.a.id == ball.holder)
-              p.a.body.pose = Pose::Tucked;
+          for (size_t i = 0; i < arena.players.size(); i++) {
+            auto &u = arena.players[i];
+            if (u.a.id != ball.holder)
+              continue;
+            auto &brain = brains[i];
+            u.a.body.pose = Pose::Tucked;
+            if (changed)
+              break;
+            auto serve = [&](Agent &policy, const Match &world) {
+              return policy.complete(core.view(world, u.a), brain.action);
+            };
+            auto next = serve(brain.main, m), twin = serve(brain.twin, hidden);
+            if (brain.exact)
+              serve(*brain.exact, m);
+            check(bool(next) == bool(twin) && (!next || equal(*next, *twin)),
+                  "D2 catch chain");
+            if (!next)
+              break;
+            Menu fired;
+            fired.actions.push_back(*next);
+            fired.choice = *next;
+            brain.accept(fired, u, time, l, streams);
+            if (next->family == Family::Shot) {
+              brain.pending = false;
+              u.a.body.pose = Pose::Exposed;
+              auto start = event->first && event->first->id == ball.holder
+                               ? event->first->at
+                               : time;
+              motor = Windup::begin(u.a, next->request, start, throwing);
+              issued = *next;
+              chosen = {};
+            } else
+              running = *next;
+          }
         }
       }
       if (l.solid) {
@@ -842,6 +911,10 @@ int main(int argc, char **argv) {
     pairs = std::make_unique<CSV>(out / "pairs.csv",
                                   "lab,seed,instant,actor,actions,same,missing,"
                                   "gap,exact,fast,n_ref,n_fast,trials");
+  }
+  if (argc >= 5 && Id(argv[4]) == "motor") {
+    motor_lab(m, league, out);
+    return 0;
   }
   if (argc >= 5 && Id(argv[4]) == "lanes") {
     lab_id = "D1";

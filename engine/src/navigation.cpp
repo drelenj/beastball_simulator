@@ -93,8 +93,9 @@ void Search::price_paths() {
     return x.heading == y.heading && x.effort == y.effort &&
            x.family == y.family && x.move == y.move &&
            (x.target == y.target || (x.family == Family::Block && !x.dive)) &&
-           x.partner == y.partner && x.dive == y.dive &&
-           (!x.dive || x.takeoff == y.takeoff ||
+           x.partner == y.partner && x.dive == y.dive && x.lunge == y.lunge &&
+           x.jump == y.jump &&
+           (!(x.dive || x.jump || x.lunge) || x.takeoff == y.takeoff ||
             (x.takeoff >= h && y.takeoff >= h));
   };
   for (auto &o : menu.actions)
@@ -103,6 +104,21 @@ void Search::price_paths() {
         continue;
       auto dir = direction(o.heading, 0);
       auto way = travel(own, dir, h, o.effort);
+      if ((o.lunge || o.jump) && o.takeoff < h) {
+        double before = travel(own, dir, o.takeoff, o.effort);
+        double speed = o.takeoff > 0 ? before / o.takeoff
+                                     : std::max(0., dot(own.velocity, dir));
+        double elapsed = h - o.takeoff;
+        way = before + speed * elapsed;
+        if (o.lunge) {
+          double t = fraction(elapsed / law.step_time);
+          way =
+              before +
+              speed * (law.step_time * t * (1 - (1 - l.c.exit_share) * t / 2) +
+                       l.c.exit_share * std::max(0., elapsed - law.step_time)) +
+              reach * t * t * (1 + 2 * (1 - t));
+        }
+      }
       if (o.dive && o.takeoff < h) {
         // The dive replaces propulsion. Use the same launch and
         // coast as the motor, including dives already within reach.
@@ -128,6 +144,8 @@ void Search::price_paths() {
       l.c.drive * h * h / 2;
   auto extend = h / secs(Tick(l.c.sense_ms) * ms);
   auto self_span = h * std::max(limits.top, norm(own.velocity));
+  for (auto &[ptr, planned] : moving)
+    self_span = std::max(self_span, h * norm(planned));
   for (auto &d : people) {
     auto dx = horizontal(sub(d.run.pos, here));
     double width = breadth * (b.height + d.build[0]);
