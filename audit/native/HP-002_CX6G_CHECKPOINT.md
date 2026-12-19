@@ -140,6 +140,12 @@ The fast search and stepped reference selected the same action in 73,435 of 73,4
 
 The price of identical movements is shared across catch and swat forms. The facing, effort and relative speed at each sampled meeting are computed once. No target, action or rating draw was removed for timing.
 
+## Cross-platform correction
+
+The first CI proof found different menu values even though the plays agreed. Windows and forced scalar Linux produced 0.13863130251238751 for the first direct 2.99 m catch in the replay grid. The vector path produced 0.13863149241716707. At zero flight time the scalar shortcut had treated the intersection as certain. Launch uncertainty vanishes there, but the independent palm error remains. Both paths now integrate the same disk nodes. The original packed result and checksums are retained. Run the ordinary command with `CX_SCALAR=1` for the portable path.
+
+The fitted decision responses must be last in the physical standards file because the seed tool regenerates that suffix. Moving the four new parameter lines above the marker restores the seed check with identical parameter values.
+
 ## Proposals for review
 
 - Review the absent-Keeper assumption and the single-challenge approximation independently of the motor changes. Compare predicted pursuit against actual pursuit over a larger sample before carrying the forecast to longer possessions.

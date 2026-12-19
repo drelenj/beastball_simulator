@@ -182,8 +182,11 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
   auto capture = [&](State sample, double span, const TrackView &player) {
     auto relative = sub(sample.v, player.run.velocity);
     double speed = norm(relative);
-    double hit = 1;
-    if (span != 0) {
+    // At the release plane the launch displacement vanishes but the
+    // defender's independent palm-placement variance is still present.
+    // Integrate the same nodes as the packed solver, including span zero.
+    double hit = 0;
+    {
       auto tangent = speed ? scale(relative, 1 / speed) : Vec{};
       // Principal variances follow from the trace and determinant.
       // Cauchy-Binet avoids constructing a basis for the transverse plane.
@@ -198,7 +201,6 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         trace += square(norm(sub(a, scale(tangent, dot(a, tangent)))));
       }
       double spread = std::sqrt(std::max(0., square(trace / 2) - det));
-      hit = 0;
       // Defenders can re-aim. Condition the transverse launch prior on
       // one usable frame before the hand deadline, then add independent
       // palm variance. No knowledge of another player's Clarity or
