@@ -76,6 +76,8 @@ void heads(Match m, const Path &out) {
   // Two independently adjudicated strikes. No penalty is enforced here.
   auto s = match(m);
   Arena ar(s);
+  std::vector<PairImpulse> solved;
+  ar.diagnostic = &solved;
   for (int t = 0; t <= 130; t++) {
     for (int i = 0; i < 2; i++) {
       auto &b = ar.players[i].a.body;
@@ -87,6 +89,18 @@ void heads(Match m, const Path &out) {
     }
     ar.step(t * ms);
   }
+  // Independently count only the winning constraint in each direction.
+  double applied = 0, attributed = 0;
+  for (auto &q : solved)
+    applied +=
+        (int(q.contact.a.high()) + int(q.contact.b.high())) * q.impact.impulse;
+  for (auto &e : ar.events)
+    if (e.name == "head contact") {
+      attributed += e.impulse;
+      check(e.head_delta_v >= 0 && std::isfinite(e.head_delta_v),
+            "head motion");
+    }
+  check(std::abs(attributed - applied) < 1e-8, "head point impulse accounting");
   int directions = 0;
   for (auto &e : ar.events)
     if (e.name == "head contact" && e.source == Site::Head &&

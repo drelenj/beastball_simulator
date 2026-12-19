@@ -195,7 +195,7 @@ struct Event {
   int tackle_count{};
   bool initiated{};
   double head_delta_v{}; // rule 8.3a severity only, no verdict threshold
-  double impulse{}; // native head witness in N s, before pair resolution
+  double impulse{}; // accumulated resolved impulse at this head/neck point (N s)
 };
 struct HeadHistory {
   struct Sample {
@@ -267,6 +267,12 @@ class Arena {
     std::array<bool, count * 2> high{};
   };
   size_t carrier_at_start{};
+  // Link a continuous segment-pair touch to its opening witness.
+  struct HeadSample {
+    size_t actor, target, key, event;
+    Vec initial;
+  };
+  std::vector<HeadSample> monitoring;
   struct Neighbours {
     size_t a{}, b{}, used{};
     Vec centre_a{}, centre_b{};

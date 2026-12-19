@@ -491,6 +491,7 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       b.pose = Pose::Loaded;
     load_due = -1;
   }
+  brake_capacity = limits.brake;
   command.jump = false;
   command.holding_set =
       action.contest != Action::Leave &&
@@ -803,6 +804,15 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   if (action.meaning == Meaning::Pass) {
     if (m.captured <= v.clocks.now - (now - hands_since))
       return;
+    // A warning predicts arrival, not release. A newly observed ball
+    // still near the sender must not drag the receiver off his route.
+    if (!sighted && now < meeting) {
+      auto eta = secs(meeting - now);
+      auto projected = l.table.advance({m.position, m.velocity, m.spin}, eta);
+      if (norm(sub(projected.p, aim)) > norm(sub(m.position, aim)) &&
+          dot(sub(aim, m.position), m.velocity) <= 0)
+        return;
+    }
     // A visible, still carried ball is not a flight. Preserve the
     // announced point while the thrower loads.
     for (auto &[id, t] : v.memory.tracks)
@@ -1011,7 +1021,18 @@ void Motor::place(Body &b, Tick now, const League &l) {
   // Aim in shoulder space, allowing for progress during the next slew.
   auto target = aim;
   if (engaged && now < meeting && !b.diving) {
-    auto shift = scale(horizontal(b.velocity), secs(meeting - now));
+    auto dt = secs(meeting - now);
+    // Predict the shoulder under an already ordered brake. Linear
+    // extrapolation used to pull the hands back through the torso.
+    auto speed = norm(horizontal(b.velocity));
+    if (command.drive < 0 && speed > 0) {
+      auto brake = brake_capacity;
+      if (brake > 0) {
+        dt = std::min(dt, speed / brake);
+        dt *= 1 - brake * dt / (2 * speed);
+      }
+    }
+    auto shift = scale(horizontal(b.velocity), dt);
     target = sub(target, shift);
   }
   if (engaged && !sighted && action.meaning == Meaning::Pass && !b.diving &&
@@ -1032,6 +1053,21 @@ void Motor::place(Body &b, Tick now, const League &l) {
     auto minimum = std::min(depth, b.parts[size_t(Part::Torso)].radius +
                                        l.flight.material.diameter / 2);
     target = add(target, scale(front, std::max(0., minimum - offset)));
+  }
+  if (engaged && sighted && action.contest == Action::Catch && !b.diving &&
+      !b.prone && norm(incoming_path) > 0) {
+    // Move upstream along the estimated flight until the palm is
+    // ahead of both wrists. Never change the arm length or the window.
+    auto front = scale(unit(incoming_path), -1);
+    auto arm = b.parts[size_t(Part::LArm)].from;
+    auto middle = b.position;
+    middle[2] += arm[2];
+    auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
+    double wrist = (b.standing_reach - arm[2]) * l.c.hand_share / 2;
+    auto minimum = wrist + std::abs(dot(side, front) * arm[1]);
+    target = add(
+        target,
+        scale(front, std::max(0., minimum - dot(front, sub(target, middle)))));
   }
   if (guard_reach && engaged && !b.diving) {
     // Fold toward the midline without resetting the set, changing

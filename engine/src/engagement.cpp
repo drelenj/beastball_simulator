@@ -140,6 +140,7 @@ Arena::Arena(const Match &m, int64_t seed)
     streams.stream("contact_motor", p.a.id);
   contacts.reserve(n * (n - 1) / 2 * count * count);
   events.reserve(2 * n * n);
+  monitoring.reserve(2 * n * n);
   links.resize(n * n);
   nearby.resize(n * n);
   candidates.reserve(n * n);
@@ -160,9 +161,11 @@ void Arena::head(size_t i, size_t j, size_t x, size_t y, const Touch &t,
                                                          : Finding::NoCall,
           "head contact", "8.3a");
   events.back().initiated = foul;
-  events.back().impulse = impulse;
-  events.back().head_delta_v =
-      impulse / (law.head_fraction * players[j].a.body.mass);
+  // Keep the original isolated-pair force in the v1 rewind witness
+  // for comparisons only. Severity starts at zero, pending resolution.
+  events.back().impulse = 0;
+  monitoring.push_back(
+      {i, j, x * 2 + y, events.size() - 1, players[j].rig[0].velocity});
 }
 void Arena::lose(size_t i, size_t j, const Touch &t, double force, Tick now) {
   auto &b = players[j];
@@ -339,6 +342,7 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     }
   } ab, ba;
   std::optional<Touch> collision;
+  size_t winner_x{}, winner_y{};
   double closing = -1;
   auto high = [&](size_t i, size_t j, size_t x, size_t y, Contacts &c,
                   const Touch &t) {
@@ -350,10 +354,7 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     if (prev[idx])
       return;
     auto time = profile ? Stage::Clock::now() : Stage::Clock::time_point{};
-    auto q = impact(law, players[i], players[j], t);
-    if (head_diagnostic)
-      head_diagnostic->push_back({i, j, t, q});
-    head(i, j, x, y, t, q.impulse, now);
+    head(i, j, x, y, t, impact(law, players[i], players[j], t).impulse, now);
     if (profile) {
       profile->verdict += Stage::Clock::now() - time;
       ++profile->rays;
@@ -419,6 +420,8 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
         std::max(0., dot(sub(c->a.velocity, c->b.velocity), c->normal));
     if (speed > closing ||
         (speed == closing && collision->overlap < c->overlap)) {
+      winner_x = x;
+      winner_y = y;
       collision = c;
       closing = speed;
     }
@@ -449,6 +452,31 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     auto q = impact(law, a, b, t);
     if (diagnostic)
       diagnostic->push_back({i, j, t, q});
+    // Only the constraint actually solved carries impulse. Other
+    // overlapping capsules still get the same motion-based verdict.
+    auto attribute = [&](size_t actor, size_t target, size_t key,
+                         const Touch &point) {
+      if (!point.b.high())
+        return;
+      for (auto &sample : monitoring)
+        if (sample.actor == actor && sample.target == target &&
+            sample.key == key && sample.event < events.size()) {
+          auto &e = events[sample.event];
+          e.impulse += q.impulse;
+
+          if (head_diagnostic) {
+            auto resolved = q;
+            if (actor != i) {
+              std::swap(resolved.mass_a, resolved.mass_b);
+              std::swap(resolved.reaction_a, resolved.reaction_b);
+              std::swap(resolved.dv_a, resolved.dv_b);
+            }
+            head_diagnostic->push_back({actor, target, point, resolved});
+          }
+        }
+    };
+    attribute(i, j, winner_x * 2 + winner_y, t);
+    attribute(j, i, winner_y * 2 + winner_x, t.reverse());
     a.delta = add(a.delta, q.dv_a);
     b.delta = add(b.delta, q.dv_b);
     a.d.spent += q.reaction_a / law.dt;
@@ -726,6 +754,17 @@ void Arena::step(Tick now) {
     constrain(i, j);
     constrain(j, i);
   }
+  // Compare the entering head velocity with the last contacting
+  // frame including this tick's resolved translation.
+  std::erase_if(monitoring, [&](const HeadSample &h) {
+    if (h.event >= events.size() ||
+        !links[h.actor * players.size() + h.target].high[h.key])
+      return true;
+    auto &struck = players[h.target];
+    events[h.event].head_delta_v =
+        norm(sub(add(struck.rig[0].velocity, struck.delta), h.initial));
+    return false;
+  });
   for (auto &p : players) {
     auto &b = p.a.body;
     b.velocity = add(b.velocity, p.delta);

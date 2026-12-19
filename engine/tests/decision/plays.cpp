@@ -138,6 +138,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                : i == 0 ? 0
                                         : 1)
                      : line + (snap ? 21 : 6) + (i == 1 ? 3 : 0);
+      // Preserve the old overlapping placement only for paired regression.
+      if (!own && i == 1 && x == 99 && !std::getenv("CX_OVERLAP")) offset = 3;
       b.position = {x, 50 + side * offset, 0};
       if (i == 11)
         b.position = {own ? 1. : 99., 50, 0};
@@ -968,7 +970,7 @@ int main(int argc, char **argv) {
   if (argc < 5 || Id(argv[4]) != "test") {
     lab_id = "D10";
     Stats stats(out);
-    int seed = 0;
+    int seed = std::getenv("CX_BATCH") ? 42 * std::stoi(std::getenv("CX_BATCH")) : 0;
     for (int line : {0, 40, 50, 60, 70, 80, 90})
       for (int mirror : {1, -1})
         for (Id call : {"vertical", "block", "free"}) {

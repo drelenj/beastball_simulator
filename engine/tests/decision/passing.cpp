@@ -1,5 +1,6 @@
 #include "catch_lab.hpp"
 #include "cx/solid.hpp"
+#include "floating.hpp"
 #include "replay.hpp"
 
 namespace labs6 {
@@ -8,8 +9,12 @@ namespace {
 // The receiver may break it for the warning or the sight of the free ball.
 void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
            CSV &errors, int seed, int metres, int route, bool away, bool warn,
-           double passing, double catching) {
+           double passing, double catching, GridTest *grid = nullptr) {
   auto sender = athlete(m, "A"), receiver = sender;
+  if (grid) {
+    grid->grid[grid->from].apply(sender.body, l.p);
+    grid->grid[grid->to].apply(receiver.body, l.p);
+  }
   sender.id = "A:01";
   receiver.id = "A:02";
   sender.role = receiver.role = "field";
@@ -99,11 +104,18 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
   CatchSample record;
   Replay replay;
   Id first = "none";
+  bool solid_hand = false;
   int floors = 0;
   for (Tick t = 0; t <= eta + timing(receiver.ratings, l.p).cadence; t += ms) {
     if (!released && t >= wind.start)
       if (auto d = wind.finish(sender, t, arm, rng)) {
         flight = d->ball();
+        if (grid) {
+          auto notice = std::llround(l.c.say_ms * ms) +
+                        timing(receiver.ratings, l.p).reaction;
+          grid->floating(l, receiver, flight, o.target, seed, metres, route,
+                         std::max<Tick>(0, t - notice), eta - t);
+        }
         previous = flight.p;
         released = true;
         m.ball.holder.clear();
@@ -166,6 +178,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
     }
     if (body) {
       first = "body";
+      solid_hand = body->hand;
       replay.first = std::to_string(int(body->site));
       break;
     }
@@ -185,6 +198,13 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
   check(released, "P1 windup");
   if (first == "hand")
     replay.first = first;
+  if (grid)
+    grid->body.row(seed, metres, route, grid->from, grid->to,
+                   replay.best <= l.c.two_window, first == "body",
+                   !solid_hand && replay.first == std::to_string(int(
+                                                      contact::Site::Forearm)),
+                   solid_hand, first == "hand", complete,
+                   std::max(record.left, record.right), margin / ms);
   replay.write(l, receiver, seed, warn, &arms, errors);
   record.write(details, seed, warn, wind.release, first,
                complete          ? "secure"
@@ -202,6 +222,21 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
   CSV details(out / "P1_catch.csv", CatchSample::header);
   CSV arms(out / "P1_arms.csv", Replay::header),
       errors(out / "P1_error.csv", Replay::pathHeader);
+  if (auto data = std::getenv("CX_GRID")) {
+    GridTest grid(out, data);
+    for (int i = 0; i < 9; i++)
+      for (int j = 0; j < 9; j++) {
+        grid.from = (i + 4) % 9;
+        grid.to = (j + 4) % 9;
+        for (int trialno = 0; trialno < (!i && !j ? 1800 : 24); trialno++)
+          trial(m, l, csv, details, arms, errors, 100000 + trialno,
+                5 * (1 + trialno % 4), trialno / 4 % 3, false, true, .7, .7,
+                &grid);
+        grid.body.out.flush();
+        grid.fh.out.flush();
+      }
+    return;
+  }
   int seed = 0;
   for (int d = 5; d <= 40; d += 5)
     for (int route : {0, 1, 2})

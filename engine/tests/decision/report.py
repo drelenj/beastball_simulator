@@ -233,7 +233,7 @@ def summarize(path):
     # includes losing prices, outcome probabilities and rating draws.
     with Path('audit/native/cx/decisions/values.csv').open() as expected:
         if rows('values') != list(csv.DictReader(expected)):
-            raise SystemExit('CX-6H menu value bits changed')
+            raise SystemExit('CX-6I menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]

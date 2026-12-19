@@ -1,0 +1,5 @@
+motor,group,n,reachable,body,forearm,solid_hand,window,secure,secure_reachable
+old,p50,1800,935,415,195,121,622,616,616
+old,all,3720,2138,853,461,234,1461,1455,1455
+new,p50,1800,935,405,186,125,638,633,633
+new,all,3720,2133,852,448,254,1480,1475,1475

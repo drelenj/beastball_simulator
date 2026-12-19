@@ -75,7 +75,7 @@ Evasion (the carrier's decision rating) chooses among them in part 3c.
 
 ### 9.1 Targets and the force question (owner, 19 Dec)
 - **Owner-confirmed targets:** opponent flagrant incidents ≤ 0.01 per play (football-like: 1–3 per match); teammate head incidents ≤ 0.02 per play; reached by avoidance, technique and servoing.
-- **Severity tracking:** every head or neck contact records its impulse (N·s) and the struck head's velocity change (impulse ÷ head effective mass, 8% of body mass, m/s) as the severity measures (forces inside a 1 ms step are not meaningful). Each block reports the flagrant rate per play as a function of a minimum-severity threshold and the threshold at which the target is met. Any force still counts until the owner rules on a threshold from that evidence.
+- **Severity tracking (v1.3, 19 Dec, corrected after CX-6H):** every head or neck contact records (a) the impulse delivered through the head or neck contact point itself, not the whole collision's impulse shared among all contact points, and (b) the struck head segment's own velocity change over the contact episode, measured from its kinematics (as an instrumented mouthguard would), not impulse ÷ head mass. CX-6H's first version attributed whole-body collision impulses (up to about 1,100 N·s) to the head and divided by 8% of body mass, giving impossible head velocity changes up to 71 m/s, three times top speed. Each block reports the flagrant rate per play as a function of a minimum-severity threshold and the threshold at which the target is met. Any force still counts until the owner rules on a threshold from that evidence.
 
 ## 10. Labs (CX-5) and their acceptance
 | Lab | Content | Pass |

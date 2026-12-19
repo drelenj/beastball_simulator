@@ -537,6 +537,7 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
                      const Racer &, Vec, double, bool, Forms * = nullptr);
 
 struct Motor {
+  double brake_capacity{};
   Tick planted{-1}, last_body{-1}, load_due{-1};
   Vec step_direction{}, entry{}, residual{}, strike{};
   double step_distance{};

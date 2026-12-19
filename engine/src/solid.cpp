@@ -152,6 +152,6 @@ std::optional<Deflection> Solid::resolve(Arena &ar, Vec previous,
   v = sub(v, scale(impulse, 1 / player.a.body.mass));
   b.position = add(centre, scale(b.velocity, dt * (1 - first)));
   b.position[2] = std::max(b.position[2], r);
-  return Deflection{who, strike->site, centre, normal, impulse, first};
+  return Deflection{who, strike->site, centre, normal, impulse, first, strike->hand()};
 }
 } // namespace cx::contact

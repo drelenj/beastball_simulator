@@ -6,6 +6,7 @@ struct Deflection {
   Site site;
   Vec centre, normal, impulse;
   double fraction;
+  bool hand{}; // Distinguish solid hand from the shared Forearm site.
   // Use the same last-offensive-touch witness as the hand contest.
   void credit(air::Credit &score, const Arena &arena, Tick now) const {
     const auto &a = arena.players.at(player).a;
