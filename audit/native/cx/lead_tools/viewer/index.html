@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beastball replay viewer</title>
+<meta name="claude:search" content="A top-down replay viewer for Beastball simulator plays. Pick a clip, play it back at half or full speed, scrub through time and watch every athlete, the ball and events such as passes, shots and head contacts on a turf-green field. Similar to a sports tactics board or match replay tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ec,#0e1310);--ink:light-dark(#14201a,#e4ece6);--mute:light-dark(#5b6b61,#93a399);--line:light-dark(#cfd8d1,#26322b);--panel:light-dark(#ffffff,#151c18);--a:#2f7de1;--b:#e5483b;--acc:#ffb000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.2px}
+button,select{font:500 15px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:18px 16px 6px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;justify-content:space-between}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;background:#1f4d2b;border-radius:12px;overflow:hidden;aspect-ratio:16/10}
+canvas{display:block;width:100%;height:100%}
+#clock{position:absolute;left:12px;top:10px;font:700 22px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 3px #0008}
+#flash{position:absolute;right:12px;top:10px;font:600 14px Inter;color:#fff;background:#000a;border-radius:6px;padding:4px 10px;display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+input[type=range]{flex:1 1 220px;accent-color:var(--acc);height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:52px}
+.seg button.on{background:var(--acc);color:#111}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+aside h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stats div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.stats b{display:block;font:700 24px "Barlow Condensed",sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+ol{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+li{display:flex;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+li time{color:var(--mute);width:54px;flex:none;font-variant-numeric:tabular-nums}
+li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+<header>
+  <div><h1>Beastball replay viewer</h1><p>CX-6J test plays (D10 scrimmages), seen from above. Default speed is ½×, the speed you picked as the true look of the sport.</p></div>
+  <select id="clip" aria-label="Choose a clip"></select>
+</header>
+<main>
+  <section>
+    <div id="stage"><canvas id="cv"></canvas><div id="clock">0.00 s</div><div id="flash"></div></div>
+    <div class="bar">
+      <button id="play" style="min-width:92px">Play</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time">
+      <div class="seg" id="speed" role="group" aria-label="Speed"></div>
+    </div>
+    <div class="bar">
+      <div class="seg" id="view" role="group" aria-label="View"></div>
+      <button id="trails" aria-pressed="true">Trails on</button>
+      <button id="labels" aria-pressed="true">Numbers on</button>
+    </div>
+    <div class="key"><span><i style="background:var(--a)"></i>Offence (A)</span><span><i style="background:var(--b)"></i>Defence (B)</span><span><i style="background:var(--acc)"></i>Ball (bigger = higher)</span><span>White ring = carrier</span><span>✕ = diving or down</span><span>Line from a player = facing</span></div>
+  </section>
+  <aside>
+    <h2 id="title">Loading plays…</h2>
+    <div class="stats" id="stats"></div>
+    <h2>Events</h2>
+    <ol id="events"></ol>
+  </aside>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('cv'), ctx=cv.getContext('2d');
+let clips=[], C=null, t=0, playing=false, speed=0.5, view='action', trails=true, labels=true, last=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const speeds=[0.25,0.5,1,2], views=[['action','Action'],['field','Whole field']];
+$('speed').innerHTML=speeds.map(s=>`<button data-s="${s}">${s===0.5?'½':s===0.25?'¼':s}×</button>`).join('');
+$('view').innerHTML=views.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join('');
+const mark=()=>{for(const b of $('speed').children)b.classList.toggle('on',+b.dataset.s===speed);for(const b of $('view').children)b.classList.toggle('on',b.dataset.v===view)};mark();
+
+function frameAt(ms){const F=C.frames;if(ms<=F[0].t)return[F[0],F[0],0];for(let i=1;i<F.length;i++)if(F[i].t>=ms){const a=F[i-1],b=F[i];return[a,b,(ms-a.t)/(b.t-a.t||1)]}const z=F[F.length-1];return[z,z,0]}
+const lerp=(a,b,k)=>a+(b-a)*k, lang=(a,b,k)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k};
+let box=null;
+function setBox(){
+  if(view==='field'){box=[-8,-2,108,102];return}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const f of C.frames){f.p.forEach((p,i)=>{if(C.players[i].role!=='field')return;x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});x0=Math.min(x0,f.b[0]);x1=Math.max(x1,f.b[0]);y0=Math.min(y0,f.b[1]);y1=Math.max(y1,f.b[1])}
+  x0=Math.max(x0,-8);x1=Math.min(x1,108);box=[x0-4,y0-4,x1+4,y1+4];
+}
+function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;draw()}
+new ResizeObserver(size).observe(cv);
+
+function draw(){
+  if(!C||!box)return;
+  const W=cv.width,H=cv.height,d=devicePixelRatio||1;
+  let [x0,y0,x1,y1]=box;const bw=x1-x0,bh=y1-y0,sc=Math.min(W/bw,H/bh);
+  const ox=(W-bw*sc)/2-x0*sc, oy=(H-bh*sc)/2+y1*sc;
+  const X=x=>ox+x*sc, Y=y=>oy-y*sc;
+  ctx.fillStyle='#1f4d2b';ctx.fillRect(0,0,W,H);
+  for(let s=0;s<100;s+=10){ctx.fillStyle=s/10%2?'#24572f':'#215231';ctx.fillRect(X(s),Y(100),10*sc,100*sc)}
+  ctx.strokeStyle='#ffffffb0';ctx.lineWidth=Math.max(1,0.12*sc);ctx.strokeRect(X(0),Y(100),100*sc,100*sc);
+  ctx.beginPath();ctx.moveTo(X(50),Y(0));ctx.lineTo(X(50),Y(100));ctx.stroke();
+  ctx.setLineDash([4*d,6*d]);ctx.strokeStyle='#ffffff40';for(let s=10;s<100;s+=10){if(s===50)continue;ctx.beginPath();ctx.moveTo(X(s),Y(0));ctx.lineTo(X(s),Y(100));ctx.stroke()}ctx.setLineDash([]);
+  for(const gx of[0,100]){ctx.fillStyle='#ffffffd0';ctx.fillRect(X(gx)-(gx?0:0.6*sc),Y(53),0.6*sc,6*sc);ctx.fillStyle='#ffffff30';ctx.fillRect(X(gx===0?-5.5:104.5),Y(51.5),1*sc,3*sc)}
+  const [a,b,k]=frameAt(t);
+  if(trails){C.players.forEach((m,i)=>{ctx.strokeStyle=(m.team==='A'?'#2f7de1':'#e5483b')+'90';ctx.lineWidth=Math.max(1,.15*sc);ctx.beginPath();let first=true;for(const f of C.frames){if(f.t>t)break;const p=f.p[i];first?ctx.moveTo(X(p[0]),Y(p[1])):ctx.lineTo(X(p[0]),Y(p[1]));first=false}ctx.stroke()});
+    ctx.strokeStyle='#ffb00099';ctx.lineWidth=Math.max(1,.2*sc);ctx.beginPath();let f0=true;for(const f of C.frames){if(f.t>t)break;f0?ctx.moveTo(X(f.b[0]),Y(f.b[1])):ctx.lineTo(X(f.b[0]),Y(f.b[1]));f0=false}ctx.stroke()}
+  const flashP=new Set(C.events.filter(e=>/contact/.test(e.e)&&Math.abs(e.t-t)<180).map(e=>e.p));
+  C.players.forEach((m,i)=>{
+    const p=a.p[i],q=b.p[i],x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k),f=lang(p[3],q[3],k),pose=C.poses[q[4]];
+    const r=Math.max(3*d,0.45*sc*(m.h/2.5));const col=m.team==='A'?'#2f7de1':'#e5483b';
+    if(flashP.has(m.id)){ctx.fillStyle='#ff3df5aa';ctx.beginPath();ctx.arc(X(x),Y(y),r*2.4,0,7);ctx.fill()}
+    ctx.fillStyle=col;ctx.globalAlpha=m.role==='field'?1:.75;ctx.beginPath();ctx.arc(X(x),Y(y),r,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle='#0b120e';ctx.lineWidth=Math.max(1,r*.18);ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,r*.25);ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.lineTo(X(x+Math.cos(f)*1.1*r/sc*1.6),Y(y+Math.sin(f)*1.1*r/sc*1.6));ctx.stroke();
+    if(q[5]){ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,r*.28);ctx.beginPath();ctx.arc(X(x),Y(y),r*1.45,0,7);ctx.stroke()}
+    if(/diving|prone|ground|fall/.test(pose)){ctx.strokeStyle='#000';ctx.lineWidth=Math.max(2,r*.3);ctx.beginPath();ctx.moveTo(X(x)-r,Y(y)-r);ctx.lineTo(X(x)+r,Y(y)+r);ctx.moveTo(X(x)+r,Y(y)-r);ctx.lineTo(X(x)-r,Y(y)+r);ctx.stroke()}
+    if(pose==='airborne'){ctx.strokeStyle='#ffffffa0';ctx.setLineDash([3*d,3*d]);ctx.beginPath();ctx.arc(X(x),Y(y),r*1.9,0,7);ctx.stroke();ctx.setLineDash([])}
+    if(labels&&sc>5){ctx.fillStyle='#fff';ctx.font=`600 ${Math.max(10*d,r*.95)}px Inter`;ctx.textAlign='center';ctx.fillText(m.id.slice(2)+(m.role!=='field'?' '+m.role[0].toUpperCase():''),X(x),Y(y)-r-4*d)}
+  });
+  const bx=lerp(a.b[0],b.b[0],k),by=lerp(a.b[1],b.b[1],k),bz=lerp(a.b[2],b.b[2],k);
+  const br=Math.max(3.5*d,(0.25+bz*0.06)*sc);
+  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(X(bx)+bz*0.15*sc,Y(by)+bz*0.15*sc,Math.max(2*d,.22*sc),Math.max(1.5*d,.16*sc),0,0,7);ctx.fill();
+  ctx.fillStyle='#ffb000';ctx.beginPath();ctx.arc(X(bx),Y(by),br,0,7);ctx.fill();ctx.strokeStyle='#4a3000';ctx.lineWidth=Math.max(1,br*.2);ctx.stroke();
+  $('clock').textContent=(t/1000).toFixed(2)+' s'+(bz>0.05?`   ball ${bz.toFixed(1)} m up`:'');
+  const now=C.events.filter(e=>Math.abs(e.t-t)<220).map(e=>e.e).join(' · ');$('flash').style.display=now?'block':'none';$('flash').textContent=now;
+  $('scrub').value=Math.round(t/C.end*1000);
+  for(const li of $('events').children)li.classList.toggle('now',Math.abs(+li.dataset.t-t)<220);
+}
+function load(i){
+  C=clips[i];C.end=C.frames[C.frames.length-1].t;t=0;setBox();
+  const F=C.frames,first=F[0].p,lastp=F[F.length-1].p;
+  const path=(i)=>{let s=0;for(let j=1;j<F.length;j++)s+=Math.hypot(F[j].p[i][0]-F[j-1].p[i][0],F[j].p[i][1]-F[j-1].p[i][1]);return s};
+  const side=tm=>C.players.map((m,i)=>[m,i]).filter(([m])=>m.team===tm&&m.role==='field').map(([m,i])=>path(i));
+  const med=v=>{v=[...v].sort((a,b)=>a-b);return v[v.length>>1]};
+  const A=side('A'),B=side('B');
+  $('title').textContent=`${C.name} · ${(C.end/1000).toFixed(2)} s`;
+  $('stats').innerHTML=[[med(A).toFixed(1)+' m','typical attacker distance'],[med(B).toFixed(1)+' m','typical defender distance'],[A.filter(x=>x>1).length+' of '+A.length,'attackers moving > 1 m'],[B.filter(x=>x>1).length+' of '+B.length,'defenders moving > 1 m']].map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
+  $('events').innerHTML=C.events.map(e=>`<li data-t="${e.t}"><time>${(e.t/1000).toFixed(2)} s</time><span>${esc(e.e)}${e.p?' · '+esc(e.p):''}${e.x?' → '+esc(e.x):''}</span></li>`).join('')||'<li>No events</li>';
+  draw();
+}
+function tick(now){if(!playing){last=0;return}if(last)t+= (now-last)*speed;last=now;if(t>=C.end){t=C.end;playing=false;$('play').textContent='Replay'}draw();requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!C)return;if(t>=C.end)t=0;playing=!playing;$('play').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)};
+$('scrub').oninput=e=>{if(!C)return;t=e.target.value/1000*C.end;draw()};
+$('speed').onclick=e=>{const s=e.target.dataset.s;if(s){speed=+s;mark()}};
+$('view').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;mark();setBox();draw()}};
+$('trails').onclick=e=>{trails=!trails;e.target.textContent='Trails '+(trails?'on':'off');e.target.setAttribute('aria-pressed',trails);draw()};
+$('labels').onclick=e=>{labels=!labels;e.target.textContent='Numbers '+(labels?'on':'off');e.target.setAttribute('aria-pressed',labels);draw()};
+$('events').onclick=e=>{const li=e.target.closest('li');if(li&&li.dataset.t){t=+li.dataset.t;draw()}};
+$('clip').onchange=e=>{playing=false;$('play').textContent='Play';load(+e.target.value)};
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click()}});
+fetch('replays.json').then(r=>r.json()).then(d=>{clips=d;$('clip').innerHTML=d.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');load(0);size()}).catch(()=>{$('title').textContent='Could not load the plays'});
+}
+</script>
+</body>
+</html>
