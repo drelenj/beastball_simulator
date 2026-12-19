@@ -198,6 +198,12 @@ void Search::contest() {
       o.jump = within && jump;
       o.dive = within && dive_low;
       o.takeoff = std::max(0., dt - (jump ? apex : plunge));
+      if (o.dive) {
+        // A dive commits to getting up, even on a miss. Price the
+        // lost time at the possession value per Drive Clock second.
+        o.recovery_cost = l.baseline * secs(limits.rise) / l.c.drive_s;
+        o.score.value -= o.recovery_cost;
+      }
       o.hands = act == Action::Swat || a.body.left_pinned || a.body.right_pinned
                     ? Hold::One
                     : Hold::Two;
@@ -464,7 +470,9 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
   command.jump = false;
-  command.holding_set = action.contest!=Action::Leave && elapsed_set(now)>=std::llround(league.c.set_s*second);
+  command.holding_set =
+      action.contest != Action::Leave &&
+      elapsed_set(now) >= std::llround(league.c.set_s * second);
   if (action.family == Family::Guard || action.contest != Action::Leave ||
       (action.family == Family::Run && action.meaning == Meaning::Pass)) {
     // Close the loop on a point command. A held acceleration would
@@ -507,6 +515,7 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     for (bool right : {false, true}) {
       auto &arm = b.parts[size_t(right ? Part::RArm : Part::LArm)];
       auto &hand = b.parts[size_t(right ? Part::RHand : Part::LHand)];
+      arm.velocity = hand.velocity = {};
       double length = b.standing_reach - arm.from[2];
       if (length <= 0)
         continue;
@@ -570,19 +579,47 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   // sampling interval. Do not retime takeoff or change technique.
   auto dv = sub(at.v, b.velocity);
   auto centre = add(b.position, scale(b.velocity, dt));
-  centre[2] += b.height * l.c.shoulder;
+  centre[2] += b.parts[size_t(Part::LArm)].from[2];
   if (dot(dv, dv) > 0) {
-    double shift = std::clamp(dot(sub(centre, at.p), dv) / dot(dv, dv),
-                              -secs(timing.sense), secs(timing.sense));
+    // Approach the incoming side of the reachable path. Aiming
+    // at the closest point to the chest can put the palms behind
+    // a torso hit. Intersect the actual shoulder envelopes first.
+    double shift = dot(sub(centre, at.p), dv) / dot(dv, dv);
+    auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
+    double enter = -std::numeric_limits<double>::infinity(), leave = -enter;
+    for (auto part : {Part::LArm, Part::RArm}) {
+      if (action.hands == Hold::One && (part == Part::LArm) != attempt(b).left)
+        continue;
+      auto origin = b.parts[size_t(part)].from;
+      auto offset = sub(add(centre, scale(side, origin[1])), at.p);
+      double radius =
+          (b.standing_reach - origin[2]) * (1 - l.p["hand_fraction"] / 2);
+      double mid = dot(offset, dv) / dot(dv, dv);
+      auto miss = sub(offset, scale(dv, mid));
+      double d = square(radius) - dot(miss, miss);
+      if (d < 0) {
+        enter = std::numeric_limits<double>::infinity();
+        break;
+      }
+      double half = std::sqrt(d / dot(dv, dv));
+      enter = std::max(enter, mid - half);
+      leave = std::min(leave, mid + half);
+    }
+    if (enter <= leave)
+      shift = enter;
+    shift = std::clamp(shift, -secs(timing.sense), secs(timing.sense));
     double when = std::max(dt + shift, secs(timing.latest_lead));
     at = l.table.advance(s, lag + when);
   }
   aim = at.p;
 }
-void Motor::place(Body &b,Tick now,const League &l) {
-   bool engaged=action.contest!=Action::Leave && now>=hands_since;
-   if (arms_set) {palms.active=false; return;}
-   Handling{l.p}.place(b,palms,aim,engaged,l.law.dt,l.c.palm_speed);
+void Motor::place(Body &b, Tick now, const League &l) {
+  bool engaged = action.contest != Action::Leave && now >= hands_since;
+  if (arms_set) {
+    palms.active = false;
+    return;
+  }
+  Handling{l.p}.place(b, palms, aim, engaged, l.law.dt, l.c.palm_speed);
 }
 Attempt Motor::attempt(const Body &b) const {
   return {action.contest,
@@ -595,7 +632,8 @@ Attempt Motor::attempt(const Body &b) const {
                    direction(b.torso.angle + std::numbers::pi / 2, 0)) < 0),
           aim,
           axis(sub(aim, b.position)),
-          {},true};
+          {},
+          true};
 }
 void motor_bow(Bow &b, const League &l, const Athlete &a, const Option &o,
                Tick now) {

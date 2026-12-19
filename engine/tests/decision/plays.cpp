@@ -1,6 +1,6 @@
+#include "catch_lab.hpp"
 #include "cx/solid.hpp"
 #include "live.hpp"
-#include "catch_lab.hpp"
 #include "observer.hpp"
 #include "readback.hpp"
 #include <cstdlib>
@@ -276,8 +276,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       f.control = a.id == ball.holder;
       f.voice_wait =
           std::max<Tick>(0, b.last_call + Tick(l.c.say_ms) * ms - time);
-      f.set_elapsed =
-          b.elapsed_set(time);
+      f.set_elapsed = b.elapsed_set(time);
       if (!f.voice_wait && b.queued) {
         if (f.control && b.action.family == Family::Pass &&
             b.action.partner == b.queued->key) {
@@ -464,9 +463,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       }
       bool already = a.body.diving;
       b.execute(p, time, l, b.k);
-      if(!already && a.body.diving && b.action.dive) {
-        b.diving=true;
-        s.dives.start(seed,time,a,b.action,b.price,ball);
+      if (!already && a.body.diving && b.action.dive) {
+        b.diving = true;
+        s.dives.start(seed, time, a, b.action, b.price, ball);
       }
       if (!motor || motor->actor != a.id ||
           motor->request.mode != ThrowMode::Planted) {
@@ -481,7 +480,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         }
         contact::locomote(l.law, p, b.k, cmd);
       }
-      b.place(a.body,time,l);
+      b.place(a.body, time, l);
       if (a.id != ball.holder)
         continue;
       ball.position = a.body.position;
@@ -568,17 +567,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     for (size_t i = 0; i < posture.size(); ++i)
       posture[i] = stance(arena.players[i]);
     arena.step(time);
-    for(auto &c: arena.contacts) {
-      auto mark=[&](size_t i,size_t j,auto site,auto other) {
-        if(!brains[i].diving)return;
-        s.dives.contacts.row(seed,time/ms,arena.players[i].a.id,arena.players[j].a.id,
-            int(site),int(other),i/13==j/13,posture[j]);
-        brains[i].diving=false;
+    for (auto &c : arena.contacts) {
+      auto mark = [&](size_t i, size_t j, auto site, auto other) {
+        if (!brains[i].diving)
+          return;
+        s.dives.contacts.row(seed, time / ms, arena.players[i].a.id,
+                             arena.players[j].a.id, int(site), int(other),
+                             i / 13 == j / 13, posture[j]);
+        brains[i].diving = false;
       };
-      mark(c.first,c.second,c.source,c.destination);
-      mark(c.second,c.first,c.destination,c.source);
+      mark(c.first, c.second, c.source, c.destination);
+      mark(c.second, c.first, c.destination, c.source);
     }
-    for(size_t i=0;i<brains.size();i++) if(arena.players[i].d.grounded)brains[i].diving=false;
+    for (size_t i = 0; i < brains.size(); i++)
+      if (arena.players[i].d.grounded)
+        brains[i].diving = false;
     if (watch.current) {
       if (shot && watch.current->first_contact < 0) {
         reach.sample(ball);

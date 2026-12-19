@@ -23,10 +23,13 @@ struct Frame {
         c * b.com_height + b.dive_tilt * b.parts[size_t(Part::Torso)].radius;
   }
   Vec at(const Body &b, Vec local) const {
-    auto x=add(centre, add(scale(up, local[2] - b.com_height),
-                           scale(across, local[1])));
-    if(!local[0])return x;
-    return add(x,scale(Vec{across[1]*up[2],-across[0]*up[2],-std::sqrt(std::max(0.,1-up[2]*up[2]))},local[0]));
+    auto x = add(centre, add(scale(up, local[2] - b.com_height),
+                             scale(across, local[1])));
+    if (!local[0])
+      return x;
+    return add(x, scale(Vec{across[1] * up[2], -across[0] * up[2],
+                            -std::sqrt(std::max(0., 1 - up[2] * up[2]))},
+                        local[0]));
   }
 };
 } // namespace
@@ -49,56 +52,67 @@ double Handling::probability(double speed, double v50) const {
 // and the body capsules consume these same joints.
 void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
                      double speed) const {
-  if(!engage && !state.active) return;
+  if (!engage && !state.active)
+    return;
   Frame f(b);
-  auto front=Vec{f.across[1]*f.up[2],-f.across[0]*f.up[2],
-                  -std::sqrt(std::max(0.,1-f.up[2]*f.up[2]))};
-  auto local=[&](Vec x){return Vec{dot(front,x),dot(f.across,x),dot(f.up,x)};};
-  bool returning=false;
-  for(int i=0;i<2;++i){
-    auto &arm=b.parts[size_t(i?Part::RArm:Part::LArm)];
-    auto &hand=b.parts[size_t(i?Part::RHand:Part::LHand)];
-    double length=b.standing_reach-arm.from[2], half=length*p["hand_fraction"]/2;
-    auto shoulder=f.at(b,arm.from);
-    auto old=state.active ? state.offset[i] :
-      sub(f.at(b,scale(add(hand.from,hand.to),1./2)),shoulder);
-    double limit=length-half;
-    auto desired=engage? sub(target,shoulder):scale(f.up,limit);
-    auto d=norm(desired);
-    if(d>limit) desired=scale(desired,limit/d);
-    if(i?b.right_pinned:b.left_pinned) desired=old;
-    auto change=sub(desired,old);
-    double distance=norm(change);
-    if(distance>speed*dt) {
-      change=scale(change,speed*dt/distance);
-      returning=true;
+  auto front = Vec{f.across[1] * f.up[2], -f.across[0] * f.up[2],
+                   -std::sqrt(std::max(0., 1 - f.up[2] * f.up[2]))};
+  auto local = [&](Vec x) {
+    return Vec{dot(front, x), dot(f.across, x), dot(f.up, x)};
+  };
+  bool returning = false;
+  for (int i = 0; i < 2; ++i) {
+    auto &arm = b.parts[size_t(i ? Part::RArm : Part::LArm)];
+    auto &hand = b.parts[size_t(i ? Part::RHand : Part::LHand)];
+    double length = b.standing_reach - arm.from[2],
+           half = length * p["hand_fraction"] / 2;
+    auto shoulder = f.at(b, arm.from);
+    auto old =
+        state.active
+            ? state.offset[i]
+            : sub(f.at(b, scale(add(hand.from, hand.to), 1. / 2)), shoulder);
+    double limit = length - half;
+    auto desired = engage ? sub(target, shoulder) : scale(f.up, limit);
+    auto d = norm(desired);
+    if (d > limit || b.diving)
+      desired = d ? scale(desired, limit / d) : scale(f.up, limit);
+    if (i ? b.right_pinned : b.left_pinned)
+      desired = old;
+    auto change = sub(desired, old);
+    double distance = norm(change);
+    if (distance > speed * dt) {
+      change = scale(change, speed * dt / distance);
+      returning = true;
     }
-    auto point=add(old,change);
-    state.offset[i]=point;
-    Vec axis=norm(point)?unit(point):f.up;
-    arm.to=hand.from=add(arm.from,local(sub(point,scale(axis,half))));
-    hand.to=add(arm.from,local(add(point,scale(axis,half))));
-    hand.velocity=local(scale(change,1/dt));
-    arm.velocity=scale(hand.velocity,1./2);
-    b.hand_height[i]=shoulder[2]+point[2]+axis[2]*half;
+    auto point = add(old, change);
+    state.offset[i] = point;
+    Vec axis = norm(point) ? unit(point) : f.up;
+    arm.to = hand.from = add(arm.from, local(sub(point, scale(axis, half))));
+    hand.to = add(arm.from, local(add(point, scale(axis, half))));
+    hand.velocity = local(scale(change, 1 / dt));
+    arm.velocity = scale(hand.velocity, 1. / 2);
+    b.hand_height[i] = shoulder[2] + point[2] + axis[2] * half;
   }
-  state.active=engage || returning;
-  if(!state.active) {
-    for(bool right:{false,true}){
-      auto &arm=b.parts[size_t(right?Part::RArm:Part::LArm)];
-      auto &hand=b.parts[size_t(right?Part::RHand:Part::LHand)];
-      arm.velocity=hand.velocity={};
-      hand.to=arm.from;
-      hand.to[2]=b.standing_reach;
-      arm.to=hand.from=hand.to;
-      arm.to[2]=hand.from[2]=b.standing_reach-(b.standing_reach-arm.from[2])*p["hand_fraction"];
+  state.active = engage || returning;
+  if (!state.active) {
+    for (bool right : {false, true}) {
+      auto &arm = b.parts[size_t(right ? Part::RArm : Part::LArm)];
+      auto &hand = b.parts[size_t(right ? Part::RHand : Part::LHand)];
+      arm.velocity = hand.velocity = {};
+      hand.to = arm.from;
+      hand.to[2] = b.standing_reach;
+      arm.to = hand.from = hand.to;
+      arm.to[2] = hand.from[2] =
+          b.standing_reach -
+          (b.standing_reach - arm.from[2]) * p["hand_fraction"];
     }
   }
 }
 
 // Native MSVC 19.52 miscompiles the nested reach expression below.
 // Only the compiler comparison probe deliberately opts out (tests/msvc).
-#if defined(_MSC_VER) && _MSC_VER == 1952 && !defined(__clang__) && !defined(CX_PROBE_RAW)
+#if defined(_MSC_VER) && _MSC_VER == 1952 && !defined(__clang__) &&            \
+    !defined(CX_PROBE_RAW)
 #pragma optimize("", off)
 #define CX_RESTORE_OPTIMIZATION
 #endif
@@ -109,12 +123,16 @@ std::array<Arm, 2> Handling::arms(const Body &b, const Attempt &q) const {
     const auto &arm = b.parts[size_t(i ? Part::RArm : Part::LArm)];
     const auto &hand = b.parts[size_t(i ? Part::RHand : Part::LHand)];
     Vec shoulder = frame.at(b, arm.from);
-    if(q.placed){
-      Vec velocity=add(b.velocity, sub(frame.at(b,add(arm.from,hand.velocity)),shoulder));
-      result[i]={shoulder,frame.at(b,hand.from),frame.at(b,hand.to),velocity};
+    if (q.placed) {
+      Vec velocity = add(
+          b.velocity, sub(frame.at(b, add(arm.from, hand.velocity)), shoulder));
+      result[i] = {shoulder, frame.at(b, hand.from), frame.at(b, hand.to),
+                   velocity};
       continue;
     }
-    double length = hand.to[2] - arm.from[2], palm = hand.to[2] - hand.from[2];
+    double length = b.standing_reach - arm.from[2];
+    double palm = hand.to[2] == b.standing_reach ? hand.to[2] - hand.from[2]
+                                                 : length * p["hand_fraction"];
     auto delta = sub(q.target, shoulder);
     bool extended = b.diving || b.prone;
     Vec axis = extended || !norm(delta) ? frame.up : unit(delta);
@@ -171,8 +189,8 @@ std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
       q.sighted && (at - q.committed) >= std::llround(p["set_s"] * second);
   bool air = b.jump == Jump::Airborne || b.jump == Jump::Takeoff;
   auto velocity = hold == Hold::Trap ? b.velocity : reach[!q.left].velocity;
-  if(q.placed && hold==Hold::Two)
-    velocity=scale(add(reach[0].velocity,reach[1].velocity),1./2);
+  if (q.placed && hold == Hold::Two)
+    velocity = scale(add(reach[0].velocity, reach[1].velocity), 1. / 2);
   auto relative = sub(velocity, ball.v);
   auto normal = norm(q.normal) > 0
                     ? unit(q.normal)

@@ -47,7 +47,11 @@ Arm Throwing::release_arm(const Body &b, Style style, bool left) const {
     throw std::invalid_argument("arm unavailable");
   auto &arm = b.parts[size_t(left ? Part::LArm : Part::RArm)];
   auto &hand = b.parts[size_t(left ? Part::LHand : Part::RHand)];
-  double len = hand.to[2] - arm.from[2];
+  // A previous catch may have flexed the elbow. The hand's
+  // instantaneous z projection is not the available arm length.
+  double len = b.standing_reach - arm.from[2];
+  auto wrist = hand.to[2] == b.standing_reach ? arm.to[2] - arm.from[2]
+                                              : len * (1 - p["hand_fraction"]);
   auto forward = direction(b.torso.angle, 0);
   Vec across = {-forward[1], forward[0], 0};
   auto base = add(b.position, scale(across, arm.from[1]));
@@ -72,8 +76,8 @@ Arm Throwing::release_arm(const Body &b, Style style, bool left) const {
     break;
   }
   }
-  return {base, add(base, scale(axis, arm.to[2] - arm.from[2])),
-          add(base, scale(axis, len)), b.velocity};
+  return {base, add(base, scale(axis, wrist)), add(base, scale(axis, len)),
+          b.velocity};
 }
 double Throwing::dispersion(double accuracy, double fraction,
                             double speed) const {

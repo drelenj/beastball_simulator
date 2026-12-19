@@ -1,11 +1,13 @@
 #include "catch_lab.hpp"
+#include "cx/solid.hpp"
 
 namespace labs6 {
 namespace {
 // An imposed pass, with matched motor draws and a prescribed initial route.
 // The receiver may break it for the warning or the sight of the free ball.
-void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metres, int route,
-           bool away, bool warn, double passing, double catching) {
+void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
+           int metres, int route, bool away, bool warn, double passing,
+           double catching) {
   auto sender = athlete(m, "A"), receiver = sender;
   sender.id = "A:01";
   receiver.id = "A:02";
@@ -79,8 +81,12 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
   Agent agent(l, f, seed, receiver.ratings), twin(l, f, seed, receiver.ratings);
   Motor motor;
   motor.command.gaze = face;
-  contact::Arena arena(m, seed);
-  auto &u = arena.players.at(1);
+  Match physical = m;
+  physical.roster = {receiver};
+  contact::Arena arena(physical, seed);
+  contact::Solid solid(l.p);
+  Vec previous{};
+  auto &u = arena.players.front();
   Cycle rng(seed);
   Handling h{l.p};
   State flight{};
@@ -89,12 +95,14 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
   Tick start = core.ref.state.now;
   Tick closest = 0, margin = 0;
   double gap = 0, miss = std::numeric_limits<double>::max();
-  CatchSample record; Id first="none";
+  CatchSample record;
+  Id first = "none";
   int floors = 0;
   for (Tick t = 0; t <= eta + timing(receiver.ratings, l.p).cadence; t += ms) {
     if (!released && t >= wind.start)
       if (auto d = wind.finish(sender, t, arm, rng)) {
         flight = d->ball();
+        previous = flight.p;
         released = true;
         m.ball.holder.clear();
       }
@@ -108,8 +116,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
     auto v = core.view(m, u.a), w = core.view(hidden, u.a);
     heard |= !v.board.heard.empty();
     seen |= v.memory.ball && v.memory.ball->captured >= start + wind.release;
-    f.set_elapsed =
-        motor.elapsed_set(t);
+    f.set_elapsed = motor.elapsed_set(t);
     auto next = agent.tick(v, f), other = twin.tick(w, f);
     check(bool(next) == bool(other), "P1 clock");
     if (next) {
@@ -128,14 +135,19 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
       cmd = {0, face, cmd.gaze, away ? Mode::Forward : Mode::Back, 0};
     }
     contact::locomote(l.law, u, limits, cmd);
-    motor.place(u.a.body,t,l);
+    motor.place(u.a.body, t, l);
     if (!released)
       continue;
     auto attempt = motor.attempt(u.a.body);
     double delta = norm(sub(flight.p, o.target));
     auto contact = h.contact(u.a, attempt, flight, t, m.ball.material);
-    if (delta < miss || contact) {
-      record.sample(h,u.a,attempt,flight,t);
+    arena.ball = m.ball;
+    arena.step(t);
+    bool body =
+        !contact && solid.resolve(arena, previous, Window{}).has_value();
+    previous = flight.p;
+    if (delta < miss || contact || body) {
+      record.sample(h, u.a, attempt, flight, t);
       closest = t;
       miss = delta;
       gap = norm(horizontal(sub(u.a.body.position, o.target)));
@@ -143,8 +155,12 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
       if (!attempt.sighted || attempt.action == Action::Leave)
         margin = std::min<Tick>(margin, -std::llround(l.c.set_s * second));
     }
+    if (body) {
+      first = "body";
+      break;
+    }
     if (contact) {
-      first="hand";
+      first = "hand";
       complete = resolve(std::span<const Touch>(&*contact, 1), m.ball.material,
                          l.p, rng)
                      .holder == receiver.id;
@@ -157,7 +173,10 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
     flight = nextBall;
   }
   check(released, "P1 windup");
-  record.write(details,seed,warn,wind.release,first,complete?"secure":first=="hand"?"deflection":"miss");
+  record.write(details, seed, warn, wind.release, first,
+               complete          ? "secure"
+               : first == "hand" ? "deflection"
+                                 : "miss");
   out.row(seed, metres, route, away, warn, passing, catching, heard, seen, meet,
           complete, gap, margin / ms, wind.release / ms, eta / ms, closest / ms,
           miss, o.target[0], o.target[1]);
@@ -167,7 +186,7 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
   CSV csv(out / "P1.csv",
           "seed,m,route,away,warn,passing,catching,heard,seen,meet,complete,"
           "gap,margin_ms,release_ms,eta_ms,sample_ms,ball_gap,tx,ty");
-  CSV details(out/"P1_catch.csv",CatchSample::header);
+  CSV details(out / "P1_catch.csv", CatchSample::header);
   int seed = 0;
   for (int d = 5; d <= 40; d += 5)
     for (int route : {0, 1, 2})
@@ -176,7 +195,113 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
           for (int c = 4; c <= 10; c++) {
             seed++;
             for (bool warn : {false, true})
-              trial(m, l, csv, details, seed, d, route, away, warn, p / 10., c / 10.);
+              trial(m, l, csv, details, seed, d, route, away, warn, p / 10.,
+                    c / 10.);
           }
+}
+// Impose relative velocity at the palms. No travel, forecast or target
+// selection uncertainty belongs in this conditional test.
+void catch_lab(Match m, const League &l, const Path &out) {
+  CSV csv(
+      out / "ccatch.csv",
+      "moving,catching,relative_mps,capacity,n,secure,p,observed,z,margin_ms");
+  Handling h{l.p};
+  Cycle rng(1);
+  constexpr int n = 4096;
+  auto a = athlete(m, "A");
+  a.body.pose = Pose::Empty;
+  a.body.torso.angle = 0;
+  m.roster = {a};
+  auto set = std::llround(l.c.set_s * second);
+  auto frame = timing(a.ratings, l.p).sense;
+  for (bool moving : {false, true}) {
+    contact::Arena ar(m, 1);
+    auto &u = ar.players.front();
+    auto &b = u.a.body;
+    Limits limits(a.ratings, l.p);
+    auto speed = moving ? limits.top / 2 : 0.;
+    b.velocity = {speed, 0, 0};
+    auto shoulder = b.parts[size_t(Part::LArm)].from[2];
+    Tick when = set + 2 * frame;
+    auto origin = b.position;
+    auto point = add(origin, Vec{speed * double(when) / second +
+                                     (b.standing_reach - shoulder) / 2,
+                                 0, shoulder});
+    Motor motor;
+    Menu menu;
+    auto &o = menu.choice;
+    o.family = Family::Meet;
+    o.contest = Action::Catch;
+    o.hands = Hold::Two;
+    o.target = point;
+    o.flight = double(when) / second;
+    o.set_delay = frame;
+    menu.actions.push_back(o);
+    motor.accept(menu, u, 0, l, rng);
+    for (Tick t = 0; t <= when; t += ms) {
+      b.position = add(origin, scale(b.velocity, double(t) / second));
+      motor.execute(u, t, l, limits);
+      motor.place(b, t, l);
+      check(motor.palms.active == (t >= frame), "autonomous catch clock");
+      check(motor.command.holding_set == (t >= frame + set),
+            "set while moving");
+      for (auto i : {Part::LHand, Part::RHand})
+        check(norm(b.parts[size_t(i)].velocity) <= l.c.palm_speed + 1e-8,
+              "palm rate");
+    }
+    auto q = motor.attempt(b);
+    // With the same delivered frame the last admissible revision
+    // must move the requested point, the following tick cannot.
+    auto pilot = m;
+    pilot.roster = {u.a};
+    prism::Core reader(pilot, 1);
+    auto &track = reader.minds.at(u.a.id).memory.ball.emplace();
+    track.position = add(point, Vec{1, 0, 0});
+    track.captured = track.updated = reader.ref.state.now;
+    auto view = reader.view(pilot, u.a);
+    auto changed = pilot;
+    changed.ball.position = {99, 20, 1};
+    auto twin = reader.view(changed, u.a);
+    auto deadline = when - timing(u.a.ratings, l.p).latest_lead;
+    auto legal = motor, hidden = motor, late = motor;
+    legal.track(view, l, deadline);
+    hidden.track(twin, l, deadline);
+    late.track(view, l, deadline + ms);
+    check(legal.aim != motor.aim && legal.aim == hidden.aim &&
+              late.aim == motor.aim,
+          "D2 controlled catch and reflex deadline");
+    auto run = b;
+    run.jump = Jump::Grounded;
+    run.velocity = {limits.top * limits.set_run, 0, 0};
+    run.travel.angle = run.torso.angle = 0;
+    Command drive{0, 0, 0, Mode::Forward, 1};
+    drive.holding_set = true;
+    move(run, limits, drive);
+    check(norm(run.velocity) <= limits.top * limits.set_run + 1e-8,
+          "running set cap");
+    auto hands = h.arms(b, q);
+    auto v = scale(add(hands[0].velocity, hands[1].velocity), .5);
+    for (int r = 4; r <= 10; ++r) {
+      u.a.ratings.set(Rating::Catching, r / 10.);
+      double cap = h.capacity(u.a, Hold::Two, true, false);
+      for (int rel = 15; rel <= 50; rel += 5) {
+        State s{point, sub(v, Vec{double(rel), 0, 0}), {}};
+        auto first = h.contact(u.a, q, s, when, m.ball.material);
+        double expected = h.probability(rel, cap);
+        check(first && std::abs(first->chance - expected) < 1e-10,
+              "C-catch conditional");
+        int secured = 0;
+        for (int j = 0; j < n; ++j)
+          secured += resolve(std::span<const Touch>(&*first, 1),
+                             m.ball.material, l.p, rng)
+                         .holder == a.id;
+        csv.row(moving, r / 10., rel, cap, n, secured, expected,
+                double(secured) / n,
+                (secured - n * expected) /
+                    std::sqrt(n * expected * (1 - expected)),
+                frame / ms);
+      }
+    }
+  }
 }
 } // namespace labs6

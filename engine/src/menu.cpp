@@ -381,7 +381,7 @@ double exchange_jitter(const Ratings &r, const Rules &p) {
 }
 double hand_reach(const Body &b) {
   auto &arm = b.parts[size_t(Part::LArm)];
-  return b.parts[size_t(Part::LHand)].to[2] - arm.from[2];
+  return b.standing_reach - arm.from[2];
 }
 Tick exchange_time(const Athlete &a, double seconds, const Rules &p,
                    Random &r) {
@@ -1144,23 +1144,32 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   // One capture interval of scheduling margin. The clock starts with
   // the motor instruction, independently of future decision wakeups.
   auto assign_set = [&](Option &o) {
-    if (o.contest==Action::Leave) return;
-    o.set_delay = o.meaning==Meaning::Pass ? 0 :
-        std::max<Tick>(0,std::llround((o.flight-league.c.set_s)*second) - s.timing_self.sense);
+    if (o.contest == Action::Leave)
+      return;
+    o.set_delay =
+        o.meaning == Meaning::Pass
+            ? 0
+            : std::max<Tick>(
+                  0, std::llround((o.flight - league.c.set_s) * second) -
+                         s.timing_self.sense);
   };
-  for(auto &o:s.menu.actions) assign_set(o);
+  for (auto &o : s.menu.actions)
+    assign_set(o);
   rank(v, f, s.menu, s.limits, s.timing_self.cadence);
   // The announced route or a receiver holding for the pass can prepare
   // the catch without abandoning the chosen lower-body command.
   auto &choice = s.menu.choice;
-  if(!s.menu.actions.empty() && !f.control && choice.contest==Action::Leave &&
-     (choice.meaning==Meaning::Pass || choice.family==Family::Stay)) {
-    if(auto word=incoming(v,f.id)){
-      choice.meaning=Meaning::Pass;
-      choice.contest=Action::Catch;
-      choice.hands=v.self.body.left_pinned||v.self.body.right_pinned?Hold::One:Hold::Two;
-      choice.flight=secs(word->meet-v.clocks.now);
-      choice.target=word->point;
+  if (!s.menu.actions.empty() && !f.control &&
+      choice.contest == Action::Leave &&
+      (choice.meaning == Meaning::Pass || choice.family == Family::Stay)) {
+    if (auto word = incoming(v, f.id)) {
+      choice.meaning = Meaning::Pass;
+      choice.contest = Action::Catch;
+      choice.hands = v.self.body.left_pinned || v.self.body.right_pinned
+                         ? Hold::One
+                         : Hold::Two;
+      choice.flight = secs(word->meet - v.clocks.now);
+      choice.target = word->point;
     }
   }
   return s.menu;
@@ -1188,18 +1197,25 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   command.gaze = m.gaze_angle;
   if (m.actions.empty())
     return;
-  bool continuing = action.contest != Action::Leave && m.choice.contest != Action::Leave;
-  auto start=now+m.choice.set_delay;
-  hands_since = continuing ? std::min(hands_since,start) : start;
+  bool continuing =
+      action.contest != Action::Leave && m.choice.contest != Action::Leave;
+  auto start = now + m.choice.set_delay;
+  hands_since = continuing ? std::min(hands_since, start) : start;
   motor_bow(bow, l, player.a, m.choice, now);
   launch = m.choice.dive || m.choice.jump
                ? now + std::llround(m.choice.takeoff * second)
                : -1;
+  // Reissuing the same catch cannot bypass the late-motor cutoff.
+  bool fixed = continuing && meeting >= now &&
+               !l.c.clocks(player.a.ratings).may_revise(now, meeting);
   action = m.choice;
-  aim = action.target;
-  meeting = now + std::llround(action.flight * second);
+  if (!fixed)
+    aim = action.target;
+  if (!fixed)
+    meeting = now + std::llround(action.flight * second);
   last_sample = -1;
-  sighted = action.contest != Action::Leave && (action.meaning != Meaning::Pass || (continuing && sighted));
+  sighted = action.contest != Action::Leave &&
+            (action.meaning != Meaning::Pass || (continuing && sighted));
   due = now + std::llround(action.delay * second);
   auto &a = player.a;
   if (action.family == Family::Exchange)

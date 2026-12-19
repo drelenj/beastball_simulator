@@ -97,7 +97,7 @@ struct Option {
   double perceived{}, change{};
   bool planned{};
   int variant{};
-  double collision_cost{};
+  double collision_cost{},recovery_cost{},fall_cost{},foul_cost{};
   Tick set_delay{};
   double height{}, takeoff{}, hit{}, shadow{};
   bool dive{}, jump{}, drive{}, drag{};

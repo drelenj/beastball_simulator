@@ -1020,6 +1020,7 @@ static void special_lab(Match &m, const League &l, const Path &out) {
                  time += ms) {
               motor.execute(player, time, l, lim);
               move(player.a.body, lim, motor.command);
+              motor.place(player.a.body, time, l);
               actual = l.flight.advance(actual, lim.dt);
               if (Handling{l.p}.contact(player.a, motor.attempt(player.a.body),
                                         actual, time + ms, l.flight.material)) {
@@ -1275,7 +1276,9 @@ static void signal_test(Match &m, const League &l) {
 } // namespace labs6
 #include "surface.hpp"
 namespace labs6 {
+void catch_lab(Match,const League &,const Path &);
 void probes(Match m, const League &l, const Path &out) {
+  catch_lab(m,l,out);
   lab_id = "B1";
   surface_lab(m, l, out);
   lab_id = "A1";

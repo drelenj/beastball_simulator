@@ -89,14 +89,29 @@ void Search::price_paths() {
   auto duplicate = [](const Option &x, const Option &y) {
     return x.heading == y.heading && x.effort == y.effort &&
            x.family == y.family && x.move == y.move && x.target == y.target &&
-           x.partner == y.partner;
+           x.partner == y.partner && x.dive == y.dive &&
+           (!x.dive || x.takeoff == y.takeoff);
   };
   for (auto &o : menu.actions)
-    if (o.effort > 0) {
+    if (o.effort > 0 || o.dive) {
       if (!moving.empty() && duplicate(*moving.back().action, o))
         continue;
       auto dir = direction(o.heading, 0);
-      moving.push_back({&o, scale(dir, travel(own, dir, h, o.effort) / h)});
+      auto way = travel(own, dir, h, o.effort);
+      if (o.dive && o.takeoff < h) {
+        // The dive replaces propulsion. Use the same launch and
+        // coast as the motor, including dives already within reach.
+        double before = travel(own, dir, o.takeoff, o.effort);
+        double fall =
+            std::sqrt(2 * (b.com_height - b.parts[size_t(Part::Torso)].radius) /
+                      limits.gravity);
+        double maximum =
+            limits.dive_share * std::sqrt(2 * limits.gravity * limits.leap);
+        double needed = std::max(0., distance(here, o.target) - before -
+                                         (b.standing_reach - b.com_height));
+        way = before + (h - o.takeoff) * std::min(needed / fall, maximum);
+      }
+      moving.push_back({&o, scale(dir, way / h)});
     }
   if (moving.empty())
     return;
@@ -160,11 +175,11 @@ void Search::price_paths() {
         (1 + law.restitution) * d.build[2] / (d.build[2] + b.mass);
     for (auto &[ptr, planned] : moving) {
       auto &o = *ptr;
-      if (!d.low && intentional(o, d.id, forecast.pos, width))
+      if (!o.dive && !d.low && intentional(o, d.id, forecast.pos, width))
         continue;
       Vec relative = sub(planned, velocity);
       double t = closest_time(dx, relative, h);
-      if (!t)
+      if (!t && (!o.dive || norm(dx) > width))
         continue;
       double sd = std::max(d.variance, forecast.sd * t / h);
       double sep = norm(sub(dx, scale(relative, t)));
@@ -180,6 +195,7 @@ void Search::price_paths() {
       double time =
           law.step_time +
           lost / std::max(limits.drive, std::numeric_limits<double>::epsilon());
+      o.fall_cost += hit * l.baseline * fall;
       double cost = l.baseline * (time / l.c.drive_s + fall);
       if (!d.own) {
         // Head/neck is narrower than the shoulder envelope. Its joint
@@ -191,9 +207,11 @@ void Search::price_paths() {
           if (!d.low)
             high *= probability(b.height - l.c.shoulder * d.build[0],
                                 sd + b.height * l.c.limb_radius);
-          o.collision_cost += high * (l.c.flagrant_award + l.baseline +
-                                      l.baseline * l.c.major_s /
-                                          (l.c.drive_s * l.c.surface_players));
+          double foul = high * (l.c.flagrant_award + l.baseline +
+                                l.baseline * l.c.major_s /
+                                    (l.c.drive_s * l.c.surface_players));
+          o.foul_cost += foul;
+          o.collision_cost += foul;
         }
         if (frozen)
           cost += l.baseline;
@@ -226,6 +244,8 @@ void Search::price_paths() {
           probability(sep + radius, sd) - probability(sep - radius, sd);
       double lost = (1 + law.restitution) * norm(dv) * l.c.avg_mass /
                     (b.mass + l.c.avg_mass);
+      ptr->fall_cost +=
+          chance * l.baseline * probability(lost / omega - reach, sd);
       ptr->collision_cost +=
           chance * l.baseline *
           ((law.step_time +
@@ -237,9 +257,12 @@ void Search::price_paths() {
   }
   const Option *last = nullptr;
   for (auto &o : menu.actions)
-    if (o.effort > 0) {
-      if (last && duplicate(*last, o))
+    if (o.effort > 0 || o.dive) {
+      if (last && duplicate(*last, o)) {
+        o.foul_cost = last->foul_cost;
+        o.fall_cost = last->fall_cost;
         o.collision_cost = last->collision_cost;
+      }
       last = &o;
       o.score.value -= o.collision_cost;
     }

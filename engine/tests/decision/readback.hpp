@@ -104,7 +104,8 @@ struct CheckFlight {
       auto q = motor.attempt(a.body);
       if (i < 4 && q.action == Action::Leave)
         continue;
-      if(i) q.placed=false; // Observer-only ideal hand intervention.
+      if (i)
+        q.placed = false; // Observer-only ideal hand intervention.
       if (i == 1 && v.memory.ball) {
         auto &m = *v.memory.ball;
         q.target =

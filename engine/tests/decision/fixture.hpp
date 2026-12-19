@@ -13,7 +13,9 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.set_delay==b.set_delay && a.collision_cost == b.collision_cost && a.drag == b.drag &&
+  return a.recovery_cost == b.recovery_cost && a.foul_cost == b.foul_cost &&
+         a.fall_cost == b.fall_cost && a.set_delay == b.set_delay &&
+         a.collision_cost == b.collision_cost && a.drag == b.drag &&
          a.height == b.height && a.takeoff == b.takeoff && a.hit == b.hit &&
          a.shadow == b.shadow && a.jump == b.jump && a.dive == b.dive &&
          a.drive == b.drive && a.contest == b.contest && a.hands == b.hands &&
@@ -79,6 +81,13 @@ struct MenuWitness {
       put(o.drag);
       put(o.jump);
       put(o.dive);
+      if (o.contest != Action::Leave)
+        put(o.set_delay);
+      if (o.dive) {
+        real(o.recovery_cost);
+        real(o.fall_cost);
+        real(o.foul_cost);
+      }
       put(o.drive);
       put(size_t(o.contest));
       put(size_t(o.hands));

@@ -200,6 +200,25 @@ def summarize(path):
     dims = ["route","m","away","warn","passing","catching"]
     assert len(grid_cells) == len({tuple(r[k] for k in dims) for r in grid_cells}) == 4704
     assert all(r["heard"]=="0" for r in grid_cells if r["warn"]=="0")
+    assert len(rows("live_catch")) == len(rows("passes"))
+    assert all(float(r['recovery'])>0 for r in rows('dives'))
+    details = rows('P1_catch')
+    assert len(details) == len(grid_cells)
+    for x,y in zip(grid_cells,details):
+        assert (x['seed'],x['warn']) == (y['seed'],y['warn'])
+        assert (x['complete']=='1') == (y['outcome']=='secure')
+    trials = rows('ccatch')
+    assert len({(r['moving'],r['catching'],r['relative_mps']) for r in trials}) == len(trials) == 112
+    # Same test per outcome as D3. Check both stationary and moving
+    # populations. Preserve every individual cell including outliers.
+    for mode in ['0','1']:
+        subset = [r for r in trials if r['moving']==mode]
+        residual = sum(int(r['secure']) - int(r['n'])*float(r['p']) for r in subset)
+        var = sum(int(r['n'])*float(r['p'])*(1-float(r['p'])) for r in subset)
+        print("C-catch moving", mode, "z", residual/math.sqrt(var), "individual misses",
+              sum(abs(float(r['z']))>2 for r in subset), "/", len(subset))
+        if abs(residual) > 2*math.sqrt(var):
+            failed.append("C-catch moving="+mode)
     assert len(rows("controls"))==5*len(rows("shots"))
     assert len(rows("leads"))==len(rows("passes"))
     assert all(float(r["z"])>=0 for r in rows("grounds"))
@@ -212,13 +231,13 @@ def summarize(path):
     # includes losing prices, outcome probabilities and rating draws.
     with Path('audit/native/cx/decisions/values.csv').open() as expected:
         if rows('values') != list(csv.DictReader(expected)):
-            raise SystemExit('CX-6E menu value bits changed')
+            raise SystemExit('CX-6F menu value bits changed')
     if (path.parent/'tackle.csv').is_file():
         def grid(f):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle','controls','errors','leads','grounds','P1']:
+        for name in ['boundary','quality','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle','controls','errors','leads','grounds','P1','P1_catch','live_catch','dives','landings','ccatch']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

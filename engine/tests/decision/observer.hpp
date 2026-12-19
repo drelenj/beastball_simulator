@@ -187,7 +187,7 @@ struct Observe {
     double d = one ? gap(!q.left) : std::max(gap(0), gap(1));
     if (d >= x.gap)
       return;
-    x.sample.sample(h,a,q,{b.position,b.velocity,b.spin},now);
+    x.sample.sample(h, a, q, {b.position, b.velocity, b.spin}, now);
     x.gap = d;
     x.window = h.p[q.action == Action::Swat ? "swat_window"
                    : one                    ? "one_window"
@@ -219,7 +219,7 @@ struct Observe {
                     x.save, x.touch, outcome, credit.actor, pts,
                     (t - x.at) / ms, x.keeper_touch, x.response_action);
     } else {
-      x.sample.write(out.catches,seed,-1,x.at,x.touch,outcome);
+      x.sample.write(out.catches, seed, -1, x.at, x.touch, outcome);
       out.passes.row(seed, x.at / ms, snap, x.action.partner, x.speed,
                      x.near / ms, x.gap, x.window, x.attempting, x.commit / ms,
                      x.margin / ms, x.relative, x.cap, x.touch, outcome);
