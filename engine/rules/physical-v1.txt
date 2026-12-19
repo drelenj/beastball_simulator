@@ -109,3 +109,4 @@ d_fall d_fall_width = 1.0017141750851448 0.003990893127829187 # CX-6 fitted cont
 d_escape d_escape_width = 1.0020141992035694 0.002014199203569378 # CX-6 fitted contact/escape.csv alternating rows
 d_strip d_strip_width = 1.0083333333333333 0.018333333333333313 # CX-6 fitted contact/strip.csv alternating rows
 palm_floor palm_loss = .01 .06 # IDEAL_SPEC_part3d §4 lead default, human metres before lambda_L
+flight_innovation = 22.457744484825323 # CX-6G engineering chi-square 6 DOF p=.999 for unlabelled changes of flight

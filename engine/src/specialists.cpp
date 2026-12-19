@@ -2,50 +2,76 @@
 #include "menu.hpp"
 namespace cx::decision {
 void FlightRead::observe(const prism::AthleteView &v, const League &l) {
-  auto &sample = v.memory.ball;
+  // A cue can be visible without the ball. Remember its epoch until
+  // the next measurement. Never consult the world's touch ledger.
+  for (auto &[id, cue] : v.memory.cues)
+    if (cue == prism::Cue::Secure || cue == prism::Cue::Drop ||
+        cue == prism::Cue::ThrowRelease)
+      for (auto &[who, m] : v.memory.tracks)
+        if (id == who)
+          discontinuity = std::max(discontinuity, m.captured);
+  const auto &sample = v.memory.ball;
   if (!sample) {
     latest.reset();
+    sightings = 0;
+    cross = {};
     return;
   }
-  if (latest && latest->captured == sample->captured) {
-    // An expected delivery was missed. Defer to normal memory drift.
-    if (v.clocks.now - sample->captured >= 2 * l.c.clocks(v.self.ratings).sense)
-      latest = sample;
+  if (latest && latest->captured == sample->captured)
     return;
-  }
-  auto past = latest;
+  const auto last = latest;
+  auto previous = cross;
   latest = sample;
-  if (!past ||
-      sample->captured - past->captured != l.c.clocks(v.self.ratings).sense ||
-      sample->updated <= past->updated)
+  cross = {};
+  auto count = sightings;
+  sightings = 1;
+  if (!last || last->captured < discontinuity ||
+      sample->updated <= last->updated)
     return;
-  // Propagate to the sample epoch, never the delivery instant. Do not
-  // difference positions for velocity. An innovation beyond the joint
-  // variance goes into process variance (e.g. a release or a deflection).
-  double dt = secs(sample->updated - past->updated);
-  auto x = past->position;
-  x[2] = std::max(x[2], l.flight.material.diameter / 2);
-  State prior = l.table.advance({x, past->velocity, past->spin}, dt);
-  auto combine = [](double &z, double &r, double mean, double var) {
-    if (r <= 0 || var <= 0)
+  double dt = secs(sample->updated - last->updated);
+  State start{last->position, last->velocity, last->spin};
+  double floor = l.flight.material.diameter / 2;
+  start.p[2] = std::max(start.p[2], floor);
+  if (start.p[2] == floor && start.v[2] <= 0)
+    return;
+  auto predicted = l.table.advance(start, dt);
+  // A floor impulse invalidates the free-flight linearisation.
+  if (predicted.p[2] <= floor || predicted.v[2] > start.v[2] ||
+      (start.v[2] < 0 && sample->velocity[2] > 0 &&
+       sample->position[2] <= floor + std::sqrt(sample->variance[2])))
+    return;
+  // Three two-state Kalman updates. Integrate the nonlinear mean by
+  // the flight law. Linearise the drag locally on each measured axis.
+  // A sighting gives position AND velocity, never a finite difference.
+  auto next = *sample;
+  Vec covariance{};
+  double nis = 0, speed = norm(start.v);
+  for (int i = 0; i < 3; i++) {
+    double slope = l.flight.material.drag *
+                   (speed + (speed ? square(start.v[i]) / speed : 0));
+    double f = 1 - dt * slope, h = dt * (1 + f) / 2;
+    double var = last->velocity_variance[i];
+    double pp = last->variance[i] + 2 * h * previous[i] + square(h) * var;
+    double pv = f * (previous[i] + h * var), vv = square(f) * var;
+    double z = sample->position[i] - predicted.p[i];
+    double w = sample->velocity[i] - predicted.v[i];
+    double r = sample->variance[i], s = sample->velocity_variance[i];
+    double a = pp + r, b = vv + s, det = a * b - pv * pv;
+    if (!(det > 0))
       return;
-    double residual = z - mean;
-    double total = std::max(r + var, square(residual));
-    z -= r / total * residual;
-    r *= 1 - r / total;
-  };
-  for (size_t i = 0; i < 3; i++) {
-    combine(latest->position[i], latest->variance[i], prior.p[i],
-            past->variance[i] + square(dt) * past->velocity_variance[i]);
-    combine(latest->velocity[i], latest->velocity_variance[i], prior.v[i],
-            past->velocity_variance[i]);
+    double x = (b * z - pv * w) / det, y = (a * w - pv * z) / det;
+    nis += z * x + w * y;
+    next.position[i] -= r * x;
+    next.velocity[i] -= s * y;
+    next.variance[i] = std::max(0., r * (1 - r * b / det));
+    next.velocity_variance[i] = std::max(0., s * (1 - s * a / det));
+    covariance[i] = r * s * pv / det;
   }
-  // A blended sighting can have a residual upward speed too small
-  // for even one free tick on the floor. Use the play law's rest test.
-  auto floor = l.flight.material.diameter / 2;
-  if (latest->position[2] <= floor && latest->velocity[2] > 0 &&
-      2 * latest->velocity[2] <= l.flight.gravity * l.flight.dt)
-    latest->velocity[2] = 0;
+  if (nis > l.p["flight_innovation"])
+    return;
+  latest = next;
+  cross = covariance;
+  sightings = count + 1;
 }
 void Search::contest() {
   auto m = prediction.flight.latest.value_or(*v.memory.ball);
