@@ -42,7 +42,7 @@ struct Force {
   }
 };
 struct Recorder {
-  CSV shots, passes;
+  CSV shots, passes, catches;
   Force forces;
   CSV incidents;
   Force strikes;
@@ -55,6 +55,7 @@ struct Recorder {
                "seed,release_ms,snap40,target,speed,closest_ms,hand_gap,window,"
                "attempt,commit_ms,ready_margin_ms,relative,v50,first_touch,"
                "outcome"),
+        catches(path / "live_catch.csv", CatchSample::header),
         forces(path / "impulses.csv",
                "seed,ms,a,b,site_a,site_b,overlap_m,dt,closing,effective_a,"
                "effective_b,support_a,support_b,impulse,force"),
@@ -90,6 +91,7 @@ struct Observe {
     Tick first_contact = -1, keeper_touch = -1;
     int response_action = -1;
     bool attempting{};
+    CatchSample sample{};
     Id touch = "none", save = "none";
   };
   std::optional<FlightLog> current;
@@ -185,6 +187,7 @@ struct Observe {
     double d = one ? gap(!q.left) : std::max(gap(0), gap(1));
     if (d >= x.gap)
       return;
+    x.sample.sample(h,a,q,{b.position,b.velocity,b.spin},now);
     x.gap = d;
     x.window = h.p[q.action == Action::Swat ? "swat_window"
                    : one                    ? "one_window"
@@ -215,10 +218,12 @@ struct Observe {
                     x.keeper[0], x.keeper[1], int(x.mode), x.seen, x.response,
                     x.save, x.touch, outcome, credit.actor, pts,
                     (t - x.at) / ms, x.keeper_touch, x.response_action);
-    } else
+    } else {
+      x.sample.write(out.catches,seed,-1,x.at,x.touch,outcome);
       out.passes.row(seed, x.at / ms, snap, x.action.partner, x.speed,
                      x.near / ms, x.gap, x.window, x.attempting, x.commit / ms,
                      x.margin / ms, x.relative, x.cap, x.touch, outcome);
+    }
     current.reset();
   }
 };

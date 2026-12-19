@@ -1,10 +1,10 @@
-#include "fixture.hpp"
+#include "catch_lab.hpp"
 
 namespace labs6 {
 namespace {
 // An imposed pass, with matched motor draws and a prescribed initial route.
 // The receiver may break it for the warning or the sight of the free ball.
-void trial(Match m, const League &l, CSV &out, int seed, int metres, int route,
+void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metres, int route,
            bool away, bool warn, double passing, double catching) {
   auto sender = athlete(m, "A"), receiver = sender;
   sender.id = "A:01";
@@ -89,6 +89,7 @@ void trial(Match m, const League &l, CSV &out, int seed, int metres, int route,
   Tick start = core.ref.state.now;
   Tick closest = 0, margin = 0;
   double gap = 0, miss = std::numeric_limits<double>::max();
+  CatchSample record; Id first="none";
   int floors = 0;
   for (Tick t = 0; t <= eta + timing(receiver.ratings, l.p).cadence; t += ms) {
     if (!released && t >= wind.start)
@@ -133,6 +134,7 @@ void trial(Match m, const League &l, CSV &out, int seed, int metres, int route,
     double delta = norm(sub(flight.p, o.target));
     auto contact = h.contact(u.a, attempt, flight, t, m.ball.material);
     if (delta < miss || contact) {
+      record.sample(h,u.a,attempt,flight,t);
       closest = t;
       miss = delta;
       gap = norm(horizontal(sub(u.a.body.position, o.target)));
@@ -141,6 +143,7 @@ void trial(Match m, const League &l, CSV &out, int seed, int metres, int route,
         margin = std::min<Tick>(margin, -std::llround(l.c.set_s * second));
     }
     if (contact) {
+      first="hand";
       complete = resolve(std::span<const Touch>(&*contact, 1), m.ball.material,
                          l.p, rng)
                      .holder == receiver.id;
@@ -153,6 +156,7 @@ void trial(Match m, const League &l, CSV &out, int seed, int metres, int route,
     flight = nextBall;
   }
   check(released, "P1 windup");
+  record.write(details,seed,warn,wind.release,first,complete?"secure":first=="hand"?"deflection":"miss");
   out.row(seed, metres, route, away, warn, passing, catching, heard, seen, meet,
           complete, gap, margin / ms, wind.release / ms, eta / ms, closest / ms,
           miss, o.target[0], o.target[1]);
@@ -162,6 +166,7 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
   CSV csv(out / "P1.csv",
           "seed,m,route,away,warn,passing,catching,heard,seen,meet,complete,"
           "gap,margin_ms,release_ms,eta_ms,sample_ms,ball_gap,tx,ty");
+  CSV details(out/"P1_catch.csv",CatchSample::header);
   int seed = 0;
   for (int d = 5; d <= 40; d += 5)
     for (int route : {0, 1, 2})
@@ -170,7 +175,7 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
           for (int c = 4; c <= 10; c++) {
             seed++;
             for (bool warn : {false, true})
-              trial(m, l, csv, seed, d, route, away, warn, p / 10., c / 10.);
+              trial(m, l, csv, details, seed, d, route, away, warn, p / 10., c / 10.);
           }
 }
 } // namespace labs6

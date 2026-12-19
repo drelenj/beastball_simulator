@@ -1,5 +1,6 @@
 #include "cx/solid.hpp"
 #include "live.hpp"
+#include "catch_lab.hpp"
 #include "observer.hpp"
 #include "readback.hpp"
 #include <cstdlib>
@@ -22,6 +23,7 @@ void audit(Match &, const League &, const Path &);
 void passing_lab(const Match &, const League &, const Path &);
 void keeper_lab(const Match &, const League &, const Path &);
 struct Stats {
+  DiveLog dives;
   Readback read;
   Live live;
   Recorder observer;
@@ -29,7 +31,7 @@ struct Stats {
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
-      : read(path), live(path), observer(path),
+      : dives(path), read(path), live(path), observer(path),
         scenes(
             path / "plays.csv",
             "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
@@ -84,6 +86,8 @@ struct Stats {
   }
 };
 struct Brain : Motor {
+  DiveLog::Price price;
+  bool diving{};
   Facts f;
   size_t learned{};
   Agent main, twin;
@@ -333,6 +337,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (!result)
         continue;
       boundary(*result, *alternate);
+      b.price.decide(*result);
       learn_signals(view, core.minds.at(a.id).board, b.learned, l);
       if (f.control && !motor) {
         pending.read(*result);
@@ -457,7 +462,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                    &b.twin.predictor.flight);
         check(b.aim == twin.aim, "D2 hand aim");
       }
+      bool already = a.body.diving;
       b.execute(p, time, l, b.k);
+      if(!already && a.body.diving && b.action.dive) {
+        b.diving=true;
+        s.dives.start(seed,time,a,b.action,b.price,ball);
+      }
       if (!motor || motor->actor != a.id ||
           motor->request.mode != ThrowMode::Planted) {
         auto cmd = b.command;
@@ -557,6 +567,17 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     for (size_t i = 0; i < posture.size(); ++i)
       posture[i] = stance(arena.players[i]);
     arena.step(time);
+    for(auto &c: arena.contacts) {
+      auto mark=[&](size_t i,size_t j,auto site,auto other) {
+        if(!brains[i].diving)return;
+        s.dives.contacts.row(seed,time/ms,arena.players[i].a.id,arena.players[j].a.id,
+            int(site),int(other),i/13==j/13,posture[j]);
+        brains[i].diving=false;
+      };
+      mark(c.first,c.second,c.source,c.destination);
+      mark(c.second,c.first,c.destination,c.source);
+    }
+    for(size_t i=0;i<brains.size();i++) if(arena.players[i].d.grounded)brains[i].diving=false;
     if (watch.current) {
       if (shot && watch.current->first_contact < 0) {
         reach.sample(ball);
