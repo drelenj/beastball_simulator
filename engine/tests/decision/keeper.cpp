@@ -117,6 +117,8 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
     auto touch =
         h.contact(u.a, motor.attempt(u.a.body),
                   {ball.position, ball.velocity, ball.spin}, t, ball.material);
+    auto pocket =
+        contact::Pocket::approach(h, u.a, motor.attempt(u.a.body), ball, t);
     if (touch) {
       auto e =
           resolve(std::span<const Touch>(&*touch, 1), ball.material, l.p, rng);
@@ -131,7 +133,8 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
       ball.position = e.ball.p;
       ball.velocity = e.ball.v;
       ball.spin = e.ball.spin;
-    } else if (solid.resolve(arena, prev, Window{}) && out.first < 0) {
+    } else if (solid.resolve(arena, prev, Window{}, false, {&pocket, 1}) &&
+               out.first < 0) {
       out.first = t;
       out.contact = "body";
     }

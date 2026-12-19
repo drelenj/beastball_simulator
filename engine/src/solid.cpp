@@ -7,8 +7,49 @@ Vec cross3(Vec x, Vec y) {
           x[0] * y[1] - x[1] * y[0]};
 }
 } // namespace
+Pocket Pocket::approach(const Handling &h, const Athlete &a, const Attempt &q,
+                        const Ball &ball, Tick t) {
+  if (!q.placed || t < q.committed || q.action == Action::Leave)
+    return {};
+  bool swat = q.action == Action::Swat;
+  bool both = !swat && q.hold == air::Hold::Two;
+  if (!swat && q.hold == air::Hold::Trap)
+    return {};
+  Pocket mask{both || q.left, both || !q.left};
+  if ((mask.left && a.body.left_pinned) || (mask.right && a.body.right_pinned))
+    return {};
+  auto arms = h.arms(a.body, q);
+  double window = h.p[swat   ? "swat_window"
+                      : both ? "two_window"
+                             : "one_window"];
+  // At the current relative velocity find the intersection of the
+  // two time intervals inside the palm spheres. Recheck every ms.
+  // This never awards a touch. Only the actual stepped centre can
+  // do that, and every other segment remains a collision candidate.
+  double enter = 0, exit = std::numeric_limits<double>::infinity();
+  for (int i = 0; i < 2; i++) {
+    if (!(i ? mask.right : mask.left))
+      continue;
+    Vec d = sub(ball.position, scale(add(arms[i].wrist, arms[i].tip), .5));
+    Vec v = sub(ball.velocity, arms[i].velocity);
+    double speed = dot(v, v), b = dot(d, v), c = dot(d, d) - window * window;
+    if (!speed) {
+      if (c > 0)
+        return {};
+      continue;
+    }
+    double disc = b * b - speed * c;
+    if (disc < 0)
+      return {};
+    double root = std::sqrt(disc);
+    enter = std::max(enter, (-b - root) / speed);
+    exit = std::min(exit, (-b + root) / speed);
+  }
+  return exit > enter ? mask : Pocket{};
+}
 std::optional<Deflection> Solid::resolve(Arena &ar, Vec previous,
-                                         const Window &hands, bool event) {
+                                         const Window &hands, bool event,
+                                         std::span<const Pocket> pockets) {
   auto &b = ar.ball;
   if (!b.holder.empty() || hands.pending() || event)
     return {};
@@ -39,6 +80,9 @@ std::optional<Deflection> Solid::resolve(Arena &ar, Vec previous,
     // The same tick-start geometry as the athlete contacts. Sweep the
     // centre in each segment's translating frame, including grazing hits.
     for (auto &s : p.rig) {
+      if (s.hand() && i < pockets.size() &&
+          (s.left() ? pockets[i].left : pockets[i].right))
+        continue;
       if (own && (s.site == Site::Arm || s.site == Site::Forearm) &&
           left == s.left())
         continue;

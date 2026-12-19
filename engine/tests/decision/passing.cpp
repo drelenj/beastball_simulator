@@ -143,8 +143,10 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed,
     auto contact = h.contact(u.a, attempt, flight, t, m.ball.material);
     arena.ball = m.ball;
     arena.step(t);
-    bool body =
-        !contact && solid.resolve(arena, previous, Window{}).has_value();
+    auto pocket = contact::Pocket::approach(h, u.a, attempt, arena.ball, t);
+    bool body = !contact &&
+                solid.resolve(arena, previous, Window{}, false, {&pocket, 1})
+                    .has_value();
     previous = flight.p;
     if (delta < miss || contact || body) {
       record.sample(h, u.a, attempt, flight, t);
@@ -281,6 +283,16 @@ void catch_lab(Match m, const League &l, const Path &out) {
           "running set cap");
     auto hands = h.arms(b, q);
     auto v = scale(add(hands[0].velocity, hands[1].velocity), .5);
+    auto approach = m.ball;
+    approach.velocity = sub(v, Vec{15, 0, 0});
+    approach.position = add(point, Vec{l.c.two_window * 2, 0, 0});
+    auto open = contact::Pocket::approach(h, u.a, q, approach, when);
+    check(open.left && open.right, "inbound line to both active palms");
+    check(!contact::Pocket::approach(h, u.a, q, approach, frame - ms).left,
+          "no pocket before commitment");
+    approach.position[1] += 2 * l.c.two_window;
+    check(!contact::Pocket::approach(h, u.a, q, approach, when).left,
+          "miss hits a solid hand");
     for (int r = 4; r <= 10; ++r) {
       u.a.ratings.set(Rating::Catching, r / 10.);
       double cap = h.capacity(u.a, Hold::Two, true, false);

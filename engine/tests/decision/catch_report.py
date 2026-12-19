@@ -36,7 +36,7 @@ def passing(path, label, tables):
                           median_margin_ms=med('margin_ms'), median_relative=med('relative_mps'),
                           median_palm_gap=median(max(float(r['left_m']),float(r['right_m'])) for r in g),
                           first_hand=sum(r['first']=='hand' for r in g),
-                          first_body=sum(r['first']=='body' for r in g) if label=='6F' else '',
+                          first_body=sum(r['first']=='body' for r in g) if label in ('6F','rigid') else '',
                           complete=count('complete'), rate=count('complete')/len(g))
             tables['P1_' + ('_'.join(dims) if dims else 'stages')].append(result)
 
@@ -59,6 +59,9 @@ def calibration(data):
 def dives(path, label, tables):
     launches = rows(path,'dives')
     for x in launches:
+        if label in ('6E','unpriced'):
+            # Original pricing exposed only an aggregate collision loss.
+            x['fall']=x['foul']=''
         x['action'] = families[int(x['family'])].strip()
         x['other_action'] = families[int(x['alternative'])].strip() if x['alternative']!='-1' else ''
         x['contact']='none'
@@ -81,7 +84,7 @@ def dives(path, label, tables):
         for x in launches:
             groups[tuple(x[k] for k in dims)].append(x)
         for key, g in groups.items():
-            costs = {k:mean(float(r[k]) for r in g) for k in
+            costs = {k:mean(float(r[k]) for r in g) if g[0][k] else '' for k in
                      ('priced','perceived','recovery','collision','fall','foul','alternative_ep')}
             hit = Counter(x['contact'] for x in g)
             tables['dives_' + ('_'.join(dims) if dims else 'summary')].append(
@@ -90,12 +93,13 @@ def dives(path, label, tables):
                      crowd_risk=sum(float(x['collision'])>0 for x in g),**costs))
 
 
-def main(before, scheduled, hands, final, out):
+def main(before, scheduled, hands, unpriced, rigid, final, out):
     out.mkdir(parents=True,exist_ok=True)
     tables=defaultdict(list)
-    for path,label in ((before,'6E'),(scheduled,'schedule'),(hands,'palms'),(final,'6F')):
-        passing(path,label,tables)
-        if path in (before,final):
+    for path,label in ((before,'6E'),(scheduled,'schedule'),(hands,'palms'),(unpriced,'unpriced'),(rigid,'rigid'),(final,'6F')):
+        if path!=unpriced:
+            passing(path,label,tables)
+        if path in (before,unpriced,rigid,final):
             evidence(path,label,tables,set())
             dives(path,label,tables)
             tables['live_catch'].extend(dict(sample=label,**r) for r in rows(path,'live_catch'))

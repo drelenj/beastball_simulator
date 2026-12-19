@@ -207,6 +207,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   Id source;
   int passes = 0, throws = 0, gives = 0, blocks = 0, signals = 0, n = 0;
   contact::Solid solid(l.p);
+  std::vector<contact::Pocket> pockets(arena.players.size());
   Window hands;
   Handling handling{l.p};
   Throwing throwing{l.p};
@@ -669,6 +670,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
     if (ball.holder.empty() && (end == Judge::Live || l.solid)) {
       std::vector<air::Touch> touches;
+      std::fill(pockets.begin(), pockets.end(), contact::Pocket{});
       for (auto &p : arena.players) {
         auto &a = p.a;
         watch.receiver(
@@ -685,6 +687,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           continue;
         auto catch_it =
             brains[size_t(&p - arena.players.data())].attempt(a.body);
+        pockets[size_t(&p - arena.players.data())] =
+            contact::Pocket::approach(handling, a, catch_it, ball, time);
         if (auto t = handling.contact(a, catch_it,
                                       {ball.position, ball.velocity, ball.spin},
                                       time, ball.material))
@@ -725,7 +729,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         }
       }
       if (l.solid) {
-        if (auto block = solid.resolve(arena, startBall, hands, bool(event))) {
+        if (auto block =
+                solid.resolve(arena, startBall, hands, bool(event), pockets)) {
           auto &who = arena.players[block->player].a;
           block->credit(watch.credit, arena, time);
           watch.first(who.id, false, time);

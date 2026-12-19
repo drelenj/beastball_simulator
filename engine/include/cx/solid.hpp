@@ -19,6 +19,14 @@ struct Deflection {
 };
 // One flight's release clearance. Advance once after each free step, after
 // offering all capture windows. Previous and current are ball centres.
+// A receiver's working palms are the catch sensors. When their
+// outer capsule first overlaps an incoming ball, allow it to enter
+// the common capture volume. A miss stays a solid hand contact.
+struct Pocket {
+  bool left{}, right{};
+  static Pocket approach(const air::Handling &, const Athlete &,
+                         const air::Attempt &, const Ball &, Tick);
+};
 struct Solid {
   double e, mu;
   Id source;
@@ -29,6 +37,7 @@ struct Solid {
     left = arm;
   }
   std::optional<Deflection> resolve(Arena &, Vec previous, const air::Window &,
-                                    bool hand_event = false);
+                                    bool hand_event = false,
+                                    std::span<const Pocket> = {});
 };
 } // namespace cx::contact
