@@ -16,3 +16,6 @@ Lead: Claude · 19 Dec 2026 · delivery `codex/cx-6i` @ bfd34cef · part 3c v1.4
 5. **Live receivers:** reachable on 10 of 53 intended passes.
 6. **Head incidents come mostly from avoidance:** 32 of 38 opponent flagrants during avoidance, 22 on prone athletes; teammate incidents led by avoidance into falling players. Avoidance steers around one body into another and does not anticipate falling bodies.
 7. **Severity:** opponent flagrants reach the owner's rate with a minimum head velocity change of 2.47 m/s (about 1.1 m/s in human terms, a light knock); teammate incidents would need 8.3 m/s, so those must be fixed by behaviour. Owner decision pending.
+
+## Owner decision
+**ACCEPTED** by DreLen, 19 Dec 2026. Head-severity threshold: wait one block (behaviour fixes first). Floating-hands 93% target moved to part 4 calibration (reported, not gating); the body layer (p50 ≥ 90%) remains the catching gate.
