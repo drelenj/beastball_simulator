@@ -432,8 +432,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         motor.reset();
         issued.reset();
       }
-      if (f.control && !b.pending && !running)
+      if (f.control && !b.pending && !running) {
         running = o;
+        // Freeze the two whole-spell predictions at the original decision.
+        running->score.mass[size_t(Result::Tackle)] = result->spell[0];
+        running->score.mass[size_t(Result::Strip)] = result->spell[1];
+      }
       if (f.control && !b.pending && !motor && o.pose != Pose::Empty &&
           o.pose != Pose::Loaded)
         a.body.pose = player.a.body.pose = o.pose;

@@ -188,13 +188,22 @@ void Search::contest() {
     double own_ep = ep(x, dt), lost = against(x, dt);
 
     leave = std::min(leave, lost * beaten + base * (1 - beaten));
+    const auto facing = bearing(sub(x, here));
+    const auto effort = fraction(
+        distance(here, x) /
+        std::max(limits.top * cadence, std::numeric_limits<double>::epsilon()));
+    const auto speed = norm(sub(state.v, own.velocity));
     for (auto act : {Action::Catch, Action::Swat}) {
       for (size_t j = 0; j < forms.count; ++j) {
         auto form = forms.available[j];
         bool jump = form.skill == Skill::Jump,
              dive_low = form.skill == Skill::Dive;
         double arrive = probability(form.margin, sd);
-        auto &o = option(low ? Family::Loose : Family::Meet, x);
+        auto &o = menu.actions.emplace_back();
+        o.family = low ? Family::Loose : Family::Meet;
+        o.target = x;
+        o.heading = facing;
+        o.effort = effort;
         o.contest = act;
         o.variant = i * 2 + int(act == Action::Swat);
         o.flight = dt;
@@ -214,7 +223,7 @@ void Search::contest() {
             act == Action::Swat || a.body.left_pinned || a.body.right_pinned
                 ? Hold::One
                 : Hold::Two;
-        double speed = norm(sub(state.v, own.velocity));
+
         double cap = two;
         if (dt + secs(self.set_elapsed) < l.c.set_s)
           cap *= l.c.unset_share;

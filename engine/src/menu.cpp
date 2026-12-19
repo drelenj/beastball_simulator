@@ -42,6 +42,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
   menu.failures.clear();
   menu.send.reset();
   menu.hurry = false;
+  menu.spell = {};
   menu.choice = {};
   menu.gaze.clear();
   menu.finish.reset();
@@ -292,6 +293,80 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
               ep(x, elapsed, 0, Side::Other, Phase::Toss));
   o.score.add(Result::Break, survive * (1 - border), end);
   o.score.add(Result::Progress, (1 - hit) * (1 - border), end);
+}
+// The EP lookup already includes continuation after the priced move.
+// For a forecast through the end of possession, resolve the portion
+// still in play at that spot. This does not change EP or the ranking.
+void Search::spell() {
+  auto &o = menu.choice;
+  auto &mass = o.score.mass;
+  auto &out = menu.spell;
+  out = {mass[size_t(Result::Tackle)], mass[size_t(Result::Strip)]};
+  if (o.controlled || self.engaged || o.family == Family::Shot ||
+      o.family == Family::Exchange || o.family == Family::Pass)
+    return;
+  double live = mass[size_t(Result::Progress)] + mass[size_t(Result::Break)];
+  if (!live || (goal[0] - o.target[0]) * self.attack <= 0)
+    return;
+  // Competing continuations: cash out by release or face the first
+  // pursuing opponent. Marginalise over fresh quality draws at the
+  // best available values for each alternative (a stationary proxy).
+  const Option *keep = nullptr, *release = nullptr;
+  for (auto &next : menu.actions) {
+    auto &best = next.family == Family::Pass || next.family == Family::Shot ||
+                         next.family == Family::Exchange
+                     ? release
+                     : keep;
+    if (!best || next.score.value > best->score.value)
+      best = &next;
+  }
+  if (!keep)
+    return;
+  auto width = [&](const Option &q) {
+    return l.c.quality * (1 - skill(a.ratings, q.owner));
+  };
+  if (release)
+    live *= probability(keep->score.value - release->score.value,
+                        quadrature(width(*keep), width(*release)));
+  if (!live)
+    return;
+  const TrackView *first = nullptr;
+  double t = clock;
+  for (auto &d : people) {
+    if (d.own || !d.active)
+      continue;
+    double at = arrival(d.run, o.target);
+    if (at < t) {
+      t = at;
+      first = &d;
+    }
+  }
+  if (!first)
+    return;
+  // Being first to the spot under full drive does not mean the
+  // opponent chooses to pursue. Use the same delivered intent mixture
+  // as defensive help pricing. A mark or zone is not a committed rush.
+  const auto prior = prediction.beliefs.find(first->id);
+  if (prior == prediction.beliefs.end())
+    return;
+  live *= prior->second.weights[size_t(Tactic::Pursue)];
+  // Reuse the contact response, conditioning on acquisition at
+  // the projected spot rather than a second sprint from rest.
+  TrackView pursuer = *first;
+  auto path = horizontal(sub(o.target, first->run.pos));
+  auto dt = std::min(t, secs(timing_self.sense));
+  if (dt > 0)
+    pursuer.run.velocity = scale(
+        axis(path),
+        (travel(first->run, path, t) - travel(first->run, path, t - dt)) / dt);
+  pursuer.run.pos = o.target;
+  pursuer.projected.sd = 0;
+  pursuer.matchup = {};
+  Option response{};
+  response.pose = o.pose;
+  contact_price(response, o.target, t, &pursuer, 0);
+  out[0] += live * response.score.mass[size_t(Result::Tackle)];
+  out[1] += live * response.score.mass[size_t(Result::Strip)];
 }
 void Search::ground() {
   auto pose_time = [&](Pose pose) {
@@ -1193,6 +1268,8 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
     assign_set(o);
   chain(v, f, s.menu, s.timing_self.cadence);
   rank(v, f, s.menu, s.limits, s.timing_self.cadence);
+  if (f.control && !s.menu.actions.empty())
+    s.spell();
   // The announced route or a receiver holding for the pass can prepare
   // the catch without abandoning the chosen lower-body command.
   auto &choice = s.menu.choice;

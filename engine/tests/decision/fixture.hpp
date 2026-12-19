@@ -155,6 +155,7 @@ inline void boundary(const Menu &a, const Menu &b) {
                 << o.score.value << "\n";
       throw std::runtime_error("nan");
     }
+  check(a.spell == b.spell, "D2 carry forecast");
   if (a.send && b.send)
     check(a.send->sender == b.send->sender && a.send->code == b.send->code &&
               a.send->hand == b.send->hand && a.send->key == b.send->key &&

@@ -59,3 +59,30 @@ The columns retain the same order. H identifies a limitation of the implementati
 ### Scope of the oracle
 
 M1 has independent checks of fixed-path palm reach, the discrete speed recurrence, acceleration modes, braking, turning, the reach-step displacement and terminal speed, and three authored load times. Existing T, C, P and D fixtures test the physical and timing contracts for other skills. They do not establish equality with a global optimum for each of the 18 skills. In particular, the target-time search remains finite and the flight, tackle and traffic solutions use local forecasts. M1 in that stronger sense is open. The audit does not count an angle or a law in isolation as a proof of an optimal live sequence.
+
+### M1 scenario coverage
+
+[Motion checks](motor.csv), [isolated optima](forms.csv) and the [four-arm catch experiment](decisions/M1.csv) together cover the 18 rows. The form fixture uses perfect evidence, maximum ratings and the centre of each error distribution. The measured M2 scatter at 1.0 is nonzero. A zero-scatter optimum is a different check from the repeated noisy trials. Each equation is evaluated in the lab without a second call to the motor that produced the measured output.
+
+| Skill | Objective and independent reference in the supplied scene |
+|---|---|
+| Run, cut, brake, turn | Maximum progress from rest in 500 ticks from the geometric sum of the velocity recurrence, then maximum one-tick brake and heading change |
+| Backpedal, shuffle | Same recurrence at the respective reduced ceilings |
+| Lunge | Longest full step plus integrated decelerating translation, residual speed and both sides |
+| Jump | Maximum apex by remaining vertical energy after launch |
+| Dive | Farthest horizontal launch towards a distant ball at the allowed fraction of leap speed |
+| Catch | Smallest joint reach and slew shortfall along the recorded shoulders for the two-palm task |
+| Swat, tip | Maximum reversal for a head-on ball from two-mass impact with the given restitution |
+| Throw, shot | Maximum legal overhead arm speed along the requested ray from rest, with zero cross-track error |
+| Pose | Earliest legal re-load from each of three start poses |
+| Tackle | Maximum reach to a shoulder-height point on the arm sphere |
+| Strip | Zero placement error at a lower carrying-arm point on that sphere |
+| Block and hand fight | Block and shed at each of the two heights |
+| Evasion | Highest retained entry speed for each of the five choices at full technique |
+| Escape | Maximum balanced drive at rest equals the lesser of traction and rated force |
+| Controlled descent | Unopposed downward acceleration when held, no voluntary fall without a hold |
+| Archer | Earliest allowed draw and settled aim for a selected target at full strength and bow precision |
+| Gaze and torso | Maximum one-tick angular displacements |
+| Signal | Earliest reception of a spoken message within guaranteed range |
+
+Only the objective stated for each fixture was tested. These are representative optima and physical bounds. For example, the chest contact probe establishes reach of the selected point, while choosing the best interception path or grip in a crowd is outside that proof. No omniscient target enters the live decision layer.

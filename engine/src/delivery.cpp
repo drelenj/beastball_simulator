@@ -1114,6 +1114,39 @@ void Search::passes() {
     return;
   pool.partner_best = -std::numeric_limits<double>::infinity();
   auto radius = l.pitch.goal_radius;
+  // No delivered track is not evidence of an undefended goal. Integrate
+  // an available, publicly named unseen Keeper in shot pricing only.
+  // Moment-match a uniform prior over the mouth to the ordinary lane law.
+  // Never insert a sighting, mark, cue or gaze target in the athlete view.
+  const auto observed = people.size();
+  for (const auto &status : v.public_state.personnel) {
+    if (status.team == v.team || status.role != "Keeper" || !status.on_field ||
+        status.frozen || status.excluded ||
+        std::any_of(people.begin(), people.end(),
+                    [&](auto &person) { return person.id == status.id; }))
+      continue;
+    auto it = v.others.find(status.id);
+    if (it == v.others.end())
+      continue;
+    const auto &profile = it->second;
+    TrackView prior{};
+    prior.id = status.id;
+    prior.active = prior.keeper = true;
+    prism::Motion anchor{};
+    anchor.position = goal;
+    prior.run = racer(anchor, profile);
+    prior.build = profile.build;
+    if (prior.build[0] <= 0)
+      prior.build = {l.c.avg_height, l.c.avg_reach, l.c.avg_mass};
+    prior.catching = profile.traits[size_t(Ability::Catch)].mean;
+    prior.jump = std::max(0., profile.traits[size_t(Ability::Leap)].mean);
+    prior.reach = prior.build[1] - l.c.shoulder * prior.build[0];
+    prior.variance = prior.projected.sd = radius / std::sqrt(3.);
+    prior.projected.pos = goal;
+    people.push_back(prior);
+    pool.packs.clear();
+    pool.prepared = false;
+  }
   for (int i = 0; i < int(l.c.aperture_cols); i++) {
     double y = radius * ((2 * i + 1) / l.c.aperture_cols - 1);
     auto h = std::sqrt(square(radius) - square(y));
@@ -1123,6 +1156,12 @@ void Search::passes() {
       for (bool late : {false, true})
         throws(nullptr, {goal[0], goal[1] + y, z}, key += stride, late);
     }
+  }
+  if (people.size() != observed) {
+    people.resize(observed);
+    pool.prepared = false;
+    pool.approaches.clear();
+    pool.packs.clear();
   }
 }
 } // namespace cx::decision

@@ -190,6 +190,7 @@ struct Workspace {
     Vec velocity;
   };
   std::vector<PathPrice> moving;
+  std::vector<std::pair<Option *, const Option *>> equivalent;
   std::vector<Look> points;
   std::vector<Id> symbols;
   std::vector<Impact> hits;
@@ -206,6 +207,7 @@ struct Workspace {
                           size_t(l.c.aperture_cols * l.c.aperture_rows)) *
                          2 * size_t(l.c.fan_count) * 2);
     moving.reserve(menu.actions.capacity());
+    equivalent.reserve(menu.actions.capacity());
     menu.signals.reserve(n * 3);
     menu.failures.reserve(menu.actions.capacity());
     times.resize(n * 2);
@@ -246,6 +248,7 @@ struct Search {
   const TrackView *nearest(Vec, bool teammate = false) const;
   void fail(const Id &, Arc, const char *);
   void price_paths();
+  void spell();
   void ground();
   void support();
   void signals();

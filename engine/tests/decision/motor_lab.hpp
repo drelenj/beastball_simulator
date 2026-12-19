@@ -1,7 +1,9 @@
 #pragma once
+#include "optima.hpp"
 // Included after the synthetic delivered-evidence Scene fixture.
 namespace labs6 {
 void motor_lab(Match &m, const League &l, const Path &out) {
+  optima(m,l,out);
   using contact::tests::near;
   CSV motor(out / "motor.csv", "case,actual,oracle");
   auto verify = [&](Id label, double actual, double expected) {
@@ -13,6 +15,26 @@ void motor_lab(Match &m, const League &l, const Path &out) {
   auto &b = a.body;
   Limits k(a.ratings, l.p);
   Cycle streams(789);
+  // Missing a visual track cannot turn a publicly defended goal into
+  // an empty one. The prior has no effect on the delivered view.
+  {
+    Scene shot(m, l);
+    shot.a.body.position = {75, 50, 0};
+    shot.track("B:11", {99, 50, 0});
+    shot.pub.personnel.back().role = "Keeper";
+    shot.mem.tracks.clear();
+    for (bool available : {true, false}) {
+      shot.pub.personnel.back().on_field = available;
+      auto options = shot.pick(25);
+      bool save = false;
+      check(number(options, Family::Shot) > 0, "D2 shot geometry");
+      for (const auto &o : options.actions)
+        if (o.family == Family::Shot)
+          save |= o.score.mass[size_t(Result::Save)] > 0;
+      verify("D2_unsighted", save, available);
+      check(shot.mem.tracks.empty(), "D2 prior is not a sighting");
+    }
+  }
   // Linear full-drive optimum, using the closed form of the discrete
   // speed recurrence. Back and shuffle use the same force law.
   for (auto mode : {Mode::Forward, Mode::Back, Mode::Shuffle}) {
@@ -27,8 +49,9 @@ void motor_lab(Match &m, const League &l, const Path &out) {
                           : mode == Mode::Back  ? k.back
                                                 : k.shuffle);
     double remainder = 1;
-    for (int tick=0;tick<500;++tick)remainder*=1-k.drive*k.dt/cap;
-    double best = cap*(1-remainder);
+    for (int tick = 0; tick < 500; ++tick)
+      remainder *= 1 - k.drive * k.dt / cap;
+    double best = cap * (1 - remainder);
     verify(mode == Mode::Forward ? "M1_sprint"
            : mode == Mode::Back  ? "M1_back"
                                  : "M1_shuffle",

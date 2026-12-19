@@ -132,6 +132,7 @@ struct Message {
   }
 };
 struct Menu {
+  std::array<double,2> spell{}; // tackle and strip through the carry
   std::vector<Option> actions, signals;
   std::vector<Rejection> failures;
   size_t trials{}, refined{}, bounded{}, unsearched{};

@@ -85,6 +85,8 @@ void Search::price_paths() {
       (law.step_base + law.step_balance * skill(a.ratings, Rating::Balance));
   auto &moving = pool.moving;
   moving.clear();
+  auto &same = pool.equivalent;
+  same.clear();
   // A catch and swat at the same meeting, for example, share a path.
   // Block, rip, swim and refit may differ in strike height. Only the
   // horizontal run and the intended opponent enter this path price.
@@ -100,8 +102,22 @@ void Search::price_paths() {
   };
   for (auto &o : menu.actions)
     if (o.effort > 0 || o.dive) {
-      if (!moving.empty() && duplicate(*moving.back().action, o))
+      // Catch and swat visit all forms at a given epoch in two
+      // consecutive runs. Reuse the path even across intervening forms.
+      const Option *source = nullptr;
+      auto limit =
+          o.contest == Action::Leave ? size_t(1) : size_t(Skill::Dive) + 1;
+      for (size_t i = 0; i < std::min(limit, moving.size()); ++i) {
+        auto *previous = moving[moving.size() - i - 1].action;
+        if (duplicate(*previous, o)) {
+          source = previous;
+          break;
+        }
+      }
+      if (source) {
+        same.emplace_back(&o, source);
         continue;
+      }
       auto dir = direction(o.heading, 0);
       auto way = travel(own, dir, h, o.effort);
       if ((o.lunge || o.jump) && o.takeoff < h) {
@@ -278,17 +294,14 @@ void Search::price_paths() {
            probability(lost / omega - reach, sd));
     }
   }
-  const Option *last = nullptr;
+  for (auto &[o, source] : same) {
+    o->foul_cost = source->foul_cost;
+    o->fall_cost = source->fall_cost;
+    o->collision_cost = source->collision_cost;
+  }
   for (auto &o : menu.actions)
-    if (o.effort > 0 || o.dive) {
-      if (last && duplicate(*last, o)) {
-        o.foul_cost = last->foul_cost;
-        o.fall_cost = last->fall_cost;
-        o.collision_cost = last->collision_cost;
-      }
-      last = &o;
+    if (o.effort > 0 || o.dive)
       o.score.value -= o.collision_cost;
-    }
 }
 Command steer(const AthleteView &v, const League &l, const Option &o,
               Command c) {
