@@ -8,8 +8,8 @@ root=$(cd "$root" && pwd)
 export CXX=${CXX:-g++}
 for mode in generate use
 do
-  flags="-march=native -fno-math-errno -fno-semantic-interposition -fprofile-$mode=$root/profiles"
-  cmake -S engine -B "$root/obj" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$flags"
+  flags="-march=native -fno-plt -mprefer-vector-width=512 -fno-math-errno -fno-semantic-interposition -fprofile-$mode=$root/profiles"
+  cmake -S engine -B "$root/obj" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DCMAKE_CXX_FLAGS="$flags"
   cmake --build "$root/obj" --target cx_decide --parallel 1
   play(){
     CX_FAST_ONLY=1 taskset -c "${CPU:-2}" "$root/obj/cx_decide" \

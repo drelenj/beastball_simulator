@@ -3,7 +3,7 @@
 1. I tested hand placement before changing how athletes read the ball. With perfect information and full technique, the original motor got both palms inside the window on 1,154 of 1,178 reachable P1 paths and four of four reachable live paths.
 2. Athletes can now combine sightings, correct a movement between decisions, plant for a reaching step, carry one follow-up and resume one interrupted plan. In the final P1 grid 89 of 4,704 passes were secured. In D10 none of six was secured.
 3. There was one reachable D10 pass on the actual paths. The motor checks cover specific scenes for every skill. The best possible path in a changing crowd remains unproven.
-4. The isolated profile-guided replay took 61.80 µs per nearby attacker decision against a 60 µs limit. Far groups are reported separately. The live catch sample is too small to establish reliability.
+4. The local cost limits passed with profile-guided and link-time optimization. Release alone missed the nearby attack and Keeper limits. The live catch sample is too small to establish reliability.
 5. I recommend that Claude review the motion proofs, the new forecast assumptions and the failed or sparse cases before DreLen decides acceptance.
 
 # CX-6G checkpoint
@@ -27,7 +27,7 @@ Base `0896b4bf` on `codex/cx-6f`. Work branch `codex/cx-6g`. Python simulation, 
 | D2 | Hidden-truth twin checks passed. The comparison includes the separate whole-spell forecast. [Choice log](cx/decisions/values.csv) and [paired search](cx/decisions/comparison.csv). |
 | D3 | catch PASS, intercept PASS, drop PASS, boundary PASS, goal PASS, tackle PASS, strip PASS. See the [marginals](cx/decisions/marginal.csv) and [probability bins](cx/decisions/bins.csv). |
 | D10, longer possessions | All 42 plays ended, including four Drive Clock endings. All 16 longer fixtures ended. |
-| Cost | Nearby attack missed by 1.80 µs. Nearby defenders, Keepers and Archers passed. Far groups reported. Carrier cost deferred by the lead. Full 42-play compiler-profiled replay on one logical CPU with no concurrent build. Release and concurrent costs retained. |
+| Cost | Nearby attackers, nearby defenders, Keepers and Archers passed in the optimized build. Far groups reported. Carrier cost deferred by the lead. Full 42-play compiler-profiled replay on one logical CPU with no concurrent build. Release and concurrent costs retained. |
 | Linux, Windows and sanitizers | The CX foundation workflow runs on push. See the run for this checkpoint for host and sanitizer verdicts. |
 
 ## Catch controls and flight error
@@ -125,14 +125,16 @@ Carry forecasts were compared with events lasting beyond the first manoeuvre. On
 
 |group|decisions|median_us|p90_us|
 |---|---|---|---|
-|carrier|207|6349.7040|12255.2180|
-|near|9712|61.8015|94.1590|
-|far|6896|57.6805|90.7350|
-|keeper|2837|56.7540|83.3730|
-|archer|2775|23.9550|32.5180|
-|carrier_search|120|10656.3960|13351.5830|
-|defender_near|10918|49.1930|144.7940|
-|defender_far|5924|43.8100|84.8360|
+|carrier|207|6693.7310|12399.9830|
+|near|9712|57.9910|86.1580|
+|far|6896|53.7540|83.9040|
+|keeper|2837|54.8910|81.6610|
+|archer|2775|23.6450|32.5880|
+|carrier_search|120|11015.3145|12824.4170|
+|defender_near|10918|45.6175|137.5830|
+|defender_far|5924|40.9755|83.0930|
+
+Run `CPU=2 engine/tests/decision/bench_prism0.sh build-pgo` from the repository root with GCC on Linux. The local CPU was an AMD EPYC 9V74. The [Release](cx/decisions/cx6g/cost_release.csv) replay took 74.31 µs for nearby attackers and 69.64 µs for Keepers. [Profile guidance alone](cx/decisions/cx6g/cost_pgo.csv) took 61.80 and 56.75 µs. The table above also uses link-time optimization, direct external calls and the native vector build. The timed run includes all 42 plays, including the two compiler training scenes, 3 and 27. The play ledger and predictions matched Release byte for byte. The hard medians are 60 µs for near and Keeper, 50 µs for Archer. The smaller aims and the far groups remain reported.
 
 The fast search and stepped reference selected the same action in 73,435 of 73,453 paired choices with no missing choices. Median and p99 regret were zero, and the maximum was 1.46 × 10⁻¹⁶ EP rounded up. All 146 paired carrier choices agreed. The independent hidden-truth comparison covered 143,402 menus and 5,789,963 actions.
 
