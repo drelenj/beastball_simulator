@@ -30,7 +30,7 @@ Pocket Pocket::approach(const Handling &h, const Athlete &a, const Attempt &q,
   for (int i = 0; i < 2; i++) {
     if (!(i ? mask.right : mask.left))
       continue;
-    Vec d = sub(ball.position, scale(add(arms[i].wrist, arms[i].tip), .5));
+    Vec d = sub(ball.position, scale(add(arms[i].wrist, arms[i].tip), 1. / 2));
     Vec v = sub(ball.velocity, arms[i].velocity);
     double speed = dot(v, v), b = dot(d, v), c = dot(d, d) - window * window;
     if (!speed) {

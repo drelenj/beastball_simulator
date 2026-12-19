@@ -86,11 +86,16 @@ void Search::price_paths() {
   auto &moving = pool.moving;
   moving.clear();
   // A catch and swat at the same meeting, for example, share a path.
-  auto duplicate = [](const Option &x, const Option &y) {
+  // Block, rip, swim and refit may differ in strike height. Only the
+  // horizontal run and the intended opponent enter this path price.
+  // Their individual strike-height foul scores are already in the menu.
+  auto duplicate = [h](const Option &x, const Option &y) {
     return x.heading == y.heading && x.effort == y.effort &&
-           x.family == y.family && x.move == y.move && x.target == y.target &&
+           x.family == y.family && x.move == y.move &&
+           (x.target == y.target || (x.family == Family::Block && !x.dive)) &&
            x.partner == y.partner && x.dive == y.dive &&
-           (!x.dive || x.takeoff == y.takeoff);
+           (!x.dive || x.takeoff == y.takeoff ||
+            (x.takeoff >= h && y.takeoff >= h));
   };
   for (auto &o : menu.actions)
     if (o.effort > 0 || o.dive) {
