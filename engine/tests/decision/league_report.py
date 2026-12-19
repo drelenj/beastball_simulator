@@ -67,5 +67,63 @@ def live(root, out):
             print(r)
 
 
+def breakdown(root, out):
+    choices = rows(out, "commit")
+    by_spell = []
+    last = {}
+    for x in rows(out, "spells"):
+        s = x["seed"]
+        start = last.get(s, -1)
+        stop = int(x["ms"])
+        decisions = [
+            d for d in choices if d["seed"] == s and start < int(d["ms"]) <= stop
+        ]
+        picked = [d for d in decisions if int(d["finish"])]
+        by_spell.append(
+            dict(
+                **x,
+                after_previous_ms=start,
+                options=len(decisions),
+                selected=len(picked),
+                strip_choices=sum(int(d["strip"]) for d in picked),
+                closest_selected=min(
+                    (float(d["distance"]) for d in picked), default=""
+                ),
+                mean_finish_delta=(
+                    mean(
+                        float(d["finish_EP"]) - float(d["selected_EP"])
+                        for d in decisions
+                    )
+                    if decisions
+                    else ""
+                ),
+            )
+        )
+        last[s] = stop
+    save(out, "spells_by_end", by_spell)
+    save(
+        out,
+        "groundings",
+        [
+            r
+            for i in range(10)
+            for r in rows(root / f"r{i}", "grounds")
+            if int(r["carrier"])
+        ],
+    )
+    key = lambda x: (x["seed"], x["ms"], x["id"])
+    choices = {key(x): x for x in rows(out, "dive_options")}
+    save(
+        out,
+        "dive_check",
+        [
+            dict(**x, run=choices[key(x)]["run"], lunge=choices[key(x)]["lunge"])
+            for x in rows(out, "dives")
+        ],
+    )
+
+
 if __name__ == "__main__":
-    live(*map(Path, sys.argv[1:]))
+    root, out = map(Path, sys.argv[1:])
+    live(root, out)
+    breakdown(root, out)
