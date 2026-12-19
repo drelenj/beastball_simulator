@@ -116,22 +116,23 @@ void motor_lab(Match &m, const League &l, const Path &out) {
           b.position, Vec{std::sqrt(len * len - square(chest - shoulder[2])),
                           shoulder[1], 0});
       auto target = contact::anatomy(victim, l.law);
-      contact::Player actor{striker};
-      Motor stroke;
-      stroke.action.family =
-          key == Rating::Blocking ? Family::Block : Family::Finish;
-      stroke.action.height = chest;
-      stroke.action.target = victim.position;
-      stroke.action.target[2] = chest;
+      // Independent endpoint trials. At fixed shoulders, the linear
+      // slew integrated for a full diameter reaches exactly the same
+      // endpoint as stepping. M1 verifies that stepping separately.
+      auto aim = victim.position;
+      aim[2] = chest;
+      auto duration = 2 * len / l.c.palm_speed;
       for (int i = 0; i < n; i++) {
         auto e = execution_error(r, sd);
         sum += e[2];
         sum2 += e[2] * e[2];
         if (key == Rating::Catching)
           continue;
-        stroke.strike = e;
-        stroke.execute(actor, 0, l, k);
-        auto rig = contact::anatomy(actor.a.body, l.law);
+        auto body = striker.body;
+        Palms active;
+        active.error = {e, e};
+        Handling{l.p}.place(body, active, aim, true, duration, l.c.palm_speed);
+        auto rig = contact::anatomy(body, l.law);
         bool hit = false;
         for (auto &part : rig)
           if (part.part == Part::RHand || part.part == Part::RArm)

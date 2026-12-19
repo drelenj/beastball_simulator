@@ -20,6 +20,7 @@ void operator delete(void *p) noexcept { std::free(p); }
 void operator delete(void *p, size_t) noexcept { std::free(p); }
 #endif
 namespace labs6 {
+void fixation_lab(Match &, const League &, const Path &, bool);
 void motor_lab(Match &, const League &, const Path &);
 void audit(Match &, const League &, const Path &);
 void passing_lab(const Match &, const League &, const Path &);
@@ -42,8 +43,9 @@ struct Stats {
             "seed,line,snap40,mirror,call,ms,end,x,y,decisions,passes,shots,"
             "handoffs,blocks,signals,arrows,hits,inert,veto,contacts,flagrant"),
         events(path / "predictions.csv", "seed,ms,type,p,actual"),
-        heads(path / "heads.csv", "seed,ms,actor,target,team,possession,source,"
-                                  "destination,impulse_Ns,verdict"),
+        heads(path / "heads.csv",
+              "seed,ms,actor,target,team,possession,source,"
+              "destination,impulse_Ns,head_delta_v,verdict"),
         actions(path / "roles.csv", "seed,ms,actor,choice,partner,signal") {}
   void record(int seed, Tick time, const Option &o, Result result) {
     auto event = [&](Id key, Result label) {
@@ -91,6 +93,7 @@ struct Stats {
   }
 };
 struct Brain : Motor {
+  Id movement;
   DiveLog::Price price;
   bool diving{}, interrupted{};
   Facts f;
@@ -489,6 +492,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &b = brains[i];
       auto &p = arena.players[i];
       auto &a = p.a;
+      b.movement = p.d.remaining ? "cut" : "run";
       if (p.d.remaining)
         contact::advance_move(l.law, p, b.k);
       if (time < a.body.thaw || p.d.grounded)
@@ -496,9 +500,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       {
         auto twin = static_cast<const Motor &>(b);
         b.track(core.view(m, m.roster[i]), l, time, &b.main.predictor.flight);
+        if (b.command.direction != twin.command.direction || b.aim != twin.aim)
+          b.movement = "servo";
         twin.track(core.view(hidden, m.roster[i]), l, time,
                    &b.twin.predictor.flight);
-        check(b.aim == twin.aim &&
+        check(b.aim == twin.aim && b.strike_clear == twin.strike_clear &&
+                  b.guard_reach == twin.guard_reach &&
+                  b.launch == twin.launch && b.meeting == twin.meeting &&
+                  b.incoming_path == twin.incoming_path &&
                   b.command.direction == twin.command.direction &&
                   b.action.target == twin.action.target &&
                   b.command.gaze == twin.command.gaze,
@@ -520,12 +529,22 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         auto cmd = b.command;
         if (l.avoidance) {
           cmd = steer(core.view(m, m.roster[i]), l, b.action, cmd);
+          if (cmd.direction != b.command.direction ||
+              cmd.drive != b.command.drive)
+            b.movement = "avoidance";
           auto hidden_cmd =
               steer(core.view(hidden, m.roster[i]), l, b.action, b.command);
           check(cmd.direction == hidden_cmd.direction &&
                     cmd.drive == hidden_cmd.drive,
                 "D2 steering");
         }
+        if (b.movement == "run" && cmd.direction != a.body.travel.angle &&
+            norm(a.body.velocity) > 0)
+          b.movement = "cut";
+        if (b.planted >= 0)
+          b.movement = "lunge";
+        if (a.body.diving && !p.d.falling)
+          b.movement = "dive";
         b.stride(p, time, l, b.k, cmd);
       }
       b.place(a.body, time, l);
@@ -689,7 +708,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           seed, time / ms, e.actor, e.target, i / 13 == j / 13, int(e.source),
           posture[j], int(o.family), o.partner, seen,
           seen ? (v.clocks.now - it->second.captured) / ms : -1, radar,
-          e.initiated, e.verdict == contact::Finding::Flagrant, e.impulse);
+          e.initiated, e.verdict == contact::Finding::Flagrant, e.impulse,
+          e.head_delta_v, brains[i].movement, posture[i]);
     }
     watch.frame(arena, time);
     if (!before.empty() && ball.holder.empty()) {
@@ -876,7 +896,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           flags += e.verdict == contact::Finding::Flagrant;
           s.heads.row(seed, e.time / ms, e.actor, e.target, e.team,
                       e.possession, int(e.source), int(e.destination),
-                      e.impulse, int(e.verdict));
+                      e.impulse, e.head_delta_v, int(e.verdict));
         }
       for (auto &arr : active)
         ++m.situation.budget[arr.side].arrows;
@@ -916,6 +936,12 @@ int main(int argc, char **argv) {
                                   "lab,seed,instant,actor,actions,same,missing,"
                                   "gap,exact,fast,n_ref,n_fast,trials");
   }
+  if (argc >= 5 && Id(argv[4]) == "solve") {
+    fixation_lab(m, league, out, true);
+    return 0;
+  }
+  if (argc < 5 || Id(argv[4]) == "test")
+    fixation_lab(m, league, out, false);
   if (argc >= 5 && Id(argv[4]) == "motor") {
     motor_lab(m, league, out);
     return 0;

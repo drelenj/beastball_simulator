@@ -1,0 +1,17 @@
+sample,scenario,plays,kind,metric,strictly_above,incidents,rate,raw,zero,raw_rate,limit
+CX-6G,D10,42,flagrant,impulse_Ns,1176.7705501219145,0,0.0,112,32,2.6666666666666665,0.01
+CX-6G,D10,42,flagrant,head_delta_v,73.54815938261966,0,0.0,112,32,2.6666666666666665,0.01
+CX-6G,D10,42,team,impulse_Ns,1143.481623779583,0,0.0,309,65,7.357142857142857,0.02
+CX-6G,D10,42,team,head_delta_v,71.46760148622394,0,0.0,309,65,7.357142857142857,0.02
+CX-6G,long,40,flagrant,impulse_Ns,all,0,0.0,0,0,0.0,0.01
+CX-6G,long,40,flagrant,head_delta_v,all,0,0.0,0,0,0.0,0.01
+CX-6G,long,40,team,impulse_Ns,all,0,0.0,0,0,0.0,0.02
+CX-6G,long,40,team,head_delta_v,all,0,0.0,0,0,0.0,0.02
+CX-6H,D10,42,flagrant,impulse_Ns,797.0349077328735,0,0.0,7,4,0.16666666666666666,0.01
+CX-6H,D10,42,flagrant,head_delta_v,49.814681733304596,0,0.0,7,4,0.16666666666666666,0.01
+CX-6H,D10,42,team,impulse_Ns,744.3670625376508,0,0.0,35,5,0.8333333333333334,0.02
+CX-6H,D10,42,team,head_delta_v,46.522941408603174,0,0.0,35,5,0.8333333333333334,0.02
+CX-6H,long,40,flagrant,impulse_Ns,all,0,0.0,0,0,0.0,0.01
+CX-6H,long,40,flagrant,head_delta_v,all,0,0.0,0,0,0.0,0.01
+CX-6H,long,40,team,impulse_Ns,all,0,0.0,0,0,0.0,0.02
+CX-6H,long,40,team,head_delta_v,all,0,0.0,0,0,0.0,0.02

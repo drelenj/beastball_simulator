@@ -49,7 +49,14 @@ inline void optima(Match &m, const League &l, const Path &out) {
       Vec end = add(base, {std::sqrt(length * length - z * z), 0, z});
       u.action.target = add(b.position, end);
       u.action.height = u.action.target[2];
-      u.execute(striker, 0, l, k);
+      // Full extension is an endpoint. Test every actuator step on
+      // the way from rest, allowing at most a diameter of travel.
+      auto ticks = std::ceil(2 * length / (l.c.palm_speed * l.law.dt));
+      for (int t = 0; t <= ticks; ++t) {
+        u.execute(striker, t * ms, l, k);
+        check(norm(b.parts[size_t(Part::RHand)].velocity) <=
+                  l.c.palm_speed + 1e-8, "M1 strike slew");
+      }
       verify(family == Family::Block  ? "block"
              : family == Family::Shed ? "shed"
              : low                    ? "strip"

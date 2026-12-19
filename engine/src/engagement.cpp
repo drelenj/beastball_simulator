@@ -161,6 +161,8 @@ void Arena::head(size_t i, size_t j, size_t x, size_t y, const Touch &t,
           "head contact", "8.3a");
   events.back().initiated = foul;
   events.back().impulse = impulse;
+  events.back().head_delta_v =
+      impulse / (law.head_fraction * players[j].a.body.mass);
 }
 void Arena::lose(size_t i, size_t j, const Touch &t, double force, Tick now) {
   auto &b = players[j];

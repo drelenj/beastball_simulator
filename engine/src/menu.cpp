@@ -1122,6 +1122,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                (limits.gaze * league.c.drive_s);
   // Both directions use the same cone separation. Traverse upper triangle
   // so that every row still adds contributions in original track order.
+  const auto fix = deg * p["fix_deg"], gain = p["k_fix"];
   for (size_t i = 0; i < points.size(); ++i) {
     auto &x = points[i];
     x.value += x.worth;
@@ -1131,7 +1132,10 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       if (delta > std::numbers::pi)
         delta = 2 * std::numbers::pi - delta;
       if (delta <= cone) {
+        // Peripheral sight does not earn a fixation's precision.
         double d = 1 + league.c.edge * square(delta / cone);
+        if (delta > fix)
+          d /= gain;
         x.value += y.worth / d;
         y.value += x.worth / d;
       }
@@ -1257,8 +1261,11 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   auto assign_set = [&](Option &o) {
     if (o.contest == Action::Leave)
       return;
+    // The chosen epoch may be a second chance AFTER the first
+    // pass through reach. A catch can prepare from commitment.
+    // The running cost starts as soon as the hands are ready.
     o.set_delay =
-        o.meaning == Meaning::Pass
+        o.contest == Action::Catch
             ? 0
             : std::max<Tick>(
                   0, std::llround((o.flight - league.c.set_s) * second) -
@@ -1316,6 +1323,8 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   attention = m.gaze;
   last_body = -1;
   auto &athlete = player.a;
+  if (!continuing)
+    incoming_path = {};
   if (m.choice.contest != Action::Leave && !continuing) {
     auto &random = streams.stream("motor.palms", athlete.id);
     for (auto &e : palms.error)

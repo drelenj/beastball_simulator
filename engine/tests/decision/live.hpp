@@ -154,7 +154,8 @@ struct Live {
              "margin,jump,dive,prone"),
         strikes(p / "strike_context.csv",
                 "seed,ms,actor,target,team,source,state,intent,partner,seen,"
-                "age_ms,radar_near,initiated,flagrant,impulse_Ns"),
+                "age_ms,radar_near,initiated,flagrant,impulse_Ns,head_delta_v,"
+                "movement,striker_state"),
         menus(p / "launches.csv",
               "seed,release,kind,arc,tx,ty,tz,flight_s,hard_p,hard_ep,lob_p,"
               "lob_ep,pass_signal_ms") {}

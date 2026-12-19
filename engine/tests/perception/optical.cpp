@@ -136,7 +136,9 @@ void optical(Match m, const Path &out) {
     Camera c(a, p);
     for (double distance : {5., 10., 20., 40., 60., 80.})
       for (double off : {0., .5, .9}) {
-        double angle = off * c.half, edge = 1 + 2 * off * off;
+        double angle = off * c.half,
+               edge = (1 + 2 * off * off) *
+                      (angle <= p["fix_deg"] * deg ? p["k_fix"] : 1);
         auto aim = add(c.eye, scale(direction(angle, 0), distance));
         Stats bearing, range, gap;
         std::string bytes;
@@ -217,9 +219,11 @@ void optical(Match m, const Path &out) {
         Camera c(a, p);
         Stats x, y, rx, ry, dx, dy;
         for (int i = 0; i < 2000; i++) {
-          auto estimate =
-              sample(c, shot.p, shot.v,
-                     1 + 2 * std::pow(c.angle(shot.p) / c.half, 2), p, r);
+          auto estimate = sample(
+              c, shot.p, shot.v,
+              (1 + 2 * std::pow(c.angle(shot.p) / c.half, 2)) *
+                  (c.angle(shot.p) <= p["fix_deg"] * deg ? p["k_fix"] : 1),
+              p, r);
           auto q = estimate.position;
           q[2] = std::max(q[2], law.material.diameter / 2);
           auto expected = law.ground({q, estimate.velocity}).before.p;

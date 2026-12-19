@@ -1,0 +1,13 @@
+sample,seed,start_ms,end_ms,a,b,teammates,initiators,flagrant,ms,actor,target,team,source,state,intent,partner,seen,age_ms,radar_near,initiated,impulse_Ns,head_delta_v,movement,striker_state,intent_name,peak_impulse_Ns,peak_head_delta_v,evidence
+CX-6G,37,0,484,14,24,1,3,0,0,B:01,B:11,1,0,standing,11,,1,111,0,1,0,0,run,standing,Chase,12.706764399979237,0.7941727749987023,tracked
+CX-6G,38,0,1778,14,24,1,3,0,0,B:01,B:11,1,0,standing,15,,1,87,0,1,0,0,run,standing,Contain,24.096232101925818,1.5060145063703636,tracked
+CX-6G,39,0,514,14,24,1,3,0,0,B:01,B:11,1,0,standing,11,,1,91,0,1,0,0,run,standing,Chase,4.860121203765042,0.3037575752353151,tracked
+CX-6G,40,0,420,14,24,1,3,0,0,B:01,B:11,1,0,standing,15,,1,113,0,1,0,0,avoidance,standing,Contain,7.025822561827853,0.43911391011424084,tracked
+CX-6G,41,0,533,14,24,1,3,0,0,B:01,B:11,1,0,standing,11,,1,98,0,1,0,0,run,standing,Chase,13.593783585479398,0.8496114740924624,tracked
+CX-6G,42,0,447,14,24,1,3,0,0,B:01,B:11,1,0,standing,15,,1,117,0,1,0,0,avoidance,standing,Contain,14.714277134237124,0.9196423208898202,tracked
+CX-6H,37,0,88,14,24,1,3,0,0,B:01,B:11,1,0,standing,11,,1,111,0,1,0,0,run,standing,Chase,26.481333756238044,1.6550833597648777,tracked
+CX-6H,38,0,102,14,24,1,3,0,0,B:01,B:11,1,0,standing,15,,1,87,0,1,0,0,avoidance,standing,Contain,387.3863717255533,24.211648232847082,tracked
+CX-6H,39,0,88,14,24,1,3,0,0,B:01,B:11,1,0,standing,11,,1,91,0,1,0,0,run,standing,Chase,25.010038065627032,1.5631273791016895,tracked
+CX-6H,40,0,88,14,24,1,3,0,0,B:01,B:11,1,0,standing,15,,1,113,0,1,0,0,run,standing,Contain,25.0588504188072,1.56617815117545,tracked
+CX-6H,41,0,102,14,24,1,3,0,0,B:01,B:11,1,0,standing,11,,1,98,0,1,0,0,avoidance,standing,Chase,388.0022533027292,24.250140831420573,tracked
+CX-6H,42,0,88,14,24,1,3,0,0,B:01,B:11,1,0,standing,15,,1,117,0,1,0,0,avoidance,standing,Contain,24.143209021968154,1.5089505638730096,tracked

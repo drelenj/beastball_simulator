@@ -8,7 +8,7 @@ void drives(Match base, const League &l, const Path &out) {
               "seed,play,start_x,tackles_before,ms,metres,action,tackle,strip,"
               "change,arrows,freezes,arrows_left,points_left,end");
   CSV head(out / "drive_heads.csv",
-           "seed,play,ms,actor,target,state,impulse_Ns");
+           "seed,play,ms,actor,target,state,impulse_Ns,head_delta_v");
   lab_id = "drives";
   for (int seed = 1; seed <= 16; seed++) {
     auto m = match(base, 220, 200);
@@ -135,7 +135,8 @@ void drives(Match base, const League &l, const Path &out) {
           for (auto &v : ar.players)
             if (v.a.id == e.target) {
               head.row(seed, play, t / ms, e.actor, e.target,
-                       state.at(&v - ar.players.data()), e.impulse);
+                       state.at(&v - ar.players.data()), e.impulse,
+                       e.head_delta_v);
             }
         }
         bool lost = ar.ball.holder.empty(), down = ar.players[1].d.grounded;

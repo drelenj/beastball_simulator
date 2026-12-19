@@ -500,10 +500,35 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     // Close the loop on a point command. A held acceleration would
     // drive straight through the target between successive decisions.
     auto dx = horizontal(sub(action.target, b.position));
+    if (action.contest == Action::Catch && action.family == Family::Meet &&
+        !action.dive) {
+      // The foot target is behind the palms, not directly below them.
+      auto arm = b.parts[size_t(Part::LArm)].from;
+      double r = (b.standing_reach - arm[2]) * (1 - league.c.hand_share / 2);
+      double depth = std::sqrt(
+          std::max(0., square(r) - square(arm[1]) -
+                           square(action.target[2] - b.position[2] - arm[2])));
+      auto inbound = horizontal(incoming_path);
+      if (norm(inbound) > 0) {
+        // Keep lateral alignment without stepping through the hands.
+        auto closing = axis(inbound);
+        auto behind = dot(dx, closing);
+        dx = add(dx, scale(closing, depth / 2));
+        if (behind < 0 && behind >= -depth)
+          dx = sub(dx, scale(closing, dot(dx, closing)));
+      } else if (norm(dx) <= depth)
+        dx = {};
+    }
     double remaining = norm(dx);
     double speed = norm(horizontal(b.velocity));
     command.direction = remaining ? bearing(dx) : b.travel.angle;
     command.torso = command.direction;
+    if (action.contest == Action::Catch) {
+      if (norm(horizontal(incoming_path)) > 0)
+        command.torso = bearing(scale(incoming_path, -1));
+      else if (action.meaning == Meaning::Pass)
+        command.torso = command.gaze;
+    }
     auto stop = limits.brake ? square(speed) / (2 * limits.brake) : 0;
     const double buffer = b.height * league.p["foot_length"];
     const double outward = std::max(0., std::abs(b.velocity[0]));
@@ -530,39 +555,37 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     if (action.drag && distance(b.position, action.target) <= b.arm_span / 2)
       command.drive = -1;
   }
-  // The local arm chain is straight at rest. Rotate it to the selected
-  // wrap or strike height, keeping both segment lengths invariant.
-  bool extend = (action.family == Family::Finish && now >= engage) ||
-                action.family == Family::Block || action.family == Family::Shed;
-
-  if (extend || arms_set)
-    for (bool right : {false, true}) {
-      auto &arm = b.parts[size_t(right ? Part::RArm : Part::LArm)];
-      auto &hand = b.parts[size_t(right ? Part::RHand : Part::LHand)];
-      arm.velocity = hand.velocity = {};
-      double length = b.standing_reach - arm.from[2];
-      if (length <= 0)
-        continue;
-      double z =
-          action.family == Family::Block ? action.target[2] : action.height;
-      Vec offset{0, 0, length};
-      if (extend) {
-        auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
-        auto delta = horizontal(sub(action.target, b.position));
-        double lateral = dot(delta, side) - arm.from[1] + strike[1];
-        double forward =
-            std::sqrt(std::max(0., square(length) - square(z - arm.from[2])));
-        offset = scale(
-            unit(Vec{std::max(std::numeric_limits<double>::epsilon(),
-                              forward + strike[0]),
-                     lateral, z - b.position[2] - arm.from[2] + strike[2]}),
-            length);
-      }
-      arm.to = hand.from =
-          add(arm.from, scale(offset, 1 - league.p["hand_fraction"]));
-      hand.to = add(arm.from, offset);
+  // End the strike through the ordinary palm actuator. Restoring
+  // straight overhead arms in one tick swept them through nearby heads.
+  const bool strike_now = (action.family == Family::Finish && now >= engage) ||
+                          action.family == Family::Block ||
+                          action.family == Family::Shed;
+  arms_set = false;
+  if (strike_now && strike_clear && !b.prone && !b.diving) {
+    auto target = action.target;
+    target[2] =
+        action.family == Family::Block ? action.target[2] : action.height;
+    auto ahead = direction(b.torso.angle, 0);
+    auto across = Vec{-ahead[1], ahead[0], 0};
+    auto delta = horizontal(sub(target, b.position));
+    auto shoulder = b.parts[size_t(Part::LArm)].from;
+    auto arm = b.standing_reach - shoulder[2];
+    // Do not reach around a player behind us or lead with extended
+    // arms on the entire approach. Begin the set one slew before reach.
+    auto closing = std::max(0., dot(axis(delta), b.velocity));
+    if (dot(ahead, delta) >= 0 &&
+        norm(delta) <= arm + std::abs(shoulder[1]) +
+                           b.parts[size_t(Part::Torso)].radius +
+                           closing * arm / league.c.palm_speed) {
+      auto active = palms;
+      Vec offset = add(scale(ahead, strike[0]), scale(across, strike[1]));
+      offset[2] = strike[2];
+      active.error = {offset, offset};
+      Handling{league.p}.place(b, active, target, true, league.law.dt,
+                               league.c.palm_speed);
+      arms_set = true;
     }
-  arms_set = extend;
+  }
   if (launch >= 0 && now >= launch && b.jump == Jump::Grounded && !b.diving &&
       !b.prone) {
     launch = -1;
@@ -599,26 +622,33 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   const auto limits = l.c.clocks(v.self.ratings);
   if (attention == "ball" && v.memory.ball) {
     auto &track = read && read->latest ? *read->latest : *v.memory.ball;
-    command.gaze = bearing(sub(track.position, body.position));
+    auto lag = secs(std::max<Tick>(0, v.clocks.now - track.updated));
+    auto current = add(track.position, scale(track.velocity, lag));
+    command.gaze = bearing(sub(current, body.position));
   }
   for (auto &[id, track] : v.memory.tracks) {
-    if (id == attention)
-      command.gaze = bearing(sub(track.position, body.position));
+    if (id == attention) {
+      auto lag = secs(std::max<Tick>(0, v.clocks.now - track.updated));
+      auto current = add(track.position, scale(track.velocity, lag));
+      command.gaze = bearing(sub(current, body.position));
+    }
     if (id != action.partner || track.captured <= last_body)
       continue;
     last_body = track.captured;
+    // During wind-up preserve the solved, signalled palm point.
+    // A fresh body-centre extrapolation would erase the route and depth.
+    if (action.family == Family::Pass)
+      continue;
     bool strike_action = action.family == Family::Finish ||
                          action.family == Family::Block ||
                          action.family == Family::Shed;
     if (strike_action || action.family == Family::Chase ||
         action.family == Family::Mark || action.family == Family::Commit ||
-        action.family == Family::Draw || action.family == Family::Aim ||
-        action.family == Family::Pass) {
+        action.family == Family::Draw || action.family == Family::Aim) {
       if (action.family == Family::Finish && now < engage &&
           !limits.may_revise(now, engage))
         continue;
-      auto lead =
-          action.family == Family::Pass ? action.flight : secs(limits.sense);
+      auto lead = secs(limits.sense);
       Vec aim_at =
           add(track.position,
               scale(track.velocity, lead + secs(v.clocks.now - track.updated)));
@@ -641,18 +671,6 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         command.gaze = bearing(sub(predicted, body.position));
         continue;
       }
-      if (action.family == Family::Pass) {
-        if (action.family == Family::Pass && pending &&
-            limits.may_revise(now, due)) {
-          auto shift = rad(bearing(sub(aim_at, body.position)) -
-                           bearing(sub(action.target, body.position)));
-          action.request.azimuth += shift;
-          aim_at[2] = action.target[2];
-          action.target = aim_at;
-        }
-
-        continue;
-      }
       if (action.hand == contact::Act::Strip ||
           action.hand == contact::Act::Punch) {
         if (v.memory.ball)
@@ -664,7 +682,119 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
           bearing(sub(action.target, body.position));
     }
   }
-  if (action.contest == Action::Leave || !v.memory.ball || now > meeting)
+  // A catch or swat has the same forearm as a block. Foot steering
+  // cannot retract it. Anticipate a standing head inside the sweep
+  // through one arm slew, using only a delivered build and track.
+  guard_reach = false;
+  if (l.avoidance && action.contest != Action::Leave && !body.diving &&
+      body.jump == Jump::Grounded) {
+    auto arm = body.parts[size_t(Part::LArm)].from;
+    auto length = body.standing_reach - arm[2];
+    auto horizon = length / l.c.palm_speed;
+    auto path = horizontal(sub(aim, body.position));
+    path = scale(axis(path), std::min(length, norm(path)));
+    for (auto &[id, m] : v.memory.tracks) {
+      if (m.low_profile)
+        continue;
+      auto build = v.others.find(id);
+      auto height = build != v.others.end() && build->second.build[0] > 0
+                        ? build->second.build[0]
+                        : l.c.avg_height;
+      auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
+      auto delta = horizontal(
+          add(sub(m.position, body.position), scale(m.velocity, lag)));
+      auto relative = horizontal(sub(m.velocity, body.velocity));
+      auto head = m.position[2] + height * l.c.shoulder;
+      double uncertainty = std::sqrt(m.variance[0] + m.variance[1]);
+      double width =
+          std::abs(arm[1]) + (height + body.height) * l.c.limb_radius;
+      if (norm(delta) > length + 2 * width + norm(relative) * horizon)
+        continue;
+      auto closing = sub(path, scale(relative, horizon));
+      auto t = dot(closing, closing)
+                   ? fraction(dot(delta, closing) / dot(closing, closing))
+                   : 0;
+      double high = std::max(body.position[2] + arm[2], aim[2]);
+      if (high >= head - width && norm(sub(delta, scale(closing, t))) <=
+                                      width + std::min(width, uncertainty)) {
+        guard_reach = true;
+        break;
+      }
+    }
+  }
+  // Hold the hands low through a screened approach. This test only
+  // consumes delivered tracks, including the opponent's posture.
+  strike_clear = true;
+  if (action.family == Family::Block || action.family == Family::Shed ||
+      action.family == Family::Finish) {
+    auto path = horizontal(sub(action.target, body.position));
+    for (auto &[id, m] : v.memory.tracks) {
+      if (id == action.partner) {
+        if (m.low_profile)
+          strike_clear = false;
+        continue;
+      }
+      auto offset = horizontal(sub(m.position, body.position));
+      auto t =
+          dot(path, path) ? fraction(dot(path, offset) / dot(path, path)) : 0.;
+      auto inside = norm(sub(offset, scale(path, t)));
+      if (inside <= (body.height + l.c.avg_height) *
+                        (l.c.limb_radius + l.p["shoulder_width"] / 2))
+        strike_clear = false;
+    }
+  }
+  // The normal steering loop cannot change the direction of a
+  // planted step or dive. Recheck the swept envelope at the last
+  // reversible instant. A blocked approach continues on foot.
+  if (l.avoidance && (action.lunge || action.dive) && launch >= 0 &&
+      launch <= now) {
+    auto path = horizontal(sub(aim, body.position));
+    auto duration = action.dive
+                        ? std::sqrt(2 *
+                                    (body.com_height -
+                                     body.parts[size_t(Part::Torso)].radius) /
+                                    l.law.g)
+                        : l.law.step_time;
+    auto reach = action.dive ? body.standing_reach - body.com_height : 0.;
+    auto length = norm(path);
+    auto swept =
+        scale(axis(path), action.dive ? std::max(length, reach) : length);
+    auto blocked = [&](const prism::Motion &m, double height) {
+      auto velocity = horizontal(m.velocity);
+      auto origin = add(
+          horizontal(sub(m.position, body.position)),
+          scale(velocity, secs(std::max<Tick>(0, v.clocks.now - m.updated))));
+      auto relative = sub(swept, scale(velocity, duration));
+      auto t = dot(relative, relative)
+                   ? fraction(dot(origin, relative) / dot(relative, relative))
+                   : 0;
+      // Sweep through the landing, allowing for track uncertainty
+      // and the far end of an outstretched body. Radar has no pose.
+      double lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
+      double radius = (height + body.height) *
+                      (l.p["shoulder_width"] / 2 + l.c.limb_radius);
+      double var = 0;
+      for (int i = 0; i < 2; ++i)
+        var +=
+            m.variance[i] + square(lag + duration * t) * m.velocity_variance[i];
+      radius += std::min(height, std::sqrt(var));
+      if (m.low_profile || m.team.empty())
+        radius += height * std::max(body.com_height / body.height,
+                                    1 - body.com_height / body.height);
+      return norm(sub(origin, scale(relative, t))) <= radius;
+    };
+    for (auto &[id, m] : v.memory.tracks) {
+      auto k = v.others.find(id);
+      if (blocked(m, k != v.others.end() && k->second.build[0] > 0
+                         ? k->second.build[0]
+                         : l.c.avg_height))
+        launch = -1;
+    }
+    for (auto &r : v.memory.radar)
+      if (blocked(r, l.c.avg_height))
+        launch = -1;
+  }
+  if (action.contest == Action::Leave || !v.memory.ball)
     return;
   auto &m =
       read && read->latest && read->latest->captured == v.memory.ball->captured
@@ -673,56 +803,178 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   if (action.meaning == Meaning::Pass) {
     if (m.captured <= v.clocks.now - (now - hands_since))
       return;
+    // A visible, still carried ball is not a flight. Preserve the
+    // announced point while the thrower loads.
+    for (auto &[id, t] : v.memory.tracks)
+      if (id == action.partner &&
+          norm(sub(m.velocity, t.velocity)) * secs(limits.sense) <=
+              std::sqrt(m.variance[0] + m.variance[1] + t.variance[0] +
+                        t.variance[1]) &&
+          distance(t.position, m.position) < body.arm_span / 2)
+        return;
     sighted = true;
   }
   if (m.captured == last_sample)
     return;
   last_sample = m.captured;
   auto timing = l.c.clocks(v.self.ratings);
-  if (!timing.may_revise(now, meeting))
+  // Once an interception has passed, its reflex deadline cannot
+  // freeze the arms until the next policy tick. Track a later contact
+  // on the same ball. A fresh command still needs the full lead.
+  if (now <= meeting && !timing.may_revise(now, meeting))
     return;
   auto &b = v.self.body;
   double lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
   State s{m.position, m.velocity, m.spin};
   s.p[2] = std::max(s.p[2], l.flight.material.diameter / 2);
-  double dt = secs(meeting - now);
+  double dt = now > meeting ? secs(timing.cadence) : secs(meeting - now);
   auto at = l.table.advance(s, lag + dt);
-  // Correct the time along the observed trajectory within the action's
-  // sampling interval. Do not retime takeoff or change technique.
-  auto dv = sub(at.v, b.velocity);
-  auto centre = add(b.position, scale(b.velocity, dt));
-  centre[2] += b.parts[size_t(Part::LArm)].from[2];
-  if (dot(dv, dv) > 0) {
-    // Approach the incoming side of the reachable path. Aiming
-    // at the closest point to the chest can put the palms behind
-    // a torso hit. Intersect the actual shoulder envelopes first.
-    double shift = dot(sub(centre, at.p), dv) / dot(dv, dv);
-    auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
-    double enter = -std::numeric_limits<double>::infinity(), leave = -enter;
-    for (auto part : {Part::LArm, Part::RArm}) {
-      if (action.hands == Hold::One && (part == Part::LArm) != attempt(b).left)
-        continue;
-      auto origin = b.parts[size_t(part)].from;
-      auto offset = sub(add(centre, scale(side, origin[1])), at.p);
-      double radius =
-          (b.standing_reach - origin[2]) * (1 - l.p["hand_fraction"] / 2);
-      double mid = dot(offset, dv) / dot(dv, dv);
-      auto miss = sub(offset, scale(dv, mid));
-      double d = square(radius) - dot(miss, miss);
-      if (d < 0) {
-        enter = std::numeric_limits<double>::infinity();
-        break;
-      }
-      double half = std::sqrt(d / dot(dv, dv));
-      enter = std::max(enter, mid - half);
-      leave = std::min(leave, mid + half);
+  // The policy may have chosen a rebound while a direct interception
+  // is already within reach. First look for a meeting on the inbound
+  // leg. Work in the shoulder frame, with the previous palm offsets.
+  // Solve only inside the remaining action and reflex horizons.
+  auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
+  double floor = secs(timing.latest_lead);
+  auto begin = l.table.advance(s, lag);
+  auto first = begin;
+  auto shoulder = b.parts[size_t(Part::LArm)].from;
+  auto centre = b.position;
+  centre[2] += shoulder[2];
+  auto k = Limits(v.self.ratings, l.p);
+  Racer feet{b.position, b.velocity, k.top, k.drive, k.brake, k.side, 0};
+  auto error = [&](double t, State x) {
+    auto joint = add(centre, scale(horizontal(b.velocity), t));
+    // The runner can still steer before interception. Budget only
+    // progress beyond coasting on this bearing, inside the part-1
+    // acceleration and turning envelope. Never move the actual joint.
+    if (action.effort > 0 && planted < 0 && !action.jump) {
+      Vec path = horizontal(sub(x.p, joint));
+      double free = travel(feet, path, t, action.effort) -
+                    dot(axis(path), b.velocity) * t;
+      if (free > 0)
+        joint = add(joint, scale(axis(path), std::min(free, norm(path))));
     }
-    if (enter <= leave)
-      shift = enter;
-    shift = std::clamp(shift, -secs(timing.sense), secs(timing.sense));
-    double when = std::max(dt + shift, secs(timing.latest_lead));
-    at = l.table.advance(s, lag + when);
+    double miss = -b.standing_reach;
+    for (int i = 0; i < 2; ++i) {
+      if (action.hands == Hold::One && bool(i) == attempt(b).left)
+        continue;
+      auto arm = b.parts[size_t(i ? Part::RArm : Part::LArm)].from;
+      auto d = sub(sub(x.p, joint), scale(side, arm[1]));
+      auto r = (b.standing_reach - arm[2]) * (1 - l.c.hand_share / 2);
+      miss = std::max(miss, norm(d) - r);
+      if (palms.active)
+        miss =
+            std::max(miss, norm(sub(d, palms.offset[i])) - l.c.palm_speed * t);
+    }
+    return miss;
+  };
+  double when = dt;
+  bool intercepted = false;
+  if (action.contest == Action::Catch && !b.diving &&
+      b.jump == Jump::Grounded) {
+    // Advance in chords no longer than one frame. Find the closest
+    // point on each chord then check both arms on the ballistic arc.
+    double last = dt + secs(timing.sense);
+    double best = std::numeric_limits<double>::infinity();
+    double nearest = dt;
+    for (double lower = 0; lower < last;) {
+      double upper = std::min(last, lower + secs(timing.sense));
+      auto next = l.table.advance(first, upper - lower);
+      Vec start =
+          sub(sub(first.p, centre), scale(horizontal(b.velocity), lower));
+      Vec end = sub(sub(next.p, centre), scale(horizontal(b.velocity), upper));
+      auto chord = sub(end, start);
+      auto u = dot(chord, chord)
+                   ? fraction(-dot(start, chord) / dot(chord, chord))
+                   : 0;
+      double mid = std::max(floor, lower + u * (upper - lower));
+      auto span = norm(add(start, scale(chord, u)));
+      if (span <= b.arm_span / 2 + l.c.two_window +
+                      (k.top + norm(b.velocity)) * mid &&
+          mid <= upper) {
+        auto near = l.table.advance(s, lag + mid);
+        // Do not fold the arms back through the torso chasing
+        // an interception already behind the shoulder plane.
+        auto inbound = axis(sub(near.v, b.velocity));
+        auto relative =
+            sub(sub(near.p, centre), scale(horizontal(b.velocity), mid));
+        double miss = error(mid, near);
+        if (dot(relative, inbound) > 0 && dot(start, inbound) > 0) {
+          first = next;
+          lower = upper;
+          continue;
+        }
+        // Closest to the shoulder midpoint need not be closest to
+        // BOTH palms. Resolve the limiting hand on the stepped clock
+        // around a tangent instead of treating a grazing pass as lost.
+        auto window =
+            action.hands == Hold::One ? l.p["one_window"] : l.c.two_window;
+        if (miss > 0 && miss <= window) {
+          double left = std::max(lower, floor), right = upper;
+          while (right - left > l.law.dt) {
+            auto t = (left + right) / 2;
+            auto m1 = error(t, l.table.advance(s, lag + t));
+            auto next_t = std::min(t + l.law.dt, right);
+            auto m2 = error(next_t, l.table.advance(s, lag + next_t));
+            if (m1 < miss) {
+              miss = m1;
+              mid = t;
+            }
+            if (m2 < miss) {
+              miss = m2;
+              mid = next_t;
+            }
+            if (m2 < m1)
+              left = t;
+            else
+              right = t;
+          }
+        }
+        if (miss < best) {
+          best = miss;
+          nearest = mid;
+        }
+        if (miss <= 0) {
+          double lo = std::max(floor, lower), hi = mid;
+          while (hi - lo > l.law.dt) {
+            auto t = (lo + hi) / 2;
+            if (error(t, l.table.advance(s, lag + t)) <= 0)
+              hi = t;
+            else
+              lo = t;
+          }
+          when = hi;
+          intercepted = true;
+          break;
+        }
+      }
+      first = next;
+      lower = upper;
+    }
+    if (!intercepted && best <= (action.hands == Hold::One ? l.p["one_window"]
+                                                           : l.c.two_window)) {
+      // A centre-line miss smaller than the capture window can
+      // still be met by the nearest palm position on the inbound leg.
+      when = nearest;
+      intercepted = true;
+    }
   }
+  if (intercepted) {
+    meeting = now + std::llround(when * second);
+    // The selected catch can be made on foot before the launch.
+    if (launch >= now && timing.may_revise(now, launch))
+      launch = -1;
+  } else {
+    auto dv = sub(at.v, b.velocity);
+    if (dot(dv, dv) > 0) {
+      auto shift =
+          dot(sub(add(centre, scale(b.velocity, dt)), at.p), dv) / dot(dv, dv);
+      when = std::max(floor, dt + std::clamp(shift, -secs(timing.sense),
+                                             secs(timing.sense)));
+    }
+  }
+  at = l.table.advance(s, lag + when);
+  incoming_path = sub(at.v, b.velocity);
   aim = at.p;
   if (launch < 0 || (now <= launch && timing.may_revise(now, launch))) {
     action.target = aim;
@@ -741,12 +993,51 @@ void Motor::place(Body &b, Tick now, const League &l) {
     palms.active = false;
     return;
   }
+  // A neutral runner does not run with both arms at full overhead
+  // extension. Fold idle hands towards the hip line with the same
+  // actuator. An inactive palm grants neither a set nor a touch.
+  if (!engaged && action.contest == Action::Leave && b.pose == Pose::Empty &&
+      !b.diving && !b.prone && b.jump == Jump::Grounded) {
+    auto rest = palms;
+    rest.error = {};
+    auto hip = b.parts[size_t(Part::LLeg)].from;
+    auto ready = add(b.position, scale(direction(b.torso.angle, 0),
+                                       b.parts[size_t(Part::Torso)].radius));
+    ready[2] += hip[2];
+    Handling{l.p}.place(b, rest, ready, true, l.law.dt, l.c.palm_speed);
+    palms.active = false;
+    return;
+  }
   // Aim in shoulder space, allowing for progress during the next slew.
   auto target = aim;
   if (engaged && now < meeting && !b.diving) {
     auto shift = scale(horizontal(b.velocity), secs(meeting - now));
-    if (dot(shift, sub(aim, b.position)) > 0)
-      target = sub(target, shift);
+    target = sub(target, shift);
+  }
+  if (engaged && !sighted && action.meaning == Meaning::Pass && !b.diving &&
+      !b.prone) {
+    // Prepare in the incoming half of the shoulder workspace. The
+    // announced point is world fixed, so it can pass behind the chest
+    // as the receiver runs. A warning conveys no flight measurement.
+    auto front = direction(command.gaze, 0);
+    auto arm = b.parts[size_t(Part::LArm)].from;
+    auto length = (b.standing_reach - arm[2]) * (1 - l.c.hand_share / 2);
+    auto depth =
+        std::sqrt(std::max(0., square(length) - square(arm[1]) -
+                                   square(target[2] - b.position[2] - arm[2])));
+    auto offset = dot(front, sub(target, b.position));
+    // Once acquired, the interception solver already selected
+    // the incoming leg. Re-clamping its solution to an infinite
+    // chest plane would push even overhead catches off the arc.
+    auto minimum = std::min(depth, b.parts[size_t(Part::Torso)].radius +
+                                       l.flight.material.diameter / 2);
+    target = add(target, scale(front, std::max(0., minimum - offset)));
+  }
+  if (guard_reach && engaged && !b.diving) {
+    // Fold toward the midline without resetting the set, changing
+    // the chosen action or skipping a segment/capture test.
+    target = b.position;
+    target[2] += b.parts[size_t(Part::LLeg)].from[2];
   }
   Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed);
 }

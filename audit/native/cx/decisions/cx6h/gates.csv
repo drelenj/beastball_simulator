@@ -1,0 +1,4 @@
+lab,events,n,rate,criterion,verdict
+P1,4,7,0.5714285714285714,>=0.90,MISS
+D10 flagrant,7,42,0.16666666666666666,<=0.01,MISS
+D10 team,35,42,0.8333333333333334,<=0.02,MISS

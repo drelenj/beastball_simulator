@@ -13,6 +13,7 @@ struct ReferenceScope {
   explicit ReferenceScope(bool use) { reference_math = use; }
   ~ReferenceScope() { reference_math = prev; }
 };
+double through_mouth(const League &, Vec, double radius, double lateral, double vertical, double cross);
 inline double square(double x) { return x * x; }
 inline double quadrature(double x, double y) {
   return std::sqrt(square(x) + square(y));

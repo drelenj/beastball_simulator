@@ -1279,11 +1279,43 @@ static void signal_test(Match &m, const League &l) {
         "opponent motion evidence");
 }
 } // namespace labs6
-#include "surface.hpp"
+#include "fixation.hpp"
 #include "motor_lab.hpp"
+#include "surface.hpp"
 namespace labs6 {
 void catch_lab(Match,const League &,const Path &);
 void probes(Match m, const League &l, const Path &out) {
+  // A perceived head can require arm withdrawal even when the
+  // feet have already begun to avoid. A hidden neighbour cannot.
+  for (int mirror : {-1, 1}) {
+    for (Id target : {"A:mate", "B:opponent"}) {
+      Scene player(m, l);
+      player.f.control = false;
+      player.a.body.pose = Pose::Empty;
+      player.mem.ball.reset();
+      player.track(target, {40. + mirror, 50, 0});
+      Motor hands;
+      hands.action.contest = Action::Catch;
+      hands.aim = {40. + mirror, 50, player.a.body.height};
+      hands.track(player.read(), l, 0);
+      check(hands.guard_reach, "forearm sweep across a seen head");
+      player.mem.tracks.clear();
+      hands.track(player.read(), l, 0);
+      check(!hands.guard_reach, "no unseen guard");
+      player.pick();
+    }
+  }
+  // A circular normal at the centre of the goal line has exactly
+  // half its disk above the floor, with a Rayleigh radial CDF.
+  auto radius = l.pitch.goal_radius;
+  for (double sd : {radius / 2, radius, radius * 2}) {
+    auto mass = through_mouth(l, {}, radius, square(sd), square(sd), 0);
+    check(std::abs(mass - (1 - exponential(-square(radius/sd)/2))/2) < 1e-8,
+          "goal-plane joint normal");
+  }
+  check(through_mouth(l, {0, 0, -radius}, radius, 0, 0, 0) == 0 &&
+        through_mouth(l, {0, 0, radius/2}, radius, 0, 0, 0) == 1,
+        "goal-plane zero dispersion");
   lab_id="M";motor_lab(m,l,out);
   catch_lab(m,l,out);
   lab_id = "B1";

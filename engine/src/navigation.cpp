@@ -314,30 +314,26 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
                                     square(l.p["hip_width"] / 2))) +
                  l.c.limb_radius;
   Vec u = horizontal(b.velocity);
+  auto own_limits = Limits(v.self.ratings, l.p);
+  // Commanded closing speed over the lookahead, also from rest.
+  double speed = norm(u);
+  auto desired = direction(c.direction, 0);
+  auto step =
+      std::max(
+          0.,
+          own_limits.drive *
+              (1 - speed / std::max(own_limits.top,
+                                    std::numeric_limits<double>::epsilon()))) *
+      h * std::max(0., c.drive) / 2;
+  Vec course = add(u, scale(desired, step));
   double soon = h + 1;
   Vec correction{};
   bool step_around = false;
   auto consider = [&](const Id &id, const prism::Motion &m) {
-    if (c.drive < 0 && !m.low_profile)
-      return;
-    auto dx = horizontal(sub(m.position, b.position)),
-         gain = sub(u, horizontal(m.velocity));
-    // Coasting sideways does not clear a prone body from a standing
-    // start. Include the commanded stride, even if the instantaneous
-    // relative velocity is zero. During braking keep the brake request.
-    if (m.low_profile && c.drive > 0) {
-      auto desired = direction(c.direction, 0);
-      auto k = Limits(v.self.ratings, l.p);
-      auto step =
-          std::max(
-              0.,
-              k.drive *
-                  (1 - norm(u) /
-                           std::max(k.top,
-                                    std::numeric_limits<double>::epsilon()))) *
-          h * c.drive / 2;
-      gain = add(gain, scale(desired, step));
-    }
+    auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
+    auto other = horizontal(m.velocity);
+    auto now = add(m.position, scale(other, lag));
+    auto dx = horizontal(sub(now, b.position)), gain = sub(course, other);
     double a = dot(gain, gain), approach = dot(gain, dx);
     if (approach <= 0 || !a)
       return;
@@ -347,11 +343,23 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
     if (m.low_profile)
       radius += (height > 0 ? height : l.c.avg_height) *
                 std::max(b.com_height / b.height, 1 - b.com_height / b.height);
+    // The projected swept volume includes the uncertainty across
+    // the lane. Propagate only the interval absent from the track.
     auto t = std::min(h, approach / a);
+    Vec perp = axis({gain[1], -gain[0], 0});
+    double var = 0;
+    for (size_t i = 0; i < 2; ++i)
+      var += square(perp[i]) *
+             (m.variance[i] + square(lag + t) * m.velocity_variance[i]);
+    radius += std::min(radius, std::sqrt(var));
     Vec miss = sub(dx, scale(gain, t));
     if (dot(miss, miss) >= square(radius) ||
         (!m.low_profile && !id.empty() &&
-         intentional(o, id, add(m.position, scale(m.velocity, t)), radius)))
+         intentional(o, id, add(now, scale(other, t)),
+                     width * (b.height + height)) &&
+         ((o.family != Family::Meet && o.family != Family::Loose) ||
+          (m.team != v.team && v.memory.ball && !o.dive && !o.lunge &&
+           distance(v.memory.ball->position, now) <= height))))
       return;
     double entry =
         (approach -
@@ -374,12 +382,17 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
     consider({}, m);
   if (soon <= h) {
     c.direction = bearing(correction);
-    if (step_around) {
+    if (step_around)
       c.torso = c.direction;
-      if (c.drive > 0 && norm(u))
-        c.drive *= fraction(dot(axis(u), correction));
+    // Steering alone cannot clear a lane when the entry precedes
+    // one stopping time. Brake along the current heading to give
+    // the stop its full traction share. Never accelerate into a body.
+    if (speed && (step_around || soon * own_limits.brake < speed)) {
+      c.drive = -1;
+      if (!step_around)
+        c.direction = b.travel.angle;
     } else
-      c.drive = 0; // request lateral traction only. Part 1 limits the turn.
+      c.drive = std::min(0., c.drive);
   }
   return c;
 }

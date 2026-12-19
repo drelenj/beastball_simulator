@@ -548,7 +548,7 @@ struct Motor {
   Tick due{};
   bool pending{};
   Bow bow{};
-  bool arms_set{};
+  bool arms_set{}, strike_clear{true}, guard_reach{};
   Tick launch{-1}, hands_since{}, engage{};
   Tick meeting{}, last_sample{-1};
   air::Palms palms{};
@@ -556,7 +556,7 @@ struct Motor {
   Tick elapsed_set(Tick t) const {
     return action.contest==air::Action::Leave?0:std::max<Tick>(0,t-hands_since);
   }
-  Vec aim{};
+  Vec aim{}, incoming_path{};
   bool sighted{};
   void track(const prism::AthleteView &,const League &,Tick,const FlightRead * = nullptr);
   void execute(contact::Player &, Tick, const League &, const Limits &);

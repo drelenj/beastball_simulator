@@ -129,7 +129,11 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
     auto copy = motor;
     motor.track(v, l, t, &agent.predictor.flight);
     copy.track(w, l, t, &twin.predictor.flight);
-    check(motor.aim == copy.aim, "P1 tracking");
+    check(motor.aim == copy.aim && motor.launch == copy.launch &&
+              motor.guard_reach == copy.guard_reach &&
+              motor.meeting == copy.meeting &&
+              motor.incoming_path == copy.incoming_path,
+          "P1 tracking");
     motor.execute(u, t, l, limits);
     auto cmd = motor.command;
     if (motor.action.contest == Action::Leave &&

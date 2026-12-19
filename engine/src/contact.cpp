@@ -12,6 +12,7 @@ Vec horizontal(Vec v) {
 } // namespace
 Law::Law(const Match &m) {
   auto &p = m.standards;
+  head_fraction = p["head"];
   top = p["top"];
   hand_floor = p["hand_noise_base"];
   hand_loss = p["hand_noise_loss"];

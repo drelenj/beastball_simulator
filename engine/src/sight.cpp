@@ -280,6 +280,7 @@ Noise::Noise(const Rules &p, double blur)
       motion(p["lambda_v"] * (p["motion_min"] + p["motion_loss"] * blur)),
       fraction(p["motion_fraction"]), radar(p["radar_noise"]),
       edge(p["edge_loss"]), ball_divisor(p["ball_divisor"]),
+      fix_angle(deg * p["fix_deg"]), fix_gain(p["k_fix"]),
       build{p["height_error"], p["reach_error"], p["mass_error"]} {}
 static Motion sample(const Camera &c, Vec point, Vec v, double factor,
                      const Noise &p, Random &r, bool radar) {
@@ -315,7 +316,8 @@ static Motion sample(const Camera &c, Vec point, Vec v, double factor,
   double perceived = norm(sub(m.position, c.eye));
   double gain =
       radar ? p.radar
-            : 1 + p.edge * sq(std::min(1., c.angle(m.position) / c.half));
+            : p.precision(c.angle(m.position)) *
+                  (1 + p.edge * sq(std::min(1., c.angle(m.position) / c.half)));
   double radial = perceived * p.range * gain;
   double tangent = perceived * deg * p.bearing * gain;
   m.velocity_variance.fill(
@@ -334,7 +336,10 @@ Motion sample(const Camera &c, Vec point, Vec v, double factor, const Rules &p,
 void Rays::project(const Scene &s, size_t i, const Camera &c, Vec pos,
                    const Noise &n) {
   bool dirty = revision != s.revision || eye != c.eye || axis != c.axis;
-  auto factor = [&](Vec x) { return 1 + n.edge * sq(c.angle(x) / c.half); };
+  auto gain_at = [&](double angle) {
+    return n.precision(angle) * (1 + n.edge * sq(angle / c.half));
+  };
+  auto factor = [&](Vec x) { return gain_at(c.angle(x)); };
   if (dirty) {
     revision = s.revision;
     eye = c.eye;
@@ -353,9 +358,8 @@ void Rays::project(const Scene &s, size_t i, const Camera &c, Vec pos,
         auto angle = c.angle(head);
         unsigned mask =
             angle <= c.half ? column_mask(s, i, j, c, head, t.to, t.from) : 0;
-        targets[j] = {
-            mask, mask ? (same(x) ? 1 + n.edge * sq(angle / c.half) : factor(x))
-                       : n.radar};
+        targets[j] = {mask,
+                      mask ? (same(x) ? gain_at(angle) : factor(x)) : n.radar};
       } else {
         auto mask = s.visible(c, i, j);
         targets[j] = {mask, mask ? factor(x) : n.radar};
@@ -366,7 +370,7 @@ void Rays::project(const Scene &s, size_t i, const Camera &c, Vec pos,
     ball = pos;
     double angle = c.angle(pos);
     detail = angle <= c.half && s.clear(c.eye, pos, i, s.roster.size());
-    gain = detail ? 1 + n.edge * sq(angle / c.half) : n.radar;
+    gain = detail ? gain_at(angle) : n.radar;
   }
 }
 Frame capture(const Match &m, const Scene &scene, const Athlete &a, Tick now,
@@ -423,7 +427,8 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
       auto errors = normals<3>(r);
       size_t index = 0;
       auto noisy = [&](double x, double fraction) {
-        return x * (1 + fraction * (1 + c.blur) * errors[index++]);
+        return x * (1 + fraction * (1 + c.blur) * p.precision(c.angle(pos)) *
+                            errors[index++]);
       };
       obs.build = Vec{noisy(body.height, p.build[0]),
                       noisy(body.standing_reach, p.build[1]),

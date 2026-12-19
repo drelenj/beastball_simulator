@@ -177,7 +177,7 @@ inline void project(const League &l, const Pack &a, const State &start,
   }
   V half = trace / 2., spread = root(pos(sq(half) - det)), hit = zero;
   auto observed =
-      splat(square(l.c.frame_age)) *
+      splat(square(l.p["k_fix"]) * square(l.c.frame_age)) *
       (sq(speed * l.c.bearing_sd) +
        sq(splat(l.c.velocity_floor) + l.c.velocity_share * mag(velocity)));
   auto node = [&](double w) {

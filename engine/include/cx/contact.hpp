@@ -36,11 +36,11 @@ enum class Act {
 enum class Move { None, Juke, Spin, Hurdle, StiffArm, Truck };
 enum class Finding { Legal, Obstacle, Minor, Major, Flagrant, NoCall };
 struct Law {
-  double dt, g, run, set, restitution, step_base, step_balance, step_time, hold,
-      drive, one, wrap, torso, leg, arm, fabric, base, skill, pin, push, shed,
-      security, control, handling, punch, hand, rip, juke_base, juke, spin_base,
-      spin, spin_duration, spin_time, spin_gain, slip, truck, neck, hip, knee,
-      elbow;
+  double head_fraction, dt, g, run, set, restitution, step_base, step_balance,
+      step_time, hold, drive, one, wrap, torso, leg, arm, fabric, base, skill,
+      pin, push, shed, security, control, handling, punch, hand, rip, juke_base,
+      juke, spin_base, spin, spin_duration, spin_time, spin_gain, slip, truck,
+      neck, hip, knee, elbow;
   std::array<double, size_t(Pose::Extended) + 1> poses;
   Tick tear, credit, rewind, sample, buffer;
   double top, hand_floor, hand_loss, jitter_floor, jitter_loss;
@@ -194,6 +194,7 @@ struct Event {
   std::vector<Id> credit{};
   int tackle_count{};
   bool initiated{};
+  double head_delta_v{}; // rule 8.3a severity only, no verdict threshold
   double impulse{}; // native head witness in N s, before pair resolution
 };
 struct HeadHistory {

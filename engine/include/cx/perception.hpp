@@ -148,7 +148,11 @@ struct Scene {
   unsigned visible(const Camera &, const Id &observer, const Id &target) const;
 };
 struct Noise {
-  double range, bearing, motion, fraction, radar, edge, ball_divisor;
+  double range, bearing, motion, fraction, radar, edge, ball_divisor, fix_angle,
+      fix_gain;
+  double precision(double angle) const {
+    return angle <= fix_angle ? fix_gain : 1;
+  }
   Vec build;
   Noise(const Rules &, double blur);
 };

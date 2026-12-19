@@ -142,6 +142,51 @@ void Search::batch(const Proposal *plans, size_t n) {
   }
 #endif
 }
+double through_mouth(const League &l, Vec aperture, double radius,
+                     double lateral, double vertical, double cross) {
+  auto &directions = l.disk_angles;
+  auto tail = [](double r) {
+    auto exponent = square(r) / 2;
+    return exponent > std::numeric_limits<double>::max_exponent
+               ? 0.
+               : decay(exponent);
+  };
+  // The two edges of a semicircle are not independent. A large
+  // vertical error cannot both clear the floor and fit below the
+  // arch. Cholesky-transform standard polar rays to the crossing
+  // plane, clipping each ray to both constraints before integrating.
+  auto sy = std::sqrt(lateral);
+  auto slope = sy ? cross / sy : 0.;
+  auto sz = std::sqrt(std::max(0., vertical - square(slope)));
+  double on = 0;
+  unsigned rays = 0;
+  for (auto node : directions) {
+    for (double x : {-std::sqrt(node), std::sqrt(node)})
+      for (double y : {-std::sqrt(1 - node), std::sqrt(1 - node)}) {
+        ++rays;
+        auto dy = sy * x, dz = slope * x + sz * y;
+        auto speed2 = square(dy) + square(dz);
+        auto c = dot(aperture, aperture) - square(radius);
+        if (!speed2) {
+          on += c <= 0 && aperture[2] >= 0;
+          continue;
+        }
+        auto b = aperture[1] * dy + aperture[2] * dz;
+        double disc = square(b) - speed2 * c;
+        if (disc <= 0 || (!dz && aperture[2] < 0))
+          continue;
+        double lo = std::max(0., (-b - std::sqrt(disc)) / speed2);
+        double hi = (-b + std::sqrt(disc)) / speed2;
+        if (dz < 0)
+          hi = std::min(hi, -aperture[2] / dz);
+        if (dz > 0)
+          lo = std::max(lo, -aperture[2] / dz);
+        if (hi > lo)
+          on += tail(lo) - tail(hi);
+      }
+  }
+  return on / rays;
+}
 void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                      double total, double error, Vec target, const TrackView *t,
                      const std::vector<Impact> &hits) {
@@ -205,8 +250,14 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // one usable frame before the hand deadline, then add independent
       // palm variance. No knowledge of another player's Clarity or
       // Reflex. Frame age includes mean capture phase and delivery.
+      // This branch conditions on a defender attending to the ball.
+      // For the intended receiver mix the warned and unwarned cases.
+      double focus =
+          t == &player
+              ? (self.silent ? 0 : l.c.audible(distance(here, player.run.pos)))
+              : 1;
       const double observed =
-          square(l.c.frame_age) *
+          (1 - focus + focus * square(l.p["k_fix"])) * square(l.c.frame_age) *
           (square(speed * l.c.bearing_sd) +
            square(l.c.velocity_floor + l.c.velocity_share * norm(sample.v)));
       const double placement = l.c.placement_variance(player.catching);
@@ -235,6 +286,24 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // Given the observed cue and commitment at this instant, readiness
     // is a point prior. Unknown hand alignment remains integrated above.
     bool set = elapsed + span >= l.c.set_s;
+    if (t == &player) {
+      // For the warned target a flight too short to deliver a frame
+      // cannot supply the sighting needed for a fully set catch.
+      auto frame = l.c.sense_ms * ms / double(second);
+      auto sight = fraction((span - frame) / frame);
+      auto speech = (l.c.say_ms + l.c.response_ms) * ms / double(second) +
+                    secs(self.voice_wait);
+      auto notified =
+          self.silent ? 0 : l.c.audible(distance(here, player.run.pos));
+      auto ready =
+          notified * fraction((elapsed + span - speech - l.c.set_s) / frame) +
+          (1 - notified) * fraction((span - frame - l.c.set_s -
+                                     l.c.response_ms * ms / double(second)) /
+                                    frame);
+      auto prepared = sight * ready;
+      return std::pair(hit, prepared * secure(1) +
+                                (1 - prepared) * secure(l.c.unset_share));
+    }
     LaneLaw grip{1, set ? secure(1) : 0, set ? 0 : secure(l.c.unset_share)};
     return std::pair(hit, grip.secure({1, double(set)}));
   };
@@ -411,7 +480,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                          ms / second;
             if (span >= lag) {
               double observed =
-                  square(lag) *
+                  square(l.p["k_fix"]) * square(lag) *
                   (square(norm(sub(ball.v, op.run.velocity)) * l.c.bearing_sd) +
                    square(l.c.velocity_floor +
                           l.c.velocity_share * norm(ball.v)));
@@ -445,16 +514,15 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // components across the goal plane change the aperture hit.
     auto aperture = sub(end.p, goal);
     aperture[0] = 0;
-    double edge = norm(aperture);
-    double radial = 0, vertical = 0;
+    double lateral = 0, vertical = 0, cross = 0;
     for (auto dx : errors(o.flight)) {
       if (end.v[0])
         dx = sub(dx, scale(end.v, dx[0] / end.v[0]));
-      radial += square(edge ? dot(dx, aperture) / edge : norm(dx));
+      lateral += square(dx[1]);
+      cross += dx[1] * dx[2];
       vertical += square(dx[2]);
     }
-    double on = probability(radius - edge, std::sqrt(radial)) *
-                probability(end.p[2], std::sqrt(vertical));
+    double on = through_mouth(l, aperture, radius, lateral, vertical, cross);
     double dist = distance(d.point, goal);
     auto &r = l.r;
     double pts = dist <= l.c.carry_radius ? l.c.carry_points
@@ -487,9 +555,33 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         0., travel(t->run, sub(target, expected), response) -
                 dot(horizontal(t->run.velocity), axis(sub(target, expected))) *
                     response);
-    double spatial = contact * probability(t->reach + recovery - error -
-                                               distance(target, expected),
-                                           sd);
+    // A one-sided CDF counted every throw behind the near edge as
+    // catchable, even a miss past the far edge. Integrate both edges
+    // of the believed hand workspace, including throw dispersion.
+    auto radius = t->reach + recovery;
+    auto offset = distance(target, expected) + error;
+    auto scatter = quadrature(sd, deviation);
+    // Feet can recover a lateral miss. They cannot repair the vertical
+    // component of a missed catch point. Project the launch innovations
+    // onto the vertical axis transverse to the approaching ball.
+    Vec relative = sub(end.v, t->run.velocity);
+    auto flat = axis(horizontal(relative));
+    Vec vertical = scale(flat, -relative[2]);
+    vertical[2] = norm(horizontal(relative));
+    if (norm(vertical))
+      vertical = scale(vertical, 1 / norm(vertical));
+    double vertical_var = 0;
+    for (auto dx : errors(o.flight))
+      vertical_var += square(dot(dx, vertical));
+    auto half = t->build[0] * p["shoulder_width"] / 2;
+    auto palm = t->reach * (1 - l.c.hand_share / 2);
+    auto envelope =
+        std::sqrt(std::max(0., square(palm) - square(half))) + l.c.two_window;
+    auto height_fit =
+        fraction(2 * probability(envelope, std::sqrt(vertical_var)) - 1);
+    double spatial = height_fit * contact *
+                     fraction(probability(radius - offset, scatter) -
+                              probability(-radius - offset, scatter));
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
     // contact using the same drag and ground crossing as the flight lab.
@@ -705,12 +797,24 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         // No unannounced return to a vacated spot. Keep space in front
         // and the actual route (including a called cut back). For each
         // technique solve through its own release and flight.
-        if (lead || dot(sub(aim, proj.pos), path) < 0) {
-          target = proj.pos;
-          target[2] = aim[2];
-          if (!legal(target, true))
-            return;
-        }
+        auto centre =
+            lead || dot(sub(aim, proj.pos), path) < 0 ? proj.pos : aim;
+        centre[2] = aim[2];
+        // Aim through the middle of the two-palm working depth, along
+        // the incoming bearing. Use the thrower's estimate of the build.
+        auto arm =
+            std::max(0., t->build[1] - aim[2]) * (1 - l.c.hand_share / 2);
+        auto half = t->build[0] * p["shoulder_width"] / 2;
+        auto depth = std::sqrt(std::max(0., square(arm) - square(half)));
+        auto from =
+            axis(horizontal(sub(add(prep.point, displacement(dt)), centre)));
+        target =
+            add(centre,
+                scale(from, std::min(depth / 2, distance(centre, here) / 2)));
+        if (!legal(target, true))
+          target = centre;
+        if (!legal(target, true))
+          return;
       }
       auto point = add(prep.point, displacement(dt));
       if (point[2] < rad || !legal(point, false))
