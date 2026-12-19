@@ -66,4 +66,5 @@ Where several skills can reach the same goal (run and reach, lunge, jump, dive),
 - **M3 servoing and Reflex:** a target that changes course before, inside and after the Reflex window: correction lands only when it should.
 - **M4 schedule:** scheduled events fire on time with no decision in between.
 - **M5 skill choice:** balls just out of reach: lunge chosen where it suffices, jump where height is needed, dive only where nothing cheaper reaches; dives per play reported.
+- **M7 chains and suspended plans (3c v1.3 §7.2):** catch-then-shoot and catch-then-carry fire their follow-up on completion without waiting for a decision (time from secure to release or first stride reported); carry-to-spot interrupted by an evasion move resumes toward the spot when still valid.
 - **M6 head contact by technique:** strikes aimed at the chest across Tackling and Blocking 0.4–1.0: head-contact rate falls with the rating.
