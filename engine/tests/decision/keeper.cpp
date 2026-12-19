@@ -110,6 +110,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
     check(copy.aim == motor.aim, "K1 tracking");
     motor.execute(u, t, l, limits);
     contact::locomote(l.law, u, limits, motor.command);
+    motor.place(u.a.body,t,l);
     auto prev = ball.position;
     arena.step(t);
     // Solo contest, so no rival can enter the tie window.

@@ -218,7 +218,7 @@ struct Parameters {
   double run_loss;
   double say_ms;
   double sense_ms;
-  double set_s;
+  double set_s, palm_speed;
   double shoulder;
   double snap40_spot;
   double speed_cost;
@@ -271,7 +271,7 @@ struct Parameters {
         reach_error(p["reach_error"]), refine_steps(p["refine_steps"]),
         response_ms(p["response_ms"]), run_cost(p["run_cost"]),
         run_loss(p["run_loss"]), say_ms(p["say_ms"]), sense_ms(p["sense_ms"]),
-        set_s(p["set_s"]), shoulder(p["shoulder"]),
+        set_s(p["set_s"]), palm_speed(p["hand_speed"]), shoulder(p["shoulder"]),
         snap40_spot(r["snap40_spot"]), speed_cost(p["speed_cost"]),
         speed_sd(p["speed_sd"]), spin_cost(p["spin_cost"]),
         spin_max(p["spin_max"]), surface_players(r["surface_players"]),
@@ -494,6 +494,8 @@ struct Motor {
   bool arms_set{};
   Tick launch{-1}, hands_since{}, engage{};
   Tick meeting{}, last_sample{-1};
+  air::Palms palms{};
+  void place(Body &,Tick,const League &);
   Tick elapsed_set(Tick t) const {
     return action.contest==air::Action::Leave?0:std::max<Tick>(0,t-hands_since);
   }

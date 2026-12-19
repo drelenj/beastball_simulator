@@ -18,7 +18,9 @@ struct CatchSample {
     ready=active&&margin>=0;
     base=h.capacity(a,Hold::Two,true,false);
     cap=h.capacity(a,hold,ready&&seen,a.body.jump==Jump::Airborne||a.body.jump==Jump::Takeoff);
-    rel=norm(sub(s.v,hold==Hold::Trap?a.body.velocity:reach[!q.left].velocity));
+    auto velocity=hold==Hold::Trap?a.body.velocity:reach[!q.left].velocity;
+    if(q.placed && hold==Hold::Two) velocity=scale(add(reach[0].velocity,reach[1].velocity),.5);
+    rel=norm(sub(s.v,velocity));
     chance=h.probability(rel,cap);
     window=h.p[q.action==Action::Swat?"swat_window":hold==Hold::One?"one_window":"two_window"];
   }

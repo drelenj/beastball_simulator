@@ -579,6 +579,11 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   }
   aim = at.p;
 }
+void Motor::place(Body &b,Tick now,const League &l) {
+   bool engaged=action.contest!=Action::Leave && now>=hands_since;
+   if (arms_set) {palms.active=false; return;}
+   Handling{l.p}.place(b,palms,aim,engaged,l.law.dt,l.c.palm_speed);
+}
 Attempt Motor::attempt(const Body &b) const {
   return {action.contest,
           action.hands,
@@ -590,7 +595,7 @@ Attempt Motor::attempt(const Body &b) const {
                    direction(b.torso.angle + std::numbers::pi / 2, 0)) < 0),
           aim,
           axis(sub(aim, b.position)),
-          {}};
+          {},true};
 }
 void motor_bow(Bow &b, const League &l, const Athlete &a, const Option &o,
                Tick now) {

@@ -101,12 +101,14 @@ struct Windup {
 void dive(Body &, const Limits &, double heading, double speed);
 enum class Action { Leave, Catch, Swat };
 enum class Hold { Two, One, Trap };
+struct Palms { bool active{}; std::array<Vec,2> offset{}; };
 struct Attempt {
   Action action = Action::Leave;
   Hold hold = Hold::Two;
   Tick committed{};
   bool sighted{}, left{};
   Vec target{}, normal{}, swing{};
+  bool placed{};
 };
 struct Touch {
   Id id, team;
@@ -121,6 +123,7 @@ struct Handling {
   const Rules &p;
   double capacity(const Athlete &, Hold, bool ready, bool airborne) const;
   double probability(double speed, double v50) const;
+  void place(Body &,Palms &,Vec,bool,double,double) const;
   std::array<Arm, 2> arms(const Body &, const Attempt &) const;
   std::optional<Touch> contact(const Athlete &, const Attempt &, const State &,
                                Tick, const Material &) const;

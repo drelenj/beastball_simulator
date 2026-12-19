@@ -193,10 +193,10 @@ struct Observe {
                    : one                    ? "one_window"
                                             : "two_window"];
     x.near = now - x.at;
-    x.attempting = q.action != Action::Leave;
+    x.attempting = x.sample.active;
     x.commit = q.committed - x.at;
     x.margin = now - q.committed - std::llround(h.p["set_s"] * second);
-    x.relative = norm(sub(b.velocity, a.body.velocity));
+    x.relative = x.sample.rel;
     x.cap = h.capacity(a, q.hold, x.attempting && q.sighted && x.margin >= 0,
                        a.body.jump == Jump::Airborne ||
                            a.body.jump == Jump::Takeoff);

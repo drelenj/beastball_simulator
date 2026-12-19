@@ -481,6 +481,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         }
         contact::locomote(l.law, p, b.k, cmd);
       }
+      b.place(a.body,time,l);
       if (a.id != ball.holder)
         continue;
       ball.position = a.body.position;
