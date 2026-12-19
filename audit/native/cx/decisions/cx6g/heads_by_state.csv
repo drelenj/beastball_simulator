@@ -1,0 +1,16 @@
+sample,state,teammates,opponents,flagrant
+CX-6F,standing,45,56,43
+CX-6F,airborne,0,0,0
+CX-6F,diving,21,15,7
+CX-6F,prone,27,15,14
+CX-6F,falling,5,3,1
+filter,standing,104,63,52
+filter,airborne,0,0,0
+filter,diving,52,33,13
+filter,prone,49,16,13
+filter,falling,14,10,3
+CX-6G,standing,112,97,72
+CX-6G,airborne,0,0,0
+CX-6G,diving,72,18,4
+CX-6G,prone,90,40,35
+CX-6G,falling,35,25,1

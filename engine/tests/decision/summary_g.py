@@ -47,7 +47,7 @@ def summarize(paths, output):
     for name,data in tables.items():
         if name not in ('P1_m_route_away_warn_catching',) and data:
             save(output,name,data)
-    for name in ['motor','precision','lunges','drives','drive_heads','marginal']:
+    for name in ['motor','forms','precision','lunges','drives','drive_heads','marginal']:
         source = paths[-1] / (name + ".csv")
         (output / source.name).write_text(source.read_text())
 
