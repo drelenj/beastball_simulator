@@ -82,6 +82,8 @@ def lab(root, out):
                     body_first=rate("body"),
                     forearm_first=rate("forearm"),
                     solid_hand=rate("solid_hand"),
+                    back_or_edge=rate("back_or_edge"),
+                    palm_contacts=rate("window")+rate("solid_hand")-rate("back_or_edge"),
                     unreachable=1 - rate("reachable"),
                     window=rate("window"),
                     FH_minus_body=mean(fh[r["seed"], str(i), str(j)] for r in cell)

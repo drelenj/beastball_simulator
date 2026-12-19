@@ -51,7 +51,7 @@ double Handling::probability(double speed, double v50) const {
 // only to hand travel relative to the shoulder. Both the capture solver
 // and the body capsules consume these same joints.
 void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
-                     double speed) const {
+                     double speed, Vec facing) const {
   if (!engage && !state.active)
     return;
   Frame f(b);
@@ -87,8 +87,29 @@ void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
     auto point = add(old, change);
     state.offset[i] = point;
     Vec axis = norm(point) ? unit(point) : f.up;
+    hand.palm_normal = engage ? facing : Vec{};
+    // Keep the wrist downstream without stretching the forearm.
+    // At full extension the only feasible wrist is on the radial axis.
+    if (engage && norm(facing) && !b.diving) {
+      auto wrist = sub(point, scale(facing, half));
+      if (norm(wrist) <= length - 2 * half)
+        axis = facing;
+    }
     arm.to = hand.from = add(arm.from, local(sub(point, scale(axis, half))));
     hand.to = add(arm.from, local(add(point, scale(axis, half))));
+    arm.elbow = {};
+    if (engage && norm(facing) && !b.diving) {
+      // Two equal arm links. Pick the elbow on the downstream side
+      // of the shoulder-wrist chord. The bend vanishes at full reach.
+      auto chord = sub(point, scale(axis, half));
+      auto radial = norm(chord) ? unit(chord) : f.up;
+      auto trail = sub(scale(radial, dot(radial, facing)), facing);
+      auto length2 = (length - 2 * half) * (length - 2 * half);
+      if (norm(trail) > std::sqrt(std::numeric_limits<double>::epsilon()))
+        arm.elbow = local(
+            scale(unit(trail),
+                  std::sqrt(std::max(0., length2 - dot(chord, chord))) / 2));
+    }
     hand.velocity = local(scale(change, 1 / dt));
     arm.velocity = scale(hand.velocity, 1. / 2);
     b.hand_height[i] = shoulder[2] + point[2] + axis[2] * half;
@@ -150,6 +171,10 @@ std::array<Arm, 2> Handling::arms(const Body &b, const Attempt &q) const {
 #pragma optimize("", on)
 #undef CX_RESTORE_OPTIMIZATION
 #endif
+bool Handling::presented(const Body &b, int i, Vec relative) const {
+  auto n = b.parts[size_t(i ? Part::RHand : Part::LHand)].palm_normal;
+  return !norm(n) || -dot(n, relative) >= p["palm_cos"] * norm(relative);
+}
 std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
                                        const State &ball, Tick at,
                                        const Material &m) const {
@@ -158,6 +183,9 @@ std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
   auto &b = a.body;
   auto reach = arms(b, q);
   auto distance = [&](int i) {
+    if (q.action == Action::Catch &&
+        !presented(b, i, sub(ball.v, reach[i].velocity)))
+      return std::numeric_limits<double>::infinity();
     return norm(sub(scale(add(reach[i].tip, reach[i].wrist), 1. / 2), ball.p));
   };
   auto hold = q.action == Action::Swat ? Hold::One : q.hold;

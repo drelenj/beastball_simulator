@@ -380,20 +380,81 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
     consider(id, m);
   for (auto &m : v.memory.radar)
     consider({}, m);
-  if (soon <= h) {
-    c.direction = bearing(correction);
-    if (step_around)
-      c.torso = c.direction;
-    // Steering alone cannot clear a lane when the entry precedes
-    // one stopping time. Brake along the current heading to give
-    // the stop its full traction share. Never accelerate into a body.
-    if (speed && (step_around || soon * own_limits.brake < speed)) {
-      c.drive = -1;
-      if (!step_around)
-        c.direction = b.travel.angle;
-    } else
-      c.drive = std::min(0., c.drive);
+  if (soon > h)
+    return c;
+  // Single-obstacle escape is a candidate, never a final instruction.
+  // Compare constrained steps against every swept track, including
+  // non-closing neighbours. A low trunk can stop anywhere along its
+  // extrapolation. Also test the stationary envelope at both ends.
+  Command chosen = c;
+  auto rank = [&](Command candidate) {
+    auto k = own_limits;
+    k.dt = h;
+    Body projected = b;
+    candidate.jump = false;
+    move(projected, k, candidate);
+    auto drift = scale(horizontal(sub(projected.position, b.position)), 1 / h);
+    double ground = 0, worst = 0, sum = 0;
+    auto test = [&](const Id &id, const prism::Motion &m) {
+      auto it = v.others.find(id);
+      auto H = it == v.others.end() ? l.c.avg_height : it->second.build[0];
+      if (H <= 0)
+        H = l.c.avg_height;
+      auto r = width * (b.height + H);
+      auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
+      auto vel = horizontal(m.velocity);
+      auto current = add(m.position, scale(vel, lag));
+      if (!m.low_profile && !id.empty() && o.family != Family::Meet &&
+          o.family != Family::Loose && intentional(o, id, current, r))
+        return;
+      auto dx = horizontal(sub(current, b.position));
+      if (m.low_profile)
+        r += H * std::max(b.com_height / b.height, 1 - b.com_height / b.height);
+      auto miss = [&](Vec x, Vec gain) {
+        auto t = closest_time(x, gain, h);
+        return norm(sub(x, scale(gain, t)));
+      };
+      double clear = miss(dx, sub(drift, vel));
+      if (m.low_profile)
+        clear = std::min(
+            {clear, miss(dx, drift), miss(add(dx, scale(vel, h)), drift)});
+      auto risk = std::max(0., 1 - clear / r);
+      if (m.low_profile)
+        ground = std::max(ground, risk);
+      worst = std::max(worst, risk);
+      sum += risk * risk;
+    };
+    for (auto &[id, m] : v.memory.tracks)
+      test(id, m);
+    for (auto &m : v.memory.radar)
+      test({}, m);
+    return std::array{ground, worst, sum};
+  };
+  chosen.direction = bearing(correction);
+  chosen.drive = speed && (step_around || soon * own_limits.brake < speed)
+                     ? -1
+                     : std::min(0., c.drive);
+  if (step_around)
+    chosen.torso = chosen.direction;
+  else if (chosen.drive < 0)
+    chosen.direction = b.travel.angle;
+  auto best = rank(chosen);
+  // A close upright contest allows braking in lane. Avoid a turn
+  // toward a third body. Low trunks never get this exception.
+  if (best[1] > 0 &&
+      (best[0] > 0 || step_around || chosen.drive >= 0 ||
+       (o.family != Family::Meet && o.family != Family::Loose))) {
+    for (int side : {0, 1, -1}) {
+      auto alt = c;
+      alt.direction = b.travel.angle + side * std::numbers::pi / 2;
+      alt.drive = side ? 0 : -1;
+      auto score = rank(alt);
+      if (score < best) {
+        chosen = alt;
+        best = score;
+      }
+    }
   }
-  return c;
+  return chosen;
 }
 } // namespace cx::decision

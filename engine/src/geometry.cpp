@@ -46,6 +46,8 @@ bool WorldPose::transform(const Body &b, LocalPose &cache) {
       cache.offset[i] = rotate(origin);
       axes[i] = rotate(sub(s.to, s.from));
       cache.velocity[i] = rotate(s.velocity);
+      w.elbow = rotate(s.elbow);
+      w.palm_normal = s.palm_normal;
       w.mass = s.mass;
       w.radius = s.radius;
     }
@@ -108,6 +110,17 @@ bool WorldPose::transform(const Body &b, LocalPose &cache) {
   } else
     for (auto &w : parts)
       extend(w);
+  for (auto i : {Part::LArm, Part::RArm}) {
+    auto &s = parts[size_t(i)];
+    if (s.elbow == Vec{})
+      continue;
+    auto elbow = add(scale(add(s.from, s.to), 1. / 2), s.elbow);
+    radius = std::max(radius, norm(sub(elbow, centre)) + s.radius);
+    for (int j = 0; j < 3; j++) {
+      bounds.lo[j] = std::min(bounds.lo[j], elbow[j] - s.radius);
+      bounds.hi[j] = std::max(bounds.hi[j], elbow[j] + s.radius);
+    }
+  }
   return level;
 }
 } // namespace cx

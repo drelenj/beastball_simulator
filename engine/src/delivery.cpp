@@ -524,6 +524,18 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     }
     double on = through_mouth(l, aperture, radius, lateral, vertical, cross);
     double dist = distance(d.point, goal);
+    // Empirical Keeper response conditional on shot band, on top of
+    // intervening field blocks. Keep aperture error and grip conditional.
+    if (l.fitted && keeper > 0) {
+      auto opportunity = keeper + survival;
+      double physical = keeper / opportunity;
+      double observed = l.expectations[dist >= l.c.deep_band].save;
+      double rate = (physical + observed) / 2;
+      double share = secured / (keeper + block);
+      keeper = opportunity * rate;
+      survival = opportunity - keeper;
+      secured = share * (keeper + block);
+    }
     auto &r = l.r;
     double pts = dist <= l.c.carry_radius ? l.c.carry_points
                  : dist < l.c.middle_band ? l.c.close_points
@@ -582,6 +594,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double spatial = height_fit * contact *
                      fraction(probability(radius - offset, scatter) -
                               probability(-radius - offset, scatter));
+    if (l.fitted)
+      spatial *= l.expectations[v.own.play.jobs.contains(t->id)].respond;
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
     // contact using the same drag and ground crossing as the flight lab.

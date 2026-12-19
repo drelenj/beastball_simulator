@@ -134,6 +134,10 @@ void subdivide(Rig &result, const WorldPose &pose, const Law &l, bool level) {
       for (size_t k = 0; k < 2; ++k) {
         out.a[k] = s.from[k] + d[k] * start;
         out.b[k] = s.from[k] + d[k] * end;
+        if (start > 0)
+          out.a[k] += s.elbow[k];
+        if (end < 1)
+          out.b[k] += s.elbow[k];
         out.velocity[k] = s.velocity[k];
       }
     });
@@ -145,6 +149,10 @@ void subdivide(Rig &result, const WorldPose &pose, const Law &l, bool level) {
     auto &out = result[index++];
     out.a = add(s.from, scale(delta, start));
     out.b = add(s.from, scale(delta, end));
+    if (start > 0 && s.elbow != Vec{})
+      out.a = add(out.a, s.elbow);
+    if (end < 1 && s.elbow != Vec{})
+      out.b = add(out.b, s.elbow);
     out.velocity = s.velocity;
     out.radius = s.radius;
     out.mass = s.mass * (end - start);

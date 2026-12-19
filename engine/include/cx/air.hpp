@@ -123,7 +123,8 @@ struct Handling {
   const Rules &p;
   double capacity(const Athlete &, Hold, bool ready, bool airborne) const;
   double probability(double speed, double v50) const;
-  void place(Body &,Palms &,Vec,bool,double,double) const;
+  void place(Body &, Palms &, Vec, bool, double, double, Vec facing = {}) const;
+  bool presented(const Body &, int hand, Vec relative) const;
   std::array<Arm, 2> arms(const Body &, const Attempt &) const;
   std::optional<Touch> contact(const Athlete &, const Attempt &, const State &,
                                Tick, const Material &) const;

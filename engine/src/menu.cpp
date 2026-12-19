@@ -261,6 +261,11 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
                      gap /
                      std::max(path, std::numeric_limits<double>::epsilon())));
   ContactPrior prior{1, 1. / (3 + 1), {1. / 3, 1. / 3, 1. / 3}, when};
+  if (l.fitted) {
+    auto &league = l.expectations[distance(here, goal) >= l.c.deep_band];
+    prior.acquired = self.engaged ? 1 : league.commit;
+    prior.rip = league.strip;
+  }
   auto &response = factors.grip;
   ContactLaw condition{response, loss, topple, escape};
   auto [stripped, down] = condition.mix(prior, horizon);
@@ -302,6 +307,13 @@ void Search::spell() {
   auto &mass = o.score.mass;
   auto &out = menu.spell;
   out = {mass[size_t(Result::Tackle)], mass[size_t(Result::Strip)]};
+  // Whole-spell forecast includes subsequent releases and unchosen
+  // contacts, not only the immediate contest priced in contact_price.
+  if (l.fitted && !self.engaged && !o.controlled) {
+    auto &prior = l.expectations[distance(here, goal) >= l.c.deep_band];
+    out = {prior.tackle_rate, prior.loss_rate};
+    return;
+  }
   if (o.controlled || self.engaged || o.family == Family::Shot ||
       o.family == Family::Exchange || o.family == Family::Pass)
     return;
@@ -1180,6 +1192,11 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
         meet.hands = (v.self.body.left_pinned || v.self.body.right_pinned)
                          ? Hold::One
                          : Hold::Two;
+        // The support run helper may clamp a route to a reachable
+        // stride. A timed catch needs the actual signalled point.
+        meet.target = incoming(v, f.id)->point;
+        meet.heading = bearing(sub(meet.target, v.self.body.position));
+        meet.effort = 1;
         meet.height = meet.target[2];
         meet.variant = 0;
         auto time = meet.flight;

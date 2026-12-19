@@ -136,7 +136,18 @@ void Search::defence() {
                   cadence)
             : 0;
     o.score.add(Result::Minor, late, base - l.baseline);
-    o.score.add(Result::Progress, 1 - late, base + worth / (1 + lost));
+    // Closing or marking does not itself stop a carrier. Only the
+    // portion still open after this cadence can benefit from a future
+    // adjustment. At contact use the conditional Finish outcomes.
+    double defer = 1;
+    if (t) {
+      auto gap = distance(here, t->run.pos);
+      auto range = a.body.standing_reach - a.body.height * l.c.shoulder;
+      defer =
+          probability(gap - range - travel(own, sub(t->run.pos, here), cadence),
+                      t->projected.sd);
+    }
+    o.score.add(Result::Progress, 1 - late, base + defer * worth / (1 + lost));
   };
   position(Family::Chase, future, t, swing * uncovered);
   position(Family::Contain, add(future, scale(inward, mark)), t,

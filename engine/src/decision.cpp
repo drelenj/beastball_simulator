@@ -174,6 +174,28 @@ League::League(const Match &m, const std::string &file)
   if (std::find(seen.begin(), seen.end(), false) != seen.end())
     throw std::runtime_error("missing EPV");
   baseline /= cells.size();
+  // Optional at bootstrap. Training writes a new immutable table between
+  // batches. No statistics from a match flow back into its athletes.
+  auto source =
+      std::filesystem::path(file).parent_path() / "expectations-v1.txt";
+  if (std::filesystem::exists(source)) {
+    std::ifstream stream(source);
+    for (auto &x : expectations)
+      if (!(stream >> x.save >> x.commit >> x.strip >> x.respond >>
+            x.tackle_rate >> x.loss_rate))
+        throw std::runtime_error("action prior");
+    size_t bin;
+    double delta;
+    while (stream >> bin >> delta) {
+      for (size_t j = bin; j < cells.size(); j += nx) {
+        auto &value = cells.at(j);
+        value.net += delta;
+        value.gross += delta;
+        best = std::max(best, value.net);
+      }
+    }
+    fitted = true;
+  }
 }
 std::array<double, 3> League::given_grip(double speed, double angle,
                                          double strength) const {

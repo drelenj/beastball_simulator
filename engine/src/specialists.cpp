@@ -196,6 +196,10 @@ void Search::contest() {
     for (auto act : {Action::Catch, Action::Swat}) {
       for (size_t j = 0; j < forms.count; ++j) {
         auto form = forms.available[j];
+        // Same ball, contact time and action. An extra reach margin
+        // cannot make a costlier launch necessary for this meeting.
+        if (best.margin >= 0 && form.recovery > best.recovery)
+          continue;
         bool jump = form.skill == Skill::Jump,
              dive_low = form.skill == Skill::Dive;
         double arrive = probability(form.margin, sd);
@@ -205,6 +209,7 @@ void Search::contest() {
         o.heading = facing;
         o.effort = effort;
         o.contest = act;
+        o.arrival_velocity = sub(state.v, own.velocity);
         o.variant = i * 2 + int(act == Action::Swat);
         o.flight = dt;
         o.height = x[2];
@@ -530,6 +535,11 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       else if (action.meaning == Meaning::Pass)
         command.torso = command.gaze;
     }
+    // When leaving a route for a warned pass, the old heading can
+    // be opposite the new one. A brake to zero alone cannot rotate
+    // the hips before acceleration resumes. Turn through the brake.
+    if (action.meaning == Meaning::Pass && !sighted && remaining)
+      command.torso = command.direction;
     auto stop = limits.brake ? square(speed) / (2 * limits.brake) : 0;
     const double buffer = b.height * league.p["foot_length"];
     const double outward = std::max(0., std::abs(b.velocity[0]));
@@ -585,6 +595,20 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       Handling{league.p}.place(b, active, target, true, league.law.dt,
                                league.c.palm_speed);
       arms_set = true;
+    }
+  }
+  // At launch the perceived meeting can differ from the decision.
+  // Do not discard a cheaper reach after a successful servo update.
+  if (launch >= 0 && now >= launch && action.dive && meeting > now) {
+    Racer runner{b.position,   b.velocity,  limits.top, limits.drive,
+                 limits.brake, limits.side, 0};
+    auto plan = reach_plan(u.a, league, limits, runner, action.target,
+                           secs(meeting - now), u.d.leg_pin);
+    if (plan.margin >= 0 &&
+        (plan.skill == Skill::Run || plan.skill == Skill::Lunge)) {
+      action.dive = false;
+      action.lunge = plan.skill == Skill::Lunge;
+      launch = action.lunge ? now + std::llround(plan.takeoff * second) : -1;
     }
   }
   if (launch >= 0 && now >= launch && b.jump == Jump::Grounded && !b.diving &&
@@ -1075,7 +1099,11 @@ void Motor::place(Body &b, Tick now, const League &l) {
     target = b.position;
     target[2] += b.parts[size_t(Part::LLeg)].from[2];
   }
-  Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed);
+  auto incident = norm(incoming_path) ? incoming_path : action.arrival_velocity;
+  Vec facing =
+      norm(incident) ? scale(unit(incident), -1) : direction(command.gaze, 0);
+  Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed,
+                      facing);
 }
 Attempt Motor::attempt(const Body &b) const {
   return {action.contest,

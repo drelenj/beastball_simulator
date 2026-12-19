@@ -20,8 +20,9 @@ struct GridTest {
       : fh(out / "floating.csv",
            "seed,passer,receiver,m,route,catching,gap,margin_ms,belief,"
            "window,secure,catchable"),
-        body(out / "body.csv", "seed,m,route,passer,receiver,reachable,body,"
-                               "forearm,solid_hand,window,secure,gap,margin_ms") {
+        body(out / "body.csv",
+             "seed,m,route,passer,receiver,reachable,body,"
+             "forearm,solid_hand,back_or_edge,window,secure,gap,margin_ms") {
     std::ifstream in(data);
     std::string line;
     getline(in, line);

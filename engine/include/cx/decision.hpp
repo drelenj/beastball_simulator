@@ -110,6 +110,7 @@ struct Option {
   air::Action contest{air::Action::Leave};
   air::Hold hands{air::Hold::Two};
   Follow then{};
+  Vec arrival_velocity{}; // delivered flight extrapolated to the chosen meeting
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -348,6 +349,11 @@ struct League {
   bool solid = true, avoidance = true;
   const contact::Law law;
   const Field pitch;
+  struct Prior {
+    double save{}, commit{}, strip{}, respond{}, tackle_rate{}, loss_rate{};
+  };
+  std::array<Prior, 2> expectations{};
+  bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;
   double baseline{}, best{};

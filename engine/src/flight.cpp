@@ -87,7 +87,8 @@ static Impact impact(const Flight &f, State s, double step) {
   // Root on the descending branch, including launch from the floor.
   for (int i = 0; i < std::numeric_limits<double>::digits; ++i) {
     double t = std::midpoint(lo, hi);
-    if (f.free(s, t).p[2] > radius)
+    auto sample = f.free(s, t);
+    if (sample.p[2] > radius || sample.v[2] > 0)
       lo = t;
     else
       hi = t;
@@ -104,7 +105,7 @@ Impact Flight::ground(State s) const {
   double elapsed = 0;
   for (;;) {
     auto n = free(s, dt);
-    if (n.p[2] <= material.diameter / 2) {
+    if (n.p[2] <= material.diameter / 2 && n.v[2] <= 0) {
       auto hit = impact(*this, s, dt);
       hit.time += elapsed;
       return hit;
@@ -128,7 +129,7 @@ State Flight::advance(State s, double duration,
     }
     double h = std::min(left, dt);
     auto n = free(s, h);
-    if (n.p[2] > material.diameter / 2) {
+    if (n.p[2] > material.diameter / 2 || n.v[2] > 0) {
       s = n;
       left -= h;
       continue;

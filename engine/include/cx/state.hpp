@@ -99,6 +99,8 @@ enum class Part {
 struct Segment {
   Vec from{}, to{}, velocity{};
   double radius{}, mass{};
+  Vec elbow{};       // bend offset from shoulder-wrist chord
+  Vec palm_normal{}; // world space, hand segments only
 };
 struct Heading {
   double angle{}, rate{};

@@ -13,15 +13,15 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.then == b.then && a.lunge == b.lunge &&
-         a.recovery_cost == b.recovery_cost && a.foul_cost == b.foul_cost &&
-         a.fall_cost == b.fall_cost && a.set_delay == b.set_delay &&
-         a.collision_cost == b.collision_cost && a.drag == b.drag &&
-         a.height == b.height && a.takeoff == b.takeoff && a.hit == b.hit &&
-         a.shadow == b.shadow && a.jump == b.jump && a.dive == b.dive &&
-         a.drive == b.drive && a.contest == b.contest && a.hands == b.hands &&
-         a.same_plan(b) && a.target == b.target && a.play == b.play &&
-         a.meaning == b.meaning && a.planned == b.planned &&
+  return a.arrival_velocity == b.arrival_velocity && a.then == b.then &&
+         a.lunge == b.lunge && a.recovery_cost == b.recovery_cost &&
+         a.foul_cost == b.foul_cost && a.fall_cost == b.fall_cost &&
+         a.set_delay == b.set_delay && a.collision_cost == b.collision_cost &&
+         a.drag == b.drag && a.height == b.height && a.takeoff == b.takeoff &&
+         a.hit == b.hit && a.shadow == b.shadow && a.jump == b.jump &&
+         a.dive == b.dive && a.drive == b.drive && a.contest == b.contest &&
+         a.hands == b.hands && a.same_plan(b) && a.target == b.target &&
+         a.play == b.play && a.meaning == b.meaning && a.planned == b.planned &&
          a.owner == b.owner && a.effort == b.effort && a.heading == b.heading &&
          a.delay == b.delay && a.flight == b.flight &&
          a.perceived == b.perceived && a.change == b.change &&

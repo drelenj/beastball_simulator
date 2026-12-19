@@ -104,6 +104,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
   CatchSample record;
   Replay replay;
   Id first = "none";
+  bool back = false;
   bool solid_hand = false;
   int floors = 0;
   for (Tick t = 0; t <= eta + timing(receiver.ratings, l.p).cadence; t += ms) {
@@ -179,6 +180,11 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
     if (body) {
       first = "body";
       solid_hand = body->hand;
+      auto armsNow = h.arms(u.a.body, attempt);
+      for (int j = 0; j < 2; j++)
+        if (solid_hand &&
+            !h.presented(u.a.body, j, sub(flight.v, armsNow[j].velocity)))
+          back = true;
       replay.first = std::to_string(int(body->site));
       break;
     }
@@ -203,7 +209,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
                    replay.best <= l.c.two_window, first == "body",
                    !solid_hand && replay.first == std::to_string(int(
                                                       contact::Site::Forearm)),
-                   solid_hand, first == "hand", complete,
+                   solid_hand, back, first == "hand", complete,
                    std::max(record.left, record.right), margin / ms);
   replay.write(l, receiver, seed, warn, &arms, errors);
   record.write(details, seed, warn, wind.release, first,
@@ -334,6 +340,15 @@ void catch_lab(Match m, const League &l, const Path &out) {
     auto approach = m.ball;
     approach.velocity = sub(v, Vec{15, 0, 0});
     approach.position = add(point, Vec{l.c.two_window * 2, 0, 0});
+    auto testHands = u.a;
+    for (auto side : {Part::LHand, Part::RHand})
+      testHands.body.parts[size_t(side)].palm_normal = {-1, 0, 0};
+    check(!contact::Pocket::approach(h, testHands, q, approach, when).left,
+          "back of hand is solid");
+    for (auto side : {Part::LHand, Part::RHand})
+      testHands.body.parts[size_t(side)].palm_normal = {0, 1, 0};
+    check(!contact::Pocket::approach(h, testHands, q, approach, when).left,
+          "edge of hand is solid");
     auto open = contact::Pocket::approach(h, u.a, q, approach, when);
     check(open.left && open.right, "inbound line to both active palms");
     check(!contact::Pocket::approach(h, u.a, q, approach, frame - ms).left,
