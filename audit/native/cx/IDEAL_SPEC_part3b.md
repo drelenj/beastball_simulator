@@ -73,6 +73,10 @@ Evasion (the carrier's decision rating) chooses among them in part 3c.
 
 **Cost.** Each athlete keeps a ring buffer of head position and velocity over the last 0.126 s (sampled every 2 ms: 64 entries × 28 athletes, written each tick for a few nanoseconds); the test itself is a swept-sphere check run only when head or neck contact actually happens, a handful of times a match. It is negligible against the engine budget, and C10 reports it separately.
 
+### 9.1 Targets and the force question (owner, 19 Dec)
+- **Owner-confirmed targets:** opponent flagrant incidents ≤ 0.01 per play (football-like: 1–3 per match); teammate head incidents ≤ 0.02 per play; reached by avoidance, technique and servoing.
+- **Severity tracking:** every head or neck contact records its impulse (N·s) and the struck head's velocity change (impulse ÷ head effective mass, 8% of body mass, m/s) as the severity measures (forces inside a 1 ms step are not meaningful). Each block reports the flagrant rate per play as a function of a minimum-severity threshold and the threshold at which the target is met. Any force still counts until the owner rules on a threshold from that evidence.
+
 ## 10. Labs (CX-5) and their acceptance
 | Lab | Content | Pass |
 |---|---|---|
