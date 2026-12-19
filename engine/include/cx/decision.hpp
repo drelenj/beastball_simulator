@@ -98,6 +98,7 @@ struct Option {
   bool planned{};
   int variant{};
   double collision_cost{};
+  Tick set_delay{};
   double height{}, takeoff{}, hit{}, shadow{};
   bool dive{}, jump{}, drive{}, drag{};
   air::Action contest{air::Action::Leave};
@@ -493,6 +494,9 @@ struct Motor {
   bool arms_set{};
   Tick launch{-1}, hands_since{}, engage{};
   Tick meeting{}, last_sample{-1};
+  Tick elapsed_set(Tick t) const {
+    return action.contest==air::Action::Leave?0:std::max<Tick>(0,t-hands_since);
+  }
   Vec aim{};
   bool sighted{};
   void track(const prism::AthleteView &,const League &,Tick,const FlightRead * = nullptr);

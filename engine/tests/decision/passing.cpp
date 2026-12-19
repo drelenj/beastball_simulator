@@ -109,7 +109,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, int seed, int metre
     heard |= !v.board.heard.empty();
     seen |= v.memory.ball && v.memory.ball->captured >= start + wind.release;
     f.set_elapsed =
-        motor.action.contest == Action::Leave ? 0 : t - motor.hands_since;
+        motor.elapsed_set(t);
     auto next = agent.tick(v, f), other = twin.tick(w, f);
     check(bool(next) == bool(other), "P1 clock");
     if (next) {

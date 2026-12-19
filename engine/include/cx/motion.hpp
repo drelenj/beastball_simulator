@@ -20,12 +20,13 @@ struct Command {
   Mode mode{};
   double drive{1}; // signed fraction, negative brakes
   bool jump{};
+  bool holding_set{};
 };
 struct Limits {
   double dt, top, drive, brake, side, torso, gaze, back, shuffle, balance,
       gravity, leap;
   Tick rise;
-  double dive_share;
+  double dive_share, set_run;
   Limits(const Ratings &, const Rules &);
 };
 void move(Body &, const Limits &, Command);

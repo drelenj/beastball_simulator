@@ -277,7 +277,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       f.voice_wait =
           std::max<Tick>(0, b.last_call + Tick(l.c.say_ms) * ms - time);
       f.set_elapsed =
-          b.action.contest != Action::Leave ? time - b.hands_since : 0;
+          b.elapsed_set(time);
       if (!f.voice_wait && b.queued) {
         if (f.control && b.action.family == Family::Pass &&
             b.action.partner == b.queued->key) {

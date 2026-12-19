@@ -97,6 +97,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed) {
     core.step(m);
     auto view = core.view(m, m.roster[0]),
          shadow = core.view(hidden, m.roster[0]);
+    facts.set_elapsed = motor.elapsed_set(t);
     auto next = agent.tick(view, facts), other = twin.tick(shadow, facts);
     check(bool(next) == bool(other), "K1 clock");
     if (next) {

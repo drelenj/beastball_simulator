@@ -464,6 +464,7 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
   command.jump = false;
+  command.holding_set = action.contest!=Action::Leave && elapsed_set(now)>=std::llround(league.c.set_s*second);
   if (action.family == Family::Guard || action.contest != Action::Leave ||
       (action.family == Family::Run && action.meaning == Meaning::Pass)) {
     // Close the loop on a point command. A held acceleration would

@@ -27,6 +27,7 @@ down_deg up_deg = 10 75 # §2.1 maximum depression and elevation
 aim_deg accuracy_deg precision speed_cost run_cost = .6 3 .6 .4 .5 # Part 2 v2.4 §2.2 angle, effort (arm speed / current ceiling), movement
 speed_sd touch_sd = .01 .08 # §2.2
 catch_base catch_slope catch_width = 21.7 43.4 .1 # §3
+hand_speed set_run = 11 .9 # IDEAL_SPEC_part2 v2.6 §3, scaled human palm speed and lead default for running with set hands
 set_s unset_share one_share trap_share = .19 .6 .6 .5 # §3
 two_window one_window = .20 .12 # §3 capture radii
 air_base air_balance = .85 .15 # §§3–4 aerial control and grip

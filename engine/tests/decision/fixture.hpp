@@ -13,7 +13,7 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.collision_cost == b.collision_cost && a.drag == b.drag &&
+  return a.set_delay==b.set_delay && a.collision_cost == b.collision_cost && a.drag == b.drag &&
          a.height == b.height && a.takeoff == b.takeoff && a.hit == b.hit &&
          a.shadow == b.shadow && a.jump == b.jump && a.dive == b.dive &&
          a.drive == b.drive && a.contest == b.contest && a.hands == b.hands &&

@@ -57,7 +57,7 @@ Limits::Limits(const Ratings &r, const Rules &p)
       gaze(p["gaze_deg"] * degree), back(p["back"]), shuffle(p["shuffle"]),
       balance(skill(r, Rating::Balance)), gravity(p["gravity"]),
       leap(p["leap"] * skill(r, Rating::Jump)),
-      rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]) {}
+      rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]), set_run(p["set_run"]) {}
 static double wrap(double x) {
   return x - 2 * pi * std::floor((x + pi) / (2 * pi));
 }
@@ -149,6 +149,7 @@ void move(Body &b, const Limits &l, Command c) {
   double cap = l.top * std::min(fraction, c.mode == Mode::Forward ? 1.
                                           : c.mode == Mode::Back  ? l.back
                                                                   : l.shuffle);
+  if(c.holding_set) cap *= l.set_run;
   double request = std::clamp(c.drive, -1., 1.);
   double a = request < 0   ? request * l.brake
              : speed > cap ? -std::min(l.brake, (speed - cap) / dt)

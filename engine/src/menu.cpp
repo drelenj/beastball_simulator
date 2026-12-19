@@ -1141,7 +1141,28 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
     remember(r);
   if (league.avoidance && f.role != "Archer")
     s.price_paths();
+  // One capture interval of scheduling margin. The clock starts with
+  // the motor instruction, independently of future decision wakeups.
+  auto assign_set = [&](Option &o) {
+    if (o.contest==Action::Leave) return;
+    o.set_delay = o.meaning==Meaning::Pass ? 0 :
+        std::max<Tick>(0,std::llround((o.flight-league.c.set_s)*second) - s.timing_self.sense);
+  };
+  for(auto &o:s.menu.actions) assign_set(o);
   rank(v, f, s.menu, s.limits, s.timing_self.cadence);
+  // The announced route or a receiver holding for the pass can prepare
+  // the catch without abandoning the chosen lower-body command.
+  auto &choice = s.menu.choice;
+  if(!s.menu.actions.empty() && !f.control && choice.contest==Action::Leave &&
+     (choice.meaning==Meaning::Pass || choice.family==Family::Stay)) {
+    if(auto word=incoming(v,f.id)){
+      choice.meaning=Meaning::Pass;
+      choice.contest=Action::Catch;
+      choice.hands=v.self.body.left_pinned||v.self.body.right_pinned?Hold::One:Hold::Two;
+      choice.flight=secs(word->meet-v.clocks.now);
+      choice.target=word->point;
+    }
+  }
   return s.menu;
 }
 const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
@@ -1167,8 +1188,9 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   command.gaze = m.gaze_angle;
   if (m.actions.empty())
     return;
-  if (action.contest == Action::Leave || m.choice.contest == Action::Leave)
-    hands_since = now;
+  bool continuing = action.contest != Action::Leave && m.choice.contest != Action::Leave;
+  auto start=now+m.choice.set_delay;
+  hands_since = continuing ? std::min(hands_since,start) : start;
   motor_bow(bow, l, player.a, m.choice, now);
   launch = m.choice.dive || m.choice.jump
                ? now + std::llround(m.choice.takeoff * second)
@@ -1177,7 +1199,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   aim = action.target;
   meeting = now + std::llround(action.flight * second);
   last_sample = -1;
-  sighted = action.contest != Action::Leave && action.meaning != Meaning::Pass;
+  sighted = action.contest != Action::Leave && (action.meaning != Meaning::Pass || (continuing && sighted));
   due = now + std::llround(action.delay * second);
   auto &a = player.a;
   if (action.family == Family::Exchange)
