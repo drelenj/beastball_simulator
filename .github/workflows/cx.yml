@@ -66,6 +66,9 @@ jobs:
           python -m engine.tests.rng
           python -m engine.tests.harness PARITY
           python -m engine.tests.harness SPEC
+          evidence=audit/native/cx/decisions/cx6k
+          python engine/tests/decision/verify_clips.py "$evidence"
+          git diff --exit-code -- "$evidence"/{orientation,baseline_orientation,replay_check}.csv
       - name: CX-3D effort, spin, movement, flight, hands, contests and dive
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi

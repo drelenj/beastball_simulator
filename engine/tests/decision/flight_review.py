@@ -161,8 +161,8 @@ def trace(root, out, version):
     per = []
     totals = Counter()
     archers = Counter()
-    family = (
-        lambda r: families[int(r["intent"].split("/")[0])] if r["intent"] else "locked"
+    family = lambda r: (
+        families[int(r["intent"].split("/")[0])] if r["intent"] else "locked"
     )
     with ExitStack() as stack:
         for i in range(10):
@@ -176,7 +176,8 @@ def trace(root, out, version):
                 log = stack.enter_context(gzip.open(dest, "wt"))
                 header = True
             groups = defaultdict(list)
-            with gzip.open(root / f"r{i}/trace.gz", "rt") as src:
+            logname = "log" if version == "baseline" else "trace"
+            with gzip.open(root / f"r{i}/{logname}.gz", "rt") as src:
                 for row in csv.DictReader(src):
                     if row["seed"] == "seed":
                         continue
@@ -267,10 +268,11 @@ def motion(root, out):
     by = defaultdict(list)
     reasons = Counter()
     with (
-        gzip.open(out / "motor.csv.gz", "wt") as f,
+        gzip.open(out / "commands.csv.gz", "wt") as f,
         (out / "bows.csv").open("w") as bows,
     ):
         print("seed,setup_ms,id,family,drawing,ready,limit", file=bows)
+        header = True
         for i in range(10):
             src = root / f"r{i}"
             with gzip.open(src / "bow.gz", "rt") as f0:
@@ -280,8 +282,9 @@ def motion(root, out):
                 for r in csv.DictReader(inp):
                     if r["seed"] == "seed":
                         continue
-                    if not by:
+                    if header:
                         print(",".join(r), file=f)
+                        header = False
                     print(",".join(r.values()), file=f)
                     if (
                         r["id"].startswith("B")
@@ -300,13 +303,19 @@ def motion(root, out):
                 reason = (
                     "offence"
                     if r["id"] == "A:12"
-                    else family
-                    if family not in ["aim", "hold_draw"]
-                    else "drawing"
-                    if int(r["ms"]) < int(r["ready"])
-                    else "aiming"
-                    if int(r["ms"]) < int(r["aimed"])
-                    else "re-aim/hold"
+                    else (
+                        family
+                        if family not in ["aim", "hold_draw"]
+                        else (
+                            "drawing"
+                            if int(r["ms"]) < int(r["ready"])
+                            else (
+                                "aiming"
+                                if int(r["ms"]) < int(r["aimed"])
+                                else "re-aim/hold"
+                            )
+                        )
+                    )
                 )
                 reasons[r["id"], family, reason] += 1
     save(
@@ -329,9 +338,11 @@ def motion(root, out):
                     for x in g
                 ),
                 ball_all=all(int(x["ball_seen"]) for x in g),
-                carrier_all=all(int(x["carrier_seen"]) for x in g if x["held"] == "1")
-                if any(x["held"] == "1" for x in g)
-                else "",
+                carrier_all=(
+                    all(int(x["carrier_seen"]) for x in g if x["held"] == "1")
+                    if any(x["held"] == "1" for x in g)
+                    else ""
+                ),
                 samples=len(g),
                 ball_visible=sum(int(x["ball_seen"]) for x in g),
                 carrier_frames=sum(int(x["held"]) for x in g),
@@ -350,9 +361,9 @@ def motion(root, out):
     assert len(summary) == 420 * 11
 
 
-def diagnostics(out):
+def prices(out, prefix):
     by = defaultdict(list)
-    for x in rows(out, "pressure"):
+    for x in rows(out, prefix + "pressure"):
         if int(x["ms"]) == 0:
             by[int(x["line"]), int(x["depth"])].append(x)
     records = []
@@ -366,13 +377,32 @@ def diagnostics(out):
                 median_shot=median(float(x["shot_ep"]) for x in g),
                 median_other=median(float(x["other_ep"]) for x in g),
                 better=sum(float(x["shot_ep"]) > float(x["other_ep"]) for x in g),
-                median_denial=median([x for x in denial if x > 0])
-                if max(denial) > 0
-                else "",
+                median_denial=(
+                    median([x for x in denial if x > 0]) if max(denial) > 0 else ""
+                ),
                 no_crossing=sum(x < 0 or x > 1 for x in denial),
             )
         )
-    save(out, "pressure_by_line", records)
+    save(out, prefix + "pressure_by_line", records)
+
+
+def baseline_motion(root, out):
+    for ext, label in (("step", "commands"), ("price", "pressure")):
+        with gzip.open(out / f"baseline_{label}.csv.gz", "wt") as f:
+            header = False
+            for i in range(10):
+                with gzip.open(root / f"r{i}/{ext}.gz", "rt") as inp:
+                    for line in inp:
+                        if line.startswith("seed,"):
+                            if header:
+                                continue
+                            header = True
+                        f.write(line)
+    prices(out, "baseline_")
+
+
+def diagnostics(out):
+    prices(out, "")
     paired = []
     for k in ("grips", "delayed"):
         history = defaultdict(list)
@@ -424,3 +454,5 @@ if __name__ == "__main__":
         if cmd == "current":
             motion(root, out)
             diagnostics(out)
+        elif cmd == "baseline":
+            baseline_motion(root, out)
