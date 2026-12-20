@@ -1,0 +1,41 @@
+# Beastball compiled engine: the build ladder
+
+Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec): "It's about every mechanic working. Players are able to perform every appropriate Beastball action in a vacuum with varying degrees of physical capability and technique as determined by ratings. Then their perception of the game state from their point of view and the decisions they make from the information they obtain and process determine how effective they are in live play with teammates, opponents and coaches. PRISM NULLA is integral."
+
+## The rule
+Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
+
+| Rung | Layer | What is fixed | What is measured |
+|---|---|---|---|
+| N | PRISM NULLA (motor) | intent is scripted; information is perfect (truth) | can the body do the action, how well, and does it scale with physical and technique ratings |
+| C | PRISM I CORE perception | intent scripted; information from the athlete's own perception and memory | how much his perception costs each action, scaled by perception ratings |
+| D | PRISM I CORE decisions | small-sided scenes (1v0, 1v1, 2v1, 3v2, 5v5), own choices | does he choose actions that make sense from what he knows, scaled by decision ratings |
+| M | PRISM II MESH | team scenes with play calls and signals | coordination: routes, warnings, claims, switches |
+| A | PRISM III ATLAS and the rules engine | full matches, coaches, clocks (CX-7) | the sport: scores, possessions, parity, then calibration (part 4) |
+
+## Rung N: every action certified in a vacuum
+For each action: a scripted intent, perfect information, sweeps of the governing ratings 0.4–1.0 (others at 0.7), roster body sizes p5/p50/p95. Pass conditions for every action: (1) **does what is asked** (the outcome the intent names happens when it is physically possible); (2) **equals the oracle optimum** at technique 1.0 (PRISM NULLA M1); (3) **error matches its technique law** and is unbiased (M2); (4) **monotone** in each governing rating; (5) **plausible numbers** against the anchor where one exists (human × scale, or real-sport rates). Replays for each action.
+
+| Group | Actions | Governing ratings | Anchor or gate (lead defaults where no anchor) |
+|---|---|---|---|
+| Locomotion | sprint, accelerate, brake, cut, turn, backpedal, shuffle, open-hip run with gaze back | Speed, Acceleration, Deceleration, Agility | part 1 T90/stop/turn-radius targets |
+| Airborne | standing and running jump, lunge, dive, landing, get-up | Jumping, Balance | 3.0 m leap at 1.0; get-up 0.38 s |
+| Ball skills | catch (two- and one-handed, set and unset, moving), body trap, swat, tip, pick-up of a loose ball | Catching, Ball Handling, Reflex | floating hands and body grid; catchable-pass secure ≥ 90% at p50, 0.7 |
+| Throwing | four techniques × standing, planted, on the run; spin; bounce passes and shots; lob | Throw Power, Throw Accuracy, Touch, Ball Handling | part 2 speeds and σ laws; hit a 1 m target at 20 m ≥ 90% at 0.7 |
+| Carrying | pose changes, ball security under contact, handoff exchange (all three kinds as mechanics) | Ball Handling, Strength | part 2/3b; handoff exchange success ≥ 95% when the meeting is physically clean |
+| Tackling | approach, wraps by location, hit stick, ankle, drag, contain vs drive, grip retention | Tackling, Strength, Speed, mass | scripted carrier path, no evasion: committed tackle ≥ 90% at even 0.7 |
+| Strips | punch, rip | Tackling, Strength vs Ball Handling | 3b laws |
+| Evasion | juke, spin, hurdle, stiff arm, truck; escape; controlled descent | each move's rating, Strength, Balance | scripted tackler: each move beats a matched tackler at a rate rising with its rating |
+| Blocking | engage, sustain, steer, shed (rip, swim), re-fit | Blocking, Strength, mass | even matchup holds past 1.58 s about half the time (3b §5) |
+| Keeper | set, step, reach, jump, dive, catch, parry, distribute | Goalkeeping (choice is scripted here), Catching, Jumping | K1 save map; owner band 20–40% is a rung A calibration |
+| Archer | draw, hold, aim, release, abort | Bow Accuracy | A1-arrow strike band rising with Bow Accuracy |
+| Contact physics | collisions, falls, avoidance of a scripted body | Strength, Balance, mass | 3b labs C1–C11 |
+
+## Rungs C to A
+- **C:** the same catalog with the athlete's own perception; report each action's loss from N to C by perception ratings (the floating-hands real-belief arm is the model).
+- **D:** small-sided ladders: passing (1v0 → 2v1 → 3v2), tackling (1v1 → 2v1), Keeper vs shooter, Archer vs carrier; replays with decision logs.
+- **M:** 5v5 and 11v11 scrimmages with play calls (the D10 fixtures).
+- **A:** CX-7 rules engine, full matches, part 4 calibration, performance block.
+
+## Status
+CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs) and C (catch arms); live D10 work (rung M) found faults that belong lower. CX-6M starts the D-rung ladders for passing and tackling; the next block certifies rung N across the whole catalog.

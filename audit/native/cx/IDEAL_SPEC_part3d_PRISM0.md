@@ -1,6 +1,6 @@
-# Beastball ideal specification, part 3d: PRISM 0, motor control
+# Beastball ideal specification, part 3d: PRISM NULLA (PRISM 0), motor control
 
-Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; v1.1 18 Dec after CX-6G: catch interception point and pass aim point; v1.2 19 Dec: catch arm configuration; v1.3 19 Dec: palm face). Named by the owner (18 Dec): PRISM 0 is the motor layer under PRISM I CORE.
+Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; v1.1 18 Dec after CX-6G: catch interception point and pass aim point; v1.2 19 Dec: catch arm configuration; v1.3 19 Dec: palm face). Named by the owner: PRISM 0 (18 Dec), called PRISM NULLA (20 Dec), the motor layer under PRISM I CORE. Certification ladder: `BUILD_LADDER.md`.
 Builds on parts 1, 2 (v2.6), 3a, 3b (v1.2) and 3c (v1.2). Scale (canon 17 Dec): λL 1.370, λt 0.631, λv 2.170.
 
 ## 0. Why this part exists
