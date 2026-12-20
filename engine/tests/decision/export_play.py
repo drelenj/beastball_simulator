@@ -3,6 +3,7 @@ Usage: export_play.py BIN EXPANDED_ROOT OUT
 """
 
 import csv
+import gzip
 import json
 import os
 import subprocess
@@ -13,7 +14,7 @@ from layers import rows
 from flight_review import decisions, intent
 
 
-def encode(folder, seed, points):
+def encode(folder, seed, points, participants=26, exercise="D10"):
     trace = []
     names = {}
 
@@ -85,17 +86,17 @@ def encode(folder, seed, points):
         for r in read("events")
     ]
     events.sort(key=lambda e: e["t_ms"])
-    assert all(len(r["players"]) == 26 for r in trace)
+    assert all(len(r["players"]) == participants for r in trace)
     assert all(0 < b["t_ms"] - a["t_ms"] <= 33 for a, b in zip(trace, trace[1:]))
     trace[-1]["scoreA"] = points
     return dict(
-        teams=dict(A="D10 attack", B="D10 defence"),
+        teams=dict(A=exercise + " attack", B=exercise + " defence"),
         trace=trace,
         events=events,
         names=names,
         source=dict(
             seed=seed,
-            config="CX-6L D10",
+            config="CX-6M " + exercise,
             every_ms=33,
             periods=[1],
             score=dict(A=points, B=0),
@@ -117,7 +118,9 @@ def export(exe, root, out):
                 continue
             if int(x[label]) and x["seed"] not in chosen:
                 chosen[x["seed"]] = label
-                if list(chosen.values()).count(label) == 3:
+                if len(chosen) == 12 or (
+                    label != "ms" and list(chosen.values()).count(label) == 3
+                ):
                     break
     assert len(chosen) == 12
     for seed, label in chosen.items():
@@ -142,6 +145,11 @@ def export(exe, root, out):
             )
             assert rows(folder, "plays")[0] == next(
                 r for r in records if r["seed"] == seed
+            )
+            folder_logs = out.parent / "intent"
+            folder_logs.mkdir(exist_ok=True)
+            (folder_logs / (seed + ".csv.gz")).write_bytes(
+                gzip.compress((folder / (seed + ".log")).read_bytes(), mtime=0)
             )
             data = encode(
                 folder,

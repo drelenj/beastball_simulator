@@ -70,9 +70,31 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
         (!choice || o.perceived > choice->perceived))
       choice = &o;
   check(choice != nullptr, "P1 no pass");
-  auto &o = *choice;
+  auto o = *choice;
+  if (grid && std::getenv("CX_PAIR_COMMANDS")) {
+    auto &input = grid->quotes;
+    std::string line;
+    int id = -1, won, arc, style, mode;
+    while (std::getline(input, line)) {
+      std::replace(line.begin(), line.end(), ',', ' ');
+      std::istringstream row(line);
+      if (!(row >> id) || id < seed)
+        continue;
+      auto &q = o.request;
+      row >> won >> arc >> style >> mode >> q.speed >> q.elevation >>
+          q.azimuth >> q.spin_rate >> q.spin_axis[0] >> q.spin_axis[1] >>
+          q.spin_axis[2] >> o.delay >> o.flight >> o.target[0] >> o.target[1] >>
+          o.target[2];
+      check(row && id == seed && won, "matched receiver throw");
+      q.style = Style(style);
+      q.mode = ThrowMode(mode);
+      o.arc = Arc(arc);
+      break;
+    }
+    check(id == seed, "missing throw");
+  }
   if (grid)
-    grid->prices(seed, menu, o);
+    grid->prices(seed, menu, *choice);
   if (grid && grid->pricing_only) {
     if (grid->from == 4 && grid->to == 4 && grid->quotes.is_open())
       quote(l, core.view(m, sender), passer, policy.predictor, seed, o,
@@ -253,6 +275,27 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
       errors(out / "P1_error.csv", Replay::pathHeader);
   if (auto data = std::getenv("CX_GRID")) {
     GridTest grid(out, data);
+    if (auto list = std::getenv("CX_PAIR_COMMANDS")) {
+      grid.from = grid.to = 4;
+      std::ifstream paired(list);
+      std::string line;
+      std::getline(paired, line);
+      size_t count = 0;
+      while (std::getline(paired, line)) {
+        std::replace(line.begin(), line.end(), ',', ' ');
+        std::istringstream row(line);
+        int seed, metres, route, from, to, reachable, body, forearm;
+        row >> seed >> metres >> route >> from >> to >> reachable >> body >>
+            forearm;
+        if (!forearm)
+          continue;
+        trial(m, l, csv, details, arms, errors, seed, metres, route, false,
+              true, .7, .7, &grid);
+        count++;
+      }
+      check(count == 108, "paired loss population");
+      return;
+    }
     if (auto bank = std::getenv("CX_FH_BANK")) {
       grid.replay(l, athlete(m, "A"), bank);
       return;

@@ -115,3 +115,4 @@ palm_cos = .5 # PRISM 0 v1.3 cosine of 60 degrees
 d_fall d_fall_width = 1.0017141750851448 0.003990893127829187 # CX-6 fitted contact/balance.csv alternating rows
 d_escape d_escape_width = 1.0020141992035694 0.002014199203569378 # CX-6 fitted contact/escape.csv alternating rows
 d_strip d_strip_width = 1.0083333333333333 0.018333333333333313 # CX-6 fitted contact/strip.csv alternating rows
+orca_edges orca_steps = 16 16 # CX-6M engineering, inscribed traction polygon edges and infeasible-plane bisection iterations

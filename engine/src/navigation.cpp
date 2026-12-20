@@ -303,195 +303,181 @@ void Search::price_paths() {
     if (o.effort > 0 || o.dive)
       o.score.value -= o.collision_cost;
 }
+// Finite-horizon ORCA. A plane accepts velocities x with n.x >= d.
+// Project the preferred velocity on the intersection of a speed disk
+// and half planes. Each violated line reduces the problem to a segment.
+namespace {
+struct Plane {
+  Vec n;
+  double d;
+};
+using Planes = std::vector<Plane>;
+double det(Vec a, Vec b) { return a[0] * b[1] - a[1] * b[0]; }
+Vec left(Vec a) { return {-a[1], a[0], 0}; }
+bool project(const Planes &lines, size_t motor, double cap, Vec preferred,
+             double slack, Vec &v) {
+  v = norm(preferred) > cap ? scale(unit(preferred), cap) : preferred;
+  auto offset = [&](size_t i) { return lines[i].d - (i < motor ? 0 : slack); };
+  for (size_t i = 0; i < lines.size(); ++i) {
+    auto n = lines[i].n;
+    double d = offset(i);
+    if (dot(v, n) >= d)
+      continue;
+    if (d > cap)
+      return false;
+    auto p = scale(n, d), t = left(n);
+    double hi = std::sqrt(std::max(0., cap * cap - d * d)), lo = -hi;
+    for (size_t j = 0; j < i; ++j) {
+      auto slope = dot(t, lines[j].n), rhs = offset(j) - dot(p, lines[j].n);
+      if (slope > 0)
+        lo = std::max(lo, rhs / slope);
+      else if (slope < 0)
+        hi = std::min(hi, rhs / slope);
+      else if (rhs > 0)
+        return false;
+      if (lo > hi)
+        return false;
+    }
+    v = add(p, scale(t, std::clamp(dot(preferred, t), lo, hi)));
+  }
+  return true;
+}
+} // namespace
 Command steer(const AthleteView &v, const League &l, const Option &o,
               Command c) {
   auto &b = v.self.body;
   if (b.prone || b.jump != Jump::Grounded)
     return c;
-  double h = l.p["avoid_s"],
-         width = std::max(l.p["shoulder_width"] / 2,
-                          std::sqrt(square(l.p["foot_length"]) +
-                                    square(l.p["hip_width"] / 2))) +
-                 l.c.limb_radius;
+  auto h = l.p["avoid_s"],
+       width = std::max(l.p["shoulder_width"] / 2,
+                        std::sqrt(square(l.p["foot_length"]) +
+                                  square(l.p["hip_width"] / 2))) +
+               l.c.limb_radius;
+  auto k = Limits(v.self.ratings, l.p);
   Vec u = horizontal(b.velocity);
-  auto own_limits = Limits(v.self.ratings, l.p);
-  // Commanded closing speed over the lookahead, also from rest.
   double speed = norm(u);
-  auto desired = direction(c.direction, 0);
-  auto step =
-      std::max(
-          0.,
-          own_limits.drive *
-              (1 - speed / std::max(own_limits.top,
-                                    std::numeric_limits<double>::epsilon()))) *
-      h * std::max(0., c.drive) / 2;
-  Vec course = add(u, scale(desired, step));
-  double soon = h + 1;
-  Vec correction{};
-  bool step_around = false;
-  auto consider = [&](const Id &id, const prism::Motion &m) {
-    auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
-    auto other = horizontal(m.velocity);
-    auto now = add(m.position, scale(other, lag));
-    auto dx = horizontal(sub(now, b.position)), gain = sub(course, other);
-    double a = dot(gain, gain), approach = dot(gain, dx);
-    if (approach <= 0 || !a)
-      return;
-    auto k = v.others.find(id);
-    double height = k == v.others.end() ? 0 : k->second.build[0];
-    double radius = width * (b.height + (height > 0 ? height : l.c.avg_height));
-    if (m.low_profile)
-      radius += (height > 0 ? height : l.c.avg_height) *
-                std::max(b.com_height / b.height, 1 - b.com_height / b.height);
-    // The projected swept volume includes the uncertainty across
-    // the lane. Propagate only the interval absent from the track.
-    auto t = std::min(h, approach / a);
-    Vec perp = axis({gain[1], -gain[0], 0});
-    double var = 0;
-    for (size_t i = 0; i < 2; ++i)
-      var += square(perp[i]) *
-             (m.variance[i] + square(lag + t) * m.velocity_variance[i]);
-    radius += std::min(radius, std::sqrt(var));
-    Vec miss = sub(dx, scale(gain, t));
-    if (dot(miss, miss) >= square(radius) ||
-        (!m.low_profile && !id.empty() &&
-         intentional(o, id, add(now, scale(other, t)),
-                     width * (b.height + height)) &&
-         ((o.family != Family::Meet && o.family != Family::Loose) ||
-          (m.team != v.team && v.memory.ball && !o.dive && !o.lunge &&
-           distance(v.memory.ball->position, now) <= height))))
-      return;
-    double entry =
-        (approach -
-         std::sqrt(std::max(0., square(approach) -
-                                    a * (dot(dx, dx) - square(radius))))) /
-        a;
-    if (step_around && !m.low_profile)
-      return;
-    if (entry >= soon && (step_around || !m.low_profile))
-      return;
-    step_around = m.low_profile;
-    soon = entry;
-    auto right = axis({gain[1], -gain[0], 0});
-    correction =
-        axis(sub(scale(right, dot(miss, right) > 0 ? -1 : 1), axis(dx)));
+  Vec forward = speed ? scale(u, 1 / speed) : direction(c.direction, 0);
+  auto lateral = left(forward);
+  // Project the requested cut as well as acceleration. The actual step
+  // still runs through move(), including hip, gaze and shared traction.
+  auto direction_wanted = direction(c.direction, 0);
+  double top = k.top * (c.holding_set ? k.set_run : 1.) *
+               (c.mode == Mode::Back      ? k.back
+                : c.mode == Mode::Shuffle ? k.shuffle
+                                          : 1.);
+  auto cap = std::max(speed, top);
+  auto accel = top > 0 ? k.drive * std::max(0., 1 - speed / top) : 0.;
+  auto dv = h * (c.drive < 0 ? k.brake : accel) * c.drive;
+  Vec desired = scale(direction_wanted, std::clamp(speed + dv, 0., cap));
+  thread_local Planes lines;
+  lines.clear();
+  bool blocked = false;
+  auto plane = [&](Vec n, double d) {
+    lines.push_back({n, d});
+    blocked |= dot(desired, n) < d;
   };
-  for (auto &[id, m] : v.memory.tracks)
-    consider(id, m);
-  for (auto &m : v.memory.radar)
-    consider({}, m);
-  if (soon > h)
-    return c;
-  // Single-obstacle escape is a candidate, never a final instruction.
-  // Compare constrained steps against every swept track, including
-  // non-closing neighbours. A low trunk can stop anywhere along its
-  // extrapolation. Also test the stationary envelope at both ends.
-  // A track farther away than the sum of both maximum swept
-  // lengths and the envelope radius cannot contribute to any step.
-  struct Neighbour {
-    Vec now, velocity;
-    double radius;
-    bool low;
+  auto obstacle = [&](Vec dx, Vec other, double r, bool share) {
+    double d2 = dot(dx, dx), rr = r * r;
+    auto rv = sub(u, other);
+    if (d2 > square(r + h * (norm(other) + cap)))
+      return;
+    auto w = sub(rv, scale(dx, 1 / h));
+    auto len = norm(w);
+    Vec n;
+    double delta;
+    if (d2 <= rr || (dot(w, dx) < 0 && square(dot(w, dx)) > rr * dot(w, w))) {
+      // Already intersecting perceived envelopes need a separating
+      // velocity. Use the motor step for an existing overlap.
+      auto tau = d2 <= rr ? k.dt : h;
+      if (d2 <= rr) {
+        w = sub(rv, scale(dx, 1 / tau));
+        len = norm(w);
+      }
+      n = len ? scale(w, 1 / len) : scale(forward, -1);
+      delta = r / tau - len;
+    } else {
+      // Orthogonal projection onto the nearer tangent of the cone.
+      double side = det(dx, w) > 0 ? 1. : -1.;
+      n = scale(sub(scale(left(dx), side * std::sqrt(d2 - rr)), scale(dx, r)),
+                1 / d2);
+      delta = -dot(rv, n);
+    }
+    plane(n, dot(u, n) + (share ? delta / 2 : delta));
   };
-  thread_local std::vector<Neighbour> nearby;
-  nearby.clear();
-  auto collect = [&](const Id &id, const prism::Motion &m) {
-    auto it = v.others.find(id);
-    auto H = it == v.others.end() ? l.c.avg_height : it->second.build[0];
-    if (H <= 0)
-      H = l.c.avg_height;
-    auto r = width * (b.height + H);
+  auto neighbour = [&](const Id &id, const prism::Motion &m) {
     auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
     auto vel = horizontal(m.velocity);
-    auto current = add(m.position, scale(vel, lag));
-    if (!m.low_profile && !id.empty() && o.family != Family::Meet &&
-        o.family != Family::Loose && intentional(o, id, current, r))
+    auto now = add(m.position, scale(vel, lag));
+    auto dx = horizontal(sub(now, b.position));
+    auto it = v.others.find(id);
+    double height = it == v.others.end() ? 0 : it->second.build[0];
+    if (height <= 0)
+      height = l.c.avg_height;
+    double r = width * (b.height + height);
+    if (!m.low_profile && !id.empty() &&
+        intentional(
+            o, id, add(now, scale(vel, closest_time(dx, sub(desired, vel), h))),
+            r))
       return;
-    if (m.low_profile)
-      r += H * std::max(b.com_height / b.height, 1 - b.com_height / b.height);
-    const double swept = h * (norm(vel) + std::max(speed, own_limits.top) +
-                              h * own_limits.drive);
-    if (distance(b.position, current) <= swept + r)
-      nearby.push_back({current, vel, r, m.low_profile});
+    if (m.low_profile) {
+      r += height *
+           std::max(b.com_height / b.height, 1 - b.com_height / b.height);
+      obstacle(dx, {}, r, false);
+      if (norm(vel))
+        obstacle(add(dx, scale(vel, h)), {}, r, false);
+    }
+    obstacle(dx, vel, r, !m.low_profile && m.team == v.team);
   };
   for (auto &[id, m] : v.memory.tracks)
-    collect(id, m);
+    neighbour(id, m);
   for (auto &m : v.memory.radar)
-    collect({}, m);
-  Command chosen = c;
-  auto rank = [&](Command candidate) {
-    auto k = own_limits;
-    // Sweep chords over consecutive motor steps instead of projecting
-    // one instantaneous turn all the way through the conflict.
-    auto steps =
-        std::max(1, int(std::ceil(h / secs(l.c.clocks(v.self.ratings).sense))));
-    k.dt = h / steps;
-    Body projected = b;
-    candidate.jump = false;
-    double ground = 0, worst = 0, sum = 0;
-    for (int i = 0; i < steps; ++i) {
-      auto origin = projected.position;
-      move(projected, k, candidate);
-      auto drift = scale(horizontal(sub(projected.position, origin)), 1 / k.dt);
-      for (auto &[current, vel, r, low] : nearby) {
-        auto dx = horizontal(sub(current, origin));
-        auto miss = [&](Vec x, Vec gain) {
-          auto t = closest_time(x, gain, k.dt);
-          return norm(sub(x, scale(gain, t)));
-        };
-        double clear = miss(add(dx, scale(vel, i * k.dt)), sub(drift, vel));
-        if (low)
-          clear = std::min(
-              {clear, miss(dx, drift), miss(add(dx, scale(vel, h)), drift)});
-        auto risk = std::max(0., 1 - clear / r);
-        if (low)
-          ground = std::max(ground, risk);
-        worst = std::max(worst, risk);
-        sum += risk * risk;
-      }
+    neighbour({}, m);
+  if (!blocked)
+    return c;
+  // Bound the horizon velocity correction by the part-1 traction
+  // envelope. Inscribe chords, with separate brake and drive halves.
+  auto obstacles = lines.size();
+  const int sides = int(l.p["orca_edges"]);
+  Vec previous{};
+  for (int i = 0; i <= sides; ++i) {
+    auto d = direction((i % sides) * 2 * std::numbers::pi / sides, 0);
+    auto budget =
+        (1 - k.balance) * (std::abs(d[0]) + std::abs(d[1])) + k.balance;
+    Vec point =
+        add(u, scale(add(scale(forward, d[0] * (d[0] < 0 ? k.brake : accel)),
+                         scale(lateral, k.side * d[1])),
+                     h / budget));
+    if (i && norm(sub(point, previous))) {
+      auto n = unit(left(sub(point, previous)));
+      lines.push_back({n, dot(point, n)});
     }
-    return std::array{ground, worst, sum};
-  };
-  chosen.direction = bearing(correction);
-  chosen.drive = speed && (step_around || soon * own_limits.brake < speed)
-                     ? -1
-                     : std::min(0., c.drive);
-  if (step_around)
-    chosen.torso = chosen.direction;
-  else if (chosen.drive < 0)
-    chosen.direction = b.travel.angle;
-  auto best = rank(chosen);
-  // A stationary brake used to be the only zero-penetration answer
-  // considered. Test forward progress on either flank before stopping.
-  if (c.drive > 0) {
-    auto desired_command = c;
-    for (int side : {0, -1, 1}) {
-      auto alt = desired_command;
-      alt.direction += side * std::numbers::pi / 2;
-      auto score = rank(alt);
-      if (score < best ||
-          (score == best && chosen.drive <= 0 && (side || !step_around))) {
-        chosen = alt;
-        best = score;
-      }
+    previous = point;
+  }
+  std::rotate(lines.begin(), lines.begin() + obstacles, lines.end());
+  auto fixed = lines.size() - obstacles;
+  Vec best = u, trial{};
+  if (project(lines, fixed, cap, desired, 0, trial))
+    best = trial;
+  else {
+    // Minimise the worst remaining normal-speed deficit in a crowd.
+    // Never relax the motor constraints, even inside overlapping tracks.
+    double lo = 0, hi = 0;
+    for (size_t i = fixed; i < lines.size(); ++i)
+      hi = std::max(hi, lines[i].d - dot(u, lines[i].n));
+    for (int i = 0; i < int(l.p["orca_steps"]); ++i) {
+      auto slack = (lo + hi) / 2;
+      if (project(lines, fixed, cap, desired, slack, trial)) {
+        best = trial;
+        hi = slack;
+      } else
+        lo = slack;
     }
   }
-  // A close upright contest allows braking in lane. Avoid a turn
-  // toward a third body. Low trunks never get this exception.
-  if (best[1] > 0 &&
-      (best[0] > 0 || step_around || chosen.drive >= 0 ||
-       (o.family != Family::Meet && o.family != Family::Loose))) {
-    for (int side : {0, 1, -1}) {
-      auto alt = c;
-      alt.direction = b.travel.angle + side * std::numbers::pi / 2;
-      alt.drive = side ? 0 : -1;
-      auto score = rank(alt);
-      if (score < best) {
-        chosen = alt;
-        best = score;
-      }
-    }
-  }
-  return chosen;
+  double change = norm(best) - speed;
+  if (norm(best))
+    c.direction = bearing(best);
+  double limit = change < 0 ? k.brake : accel;
+  c.drive = limit ? std::clamp(change / (h * limit), -1., 1.) : 0;
+  return c;
 }
 } // namespace cx::decision

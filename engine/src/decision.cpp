@@ -196,6 +196,23 @@ League::League(const Match &m, const std::string &file)
     }
     fitted = true;
   }
+  auto extra = source.parent_path() / "loose-v1.txt";
+  if (std::filesystem::exists(extra)) {
+    std::ifstream input(extra);
+    size_t bands;
+    if (!(input >> zone_width >> bands) || !bands || !(zone_width > 0) ||
+        zone_width * bands != pitch.length)
+      throw std::runtime_error("loose grid");
+    for (auto &origin : uncontrolled)
+      for (auto &side : origin) {
+        side.resize(bands);
+        for (auto &v : side) {
+          if (!(input >> v) || !std::isfinite(v))
+            throw std::runtime_error("loose value");
+          best = std::max(best, v);
+        }
+      }
+  }
 }
 std::array<double, 3> League::given_grip(double speed, double angle,
                                          double strength) const {
@@ -238,9 +255,19 @@ std::pair<double, double> ContactLaw::mix(ContactPrior prior,
 }
 double League::at(Vec x, int sign, int count, double clock, Phase phase,
                   Side who, double recovery) const {
-  if (who == Side::Loose)
+  if (who == Side::Loose || who == Side::Rebound) {
+    if (zone_width && count < int(c.tackles) && clock > 0) {
+      auto &row = uncontrolled[who == Side::Rebound];
+      auto dir = sign > 0 ? x[0] : pitch.length - x[0];
+      auto z =
+          std::clamp(dir / zone_width - 1. / 2, 0., double(row[0].size() - 1));
+      size_t i = size_t(z), j = std::min(i + 1, row[0].size() - 1);
+      auto value = [&](auto &a) { return a[i] + (a[j] - a[i]) * (z - i); };
+      return recovery * value(row[1]) + (1 - recovery) * value(row[0]);
+    }
     return recovery * at(x, sign, count, clock) +
            (1 - recovery) * at(x, sign, 0, clock, Phase::Live, Side::Other);
+  }
   bool lost = who == Side::Other || count >= int(c.tackles) || clock <= 0;
   if (lost) {
     sign = -sign;

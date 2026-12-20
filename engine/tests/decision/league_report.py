@@ -11,7 +11,24 @@ def live(root, out):
     paths = [root / f"r{i}" for i in range(10)]
     tables = defaultdict(list)
     compare(paths, "expanded", tables)
+    # The live policy can elect never to release a particular action.
+    # Keep an explicit denominator in D3 even when no such rows exist.
+    for kind in ("catch", "intercept", "drop", "boundary", "goal", "tackle", "strip"):
+        if not any(x["outcome"] == kind for x in tables["D3"]):
+            tables["D3"].append(
+                dict(
+                    sample="expanded",
+                    outcome=kind,
+                    n=0,
+                    forecast="",
+                    actual="",
+                    se="",
+                    result="NO_SAMPLE",
+                )
+            )
     for table, records in tables.items():
+        if not records:
+            continue
         (archive if table in ("contacts", "paths", "dives", "predictions") else save)(
             out, table, records
         )
@@ -36,7 +53,8 @@ def live(root, out):
                 },
             )
         )
-    save(out, "steering", records)
+    if records:
+        save(out, "steering", records)
     trace = []
     for path in paths:
         actions = rows(path, "commit")

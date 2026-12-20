@@ -1,0 +1,94 @@
+#pragma once
+// Start at possession, with the same sensory, decision and motor path as D10.
+// The drill names a skill, never a receiver, aim, technique or outcome.
+namespace labs6 {
+struct Drill {
+  Id rung;
+  int offence{}, defence{}, metres{}, route{};
+  double tackle{}, evasion{};
+  GridTest::Shape shape;
+  bool pass() const { return offence > 1; }
+  void line_up(Athlete &a, int index, const League &l, prism::Plan &plan,
+               int side) const {
+    auto &b = a.body;
+    shape.apply(b, l.p);
+    bool attack = a.team == "A", runner = attack && index != 1;
+    b.position = {l.pitch.length / 5, l.pitch.width / 2, 0};
+    if (!attack) {
+      b.position[0] += pass() ? metres / 2. : metres;
+      b.position[1] += side * (index ? -1 : 1) *
+                       (pass()         ? metres / 4.
+                        : defence == 1 ? 0.
+                                       : b.arm_span);
+      a.ratings.set(Rating::Tackling, tackle);
+    } else if (runner) {
+      b.position[0] += metres;
+      if (index == 2)
+        b.position[1] -= side * metres / 2.;
+      if (route != 0)
+        b.velocity[0] = Limits(a.ratings, l.p).top / 2;
+      if (route != 1)
+        plan.jobs[a.id].route[4 * second] =
+            add(b.position, scale(b.velocity, 4));
+    } else
+      a.ratings.set(Rating::Evasion, evasion);
+    b.torso.angle = b.gaze.angle = (!attack || runner) ? std::numbers::pi : 0.;
+    b.travel.angle = attack ? 0. : std::numbers::pi;
+  }
+};
+void play(Match, const League &, int, bool, double, int, Id, Stats &,
+          const Drill *);
+inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
+                   Id rung, int only) {
+  auto grid = std::getenv("CX_GRID");
+  if (!grid)
+    throw std::runtime_error("supply CX_GRID");
+  std::ifstream file(grid);
+  std::string line;
+  GridTest::Shape body{};
+  while (std::getline(file, line)) {
+    if (!line.starts_with("4,"))
+      continue;
+    std::replace(line.begin(), line.end(), ',', ' ');
+    std::istringstream row(line);
+    int id;
+    double ratio;
+    row >> id >> body.height >> ratio >> body.span >> body.reach >> body.mass;
+  }
+  check(body.height > 0, "median body");
+  CSV cases(out / "cases.csv",
+            "seed,rung,attack,defence,metres,route,tackling,evasion");
+  int seed = 0;
+  auto visit = [&](int a, int d, int gap, int route, int tk, int ev,
+                   int repeat) {
+    ++seed;
+    if (only && seed != only)
+      return;
+    Drill exercise{rung, a, d, gap, route, tk / 10., ev / 10., body};
+    cases.row(seed, rung, a, d, gap, route, exercise.tackle, exercise.evasion);
+    play(m, l, seed, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
+         stats, &exercise);
+  };
+  if (rung == "PL1" || rung == "PL2") {
+    for (int rep = 0; rep < 6; ++rep)
+      for (int gap = 5; gap <= 30; gap += 5)
+        for (int route = 0; route < 3; ++route)
+          if (rung == "PL1")
+            visit(2, 0, gap, route, 7, 7, rep);
+          else
+            for (int d : {1, 2})
+              visit(d + 1, d, gap, route, 7, 7, rep);
+  } else {
+    check(rung == "TL1" || rung == "TL2", "rung");
+    for (int rep = 0; rep < 12; ++rep)
+      for (int gap = 10; gap <= 40; gap += 5) {
+        visit(1, rung == "TL1" ? 1 : 2, gap, 0, 7, 7, rep);
+        if (rung == "TL1" && rep < 2)
+          for (int t = 4; t <= 10; t++)
+            for (int e = 4; e <= 10; e++)
+              if (t != 7 || e != 7)
+                visit(1, 1, gap, 0, t, e, rep);
+      }
+  }
+}
+} // namespace labs6

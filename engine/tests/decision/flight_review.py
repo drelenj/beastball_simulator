@@ -102,6 +102,8 @@ def scan(folder, out):
                 everyone.append(length)
                 if p["role"] == "field":
                     paths.append(length)
+            if not paths:
+                continue
             table.append(
                 dict(
                     clip=name.stem,

@@ -11,7 +11,7 @@ from pathlib import Path
 from flight_review import angle, decisions, rows, save
 
 
-def audit(root):
+def audit(root, subset=False):
     clips = {
         int(json.loads(p.read_text())["source"]["seed"]): p
         for p in (root / "replays").glob("*.json")
@@ -26,7 +26,7 @@ def audit(root):
                 counts[k] += 1
                 if k in clips:
                     timeline[k].append(x)
-    assert counts == {int(g["seed"]): int(g["decisions"]) for g in rows(root, "plays")}
+    assert counts == {int(g["seed"]): int(g["decisions"]) for g in rows(root, "plays") if not subset or int(g["seed"]) in clips}
     print(sum(counts.values()), "logged decisions")
     report = []
     for seed, path in sorted(clips.items()):

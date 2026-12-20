@@ -930,7 +930,11 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
     // still near the sender must not drag the receiver off his route.
     if (!sighted && now < meeting) {
       auto eta = secs(meeting - now);
-      auto projected = l.table.advance({m.position, m.velocity, m.spin}, eta);
+      // Optical height noise can put the estimated centre under the turf.
+      // The warning check must use the same admissible state as interception.
+      auto position = m.position;
+      position[2] = std::max(position[2], l.flight.material.diameter / 2);
+      auto projected = l.table.advance({position, m.velocity, m.spin}, eta);
       if (norm(sub(projected.p, aim)) > norm(sub(m.position, aim)) &&
           dot(sub(aim, m.position), m.velocity) <= 0)
         return;
@@ -1003,7 +1007,12 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       auto arm = b.parts[size_t(i ? Part::RArm : Part::LArm)].from;
       auto d = sub(sub(x.p, joint), scale(side, arm[1]));
       auto r = (b.standing_reach - arm[2]) * (1 - l.c.hand_share / 2);
-      miss = std::max(miss, norm(d) - r);
+      // The actuator presents a palm to the ball. Its centre is
+      // reachable only when the trailing wrist can also get there.
+      auto half = (b.standing_reach - arm[2]) * l.c.hand_share / 2;
+      auto arriving = sub(b.velocity, x.v);
+      auto normal = norm(arriving) ? unit(arriving) : Vec{};
+      miss = std::max(miss, norm(sub(d, scale(normal, half))) - (r - half));
       if (palms.active)
         miss =
             std::max(miss, norm(sub(d, palms.offset[i])) - l.c.palm_speed * t);
@@ -1200,9 +1209,26 @@ void Motor::place(Body &b, Tick now, const League &l) {
     // surface, including the near shoulder on a crossing throw.
     auto minimum = wrist + std::abs(dot(side, front) * arm[1]) +
                    b.parts[size_t(Part::LArm)].radius;
+    // Intersect the estimated ray with BOTH wrist workspaces. A
+    // radial clamp of two outstretched arms can split the palms to
+    // opposite sides of a perfectly reachable crossing. Adjust only
+    // along the ray and preserve the transverse coordinates.
+    auto delta = sub(target, middle);
+    auto along = dot(front, delta);
+    auto across = sub(delta, scale(front, along));
+    auto length = b.standing_reach - arm[2] - 2 * wrist;
+    auto upper = length + wrist;
+    for (double sign : {-1., 1.}) {
+      auto d = sub(across, scale(side, sign * arm[1]));
+      auto offset = dot(d, front);
+      double transverse = dot(d, d) - square(offset);
+      upper = std::min(
+          upper, wrist - offset +
+                     std::sqrt(std::max(0., square(length) - transverse)));
+    }
     target = add(
-        target,
-        scale(front, std::max(0., minimum - dot(front, sub(target, middle)))));
+        middle,
+        add(across, scale(front, std::max(minimum, std::min(upper, along)))));
   }
   if (guard_reach && engaged && !b.diving) {
     // Fold toward the midline without resetting the set, changing

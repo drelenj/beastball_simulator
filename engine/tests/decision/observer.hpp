@@ -70,6 +70,10 @@ struct Observe {
   Recorder &out;
   int seed;
   bool snap;
+  size_t split = 13;
+  size_t index(const Id &id)const {
+    return (id[0]=='A'?0:split)+std::stoi(id.substr(2))-(split==1&&id[0]=='A');
+  }
   struct Episode {
     Tick begin, last;
     unsigned mask;
@@ -98,8 +102,8 @@ struct Observe {
   Credit credit;
   void close(Pair key, Episode ep) {
     auto [a, b] = key;
-    out.incidents.row(seed, ep.begin / ms, ep.last / ms, a, b, a / 13 == b / 13,
-                      ep.mask, a / 13 != b / 13 && ep.mask != 0);
+    out.incidents.row(seed, ep.begin / ms, ep.last / ms, a, b, (a<split)==(b<split),
+                      ep.mask, (a<split)!=(b<split) && ep.mask != 0);
   }
   void frame(contact::Arena &ar, Tick time) {
     auto record = [&](Force &file, size_t i, size_t j, const contact::Touch &t,
@@ -133,14 +137,11 @@ struct Observe {
       auto &e = ar.events[cursor];
       if (e.name != "head contact")
         continue;
-      auto idx = [](const Id &id) {
-        return (id[0] == 'A' ? 0 : 13) + std::stoi(id.substr(2));
-      };
-      size_t i = idx(e.actor), j = idx(e.target);
+      size_t i=index(e.actor),j=index(e.target);
       if (e.initiated)
         heads.at(std::minmax(i, j)).mask |= i < j ? 1 : 2;
       check((e.verdict == contact::Finding::Flagrant) ==
-                (i / 13 != j / 13 && e.initiated),
+                ((i<split)!=(j<split) && e.initiated),
             "head team ruling");
     }
     std::erase_if(heads, [&](auto &row) {

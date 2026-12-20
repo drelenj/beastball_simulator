@@ -1,0 +1,3 @@
+sample,seed,release,id,route,forecast_gap,delivered_before_release_ms,actual_release_gap,min_gap,meet_frames,frames,set_margin,reachable,oracle_gap,outcome
+expanded,88,1914,A:04,1,0.39765349391169647,253,25.528396842168767,25.53102127438669,36,101,250,0,11.558285255567311,A:00
+expanded,349,867,A:07,1,3.118524778524755,190,21.69360231576279,19.98292622547796,103,204,131,0,2.9473597301599375,ground

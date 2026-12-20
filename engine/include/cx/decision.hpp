@@ -7,7 +7,7 @@
 
 namespace cx::decision {
 enum class Phase { Live, Scrim, Snap40, Toss };
-enum class Side { Own, Other, Loose };
+enum class Side { Own, Other, Loose, Rebound };
 enum class Family {
   Carry,
   Pass,
@@ -81,8 +81,8 @@ struct Score {
 struct Follow {
   Family family{Family::Count};
   Vec target{};
-  double value{},error{};
-  bool operator==(const Follow&) const=default;
+  double value{}, error{};
+  bool operator==(const Follow &) const = default;
 };
 struct Option {
   Family family{};
@@ -103,7 +103,7 @@ struct Option {
   double perceived{}, change{}, uncovered{};
   bool planned{};
   int variant{};
-  double collision_cost{},recovery_cost{},fall_cost{},foul_cost{};
+  double collision_cost{}, recovery_cost{}, fall_cost{}, foul_cost{};
   Tick set_delay{};
   double height{}, takeoff{}, hit{}, shadow{};
   bool lunge{}, dive{}, jump{}, drive{}, drag{};
@@ -133,7 +133,7 @@ struct Message {
   }
 };
 struct Menu {
-  std::array<double,2> spell{}; // tackle and strip through the carry
+  std::array<double, 2> spell{}; // tackle and strip through the carry
   std::vector<Option> actions, signals;
   std::vector<Rejection> failures;
   size_t trials{}, refined{}, bounded{}, unsearched{};
@@ -242,7 +242,8 @@ struct Parameters {
   double two_window;
   double unset_share;
   double up_deg;
-  double bearing_sd, velocity_floor, velocity_share, frame_age, palm_base, palm_loss;
+  double bearing_sd, velocity_floor, velocity_share, frame_age, palm_base,
+      palm_loss;
   double placement_variance(double v50) const {
     double r = std::clamp((v50 - catch_base) / catch_slope, 0., 1.);
     double sd = palm_base + palm_loss * (1 - r);
@@ -333,6 +334,9 @@ struct League {
     std::array<double, 3> chance;
   };
   std::vector<TackleNode> tackles;
+  // Off-line continuation estimates by origin, nearest team, attacking x.
+  std::array<std::array<std::vector<double>, 2>, 2> uncontrolled;
+  double zone_width{};
   std::array<std::pair<double, double>, 3> response_params;
   std::array<double, 3> given_grip(double speed, double angle,
                                    double strength) const;
@@ -439,6 +443,7 @@ struct Bow {
   Id target{};
   bool drawing{};
 };
+enum class Exercise { Open, Passing, Rushing };
 struct Facts {
   // Exact self proprioception and public role/orientation only.
   Id id, role;
@@ -447,7 +452,8 @@ struct Facts {
   Bow bow{};
   bool silent{};
   Tick unmarked{};
-  Tick voice_wait{},set_elapsed{};
+  Tick voice_wait{}, set_elapsed{};
+  Exercise exercise{Exercise::Open};
 };
 struct Clock {
   unsigned pending{}, trigger{};
@@ -463,11 +469,10 @@ struct Workspace;
 class Policy {
   std::shared_ptr<Workspace> work;
   const Menu &build(const prism::AthleteView &, const Facts &);
-  Random quality,chain_rng;
-  Noise::Error carry_error{},shot_error{};
+  Random quality, chain_rng;
+  Noise::Error carry_error{}, shot_error{};
   std::optional<Option> suspended;
-  void chain(const prism::AthleteView&,const Facts&,Menu&,Tick);
-
+  void chain(const prism::AthleteView &, const Facts &, Menu &, Tick);
 
   const League &league;
   Facts identity;
@@ -494,9 +499,10 @@ public:
   void remember(Rejection);
   void interrupt();
   const auto &interruption() const { return suspended; }
-  bool paused()const {return bool(suspended);}
-  std::optional<Option> complete(const prism::AthleteView&,const Option&);
-  std::optional<Option> resume(const prism::AthleteView&,bool control,double alternative);
+  bool paused() const { return bool(suspended); }
+  std::optional<Option> complete(const prism::AthleteView &, const Option &);
+  std::optional<Option> resume(const prism::AthleteView &, bool control,
+                               double alternative);
   void adopt(const Option &o) { plan = o; }
   static bool switches(double current, double other, double cost, const Rules &,
                        double rating = 1);
@@ -582,11 +588,14 @@ struct Motor {
   air::Palms palms{};
   void place(Body &, Tick, const League &);
   Tick elapsed_set(Tick t) const {
-    return action.contest==air::Action::Leave?0:std::max<Tick>(0,t-hands_since);
+    return action.contest == air::Action::Leave
+               ? 0
+               : std::max<Tick>(0, t - hands_since);
   }
   Vec aim{}, incoming_path{};
   bool sighted{};
-  void track(const prism::AthleteView &,const League &,Tick,const FlightRead * = nullptr);
+  void track(const prism::AthleteView &, const League &, Tick,
+             const FlightRead * = nullptr);
   void execute(contact::Player &, Tick, const League &, const Limits &);
   air::Attempt attempt(const Body &) const;
   void accept(const Menu &, contact::Player &, Tick, const League &, Cycle &);

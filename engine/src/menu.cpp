@@ -1317,8 +1317,14 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
       s.defence();
     else {
       if (f.control) {
-        s.ground();
-        s.passes();
+        // Isolate a skill only when the fixture prescribes that exercise.
+        // Release-now and delayed trajectories still compete in the menu.
+        if (f.exercise != Exercise::Passing)
+          s.ground();
+        if (f.exercise != Exercise::Rushing)
+          s.passes();
+        if (f.exercise == Exercise::Passing)
+          std::erase_if(s.menu.actions, [](auto &o) {return o.family != Family::Pass;});
       } else
         s.support();
       s.signals();

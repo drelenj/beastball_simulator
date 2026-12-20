@@ -505,8 +505,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     }
   }
   auto loose = [&](Vec x) {
-    return l.at(x, self.attack, count, clock - total, Phase::Live, Side::Loose,
-                1 - near);
+    return l.at(x, self.attack, count, clock - total, Phase::Live,
+                t ? Side::Loose : Side::Rebound, 1 - near);
   };
   if (!t) {
     double radius = l.pitch.goal_radius;
@@ -564,8 +564,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // for the rest of the flight as well. Keep the full arrival forecast
     // for the nominal route and price the actual correction time below.
     auto bySight = elapsed + l.c.frame_age + l.c.response_ms * ms / second;
-    auto byWord = secs(self.voice_wait) +
-                  (l.c.say_ms + l.c.response_ms) * ms / second;
+    auto byWord =
+        secs(self.voice_wait) + (l.c.say_ms + l.c.response_ms) * ms / second;
     auto heard = self.silent ? 0 : l.c.audible(distance(here, t->run.pos));
     auto reaction = std::min(total, bySight);
     auto warned = std::min(reaction, byWord);
