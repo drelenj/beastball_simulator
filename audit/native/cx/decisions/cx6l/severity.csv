@@ -1,0 +1,5 @@
+sample,kind,metric,n,rate,strict_cut
+expanded,team,impulse_Ns,911,2.169047619047619,1776.8559885256334
+expanded,team,head_delta_v,911,2.169047619047619,9.918001878992028
+expanded,flagrant,impulse_Ns,291,0.6928571428571428,1697.9582421831471
+expanded,flagrant,head_delta_v,291,0.6928571428571428,6.3993312528661255
