@@ -129,7 +129,8 @@ jobs:
           python tests/msvc/service.py
   contact-sanitizers:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # The instrumented CX-6M run can exceed 25 minutes on hosted CPUs.
+    timeout-minutes: 40
     env:
       ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
       UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1

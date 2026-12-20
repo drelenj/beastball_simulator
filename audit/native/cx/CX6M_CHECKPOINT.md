@@ -75,7 +75,7 @@ The first four rows have only two trials each. The existing 42-play software che
 
 ## Engineering evidence
 
-The first Linux CI run reproduced the new decision signature but failed the standards regeneration check. The ORCA discretisation settings were below the start of the generated coefficients. Moving both settings above the marker preserves their numeric values and the fitted section. Both the generator check and the standards scan then passed locally.
+The first Linux CI run reproduced the new decision signature but failed the standards regeneration check. The ORCA discretisation settings were below the start of the generated coefficients. Moving both settings above the marker preserves their numeric values and the fitted section. Both the generator check and the standards scan then passed locally. Run 50667354104 reproduced Linux and Windows signatures and passed parity. Its sanitizer job exhausted 25 minutes during cx_tackle. The next run allows 40 minutes for the same sanitizer suite.
 
 
 - The avoidance solver uses reciprocal velocity obstacles for joint constraints, with a shared correction for teammates and full responsibility against opponents. All 16 mirrored crossing cases retain the observed, hidden and deliberate-contact distinctions. [A1](decisions/cx6m/A1.csv)
