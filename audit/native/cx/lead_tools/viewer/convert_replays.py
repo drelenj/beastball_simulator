@@ -1,5 +1,5 @@
 import json,glob,os
-R='/home/claude/cx6k/audit/native/cx/decisions/cx6k/replays/'
+R='/home/claude/cx6l/audit/native/cx/decisions/cx6l/replays/'
 out=[]
 for f in sorted(glob.glob(R+'*.json')):
     d=json.load(open(f)); T=d['trace']
