@@ -1,0 +1,12 @@
+id,choice,reason,n
+A:12,stay,offence,18462
+B:12,hold_draw,drawing,2745
+B:12,hold_draw,aiming,2158
+B:12,aim,aiming,2864
+B:12,hold_draw,re-aim/hold,1325
+B:12,abort,abort,2243
+B:12,draw,draw,2474
+B:12,aim,drawing,2351
+B:12,stay,stay,4120
+B:12,arrow,arrow,162
+B:12,aim,re-aim/hold,405

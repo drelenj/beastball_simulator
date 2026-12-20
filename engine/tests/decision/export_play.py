@@ -111,7 +111,8 @@ def export(exe, root, out):
     }
     chosen = {}
     for label in ("contacts", "passes", "shots", "ms"):
-        for x in sorted(records, key=lambda r: int(r["ms"])):
+        # Retain the lead's snapper collision case for paired inspection.
+        for x in sorted(records, key=lambda r: (r["seed"] != "365", int(r["ms"]))):
             if label == "contacts" and x["seed"] not in incidents:
                 continue
             if int(x[label]) and x["seed"] not in chosen:

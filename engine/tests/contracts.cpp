@@ -128,6 +128,18 @@ static void sweep(const char *file) {
     verify(c.may_revise(0, c.latest_lead) && !c.may_revise(1, c.latest_lead));
     // Mixed demand never exceeds the normalized traction ellipse.
     Limits l(a.ratings, m.standards);
+    // Request the opposite limit from each shoulder. A shortest-path
+    // spin through the rear sector would exceed the anatomical range.
+    for (double sign : {-1., 1.}) {
+      Body b;
+      b.gaze.angle = sign * l.gaze_range;
+      for (Tick t = 0; t < second; t += ms) {
+        move(b, l, {0, 0, -sign * l.gaze_range, Mode::Forward, 0});
+        verify(std::abs(b.gaze.angle) <= l.gaze_range + 1e-12 &&
+               std::abs(b.gaze.rate) <= l.gaze + 1e-12);
+      }
+      verify(std::abs(b.gaze.angle + sign * l.gaze_range) < 1e-12);
+    }
     for (double drive : {-1., 1.}) {
       Body b;
       double start = l.top / 2;
