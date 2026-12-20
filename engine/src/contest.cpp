@@ -76,6 +76,15 @@ void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
     auto d = norm(desired);
     if (d > limit || b.diving)
       desired = d ? scale(desired, limit / d) : scale(f.up, limit);
+    // A two-link arm can present the full palm with its wrist trailing
+    // only inside the sphere centred half a hand upstream. Project the
+    // commanded wrist into that workspace before the speed-limited servo.
+    if (engage && norm(facing) && !b.diving) {
+      auto wrist = sub(desired, scale(facing, half));
+      if (norm(wrist) > length - 2 * half)
+        desired =
+            add(scale(unit(wrist), length - 2 * half), scale(facing, half));
+    }
     if (i ? b.right_pinned : b.left_pinned)
       desired = old;
     auto change = sub(desired, old);
@@ -92,8 +101,20 @@ void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
     // At full extension the only feasible wrist is on the radial axis.
     if (engage && norm(facing) && !b.diving) {
       auto wrist = sub(point, scale(facing, half));
-      if (norm(wrist) <= length - 2 * half)
+      auto reach = length - 2 * half;
+      if (norm(wrist) <= reach)
         axis = facing;
+      else if (norm(point) > 0) {
+        // On the way to set, rotate as far downstream as the forearm
+        // permits, without teleporting the palm or lengthening a link.
+        auto k = std::clamp((dot(point, point) + half * half - reach * reach) /
+                                (2 * half * norm(point)),
+                            -1., 1.);
+        auto tangent = sub(facing, scale(axis, dot(facing, axis)));
+        if (norm(tangent) > std::sqrt(std::numeric_limits<double>::epsilon()))
+          axis =
+              add(scale(axis, k), scale(unit(tangent), std::sqrt(1 - k * k)));
+      }
     }
     arm.to = hand.from = add(arm.from, local(sub(point, scale(axis, half))));
     hand.to = add(arm.from, local(add(point, scale(axis, half))));

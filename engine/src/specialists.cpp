@@ -471,25 +471,99 @@ std::optional<Arrow> release_arrow(const League &l, const Athlete &a,
       ref.phase != prism::Phase::Live || budget.arrows <= 0)
     return {};
   --budget.arrows;
+  return fly_arrow(l, a, b, o, ref.now, rng);
+}
+Arrow fly_arrow(const League &l, const Athlete &a, const Bow &b,
+                const Option &o, Tick now, Cycle &rng) {
   Vec aim = o.target;
   auto ray = axis(sub(aim, a.body.position));
   auto &r = rng.stream("decision.bow", a.id);
   double range = norm(sub(aim, a.body.position)),
-         sd = bow_error(l, a, b, ref.now, range);
+         sd = bow_error(l, a, b, now, range);
   aim = add(aim, scale(Vec{-ray[1], ray[0], 0}, sd * normal(r)));
   aim[2] += sd * normal(r);
   return Arrow{a.id,
                a.team,
-               victim.id,
+               o.partner,
                aim,
-               ref.now +
-                   Tick(std::llround(second * range / l.r["arrow_speed"])),
-               side};
+               now + Tick(std::llround(second * range / l.r["arrow_speed"])),
+               a.team == "A" ? 0 : 1,
+               a.body.position,
+               o.target,
+               now,
+               o.hit};
+}
+Strike sweep_arrow(const League &l, const Arrow &a, Tick now,
+                   std::span<const contact::Player> people) {
+  if (now <= a.released)
+    return {};
+  auto speed = l.r["arrow_speed"];
+  auto velocity = scale(unit(sub(a.aim, a.origin)), speed);
+  auto end = add(a.origin, scale(velocity, secs(now - a.released)));
+  auto step = std::min(l.law.dt, secs(now - a.released));
+  auto first = step;
+  Id hit;
+  // Clip the relative-motion chord first to body height, then to
+  // the horizontal disk. Stable roster order breaks exact ties.
+  for (auto &p : people) {
+    if (p.a.role == "Archer")
+      continue;
+    auto &b = p.a.body;
+    auto d = sub(end, b.position), v = sub(velocity, b.velocity);
+    double radius = b.height * l.p["shoulder_width"] / 2;
+    if (std::abs(d[0]) > radius + step * std::abs(v[0]) ||
+        std::abs(d[1]) > radius + step * std::abs(v[1]))
+      continue;
+    double lo = -step, hi = 0;
+    if (v[2]) {
+      double x = -d[2] / v[2], y = (b.height - d[2]) / v[2];
+      lo = std::max(lo, std::min(x, y));
+      hi = std::min(hi, std::max(x, y));
+    } else if (d[2] < 0 || d[2] > b.height)
+      continue;
+    if (hi < lo)
+      continue;
+    auto flat = horizontal(v);
+    double A = dot(flat, flat), B = dot(flat, d),
+           C = dot(horizontal(d), d) - radius * radius;
+    if (A) {
+      auto disc = B * B - A * C;
+      if (disc < 0)
+        continue;
+      double root = std::sqrt(disc);
+      lo = std::max(lo, (-B - root) / A);
+      hi = std::min(hi, (-B + root) / A);
+    } else if (C > 0)
+      continue;
+    if (lo <= hi && lo < first) {
+      first = lo;
+      hit = p.a.id;
+    }
+  }
+  if (!hit.empty())
+    return {add(end, scale(velocity, first)), hit, true, first};
+  if (end[2] <= 0)
+    return {end, "ground", true};
+  if (end[1] < 0 || end[1] > l.pitch.width ||
+      (velocity[0] > 0 ? end[0] > l.pitch.length : end[0] < 0))
+    return {end, "out", true};
+  return {};
 }
 bool land_arrow(const League &l, const Arrow &arrow,
                 const prism::Officials &ref, PublicState &pub, Athlete &victim,
                 const Id &holder, Tick now) {
   if (ref.now < arrow.arrival || victim.id != arrow.target)
+    return false;
+  if (distance(arrow.aim, victim.body.position) >
+      victim.body.height * l.p["shoulder_width"] / 2)
+    return false;
+  return register_strike(l, arrow, {arrow.aim, victim.id, true}, ref, pub,
+                         victim, holder, now);
+}
+bool register_strike(const League &l, const Arrow &arrow, const Strike &hit,
+                     const prism::Officials &ref, PublicState &pub,
+                     Athlete &victim, const Id &holder, Tick now) {
+  if (!hit.done || hit.first != arrow.target || hit.first != victim.id)
     return false;
   auto &budget = pub.budget[arrow.side];
   auto &b = victim.body;
@@ -499,11 +573,11 @@ bool land_arrow(const League &l, const Arrow &arrow,
   }
   auto *s = status_of(pub, victim.id);
   int cost = int(l.r[victim.id == holder ? "cost_carrier" : "cost_offball"]);
-  auto dz = (arrow.aim[2] - b.position[2]) * l.p["panel_divisor"] / b.height;
-  if (!s || !eligible_arrow(l.pitch, *s, ref.offence, b.position) ||
+  auto position = add(b.position, scale(b.velocity, hit.substep));
+  auto dz = (hit.point[2] - position[2]) * l.p["panel_divisor"] / b.height;
+  if (!s || !eligible_arrow(l.pitch, *s, ref.offence, position) ||
       now < b.immune_until || budget.points < cost ||
-      dz < l.r["strike_low_pct"] || dz > l.r["strike_high_pct"] ||
-      distance(arrow.aim, b.position) > b.height * l.p["shoulder_width"] / 2)
+      dz < l.r["strike_low_pct"] || dz > l.r["strike_high_pct"])
     return false;
   budget.points -= cost;
   auto times = freeze(l.r, now);

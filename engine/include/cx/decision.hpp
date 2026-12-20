@@ -100,7 +100,7 @@ struct Option {
   Id play;
   Score score{};
   Rating owner{};
-  double perceived{}, change{};
+  double perceived{}, change{}, uncovered{};
   bool planned{};
   int variant{};
   double collision_cost{},recovery_cost{},fall_cost{},foul_cost{};
@@ -254,7 +254,7 @@ struct Parameters {
         time_scale(p["lambda_t"]), hand_jitter(p["hand_jitter_s"]),
         jitter_loss(p["hand_jitter_loss_s"]), up(sine(p["up_deg"] * air::deg)),
         down(sine(p["down_deg"] * air::deg)), period(p["cadence_ms"]),
-        spread(p["spread"]), persistence(p["persistence_ticks"]),
+        spread(p["spread"]), persistence(p["persistence_s"]),
         quality(p["quality_ep"]), edge(p["edge_loss"]),
         accuracy_deg(p["accuracy_deg"]), aim_deg(p["aim_deg"]),
         aperture_cols(p["aperture_cols"]), aperture_rows(p["aperture_rows"]),
@@ -450,6 +450,7 @@ struct Facts {
   Tick voice_wait{},set_elapsed{};
 };
 struct Clock {
+  unsigned pending{}, trigger{};
   Tick next{}, last_ball{-1};
   size_t signals{}, whistles{};
   Flat<std::pair<Tick, prism::Cue>> delivered;
@@ -497,8 +498,8 @@ public:
   std::optional<Option> complete(const prism::AthleteView&,const Option&);
   std::optional<Option> resume(const prism::AthleteView&,bool control,double alternative);
   void adopt(const Option &o) { plan = o; }
-  static bool switches(double current, double other, double cost,
-                       const Rules &);
+  static bool switches(double current, double other, double cost, const Rules &,
+                       double rating = 1);
 };
 double bearing(Vec);
 bool compatible(const Athlete &, const Athlete &, const Option &);
@@ -516,12 +517,30 @@ struct Arrow {
   Vec aim{};
   Tick arrival{};
   int side{};
+  Vec origin{}, intended{};
+  Tick released{};
+  double hit{};
 };
+// First intersection of the travelling point with the same vertical
+// panel envelope as land_arrow. World sees bodies only after release.
+struct Strike {
+  Vec point{};
+  Id first;
+  bool done{};
+  double substep{};
+};
+Arrow fly_arrow(const League &, const Athlete &, const Bow &, const Option &,
+                Tick, Cycle &);
+Strike sweep_arrow(const League &, const Arrow &, Tick now,
+                   std::span<const contact::Player>);
 bool eligible_arrow(const Field &, const PlayerStatus &, const Id &, Vec);
 std::optional<Arrow> release_arrow(const League &, const Athlete &,
                                    const Athlete &, const prism::Officials &,
                                    const Bow &, const Option &, PublicState &,
                                    Cycle &, bool hold);
+bool register_strike(const League &, const Arrow &, const Strike &,
+                     const prism::Officials &, PublicState &, Athlete &,
+                     const Id &, Tick);
 bool land_arrow(const League &, const Arrow &, const prism::Officials &,
                 PublicState &, Athlete &, const Id &holder, Tick now);
 double body_chance(double lateral, double height, double extent, double radius,

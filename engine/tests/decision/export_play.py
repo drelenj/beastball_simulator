@@ -95,7 +95,7 @@ def encode(folder, seed, points):
         names=names,
         source=dict(
             seed=seed,
-            config="CX-6K D10",
+            config="CX-6L D10",
             every_ms=33,
             periods=[1],
             score=dict(A=points, B=0),
@@ -111,8 +111,8 @@ def export(exe, root, out):
     }
     chosen = {}
     for label in ("contacts", "passes", "shots", "ms"):
-        # Retain the lead's snapper collision case for paired inspection.
-        for x in sorted(records, key=lambda r: (r["seed"] != "365", int(r["ms"]))):
+        # Shortest distinct plays within each event class.
+        for x in sorted(records, key=lambda r: int(r["ms"])):
             if label == "contacts" and x["seed"] not in incidents:
                 continue
             if int(x[label]) and x["seed"] not in chosen:

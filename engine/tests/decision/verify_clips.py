@@ -1,4 +1,4 @@
-"""Validate the exported CX-6K recordings and measure the first 600 ms."""
+"""Validate the exported CX-6K and CX-6L recordings and measure the first 600 ms."""
 
 import csv
 import gzip
@@ -126,6 +126,7 @@ def visibility(root, prefix=""):
 
 if __name__ == "__main__":
     directory = Path(sys.argv[1])
-    visibility(directory, "baseline_")
+    if (directory / "baseline_commands.csv.gz").exists():
+        visibility(directory, "baseline_")
     visibility(directory)
     audit(directory)

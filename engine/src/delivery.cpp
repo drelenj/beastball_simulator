@@ -557,12 +557,28 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // movement prior must be evaluated at arrival, not at a fixed cadence.
     auto projected = receiving_point(prediction, v, l, t->id, total);
     auto expected = projected.pos;
-    double sd = projected.sd;
     auto [contact, grip] = capture(end, o.flight, *t);
-    // The receiver can correct to the observed trajectory during
-    // flight. Use the same acceleration law as the interception race.
-    double response =
-        std::max(0., o.flight - (l.c.sense_ms + l.c.response_ms) * ms / second);
+    // Condition on responding to this pass. The free-motion prior only
+    // runs until a runner can react. From then on, he is correcting to
+    // the same flight as the thrower, not making independent random cuts
+    // for the rest of the flight as well. Keep the full arrival forecast
+    // for the nominal route and price the actual correction time below.
+    auto bySight = elapsed + l.c.frame_age + l.c.response_ms * ms / second;
+    auto byWord = secs(self.voice_wait) +
+                  (l.c.say_ms + l.c.response_ms) * ms / second;
+    auto heard = self.silent ? 0 : l.c.audible(distance(here, t->run.pos));
+    auto reaction = std::min(total, bySight);
+    auto warned = std::min(reaction, byWord);
+    auto uncertainty = [&](double seconds) {
+      return seconds == total
+                 ? projected.sd
+                 : receiving_point(prediction, v, l, t->id, seconds).sd;
+    };
+    double sd = uncertainty(reaction);
+    if (heard && warned < reaction)
+      sd = std::sqrt(heard * square(uncertainty(warned)) +
+                     (1 - heard) * square(sd));
+    double response = total - reaction + heard * (reaction - warned);
     double recovery = std::max(
         0., travel(t->run, sub(target, expected), response) -
                 dot(horizontal(t->run.velocity), axis(sub(target, expected))) *
@@ -571,13 +587,20 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // catchable, even a miss past the far edge. Integrate both edges
     // of the believed hand workspace, including throw dispersion.
     auto radius = t->reach + recovery;
-    auto offset = distance(target, expected) + error;
-    auto scatter = quadrature(sd, deviation);
+    // A catch can happen anywhere on the incoming path. The intentional
+    // upstream offset (and a speed error along that ray) changes its time,
+    // not the lateral miss. Work in the receiver's relative frame.
+    Vec relative = sub(end.v, t->run.velocity);
+    auto flat = axis(horizontal(relative));
+    Vec across{-flat[1], flat[0], 0};
+    auto offset = std::abs(dot(sub(end.p, expected), across));
+    double cross_var = 0;
+    for (auto dx : errors(o.flight))
+      cross_var += square(dot(dx, across));
+    auto scatter = std::sqrt(square(sd) + cross_var);
     // Feet can recover a lateral miss. They cannot repair the vertical
     // component of a missed catch point. Project the launch innovations
     // onto the vertical axis transverse to the approaching ball.
-    Vec relative = sub(end.v, t->run.velocity);
-    auto flat = axis(horizontal(relative));
     Vec vertical = scale(flat, -relative[2]);
     vertical[2] = norm(horizontal(relative));
     if (norm(vertical))
@@ -591,7 +614,13 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         std::sqrt(std::max(0., square(palm) - square(half))) + l.c.two_window;
     auto height_fit =
         fraction(2 * probability(envelope, std::sqrt(vertical_var)) - 1);
-    double spatial = height_fit * contact *
+    // The finite incoming leg still has to overlap his reachable depth.
+    auto finish = l.exact ? l.flight.ground(end) : l.table.ground(end);
+    auto before = dot(sub(expected, d.point), flat);
+    auto beyond = dot(sub(finish.before.p, expected), flat);
+    auto depth_fit = fraction(probability(before + radius, sd) +
+                              probability(beyond + radius, sd) - 1);
+    double spatial = depth_fit * height_fit * contact *
                      fraction(probability(radius - offset, scatter) -
                               probability(-radius - offset, scatter));
     if (l.fitted)
@@ -599,7 +628,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
     // contact using the same drag and ground crossing as the flight lab.
-    auto floor = l.exact ? l.flight.ground(end) : l.table.ground(end);
+    auto floor = finish;
     double early = risk(end.p, deviation);
     double late = risk(floor.before.p, deviation * (1 + floor.time / o.flight));
     double live = survival * (1 - early);

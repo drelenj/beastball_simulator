@@ -389,7 +389,9 @@ void audit(Match &m, const League &l, const Path &out) {
         "D5 frozen");
   check(!Agent::switches(0, .03, 0, l.p) &&
             Agent::switches(0, .03001, 0, l.p) &&
-            !Agent::switches(0, .05, .03, l.p),
+            !Agent::switches(0, .05, .03, l.p) &&
+            !Agent::switches(0, .104, 0, l.p, .7) &&
+            Agent::switches(0, .106, 0, l.p, .7),
         "D5 margin");
   auto timer = timing(s.a.ratings, l.p);
   decision::Clock clock;
@@ -398,9 +400,12 @@ void audit(Match &m, const League &l, const Path &out) {
             clock.next == s.ref.now + timer.reaction,
         "D5 event wake");
   s.ref.now = clock.next;
-  check(clock.due(s.read(), s.f, timer) &&
+  check(clock.due(s.read(), s.f, timer) && clock.trigger &&
             clock.next == s.ref.now + timer.cadence,
         "D5 cadence");
+  s.ref.now = clock.next;
+  check(clock.due(s.read(), s.f, timer) && !clock.trigger,
+        "D5 consume wake only once");
   s.a.body.left_pinned = s.a.body.right_pinned = true;
   auto locked = s.pick();
   check(!number(locked, Family::Pass) && !number(locked, Family::Shot) &&
@@ -444,7 +449,8 @@ void quality(Match &m, const League &l, const Path &out) {
            target = .5 * (1 - rating), rho = sq ? prod / sq : 0;
     stats.row(rating, n, mean, sd, target, rho, same / double(n));
     check(std::abs(mean) < .01 && std::abs(sd - target) < .01 &&
-              (!sq || std::abs(rho - std::exp(-.5)) < .025) && same >= previous,
+              (!sq || std::abs(rho - std::exp(-.189)) < .025) &&
+              same >= previous,
           "D4 sigma/persistence/order");
     previous = same;
   }
@@ -649,7 +655,7 @@ void duels(Match &m, const League &l, const Path &out) {
   for (auto pose : {Pose::Braced, Pose::Tucked, Pose::Exposed, Pose::Extended})
     for (int speed : {0, 5, 10, 15})
       for (int angle : {-90, -45, 0, 45, 90})
-        for (int seed = 0; seed < 16; seed++) {
+        for (int seed = 0; seed < 128; seed++) {
           Scene s(m, l);
           s.a.ratings.set(Rating::ThrowPower, 0);
           s.a.ratings.set(Rating::Playmaking, .7);
@@ -861,6 +867,49 @@ static void defending(Scene &s) {
   s.ref.offence = s.pub.possession = "B";
   s.mem.ball->updated = s.mem.ball->captured = s.ref.now;
   s.ref.game = 600 * second;
+}
+static void persistence_lab(Match &m, const League &l) {
+  Scene s(m, l);
+  defending(s);
+  s.mem.ball->position = {47, 51, 0};
+  s.a.ratings.set(Rating::LiveBallPursuit, .7);
+  s.track("A:9", {38, 52, 0});
+  s.track("B:1", {47, 51, 0});
+  s.track("B:2", {47, 49, 0});
+  s.a.ratings.set(Rating::Defending, .7);
+  s.a.ratings.set(Rating::ZoneCoverage, .7);
+  Agent agent(l, s.f, 72, s.a.ratings);
+  auto menu = agent.decide(s.read(), s.f);
+  auto delta = [](const Option &o) { return o.perceived - o.score.value; };
+  auto a = delta(find_action(menu, Family::Mark, "B:1"));
+  auto b = delta(find_action(menu, Family::Mark, "B:2"));
+  check(a != b, "D4 separate mark errors");
+  auto again = agent.decide(s.read(), s.f);
+  check(delta(find_action(again, Family::Mark, "B:1")) == a &&
+            delta(find_action(again, Family::Mark, "B:2")) == b,
+        "D4 same instant stable");
+  // Old mark drops from the menu. Switching to another mark still
+  // requires a call about the vacated responsibility, even mid-speech.
+  for (bool busy : {true, false}) {
+    bool exercised = false;
+    s.f.voice_wait = busy ? ms : 0;
+    for (int seed = 0; seed < 256 && !exercised; seed++) {
+      Agent policy(l, s.f, seed, s.a.ratings);
+      Option missing{};
+      missing.family = Family::Mark;
+      missing.partner = "B:gone";
+      policy.adopt(missing);
+      auto choice = policy.decide(s.read(), s.f);
+      if (choice.choice.family != Family::Mark)
+        continue;
+      check(choice.send && choice.send->meaning == prism::Meaning::Switch &&
+                choice.send->key == missing.partner &&
+                choice.send->hand == busy,
+            "D5 vacated mark");
+      exercised = true;
+    }
+    check(exercised, "D5 mark fixture");
+  }
 }
 static void defence_lab(Match &m, const League &l, const Path &out) {
   // Vary uncertainty with identical motion, priors and draws. This
@@ -1284,6 +1333,7 @@ static void signal_test(Match &m, const League &l) {
 #include "surface.hpp"
 namespace labs6 {
 void catch_lab(Match,const League &,const Path &);
+#include "arrows.hpp"
 void probes(Match m, const League &l, const Path &out) {
   // A perceived head can require arm withdrawal even when the
   // feet have already begun to avoid. A hidden neighbour cannot.
@@ -1323,10 +1373,12 @@ void probes(Match m, const League &l, const Path &out) {
   lab_id = "A1";
   crossing_lab(m, l, out);
   lab_id = "D11";
+  persistence_lab(m, l);
   defence_lab(m, l, out);
   signal_test(m, l);
   lab_id = "D12";
   special_lab(m, l, out);
+  arrows_lab(m, l, out);
   pruning_bounds();
   tables(l, out);
   lab_id = "D1";

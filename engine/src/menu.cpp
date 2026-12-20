@@ -813,9 +813,10 @@ Policy::Policy(const League &l, Facts f, int64_t seed, const Ratings &r)
       ms *
       rng.stream("decision.phase", f.id).choice(timing(r, l.p).cadence / ms);
 }
-bool Policy::switches(double current, double other, double cost,
-                      const Rules &p) {
-  return other > current + cost + p["switch_ep"];
+bool Policy::switches(double current, double other, double cost, const Rules &p,
+                      double rating) {
+  return other > current + cost + p["switch_ep"] +
+                     p["switch_sigma"] * p["quality_ep"] * (1 - rating);
 }
 void Policy::remember(Rejection why) {
   for (auto &f : failures)
@@ -856,9 +857,20 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     }
     return uint64_t(it - ids.begin() + 1);
   };
-  // A family has one parent draw at a given instant. Keep the first
-  // access in menu order, just as Noise::perturb does for repeated keys.
-  Families<std::optional<double>> parent_draw{};
+  // One innovation per tactical target. A player keeps his identity as
+  // he moves. A free run/drive uses its fan direction or route slot.
+  // Motor variants of the same option do not buy extra draws.
+  enum KeySpace { Tactical, Specialist, Communication, Attention, KeyCount };
+  auto keyOf = [&](const Option &o, Family family) {
+    uint64_t target = o.partner.empty() ? 0 : 2 * symbol(o.partner);
+    if (o.partner.empty() && (family == Family::Run || family == Family::Carry))
+      target =
+          1 + 2 * uint64_t(uint32_t(family == Family::Carry && o.variant >= 0
+                                        ? o.variant / 2
+                                        : o.variant));
+    return KeyCount * (1 + target * size_t(Family::Count) + size_t(family));
+  };
+  std::optional<Option> leaving;
   Families<std::optional<size_t>> lead{};
   std::optional<size_t> current;
   for (size_t i = 0; i < m.actions.size(); i++) {
@@ -882,45 +894,38 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       o.owner = o.controlled ? Rating::Disruption : Rating::Suppression;
     if (f.role == "Keeper")
       o.owner = Rating::Goalkeeping;
-    if (!parent_draw[n])
-      parent_draw[n] = error((n + 1) * 2 * 2, parent);
-    o.perceived = o.score.value + tendencies.delta[n] + *parent_draw[n] +
-                  o.score.mass[size_t(Result::Catch)] * o.then.error;
+    // The sub-agent compares its own families. Evasion distinguishes
+    // running through, bracing, going down and each skill against this
+    // opponent. Left/right variants of the same move still share a draw.
+    auto key = keyOf(o, o.family);
     if (o.owner != parent) {
-      // Mixed radix over family, actor and enumerated motor variants.
-      uint64_t key = uint32_t(o.variant);
-      // Preserve the original mixed radix for all CX-6Q decision histories.
-      if (n <= size_t(Family::Signal))
-        key = key * (size_t(Family::Signal) + 1) + n;
-      else
-        key = key * size_t(Family::Count) + n +
-              (uint64_t{1} << std::numeric_limits<unsigned int>::digits);
-      key = key * (1ull << std::numeric_limits<unsigned char>::digits) +
-            symbol(o.partner);
-      key = key * (1 + size_t(Pose::Extended)) + size_t(o.pose);
-      key = key * (1 + size_t(Move::Truck)) + size_t(o.move);
-      key = key * (1ull << std::numeric_limits<unsigned char>::digits) +
-            size_t(o.hand);
-      o.perceived += error(1 + 2 * 2 * key, o.owner);
+      auto kind = o.family != Family::Duel ? 0ull
+                  : o.move != Move::None   ? 2 + size_t(o.move)
+                  : o.controlled           ? 2ull
+                  : o.variant > 0          ? 1ull
+                                           : 0ull;
+      key = Specialist + key * (3 + size_t(Move::Truck)) + KeyCount * kind;
     }
-    if (plan && o.same_plan(*plan))
+    o.perceived = o.score.value + tendencies.delta[n] + error(key, o.owner) +
+                  o.score.mass[size_t(Result::Catch)] * o.then.error;
+    if (plan && keyOf(*plan, plan->family) == keyOf(o, o.family) &&
+        (!current || o.perceived > m.actions[*current].perceived))
       current = i;
     auto &top = lead[n];
     if (!top || o.perceived > m.actions[*top].perceived)
       top = i;
   }
-  if (auto i = lead[size_t(Family::Finish)]) {
-    m.finish = i;
-    auto &technique = m.actions[*i];
-    auto commit = error((size_t(Family::Commit) + 1) * 2 * 2, parent);
-    technique.perceived = technique.score.value + commit +
-                          tendencies.delta[size_t(Family::Commit)];
-    if (current && m.actions[*current].family == Family::Finish) {
-      auto &prev = m.actions[*current];
-      prev.perceived =
-          prev.score.value + commit + tendencies.delta[size_t(Family::Commit)];
-    }
-  }
+  m.finish = lead[size_t(Family::Finish)];
+  // Compare the sub-agent's nominee at the parent level. Never add
+  // the two innovations. Preserve the specialist ranking for inspection.
+  auto compare = [&](const Option &o) {
+    if (o.owner == parent)
+      return o.perceived;
+    auto family = o.family == Family::Finish ? Family::Commit : o.family;
+    return o.score.value + tendencies.delta[size_t(family)] +
+           error(keyOf(o, family), parent) +
+           o.score.mass[size_t(Result::Catch)] * o.then.error;
+  };
   double best = -std::numeric_limits<double>::infinity();
   for (auto i : lead)
     if (i) {
@@ -936,9 +941,12 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
           lost += secs(dt) * fraction(distance(prev.target, o.target) /
                                       league.pitch.width);
         o.change = league.baseline * lost / league.c.drive_s;
+        if (prev.family == Family::Mark && o.partner != prev.partner)
+          o.change += prev.uncovered;
       }
-      if (o.perceived - o.change > best) {
-        best = o.perceived - o.change;
+      auto net = compare(o) - o.change;
+      if (net > best) {
+        best = net;
         m.selected = *i;
       }
     }
@@ -958,11 +966,14 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       }
   }
   if (current &&
-      !switches(m.actions[*current].perceived, m.actions[m.selected].perceived,
-                m.actions[m.selected].change, p))
+      !switches(compare(m.actions[*current]), compare(m.actions[m.selected]),
+                m.actions[m.selected].change, p, skill(v.self.ratings, parent)))
     m.selected = *current;
   if (!m.actions.empty()) {
     m.choice = m.actions[m.selected];
+    if (plan && plan->family == Family::Mark &&
+        m.choice.family == Family::Mark && plan->partner != m.choice.partner)
+      leaving = plan;
     if (plan && !current && !plan->partner.empty())
       remember({plan->partner, plan->arc, "prior plan no longer available",
                 v.clocks.now});
@@ -1006,7 +1017,12 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   double highest = 0;
   for (auto &o : m.signals) {
     o.owner = parent;
-    o.perceived = o.score.value + error(2 + 2 * 2 * size_t(o.meaning), parent);
+    o.perceived =
+        o.score.value +
+        error(Communication +
+                  KeyCount * (symbol(o.play) * (size_t(Meaning::Total) + 1) +
+                              size_t(o.meaning)),
+              parent);
     if (o.perceived > highest) {
       highest = o.perceived;
       m.hurry = o.play == "hurry";
@@ -1039,6 +1055,29 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   }
   if (m.send && m.send->meaning == Meaning::Cover)
     std::swap(m.send->key, m.send->responsibility);
+  // A change of marks announces the vacated assignment. If already
+  // speaking, use a hand signal. Receipt still depends on perception.
+  if (leaving && !f.silent) {
+    Id recipient;
+    double nearest = std::numeric_limits<double>::infinity();
+    for (auto &mate : work->people)
+      if (mate.own && mate.active) {
+        double gap = distance(mate.run.pos, leaving->target);
+        if (gap < nearest) {
+          nearest = gap;
+          recipient = mate.id;
+        }
+      }
+    m.send = Message{f.id,
+                     std::to_string(int(Meaning::Switch)),
+                     Meaning::Switch,
+                     f.voice_wait > 0,
+                     leaving->partner,
+                     v.clocks.now + dt,
+                     leaving->target,
+                     recipient};
+    m.hurry = false;
+  }
   // One cone can refresh multiple dependencies, including the ball and nearby
   // threats.
   auto &points = work->points;
@@ -1139,7 +1178,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
             previous = e.at;
             rho = e.at < 0 ? 0
                            : exponential(-double(now - e.at) /
-                                         (league.c.persistence * dt));
+                                         (league.c.persistence * second));
             innovation = std::sqrt(std::max(0., 1 - rho * rho));
           }
           e.z = rho * e.z + innovation * samples[j];

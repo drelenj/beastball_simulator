@@ -148,6 +148,18 @@ void Search::defence() {
                       t->projected.sd);
     }
     o.score.add(Result::Progress, 1 - late, base + defer * worth / (1 + lost));
+    if (family == Family::Mark) {
+      // Loss of cover only to the extent another defender cannot
+      // already cover the same lane by the next decision.
+      double alone = 1;
+      for (auto &mate : people)
+        if (mate.own && mate.active) {
+          auto gap = distance(mate.run.pos, x) - mate.reach -
+                     travel(mate.run, sub(x, mate.run.pos), cadence);
+          alone *= probability(gap, mate.projected.sd);
+        }
+      o.uncovered = alone * (1 - late) * defer * worth / (1 + lost);
+    }
   };
   position(Family::Chase, future, t, swing * uncovered);
   position(Family::Contain, add(future, scale(inward, mark)), t,

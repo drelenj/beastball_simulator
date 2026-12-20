@@ -33,12 +33,19 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV launch_log, delayed_grip, grip, pressure, steering, decisions_log, spells,
-      launches, lunges, arms, errors, scenes, events, heads, actions;
+  CSV change, flight, launch_log, delayed_grip, grip, pressure, steering,
+      decisions_log, spells, launches, lunges, arms, errors, scenes, events,
+      heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        change(path / "persistence.csv",
+               "seed,ms,id,role,prior,old,choice,target,trigger,signal"),
+        flight(path / "arrows.csv",
+               "seed,ms,archer,target,p,aim_x,aim_y,aim_z,x,y,z,arrival_ms,tx,"
+               "ty,tz,miss_xy,height_fraction,first,freeze,contact_x,contact_y,"
+               "contact_z,contact_fraction"),
         launch_log(path / "bow_events.csv", "seed,ms,actor,target,event"),
         delayed_grip(path / "delayed.csv",
                      "seed,ms,id,carrier,wrap,contact,acquired,active,two,load_"
@@ -116,6 +123,7 @@ struct Stats {
 };
 #include "intent.hpp"
 struct Brain : Motor {
+  std::optional<Option> previous;
   IntentTrace trace;
   Id movement;
   DiveLog::Price price;
@@ -535,6 +543,16 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (!result)
         continue;
       boundary(*result, *alternate);
+      check(b.main.clock.trigger == b.twin.clock.trigger, "D2 clock");
+      if (!result->actions.empty()) {
+        auto &c = result->choice;
+        s.change.row(seed, time / ms, a.id, a.role,
+                     b.previous ? int(b.previous->family) : -1,
+                     b.previous ? b.previous->partner : "", int(c.family),
+                     c.partner, b.main.clock.trigger,
+                     result->send ? int(result->send->meaning) : -1);
+        b.previous = c;
+      }
       if (log) {
         auto &t = b.trace;
         t.changed = time;
@@ -626,11 +644,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (result->send && result->send->meaning == prism::Meaning::Pass &&
           f.voice_wait)
         b.queued = result->send;
-      if (result->send && time - b.last_call >= Tick(l.p["say_ms"]) * ms) {
+      if (result->send && (result->send->hand ||
+                           time - b.last_call >= Tick(l.p["say_ms"]) * ms)) {
         messages.push_back(*result->send);
         if (result->send->meaning == prism::Meaning::Pass)
           announced[result->send->key] = time;
-        b.last_call = time;
+        if (!result->send->hand)
+          b.last_call = time;
       }
       if (result->actions.empty())
         continue;
@@ -693,6 +713,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             if (ledger)
               ledger->row(time / ms, label, archer.id, target.id);
             if (shot) {
+
               active.push_back(*shot);
               arrows++;
             } else
@@ -700,13 +721,26 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           }
         b.action = {};
       }
+    auto arrow_row = [&](const Arrow &arr, const Athlete &u, const Id &first,
+                         bool frozen, Vec point) {
+      auto q = u.body.position;
+      s.flight.row(seed, (arr.released - offset) / ms, arr.archer, arr.target,
+                   arr.hit, arr.intended[0], arr.intended[1], arr.intended[2],
+                   arr.aim[0], arr.aim[1], arr.aim[2], time / ms, q[0], q[1],
+                   q[2], distance(arr.aim, q),
+                   (arr.aim[2] - q[2]) / u.body.height, first, frozen, point[0],
+                   point[1], point[2], (point[2] - q[2]) / u.body.height);
+    };
     std::erase_if(active, [&](auto &arr) {
-      if (core.ref.state.now < arr.arrival)
+      auto strike = sweep_arrow(l, arr, core.ref.state.now, arena.players);
+      if (!strike.done)
         return false;
       for (auto &u : arena.players)
         if (u.a.id == arr.target) {
-          if (land_arrow(l, arr, core.ref.state, m.situation, u.a, ball.holder,
-                         time)) {
+          bool freeze = register_strike(l, arr, strike, core.ref.state,
+                                        m.situation, u.a, ball.holder, time);
+          arrow_row(arr, u.a, strike.first, freeze, strike.point);
+          if (freeze) {
             s.launch_log.row(seed, time / ms, arr.archer, arr.target, "freeze");
             if (ledger)
               ledger->row(time / ms, "freeze", arr.archer, arr.target);
@@ -1279,8 +1313,16 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                       e.possession, int(e.source), int(e.destination),
                       e.impulse, e.head_delta_v, int(e.verdict));
         }
-      for (auto &arr : active)
+      for (auto &arr : active) {
+        for (auto &u : arena.players)
+          if (u.a.id == arr.target)
+            arrow_row(arr, u.a, "dead", false,
+                      add(arr.origin,
+                          scale(unit(sub(arr.aim, arr.origin)),
+                                double(core.ref.state.now - arr.released) /
+                                    second * l.r["arrow_speed"])));
         ++m.situation.budget[arr.side].arrows;
+      }
       s.scenes.row(seed, line, snap, side, call, time / ms, outcome,
                    ball.position[0], ball.position[1], n, passes, throws, gives,
                    blocks, signals, arrows - int(active.size()), hits, inert,

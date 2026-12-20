@@ -559,13 +559,13 @@ Noise::Error &Noise::sample(uint64_t key) {
   }
   throw std::overflow_error("decision noise history capacity");
 }
-double Noise::perturb(const League &l, Error &e, Tick now, Tick cadence,
+double Noise::perturb(const League &l, Error &e, Tick now, Tick /*cadence*/,
                       double r, Random &random) {
   if (e.at != now) {
     double rho =
         e.at < 0
             ? 0
-            : exponential(-double(now - e.at) / (l.c.persistence * cadence));
+            : exponential(-double(now - e.at) / (l.c.persistence * second));
     e.z = rho * e.z + std::sqrt(std::max(0., 1 - rho * rho)) * normal(random);
     e.at = now;
   }
@@ -578,21 +578,39 @@ bool Clock::due(const AthleteView &v, const Facts &f, Timing t) {
   auto now = v.clocks.now;
   auto &b = v.memory.ball;
   bool seen = b && (last_ball < 0 || b->captured > last_ball + t.sense);
-  bool event = seen || control != f.control || (f.engaged && !contact) ||
-               phase != v.clocks.phase || signals != v.board.heard.size() ||
-               whistles != v.public_state.rule_events.size();
+  enum WakeBit {
+    Sighting,
+    Control,
+    Contact,
+    PhaseChange,
+    Heard,
+    Whistle,
+    Catch,
+    Release
+  };
+  unsigned event =
+      (unsigned(seen) << Sighting) |
+      (unsigned(control != f.control) << Control) |
+      (unsigned(f.engaged && !contact) << Contact) |
+      (unsigned(phase != v.clocks.phase) << PhaseChange) |
+      (unsigned(signals != v.board.heard.size()) << Heard) |
+      (unsigned(whistles != v.public_state.rule_events.size()) << Whistle);
   for (auto &[id, m] : v.memory.tracks) {
     auto cue = v.memory.cues.find(id);
     auto c = cue == v.memory.cues.end() ? prism::Cue::None : cue->second;
     auto &prev = delivered[id];
     if (m.captured > prev.first) {
       if (c == prism::Cue::Secure && prev.second != c)
-        event = true;
+        event |= 1u << Catch;
+      if (c == prism::Cue::ThrowRelease && prev.second != c)
+        event |= 1u << Release;
       prev = {m.captured, c};
     }
   }
-  if (event)
+  if (event && now + t.reaction < next) {
+    pending = event;
     wake(now, t);
+  }
   if (b)
     last_ball = b->captured;
   phase = v.clocks.phase;
@@ -602,6 +620,8 @@ bool Clock::due(const AthleteView &v, const Facts &f, Timing t) {
   whistles = v.public_state.rule_events.size();
   if (next > now)
     return false;
+  trigger = pending;
+  pending = 0;
   next = now + t.cadence;
   return true;
 }

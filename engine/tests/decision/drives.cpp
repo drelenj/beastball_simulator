@@ -118,10 +118,11 @@ void drives(Match base, const League &l, const Path &out) {
           motor.accept(*menu, user, ref.state.now, l, cycle);
         }
         std::erase_if(arrows, [&](auto &a) {
-          if (ref.state.now < a.arrival)
+          auto strike = sweep_arrow(l, a, ref.state.now, ar.players);
+          if (!strike.done)
             return false;
-          hits += land_arrow(l, a, ref.state, m.situation, ar.players[1].a,
-                             ar.ball.holder, t);
+          hits += register_strike(l, a, strike, ref.state, m.situation,
+                                  ar.players[1].a, ar.ball.holder, t);
           return true;
         });
         // Prescribed decelerating approach, then the C8/C9 fixture.

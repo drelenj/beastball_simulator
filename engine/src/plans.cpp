@@ -185,7 +185,8 @@ std::optional<Option> Policy::resume(const AthleteView &v, bool control,
   if ((route.family == Family::Carry) != control ||
       !inside(league, route.target) || v.clocks.drive <= 0 ||
       !clear_path(v, league, v.self.body.position, route.target, dt) ||
-      switches(current, alternative, lost, league.p)) {
+      switches(current, alternative, lost, league.p,
+               skill(v.self.ratings, route.owner))) {
     remember({route.partner, route.arc, "invalid or superseded suspended route",
               v.clocks.now});
     clock.wake(v.clocks.now, league.c.clocks(v.self.ratings));
