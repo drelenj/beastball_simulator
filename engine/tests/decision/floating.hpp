@@ -15,14 +15,75 @@ struct GridTest {
   };
   int from{}, to{};
   std::array<Shape, 9> grid;
-  CSV fh, body;
+  CSV fh, body, launch, stage, offers;
+  std::ifstream quotes;
+  CSV counterfactual;
+  bool pricing_only = std::getenv("CX_PRICES_ONLY") != nullptr;
+  // Freeze the release, elapsed warning and declared rendezvous together.
+  // No menu or body geometry participates in the locked FH comparison.
+  void replay(const League &l, Athlete a, const Path &path) {
+    a.id = "A:02";
+    a.role = "field";
+    a.body.pose = Pose::Empty;
+    from = to = 4;
+    std::ifstream in(path);
+    std::string line;
+    getline(in, line);
+    int count = 0;
+    while (getline(in, line)) {
+      std::replace(line.begin(), line.end(), ',', ' ');
+      std::istringstream row(line);
+      int seed, metres, route;
+      Tick lead, eta;
+      State q;
+      Vec point;
+      row >> seed >> metres >> route >> lead >> eta;
+      for (auto v : {&q.p, &q.v, &q.spin, &point})
+        for (auto &x : *v)
+          row >> x;
+      check(bool(row) && seed == 100000 + count, "FH launch order");
+      floating(l, a, q, point, seed, metres, route, lead, eta);
+      count++;
+    }
+    check(count == 1800, "FH launch count");
+  }
+  void prices(int seed, const Menu &menu, const Option &selected) {
+    if (from != 4 || to != 4 || quotes.is_open())
+      return;
+    for (auto &o : menu.actions) {
+      if (o.family != Family::Pass || (!pricing_only && &o != &selected))
+        continue;
+      auto &q = o.request;
+      offers.row(seed, &o == &selected, int(o.arc), int(q.style), int(q.mode),
+                 q.speed, q.elevation, q.azimuth, q.spin_rate, q.spin_axis[0],
+                 q.spin_axis[1], q.spin_axis[2], o.delay, o.flight, o.target[0],
+                 o.target[1], o.target[2], o.score.value, o.perceived,
+                 o.score.mass[size_t(Result::Catch)] +
+                     o.score.mass[size_t(Result::Immediate)],
+                 o.score.mass[size_t(Result::Drop)]);
+    }
+  }
   GridTest(Path out, Path data)
       : fh(out / "floating.csv",
            "seed,passer,receiver,m,route,catching,gap,margin_ms,belief,"
            "window,secure,catchable"),
         body(out / "body.csv",
              "seed,m,route,passer,receiver,reachable,body,"
-             "forearm,solid_hand,back_or_edge,window,secure,gap,margin_ms") {
+             "forearm,solid_hand,back_or_edge,window,secure,gap,margin_ms"),
+        launch(
+            out / "launch_bank.csv",
+            "seed,m,route,lead_us,flight_us,x,y,z,vx,vy,vz,sx,sy,sz,tx,ty,tz"),
+        stage(out / "fh_stage.csv",
+              "seed,m,route,flight_us,belief,margin_ms,palm_to_command,ball_to_"
+              "command,window,relative,capacity,p,ticket,front_probe,secure"),
+        offers(out / "offers.csv",
+               "seed,won,arc,style,mode,speed,elevation,azimuth,spin,sx,sy,sz,"
+               "delay,flight,x,y,z,ep,rank,p_catch,p_drop"),
+        counterfactual(out / "quote.csv",
+                       "seed,original,replayed,k_value,k_catch,k_drop,k_loose_"
+                       "ep,chosen_loose_ep") {
+    if (auto file = std::getenv("CX_QUOTES"))
+      quotes.open(file);
     std::ifstream in(data);
     std::string line;
     getline(in, line);
@@ -40,6 +101,10 @@ struct GridTest {
   // motor innovations and the uniform catch draw.
   void floating(const League &l, Athlete a, State ball, Vec point, int seed,
                 int metres, int route, Tick lead, Tick eta) {
+    if (from == 4 && to == 4)
+      launch.row(seed, metres, route, lead, eta, ball.p[0], ball.p[1],
+                 ball.p[2], ball.v[0], ball.v[1], ball.v[2], ball.spin[0],
+                 ball.spin[1], ball.spin[2], point[0], point[1], point[2]);
     // Place the fixture from the announcement and the known passer spot.
     auto forward = unit(horizontal(sub(point, Vec{15, 50, 0})));
     auto rest = add(point, Vec{0, 0, -.5});
@@ -154,6 +219,8 @@ struct GridTest {
       double best = 1e9, belief = 0;
       bool secure = false, window = false;
       Tick margin{};
+      double placement{}, tracking{}, relative{}, capacity{}, probability{};
+      int side = -1;
       for (Tick t = -lead; t < Tick(arc.size()) * ms; t += ms) {
         if (k + 1 < commands.size() && commands[k + 1].at <= t)
           k++;
@@ -172,6 +239,20 @@ struct GridTest {
         auto gap = std::max(norm(sub(s.p, palms[0])), norm(sub(s.p, palms[1])));
         if (gap < best) {
           best = gap;
+          placement =
+              std::max(norm(sub(palms[0], goal)), norm(sub(palms[1], goal)));
+          tracking = norm(sub(goal, s.p));
+          relative = norm(sub(s.v, vel));
+          // FH has no wrist normal. Observe the side if a free palm were
+          // facing into the last delivered flight, without gating the roll.
+          if (k) {
+            auto incoming = l.table
+                                .advance(commands[k].estimate,
+                                         double(t - commands[k].epoch) / second)
+                                .v;
+            side = dot(unit(incoming), sub(s.v, vel)) >=
+                   l.p["palm_cos"] * relative;
+          }
           margin = t + lead - Tick(std::llround(l.c.set_s * second));
           belief =
               k ? norm(sub(l.table
@@ -183,6 +264,9 @@ struct GridTest {
         }
         if (gap <= l.c.two_window) {
           window = true;
+          capacity =
+              margin >= 0 && k ? cap : h.capacity(a, Hold::Two, false, false);
+          probability = h.probability(relative, capacity);
           secure = ticket <
                    h.probability(norm(sub(s.v, vel)),
                                  margin >= 0 && k
@@ -191,6 +275,10 @@ struct GridTest {
           break;
         }
       }
+      if (from == 4 && to == 4 && rating == lab::ratings[3])
+        stage.row(seed, metres, route, eta, belief, margin / ms, placement,
+                  tracking, window, relative, capacity, probability, ticket,
+                  side, secure);
       fh.row(seed, from, to, metres, route, rating, best, margin / ms, belief,
              window, secure, possible);
     }

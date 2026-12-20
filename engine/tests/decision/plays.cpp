@@ -33,9 +33,9 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV change, flight, launch_log, delayed_grip, grip, pressure, steering,
-      decisions_log, spells, launches, lunges, arms, errors, scenes, events,
-      heads, actions;
+  CSV change, flight, arrow_price, arrow_truth, launch_log, delayed_grip, grip,
+      pressure, steering, decisions_log, spells, launches, lunges, arms, errors,
+      scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
@@ -46,6 +46,13 @@ struct Stats {
                "seed,ms,archer,target,p,aim_x,aim_y,aim_z,x,y,z,arrival_ms,tx,"
                "ty,tz,miss_xy,height_fraction,first,freeze,contact_x,contact_y,"
                "contact_z,contact_fraction"),
+        arrow_price(path / "arrow_price.csv",
+                    "seed,ms,archer,target,primary,bow_accuracy,p,benefit,"
+                    "arrow_price,points_price,net,subagent,alternative,"
+                    "alternative_ep,flight,age_ms,x,y,z,vx,vy,vz"),
+        arrow_truth(path / "arrow_truth.csv",
+                    "seed,ms,archer,target,origin_x,origin_y,vx,vy,flight_ms,"
+                    "observed_ms,x,y,censored"),
         launch_log(path / "bow_events.csv", "seed,ms,actor,target,event"),
         delayed_grip(path / "delayed.csv",
                      "seed,ms,id,carrier,wrap,contact,acquired,active,two,load_"
@@ -328,6 +335,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     delayed = std::make_unique<contact::Arena>(m, seed);
   std::map<Id, prism::Cue> cues;
   std::vector<Arrow> active;
+  // Observer only. Continue watching the nominated player's position at
+  // nominal arrival even if another athlete stopped the actual arrow.
+  struct Transit {
+    Arrow ray;
+    Vec x, velocity;
+  };
+  std::vector<Transit> observations;
   int arrows = 0, hits = 0, inert = 0, veto = 0;
   Tick offset = core.ref.state.now + ms;
   std::unique_ptr<CSV> frames, ledger, log, steps;
@@ -591,6 +605,31 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             b.bow.drawing, b.bow.ready / ms, b.bow.aimed / ms,
             b.bow.limit / ms);
       }
+      if (!result->actions.empty() &&
+          result->choice.family == Family::ShootArrow) {
+        const auto &o = result->choice;
+        auto &t = view.memory.tracks.at(o.partner);
+        auto budget = view.public_state.budget[a.team == "A" ? 0 : 1];
+        double points =
+            l.baseline * o.hit *
+            l.r[o.controlled ? "cost_carrier" : "cost_offball"] *
+            (std::max(0., double(view.clocks.game) / second - o.flight) /
+             l.r["period_s"]) /
+            std::max(1, budget.points);
+        const Option *alt = nullptr;
+        for (auto &q : result->actions)
+          if (q.family != Family::ShootArrow &&
+              (!alt || q.score.value > alt->score.value))
+            alt = &q;
+        s.arrow_price.row(
+            seed, time / ms, a.id, o.partner, o.controlled,
+            skill(a.ratings, Rating::BowAccuracy), o.hit,
+            o.score.value + o.shadow, o.shadow - points, points, o.score.value,
+            o.perceived, alt ? int(alt->family) : -1,
+            alt ? alt->score.value : 0, o.flight,
+            (view.clocks.now - t.captured) / ms, t.position[0], t.position[1],
+            t.position[2], t.velocity[0], t.velocity[1], t.velocity[2]);
+      }
       b.price.decide(*result);
       learn_signals(view, core.minds.at(a.id).board, b.learned, l);
       if (f.control && !motor) {
@@ -714,6 +753,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               ledger->row(time / ms, label, archer.id, target.id);
             if (shot) {
 
+              observations.push_back(
+                  {*shot, target.body.position, target.body.velocity});
               active.push_back(*shot);
               arrows++;
             } else
@@ -721,6 +762,24 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           }
         b.action = {};
       }
+    auto at_plane = [&](bool stopped) {
+      std::erase_if(observations, [&](const Transit &t) {
+        auto &a = t.ray;
+        auto now = core.ref.state.now;
+        if (!stopped && now < a.arrival)
+          return false;
+        for (auto &u : arena.players)
+          if (u.a.id == a.target)
+            s.arrow_truth.row(
+                seed, (a.released - offset) / ms, a.archer, a.target, t.x[0],
+                t.x[1], t.velocity[0], t.velocity[1],
+                double(a.arrival - a.released) / ms,
+                double(now - a.released) / ms, u.a.body.position[0],
+                u.a.body.position[1], now < a.arrival);
+        return true;
+      });
+    };
+    at_plane(false);
     auto arrow_row = [&](const Arrow &arr, const Athlete &u, const Id &first,
                          bool frozen, Vec point) {
       auto q = u.body.position;
@@ -807,8 +866,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         }
         bool other_run = false, other_step = false;
         if (auto m = b.main.predictor.flight.latest) {
-          // Match the contest solver. Optical noise can put the ball centre below turf.
-          m->position[2] = std::max(m->position[2], l.flight.material.diameter / 2);
+          // Match the contest solver. Optical noise can put the ball centre
+          // below turf.
+          m->position[2] =
+              std::max(m->position[2], l.flight.material.diameter / 2);
           for (double horizon = double(timing(a.ratings, l.p).sense) / second;
                horizon <= dt + double(timing(a.ratings, l.p).cadence) / second;
                horizon += double(timing(a.ratings, l.p).sense) / second) {
@@ -1313,6 +1374,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                       e.possession, int(e.source), int(e.destination),
                       e.impulse, e.head_delta_v, int(e.verdict));
         }
+      at_plane(true);
       for (auto &arr : active) {
         for (auto &u : arena.players)
           if (u.a.id == arr.target)

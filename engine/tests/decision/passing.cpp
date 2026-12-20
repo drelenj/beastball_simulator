@@ -1,6 +1,7 @@
 #include "catch_lab.hpp"
 #include "cx/solid.hpp"
 #include "floating.hpp"
+#include "quote.hpp"
 #include "replay.hpp"
 
 namespace labs6 {
@@ -70,6 +71,14 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
       choice = &o;
   check(choice != nullptr, "P1 no pass");
   auto &o = *choice;
+  if (grid)
+    grid->prices(seed, menu, o);
+  if (grid && grid->pricing_only) {
+    if (grid->from == 4 && grid->to == 4 && grid->quotes.is_open())
+      quote(l, core.view(m, sender), passer, policy.predictor, seed, o,
+            grid->quotes, grid->counterfactual);
+    return;
+  }
   Throwing arm{l.p};
   auto wind =
       Windup::begin(sender, o.request, std::llround(o.delay * second), arm);
@@ -244,6 +253,10 @@ void passing_lab(const Match &m, const League &l, const Path &out) {
       errors(out / "P1_error.csv", Replay::pathHeader);
   if (auto data = std::getenv("CX_GRID")) {
     GridTest grid(out, data);
+    if (auto bank = std::getenv("CX_FH_BANK")) {
+      grid.replay(l, athlete(m, "A"), bank);
+      return;
+    }
     for (int i = 0; i < 9; i++)
       for (int j = 0; j < 9; j++) {
         grid.from = (i + 4) % 9;
