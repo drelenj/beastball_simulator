@@ -1,6 +1,6 @@
 # Beastball ideal specification, part 3c: decisions (CX-6, CX-6B)
 
-Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; Archer ratings ruled 18 Dec, section 14; v1.1 18 Dec after CX-6 review: calibration split into conditional and marginal, section 2 and D3; v1.2 18 Dec after CX-6B review: unintended collisions priced and avoided, section 7.1; v1.3 18 Dec: chained and suspended plans, section 7.2; v1.4 19 Dec: action priors fitted from play, section 2).
+Lead: Claude · 18 Dec 2026 · status: DESIGN COMPLETE (lead defaults where marked; Archer ratings ruled 18 Dec, section 14; v1.1 18 Dec after CX-6 review: calibration split into conditional and marginal, section 2 and D3; v1.2 18 Dec after CX-6B review: unintended collisions priced and avoided, section 7.1; v1.3 18 Dec: chained and suspended plans, section 7.2; v1.4 19 Dec: action priors fitted from play, section 2; v1.5 20 Dec: persistent judgement errors and a noise-aware switching margin, sections 3 and 7).
 Builds on parts 1, 2, 3a and 3b (v1.2) and `BEASTBALL_RULEBOOK.md` (amended 18 Dec). Registers addressed: the autonomy audit's 54 findings (`audit/native/atlas/designer_audit_v1/Reviewed-findings.csv`, cited as #01–#54), FN-11, KA-02, KA-03, KA-08, KA-14, AT items that touch players, and the decision halves of parts 3a and 3b.
 Scale (canon 17 Dec): λL 1.370, λt 0.631. Every number is canon, a human anchor scaled, or a lead default (marked) in the standards file.
 
@@ -41,7 +41,7 @@ Parts 1–3b say what an athlete can perceive and what his body can do. This par
 
 ## 3. Decision quality (ratings)
 - Every option value an athlete computes is perturbed: V′ = V + ε, ε ~ N(0, σ_d²), **σ_d = 0.5 × (1 − r) EP**, r = the rating that owns that comparison (section 1). That is 0.30 EP at 0.4, 0.15 at 0.7 and 0 at 1.0 (lead default; calibrated in part 4).
-- **Errors persist briefly:** ε for an option family follows an AR(1) process with a correlation time of two decision cadences, so a misread lasts long enough to be acted on and does not flicker. Unbiased: mean zero for every option.
+- **Errors persist (v1.5, 20 Dec, after CX-6K):** ε belongs to an option's identity (its family and target: marking A:04, the zone at that spot, blocking B:05) and follows an AR(1) process with a correlation time of 1.0 s (lead default; was two decision cadences, about 0.38 s). A misjudgment is a misreading of the situation and lasts until the situation changes; with the shorter time, CX-6K players changed intent on half of all consecutive decisions and defenders switched marks on 58% of them. Unbiased: mean zero for every option.
 - Perception, memory and forecasting errors (3a) already flow into V; σ_d is the valuation error on top. A rating-1.0 decider still errs where his beliefs are wrong.
 
 ## 4. Open menus (the autonomy audit)
@@ -62,7 +62,7 @@ Parts 1–3b say what an athlete can perceive and what his body can do. This par
 
 ## 7. Plans: follow, adjust, abandon
 - **A plan** is the current intent with its target and timing (from the play call, a signal, or the athlete's own choice).
-- **Switching:** each decision re-values the menu, the current plan included. The athlete switches when the best alternative beats the current plan by more than the real cost of changing (lost speed, extra time, a broken team expectation priced as teammates' forecast error) plus a small hysteresis, 0.03 EP (lead default). No other lock.
+- **Switching:** each decision re-values the menu, the current plan included. The athlete switches when the best alternative beats the current plan by more than the real cost of changing (lost speed, extra time, a broken team expectation priced as teammates' forecast error, and for a defender leaving his man the believed value of that man left uncovered) plus a hysteresis of 0.03 EP + 0.5 σ_d of the owning rating (v1.5, lead default; was 0.03 EP alone, below the noise). No other lock. A switch of marks between defenders is signalled (section 12).
 - **Called plays are not orders:** a called route gets the coordination benefit through teammates' narrow forecasts (section 5) and the passer's narrow belief of it; deviating is allowed whenever it pays more. A coach's discipline preference is a tendency (flat now).
 - **Abandon:** a plan whose believed value collapses (target covered, lane closed, partner frozen) is dropped at the next decision; the specific failure is remembered (section 4).
 

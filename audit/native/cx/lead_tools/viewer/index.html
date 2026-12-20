@@ -39,7 +39,12 @@ aside h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 6px}
 .stats div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .stats b{display:block;font:700 24px "Barlow Condensed",sans-serif}
 .stats span{font-size:13px;color:var(--mute)}
-ol{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+ol{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+#who ol{max-height:300px}
+#who li{display:block;cursor:default}
+#who li b{font-weight:600}
+#who li small{display:block;color:var(--mute);font-size:13px}
+#who li.cur{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 li{display:flex;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 li time{color:var(--mute);width:54px;flex:none;font-variant-numeric:tabular-nums}
 li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
@@ -47,12 +52,12 @@ li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style>
 <header>
-  <div><h1>Beastball replay viewer</h1><p>CX-6J test plays (D10 scrimmages), seen from above. Default speed is ½×, the speed you picked as the true look of the sport.</p></div>
+  <div><h1>Beastball replay viewer</h1><p>CX-6K test plays (D10 scrimmages), seen from above. Default speed is ½×, the speed you picked as the true look of the sport. Click a player to see what he is thinking.</p></div>
   <select id="clip" aria-label="Choose a clip"></select>
 </header>
 <main>
   <section>
-    <div id="stage"><canvas id="cv"></canvas><div id="clock">0.00 s</div><div id="flash"></div></div>
+    <div id="stage"><canvas id="cv" style="cursor:pointer"></canvas><div id="clock">0.00 s</div><div id="flash"></div></div>
     <div class="bar">
       <button id="play" style="min-width:92px">Play</button>
       <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Time">
@@ -62,12 +67,15 @@ li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
       <div class="seg" id="view" role="group" aria-label="View"></div>
       <button id="trails" aria-pressed="true">Trails on</button>
       <button id="labels" aria-pressed="true">Numbers on</button>
+      <button id="vision" aria-pressed="true">Vision on</button>
+      <button id="intents" aria-pressed="false">Intents off</button>
     </div>
-    <div class="key"><span><i style="background:var(--a)"></i>Offence (A)</span><span><i style="background:var(--b)"></i>Defence (B)</span><span><i style="background:var(--acc)"></i>Ball (bigger = higher)</span><span>White ring = carrier</span><span>✕ = diving or down</span><span>Line from a player = facing</span></div>
+    <div class="key"><span><i style="background:var(--a)"></i>Offence (A)</span><span><i style="background:var(--b)"></i>Defence (B)</span><span><i style="background:var(--acc)"></i>Ball (bigger = higher)</span><span>White ring = carrier</span><span>✕ = diving or down</span><span>White line = body facing</span><span>Pale wedge = where his eyes look</span></div>
   </section>
   <aside>
     <h2 id="title">Loading plays…</h2>
     <div class="stats" id="stats"></div>
+    <div id="who"><h2>Player</h2><p style="color:var(--mute);font-size:14px;margin:0 0 12px">Click a player on the field.</p></div>
     <h2>Events</h2>
     <ol id="events"></ol>
   </aside>
@@ -75,7 +83,7 @@ li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('cv'), ctx=cv.getContext('2d');
-let clips=[], C=null, t=0, playing=false, speed=0.5, view='action', trails=true, labels=true, last=0;
+let clips=[], C=null, t=0, playing=false, speed=0.5, view='action', trails=true, labels=true, vision=true, intents=false, sel=null, last=0, hit=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const speeds=[0.25,0.5,1,2], views=[['action','Action'],['field','Whole field']];
 $('speed').innerHTML=speeds.map(s=>`<button data-s="${s}">${s===0.5?'½':s===0.25?'¼':s}×</button>`).join('');
@@ -88,7 +96,7 @@ let box=null;
 function setBox(){
   if(view==='field'){box=[-8,-2,108,102];return}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(const f of C.frames){f.p.forEach((p,i)=>{if(C.players[i].role!=='field')return;x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});x0=Math.min(x0,f.b[0]);x1=Math.max(x1,f.b[0]);y0=Math.min(y0,f.b[1]);y1=Math.max(y1,f.b[1])}
+  for(const f of C.frames){f.p.forEach((p,i)=>{if(C.players[i].role!=='field')return;x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});}
   x0=Math.max(x0,-8);x1=Math.min(x1,108);box=[x0-4,y0-4,x1+4,y1+4];
 }
 function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;draw()}
@@ -110,17 +118,21 @@ function draw(){
   if(trails){C.players.forEach((m,i)=>{ctx.strokeStyle=(m.team==='A'?'#2f7de1':'#e5483b')+'90';ctx.lineWidth=Math.max(1,.15*sc);ctx.beginPath();let first=true;for(const f of C.frames){if(f.t>t)break;const p=f.p[i];first?ctx.moveTo(X(p[0]),Y(p[1])):ctx.lineTo(X(p[0]),Y(p[1]));first=false}ctx.stroke()});
     ctx.strokeStyle='#ffb00099';ctx.lineWidth=Math.max(1,.2*sc);ctx.beginPath();let f0=true;for(const f of C.frames){if(f.t>t)break;f0?ctx.moveTo(X(f.b[0]),Y(f.b[1])):ctx.lineTo(X(f.b[0]),Y(f.b[1]));f0=false}ctx.stroke()}
   const flashP=new Set(C.events.filter(e=>/contact/.test(e.e)&&Math.abs(e.t-t)<180).map(e=>e.p));
+  hit=[];
+  if(vision)C.players.forEach((m,i)=>{if(m.role==='Keeper'&&!sel)return;const p=a.p[i],q=b.p[i],x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k),g=lang(p[4],q[4],k);if(sel&&sel!==m.id)return;const L=sel?14:6,h=sel?0.9:0.45;ctx.fillStyle=(m.team==='A'?'#7fb4ff':'#ff9a90')+(sel?'40':'26');ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.arc(X(x),Y(y),L*sc,-(g+h),-(g-h));ctx.closePath();ctx.fill()});
   C.players.forEach((m,i)=>{
-    const p=a.p[i],q=b.p[i],x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k),f=lang(p[3],q[3],k),pose=C.poses[q[4]];
-    const r=Math.max(3*d,0.45*sc*(m.h/2.5));const col=m.team==='A'?'#2f7de1':'#e5483b';
+    const p=a.p[i],q=b.p[i],x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k),f=lang(p[3],q[3],k),pose=C.poses[q[5]];
+    const r=Math.max(3*d,0.45*sc*(m.h/2.5));const col=m.team==='A'?'#2f7de1':'#e5483b';hit.push([m.id,X(x),Y(y),Math.max(r*1.6,10*d)]);
+    if(sel===m.id){ctx.strokeStyle='#ffb000';ctx.lineWidth=Math.max(2,r*.35);ctx.beginPath();ctx.arc(X(x),Y(y),r*2,0,7);ctx.stroke()}
     if(flashP.has(m.id)){ctx.fillStyle='#ff3df5aa';ctx.beginPath();ctx.arc(X(x),Y(y),r*2.4,0,7);ctx.fill()}
     ctx.fillStyle=col;ctx.globalAlpha=m.role==='field'?1:.75;ctx.beginPath();ctx.arc(X(x),Y(y),r,0,7);ctx.fill();ctx.globalAlpha=1;
     ctx.strokeStyle='#0b120e';ctx.lineWidth=Math.max(1,r*.18);ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,r*.25);ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.lineTo(X(x+Math.cos(f)*1.1*r/sc*1.6),Y(y+Math.sin(f)*1.1*r/sc*1.6));ctx.stroke();
-    if(q[5]){ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,r*.28);ctx.beginPath();ctx.arc(X(x),Y(y),r*1.45,0,7);ctx.stroke()}
+    if(q[6]){ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,r*.28);ctx.beginPath();ctx.arc(X(x),Y(y),r*1.45,0,7);ctx.stroke()}
     if(/diving|prone|ground|fall/.test(pose)){ctx.strokeStyle='#000';ctx.lineWidth=Math.max(2,r*.3);ctx.beginPath();ctx.moveTo(X(x)-r,Y(y)-r);ctx.lineTo(X(x)+r,Y(y)+r);ctx.moveTo(X(x)+r,Y(y)-r);ctx.lineTo(X(x)-r,Y(y)+r);ctx.stroke()}
     if(pose==='airborne'){ctx.strokeStyle='#ffffffa0';ctx.setLineDash([3*d,3*d]);ctx.beginPath();ctx.arc(X(x),Y(y),r*1.9,0,7);ctx.stroke();ctx.setLineDash([])}
     if(labels&&sc>5){ctx.fillStyle='#fff';ctx.font=`600 ${Math.max(10*d,r*.95)}px Inter`;ctx.textAlign='center';ctx.fillText(m.id.slice(2)+(m.role!=='field'?' '+m.role[0].toUpperCase():''),X(x),Y(y)-r-4*d)}
+    if(intents&&sc>5&&m.role==='field'){ctx.fillStyle='#ffffffd0';ctx.font=`500 ${Math.max(9*d,r*.8)}px Inter`;ctx.textAlign='center';ctx.fillText(C.strs[q[8]],X(x),Y(y)+r+12*d)}
   });
   const bx=lerp(a.b[0],b.b[0],k),by=lerp(a.b[1],b.b[1],k),bz=lerp(a.b[2],b.b[2],k);
   const br=Math.max(3.5*d,(0.25+bz*0.06)*sc);
@@ -130,7 +142,12 @@ function draw(){
   const now=C.events.filter(e=>Math.abs(e.t-t)<220).map(e=>e.e).join(' · ');$('flash').style.display=now?'block':'none';$('flash').textContent=now;
   $('scrub').value=Math.round(t/C.end*1000);
   for(const li of $('events').children)li.classList.toggle('now',Math.abs(+li.dataset.t-t)<220);
+  if(sel){const i=C.players.findIndex(m=>m.id===sel),q=b.p[i];$('cur').textContent=`${C.strs[q[8]]}${C.strs[q[9]]?' · moving '+C.strs[q[9]]:''}`;let ci=-1;(C.dec[sel]||[]).forEach((x,j)=>{if(x.t<=t)ci=j});[...$('hist').children].forEach((li,j)=>li.classList.toggle('cur',j===ci))}
 }
+function pick(id){sel=id;if(!id){$('who').innerHTML='<h2>Player</h2><p style="color:var(--mute);font-size:14px;margin:0 0 12px">Click a player on the field.</p>';draw();return}
+  const m=C.players.find(p=>p.id===id),D=C.dec[id]||[];const fmt=(f,tg,ep)=>`${esc(f||'—')}${tg?' → '+esc(tg):''} <span style="color:var(--mute)">${ep>=0?'+':''}${(+ep).toFixed(2)}</span>`;
+  $('who').innerHTML=`<h2>${esc(id)} · ${esc(m.role)} · ${m.h.toFixed(2)} m</h2><p style="margin:0 0 6px"><b>Now:</b> <span id="cur"></span></p><p style="color:var(--mute);font-size:13px;margin:0 0 6px">Each decision: what he chose (expected points) and the best alternatives he weighed. Choices carry his rating's judgement error, so he can pick a lower value.</p><ol id="hist">${D.map(x=>`<li><b>${(x.t/1000).toFixed(2)} s · ${fmt(x.c[0],x.c[1],x.c[2])}</b><small>${esc(x.c[3]||'')}${x.c[4]?' · '+esc(x.c[4]):''}</small><small>also: ${x.a.map(z=>fmt(z[0],z[1],z[2])).join(' · ')||'—'}</small></li>`).join('')||'<li>No decisions logged</li>'}</ol><button id="unsel" style="margin:8px 0 12px">Clear selection</button>`;
+  $('unsel').onclick=()=>pick(null);draw()}
 function load(i){
   C=clips[i];C.end=C.frames[C.frames.length-1].t;t=0;setBox();
   const F=C.frames,first=F[0].p,lastp=F[F.length-1].p;
@@ -149,9 +166,12 @@ $('scrub').oninput=e=>{if(!C)return;t=e.target.value/1000*C.end;draw()};
 $('speed').onclick=e=>{const s=e.target.dataset.s;if(s){speed=+s;mark()}};
 $('view').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;mark();setBox();draw()}};
 $('trails').onclick=e=>{trails=!trails;e.target.textContent='Trails '+(trails?'on':'off');e.target.setAttribute('aria-pressed',trails);draw()};
+$('vision').onclick=e=>{vision=!vision;e.target.textContent='Vision '+(vision?'on':'off');e.target.setAttribute('aria-pressed',vision);draw()};
+$('intents').onclick=e=>{intents=!intents;e.target.textContent='Intents '+(intents?'on':'off');e.target.setAttribute('aria-pressed',intents);draw()};
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,x=(e.clientX-r.left)*d,y=(e.clientY-r.top)*d;let best=null,bd=1e9;for(const h of hit){const q=Math.hypot(h[1]-x,h[2]-y);if(q<h[3]&&q<bd){bd=q;best=h[0]}}pick(best)});
 $('labels').onclick=e=>{labels=!labels;e.target.textContent='Numbers '+(labels?'on':'off');e.target.setAttribute('aria-pressed',labels);draw()};
 $('events').onclick=e=>{const li=e.target.closest('li');if(li&&li.dataset.t){t=+li.dataset.t;draw()}};
-$('clip').onchange=e=>{playing=false;$('play').textContent='Play';load(+e.target.value)};
+$('clip').onchange=e=>{playing=false;$('play').textContent='Play';sel=null;load(+e.target.value);pick(null)};
 addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click()}});
 fetch('replays.json').then(r=>r.json()).then(d=>{clips=d;$('clip').innerHTML=d.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');load(0);size()}).catch(()=>{$('title').textContent='Could not load the plays'});
 }
