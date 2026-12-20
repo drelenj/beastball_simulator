@@ -95,7 +95,8 @@ Every map below is universal: the same function for every athlete, Keepers inclu
 ### 3.4 Facing, gaze and movement modes
 - Three headings per athlete (travel, torso, gaze), each with its own maximum turn rate. Torso rate scales with Agility; gaze rate is universal (head turning is not a rated skill yet; the lab reports whether that matters). Human anchors scaled by 1/λt: torso about 360°/s human gives 570°/s at Agility 1.0; head about 600°/s human gives 950°/s.
 - Backpedal and side-shuffle (BM-05): top speed as a fraction of forward top speed, from human anchors (backpedal about 0.6, shuffle about 0.5) and the same acceleration maps. Turning the hips to run costs torso turn time.
-- Acceptance: no athlete's torso or gaze heading ever changes faster than its rate; gaze can face away from travel.
+- **Gaze range (20 Dec, lead default after the CX-6J replays):** the gaze may point up to 150° either side of the hips' heading (human anchors: neck about 80°, shoulder twist about 40°, eyes about 30°), which lets a defender run near full speed looking back over his shoulder like a cornerback. Looking further round needs the hips to turn, which costs speed through the backpedal and shuffle law above. Until now no range was set, so a runner could look straight behind him at no cost.
+- Acceptance: no athlete's torso or gaze heading ever changes faster than its rate; gaze can face away from travel. Gaze never exceeds the 150° range.
 
 ### 3.5 Timing: Reaction, Reflex, perception and decisions
 - Perceptual delay: 63 ms at the league average (λt × 0.10 s).
