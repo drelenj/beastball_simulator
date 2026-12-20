@@ -15,3 +15,6 @@ Lead: Claude · 20 Dec 2026 · delivery `codex/cx-6l` @ 9d1605b6 (diagnostic @ c
 - **Body catching 65.6%, calibration 4/7.**
 
 Each block has fixed real faults, and each fix has exposed the next layer in an 11-a-side scramble, where causes interact. The lead proposes to the owner a ladder of small-sided scenarios with gates (see the reply of 20 Dec).
+
+## Owner decision
+**ACCEPTED** by DreLen, 20 Dec 2026 (implicitly with the next direction). Ruling: catching and passing, and tackling, are the fundamentals to fix now; the head-contact gates are set aside for now (still measured and reported, not gating).
