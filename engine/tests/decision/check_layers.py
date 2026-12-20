@@ -4,7 +4,7 @@ import gzip
 from pathlib import Path
 import sys
 
-reference = Path("audit/native/cx/decisions/cx6j")
+reference = Path("audit/native/cx/decisions/cx6k")
 for name in ["body", "floating"]:
     with gzip.open(reference / f"{name}.csv.gz", "rt") as golden, (
         Path(sys.argv[1]) / f"{name}.csv"

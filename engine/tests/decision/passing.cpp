@@ -136,6 +136,20 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
     check(bool(next) == bool(other), "P1 clock");
     if (next) {
       boundary(*next, *other);
+      // In the joint field/air menu the support helper must not rewrite
+      // every catch as an announced pass abandoned to the ground.
+      if (warn && heard && seen && t < eta) {
+        bool contest = false, support = false, priced = false;
+        for (auto &o : next->actions) {
+          support |= o.family == Family::Run;
+          if (o.contest == Action::Catch && o.family == Family::Meet) {
+            contest = true;
+            priced |= o.score.mass[size_t(Result::Catch)] > 0 ||
+                      o.score.mass[size_t(Result::Miss)] > 0;
+          }
+        }
+        check(!contest || !support || priced, "P1 lost catch scores");
+      }
       motor.accept(*next, u, t, l, rng);
       meet |= motor.action.family == Family::Meet;
     }

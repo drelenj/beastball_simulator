@@ -68,6 +68,25 @@ void motor_lab(Match &m, const League &l, const Path &out) {
     verify("M1_torso", line.torso.angle, k.torso * k.dt);
     verify("M1_gaze", line.gaze.angle, k.gaze * k.dt);
   }
+  for (double side : {-1., 1.}) {
+    auto look = a.body;
+    look.gaze.angle = look.torso.angle = 0;
+    Command c{};
+    c.drive = 0;
+    c.gaze = side * (std::numbers::pi + k.gaze_range) / 2;
+    for (int tick = 0; tick < 1000; ++tick) {
+      if (tick == 500)
+        c.torso = -c.gaze;
+      move(look, k, c);
+      auto yaw = std::remainder(look.gaze.angle - look.torso.angle,
+                                2 * std::numbers::pi);
+      check(std::abs(yaw) <= k.gaze_range + 1e-12 &&
+                std::abs(look.gaze.rate) <= k.gaze + 1e-12,
+            "hip-relative gaze");
+      if (tick == 499)
+        verify("M1_hip_limit", yaw, side * k.gaze_range);
+    }
+  }
   for (auto from : {Pose::Exposed, Pose::Braced, Pose::Tucked}) {
     contact::Player u{a};
     u.a.body.pose = from;

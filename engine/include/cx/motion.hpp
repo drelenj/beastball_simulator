@@ -23,6 +23,7 @@ struct Command {
   bool holding_set{};
 };
 struct Limits {
+  double gaze_range;
   double dt, top, drive, brake, side, torso, gaze, back, shuffle, balance,
       gravity, leap;
   Tick rise;

@@ -1,9 +1,14 @@
 #include "live.hpp"
 namespace labs6 {
+#include "intent.hpp"
 // Reduced possession fixture. Impose a run, wrap or punch as in C8/C9.
 // The Archer still gets only delayed §3a views, on his own clock.
 void drives(Match base, const League &l, const Path &out) {
   using namespace contact::tests;
+  CSV decisions(out / "drive_bows.csv",
+                "seed,play,ms,drawing,ready,aimed,limit,choice,options");
+  CSV matched(out / "matched.csv",
+              "seed,play,delay_ms,acquired_ms,held_ms,at_end");
   CSV results(out / "drives.csv",
               "seed,play,start_x,tackles_before,ms,metres,action,tackle,strip,"
               "change,arrows,freezes,arrows_left,points_left,end");
@@ -63,11 +68,18 @@ void drives(Match base, const League &l, const Path &out) {
       ref.hurry(runner.id);
       check(ref.release(true, true), "live carry");
       contact::Arena ar(m, seed);
+      // Observer-only paired arms. Supply exactly the same pre-contact
+      // body trajectories every step. Only grip history evolves separately.
+      std::array<contact::Arena, 2> arms{contact::Arena(m, seed),
+                                         contact::Arena(m, seed)};
+      std::array<Tick, 2> acquired{-1, -1}, held{};
       auto grip = stop.body.parts;
       ar.players[0].a.body.parts = roster[0].body.parts;
       ar.players[1].intent.controlled = !punch;
       Motor motor;
       Facts facts{bow.id, bow.role, 1};
+      // These controlled approaches start at an immediate hurry-up.
+      decisions.row(seed, play, 0, 0, 0, 0, 0, "snap", "");
       std::vector<Arrow> arrows;
       int launches = 0, hits = 0;
       bool terminal = false;
@@ -87,6 +99,13 @@ void drives(Match base, const League &l, const Path &out) {
         check(bool(menu) == bool(other), "drive hidden timer");
         if (menu) {
           boundary(*menu, *other);
+          auto &b = motor.bow;
+          decisions.row(seed, play, t / ms, b.drawing,
+                        (b.ready - ref.state.now + t) / ms,
+                        (b.aimed - ref.state.now + t) / ms,
+                        (b.limit - ref.state.now + t) / ms,
+                        IntentTrace::pack(menu->choice),
+                        IntentTrace::alternatives(*menu, true));
           if (menu->choice.family == Family::ShootArrow) {
             auto launch =
                 release_arrow(l, bow, runner, ref.state, motor.bow,
@@ -127,6 +146,21 @@ void drives(Match base, const League &l, const Path &out) {
         std::array<Id, 3> state;
         for (size_t j = 0; j < ar.players.size(); ++j)
           state.at(j) = stance(ar.players[j]);
+        if (!punch && t + ms >= 2 * second) {
+          for (size_t j = 0; j < arms.size(); ++j) {
+            auto &arm = arms[j];
+            arm.players = ar.players;
+            arm.ball = ar.ball;
+            if (j && t + ms < 2 * second + timing(stop.ratings, l.p).reaction)
+              arm.players[0].intent = {};
+            arm.step(t);
+            if (arm.pair(0, 1).hold.active) {
+              if (acquired[j] < 0)
+                acquired[j] = t;
+              held[j] += ms;
+            }
+          }
+        }
         ar.step(t);
         for (auto i = event_start; i < ar.events.size(); ++i) {
           auto &e = ar.events[i];
@@ -142,6 +176,12 @@ void drives(Match base, const League &l, const Path &out) {
         bool lost = ar.ball.holder.empty(), down = ar.players[1].d.grounded;
         if (!down && !lost && !hits && ref.state.drive > 0)
           continue;
+        if (!punch)
+          for (size_t j = 0; j < arms.size(); ++j)
+            matched.row(seed, play,
+                        j ? timing(stop.ratings, l.p).reaction / ms : 0,
+                        acquired[j] < 0 ? -1 : acquired[j] / ms, held[j] / ms,
+                        arms[j].pair(0, 1).hold.active);
         bool tackle = has(ar, "tackle");
         auto &budget = m.situation.budget[0];
         bool change = ar.turnover || ref.state.drive <= 0;

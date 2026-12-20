@@ -117,7 +117,14 @@ def breakdown(root, out):
         out,
         "dive_check",
         [
-            dict(**x, run=choices[key(x)]["run"], lunge=choices[key(x)]["lunge"])
+            dict(
+                **x,
+                **{
+                    k: v
+                    for k, v in choices[key(x)].items()
+                    if k not in ("seed", "ms", "id", "dt")
+                },
+            )
             for x in rows(out, "dives")
         ],
     )

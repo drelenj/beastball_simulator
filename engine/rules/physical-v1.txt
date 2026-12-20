@@ -7,6 +7,7 @@ top throw_ratio throw_max leap = 22.352 3 67.06 3 # §1.2 arrow_speed owned by s
 tick_us = 1000 # §2.2
 foot_m min_ft max_ft = .3048 6 12 # international foot and §3.1
 drive brake lateral = 44.3 30.9 33.7 # §§3.2–3.3 rounded scaled anchors
+gaze_range_deg = 150 # lead §3.4 neck, shoulder twist and eyes, 20 Dec
 torso_deg gaze_deg human_torso_deg human_gaze_deg = 570 950 360 600 # §3.4
 back shuffle = .6 .5 # §3.4
 sense_ms cadence_ms response_ms reflex_ms = 63 189 107 126 # §3.5

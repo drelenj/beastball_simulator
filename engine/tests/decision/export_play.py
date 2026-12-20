@@ -10,6 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 from layers import rows
+from flight_review import decisions, intent
 
 
 def encode(folder, seed, points):
@@ -20,6 +21,7 @@ def encode(folder, seed, points):
         with (folder / f"{seed}.{ext}").open() as f:
             yield from csv.DictReader(f)
 
+    events_by_player = decisions(read("log"))
     for row in read("csv"):
         t = int(row["ms"])
         if not trace or t != trace[-1]["t_ms"]:
@@ -49,7 +51,20 @@ def encode(folder, seed, points):
         pose = ["empty", "exposed", "tucked", "braced", "loaded", "extended"][
             int(row["pose"])
         ]
+        detail = intent(row)
+        queue = events_by_player[pid]
+        detail["decisions"] = []
+        while queue and queue[0]["ms"] <= t:
+            detail["decisions"].append(queue.pop(0))
+        # A tick reports the choice made from its start snapshot.
+        for pick in detail["decisions"]:
+            if pick["ms"] == t and pick["action"] is not None:
+                for k in ("action", "plan", "follow_up", "suspended"):
+                    detail[k] = pick[k]
         player.update(
+            gaze=float(row["gaze"]),
+            top=float(row["top"]),
+            intent=detail,
             team=row["team"],
             role=row["role"],
             facing=round(float(row["heading"]), 6),
@@ -60,6 +75,7 @@ def encode(folder, seed, points):
             carry_pose=pose,
         )
         trace[-1]["players"][pid] = player
+    assert not any(events_by_player.values()), "decision after last frame"
     events = [
         dict(
             t_ms=int(r["ms"]),
@@ -79,7 +95,7 @@ def encode(folder, seed, points):
         names=names,
         source=dict(
             seed=seed,
-            config="CX-6J D10",
+            config="CX-6K D10",
             every_ms=33,
             periods=[1],
             score=dict(A=points, B=0),
@@ -90,9 +106,14 @@ def encode(folder, seed, points):
 def export(exe, root, out):
     out.mkdir(exist_ok=True, parents=True)
     records = [r for i in range(10) for r in rows(root / f"r{i}", "plays")]
+    incidents = {
+        x["seed"] for i in range(10) for x in rows(root / f"r{i}", "strike_context")
+    }
     chosen = {}
     for label in ("contacts", "passes", "shots", "ms"):
         for x in sorted(records, key=lambda r: int(r["ms"])):
+            if label == "contacts" and x["seed"] not in incidents:
+                continue
             if int(x[label]) and x["seed"] not in chosen:
                 chosen[x["seed"]] = label
                 if list(chosen.values()).count(label) == 3:

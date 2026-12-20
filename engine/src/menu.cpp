@@ -31,7 +31,9 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
       here(own.pos), forward{double(f.attack), 0, 0},
       goal{f.attack > 0 ? l.pitch.length : 0, l.pitch.width / 2, 0},
       home{l.pitch.length - goal[0], goal[1], 0},
-      ball(v.memory.ball && !f.control ? v.memory.ball->position : here),
+      ball(f.control       ? here
+           : v.memory.ball ? v.memory.ball->position
+                           : v.public_state.spot),
       timing_self(l.c.clocks(v.self.ratings)),
       cadence(secs(timing_self.cadence)), window(cadence * l.c.horizon_steps),
       clock(secs(v.clocks.drive)), count(v.public_state.tackles), pool(w),
@@ -583,6 +585,7 @@ Score Search::foul(const TrackView &t, double contact, double benefit,
   return s;
 }
 void Search::support() {
+  const size_t start = menu.actions.size();
   // Air decisions need track dispersion only. Defer the more expensive
   // route mixture until this athlete actually has a support menu.
   for (auto &d : people)
@@ -668,7 +671,8 @@ void Search::support() {
     menu.actions.push_back(o);
   }
   if (call)
-    for (auto &path : menu.actions) {
+    for (size_t i = start; i < menu.actions.size(); ++i) {
+      auto &path = menu.actions[i];
       path.score = {};
       path.score.add(Result::Drop, 1, loose);
     }
@@ -864,6 +868,11 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
               : o.family == Family::Pass ? Rating::Passing
               : o.family == Family::Duel ? Rating::Evasion
                                          : parent;
+    if (o.contest == Action::Leave && o.family != Family::Stay &&
+        f.role == "field" &&
+        (parent == Rating::InAirPursuit || parent == Rating::LiveBallPursuit))
+      o.owner =
+          v.team == v.clocks.offence ? Rating::Playmaking : Rating::Defending;
     if (o.family == Family::Zone)
       o.owner = Rating::ZoneCoverage;
     if (o.family == Family::Finish)
@@ -933,6 +942,21 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
         m.selected = *i;
       }
     }
+  // A retained dive gets no switching premium against a cheaper,
+  // no-later meeting winning at least as often on the same ball.
+  if (current && m.actions[*current].dive) {
+    auto &o = m.actions[*current];
+    for (auto &alt : m.actions)
+      if (!alt.dive && !alt.jump && alt.contest == o.contest &&
+          alt.family == o.family && alt.flight <= o.flight &&
+          alt.score.mass[size_t(Result::Miss)] <=
+              o.score.mass[size_t(Result::Miss)] &&
+          alt.score.value >= o.score.value &&
+          alt.recovery_cost < o.recovery_cost) {
+        current.reset();
+        break;
+      }
+  }
   if (current &&
       !switches(m.actions[*current].perceived, m.actions[m.selected].perceived,
                 m.actions[m.selected].change, p))
@@ -1229,9 +1253,26 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
         meet.score.add(Result::Drop, 1 - catches, missed);
         s.menu.actions.insert(s.menu.actions.begin(), meet);
       }
-    } else if (!f.control && s.free_ball())
+    } else if (!f.control && s.free_ball()) {
       s.contest();
-    else if (!f.control && f.role == "Keeper")
+      // Leaving an air contest does not mean leaving the play. Price
+      // continuing the field job relative to letting the same flight go.
+      if (f.role == "field") {
+        auto leave = s.menu.actions.back().score.value;
+        auto start = s.menu.actions.size();
+        if (v.team == v.clocks.offence)
+          s.support();
+        else
+          s.defence();
+        double base = v.team == v.clocks.offence ? s.ep(s.ball, s.cadence)
+                                                 : s.against(s.ball, s.cadence);
+        // For the intended receiver, support already prices leaving
+        // the announced ball as loose. Do not credit possession twice.
+        if (!incoming(v, f.id))
+          for (size_t i = start; i < s.menu.actions.size(); ++i)
+            s.menu.actions[i].score.value += leave - base;
+      }
+    } else if (!f.control && f.role == "Keeper")
       s.keeper();
     else if (v.clocks.offence != v.team)
       s.defence();
@@ -1392,7 +1433,8 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                               streams.stream("decision.exchange", a.id));
   pending = action.family == Family::Pass || action.family == Family::Shot ||
             action.family == Family::Exchange;
-  command.direction = command.torso = action.heading;
+  command.direction = action.heading;
+  command.torso = action.effort ? action.heading : athlete.body.torso.angle;
   command.drive = action.effort ? action.effort : -1;
   player.intent = {action.hand,
                    false,

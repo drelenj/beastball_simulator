@@ -102,7 +102,14 @@ void Search::contest() {
   double apex = std::sqrt(2 * limits.leap / limits.gravity);
   bool defend = v.clocks.offence != v.team;
   double base = defend ? against(ball) : ep(ball);
-  double leave = base;
+  // A player who lets an announced pass go cannot count possession
+  // from an uncontested catch. The same loose continuation applies
+  // to leaving, missing and continuing the support job.
+  auto warning = incoming(v, a.id);
+  double leave = warning
+                     ? ep(warning->point, secs(warning->meet - v.clocks.now), 0,
+                          Side::Loose)
+                     : base;
   // Sample each capture interval and the closest horizontal pass, including
   // the intervening bounce. The flight table is the observer's law.
   auto delta = sub(ball, here);
@@ -364,6 +371,20 @@ void Search::archer() {
       v.clocks.phase == prism::Phase::Live && v.clocks.offence != v.team;
   option(b.drawing ? Family::Abort : Family::Stay, here)
       .score.add(Result::Progress, 1, 0);
+  // Draw without committing a target. Only the live branch can release.
+  if (v.clocks.phase == prism::Phase::Scrimmage && v.clocks.offence != v.team &&
+      budget.arrows) {
+    if (!b.drawing || now < b.limit) {
+      auto saved =
+          b.drawing
+              ? std::min(secs(b.limit - now),
+                         secs(bow_time(l, a, "bow_draw_s", Rating::Strength)))
+              : secs(bow_time(l, a, "bow_draw_s", Rating::Strength));
+      option(b.drawing ? Family::HoldDraw : Family::Draw, here)
+          .score.add(Result::Progress, 1, l.baseline * saved / l.c.drive_s);
+    }
+    return;
+  }
   if (!live || !budget.arrows || (b.drawing && now >= b.limit))
     return;
   if (b.drawing)
@@ -385,9 +406,12 @@ void Search::archer() {
       auto cost = l.r[primary ? "cost_carrier" : "cost_offball"];
       bool release = b.drawing && b.target == d.id && now >= b.aimed &&
                      now >= b.ready && !self.snap_hold;
-      double wait = release      ? 0
-                    : !b.drawing ? cycle
-                                 : secs(std::max<Tick>(0, b.ready - now)) + aim;
+      double wait =
+          b.drawing && b.target == d.id
+              ? secs(std::max<Tick>(0, std::max(b.ready, b.aimed) - now))
+          : release    ? 0
+          : !b.drawing ? cycle
+                       : secs(std::max<Tick>(0, b.ready - now)) + aim;
       auto x = d.run.pos;
       x[2] += d.build[0] * (l.r["strike_high_pct"] + l.r["strike_low_pct"]) /
               (2 * ratio);
@@ -881,7 +905,17 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
     // The runner can still steer before interception. Budget only
     // progress beyond coasting on this bearing, inside the part-1
     // acceleration and turning envelope. Never move the actual joint.
-    if (action.effort > 0 && planted < 0 && !action.jump) {
+    // Do not count a free acceleration when the feet are already
+    // braking for the receiving spot. The hand solver uses that same stop.
+    if (command.drive < 0 && k.brake > 0) {
+      auto speed = norm(horizontal(b.velocity));
+      if (speed > 0) {
+        auto dt_stop = std::min(t, speed / k.brake);
+        joint =
+            add(centre, scale(horizontal(b.velocity),
+                              dt_stop * (1 - k.brake * dt_stop / (2 * speed))));
+      }
+    } else if (action.effort > 0 && planted < 0 && !action.jump) {
       Vec path = horizontal(sub(x.p, joint));
       double free = travel(feet, path, t, action.effort) -
                     dot(axis(path), b.velocity) * t;
@@ -1088,7 +1122,10 @@ void Motor::place(Body &b, Tick now, const League &l) {
     middle[2] += arm[2];
     auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
     double wrist = (b.standing_reach - arm[2]) * l.c.hand_share / 2;
-    auto minimum = wrist + std::abs(dot(side, front) * arm[1]);
+    // The wrist and forearm capsule must trail the ball-facing
+    // surface, including the near shoulder on a crossing throw.
+    auto minimum = wrist + std::abs(dot(side, front) * arm[1]) +
+                   b.parts[size_t(Part::LArm)].radius;
     target = add(
         target,
         scale(front, std::max(0., minimum - dot(front, sub(target, middle)))));

@@ -86,6 +86,56 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
 void Motor::stride(contact::Player &u, Tick now, const League &l,
                    const Limits &limits, Command cmd) {
   auto &b = u.a.body;
+  movement_mode = "forward";
+  if (!b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
+      action.hand == contact::Act::Passive && !pending) {
+    // Compare metres available in a decision interval. Credit the
+    // time saved by retaining the selected fixation through the turn.
+    auto wrap = [](double x) {
+      return x -
+             2 * std::numbers::pi *
+                 std::floor((x + std::numbers::pi) / (2 * std::numbers::pi));
+    };
+    auto dt = secs(l.c.clocks(u.a.ratings).cadence);
+    auto diff = wrap(cmd.gaze - cmd.direction);
+    auto hip = wrap(cmd.direction + diff -
+                    std::clamp(diff, -limits.gaze_range, limits.gaze_range));
+    double best = -std::numeric_limits<double>::infinity();
+    auto consider = [&](double angle, Mode mode, double share,
+                        const char *name) {
+      auto turn = std::abs(wrap(angle - b.torso.angle));
+      auto lost =
+          std::max(0., std::abs(wrap(cmd.gaze - angle)) - limits.gaze_range);
+      double turn_s = limits.torso ? turn / limits.torso : dt;
+      double useful =
+          dt - std::min(dt, turn_s) * (1 - share) - lost / limits.gaze;
+      double score =
+          share * useful - std::min(dt, turn_s) * (1 - limits.shuffle);
+      if (score > best) {
+        best = score;
+        cmd.torso = angle;
+        cmd.mode = mode;
+        movement_mode = name;
+      }
+    };
+    if (cmd.drive <= 0) {
+      cmd.torso = b.torso.angle + wrap(cmd.gaze - b.torso.angle) -
+                  std::clamp(wrap(cmd.gaze - b.torso.angle), -limits.gaze_range,
+                             limits.gaze_range);
+      movement_mode = "hold";
+    } else {
+      consider(cmd.direction, Mode::Forward, 1, "forward");
+      consider(hip, Mode::Forward,
+               1 - (1 - limits.shuffle) * std::abs(wrap(hip - cmd.direction)) /
+                       (std::numbers::pi / 2),
+               "open");
+      consider(cmd.direction + std::numbers::pi, Mode::Back, limits.back,
+               "back");
+      for (auto side : {1, -1})
+        consider(cmd.direction + side * std::numbers::pi / 2, Mode::Shuffle,
+                 limits.shuffle, "shuffle");
+    }
+  }
   if (planted < 0 || u.d.grounded || u.d.leg_pin || u.d.falling || u.d.frozen ||
       u.air()) {
     planted = -1;

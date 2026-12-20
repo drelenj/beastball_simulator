@@ -492,6 +492,7 @@ public:
   Menu decide(const prism::AthleteView &, const Facts &);
   void remember(Rejection);
   void interrupt();
+  const auto &interruption() const { return suspended; }
   bool paused()const {return bool(suspended);}
   std::optional<Option> complete(const prism::AthleteView&,const Option&);
   std::optional<Option> resume(const prism::AthleteView&,bool control,double alternative);
@@ -543,6 +544,7 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
                      const Racer &, Vec, double, bool, Forms * = nullptr);
 
 struct Motor {
+  const char *movement_mode = "idle";
   double brake_capacity{};
   Tick planted{-1}, last_body{-1}, load_due{-1};
   Vec step_direction{}, entry{}, residual{}, strike{};

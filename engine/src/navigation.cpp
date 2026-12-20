@@ -386,48 +386,70 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
   // Compare constrained steps against every swept track, including
   // non-closing neighbours. A low trunk can stop anywhere along its
   // extrapolation. Also test the stationary envelope at both ends.
+  // A track farther away than the sum of both maximum swept
+  // lengths and the envelope radius cannot contribute to any step.
+  struct Neighbour {
+    Vec now, velocity;
+    double radius;
+    bool low;
+  };
+  thread_local std::vector<Neighbour> nearby;
+  nearby.clear();
+  auto collect = [&](const Id &id, const prism::Motion &m) {
+    auto it = v.others.find(id);
+    auto H = it == v.others.end() ? l.c.avg_height : it->second.build[0];
+    if (H <= 0)
+      H = l.c.avg_height;
+    auto r = width * (b.height + H);
+    auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
+    auto vel = horizontal(m.velocity);
+    auto current = add(m.position, scale(vel, lag));
+    if (!m.low_profile && !id.empty() && o.family != Family::Meet &&
+        o.family != Family::Loose && intentional(o, id, current, r))
+      return;
+    if (m.low_profile)
+      r += H * std::max(b.com_height / b.height, 1 - b.com_height / b.height);
+    const double swept = h * (norm(vel) + std::max(speed, own_limits.top) +
+                              h * own_limits.drive);
+    if (distance(b.position, current) <= swept + r)
+      nearby.push_back({current, vel, r, m.low_profile});
+  };
+  for (auto &[id, m] : v.memory.tracks)
+    collect(id, m);
+  for (auto &m : v.memory.radar)
+    collect({}, m);
   Command chosen = c;
   auto rank = [&](Command candidate) {
     auto k = own_limits;
-    k.dt = h;
+    // Sweep chords over consecutive motor steps instead of projecting
+    // one instantaneous turn all the way through the conflict.
+    auto steps =
+        std::max(1, int(std::ceil(h / secs(l.c.clocks(v.self.ratings).sense))));
+    k.dt = h / steps;
     Body projected = b;
     candidate.jump = false;
-    move(projected, k, candidate);
-    auto drift = scale(horizontal(sub(projected.position, b.position)), 1 / h);
     double ground = 0, worst = 0, sum = 0;
-    auto test = [&](const Id &id, const prism::Motion &m) {
-      auto it = v.others.find(id);
-      auto H = it == v.others.end() ? l.c.avg_height : it->second.build[0];
-      if (H <= 0)
-        H = l.c.avg_height;
-      auto r = width * (b.height + H);
-      auto lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
-      auto vel = horizontal(m.velocity);
-      auto current = add(m.position, scale(vel, lag));
-      if (!m.low_profile && !id.empty() && o.family != Family::Meet &&
-          o.family != Family::Loose && intentional(o, id, current, r))
-        return;
-      auto dx = horizontal(sub(current, b.position));
-      if (m.low_profile)
-        r += H * std::max(b.com_height / b.height, 1 - b.com_height / b.height);
-      auto miss = [&](Vec x, Vec gain) {
-        auto t = closest_time(x, gain, h);
-        return norm(sub(x, scale(gain, t)));
-      };
-      double clear = miss(dx, sub(drift, vel));
-      if (m.low_profile)
-        clear = std::min(
-            {clear, miss(dx, drift), miss(add(dx, scale(vel, h)), drift)});
-      auto risk = std::max(0., 1 - clear / r);
-      if (m.low_profile)
-        ground = std::max(ground, risk);
-      worst = std::max(worst, risk);
-      sum += risk * risk;
-    };
-    for (auto &[id, m] : v.memory.tracks)
-      test(id, m);
-    for (auto &m : v.memory.radar)
-      test({}, m);
+    for (int i = 0; i < steps; ++i) {
+      auto origin = projected.position;
+      move(projected, k, candidate);
+      auto drift = scale(horizontal(sub(projected.position, origin)), 1 / k.dt);
+      for (auto &[current, vel, r, low] : nearby) {
+        auto dx = horizontal(sub(current, origin));
+        auto miss = [&](Vec x, Vec gain) {
+          auto t = closest_time(x, gain, k.dt);
+          return norm(sub(x, scale(gain, t)));
+        };
+        double clear = miss(add(dx, scale(vel, i * k.dt)), sub(drift, vel));
+        if (low)
+          clear = std::min(
+              {clear, miss(dx, drift), miss(add(dx, scale(vel, h)), drift)});
+        auto risk = std::max(0., 1 - clear / r);
+        if (low)
+          ground = std::max(ground, risk);
+        worst = std::max(worst, risk);
+        sum += risk * risk;
+      }
+    }
     return std::array{ground, worst, sum};
   };
   chosen.direction = bearing(correction);
@@ -439,6 +461,21 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
   else if (chosen.drive < 0)
     chosen.direction = b.travel.angle;
   auto best = rank(chosen);
+  // A stationary brake used to be the only zero-penetration answer
+  // considered. Test forward progress on either flank before stopping.
+  if (c.drive > 0) {
+    auto desired_command = c;
+    for (int side : {0, -1, 1}) {
+      auto alt = desired_command;
+      alt.direction += side * std::numbers::pi / 2;
+      auto score = rank(alt);
+      if (score < best ||
+          (score == best && chosen.drive <= 0 && (side || !step_around))) {
+        chosen = alt;
+        best = score;
+      }
+    }
+  }
   // A close upright contest allows braking in lane. Avoid a turn
   // toward a third body. Low trunks never get this exception.
   if (best[1] > 0 &&

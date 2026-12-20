@@ -49,7 +49,8 @@ Timing timing(const Ratings &r, const Rules &p) {
           tick(p["reflex_ms"] * (1 - skill(r, Rating::Reflex)))};
 }
 Limits::Limits(const Ratings &r, const Rules &p)
-    : dt(p["tick_us"] / second), top(p["top"] * skill(r, Rating::Speed)),
+    : gaze_range(p["gaze_range_deg"] * degree), dt(p["tick_us"] / second),
+      top(p["top"] * skill(r, Rating::Speed)),
       drive(p["drive"] * skill(r, Rating::Acceleration)),
       brake(p["brake"] * skill(r, Rating::Deceleration)),
       side(p["lateral"] * skill(r, Rating::Agility)),
@@ -57,7 +58,8 @@ Limits::Limits(const Ratings &r, const Rules &p)
       gaze(p["gaze_deg"] * degree), back(p["back"]), shuffle(p["shuffle"]),
       balance(skill(r, Rating::Balance)), gravity(p["gravity"]),
       leap(p["leap"] * skill(r, Rating::Jump)),
-      rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]), set_run(p["set_run"]) {}
+      rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]),
+      set_run(p["set_run"]) {}
 static double wrap(double x) {
   return x - 2 * pi * std::floor((x + pi) / (2 * pi));
 }
@@ -83,7 +85,14 @@ static void turn(Heading &h, double goal, double limit, double dt) {
 void move(Body &b, const Limits &l, Command c) {
   double dt = l.dt;
   turn(b.torso, c.torso, l.torso, dt);
-  turn(b.gaze, c.gaze, l.gaze, dt);
+  // Limit the requested rotation on the continuous hip-relative arc.
+  // Crossing the forbidden rear sector via the shortest yaw is illegal.
+  double current = wrap(b.gaze.angle - b.torso.angle);
+  double goal =
+      std::clamp(wrap(c.gaze - b.torso.angle), -l.gaze_range, l.gaze_range);
+  auto delta = std::clamp(goal - current, -l.gaze * dt, l.gaze * dt);
+  b.gaze.rate = delta / dt;
+  b.gaze.angle = wrap(b.gaze.angle + delta);
   auto &v = b.velocity;
   if (b.prone) {
     b.rise_remaining -= ms;
