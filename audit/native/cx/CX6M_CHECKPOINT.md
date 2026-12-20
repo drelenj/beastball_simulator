@@ -75,6 +75,9 @@ The first four rows have only two trials each. The existing 42-play software che
 
 ## Engineering evidence
 
+The first Linux CI run reproduced the new decision signature but failed the standards regeneration check. The ORCA discretisation settings were below the start of the generated coefficients. Moving both settings above the marker preserves their numeric values and the fitted section. Both the generator check and the standards scan then passed locally.
+
+
 - The avoidance solver uses reciprocal velocity obstacles for joint constraints, with a shared correction for teammates and full responsibility against opponents. All 16 mirrored crossing cases retain the observed, hidden and deliberate-contact distinctions. [A1](decisions/cx6m/A1.csv)
 - On [108 identical launches](decisions/cx6m/forearms.csv) originally selected for wrist-only forearm losses, L secured 11 and M secured 19. Forearm-first fell from 56 to 41. The rolling body grid and the locked FH control are distinct. All 12,600 locked FH trials reproduced. The new grid gave 1,618/1,800 FH at 0.7, report only.
 - The full P1 rerun exposed an underground optical height in the pre-release warning check. Bound only the believed height to the ball radius as in the existing interception solver. The physical solver still rejects invalid states. Rechecked both passing ladders and both body datasets. D10 seed 81 also exposed missing observer credit for a strip preceding any throw. The loose ledger now starts credit at that last offensive touch. Play adjudication is unchanged.
