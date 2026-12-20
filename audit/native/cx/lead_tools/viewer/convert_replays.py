@@ -1,10 +1,13 @@
 import json,glob,os
-R='/home/claude/cx6l/audit/native/cx/decisions/cx6l/replays/'
+B='/home/claude/cx6m/audit/native/cx/decisions/cx6m/'
+sets=[('PL1 1v0 pass','PL1/replays/'),('PL2 small-sided pass','PL2/replays/'),('TL1 1v1 tackle','TL1/replays/'),('TL2 2v1 tackle','TL2/replays/'),('D10 11v11','replays/')]
 out=[]
-for f in sorted(glob.glob(R+'*.json')):
+import os as _o
+files=[(setlab,f) for setlab,d in sets for f in sorted(glob.glob(B+d+'*.json'),key=lambda x:int(''.join(c for c in _o.path.basename(x) if c.isdigit()) or 0))]
+for setlab,f in files:
     d=json.load(open(f)); T=d['trace']
     ids=list(T[0]['players']); P0=T[0]['players']
-    meta=[{'id':i,'team':P0[i]['team'],'role':P0[i]['role'],'h':P0[i]['height']} for i in ids]
+    meta=[{'id':i,'team':P0[i].get('team',i[0]),'role':P0[i].get('role','field'),'h':P0[i].get('height',2.4)} for i in ids]
     poses=sorted({fr['players'][i]['pose'] for fr in T for i in ids})
     strs=[];si={}
     def S(x):
@@ -24,7 +27,7 @@ for f in sorted(glob.glob(R+'*.json')):
                 alts=sorted(dd.get('alternatives') or [],key=lambda z:-(z.get('ranked') if z.get('ranked') is not None else z.get('ep') or 0))[:4]
                 dec[i].append({'t':dd.get('ms'),'c':[a2.get('family'),a2.get('target'),round(a2.get('ep') or 0,3),a2.get('rating'),dd.get('movement')],'a':[[z.get('family'),z.get('target'),round(z.get('ep') or 0,3)] for z in alts]})
         frames.append({'t':fr['t_ms'],'b':[round(v,2) for v in fr['ball']],'p':pl})
-    out.append({'name':os.path.basename(f)[:-5],'players':meta,'poses':poses,'strs':strs,'frames':frames,'dec':dec,
+    out.append({'name':setlab+' · '+os.path.basename(f)[:-5],'players':meta,'poses':poses,'strs':strs,'frames':frames,'dec':dec,
       'events':[{'t':e['t_ms'],'e':e['event'],'p':e['data'].get('player',''),'x':e['data'].get('target','')} for e in d['events']]})
 s=json.dumps(out,separators=(',',':')); open('replays.json','w').write(s); print(len(s)/1e6,'MB')
-o=out[0]; print(o['poses'], [ (k,len(v)) for k,v in o['dec'].items()][:6]); print(o['dec']['B:03'][:2])
+o=out[0]; print(o['poses'], [ (k,len(v)) for k,v in o['dec'].items()][:6])

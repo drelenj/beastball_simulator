@@ -52,7 +52,7 @@ li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style>
 <header>
-  <div><h1>Beastball replay viewer</h1><p>CX-6L test plays (D10 scrimmages), seen from above. Default speed is ½×, the speed you picked as the true look of the sport. Click a player to see what he is thinking.</p></div>
+  <div><h1>Beastball replay viewer</h1><p>CX-6M test plays: the small-sided passing and tackling ladders, plus 11-a-side scrimmages, seen from above. Default speed is ½×, the speed you picked as the true look of the sport. Click a player to see what he is thinking.</p></div>
   <select id="clip" aria-label="Choose a clip"></select>
 </header>
 <main>
@@ -122,7 +122,7 @@ function draw(){
   if(vision)C.players.forEach((m,i)=>{if(m.role==='Keeper'&&!sel)return;const p=a.p[i],q=b.p[i],x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k),g=lang(p[4],q[4],k);if(sel&&sel!==m.id)return;const L=sel?14:6,h=sel?0.9:0.45;ctx.fillStyle=(m.team==='A'?'#7fb4ff':'#ff9a90')+(sel?'40':'26');ctx.beginPath();ctx.moveTo(X(x),Y(y));ctx.arc(X(x),Y(y),L*sc,-(g+h),-(g-h));ctx.closePath();ctx.fill()});
   C.players.forEach((m,i)=>{
     const p=a.p[i],q=b.p[i],x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k),f=lang(p[3],q[3],k),pose=C.poses[q[5]];
-    const r=Math.max(3*d,0.45*sc*(m.h/2.5));const col=m.team==='A'?'#2f7de1':'#e5483b';hit.push([m.id,X(x),Y(y),Math.max(r*1.6,10*d)]);
+    const r=Math.min(Math.max(3*d,0.45*sc*(m.h/2.5)),14*d);const col=m.team==='A'?'#2f7de1':'#e5483b';hit.push([m.id,X(x),Y(y),Math.max(r*1.6,10*d)]);
     if(sel===m.id){ctx.strokeStyle='#ffb000';ctx.lineWidth=Math.max(2,r*.35);ctx.beginPath();ctx.arc(X(x),Y(y),r*2,0,7);ctx.stroke()}
     if(flashP.has(m.id)){ctx.fillStyle='#ff3df5aa';ctx.beginPath();ctx.arc(X(x),Y(y),r*2.4,0,7);ctx.fill()}
     ctx.fillStyle=col;ctx.globalAlpha=m.role==='field'?1:.75;ctx.beginPath();ctx.arc(X(x),Y(y),r,0,7);ctx.fill();ctx.globalAlpha=1;
@@ -153,10 +153,10 @@ function load(i){
   const F=C.frames,first=F[0].p,lastp=F[F.length-1].p;
   const path=(i)=>{let s=0;for(let j=1;j<F.length;j++)s+=Math.hypot(F[j].p[i][0]-F[j-1].p[i][0],F[j].p[i][1]-F[j-1].p[i][1]);return s};
   const side=tm=>C.players.map((m,i)=>[m,i]).filter(([m])=>m.team===tm&&m.role==='field').map(([m,i])=>path(i));
-  const med=v=>{v=[...v].sort((a,b)=>a-b);return v[v.length>>1]};
+  const med=v=>{if(!v.length)return null;v=[...v].sort((a,b)=>a-b);return v[v.length>>1]};const fm=x=>x==null?'—':x.toFixed(1)+' m';
   const A=side('A'),B=side('B');
   $('title').textContent=`${C.name} · ${(C.end/1000).toFixed(2)} s`;
-  $('stats').innerHTML=[[med(A).toFixed(1)+' m','typical attacker distance'],[med(B).toFixed(1)+' m','typical defender distance'],[A.filter(x=>x>1).length+' of '+A.length,'attackers moving > 1 m'],[B.filter(x=>x>1).length+' of '+B.length,'defenders moving > 1 m']].map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
+  $('stats').innerHTML=[[fm(med(A)),'typical attacker distance'],[fm(med(B)),'typical defender distance'],[A.filter(x=>x>1).length+' of '+A.length,'attackers moving > 1 m'],[B.filter(x=>x>1).length+' of '+B.length,'defenders moving > 1 m']].map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
   $('events').innerHTML=C.events.map(e=>`<li data-t="${e.t}"><time>${(e.t/1000).toFixed(2)} s</time><span>${esc(e.e)}${e.p?' · '+esc(e.p):''}${e.x?' → '+esc(e.x):''}</span></li>`).join('')||'<li>No events</li>';
   draw();
 }
