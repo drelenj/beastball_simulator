@@ -13,3 +13,6 @@ Lead: Claude · 20 Dec 2026 · delivery `codex/cx-6k` @ ee789114 · part 3c v1.5
 2. **Dithering drives the head-contact explosion** (opponent flagrant 54 → 421, teammate 215 → 1,100): eleven moving defenders re-picking men every 0.2 s cross each other's paths, and blockers abandon and resume blocks.
 3. **Archers: 162 arrows, 0 freezes.** 145 arrows resolved without one hit; with Bow Accuracy at 0.7 and the 20–80% hit band that is a bug in aim, target forecast, arrow–body collision or freeze registration.
 4. Catching fell to 60.4% at the p50 body; expanded D3 misses catch, drop and pass boundary.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

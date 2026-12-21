@@ -2,6 +2,8 @@
 
 Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec): "It's about every mechanic working. Players are able to perform every appropriate Beastball action in a vacuum with varying degrees of physical capability and technique as determined by ratings. Then their perception of the game state from their point of view and the decisions they make from the information they obtain and process determine how effective they are in live play with teammates, opponents and coaches. PRISM NULLA is integral."
 
+**21 Dec 2026, real-world reset.** Beastball is now played by human athletes under Earth physics, without the Archer (`REAL_WORLD_STANDARD.md`). Every certificate earned at the old scale is lapsed until its lab is rerun at human scale. The method, labs and gates below stay; scaled anchors in the tables are read in human units; physical ratings are swept at 0.65, 0.80 and 1.00.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
@@ -28,13 +30,12 @@ For each action: a scripted intent, perfect information, sweeps of the governing
 | Evasion | juke, spin, hurdle, stiff arm, truck; escape; controlled descent | each move's rating, Strength, Balance | scripted tackler on an intercept approach from 10 m who sees the move only after his perception delay and reaction time (part 1). Success by move: juke, spin and hurdle get past without being held or grounded; stiff arm keeps the tackler from a hold for 0.32 s; truck leaves the carrier up and moving. Each rate rises with its rating |
 | Blocking | engage, sustain, steer, shed (rip, swim), re-fit | Blocking, Strength, mass | even matchup holds past 1.58 s about half the time (3b §5) |
 | Keeper | set, step, reach, jump, dive, catch, parry, distribute | Goalkeeping (choice is scripted here), Catching, Jumping | K1 save map; owner band 20–40% is a rung A calibration |
-| Archer | draw, hold, aim, release, abort | Bow Accuracy | hits inside the 20–80% body-height strike band, by distance, rising with Bow Accuracy; the accuracy law itself awaits an owner answer (21 Dec) |
 | Contact physics | collisions, falls, avoidance of a scripted body | Strength, Balance, mass | 3b labs C1–C11 |
 
 ## Rungs C to A
 - **Wiring rule (21 Dec):** a skill certified on rung N counts only when live play runs the same code. Rung C reruns each certified lab through the live path (the athlete's own beliefs, the live motor). A lab-only copy is a failure. Reason: after CX-6R the certified hand placement (`receive_path`) and cut-off run (`pursuit_path`) were called only from tests, so PL1 did not move at all (54/107 before and after).
 - **C:** the same catalog with the athlete's own perception; report each action's loss from N to C by perception ratings (the floating-hands real-belief arm is the model).
-- **D:** small-sided ladders: passing (1v0 → 2v1 → 3v2), tackling (1v1 → 2v1; success is measured on committed tackles, and starts with no commitment are reported), Keeper vs shooter, Archer vs carrier; replays with decision logs.
+- **D:** small-sided ladders: passing (1v0 → 2v1 → 3v2), tackling (1v1 → 2v1; success is measured on committed tackles, and starts with no commitment are reported), Keeper vs shooter; replays with decision logs.
 - **M:** 5v5 and 11v11 scrimmages with play calls (the D10 fixtures).
 - **A:** CX-7 rules engine, full matches, part 4 calibration, performance block.
 

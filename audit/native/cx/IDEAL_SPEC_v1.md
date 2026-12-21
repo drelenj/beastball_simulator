@@ -1,5 +1,7 @@
 # Beastball ideal specification, part 1: scale standard, engine contracts, body and timing (CX-2 steps 1–2)
 
+> **21 Dec 2026:** section 1 (scale standard) and every scaled number in parts 1-3d are superseded by `REAL_WORLD_STANDARD.md`. Archer and freeze sections of all parts are withdrawn. The laws, interfaces and methods stay in force.
+
 Lead: Claude · version 1.1, 17 Dec 2026, amended the same day with the CX-2 lab protocols (v1.0 of 16 Dec superseded) · status: DESIGN COMPLETE; scale standard ruled by the owner 17 Dec 2026.
 Authority: `BEASTBALL_RULEBOOK.md` v1.1 for rules; owner rulings recorded in the nine `audit/native/cx/` registers; this document for physical and engine targets. Where a target here conflicts with canon, canon wins and the lead corrects this document.
 Later parts: part 2 (throw lab, ball and the vertical game, one airborne contest), part 3 (perception, beliefs, contact, decision menus), part 4 (calibration targets for whole matches, coaching).

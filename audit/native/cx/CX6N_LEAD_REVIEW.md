@@ -23,3 +23,6 @@ CTest 9/9; `certify.py` exit 0 with the same 308/42/130; `report.py --gate` exit
 
 ## Next
 CX-6R (O, P and Q skipped to avoid confusion with zero and with CX-6P, CX-6Q).
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

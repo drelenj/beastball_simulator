@@ -13,3 +13,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6d` @ d42efe32 · no spec chan
 2. **The receiver rarely knows the ball is coming.** Pass signal never sent or sent at release in most cases; the ball is in his view at zero or one decision (running away from the passer); Meet chosen in 2 of 36 audited cases; hands-ready margin always negative. The pass signal must reach him before release when a pass to him is planned, and his gaze should value the passer when a pass is likely (3c §6, §12).
 3. **Keeper hand saves:** 30 of 36 shots reachable by the oracle; 26 lost to forecast or target misses (his estimate of the flight). Codex's observer-only replay proposal is the right next step.
 4. **Prone players:** the largest head-incident state after the fixes (20–32 opponent incidents per arm, nearly all flagrant, nearly all with the prone body seen). Avoidance does not yet make runners step around a seen body on the ground, and the counts suggest many players end up prone; report why (dives, falls) and how often.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

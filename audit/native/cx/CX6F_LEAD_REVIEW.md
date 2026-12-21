@@ -13,3 +13,6 @@ The catch law is not the problem. The hands are not where the ball goes: P1 hand
 
 ## Next
 CX-6G: the PRISM 0 audit (part 3d) with catching first, including the perfect-belief control (M1) that separates perception from motor in one experiment, the ballistic filter (3a v1.1), chained and suspended plans (3c v1.3) and the lunge.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

@@ -16,3 +16,6 @@ Lead: Claude · 20 Dec 2026 · delivery `codex/cx-6m` @ 9f92d51b.
 
 ## Next
 CX-6N (rung N certification of every action), with body catching and tackle approach first.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

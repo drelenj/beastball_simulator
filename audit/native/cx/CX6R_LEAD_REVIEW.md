@@ -28,3 +28,6 @@ CTest 9/9; `certify.py` exit 0 with the same table; `report.py --gate` exit 0; d
 
 ## Next
 CX-6S: wire the certified skills into live play, correct the pass forecast, rerun PL1 and TL1.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

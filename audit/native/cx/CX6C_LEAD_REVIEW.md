@@ -16,3 +16,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6c` @ 87374957 · part 2 v2.5 
 5. **Forces:** the 1–2.6 MN peaks are momentum exchanges resolved inside one 1 ms step (1,128 N·s over 1 ms); within the momentum-and-support bound. Report impulse, not force, in head-contact records.
 6. **Longer possessions work:** 40 scrimmages, 32 tackles, 8 third-tackle turnovers, 8 strips, 2 live arrows in 16 controlled possessions.
 7. Costs within limits except the deferred carrier search (6.7 ms).
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

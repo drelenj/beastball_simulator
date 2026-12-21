@@ -29,3 +29,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-5c` @ c4493a3e · no spec chan
 
 ## Where the match budget stands
 Perception and contact: 13 (spread) to 21 (crowd) µs per tick. Projection with live play about 60% of a 3,984 s match, dead time made cheap, and decisions at their part-3c budget: about 45–50 s per match, about 5× Python. The 25 s gate (10×) needs one more factor of about 2, the job of the dead-ball and adaptive-stepping work after CX-6. Capture (3.7–5.6 µs) is now the largest single stage.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

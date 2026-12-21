@@ -17,3 +17,6 @@ Lead: Claude · 19 Dec 2026 · delivery `codex/cx-6j` @ 1275a61e.
 
 ## Lead decision
 Next block puts the frozen defence first; catching and head contact continue behind it.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

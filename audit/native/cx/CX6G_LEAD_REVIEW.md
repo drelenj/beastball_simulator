@@ -13,3 +13,6 @@ Lead: Claude · 18 Dec 2026 · delivery `codex/cx-6g` @ 46b2aea1 · part 3a v1.2
 2. **Head incidents rose again** (opponent 89 → 180, flagrant 65 → 112, teammate 98 → 309), led by standing (97 opponent) and prone (40) struck players. **New gate before the rules engine:** in D10, opponent flagrant incidents ≤ 0.1 per play and teammate head incidents ≤ 0.2 per play, reached by avoidance, technique and servoing fixes, never by loosening detection.
 3. **Live receivers** were on reachable paths for only 1 of 6 passes.
 4. Windows decision costs exceed three limits; carried to the performance block with the carrier.
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

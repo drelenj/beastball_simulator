@@ -17,4 +17,6 @@ Lead: Claude · 20 Dec 2026 · delivery `codex/cx-6l` @ 9d1605b6 (diagnostic @ c
 Each block has fixed real faults, and each fix has exposed the next layer in an 11-a-side scramble, where causes interact. The lead proposes to the owner a ladder of small-sided scenarios with gates (see the reply of 20 Dec).
 
 ## Owner decision
-Acceptance not yet given. Owner ruling, 20 Dec 2026: catching and passing, and tackling, are the fundamentals to fix now; the head-contact gates are set aside for now (still measured and reported, not gating).
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").

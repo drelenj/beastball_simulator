@@ -15,3 +15,6 @@ Lead: Claude · 19 Dec 2026 · delivery `codex/cx-6h` @ 92c08a01 · addenda 1–
 4. **Catching:** all three catchable misses at 0.7/0.7 had set hands and forearm-first contact; the floating-hands and body-grid layers (owner design, addenda 3–4) will separate hand skill from body geometry.
 5. **Live passes:** the intended receiver was reachable on 0 of 7 live paths; the one completion went to another teammate. The passer's choice of receiver is still the live failure.
 6. **Save rate 56.8%** in D10 (9 hand, 12 body saves), above the owner's 20–40% band. Reported, not tuned; part 4 has the owner's levers (goal and Keeper size).
+
+## Acceptance
+**ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").
