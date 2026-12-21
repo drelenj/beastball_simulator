@@ -20,15 +20,15 @@ For each action: a scripted intent, perfect information, sweeps of the governing
 |---|---|---|---|
 | Locomotion | sprint, accelerate, brake, cut, turn, backpedal, shuffle, open-hip run with gaze back | Speed, Acceleration, Deceleration, Agility | part 1 T90/stop/turn-radius targets |
 | Airborne | standing and running jump, lunge, dive, landing, get-up | Jumping, Balance | 3.0 m leap at 1.0; get-up 0.38 s |
-| Ball skills | catch (two- and one-handed, set and unset, moving), body trap, swat, tip, pick-up of a loose ball | Catching, Ball Handling, Reflex | floating hands and body grid; catchable-pass secure ≥ 90% at p50, 0.7 |
-| Throwing | four techniques × standing, planted, on the run; spin; bounce passes and shots; lob | Throw Power, Throw Accuracy, Touch, Ball Handling | part 2 speeds and σ laws; hit a 1 m target at 20 m ≥ 90% at 0.7 |
+| Ball skills | catch (two- and one-handed, set and unset, moving), body trap, swat, tip, pick-up of a loose ball | Catching, Ball Handling, Reflex | floating hands and body grid; catchable-pass secure ≥ 90% at p50, 0.7, on passes that arrive **in the air**; passes taken after a bounce are a separate cell, reported (21 Dec) |
+| Throwing | four techniques × standing, planted, on the run; spin; bounce passes and shots; lob | Throw Power, Throw Accuracy, Touch, Ball Handling | part 2 speeds and σ laws; part 2 §2.2 target shares at 25 m (within 0.7 m: ≥ 95% at 1.0, 40–50% at 0.7, 15–25% at 0.4). The earlier "1 m target at 20 m ≥ 90% at 0.7" is withdrawn (21 Dec): the lead set it without checking it against the accuracy law, which it contradicts |
 | Carrying | pose changes, ball security under contact, handoff exchange (all three kinds as mechanics) | Ball Handling, Strength | part 2/3b; handoff exchange success ≥ 95% when the meeting is physically clean |
-| Tackling | approach, wraps by location, hit stick, ankle, drag, contain vs drive, grip retention | Tackling, Strength, Speed, mass | scripted carrier path, no evasion: committed tackle ≥ 90% at even 0.7 |
+| Tackling | approach, wraps by location, hit stick, ankle, drag, contain vs drive, grip retention | Tackling, Strength, Speed, mass | scripted carrier path, no evasion: committed tackle ≥ 90% at even 0.7; forced loose balls counted separately |
 | Strips | punch, rip | Tackling, Strength vs Ball Handling | 3b laws |
-| Evasion | juke, spin, hurdle, stiff arm, truck; escape; controlled descent | each move's rating, Strength, Balance | scripted tackler: each move beats a matched tackler at a rate rising with its rating |
+| Evasion | juke, spin, hurdle, stiff arm, truck; escape; controlled descent | each move's rating, Strength, Balance | scripted tackler on an intercept approach from 10 m who sees the move only after his perception delay and reaction time (part 1). Success by move: juke, spin and hurdle get past without being held or grounded; stiff arm keeps the tackler from a hold for 0.32 s; truck leaves the carrier up and moving. Each rate rises with its rating |
 | Blocking | engage, sustain, steer, shed (rip, swim), re-fit | Blocking, Strength, mass | even matchup holds past 1.58 s about half the time (3b §5) |
 | Keeper | set, step, reach, jump, dive, catch, parry, distribute | Goalkeeping (choice is scripted here), Catching, Jumping | K1 save map; owner band 20–40% is a rung A calibration |
-| Archer | draw, hold, aim, release, abort | Bow Accuracy | A1-arrow strike band rising with Bow Accuracy |
+| Archer | draw, hold, aim, release, abort | Bow Accuracy | hits inside the 20–80% body-height strike band, by distance, rising with Bow Accuracy; the accuracy law itself awaits an owner answer (21 Dec) |
 | Contact physics | collisions, falls, avoidance of a scripted body | Strength, Balance, mass | 3b labs C1–C11 |
 
 ## Rungs C to A

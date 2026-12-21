@@ -52,7 +52,7 @@ li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 </style>
 <header>
-  <div><h1>Beastball replay viewer</h1><p>CX-6M test plays: the small-sided passing and tackling ladders, plus 11-a-side scrimmages, seen from above. Default speed is ½×, the speed you picked as the true look of the sport. Click a player to see what he is thinking.</p></div>
+  <div><h1>Beastball replay viewer</h1><p>CX-6N: every Beastball action tested on its own, seen from above. Movements are scripted, so there are no decisions to show. Default speed is ½×, the speed you picked as the true look of the sport.</p></div>
   <select id="clip" aria-label="Choose a clip"></select>
 </header>
 <main>
@@ -70,7 +70,7 @@ li.now{background:color-mix(in srgb,var(--acc) 22%,transparent)}
       <button id="vision" aria-pressed="true">Vision on</button>
       <button id="intents" aria-pressed="false">Intents off</button>
     </div>
-    <div class="key"><span><i style="background:var(--a)"></i>Offence (A)</span><span><i style="background:var(--b)"></i>Defence (B)</span><span><i style="background:var(--acc)"></i>Ball (bigger = higher)</span><span>White ring = carrier</span><span>✕ = diving or down</span><span>White line = body facing</span><span>Pale wedge = where his eyes look</span></div>
+    <div class="key"><span><i style="background:var(--a)"></i>Player doing the action</span><span><i style="background:var(--b)"></i>Opponent</span><span><i style="background:var(--acc)"></i>Ball (bigger = higher)</span><span>White ring = carrier</span><span>✕ = diving or down</span><span>White line = body facing</span><span>Pale wedge = where his eyes look</span></div>
   </section>
   <aside>
     <h2 id="title">Loading plays…</h2>
@@ -156,7 +156,7 @@ function load(i){
   const med=v=>{if(!v.length)return null;v=[...v].sort((a,b)=>a-b);return v[v.length>>1]};const fm=x=>x==null?'—':x.toFixed(1)+' m';
   const A=side('A'),B=side('B');
   $('title').textContent=`${C.name} · ${(C.end/1000).toFixed(2)} s`;
-  $('stats').innerHTML=[[fm(med(A)),'typical attacker distance'],[fm(med(B)),'typical defender distance'],[A.filter(x=>x>1).length+' of '+A.length,'attackers moving > 1 m'],[B.filter(x=>x>1).length+' of '+B.length,'defenders moving > 1 m']].map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
+  $('stats').innerHTML=[[fm(med(A)),'blue player distance'],[fm(med(B)),'red player distance'],[A.filter(x=>x>1).length+' of '+A.length,'blue moving > 1 m'],[B.filter(x=>x>1).length+' of '+B.length,'red moving > 1 m']].map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
   $('events').innerHTML=C.events.map(e=>`<li data-t="${e.t}"><time>${(e.t/1000).toFixed(2)} s</time><span>${esc(e.e)}${e.p?' · '+esc(e.p):''}${e.x?' → '+esc(e.x):''}</span></li>`).join('')||'<li>No events</li>';
   draw();
 }
