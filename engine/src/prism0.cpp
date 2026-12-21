@@ -168,3 +168,120 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
     planted = -1;
 }
 } // namespace cx::decision
+
+namespace cx::decision {
+// Project each wrist on the feasible arm sphere. The common ball point
+// must be on the incoming side, with room for BOTH trailing wrists.
+// Prefer an exact centre; keep the best tangency on the incoming branch
+// if only a capture edge can reach. No random ticket enters this solve.
+std::optional<Interception> receive_path(const Body &b, const League &l,
+                                         std::span<const State> path, Hold hold,
+                                         bool left, bool incline, bool first_edge) {
+  Handling h{l.p};
+  Attempt q{};
+  q.placed = true;
+  auto arms = h.arms(b, q);
+  std::optional<Interception> edge;
+  auto window = hold == Hold::One ? l.p["one_window"] : l.c.two_window;
+  auto centre = scale(add(arms[0].shoulder, arms[1].shoulder), 1. / 2);
+  for (size_t j = 0; j < path.size(); ++j) {
+    auto &x = path[j];
+    auto v = sub(x.v, b.velocity);
+    if (!norm(v))
+      continue;
+    auto t = j * l.law.dt;
+    auto at = sub(x.p, scale(b.velocity, t));
+    if (dot(sub(at, centre), v) > 0)
+      continue;
+    auto front = scale(unit(v), -1);
+    double miss = 0;
+    // The incoming direction need not coincide with the hand axis.
+    // Stay strictly inside the palm cone. For each candidate normal
+    // minimise the larger wrist extension, never the mean. Prefer the
+    // smallest tilt when two angles give full extension.
+    auto facing = front;
+    if (incline) {
+      const double length =
+          b.standing_reach - b.parts[size_t(Part::LArm)].from[2];
+      if (norm(sub(at, centre)) >
+          length + window + norm(sub(centre, arms[0].shoulder)))
+        continue;
+      const double half = length * l.c.hand_share / 2;
+      auto excess = [&](Vec n) {
+        double need = 0;
+        for (int i = 0; i < 2; i++)
+          if (hold != Hold::One || i != left)
+            need = std::max(
+                need, norm(sub(sub(at, scale(n, half)), arms[i].shoulder)));
+        return std::max(0., need - (length - 2 * half));
+      };
+      double best = excess(front);
+      const auto limit = l.p["palm_cos"];
+      for (auto pivot : {centre, arms[0].shoulder, arms[1].shoulder}) {
+        if (!best)
+          break;
+        auto delta = sub(at, pivot);
+        auto tangent = sub(delta, scale(front, dot(delta, front)));
+        if (!norm(tangent))
+          continue;
+        tangent = unit(tangent);
+        constexpr int count = std::numeric_limits<double>::digits;
+        for (int n = 1; n < count; n++) {
+          double cosine = 1 - (1 - limit) * n / count;
+          auto candidate = add(scale(front, cosine),
+                               scale(tangent, std::sqrt(1 - cosine * cosine)));
+          auto cost = excess(candidate);
+          if (cost < best) {
+            best = cost;
+            facing = candidate;
+          }
+          if (!best)
+            break;
+        }
+      }
+    }
+    for (int i = 0; i < 2; ++i) {
+      if (hold == Hold::One && i == left)
+        continue;
+      auto length = b.standing_reach -
+                    b.parts[size_t(i ? Part::RArm : Part::LArm)].from[2];
+      auto palm = length * l.c.hand_share;
+      auto wrist = sub(at, scale(facing, palm / 2));
+      auto old = scale(add(arms[i].tip, arms[i].wrist), 1. / 2);
+      miss =
+          std::max({miss, norm(sub(wrist, arms[i].shoulder)) - (length - palm),
+                    norm(sub(at, old)) - t * l.c.palm_speed});
+    }
+    if (miss <= window && (!edge || miss < edge->residual))
+      edge = Interception{j, x.p, v, miss, facing};
+    if (!miss || (first_edge && edge))
+      break;
+  }
+  return edge;
+}
+// The acceleration envelope is an upper bound. Actual steering, braking
+// and contact remain subject to the movement integrator. With no feasible
+// sample retain the least shortfall rather than chasing a past position.
+Interception pursuit_path(const Body &b, const Limits &k,
+                          std::span<const Vec> path, double reach) {
+  if (path.empty())
+    throw std::invalid_argument("empty pursuit");
+  auto speed = norm(horizontal(b.velocity));
+  double run = 0;
+  Interception best{0, {}, {}, std::numeric_limits<double>::infinity()};
+  for (size_t i = 0; i < path.size(); ++i) {
+    auto d = horizontal(sub(path[i], b.position));
+    double miss = norm(d) - run - reach;
+    if (miss < best.residual)
+      best = {i, path[i], {}, miss};
+    if (miss <= 0)
+      break;
+    double next = k.top
+                      ? speed + k.dt * k.drive * std::max(0., 1 - speed / k.top)
+                      : speed;
+    run += (next + speed) * k.dt / 2;
+    speed = next;
+  }
+  return best;
+}
+} // namespace cx::decision

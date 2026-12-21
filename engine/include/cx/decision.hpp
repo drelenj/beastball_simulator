@@ -508,6 +508,9 @@ public:
                        double rating = 1);
 };
 double bearing(Vec);
+// Mechanical precondition when both actions are supplied. The live
+// compatibility test also asks whether the partner is participating.
+bool exchange_reachable(const Athlete &, const Athlete &);
 bool compatible(const Athlete &, const Athlete &, const Option &);
 Tick exchange_time(const Athlete &, double seconds, const Rules &, Random &);
 double exchange_jitter(const Ratings &, const Rules &);
@@ -606,4 +609,21 @@ struct Judge {
                  bool tackled, bool changed, bool expired,
                  bool grounded_ball = true);
 };
+} // namespace cx::decision
+
+namespace cx::decision {
+// Samples start at the present instant, one per physics step. A caller
+// supplies a forecast in the athlete's frame of knowledge (truth in N).
+struct Interception {
+  size_t index{};
+  Vec point{}, incoming{};
+  double residual{};
+  Vec facing{};
+};
+std::optional<Interception> receive_path(const Body &, const League &,
+                                         std::span<const air::State>, air::Hold,
+                                         bool left, bool incline = true,
+                                         bool first_edge = false);
+Interception pursuit_path(const Body &, const Limits &, std::span<const Vec>,
+                          double reach);
 } // namespace cx::decision

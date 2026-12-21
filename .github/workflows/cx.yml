@@ -31,6 +31,7 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then python -m engine.tests.p10 build/cx_prism build/p10; fi
           ctest --test-dir build -C Release --output-on-failure
           if [[ "$RUNNER_OS" == Windows ]]; then bin=build/Release; else bin=build; fi
+          python engine/tests/nulla/certify.py build/nulla
           CX_GRID=audit/native/cx/decisions/cx6j/grid.csv "$bin/cx_decide" engine/rules/section13.txt engine/rules/epv-v1.txt build/layers p1
           CX_FH_BANK=audit/native/cx/decisions/cx6l/cx6k_releases.csv CX_GRID=audit/native/cx/decisions/cx6j/grid.csv "$bin/cx_decide" engine/rules/section13.txt engine/rules/epv-v1.txt build/fh p1
           python engine/tests/decision/check_layers.py build/layers build/fh

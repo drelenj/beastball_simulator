@@ -484,8 +484,7 @@ Tick exchange_time(const Athlete &a, double seconds, const Rules &p,
   auto error = normal(r) * exchange_jitter(a.ratings, p);
   return std::max<Tick>(ms, ms * std::llround((seconds + error) * second / ms));
 }
-bool compatible(const Athlete &giver, const Athlete &receiver,
-                const Option &run) {
+bool exchange_reachable(const Athlete &giver, const Athlete &receiver) {
   if (giver.team != receiver.team || giver.id == receiver.id ||
       giver.body.pose == Pose::Empty ||
       (giver.body.left_pinned && giver.body.right_pinned) ||
@@ -496,10 +495,12 @@ bool compatible(const Athlete &giver, const Athlete &receiver,
     x[2] += b.parts[size_t(Part::LArm)].from[2];
     return x;
   };
-  if (norm(sub(shoulders(receiver.body), shoulders(giver.body))) >
-      hand_reach(receiver.body) + hand_reach(giver.body))
-    return false;
-  return run.family == Family::Run &&
+  return norm(sub(shoulders(receiver.body), shoulders(giver.body))) <=
+         hand_reach(receiver.body) + hand_reach(giver.body);
+}
+bool compatible(const Athlete &giver, const Athlete &receiver,
+                const Option &run) {
+  return exchange_reachable(giver, receiver) && run.family == Family::Run &&
          (run.meaning == Meaning::Handoff || run.planned ||
           dot(sub(giver.body.position, receiver.body.position),
               receiver.body.velocity) >= 0);

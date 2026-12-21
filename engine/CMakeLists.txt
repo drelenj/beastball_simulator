@@ -27,6 +27,14 @@ add_executable(cx src/main.cpp)
 target_link_libraries(cx PRIVATE cx_core)
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(cx_nulla tests/nulla/lab.cpp)
+  target_link_libraries(cx_nulla PRIVATE cx_core)
+  add_test(NAME nulla COMMAND cx_nulla
+    ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v1.txt
+    ${CMAKE_BINARY_DIR}/nulla
+    ${CMAKE_CURRENT_SOURCE_DIR}/../audit/native/cx/decisions/cx6j/grid.csv
+    ${CMAKE_CURRENT_SOURCE_DIR}/../audit/native/cx/nulla/launch_bank.csv)
   add_executable(cx_tackle tests/decision/tackle.cpp)
   target_link_libraries(cx_tackle PRIVATE cx_core)
   add_executable(cx_decide tests/decision/plays.cpp tests/decision/keeper.cpp tests/decision/passing.cpp tests/decision/probes.cpp tests/decision/drives.cpp)
