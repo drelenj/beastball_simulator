@@ -1,4 +1,4 @@
-// Freeze every launch including its spin, declared lead and timing. The
+// Fix every launch including its spin, declared lead and timing. The
 // receiver runs a scripted rail through the announced pocket. No perception,
 // route choice or new launch sampling participates in either arm.
 void Suite::catches(Path bank) {

@@ -60,10 +60,6 @@ enum class Rating {
   StiffArm,
   Truck,
   Goalkeeping,
-  Archery,
-  Disruption,
-  Suppression,
-  BowAccuracy,
   Count
 };
 template <class T>
@@ -117,7 +113,7 @@ struct Body {
   Heading travel, torso, gaze;
   Jump jump{};
   Pose pose{}, next_pose{};
-  Tick transition{}, thaw{}, immune_until{};
+  Tick transition{};
   bool left_pinned{}, right_pinned{}, diving{}, prone{};
   Tick rise_remaining{};
   double dive_tilt{};
@@ -178,8 +174,7 @@ struct Throw {
   Vec spin{};
 };
 struct Field {
-  double length, width, goal_radius, goal_depth, zone_radius, platform_height,
-      setback;
+  double length, width, goal_radius, goal_depth, zone_radius;
   // Local goal coordinates, depth behind the line. Front semicircle, side
   // quadrant.
   bool goal_point(double depth, double lateral, double height) const {
@@ -189,15 +184,15 @@ struct Field {
   }
 };
 struct Budget {
-  int arrows{}, points{}, timeouts{}, reviews{};
+  int timeouts{}, reviews{};
 };
 struct PlayerStatus {
   std::optional<double> observed_workload;
   Id id, team, role;
-  bool on_field{}, frozen{}, immune{}, excluded{};
+  bool on_field{}, excluded{};
 };
 struct Call {
-  std::string formation, play, mirror, posture, scheme, archer;
+  std::string formation, play, mirror, posture, scheme;
 };
 struct Play {
   Call attack, defence;

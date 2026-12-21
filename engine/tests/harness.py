@@ -43,14 +43,10 @@ def parity():
         if code in (
             _cx.Rating.Injury,
             _cx.Rating.Deceleration,
-            _cx.Rating.Archery,
-            _cx.Rating.Suppression,
         ):
             authored = 0
         elif code in (
             _cx.Rating.Goalkeeping,
-            _cx.Rating.Disruption,
-            _cx.Rating.BowAccuracy,
         ):
             authored = 4
         else:
@@ -102,7 +98,6 @@ def parity():
         "contact",
         "loose",
         "airborne",
-        "freeze",
         "call",
     } <= tags
     print(
@@ -150,34 +145,12 @@ def independent_landing(row, rules):
     raise RuntimeError("RK4 horizon")
 
 
-def native_freeze(port, hit):
-    s, e = port.m.s, port.m.e
-    s.phase = port.types.Phase.LIVE
-    s.restart = None
-    s.now = hit
-    q = next(
-        a
-        for a in s.players.values()
-        if a.active and a.team == "B" and a.role == "field"
-    )
-    q.x, q.y = 40, 45
-    s.owner = e.possession.pp = e.possession.tc = e.rb.possession = "B"
-    if not e.freeze(q.id):
-        return None
-    return q.freeze_until, q.immune_until
-
 
 def spec():
     cx = _cx.Match(RULES)
     port = driver(F, 1).port
     for row in json.loads((ROOT / "tests/spec.json").read_text()):
-        if row["kind"] == "freeze":
-            keys = ("thaw_ms", "immunity_end_ms")
-            thaw = row["hit"] + round(cx.rules["freeze_s"] * 1000)
-            gold = (thaw, thaw + round(cx.rules["immunity_s"] * 1000))
-            result = [t / 1000 for t in cx.freeze(row["hit"] * 1000)]
-            previous = native_freeze(port, row["hit"])
-        elif row["kind"] == "landing":
+        if row["kind"] == "landing":
             keys = ("x", "y", "z")
             gold = independent_landing(row, cx.rules)
             result = cx.landing(

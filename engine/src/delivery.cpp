@@ -1270,7 +1270,7 @@ void Search::passes() {
   const auto observed = people.size();
   for (const auto &status : v.public_state.personnel) {
     if (status.team == v.team || status.role != "Keeper" || !status.on_field ||
-        status.frozen || status.excluded ||
+        status.excluded ||
         std::any_of(people.begin(), people.end(),
                     [&](auto &person) { return person.id == status.id; }))
       continue;

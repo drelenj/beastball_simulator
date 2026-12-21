@@ -14,8 +14,7 @@ Random &Cycle::stream(const Id &system, const Id &id) {
                                      system + id)
       .first->second;
 }
-void Cycle::step(Match &m, Sense observe, Policy decide,
-                 const std::vector<Id> &hits) {
+void Cycle::step(Match &m, Sense observe, Policy decide) {
   double dt = m.standards["tick_us"];
   if (dt != ms)
     throw std::invalid_argument("clock grid");
@@ -70,36 +69,8 @@ void Cycle::step(Match &m, Sense observe, Policy decide,
   }
   // Independent motion reads only its own start body and committed command.
   for (auto &[id, a] : order)
-    if (now >= a->body.thaw)
       move(a->body, Limits(a->ratings, m.standards), clocks.at(id).active);
   now += ms;
-  // Contact phase has no solver yet. Inputs are already validated hit facts for
-  // §9.3.
-  std::set<Id> resolved(hits.begin(), hits.end());
-  auto first_witness = witnesses.size();
-  for (const Id &id : resolved) {
-    auto &body = order.at(id)->body;
-    auto previous = body.immune_until;
-    if (now < previous)
-      continue;
-    auto times = freeze(m.rules, now);
-    body.thaw = times[0];
-    body.immune_until = times[1];
-    witnesses.push_back({"freeze/" + id + "/" + std::to_string(now),
-                         id,
-                         now,
-                         "freeze",
-                         "9.3",
-                         {{"freeze_s", m.rules["freeze_s"]},
-                          {"immunity_s", m.rules["immunity_s"]}},
-                         {{"previous_immunity_us", double(previous)},
-                          {"hit_us", double(now)},
-                          {"thaw_us", double(body.thaw)},
-                          {"immune_until_us", double(body.immune_until)}}});
-    pending.push_back({now, id, "freeze"});
-  }
-  for (auto i = first_witness; i < witnesses.size(); ++i)
-    m.situation.rule_events.push_back(witnesses[i].id);
   events.insert(events.end(), pending.begin(), pending.end());
 }
 } // namespace cx

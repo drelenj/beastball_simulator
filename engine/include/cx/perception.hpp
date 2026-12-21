@@ -182,7 +182,7 @@ struct Assignment {
   bool operator==(const Assignment &) const = default;
 };
 struct Plan {
-  Id name, formation, receiver, archer;
+  Id name, formation, receiver;
   std::map<Id, Assignment> jobs;
   bool operator==(const Plan &) const = default;
 };
@@ -265,7 +265,7 @@ private:
 };
 struct Candidate {
   Id id;
-  bool field, active, frozen, excluded;
+  bool field, active, excluded;
   double playmaking, defending;
   Tick arrival;
 };

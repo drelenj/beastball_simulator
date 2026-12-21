@@ -74,19 +74,7 @@ def summarize(path):
     assert abs(y-p)<=2*se, "D3 conditional body"
     assert len(rows("B1"))==8 and len(rows("A1"))==16
     drives = rows("drives")
-    assert all(any(int(r[k]) for r in drives) for k in ("tackle","strip","change","arrows"))
-    # The prescribed hurry-up starts with no draw. Test that the cycle
-    # reaches its release option. A decision to hold or abort is legal.
-    assert any(any(o.startswith("28/") for o in r["options"].split("|"))
-               for r in rows("drive_bows"))
-    print("Hurry-up releases",sum(int(r["arrows"]) for r in drives))
-    sweep = rows("A1_arrow")
-    assert len(sweep) == 126 and all(int(r["n"]) == 500 for r in sweep)
-    for r in sweep:
-        assert int(r["freeze"]) == int(r["legal"]) * int(r["panel"])
-        assert 0 <= int(r["panel"]) <= int(r["hits"]) <= int(r["n"])
-    assert all(any(int(r["freeze"]) for r in sweep if r["route"] == route)
-               for route in ("0","1","2"))
+    assert all(any(int(r[k]) for r in drives) for k in ("tackle","strip","change"))
     assert any(int(r["play"])>1 for r in drives)
     pairs=rows("pairs")
     summary_pairs=[]
@@ -108,9 +96,6 @@ def summarize(path):
         failed.append("reference agreement or regret")
     plays = rows('plays')
     assert len(plays) == 42 and all(int(x['ms']) <= 30000 for x in plays)
-    assert all(int(q['hits']) + int(q['inert']) == int(q['arrows']) for q in plays)
-    arrows = rows("arrows")
-    assert arrows and sum(x["first"] != "dead" for x in arrows) == sum(int(p["arrows"]) for p in plays)
     for play in plays:
         events = [r for r in rows("heads") if r["seed"] == play["seed"]]
         assert len(events) == int(play["contacts"])
@@ -253,7 +238,7 @@ def summarize(path):
             return [[canonical(i) for i in row] for row in csv.reader(f.open())]
         assert grid(path.parent/'tackle.csv')==grid(Path('audit/native/cx/decisions/perf/tackle.csv'))
     with (path/'signature.txt').open('w',newline='\n') as f:
-        for name in ['boundary','quality','A1_arrow','arrows','persistence','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle','controls','errors','leads','grounds','P1','P1_catch','live_catch','dives','landings','ccatch','P1_arms','live_arms','P1_error','live_error','K1_error','precision','motor','forms','lunges','fixation']:
+        for name in ['boundary','quality','persistence','forecast','direction','gaze','exchanges','meet','duels','plays','predictions','replay','collision','conditional','imposed','pairs','interpolation','defence','risk','claims','specialists','roles','heads','approach','B1','A1','body_calibration','incidents','impulses','head_impulses','impulses.csv.distribution','head_impulses.csv.distribution','shots','passes','drives','drive_heads','K1','responses','tracking','strike_context','launches','oracle','controls','errors','leads','grounds','P1','P1_catch','live_catch','dives','landings','ccatch','P1_arms','live_arms','P1_error','live_error','K1_error','precision','motor','forms','lunges','fixation']:
             data = rows(name)
             buf = ''.join(','.join(map(canonical,r.values()))+'\n' for r in data)
             print(name,len(data),hashlib.sha256(buf.encode()).hexdigest(),file=f)

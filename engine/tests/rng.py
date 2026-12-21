@@ -20,7 +20,6 @@ for key, src in _cx.streams(31, ["A0", "B0"]).items():
         roster=32,
         ball=132,
         contact=242,
-        arrow=338,
         policy=440,
         coin="beastball/rb/period-start-coin/31",
     )

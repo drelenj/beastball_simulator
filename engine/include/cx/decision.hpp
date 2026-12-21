@@ -34,11 +34,6 @@ enum class Family {
   Loose,
   Stay,
   Guard,
-  Draw,
-  Aim,
-  HoldDraw,
-  ShootArrow,
-  Abort,
   Count
 };
 enum class Result {
@@ -105,7 +100,7 @@ struct Option {
   int variant{};
   double collision_cost{}, recovery_cost{}, fall_cost{}, foul_cost{};
   Tick set_delay{};
-  double height{}, takeoff{}, hit{}, shadow{};
+  double height{}, takeoff{};
   bool lunge{}, dive{}, jump{}, drive{}, drag{};
   air::Action contest{air::Action::Leave};
   air::Hold hands{air::Hold::Two};
@@ -438,18 +433,12 @@ struct Noise {
   double perturb(const League &, Error &, Tick, Tick, double, Random &);
   double draw(const League &, const Id &, Tick, Tick, double, Random &);
 };
-struct Bow {
-  Tick ready{}, limit{}, aimed{};
-  Id target{};
-  bool drawing{};
-};
 enum class Exercise { Open, Passing, Rushing };
 struct Facts {
   // Exact self proprioception and public role/orientation only.
   Id id, role;
   int attack{1};
   bool control{}, engaged{}, leg_pin{}, windup_locked{}, snap_hold{};
-  Bow bow{};
   bool silent{};
   Tick unmarked{};
   Tick voice_wait{}, set_elapsed{};
@@ -521,37 +510,6 @@ Vec axis(Vec);
 // Command adapter. Only the motor resolves a release, contact or pose.
 void learn_signals(const prism::AthleteView &, prism::MessageBoard &, size_t &,
                    const League &);
-struct Arrow {
-  Id archer, team, target;
-  Vec aim{};
-  Tick arrival{};
-  int side{};
-  Vec origin{}, intended{};
-  Tick released{};
-  double hit{};
-};
-// First intersection of the travelling point with the same vertical
-// panel envelope as land_arrow. World sees bodies only after release.
-struct Strike {
-  Vec point{};
-  Id first;
-  bool done{};
-  double substep{};
-};
-Arrow fly_arrow(const League &, const Athlete &, const Bow &, const Option &,
-                Tick, Cycle &);
-Strike sweep_arrow(const League &, const Arrow &, Tick now,
-                   std::span<const contact::Player>);
-bool eligible_arrow(const Field &, const PlayerStatus &, const Id &, Vec);
-std::optional<Arrow> release_arrow(const League &, const Athlete &,
-                                   const Athlete &, const prism::Officials &,
-                                   const Bow &, const Option &, PublicState &,
-                                   Cycle &, bool hold);
-bool register_strike(const League &, const Arrow &, const Strike &,
-                     const prism::Officials &, PublicState &, Athlete &,
-                     const Id &, Tick);
-bool land_arrow(const League &, const Arrow &, const prism::Officials &,
-                PublicState &, Athlete &, const Id &holder, Tick now);
 double body_chance(double lateral, double height, double extent, double radius,
                    double transverse_sd, double vertical_sd);
 Command steer(const prism::AthleteView &, const League &, const Option &,
@@ -584,7 +542,6 @@ struct Motor {
   Option action{};
   Tick due{};
   bool pending{};
-  Bow bow{};
   bool arms_set{}, strike_clear{true}, guard_reach{};
   Tick launch{-1}, hands_since{}, engage{};
   Tick meeting{}, last_sample{-1};

@@ -259,7 +259,6 @@ struct Search {
   void defend_signals(const TrackView *);
   void contest();
   void keeper();
-  void archer();
   Option &option(Family, Vec, const Id & = {});
   double against(Vec, double = 0, int = 0) const;
   struct StyleData {

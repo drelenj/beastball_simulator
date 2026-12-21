@@ -120,13 +120,6 @@ void optical(Match m, const Path &out) {
       }
     edges.row(rating, c.half / deg, c.radar, tall.track.parts);
   }
-  a.role = "Archer";
-  a.body.position[2] = m.field.platform_height;
-  b.body.position = {85, 0, 0};
-  far.body.position = {5, 0, 0};
-  check(frame().seen.contains(b.id), "platform");
-  a.body.gaze.angle = std::numbers::pi;
-  check(!frame().seen.contains(b.id), "archer behind");
   a = athlete(m, "A:eye");
   CSV bits(out / "optical_bits.csv", "clarity,distance,offset,raw_hash");
   CSV senses(out / "sensing.csv",

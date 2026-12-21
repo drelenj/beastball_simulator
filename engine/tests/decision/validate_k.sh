@@ -13,7 +13,7 @@ for i in $(seq "${3:-0}" "${4:-9}"); do
   dest=$2/r$i
   mkdir -p "$dest"
   CX_BATCH=$i CX_LOG="$dest" "$1" engine/rules/section13.txt engine/rules/epv-v1.txt "$dest" plays > "$dest/out" 2>&1
-  for ext in log step bow; do
+  for ext in log step; do
     case $ext in
       log) name=trace;;
       *) name=$ext;;

@@ -12,8 +12,7 @@ int main(int argc, char **argv) {
     }
     if (argc == 3 && std::string_view(argv[1]) == "proof") {
       auto m = cx::load_match(argv[2]);
-      auto z = cx::freeze(m.rules, 0);
-      std::cout << "thaw_us " << z[0] << " immunity_end_us " << z[1] << "\n";
+      std::cout << m.field.length << " x " << m.field.width << "\n";
       return 0;
     }
     std::cerr << "cx proof RULES | cx hash SNAPSHOT\n";

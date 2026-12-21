@@ -202,13 +202,6 @@ void Search::price_paths() {
     if (norm(dx) > span && probability(norm(dx) - span, forecast.sd) == 1)
       continue;
     auto velocity = scale(horizontal(sub(forecast.pos, d.run.pos)), 1 / h);
-    bool frozen = false;
-    if (!d.own)
-      for (auto &s : v.public_state.personnel)
-        if (s.id == d.id) {
-          frozen = s.frozen;
-          break;
-        }
     double neck_band = (b.height + d.build[0]) * l.c.limb_radius + extension;
     double loss_scale =
         (1 + law.restitution) * d.build[2] / (d.build[2] + b.mass);
@@ -252,8 +245,6 @@ void Search::price_paths() {
           o.foul_cost += foul;
           o.collision_cost += foul;
         }
-        if (frozen)
-          cost += l.baseline;
       }
       o.collision_cost += hit * cost;
     }

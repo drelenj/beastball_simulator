@@ -64,7 +64,7 @@ def replay(p, sample, tables):
     plays = rows(p, "plays")
     assert len(plays) == 42
     fields = ("sample seed line snap40 call ms end shots shot_goals saves passes carry_spells "
-              "tackles arrows raw_head teammate_incidents opponent_incidents flagrant_incidents").split()
+              "tackles raw_head teammate_incidents opponent_incidents flagrant_incidents").split()
     tables["matched"].extend(dict(zip(fields, r, strict=True)) for r in report(p, sample))
     tables["episodes"].extend(incidents(p, sample))
     for kind in ("responses", "strike_context"):
@@ -196,7 +196,7 @@ def replay(p, sample, tables):
         opponent=sum(1-int(x["team"]) for x in episodes),
         flagrant=sum(int(x["flagrant"]) for x in episodes),
         live_ms=sum(int(x["ms"]) for x in plays),
-        clock=sum(x["end"]=="drive_clock" for x in plays),arrows=count("arrows")))
+        clock=sum(x["end"]=="drive_clock" for x in plays)))
     print(tables["summary"][-1])
 
 

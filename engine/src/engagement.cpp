@@ -12,7 +12,7 @@ bool wrap(Act a) {
 }
 bool shed(Act a) { return a == Act::Swim || a == Act::Rip; }
 bool protected_target(const Player &p) {
-  return p.d.frozen || p.d.thawing || p.d.protected_keeper;
+  return p.d.protected_keeper;
 }
 } // namespace
 bool band(Site s) {
@@ -20,10 +20,8 @@ bool band(Site s) {
 }
 Finding legality(const Player &a, const Player &b, Site s, bool carrier,
                  bool live, bool clear) {
-  if (!live || b.d.thawing || b.d.protected_keeper)
+  if (!live || b.d.protected_keeper)
     return Finding::Major;
-  if (b.d.frozen)
-    return Finding::Obstacle;
   if (!clear)
     return Finding::Minor;
   if (s == Site::Head || s == Site::Neck)
@@ -94,8 +92,7 @@ void Hold::pin(Player &p) const {
 }
 bool Block::update(const Law &l, Tick now, const Player &a, const Player &b,
                    const Touch *t, Act counter) {
-  if (!t || !t->a.hand() || !band(t->b.site) || protected_target(b) ||
-      a.d.frozen) {
+  if (!t || !t->a.hand() || !band(t->b.site) || protected_target(b)) {
     engaged = cleared = false;
     return false;
   }
@@ -211,15 +208,12 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
       t ? legality(a, b, t->b.site, carrier, live, hold_clear) : Finding::Legal;
   if (t && (!link.touching || link.previous != finding) &&
       finding != Finding::Legal && finding != Finding::NoCall) {
-    auto name = b.d.frozen                  ? "frozen obstacle"
-                : b.d.thawing               ? "thaw contact"
-                : finding == Finding::Major ? "illegal contact"
+    auto name = finding == Finding::Major ? "illegal contact"
                 : act == Act::BlockHold     ? "holding in block"
                 : wrap(act) && !carrier     ? "non-carrier grip"
                                             : "illegal contact";
     witness(i, j, *t, link.force, now, finding, name,
             finding == Finding::Major      ? "8.3"
-            : finding == Finding::Obstacle ? "8.1"
                                            : "8.2");
   }
   link.touching = t;
@@ -232,13 +226,12 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
   if ((!t && !link.hold.active) || !carrier || !a.intent.takedown)
     link.attempting = false;
   auto &h = link.hold;
-  if (!carrier || ball.holder.empty() || !wrap(act) || protected_target(b) ||
-      a.d.frozen || !live || !hold_clear)
+  if (!carrier || ball.holder.empty() || !wrap(act) || protected_target(b) || !live || !hold_clear)
     h.active = false;
   if (!hand)
     link.grabbing = false;
   if (!h.active && hand && carrier && !ball.holder.empty() && wrap(act) &&
-      finding == Finding::Legal && !link.grabbing && !a.d.frozen) {
+      finding == Finding::Legal && !link.grabbing) {
     double q = quality(law, t->b.site, both, a.intent.jersey);
     if (q > 0) {
       h = {t->b, q, grip(law, a, q, both), both, true};
@@ -323,7 +316,7 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
       return;
   } else
     block = {};
-  if (!hand || finding != Finding::Legal || a.d.frozen || protected_target(b))
+  if (!hand || finding != Finding::Legal || protected_target(b))
     return;
   if (act == Act::StiffArm &&
       (a.a.body.pose == Pose::Braced || a.d.left_ball == t->a.left()))
@@ -661,8 +654,6 @@ void Arena::step(Tick now) {
     auto &b = p.a.body;
     if (p.a.id == ball.holder)
       holder = i;
-    p.d.frozen = now < b.thaw;
-    p.d.thawing = !p.d.frozen && b.thaw > 0 && now < b.thaw + law.buffer;
     p.d.held = p.d.leg_pin = b.left_pinned = b.right_pinned = false;
     p.delta = {};
     p.d.support = 0;
@@ -707,7 +698,7 @@ void Arena::step(Tick now) {
                    ball.material.mass, Site::Ball};
     for (auto i : order) {
       auto &a = players[i];
-      if (a.a.team == players[holder].a.team || a.d.frozen || !live ||
+      if (a.a.team == players[holder].a.team || !live ||
           !hold_clear || protected_target(players[holder]))
         continue;
       auto &box = motion.frame.poses[i].bounds;

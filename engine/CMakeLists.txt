@@ -27,6 +27,8 @@ add_executable(cx src/main.cpp)
 target_link_libraries(cx PRIVATE cx_core)
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(cx_minute tests/human/minute.cpp)
+  target_link_libraries(cx_minute PRIVATE cx_core)
   add_executable(cx_nulla tests/nulla/lab.cpp)
   target_link_libraries(cx_nulla PRIVATE cx_core)
   add_test(NAME nulla COMMAND cx_nulla

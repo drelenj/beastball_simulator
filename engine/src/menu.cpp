@@ -8,7 +8,7 @@ Weights::Weights(const Tendencies &source) {
       "reset",  "duel",   "run",    "block",     "release", "chase",
       "mark",   "look",   "signal", "contain",   "help",    "zone",
       "commit", "finish", "shed",   "meet",      "loose",   "stay",
-      "guard",  "draw",   "aim",    "hold_draw", "arrow",   "abort"};
+      "guard"};
   static_assert(names.size() == size_t(Family::Count));
   for (size_t i = 0; i < names.size(); i++) {
     auto it = source.weights.find(names[i]);
@@ -73,7 +73,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
     for (auto it = next; it != roster.end(); ++it) {
       auto &s = *it;
       if (id == s.id) {
-        active = s.on_field && !s.frozen && !s.excluded && s.role != "Archer";
+        active = s.on_field && !s.excluded;
         keeper = s.role == "Keeper";
         break;
       }
@@ -96,7 +96,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
          grip.sd,
          k.traits[size_t(Ability::Catch)].mean,
          b[1] - b[0] * l.c.shoulder,
-         defending || !f.control || f.role == "Archer"
+         defending || !f.control
              ? Projection{add(m.position, scale(m.velocity, window)),
                           m.velocity,
                           std::sqrt(
@@ -832,7 +832,6 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   auto &b = v.self.body;
 
   Rating parent = f.role == "Keeper"           ? Rating::Goalkeeping
-                  : f.role == "Archer"         ? Rating::Archery
                   : v.team == v.clocks.offence ? Rating::Playmaking
                                                : Rating::Defending;
   if (!m.actions.empty() && f.role != "Keeper") {
@@ -889,9 +888,6 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       o.owner = Rating::ZoneCoverage;
     if (o.family == Family::Finish)
       o.owner = Rating::Takedown;
-    if (o.family == Family::ShootArrow || o.family == Family::Aim ||
-        (o.family == Family::Draw && !o.partner.empty()))
-      o.owner = o.controlled ? Rating::Disruption : Rating::Suppression;
     if (f.role == "Keeper")
       o.owner = Rating::Goalkeeping;
     // The sub-agent compares its own families. Evasion distinguishes
@@ -1113,7 +1109,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
 
   // A runner needs the passer before he sees the launch. Include
   // the cost of missing the set window, even with an old ball track.
-  if (!f.control && v.team == v.clocks.offence && f.role != "Archer") {
+  if (!f.control && v.team == v.clocks.offence) {
     auto call = incoming(v, f.id);
     auto sender = call ? call->sender : v.clocks.receiver;
     auto track = std::find_if(v.memory.tracks.begin(), v.memory.tracks.end(),
@@ -1236,9 +1232,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   work->next = 0;
   Search s(league, v, f, predictor, *work);
   if (!f.windup_locked) {
-    if (f.role == "Archer")
-      s.archer();
-    else if (!f.control && incoming(v, f.id) &&
+    if (!f.control && incoming(v, f.id) &&
              (!s.free_ball() ||
               v.memory.ball->captured <= incoming(v, f.id)->arrival)) {
       s.support();
@@ -1332,12 +1326,12 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   }
   for (auto &r : s.menu.failures)
     remember(r);
-  if (league.avoidance && f.role != "Archer")
+  if (league.avoidance)
     s.price_paths();
   // Same meeting and hand intent, several feasible motor solutions.
   // Reduce only after all have been priced for contact, fall and foul.
   // Never grant an extra decision draw to another execution of one intent.
-  if (s.free_ball() && !f.control && f.role != "Archer") {
+  if (s.free_ball() && !f.control) {
     auto &opts = s.menu.actions;
     size_t write = 0;
     for (size_t first = 0; first < opts.size();) {
@@ -1415,7 +1409,6 @@ const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
   return &build(v, f);
 }
 
-void motor_bow(Bow &, const League &, const Athlete &, const Option &, Tick);
 void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                    const League &l, Cycle &streams) {
   command.gaze = m.gaze_angle;
@@ -1445,7 +1438,6 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   }
   auto start = now + m.choice.set_delay;
   hands_since = continuing ? std::min(hands_since, start) : start;
-  motor_bow(bow, l, player.a, m.choice, now);
   launch = m.choice.dive || m.choice.jump || m.choice.lunge
                ? now + std::llround(m.choice.takeoff * second)
                : -1;

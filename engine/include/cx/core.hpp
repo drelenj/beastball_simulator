@@ -19,7 +19,6 @@ struct Snapshot {
 };
 int zone(const Field &, double x, double y);
 bool goal(const Field &, double y, double z, double radius);
-std::array<Tick, 2> freeze(const Rules &, Tick);
 Vec landing(const Throw &, const Material &, double step, double gravity);
 Match load_match(const std::string &);
 } // namespace cx

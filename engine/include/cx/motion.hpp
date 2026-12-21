@@ -68,7 +68,7 @@ public:
   void claim(const Id &);
   Random &stream(const Id &, const Id &);
   using Sense = Evidence (*)(const Match &, const Id &, Tick, Random &);
-  void step(Match &, Sense, Policy, const std::vector<Id> &hits = {});
+  void step(Match &, Sense, Policy);
   Tick instant() const { return now; }
 };
 } // namespace cx

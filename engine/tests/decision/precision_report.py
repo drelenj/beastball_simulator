@@ -239,7 +239,7 @@ def plays(p, label, tables, out):
             plays=len(drives),
             **{
                 field: sum(int(x[field]) for x in drives)
-                for field in ("tackle", "strip", "change", "arrows", "freezes")
+                for field in ("tackle", "strip", "change")
             },
             heads=len(rows(p, "drive_heads")),
         )

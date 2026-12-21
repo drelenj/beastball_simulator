@@ -137,7 +137,6 @@ std::map<Id, Random> streams(int64_t seed, const std::vector<Id> &players) {
   for (auto [name, offset] : std::map<Id, int>{{"roster", 1},
                                                {"ball", 101},
                                                {"contact", 211},
-                                               {"arrow", 307},
                                                {"policy", 409}})
     result.emplace(name, seed + offset);
   for (auto id : players)

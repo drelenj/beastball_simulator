@@ -89,7 +89,7 @@ struct CheckFlight {
         norm(sub(smooth.p, b.position)), norm(sub(smooth.v, b.velocity)),
         norm(sub(final.p, exact.p)));
   }
-  // Freeze the actual trunk trajectory and commitment. Change only
+  // Fix the actual trunk trajectory and commitment. Change only
   // where the hands aim. Resolve each first touch in a private stream.
   void frame(int seed, Tick t, const Athlete &a, const Motor &motor,
              const prism::AthleteView &v, const Ball &ball, const League &l,

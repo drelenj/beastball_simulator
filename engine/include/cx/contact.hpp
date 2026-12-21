@@ -34,7 +34,7 @@ enum class Act {
   Refit
 };
 enum class Move { None, Juke, Spin, Hurdle, StiffArm, Truck };
-enum class Finding { Legal, Obstacle, Minor, Major, Flagrant, NoCall };
+enum class Finding { Legal, Minor = 2, Major, Flagrant, NoCall };
 struct Law {
   double jar_share, low_shoulder, low_stride;
   double head_fraction, dt, g, run, set, restitution, step_base, step_balance,
@@ -43,7 +43,7 @@ struct Law {
       juke, spin_base, spin, spin_duration, spin_time, spin_gain, slip, truck,
       neck, hip, knee, elbow;
   std::array<double, size_t(Pose::Extended) + 1> poses;
-  Tick tear, credit, rewind, sample, buffer;
+  Tick tear, credit, rewind, sample;
   double top, hand_floor, hand_loss, jitter_floor, jitter_loss;
   int tackles;
   explicit Law(const Match &);
@@ -100,7 +100,7 @@ struct HandMotor {
   double multiplier(Act) const;
 };
 struct Drive {
-  bool braced{}, frozen{}, thawing{}, protected_keeper{}, feet_set{true};
+  bool braced{}, protected_keeper{}, feet_set{true};
   bool held{}, left_ball{}, leg_pin{}, falling{}, grounded{};
   double crouch{};
   double spent{}, support{}, fall_speed{};

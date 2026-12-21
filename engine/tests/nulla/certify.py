@@ -493,22 +493,6 @@ def tabulate(base):
                     if float(x["rating"]) == 1
                 )
             )
-        if n == "release":
-            precision = verdict(
-                all(
-                    abs(float(r["bias"])) < 4 / math.sqrt(1536)
-                    and abs(float(r["ratio"]) - 1) <= 0.08
-                    for r in rows
-                )
-            )
-            optimum = NA
-            anchor = verdict(
-                all(
-                    increasing([float(x["metric"]) for x in sub[b, "BowAccuracy"]])
-                    for b in "012"
-                )
-            )
-            evidence = f"{rep['anchor_yes']}/1536 in band, p50"
         table.append([group, n, outcome, optimum, precision, mono, anchor, evidence])
     old = {(x["Group"], x["Action"]): x for x in read(OLD, "certification")}
     changes = [schema]
@@ -529,7 +513,7 @@ def tabulate(base):
     yield "tackles", comparisons
 
 
-RAW = "reaim jar ceiling delayed dive_wrap toe avoid air air_trials approach arrows bank blocks engagement escape exchanges frames motion noise runs target".split()
+RAW = "reaim jar ceiling delayed dive_wrap toe avoid air air_trials approach bank blocks engagement escape exchanges frames motion noise runs target".split()
 
 
 def compare(name, observed, expected):
@@ -591,7 +575,7 @@ def main(base, record):
             "# OWNER BRIEFING",
             "",
             "1. The table records the scripted action checks.",
-            "2. Each row can be reproduced from the frozen trials.",
+            "2. Each row can be reproduced from the recorded trials.",
             "3. A pass covers the measured fixture and observable only.",
             "4. Any failure leaves that action open. NOT POSSIBLE indicates a missing comparison, including an unspecified anchor.",
             "5. Review the [checkpoint](../CX6R_CHECKPOINT.md) before advancing a rung.",

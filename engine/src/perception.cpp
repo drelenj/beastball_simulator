@@ -76,7 +76,7 @@ void Core::scrimmage(const Match &m, Id offence, Id snapper, Vec receiver_spot,
   std::vector<Candidate> options, defence;
   Tick remaining = Tick(m.rules["snap_s"]) * second;
   for (auto &status : m.situation.personnel) {
-    if (!status.on_field || status.frozen || status.excluded)
+    if (!status.on_field || status.excluded)
       continue;
     auto player = std::find_if(m.roster.begin(), m.roster.end(),
                                [&](auto &a) { return a.id == status.id; });
@@ -85,13 +85,13 @@ void Core::scrimmage(const Match &m, Id offence, Id snapper, Vec receiver_spot,
     if (status.team != offence) {
       if (!player->ratings.value[size_t(Rating::Defending)])
         continue;
-      defence.push_back({status.id, true, true, false, false, 0,
+      defence.push_back({status.id, true, true, false, 0,
                          skill(player->ratings, Rating::Defending), 0});
       continue;
     }
     if (status.id == snapper || status.role == "KPR" || status.role == "ARC" ||
-        status.role == "keeper" || status.role == "archer" ||
-        status.role == "Keeper" || status.role == "Archer")
+        status.role == "keeper" ||
+        status.role == "Keeper")
       continue;
     auto b = player->body;
     auto delta = sub(receiver_spot, b.position);
@@ -109,7 +109,7 @@ void Core::scrimmage(const Match &m, Id offence, Id snapper, Vec receiver_spot,
       arrival += ms;
     }
     if (chosen.empty() || chosen == status.id)
-      options.push_back({status.id, true, true, false, false,
+      options.push_back({status.id, true, true, false,
                          skill(player->ratings, Rating::Playmaking), 0,
                          arrival});
   }

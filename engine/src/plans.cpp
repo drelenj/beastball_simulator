@@ -69,7 +69,7 @@ bool redirect(const AthleteView &v, const League &l, Option &o) {
 }
 } // namespace
 void Policy::chain(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
-  if (f.control || f.role == "Archer" || v.team != v.clocks.offence)
+  if (f.control || v.team != v.clocks.offence)
     return;
   const auto &c = league.c;
   double speed = c.top * skill(v.self.ratings, Rating::Speed);

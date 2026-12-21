@@ -37,7 +37,7 @@ struct Scene {
     t.velocity = velocity;
     t.variance = {sd * sd, sd * sd, sd * sd};
     t.captured = t.updated = ref.now;
-    pub.personnel.push_back({{}, id, team, "field", true, false, false, false});
+    pub.personnel.push_back({{}, id, team, "field", true, false});
   }
   prism::AthleteView read() const {
     return {a.team, {a.body, a.ratings}, mem, profile.known, book, board, pub,
@@ -370,12 +370,12 @@ void audit(Match &m, const League &l, const Path &out) {
       });
   check(old != first.actions.end(), "D5 specific failure");
   agent.adopt(*old);
-  s.pub.personnel[0].frozen = true;
+  s.pub.personnel[0].excluded = true;
   s.ref.now += 189 * ms;
   auto after = agent.decide(s.read(), s.f);
   if (oracle) {
     Scene cp = s;
-    cp.pub.personnel[0].frozen = false;
+    cp.pub.personnel[0].excluded = false;
     cp.ref.now -= 189 * ms;
     Agent exact(*oracle, s.f, 72, s.a.ratings);
     exact.remember({"A:near", Arc::Direct, "left pinned", cp.ref.now});
@@ -386,7 +386,7 @@ void audit(Match &m, const League &l, const Path &out) {
   }
   check(after.choice.partner != "A:near" && number(after, Family::Pass) &&
             !number(after, Family::Exchange),
-        "D5 frozen");
+        "D5 excluded");
   check(!Agent::switches(0, .03, 0, l.p) &&
             Agent::switches(0, .03001, 0, l.p) &&
             !Agent::switches(0, .05, .03, l.p) &&
@@ -1028,10 +1028,10 @@ static void defence_lab(Match &m, const League &l, const Path &out) {
 }
 static void special_lab(Match &m, const League &l, const Path &out) {
   CSV table(out / "specialists.csv",
-            "case,side,parameter,family,x,y,flight,takeoff,hit,shadow,value");
+            "case,side,parameter,family,x,y,flight,takeoff,value");
   auto row = [&](Id label, int side, double param, const Option &o) {
     table.row(label, side, param, int(o.family), o.target[0], o.target[1],
-              o.flight, o.takeoff, o.hit, o.shadow, o.score.value);
+              o.flight, o.takeoff, o.score.value);
   };
   for (int side : {-1, 1}) {
     Scene s(m, l);
@@ -1140,100 +1140,6 @@ static void special_lab(Match &m, const League &l, const Path &out) {
             "Keeper carry back");
   }
   row("outside", 0, 0, outside.choice);
-  Scene s(m, l);
-  defending(s);
-  s.f.role = s.a.role = "Archer";
-  s.a.body.position = {-5, 50, 5};
-  s.mem.ball->position = {25, 50, 1};
-  s.track("B:1", {25, 50, 0}, {}, .01);
-  s.track("B:2", {70, 70, 0});
-  s.track("B:3", {20, 50, 0});
-  s.track("B:4", {80, 50, 0});
-  s.track("B:5", {35, 50, 0});
-  s.pub.personnel.back().immune = true;
-  s.track("B:6", {40, 50, 0});
-  s.pub.personnel.back().frozen = true;
-  s.track("B:7", {50, 50, 0});
-  s.pub.personnel.back().role = "Keeper";
-  s.pub.budget[0] = {5, 5};
-  auto draw = s.pick();
-  find_action(draw, Family::Draw);
-  // Exercise the actual motor rather than assuming immediate readiness.
-  contact::Player archer{};
-  archer.a = s.a;
-  Motor motor;
-  Cycle cycle(23);
-  draw.choice = find_action(draw, Family::Draw, "B:1");
-  motor.accept(draw, archer, s.ref.now, l, cycle);
-  s.f.bow = motor.bow;
-  s.ref.now = s.f.bow.aimed - 1;
-  auto drawing = s.pick();
-  find_action(drawing, Family::Aim, "B:1");
-  for (auto &o : drawing.actions)
-    check(o.family != Family::ShootArrow, "premature arrow");
-  row("aim", 0, 0, find_action(drawing, Family::Aim, "B:1"));
-  s.ref.now = s.f.bow.aimed;
-  double scarce = 0;
-  for (int arrows : {1, 5}) {
-    s.pub.budget[0].arrows = arrows;
-    auto options = s.pick();
-    find_action(options, Family::Abort);
-    find_action(options, Family::HoldDraw);
-    auto &shot = find_action(options, Family::ShootArrow, "B:1");
-    auto &aim = find_action(options, Family::Aim, "B:2");
-    check(options.actions.size() == 4 && shot.owner == Rating::Disruption &&
-              aim.owner == Rating::Suppression,
-          "legal only");
-    if (arrows == 1)
-      scarce = shot.shadow;
-    else
-      check(scarce > shot.shadow, "arrow scarcity");
-    row("arrow", 0, arrows, shot);
-  }
-  auto menu = s.pick();
-  auto o = find_action(menu, Family::ShootArrow);
-  auto victim = s.a;
-  victim.id = "B:1";
-  victim.team = "B";
-  victim.role = "field";
-  Cycle rng(4);
-  auto shoot = [&]() {
-    return release_arrow(l, s.a, victim, s.ref, s.f.bow, o, s.pub, rng,
-                         s.f.snap_hold);
-  };
-  for (auto x : {19., 20., 80., 81.}) {
-    victim.body.position = {x, 50, 0};
-    check(!shoot(), "zone at release");
-  }
-  victim.body.position = {25, 50, 0};
-  auto &status = s.pub.personnel.front();
-  for (auto flag : {&status.immune, &status.frozen, &status.excluded}) {
-    *flag = true;
-    check(!shoot(), "late veto");
-    *flag = false;
-  }
-  s.f.snap_hold = true;
-  check(!shoot(), "snap hold");
-  s.f.snap_hold = false;
-  check(s.pub.budget[0].arrows == 5, "no launch");
-  s.ref.game = second;
-  auto late = s.pick();
-  check(find_action(late, Family::ShootArrow).shadow < o.shadow,
-        "period shadow");
-  row("last", 0, 1, find_action(late, Family::ShootArrow));
-  auto shot = shoot();
-  check(shot && s.pub.budget[0].arrows == 4, "release");
-  s.ref.now = shot->arrival;
-  victim.body.position = {18, 50, 0};
-  check(!land_arrow(l, *shot, s.ref, s.pub, victim, victim.id, 0),
-        "inert crossing");
-  victim.body.position = {25, 50, 0};
-  shot->aim = {25, 50, 1};
-  check(land_arrow(l, *shot, s.ref, s.pub, victim, victim.id, 0) &&
-            victim.body.thaw == 5 * second &&
-            victim.body.immune_until == 15 * second &&
-            s.pub.budget[0].points == 3,
-        "carrier freeze");
 }
 static void signal_test(Match &m, const League &l) {
   contact::Player u{};
@@ -1333,7 +1239,6 @@ static void signal_test(Match &m, const League &l) {
 #include "surface.hpp"
 namespace labs6 {
 void catch_lab(Match,const League &,const Path &);
-#include "arrows.hpp"
 void probes(Match m, const League &l, const Path &out) {
   // A perceived head can require arm withdrawal even when the
   // feet have already begun to avoid. A hidden neighbour cannot.
@@ -1378,7 +1283,6 @@ void probes(Match m, const League &l, const Path &out) {
   signal_test(m, l);
   lab_id = "D12";
   special_lab(m, l, out);
-  arrows_lab(m, l, out);
   pruning_bounds();
   tables(l, out);
   lab_id = "D1";

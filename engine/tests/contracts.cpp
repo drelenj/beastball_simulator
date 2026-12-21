@@ -38,7 +38,7 @@ static std::string replay(const char *file, bool reverse, bool hidden,
   if (reverse)
     std::reverse(m.roster.begin(), m.roster.end());
   Cycle c(17);
-  for (auto id : {"ball", "arrow:1", "official:1"})
+  for (auto id : {"ball", "official:1"})
     c.claim(id);
   bool rejected = false;
   try {
@@ -58,8 +58,7 @@ static std::string replay(const char *file, bool reverse, bool hidden,
          !clocks.may_revise(1, clocks.latest_lead));
   auto duration = second * 3;
   for (Tick t = 0; t < duration; t += ms) {
-    c.step(m, sample, policy,
-           t == second ? std::vector<Id>{"B:source"} : std::vector<Id>{});
+    c.step(m, sample, policy);
     verify(c.instant() == t + ms);
     verify(a.perceived.ball.known == (t >= clocks.sense));
     verify((a.body.position[0] > 0) == (t >= clocks.reaction));
@@ -76,18 +75,9 @@ static std::string replay(const char *file, bool reverse, bool hidden,
         append(h.angle);
         append(h.rate);
       }
-      append(b.thaw);
-      append(b.immune_until);
       append(player.perceived.ball.position[0]);
     }
   }
-  verify(c.witnesses.size() == 1 &&
-         c.witnesses.front().instant == second + ms &&
-         c.witnesses.front().section == "9.3");
-  verify(c.witnesses.front().keys.at("freeze_s") == m.rules["freeze_s"]);
-  verify(c.witnesses.front().state.at("thaw_us") ==
-         second + ms + second * m.rules["freeze_s"]);
-  verify(m.situation.rule_events.size() == 1);
   verify(a.perceived.ball.delivered ==
          a.perceived.ball.captured + clocks.sense);
   for (auto &e : c.events) {

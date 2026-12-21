@@ -3,7 +3,7 @@ lambda_v lambda_L lambda_t lambda_a = 2.170 1.370 0.631 3.438 # owner 17 Dec §1
 human_top human_tau human_brake human_side = 10.3 0.80 9.0 9.8 # §1.3 and lead 17 Dec
 human_react human_decision human_percept human_reflex = .17 .30 .10 .20 # §3.5
 earth_g gravity = 9.81 33.72 # §1.2 ruled rounded value
-top throw_ratio throw_max leap = 22.352 3 67.06 3 # §1.2 arrow_speed owned by section13
+top throw_ratio throw_max leap = 22.352 3 67.06 3 # §1.2
 tick_us = 1000 # §2.2
 foot_m min_ft max_ft = .3048 6 12 # international foot and §3.1
 drive brake lateral = 44.3 30.9 33.7 # §§3.2–3.3 rounded scaled anchors
@@ -99,14 +99,12 @@ fan_count aperture_cols aperture_rows = 12 5 3 # §4 engineering quadrature, ref
 refine_steps correction_steps = 2 3 # §4 engineering local and ballistic solver iterations
 horizon_steps = 3 # §4 engineering lookahead in decision intervals
 ep_near = 15 # §15 reporting only
-ep_carrier_us ep_near_us ep_far_us ep_keeper_us ep_archer_us = 150 30 10 30 25 # lead §15 medians
+ep_carrier_us ep_near_us ep_far_us ep_keeper_us = 150 30 10 30 # lead §15 medians
 arc_samples = 2 # CX6 §4 coarse stepped samples per target, release time and arc, expand until feasible
 # CX-6P numerical resolutions. Speed coordinates include both signs vertically.
 flight_grid_mps flight_grid_ms flight_grid_s = 2.5 50 7 # engineering, checked in interpolation.csv
 ball_body_e ball_body_mu = .35 .5 # CX-6C part 2 §4.2 padded uniform, lead defaults
 avoid_s = .30 # CX-6C part 3c §7.1 lead default steering horizon
-bow_draw_s bow_aim_s bow_limit_s bow_scale = 1 .8 4.5 .6 # CX-6B provisional KA-10 cycle, human seconds before lambda_t
-panel_divisor = 100 # Rule 9.3 percent to fraction
 palm_floor palm_loss = .01 .06 # IDEAL_SPEC_part3d §4 lead default, human metres before lambda_L
 flight_innovation = 22.457744484825323 # CX-6G engineering chi-square 6 DOF p=.999 for unlabelled changes of flight
 strike_floor strike_loss = .02 .10 # IDEAL_SPEC_part3d §4 lead, metres before lambda_L, Tackling and Blocking

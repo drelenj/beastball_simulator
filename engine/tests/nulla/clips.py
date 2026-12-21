@@ -51,7 +51,7 @@ def render(root):
                     ][int(row["pose"])]
                     carrier = row["holder"] or None
                     role = "field"
-                    if pid[0] == "A" and g in ("keeper", "archer"):
+                    if pid[0] == "A" and g == "keeper":
                         role = g.title()
                     actors[pid] = dict(
                         x=float(row["x"]),
@@ -65,7 +65,6 @@ def render(root):
                         facing=float(row["torso"]),
                         gaze=float(row["gaze"]),
                         role=role,
-                        frozen=False,
                         fatigue=0,
                         carrier=pid == carrier,
                         top=22.352 * 0.7,
@@ -112,7 +111,6 @@ def render(root):
                         scoreA=0,
                         scoreB=0,
                         carrier=carrier,
-                        arrows=[],
                         ball=pos,
                         players=actors,
                     )
@@ -123,11 +121,6 @@ def render(root):
             events = [
                 dict(t_ms=0, event="script", data=dict(action=label, player=who[0]))
             ]
-            if g == "archer" and label == "release":
-                for frame in trace:
-                    if frame["ball"][0] != trace[0]["ball"][0]:
-                        frame["arrows"] = [dict(zip("xyz", frame["ball"]), team="A")]
-                        frame["ball"] = trace[0]["ball"]
             data = dict(
                 teams=dict(A="Script A", B="Script B"),
                 source=dict(

@@ -357,7 +357,6 @@ for i, (uid, row, r) in enumerate(rows):
         match.rating(i, R.Deceleration) == row[30] / 100
         and row[30] == (row[29] + row[31] + 1) // 2
     )
-    assert match.rating(i, R.Archery) is None and match.rating(i, R.Suppression) is None
     body.append(
         [
             uid,
@@ -408,10 +407,3 @@ for i, (uid, row, r) in enumerate(rows):
 (out / "roster.txt").write_text(digest.hexdigest() + "\n")
 print("roster", digest.hexdigest())
 
-# Check the specialist adapter without changing the frozen L7 workbook.
-specialists = _cx.Match("engine/rules/section13.txt")
-loaded = list(import_v06(specialists,"audit/rosters/ratings-0.6-k10.xlsx"))
-abilities = {R.Archery,R.Suppression,R.Disruption,R.BowAccuracy}
-assert len(loaded)==712
-assert sum(abilities <= row.keys() for _,_,row in loaded)==65
-assert all(len(abilities & row.keys()) in (0,4) for _,_,row in loaded)

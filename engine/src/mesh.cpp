@@ -184,8 +184,6 @@ void Referee::step() {
         b.play.jobs[id] = job;
       if (!c.receiver.empty())
         b.play.receiver = c.receiver;
-      if (!c.archer.empty())
-        b.play.archer = c.archer;
       if (!c.formation.empty())
         b.play.formation = c.formation;
     }
@@ -198,7 +196,7 @@ Id designate(std::span<const Candidate> list, bool attack, Id snapper,
   Id winner;
   double high = -1;
   for (auto &c : list) {
-    if (!c.active || c.frozen || c.excluded)
+    if (!c.active || c.excluded)
       continue;
     if (attack && (!c.field || c.id == snapper || c.arrival >= remaining))
       continue;

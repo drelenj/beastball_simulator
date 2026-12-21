@@ -47,11 +47,7 @@ PYBIND11_MODULE(_cx, m) {
       .value("Hurdle", Rating::Hurdle)
       .value("StiffArm", Rating::StiffArm)
       .value("Truck", Rating::Truck)
-      .value("Goalkeeping", Rating::Goalkeeping)
-      .value("Archery", Rating::Archery)
-      .value("Disruption", Rating::Disruption)
-      .value("Suppression", Rating::Suppression)
-      .value("BowAccuracy", Rating::BowAccuracy);
+      .value("Goalkeeping", Rating::Goalkeeping);
   py::class_<Random>(m, "Random")
       .def(py::init([](py::object seed) {
         if (py::isinstance<py::str>(seed))
@@ -149,7 +145,6 @@ PYBIND11_MODULE(_cx, m) {
                       double y) { return zone(s.field, x, y); })
       .def("goal", [](const Match &s, double y, double z,
                       double r) { return goal(s.field, y, z, r); })
-      .def("freeze", [](const Match &s, Tick t) { return freeze(s.rules, t); })
       .def("landing",
            [](const Match &s, Vec point, double speed, double el, double az,
               double dt) {

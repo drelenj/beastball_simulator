@@ -173,10 +173,6 @@ void balance(Match m, const Path &out) {
   replan(t);
   check(t.d.reference == t.a.body.velocity, "explicit replan");
   Player p{athlete(m, "A")};
-  p.d.frozen = true;
-  p.a.body.velocity = {1, 0, 0};
-  advance_balance(l, p, 0);
-  check(p.d.falling, "frozen topple");
   for (int i = 0; i <= 1000; i++) {
     auto &b = p.a.body;
     b.dive_tilt = i / 1000.;

@@ -23,8 +23,7 @@ id,given,expected,status
 12-14,Off-ball contact outside the band; non-carrier hold,Minor,contact tested
 12-15,Delay of game,"Warning, then minor",pending
 12-16,Too many players,Minor,pending
-12-17,Illegal arrow,"Arrow spent and nullified, minor",pending
-12-18,"Off-ball trip or tackle, contact after the whistle, contact on an immune Keeper or in the thaw buffer",Major: 120 s exclusion; second major is DQ,verdict tested
+12-18,"Off-ball trip or tackle, contact after the whistle, contact on an immune Keeper",Major: 120 s exclusion; second major is DQ,verdict tested
 12-19,Illegal head contact (flagrant),"3-point award and the fouled team's ball at the spot (count 0, fresh Drive Clock); offender 120 s exclusion; his second is also a DQ",verdict tested
 12-20,Fourth minor by a player,60 s exclusion,pending
 12-21,Fifth minor by a player,DQ,pending

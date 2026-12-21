@@ -14,14 +14,14 @@ from layers import save, rows
 families = (
     "carry pass shot exchange hold protect reset duel run block release chase "
     "mark look signal contain help zone commit finish shed meet loose stay "
-    "guard draw aim hold_draw arrow abort none"
+    "guard none"
 ).split()
 ratings = (
     "Speed Acceleration Deceleration Agility Strength Balance Jump ThrowPower "
     "Stamina Durability Injury Vision Awareness Clarity Focus Reaction Instinct "
     "Anticipation Reflex Playmaking Defending ZoneCoverage InAirPursuit LiveBallPursuit "
     "Passing Finishing Evasion Takedown Tackling Blocking BallHandling ThrowAccuracy Touch "
-    "Catching Juke Spin Hurdle StiffArm Truck Goalkeeping Archery Disruption Suppression BowAccuracy"
+    "Catching Juke Spin Hurdle StiffArm Truck Goalkeeping"
 ).split()
 
 
@@ -162,7 +162,6 @@ def trace(root, out, version):
 
     per = []
     totals = Counter()
-    archers = Counter()
     family = lambda r: (
         families[int(r["intent"].split("/")[0])] if r["intent"] else "locked"
     )
@@ -191,11 +190,8 @@ def trace(root, out, version):
                         header = False
                     totals["decisions"] += 1
                     who = row["id"]
-                    bow = who.endswith(":12")
                     if version != "baseline" or int(row["ms"]) <= 1500:
                         print(",".join(row.values()), file=log)
-                    if bow:
-                        archers[who, family(row)] += 1
                     if int(who[-2:]) <= 10 and who != "A:01" and int(row["ms"]) <= 1500:
                         groups[row["seed"], who].append(row)
             for (seed, who), g in groups.items():
@@ -254,7 +250,7 @@ def trace(root, out, version):
                     )
                 )
     save(out, version + "_opening", per)
-    print(version, len(per), totals, archers)
+    print(version, len(per), totals)
     for side in "AB":
         group = [x for x in per if x["side"] == side]
         print(
@@ -264,103 +260,6 @@ def trace(root, out, version):
             sum(x["away"] for x in group),
             sum(x["ball_all"] for x in group),
         )
-
-
-def motion(root, out):
-    by = defaultdict(list)
-    reasons = Counter()
-    with (
-        gzip.open(out / "commands.csv.gz", "wt") as f,
-        (out / "bows.csv").open("w") as bows,
-    ):
-        print("seed,setup_ms,id,family,drawing,ready,limit", file=bows)
-        header = True
-        for i in range(10):
-            src = root / f"r{i}"
-            with gzip.open(src / "bow.gz", "rt") as f0:
-                for line in f0:
-                    bows.write(line)
-            with gzip.open(src / "step.gz", "rt") as inp:
-                for r in csv.DictReader(inp):
-                    if r["seed"] == "seed":
-                        continue
-                    if header:
-                        print(",".join(r), file=f)
-                        header = False
-                    print(",".join(r.values()), file=f)
-                    if (
-                        r["id"].startswith("B")
-                        and int(r["id"][-2:]) < 11
-                        and int(r["ms"]) <= 600
-                    ):
-                        by[r["seed"], r["id"]].append(r)
-    folder = defaultdict(list)
-    for file in sorted((out / "intent").glob("*.gz")):
-        for r in rows(file.parent, file.name.split(".")[0]):
-            if int(r["ms"]) <= 600:
-                folder[r["seed"], r["id"]].append(r)
-            if r["id"].endswith(":12"):
-                decision = unpack(r["intent"])
-                family = decision["family"] if decision else "no decision"
-                reason = (
-                    "offence"
-                    if r["id"] == "A:12"
-                    else (
-                        family
-                        if family not in ["aim", "hold_draw"]
-                        else (
-                            "drawing"
-                            if int(r["ms"]) < int(r["ready"])
-                            else (
-                                "aiming"
-                                if int(r["ms"]) < int(r["aimed"])
-                                else "re-aim/hold"
-                            )
-                        )
-                    )
-                )
-                reasons[r["id"], family, reason] += 1
-    save(
-        out,
-        "bow_choices",
-        [dict(id=k[0], choice=k[1], reason=k[2], n=n) for k, n in reasons.items()],
-    )
-    summary = []
-    for (seed, id), g in sorted(by.items()):
-        decisions = folder[seed, id]
-        modes = Counter(x["mode"] for x in g)
-        last = g[-1]
-        summary.append(
-            dict(
-                seed=seed,
-                id=id,
-                turn_ms=last["turn_ms"],
-                away=any(
-                    angle(float(x["torso"]), float(x["ball_dir"])) > math.pi / 2
-                    for x in g
-                ),
-                ball_all=all(int(x["ball_seen"]) for x in g),
-                carrier_all=(
-                    all(int(x["carrier_seen"]) for x in g if x["held"] == "1")
-                    if any(x["held"] == "1" for x in g)
-                    else ""
-                ),
-                samples=len(g),
-                ball_visible=sum(int(x["ball_seen"]) for x in g),
-                carrier_frames=sum(int(x["held"]) for x in g),
-                carrier_visible=sum(int(x["carrier_seen"]) for x in g),
-                mode=modes.most_common(1)[0][0],
-                path=last["path"],
-                intents="|".join(x["intent"] for x in decisions),
-            )
-        )
-    save(out, "defenders", summary)
-    print(len(summary), Counter(x["mode"] for x in summary))
-    for key in ("pressure", "grips", "delayed", "bow_events"):
-        data = [r for i in range(10) for r in rows(root / f"r{i}", key)]
-        if data:
-            save(out, key, data)
-    assert len(summary) == 420 * 11
 
 
 def prices(out, prefix):
@@ -451,10 +350,6 @@ if __name__ == "__main__":
     root, out = Path(root), Path(out)
     if cmd == "scan":
         scan(root, out)
+
     else:
         trace(root, out, cmd)
-        if cmd == "current":
-            motion(root, out)
-            diagnostics(out)
-        elif cmd == "baseline":
-            baseline_motion(root, out)

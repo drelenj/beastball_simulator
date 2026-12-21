@@ -37,7 +37,6 @@ def encode(folder, seed, points, participants=26, exercise="D10"):
                     scoreA=0,
                     scoreB=0,
                     carrier=row["carrier"] or None,
-                    arrows=[],
                     ball=[round(float(row["b" + k]), 4) for k in "xyz"],
                     players={},
                 )
@@ -70,7 +69,6 @@ def encode(folder, seed, points, participants=26, exercise="D10"):
             role=row["role"],
             facing=round(float(row["heading"]), 6),
             carrier=pid == row["carrier"],
-            frozen=bool(int(row["frozen"])),
             fatigue=0,
             pose=state or ("airborne" if int(row["jump"]) == 2 else pose),
             carry_pose=pose,

@@ -107,8 +107,6 @@ void moving(Match m, const Path &out, bool crowd, int repeat) {
       a.body.torso.angle = i % 2 ? std::numbers::pi : 0;
       reach(a.body, {.78, .02, 2.39});
     }
-    if (!crowd && i >= 26)
-      a.role = "Archer";
     m.roster.push_back(a);
   }
   m.ball.holder = m.roster[0].id;

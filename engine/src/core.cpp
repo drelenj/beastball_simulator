@@ -40,8 +40,7 @@ Match::Match(Rules r, Rules params)
     : standards(std::move(params)), rules(std::move(r)),
       field{rules["length"],          rules["width"],
             rules["goal_radius"],     rules["goal_depth"],
-            rules["zone_radius"],     rules["platform_height"],
-            rules["platform_setback"]},
+            rules["zone_radius"]},
       ball{{},
            {},
            {rules["mass"], rules["diameter"], standards["air_drag"],
@@ -106,10 +105,6 @@ bool goal(const Field &f, double y, double z, double radius) {
       1e-7; // Same numerical boundary tolerance as geometry.legal_goal.
   return z >= radius - eps &&
          std::hypot(y - f.width / 2, z) + radius <= f.goal_radius + eps;
-}
-std::array<Tick, 2> freeze(const Rules &r, Tick hit) {
-  Tick end = hit + std::llround(1000000 * r["freeze_s"]);
-  return {end, end + std::llround(1000000 * r["immunity_s"])};
 }
 // Isolated proof only. Midpoint integration to the first surface crossing.
 Vec landing(const Throw &t, const Material &m, double dt, double gravity) {

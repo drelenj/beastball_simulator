@@ -39,7 +39,7 @@ void trial(Match m, const League &l, CSV &out, CSV &details, CSV &arms,
   m.ball.holder = sender.id;
   prism::Core core(m, seed);
   core.ref.whistle("A", sender.id, "B:01", true);
-  prism::Plan play{"P1", "split", sender.id, "hold"};
+  prism::Plan play{"P1", "split", sender.id};
   if (route == 2)
     play.jobs[receiver.id].route[4 * second] = {15. + metres + limits.top * 2,
                                                 50, 0};

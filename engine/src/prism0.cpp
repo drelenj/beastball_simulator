@@ -136,7 +136,7 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
                  limits.shuffle, "shuffle");
     }
   }
-  if (planted < 0 || u.d.grounded || u.d.leg_pin || u.d.falling || u.d.frozen ||
+  if (planted < 0 || u.d.grounded || u.d.leg_pin || u.d.falling || 
       u.air()) {
     planted = -1;
     contact::locomote(l.law, u, limits, cmd);

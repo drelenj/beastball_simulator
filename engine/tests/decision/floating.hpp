@@ -42,7 +42,7 @@ struct GridTest {
   std::ifstream quotes;
   CSV counterfactual;
   bool pricing_only = std::getenv("CX_PRICES_ONLY") != nullptr;
-  // Freeze the release, elapsed warning and declared rendezvous together.
+  // Fix the release, elapsed warning and declared rendezvous together.
   // No menu or body geometry participates in the locked FH comparison.
   void replay(const League &l, Athlete a, const Path &path) {
     a.id = "A:02";
@@ -222,7 +222,7 @@ struct GridTest {
               dt = std::max(earliest,
                             dt + dot(sub(point, q.p), q.v) / dot(q.v, q.v));
           }
-          // Freeze the current interception inside its Reflex window.
+          // Fix the current interception inside its Reflex window.
           // Reacquire if that opportunity passed without contact.
           if (t + period > due || due - (t + period) >= clock.latest_lead) {
             due = m.updated - second + Tick(std::llround(dt * second));

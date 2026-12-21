@@ -3,7 +3,6 @@
 from _cx import Rating
 
 NAMES = {
-    "BowAccuracy": "archery_accuracy",
     "LiveBallPursuit": "live_ball_pursuit",
     "InAirPursuit": "in_air_ball_pursuit",
 }
@@ -62,14 +61,14 @@ def import_k10(match, teams):
 
 
 def import_v05(match, book):
-    return _workbook(match, book, False)
+    return _workbook(match, book)
 
 
 def import_v06(match, book):
-    return _workbook(match, book, True)
+    return _workbook(match, book)
 
 
-def _workbook(match, book, archer):
+def _workbook(match, book):
     """Workbook already provides SI. Do not re-round or derive any skills."""
     import openpyxl
 
@@ -79,7 +78,6 @@ def _workbook(match, book, archer):
         fields = next(rows)
         aliases = {
             "Jump": "Jumping",
-            "BowAccuracy": "Bow Accuracy" if archer else "Archery Accuracy",
             "InAirPursuit": "In Air Ball Pursuit",
             "StiffArm": "Stiff Arm",
         }
@@ -92,7 +90,7 @@ def _workbook(match, book, archer):
         names = {
             code: cols[aliases.get(name, name).replace(" ", "")]
             for name, code in Rating.__members__.items()
-            if name != "Injury" and (archer or name not in ("Archery", "Suppression"))
+            if name != "Injury"
         }
         for row in rows:
 

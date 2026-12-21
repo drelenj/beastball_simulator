@@ -11,15 +11,15 @@ struct IntentTrace {
     std::ostringstream s;
     s << int(o.family) << '/' << o.partner << '/' << o.score.value << '/'
       << int(o.owner) << '/' << o.perceived << '/' << o.target[0] << '/'
-      << o.target[1] << '/' << o.shadow;
+      << o.target[1];
     return s.str();
   }
-  static std::string alternatives(const Menu &m, bool bow) {
+  static std::string alternatives(const Menu &m) {
     std::vector<const Option *> v;
     for (auto &o : m.actions)
-      if (bow || &o != &m.actions[m.selected])
+      if (&o != &m.actions[m.selected])
         v.push_back(&o);
-    auto n = bow ? v.size() : std::min(v.size(), size_t(5));
+    auto n = std::min(v.size(), size_t(5));
     std::partial_sort(v.begin(), v.begin() + n, v.end(), [](auto *x, auto *y) {
       return x->perceived > y->perceived;
     });

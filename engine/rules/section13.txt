@@ -1,7 +1,7 @@
 # Beastball 1.1 section 13 in row order. SI except ms, minutes and percent as named.
 # Keys separated by spaces correspond to values in that order.
 length width = 100 100
-surface_players field_players keepers archers = 12 11 1 1
+surface_players field_players keepers = 12 11 1
 roster = 22
 periods period_s = 4 600
 first_ot_s = 300
@@ -21,12 +21,6 @@ receiver snap40_receiver = 5 10
 snap_hold = 5
 penalty_spot_change = 5
 toss_clearance toss_ready_s toss_deadline_s = 3 1.5 4
-platform_height platform_setback = 5 5
-arrow_speed = 125
-arrows = 5
-points_reg points_ot cost_carrier cost_offball = 5 3 2 1
-strike_low_pct strike_high_pct = 20 80
-freeze_s immunity_s buffer_s = 5 10 1
 carry_radius = 3
 diameter min_diameter max_diameter mass min_mass max_mass drag retained restitution roll = .215 .213 .217 .40 .39 .41 .0005 .44 .6 3
 middle_band deep_band close_points middle_points deep_points = 10 20 2 3 4

@@ -1,4 +1,4 @@
-"""Summarize action changes and swept arrows in full D10 shards."""
+"""Summarize action changes  in full D10 shards."""
 
 from collections import Counter
 from pathlib import Path
@@ -116,7 +116,7 @@ def paired(root, out):
 
 
 def batch(root, out, tag):
-    summary, log, arrows = [], [], []
+    summary, log = [], []
     groups = Counter()
     event_counts = Counter()
     old = rows(out.parent / "cx6k", "plays") if tag == "before" else rows(out, "plays")
@@ -126,11 +126,6 @@ def batch(root, out, tag):
         assert len(plays) == 42
         for x in plays:
             assert dict(x, sample="expanded") == old[int(x["seed"]) - 1], x
-        shots = rows(folder, "arrows")
-        assert sum(x["first"] != "dead" for x in shots) == sum(
-            int(p["arrows"]) for p in plays
-        )
-        arrows.extend(shots)
         choices = rows(folder, "persistence")
         for x in choices:
             prev, now = x["prior"], x["choice"]
@@ -171,25 +166,13 @@ def batch(root, out, tag):
             duration if k in ("changes", "pulled", "cadence") else 420 * 11
         )
     archive(out, tag + "_changes", log)
-    save(out, tag + "_arrows", arrows)
     save(
         out,
         tag + "_triggers",
         [dict(mask=k, n=v) for k, v in sorted(event_counts.items())],
     )
-    live = [x for x in arrows if x["first"] != "dead"]
-    contacts = [x for x in live if x["first"] == x["target"]]
-    return stats, dict(
-        build=tag,
-        released=len(arrows),
-        live=len(live),
-        target=len(contacts),
-        freezes=sum(int(x["freeze"]) for x in live),
-        p_mean=mean(float(x["p"]) for x in live),
-        median_aim_plane_miss=median(float(x["miss_xy"]) for x in live),
-        other_bodies=sum(":" in x["first"] and x["first"] != x["target"] for x in live),
-    )
 
+    return stats
 
 def outcomes(out):
     # The old and new play sets are paired by seed. Keep unequal durations
@@ -211,39 +194,10 @@ def outcomes(out):
                 )
             )
     save(out, "head_comparison", safety)
-    sweep = rows(out, "A1_arrow")
-    summary = []
-    for rating in sorted({x["accuracy"] for x in sweep}, key=float):
-        for code, route in enumerate(("stationary", "running", "cutting")):
-            group = [
-                x
-                for x in sweep
-                if x["accuracy"] == rating
-                and int(x["route"]) == code
-                and int(x["legal"])
-            ]
-            n, hits, panel, freeze = (
-                sum(int(x[k]) for x in group) for k in ("n", "hits", "panel", "freeze")
-            )
-            assert n == 2500 and freeze == panel
-            summary.append(
-                dict(
-                    accuracy=rating,
-                    route=route,
-                    n=n,
-                    hits=hits,
-                    strike=panel,
-                    freeze=freeze,
-                    hit_share=hits / n,
-                    freeze_share=freeze / n,
-                )
-            )
-    save(out, "strike_band", summary)
 
 
 if __name__ == "__main__":
     ref, live, out = map(Path, sys.argv[1:])
-    changes, arrows = zip(batch(ref, out, "before"), batch(live, out, "after"))
+    changes = [batch(ref, out, "before"), batch(live, out, "after")]
     save(out, "persistence", changes)
-    save(out, "arrow_summary", arrows)
     outcomes(out)

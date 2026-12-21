@@ -71,7 +71,6 @@ Law::Law(const Match &m) {
   credit = ticks(p["credit_s"]);
   rewind = ticks(p["rewind_s"]);
   sample = Tick(p["head_sample_ms"]) * ms;
-  buffer = ticks(m.rules["buffer_s"]);
   tackles = int(m.rules["tackles"]);
 }
 double Law::efficiency(const Athlete &a, Rating r) const {
@@ -209,7 +208,7 @@ Vec Player::axis() const {
   return facing;
 }
 double Player::traction(const Law &l) const {
-  if (air() || d.frozen || d.grounded)
+  if (air()  || d.grounded)
     return 0;
   return a.body.mass * l.g *
          (d.feet_set && (d.braced || d.move == Move::Truck) ? l.set : l.run);
@@ -224,8 +223,7 @@ Capture capture(const Law &l, const Player &p) {
   auto point = horizontal(add(b.position, offset));
   auto leg = b.parts[size_t(Part::LLeg)];
   double reach =
-      p.d.frozen ? 0
-                 : norm(sub(leg.from, leg.to)) *
+                 norm(sub(leg.from, leg.to)) *
                        (l.step_base +
                         l.step_balance * skill(p.a.ratings, Rating::Balance));
   // A motor step transports the support with the runner. External
@@ -265,13 +263,13 @@ void advance_balance(const Law &l, Player &p, Tick now) {
                         : sub(cp.point, horizontal(d.base));
       b.dive_axis = norm(dir) ? unit(dir) : direction(b.torso.angle, 0);
       b.diving = true;
-    } else if (!d.frozen && now >= d.next_step) {
+    } else if (now >= d.next_step) {
       d.step_target = cp.point;
       d.next_step = now + ticks(l.step_time);
     }
   }
   if (!d.falling) {
-    if (!d.frozen) {
+    {
       auto fraction = clamp(ms / double(std::max(ms, d.next_step - now)));
       d.base = add(d.base, scale(sub(d.step_target, d.base), fraction));
     }
@@ -312,7 +310,7 @@ std::optional<Site> landing_site(const Law &l, const Body &b) {
 }
 // The first grounding is a rule witness. After that a live, grounded
 // noncarrier must still complete the part-2 rise. Never reset its timer
-// on persistent floor contact or give a frozen athlete a step.
+// on persistent floor contact.
 void recover(Player &p, const Limits &k, Tick now) {
   auto &b = p.a.body;
   auto &d = p.d;
@@ -328,8 +326,6 @@ void recover(Player &p, const Limits &k, Tick now) {
       b.dive_axis = direction(b.torso.angle, 0);
     b.rise_remaining = k.rise;
   }
-  if (now < b.thaw)
-    return;
   move(b, k, {});
   if (b.prone)
     return;
@@ -373,7 +369,7 @@ Vec correction(Vec dv, Vec velocity, const Heading &heading, const Limits &k) {
 // together so lowering never lengthens the reach of a throw or a wrap.
 void lower(const Law &l, Player &p, bool request) {
   auto &b = p.a.body;
-  if (p.air() || b.prone || b.diving || p.d.frozen || p.d.grounded ||
+  if (p.air() || b.prone || b.diving || p.d.grounded ||
       p.d.falling)
     return;
   auto &drop = p.d.crouch;
@@ -412,7 +408,7 @@ void lower(const Law &l, Player &p, bool request) {
 void locomote(const Law &l, Player &p, Limits k, Command c) {
   auto &b = p.a.body;
   auto &d = p.d;
-  if (d.frozen || d.grounded)
+  if (d.grounded)
     return;
   if (d.falling) {
     b.position = add(b.position, scale(horizontal(b.velocity), l.dt));
@@ -568,7 +564,7 @@ Effort push(const Law &l, const Player &p, Act act) {
 bool begin_move(const Law &l, Player &p, Move move, int side) {
   auto &b = p.a.body;
   auto &d = p.d;
-  if (d.remaining || d.frozen || d.falling || d.grounded || p.air() ||
+  if (d.remaining  || d.falling || d.grounded || p.air() ||
       move == Move::None || b.pose == Pose::Empty)
     return false;
   if ((move == Move::Juke || move == Move::Spin) && b.pose != Pose::Exposed &&
@@ -602,7 +598,7 @@ bool begin_move(const Law &l, Player &p, Move move, int side) {
 void advance_move(const Law &l, Player &p, const Limits &k) {
   auto &d = p.d;
   auto &b = p.a.body;
-  if (!d.remaining || d.frozen || d.grounded)
+  if (!d.remaining  || d.grounded)
     return;
   Tick step = std::min(ms, d.remaining), elapsed = d.duration - d.remaining;
   double dt = double(step) / second;

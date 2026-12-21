@@ -32,7 +32,7 @@ def report(directory, label):
                len(close), sum(x["outcome"] == "goal" for x in close),
                sum(x["keeper_contact"] != "none" and x["outcome"] != "goal" for x in close),
                int(p["passes"]), sum(x["seed"] == key for x in carries), int(p["end"]=="tackle"),
-               int(p["arrows"]), len([x for x in heads if x["seed"] == key]),
+               len([x for x in heads if x["seed"] == key]),
                *(sum(x["seed"] == key and x["teammates"] == k for x in incidents)
                  for k in ("1","0")),
                sum(int(x["flagrant"]) for x in incidents if x["seed"] == key))
@@ -41,7 +41,7 @@ def report(directory, label):
 if __name__ == "__main__":
     _, base, solid, live = sys.argv
     cols = ("sample seed line snap40 call ms end shots shot_goals saves passes carry_spells "
-            "tackles arrows raw_head teammate_incidents opponent_incidents flagrant_incidents")
+            "tackles raw_head teammate_incidents opponent_incidents flagrant_incidents")
     rows = []
     for directory, label in zip(map(Path, (base, solid, live)), ("before","bodies","combined")):
         data = list(report(directory, label))

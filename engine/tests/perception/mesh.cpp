@@ -31,7 +31,7 @@ void clocks(const Match &m, const Path &out) {
   fresh();
   ref.send("A", Message::Play, {"attack"});
   ref.send("B", Message::Play, {"cover"});
-  ref.send("A", Message::Adjustment, {"swap", {}, {}, "deep"});
+  ref.send("A", Message::Adjustment, {"swap", "deep"});
   for (int i = 0; i < 5; i++)
     check(ref.send("A", Message::Preload, {std::to_string(i)}) == (i < 4),
           "preload capacity");
@@ -44,9 +44,9 @@ void clocks(const Match &m, const Path &out) {
             ref.coaches.at("B").play.name == "cover",
         "call");
   wait(1499);
-  check(ref.coaches.at("A").play.archer.empty(), "early adjustment");
+  check(ref.coaches.at("A").play.formation.empty(), "early adjustment");
   wait(1);
-  check(ref.coaches.at("A").play.archer == "deep", "adjustment");
+  check(ref.coaches.at("A").play.formation == "deep", "adjustment");
   for (size_t i = 0; i < 4; i++) {
     wait(1999);
     check(ref.coaches.at("A").alternatives.size() == i, "early preload");
@@ -111,13 +111,12 @@ void clocks(const Match &m, const Path &out) {
                w.state.at("game_us"), w.state.at("drive_us"),
                w.state.at("snap_us"), w.state.at("radio"), w.state.at("hurry"));
   }
-  Candidate list[] = {{"S", true, true, false, false, 1, 1, 0},
-                      {"K", false, true, false, false, 1, .4, 0},
-                      {"E", true, true, false, true, 1, 1, 0},
-                      {"F", true, true, true, false, 1, 1, 0},
-                      {"B", true, false, false, false, 1, 1, 0},
-                      {"L", true, true, false, false, 1, .1, second},
-                      {"R", true, true, false, false, .8, .9, 0}};
+  Candidate list[] = {{"S", true, true, false, 1, 1, 0},
+                      {"K", false, true, false, 1, .4, 0},
+                      {"E", true, true, true, 1, 1, 0},
+                      {"B", true, false, false, 1, 1, 0},
+                      {"L", true, true, false, 1, .1, second},
+                      {"R", true, true, false, .8, .9, 0}};
   check(designate(list, true, "S", second) == "R" &&
             designate(list, false, "", 0) == "S",
         "availability");
@@ -132,7 +131,7 @@ void boundary(Match m, Match other, const Path &out) {
   Core one(m, 40), two(other, 40);
   for (auto *core : {&one, &two}) {
     core->ref.whistle("A", a.id, "B:1", true);
-    Plan plan{"test", "spread", a.id, "hold"};
+    Plan plan{"test", "spread", a.id};
     plan.jobs["A:2"].route[4 * second] = {18, 5, 0};
     core->ref.send("A", Message::Play, plan);
     Plan private_plan{core == &one ? "secret" : "different"};
@@ -216,11 +215,6 @@ void cost(Match m, const Path &out, bool stages = false) {
     auto a = athlete(m, std::string(i % 2 ? "B:" : "A:") + std::to_string(i));
     a.body.position = {double(5 + 15 * (i % 7)), double(5 + 25 * (i / 7)), 0};
     a.body.gaze.angle = (i % 7 > 3 ? std::numbers::pi : 0.);
-    if (i >= 26) {
-      a.role = "Archer";
-      a.body.position = {i == 26 ? -5. : 105., 50., 5.};
-      a.body.gaze.angle = i == 26 ? 0. : std::numbers::pi;
-    }
     m.roster.push_back(a);
   }
   m.ball.position = {51, 48, 2};
@@ -281,8 +275,7 @@ void mesh(Match m, const Path &out) {
   m.roster[1].body.position = {5, 0, 0};
   m.roster[1].body.gaze.angle = std::numbers::pi;
   m.roster[1].role = "Keeper";
-  m.roster[2].role = "Archer";
-  m.roster[2].body.position = {-5, 50, 5};
+  m.roster[2].body.position = {2, 31, 0};
   m.roster[3].body.position = {5, 5, 0};
   m.roster[4].body.position = {-55, 0, 0};
   m.ball.position = {10, 3, 2};

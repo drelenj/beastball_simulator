@@ -113,19 +113,6 @@ inline void optima(Match &m, const League &l, const Path &out) {
     verify("evasion_" + std::to_string(int(move)), q.a.body.velocity[0],
            k.top * share);
   }
-  contact::Player archer{a};
-  Motor bow;
-  Menu draw;
-  draw.choice.family = Family::Draw;
-  draw.choice.partner = "B:lab";
-  draw.actions.push_back(draw.choice);
-  bow.accept(draw, archer, 0, l, c);
-  auto fastest = [&](const char *key) {
-    return std::llround(second * l.c.time_scale * l.p[key] *
-                        (1 + l.p["bow_scale"] * (l.c.centre - 1)));
-  };
-  verify("draw", bow.bow.ready, fastest("bow_draw_s"));
-  verify("aim", bow.bow.aimed, bow.bow.ready + fastest("bow_aim_s"));
   auto game = m;
   game.roster = {a, athlete(m, "B")};
   game.roster.back().body.position = add(a.body.position, {1, 0, 0});

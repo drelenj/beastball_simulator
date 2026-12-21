@@ -477,20 +477,16 @@ void legality_lab(Match m, const Path &out) {
   Law l(m);
   Player a{athlete(m, "A")}, b{athlete(m, "B")};
   b.refresh(l);
-  CSV rows(out / "legality.csv", "part,site,carrier,frozen,thaw,verdict");
+  CSV rows(out / "legality.csv", "part,site,carrier,verdict");
   for (auto &s : b.rig)
     for (bool carrier : {true, false})
-      for (int state = 0; state < 3; state++) {
-        b.d.frozen = state == 1;
-        b.d.thawing = state == 2;
+      {
         auto f = legality(a, b, s.site, carrier);
-        auto expected = state == 2                ? Finding::Major
-                        : state == 1              ? Finding::Obstacle
-                        : s.high()                ? Finding::NoCall
+        auto expected = s.high()                ? Finding::NoCall
                         : carrier || band(s.site) ? Finding::Legal
                                                   : Finding::Minor;
         check(f == expected, "contact bands");
-        rows.row(int(s.part), int(s.site), carrier, b.d.frozen, b.d.thawing,
+        rows.row(int(s.part), int(s.site), carrier, 
                  int(f));
       }
   a.intent.takedown = true;
@@ -510,20 +506,19 @@ void legality_lab(Match m, const Path &out) {
       check(has(ar, act == Act::Wrap ? "non-carrier grip" : "holding in block"),
             "minor witness");
   }
-  for (int state : {0, 1, 2, 3}) {
+  for (int state : {2, 3}) {
     auto s = setup(m);
     s.ball.holder.clear();
     s.ball.position = {5, 0, 1};
     Arena ar(s);
     ar.players[0].intent.act = Act::Block;
-    ar.players[1].a.body.thaw = state < 2 ? ms : 0;
     ar.players[1].d.protected_keeper = state == 2;
     ar.live = state != 3;
     ar.step(state == 1 ? ms : 0);
     check(!ar.pair(0, 1).block.engaged, "protected player");
     check(!ar.events.empty() &&
               ar.events.front().verdict ==
-                  (state == 0 ? Finding::Obstacle : Finding::Major),
+                  (Finding::Major),
           "protected verdict");
   }
 }

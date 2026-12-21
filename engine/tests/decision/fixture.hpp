@@ -18,7 +18,7 @@ inline bool equal(const Option &a, const Option &b) {
          a.foul_cost == b.foul_cost && a.fall_cost == b.fall_cost &&
          a.set_delay == b.set_delay && a.collision_cost == b.collision_cost &&
          a.drag == b.drag && a.height == b.height && a.takeoff == b.takeoff &&
-         a.hit == b.hit && a.shadow == b.shadow && a.jump == b.jump &&
+         a.jump == b.jump &&
          a.dive == b.dive && a.drive == b.drive && a.contest == b.contest &&
          a.hands == b.hands && a.same_plan(b) && a.target == b.target &&
          a.play == b.play && a.meaning == b.meaning && a.planned == b.planned &&
@@ -78,8 +78,6 @@ struct MenuWitness {
     if (o.family > Family::Signal) {
       real(o.height);
       real(o.takeoff);
-      real(o.hit);
-      real(o.shadow);
       put(o.drag);
       put(o.jump);
       put(o.dive);

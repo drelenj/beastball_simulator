@@ -332,260 +332,6 @@ void Search::keeper() {
   if (t && v.team != v.clocks.offence)
     defend_signals(t);
 }
-bool eligible_arrow(const Field &field, const PlayerStatus &s,
-                    const Id &offence, Vec x) {
-  return s.team == offence && s.role != "Keeper" && s.role != "KPR" &&
-         s.role != "ARC" && s.role != "Archer" && s.on_field && !s.excluded &&
-         !s.frozen && !s.immune &&
-         distance(x, {0, field.width / 2, 0}) > field.zone_radius &&
-         distance(x, {field.length, field.width / 2, 0}) > field.zone_radius;
-}
-static const PlayerStatus *status_of(const PublicState &pub, const Id &target) {
-  for (auto &s : pub.personnel)
-    if (s.id == target)
-      return &s;
-  return nullptr;
-}
-static double bow_error(const League &l, const Athlete &a, const Bow &b,
-                        Tick now, double distance) {
-  double hold =
-      b.drawing && now > b.ready
-          ? fraction(double(now - b.ready) / double(b.limit - b.ready))
-          : 0;
-  return distance * deg *
-         (l.c.aim_deg +
-          l.c.accuracy_deg * (1 - skill(a.ratings, Rating::BowAccuracy))) *
-         (1 + hold + 1 - a.body.reserve);
-}
-static Tick bow_time(const League &l, const Athlete &a, const char *stage,
-                     Rating rating, int direction = 1) {
-  return std::llround(second * l.c.time_scale * l.p[stage] *
-                      (1 + direction * l.p["bow_scale"] *
-                               (l.c.centre - skill(a.ratings, rating))));
-}
-void Search::archer() {
-  auto now = v.clocks.now;
-  auto &b = self.bow;
-  auto budget = v.public_state.budget[v.team == "A" ? 0 : 1];
-  bool live =
-      v.clocks.phase == prism::Phase::Live && v.clocks.offence != v.team;
-  option(b.drawing ? Family::Abort : Family::Stay, here)
-      .score.add(Result::Progress, 1, 0);
-  // Draw without committing a target. Only the live branch can release.
-  if (v.clocks.phase == prism::Phase::Scrimmage && v.clocks.offence != v.team &&
-      budget.arrows) {
-    if (!b.drawing || now < b.limit) {
-      auto saved =
-          b.drawing
-              ? std::min(secs(b.limit - now),
-                         secs(bow_time(l, a, "bow_draw_s", Rating::Strength)))
-              : secs(bow_time(l, a, "bow_draw_s", Rating::Strength));
-      option(b.drawing ? Family::HoldDraw : Family::Draw, here)
-          .score.add(Result::Progress, 1, l.baseline * saved / l.c.drive_s);
-    }
-    return;
-  }
-  if (!live || !budget.arrows || (b.drawing && now >= b.limit))
-    return;
-  if (b.drawing)
-    option(Family::HoldDraw, here)
-        .score.add(Result::Progress, 1,
-                   l.baseline * secs(b.limit - now) / l.c.drive_s);
-  auto *t = carrier();
-  double speed = l.r["arrow_speed"], duration = l.r["freeze_s"];
-  double draw = secs(bow_time(l, a, "bow_draw_s", Rating::Strength)),
-         aim = secs(bow_time(l, a, "bow_aim_s", Rating::BowAccuracy));
-  double cycle = draw + aim;
-  double per = l.r["period_s"], ratio = p["panel_divisor"];
-  for (auto &d : people)
-    if (!d.own && d.active) {
-      auto *s = status_of(v.public_state, d.id);
-      if (!s || !eligible_arrow(l.pitch, *s, v.clocks.offence, d.run.pos))
-        continue;
-      bool primary = &d == t;
-      auto cost = l.r[primary ? "cost_carrier" : "cost_offball"];
-      bool release = b.drawing && b.target == d.id && now >= b.aimed &&
-                     now >= b.ready && !self.snap_hold;
-      double wait =
-          b.drawing && b.target == d.id
-              ? secs(std::max<Tick>(0, std::max(b.ready, b.aimed) - now))
-          : release    ? 0
-          : !b.drawing ? cycle
-                       : secs(std::max<Tick>(0, b.ready - now)) + aim;
-      auto x = d.run.pos;
-      x[2] += d.build[0] * (l.r["strike_high_pct"] + l.r["strike_low_pct"]) /
-              (2 * ratio);
-      auto aimpoint = x;
-      for (int i = 0; i < l.c.correction_steps; i++)
-        aimpoint = add(
-            x, scale(d.run.velocity, wait + norm(sub(aimpoint, here)) / speed));
-      double range = norm(sub(aimpoint, here)), flight = range / speed;
-      double sd = bow_error(l, a, b, now, range);
-      double drift =
-          quadrature(d.variance, (wait + flight) * d.run.uncertainty);
-      double half = d.build[0] *
-                    (l.r["strike_high_pct"] - l.r["strike_low_pct"]) /
-                    (2 * ratio);
-      double hit =
-          (2 * probability(d.build[0] * p["shoulder_width"] / 2,
-                           quadrature(sd, drift)) -
-           1) *
-          (2 * probability(half, quadrature(sd, d.build[0] * l.c.reach_error)) -
-           1);
-      double value = -against(d.run.pos);
-      double involvement =
-          primary ? 1
-                  : duration / (duration + distance(d.run.pos, ball) /
-                                               std::max(d.run.top, l.c.drive));
-      double gain = primary ? value + ep(d.run.pos) : value * involvement;
-      double opportunities = std::max(0., clock - flight) / cycle;
-      double period = std::max(0., secs(v.clocks.game) - flight) / per;
-      double shadow =
-          l.baseline * (opportunities / (1 + opportunities) / budget.arrows +
-                        hit * cost * period / std::max(1, budget.points));
-      auto &o = option(!b.drawing ? Family::Draw
-                       : release  ? Family::ShootArrow
-                                  : Family::Aim,
-                       aimpoint, d.id);
-      o.flight = flight;
-      o.hit = hit;
-      o.controlled = primary;
-      o.shadow = shadow;
-      o.score.add(Result::Progress, 1,
-                  (budget.points >= cost ? hit * gain : 0) - shadow);
-    }
-}
-std::optional<Arrow> release_arrow(const League &l, const Athlete &a,
-                                   const Athlete &victim,
-                                   const prism::Officials &ref, const Bow &b,
-                                   const Option &o, PublicState &pub,
-                                   Cycle &rng, bool hold) {
-  int side = a.team == "A" ? 0 : 1;
-  auto &budget = pub.budget[side];
-  auto *s = status_of(pub, victim.id);
-  if (o.family != Family::ShootArrow || o.partner != victim.id ||
-      a.role != "Archer" || victim.team == a.team || !s ||
-      !eligible_arrow(l.pitch, *s, ref.offence, victim.body.position) ||
-      !b.drawing || b.target != victim.id ||
-      ref.now < std::max(b.ready, b.aimed) || ref.now >= b.limit || hold ||
-      ref.phase != prism::Phase::Live || budget.arrows <= 0)
-    return {};
-  --budget.arrows;
-  return fly_arrow(l, a, b, o, ref.now, rng);
-}
-Arrow fly_arrow(const League &l, const Athlete &a, const Bow &b,
-                const Option &o, Tick now, Cycle &rng) {
-  Vec aim = o.target;
-  auto ray = axis(sub(aim, a.body.position));
-  auto &r = rng.stream("decision.bow", a.id);
-  double range = norm(sub(aim, a.body.position)),
-         sd = bow_error(l, a, b, now, range);
-  aim = add(aim, scale(Vec{-ray[1], ray[0], 0}, sd * normal(r)));
-  aim[2] += sd * normal(r);
-  return Arrow{a.id,
-               a.team,
-               o.partner,
-               aim,
-               now + Tick(std::llround(second * range / l.r["arrow_speed"])),
-               a.team == "A" ? 0 : 1,
-               a.body.position,
-               o.target,
-               now,
-               o.hit};
-}
-Strike sweep_arrow(const League &l, const Arrow &a, Tick now,
-                   std::span<const contact::Player> people) {
-  if (now <= a.released)
-    return {};
-  auto speed = l.r["arrow_speed"];
-  auto velocity = scale(unit(sub(a.aim, a.origin)), speed);
-  auto end = add(a.origin, scale(velocity, secs(now - a.released)));
-  auto step = std::min(l.law.dt, secs(now - a.released));
-  auto first = step;
-  Id hit;
-  // Clip the relative-motion chord first to body height, then to
-  // the horizontal disk. Stable roster order breaks exact ties.
-  for (auto &p : people) {
-    if (p.a.role == "Archer")
-      continue;
-    auto &b = p.a.body;
-    auto d = sub(end, b.position), v = sub(velocity, b.velocity);
-    double radius = b.height * l.p["shoulder_width"] / 2;
-    if (std::abs(d[0]) > radius + step * std::abs(v[0]) ||
-        std::abs(d[1]) > radius + step * std::abs(v[1]))
-      continue;
-    double lo = -step, hi = 0;
-    if (v[2]) {
-      double x = -d[2] / v[2], y = (b.height - d[2]) / v[2];
-      lo = std::max(lo, std::min(x, y));
-      hi = std::min(hi, std::max(x, y));
-    } else if (d[2] < 0 || d[2] > b.height)
-      continue;
-    if (hi < lo)
-      continue;
-    auto flat = horizontal(v);
-    double A = dot(flat, flat), B = dot(flat, d),
-           C = dot(horizontal(d), d) - radius * radius;
-    if (A) {
-      auto disc = B * B - A * C;
-      if (disc < 0)
-        continue;
-      double root = std::sqrt(disc);
-      lo = std::max(lo, (-B - root) / A);
-      hi = std::min(hi, (-B + root) / A);
-    } else if (C > 0)
-      continue;
-    if (lo <= hi && lo < first) {
-      first = lo;
-      hit = p.a.id;
-    }
-  }
-  if (!hit.empty())
-    return {add(end, scale(velocity, first)), hit, true, first};
-  if (end[2] <= 0)
-    return {end, "ground", true};
-  if (end[1] < 0 || end[1] > l.pitch.width ||
-      (velocity[0] > 0 ? end[0] > l.pitch.length : end[0] < 0))
-    return {end, "out", true};
-  return {};
-}
-bool land_arrow(const League &l, const Arrow &arrow,
-                const prism::Officials &ref, PublicState &pub, Athlete &victim,
-                const Id &holder, Tick now) {
-  if (ref.now < arrow.arrival || victim.id != arrow.target)
-    return false;
-  if (distance(arrow.aim, victim.body.position) >
-      victim.body.height * l.p["shoulder_width"] / 2)
-    return false;
-  return register_strike(l, arrow, {arrow.aim, victim.id, true}, ref, pub,
-                         victim, holder, now);
-}
-bool register_strike(const League &l, const Arrow &arrow, const Strike &hit,
-                     const prism::Officials &ref, PublicState &pub,
-                     Athlete &victim, const Id &holder, Tick now) {
-  if (!hit.done || hit.first != arrow.target || hit.first != victim.id)
-    return false;
-  auto &budget = pub.budget[arrow.side];
-  auto &b = victim.body;
-  if (ref.phase != prism::Phase::Live) {
-    ++budget.arrows;
-    return false;
-  }
-  auto *s = status_of(pub, victim.id);
-  int cost = int(l.r[victim.id == holder ? "cost_carrier" : "cost_offball"]);
-  auto position = add(b.position, scale(b.velocity, hit.substep));
-  auto dz = (hit.point[2] - position[2]) * l.p["panel_divisor"] / b.height;
-  if (!s || !eligible_arrow(l.pitch, *s, ref.offence, position) ||
-      now < b.immune_until || budget.points < cost ||
-      dz < l.r["strike_low_pct"] || dz > l.r["strike_high_pct"])
-    return false;
-  budget.points -= cost;
-  auto times = freeze(l.r, now);
-  b.thaw = times[0];
-  b.immune_until = times[1];
-  b.velocity = {};
-  return true;
-}
 void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
@@ -770,8 +516,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
                          action.family == Family::Block ||
                          action.family == Family::Shed;
     if (strike_action || action.family == Family::Chase ||
-        action.family == Family::Mark || action.family == Family::Commit ||
-        action.family == Family::Draw || action.family == Family::Aim) {
+        action.family == Family::Mark || action.family == Family::Commit) {
       if (action.family == Family::Finish && now < engage &&
           !limits.may_revise(now, engage))
         continue;
@@ -779,25 +524,6 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       Vec aim_at =
           add(track.position,
               scale(track.velocity, lead + secs(v.clocks.now - track.updated)));
-      if (action.family == Family::Draw || action.family == Family::Aim) {
-        // The archer can update a drawn aim, never the target or release
-        // command, between decisions. All offsets use delivered build.
-        auto plane = track.position;
-        plane[2] += v.others.at(id).build[0] *
-                    (l.r["strike_high_pct"] + l.r["strike_low_pct"]) /
-                    (2 * l.p["panel_divisor"]);
-        auto wait = secs(std::max<Tick>(0, bow.aimed - now) +
-                         std::max<Tick>(0, v.clocks.now - track.updated));
-        auto predicted = plane;
-        for (int i = 0; i < l.c.correction_steps; i++)
-          predicted =
-              add(plane, scale(track.velocity,
-                               wait + norm(sub(predicted, body.position)) /
-                                          l.r["arrow_speed"]));
-        action.target = predicted;
-        command.gaze = bearing(sub(predicted, body.position));
-        continue;
-      }
       if (action.hand == contact::Act::Strip ||
           action.hand == contact::Act::Punch) {
         if (v.memory.ball)
@@ -959,7 +685,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   last_sample = m.captured;
   auto timing = l.c.clocks(v.self.ratings);
   // Once an interception has passed, its reflex deadline cannot
-  // freeze the arms until the next policy tick. Track a later contact
+  // hold the arms until the next policy tick. Track a later contact
   // on the same ball. A fresh command still needs the full lead.
   if (now <= meeting && !timing.may_revise(now, meeting))
     return;
@@ -1260,21 +986,5 @@ Attempt Motor::attempt(const Body &b) const {
                                      : direction(b.torso.angle, 0),
           {},
           true};
-}
-void motor_bow(Bow &b, const League &l, const Athlete &a, const Option &o,
-               Tick now) {
-  if (o.family == Family::Draw) {
-    b.drawing = true;
-    b.ready = now + bow_time(l, a, "bow_draw_s", Rating::Strength);
-    b.limit = b.ready + bow_time(l, a, "bow_limit_s", Rating::Strength, -1);
-  }
-  if (o.family == Family::Draw || o.family == Family::Aim) {
-    if (b.target != o.partner || o.family == Family::Draw)
-      b.aimed = std::max(now, b.ready) +
-                bow_time(l, a, "bow_aim_s", Rating::BowAccuracy);
-    b.target = o.partner;
-  }
-  if (o.family == Family::Abort || o.family == Family::ShootArrow)
-    b = {};
 }
 } // namespace cx::decision

@@ -107,11 +107,10 @@ struct Suite {
   void hplace(Body &b, Palms &p, Vec x) {
     Handling{l.p}.place(b, p, x, true, l.law.dt, l.c.palm_speed);
   }
-  void bow();
 };
 #include "catalog.hpp"
 #include "inflight.hpp"
-// Frozen-bank re-aims use the same in-air launch solver.
+// Fixed-bank re-aims use the same in-air launch solver.
 #include "first.hpp"
 #include "impacts.hpp"
 #include "solve.hpp"
@@ -152,5 +151,4 @@ int main(int argc, char **argv) {
   suite.hands();
   suite.throws();
   suite.duels();
-  suite.bow();
 }
