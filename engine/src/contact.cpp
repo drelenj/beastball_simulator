@@ -12,6 +12,9 @@ Vec horizontal(Vec v) {
 } // namespace
 Law::Law(const Match &m) {
   auto &p = m.standards;
+  jar_share = p["jar_share"];
+  low_shoulder = p["low_shoulder"];
+  low_stride = p["low_stride"];
   head_fraction = p["head"];
   top = p["top"];
   hand_floor = p["hand_noise_base"];
@@ -365,6 +368,47 @@ Vec correction(Vec dv, Vec velocity, const Heading &heading, const Limits &k) {
   return scale(add(scale(f, x), scale(side, y)), 1 / std::max(1., demand));
 }
 } // namespace
+// Shorten the vertical projection of the leg. The existing joint offset
+// splits it into two rigid links. Translate the shoulder and hand workspace
+// together so lowering never lengthens the reach of a throw or a wrap.
+void lower(const Law &l, Player &p, bool request) {
+  auto &b = p.a.body;
+  if (p.air() || b.prone || b.diving || p.d.frozen || p.d.grounded ||
+      p.d.falling)
+    return;
+  auto &drop = p.d.crouch;
+  double depth =
+      b.parts[size_t(Part::LArm)].from[2] + drop - l.low_shoulder * b.height;
+  double step = std::max(0., depth) * l.dt / l.step_time;
+  double shift = std::clamp((request ? depth : 0) - drop, -step, step);
+  if (!shift)
+    return;
+  drop += shift;
+  for (auto part : {Part::Head, Part::Torso, Part::LArm, Part::RArm,
+                    Part::LHand, Part::RHand}) {
+    auto &s = b.parts[size_t(part)];
+    s.from[2] -= shift;
+    s.to[2] -= shift;
+  }
+  for (auto part : {Part::LLeg, Part::RLeg}) {
+    auto &leg = b.parts[size_t(part)];
+    leg.from[2] -= shift;
+    double span = leg.from[2], length = span + drop;
+    double thigh = l.knee * length, shin = length - thigh;
+    double at = (span * span + thigh * thigh - shin * shin) / (2 * span);
+    leg.elbow = drop ? Vec{std::sqrt(std::max(0., thigh * thigh - at * at)), 0,
+                           span * l.knee - at}
+                     : Vec{};
+  }
+  b.eye_height -= shift;
+  b.standing_reach -= shift;
+  for (auto &height : b.hand_height)
+    height -= shift;
+  double dz = 0;
+  for (auto &piece : b.parts)
+    dz += piece.mass * (piece.from[2] + piece.to[2]) / 2;
+  b.com_height = b.centre_of_mass[2] = dz / b.mass;
+}
 void locomote(const Law &l, Player &p, Limits k, Command c) {
   auto &b = p.a.body;
   auto &d = p.d;
@@ -374,6 +418,8 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
     b.position = add(b.position, scale(horizontal(b.velocity), l.dt));
     return;
   }
+  if (d.crouch > 0)
+    k.top *= l.low_stride;
   if (d.leg_pin) {
     c.jump = false;
     k.top *= l.pin;

@@ -50,6 +50,25 @@ double grip(const Law &l, const Player &p, double q, bool two) {
   return l.hold * p.a.body.mass * skill(p.a.ratings, Rating::Strength) *
          (two ? 1 : l.one) * q * l.efficiency(p.a, Rating::Tackling);
 }
+// Only the striking segment and the held assembly exchange momentum
+// here. Project the resulting change away from the nearest trunk point.
+double jar_load(const Law &l, const Player &carrier, const Touch &t,
+                double ball_mass) {
+  if (t.b.site != Site::Ball &&
+      (t.b.site != Site::Forearm || t.b.left() != carrier.d.left_ball))
+    return 0;
+  auto centre = carrier.a.body.position;
+  auto &trunk = carrier.a.body.parts[size_t(Part::Torso)];
+  centre[2] += std::clamp(t.point[2] - centre[2], trunk.from[2], trunk.to[2]);
+  auto radial = sub(t.point, centre);
+  if (!norm(radial))
+    return 0;
+  double outward = std::max(0., dot(t.normal, unit(radial)));
+  double closing = std::max(0., dot(sub(t.a.velocity, t.b.velocity), t.normal));
+  double assembly = carrier.a.body.mass * l.jar_share + ball_mass;
+  double dv = (1 + l.restitution) * closing * t.a.mass / (t.a.mass + assembly);
+  return assembly * dv * outward / l.punch;
+}
 double security(const Law &l, const Player &p) {
   auto &r = p.a.ratings;
   return l.security * p.a.body.mass * skill(r, Rating::Strength) *
@@ -442,8 +461,8 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     link.involved = true;
     link.src = t.a.site;
     link.dst = t.b.site;
-    if (arm(t.b.site) && t.b.left() == carrier.d.left_ball)
-      lose(i, j, t, impulse / law.punch, now);
+    if (auto load = jar_load(law, carrier, t, ball.material.mass))
+      lose(i, j, t, load, now);
   };
   if (collision) {
     auto &t = *collision;
@@ -710,7 +729,7 @@ void Arena::step(Tick now) {
         else if (s.hand() && a.intent.act == Act::Strip)
           f = law.rip * grip(law, a, law.wrap, true);
         else
-          f = impact(law, a, players[holder], *touch).impulse / law.punch;
+          f = jar_load(law, players[holder], *touch, ball.material.mass);
         if (f > 0)
           lose(i, holder, *touch, f, now);
         if (ball.holder.empty())

@@ -1,0 +1,7 @@
+path,left,n,contacts,tackles,loose,ground,loose_per_ground
+straight,0,24,24,24,0,24,0.0
+straight,1,24,24,24,0,24,0.0
+curve,0,24,24,24,0,24,0.0
+curve,1,24,24,24,0,24,0.0
+cut,0,24,24,24,0,24,0.0
+cut,1,24,24,24,0,24,0.0

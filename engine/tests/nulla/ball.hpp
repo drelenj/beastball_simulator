@@ -173,6 +173,16 @@ void Suite::hands() {
           run.planned = n == "planned";
           if (n == "signalled")
             run.meaning = prism::Meaning::Handoff;
+          if (n == "opportunity") {
+            mate.body.position = add(a.body.position, {1, 0, 0});
+            for (double speed : {-k.top, 0., k.top}) {
+              mate.body.velocity = {speed, 0, 0};
+              check(compatible(a, mate, run), "willing transfer");
+              Option unwilling;
+              unwilling.family = Family::Block;
+              check(!compatible(a, mate, unwilling), "willingness");
+            }
+          }
           // A symmetric lateral meeting 1 m apart with a half-speed runner.
           Cycle rng(31);
           auto &noise = rng.stream("decision.exchange", a.id);

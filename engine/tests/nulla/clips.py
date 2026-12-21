@@ -131,7 +131,7 @@ def render(root):
             data = dict(
                 teams=dict(A="Script A", B="Script B"),
                 source=dict(
-                    config="CX-6N " + g,
+                    config="CX-6R " + g,
                     seed=label.removeprefix("launch_") if g == "bank" else "script",
                     periods=[1],
                     score=dict(A=0, B=0),

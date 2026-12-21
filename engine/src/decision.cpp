@@ -114,6 +114,8 @@ double probability(double x, double sd) {
 void Score::add(Result y, double w, double after, double now) {
   mass[size_t(y)] += w;
   value += w * (after + now);
+  if (y == Result::Drop)
+    loose_ep += w * (after + now);
 }
 League::League(const Match &m, const std::string &file)
     : p(m.standards), r(m.rules), c(p, r), flight(m), table(m), law(m),

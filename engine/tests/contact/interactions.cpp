@@ -225,7 +225,7 @@ void strips(Match m, const Path &out) {
     ar.players[1].d.left_ball = left;
     ar.players[0].intent = {Act::Hit, true};
     ar.step(0);
-    check(ar.ball.holder.empty() == !left, "carrying arm jar");
+    check(!ar.ball.holder.empty(), "upper arm cannot jar the ball (§6)");
     check(has(ar, "attempt"), "attempt at impact even on a fumble");
     for (const auto &e : ar.events)
       check(e.actor != ar.players[0].a.id || e.verdict != Finding::Major,
@@ -331,7 +331,9 @@ void blocks(Match m, const Path &out) {
                     applied.hand.advance(stroke.start);
                     auto f = push(l, applied, action);
                     double expected =
-                        p.a.body.mass * 50 *
+                        p.a.body.mass *
+                        (action == Act::Block ? m.standards["k_push"]
+                                              : m.standards["k_shed"]) *
                         skill(p.a.ratings, Rating::Strength) *
                         (.6 + .4 * skill(p.a.ratings, Rating::Blocking)) *
                         stroke.factor;

@@ -589,6 +589,10 @@ bool register_strike(const League &l, const Arrow &arrow, const Strike &hit,
 void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
+  contact::lower(league.law, u,
+                 action.family == Family::Finish &&
+                     action.hand == contact::Act::Wrap && action.height > 0 &&
+                     action.height <= b.height * league.c.hip && !action.dive);
   if (load_due >= 0 && now >= load_due) {
     if (b.pose != Pose::Empty && !b.left_pinned && !b.right_pinned)
       b.pose = Pose::Loaded;

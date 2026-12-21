@@ -381,6 +381,20 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
     auto rv = sub(u, other);
     if (d2 > square(r + h * (norm(other) + cap)))
       return;
+    // At a stationary obstacle an axial approach projects onto the
+    // cutoff circle as pure braking, then stalls. Select its supporting
+    // tangent on the passing side instead. Keep the half-plane in the
+    // joint solve (including the ordinary traction polygon).
+    if (!share && other == Vec{} && d2 > rr && dot(dx, desired) > 0 &&
+        norm(sub(dx, scale(desired, closest_time(dx, desired, h)))) < r) {
+      double side = det(dx, u) ? det(dx, u) : det(dx, desired);
+      auto tangent =
+          scale(sub(scale(left(dx), (side > 0 ? 1. : -1.) * std::sqrt(d2 - rr)),
+                    scale(dx, r)),
+                1 / d2);
+      plane(tangent, 0);
+      return;
+    }
     auto w = sub(rv, scale(dx, 1 / h));
     auto len = norm(w);
     Vec n;

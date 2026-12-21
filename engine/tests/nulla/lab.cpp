@@ -95,6 +95,9 @@ struct Suite {
   }
   void catches(Path bank);
   void pursuit();
+  void inflight();
+  void impacts();
+  void solve(int);
   void movement();
   void hands();
   void throws();
@@ -107,19 +110,43 @@ struct Suite {
   void bow();
 };
 #include "catalog.hpp"
+#include "inflight.hpp"
+// Frozen-bank re-aims use the same in-air launch solver.
 #include "first.hpp"
+#include "impacts.hpp"
+#include "solve.hpp"
 } // namespace nulla
 int main(int argc, char **argv) {
   if (argc < 6)
     return 2;
   std::filesystem::create_directories(argv[3]);
   nulla::Suite suite(argv);
+  if (argc > 7 && std::string(argv[6]) == "solve") {
+    suite.solve(std::stoi(argv[7]));
+    return 0;
+  }
+  if (argc > 6 && std::string(argv[6]) == "inflight") {
+    suite.inflight();
+    return 0;
+  }
   if (argc == 6 || std::string(argv[6]) == "bank") {
     suite.catches(argv[5]);
     if (argc > 6)
       return 0;
     suite.pursuit();
+    suite.inflight();
   }
+  if (argc > 6 && std::string(argv[6]) == "pursuit") {
+    suite.pursuit();
+    return 0;
+  }
+  if (argc > 6 && std::string(argv[6]) == "duels") {
+    suite.duels();
+    return 0;
+  }
+  suite.impacts();
+  if (argc > 6 && std::string(argv[6]) == "impacts")
+    return 0;
   suite.precision();
   suite.movement();
   suite.hands();

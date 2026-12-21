@@ -36,6 +36,7 @@ enum class Act {
 enum class Move { None, Juke, Spin, Hurdle, StiffArm, Truck };
 enum class Finding { Legal, Obstacle, Minor, Major, Flagrant, NoCall };
 struct Law {
+  double jar_share, low_shoulder, low_stride;
   double head_fraction, dt, g, run, set, restitution, step_base, step_balance,
       step_time, hold, drive, one, wrap, torso, leg, arm, fabric, base, skill,
       pin, push, shed, security, control, handling, punch, hand, rip, juke_base,
@@ -101,6 +102,7 @@ struct HandMotor {
 struct Drive {
   bool braced{}, frozen{}, thawing{}, protected_keeper{}, feet_set{true};
   bool held{}, left_ball{}, leg_pin{}, falling{}, grounded{};
+  double crouch{};
   double spent{}, support{}, fall_speed{};
   // Velocity reference and heading of the commanded, undisturbed gait.
   Vec reference{};
@@ -167,6 +169,8 @@ Effort push(const Law &, const Player &, Act);
 double drive(const Law &, const Player &);
 double quality(const Law &, Site, bool two, bool jersey = false);
 double grip(const Law &, const Player &, double quality, bool two);
+void lower(const Law &, Player &, bool);
+double jar_load(const Law &, const Player &, const Touch &, double ball_mass);
 double security(const Law &, const Player &);
 struct Hold {
   Capsule held{};

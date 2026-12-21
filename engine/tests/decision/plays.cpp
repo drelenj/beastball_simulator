@@ -34,13 +34,15 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV exercise, loose, change, flight, arrow_price, arrow_truth, launch_log,
-      delayed_grip, grip, pressure, steering, decisions_log, spells, launches,
-      lunges, arms, errors, scenes, events, heads, actions;
+  CSV strokes, price, exercise, loose, change, flight, arrow_price, arrow_truth,
+      launch_log, delayed_grip, grip, pressure, steering, decisions_log, spells,
+      launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 8> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        strokes(path / "shed_attempts.csv", "seed,ms,actor,target,action"),
+        price(path / "prices_air.csv", price_columns),
         exercise(path / "drill.csv", "seed,committed,defenders,duplicate,"
                                      "contact,held,lost,evaded,tackle,cause"),
         loose(path / "loose.csv", "seed,ms,origin,x,y,own,other,prior_own,"
@@ -601,6 +603,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       check(b.main.clock.trigger == b.twin.clock.trigger, "D2 clock");
       if (!result->actions.empty()) {
         auto &c = result->choice;
+        if (c.hand == contact::Act::Rip || c.hand == contact::Act::Swim)
+          s.strokes.row(seed, time / ms, a.id, c.partner, int(c.hand));
+        if (drill && drill->rung == "PL1" && c.family == Family::Pass)
+          audit_price(s.price, seed, time, *result, c);
         s.change.row(seed, time / ms, a.id, a.role,
                      b.previous ? int(b.previous->family) : -1,
                      b.previous ? b.previous->partner : "", int(c.family),

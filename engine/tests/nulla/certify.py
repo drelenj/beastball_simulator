@@ -1,5 +1,5 @@
-"""Recompute CX-6N evidence from raw bench trials. CI checks reproducibility,
-not whether a behavioural anchor has been met. See CX6N_CHECKPOINT.md."""
+"""Recompute CX-6R evidence from raw bench trials. CI checks reproducibility,
+not whether a behavioural anchor has been met. See CX6R_CHECKPOINT.md."""
 
 import csv
 import gzip
@@ -11,7 +11,8 @@ from pathlib import Path
 
 from clips import render
 
-DATA = Path("audit/native/cx/nulla")
+OLD = Path("audit/native/cx/nulla")
+DATA = OLD.with_name("nulla-r")
 PASS, FAIL, NA = "PASS", "FAIL", "NOT POSSIBLE"
 
 
@@ -148,10 +149,37 @@ def tabulate(base):
             verdict(summary[5][5] == N),
             law("Catching"),
             verdict(increasing([r[3] for r in skill[1:]])),
-            verdict(secured / N >= 0.90),
+            NA,
             f"{secured}/{N} secured. {summary[5][5]} centred windows. See first touches in catch.csv",
         ]
     )
+    air = read(base, "air")
+    assert len(air) == 72 and min(int(row["reachable"]) for row in air) >= 500
+    for group in ["direct", "loft", "both"]:
+        selected = [r for r in air if group == "both" or r["arc"] == group]
+        n = sum(int(r["reachable"]) for r in selected)
+        won = sum(int(r["secure"]) for r in selected)
+        touch = sum(int(r["window"]) for r in selected)
+        table.append(
+            [
+                "ball",
+                "air " + group,
+                verdict(touch == n),
+                NA,
+                law("Catching"),
+                NA,
+                verdict(won / n >= 0.90),
+                f"{won}/{n} secured. {touch} in window. See air.csv",
+            ]
+        )
+    t2 = {
+        round(float(x["ta"]), 1): float(x["hit_rate"])
+        for x in read(DATA, "T2")
+        if float(x["share"]) == 1
+        and float(x["lateral_mps"]) == 0
+        and float(x["range_m"]) == 25
+    }
+    assert len(read(base, "toe")) == 61 and len(read(base, "reaim")) == 122
     impact = [["first", "n", "pre_radial", "after_floor", "no_front_solution"]]
     for first in ("window", "forearm", "hand", "body", "none"):
         members = [
@@ -197,7 +225,7 @@ def tabulate(base):
                     and r["intercept"] == mode
                     and float(r["rating"]) == 0.7
                 ]
-                assert len(case) == 24
+                assert len(case) == 48
                 comparisons.append(
                     [
                         path,
@@ -290,7 +318,7 @@ def tabulate(base):
                         and t["axis"] == key
                         and float(t["rating"]) == float(r["rating"])
                     )
-                    / 4
+                    / 8
                     for r in data
                 ]
                 inc = False
@@ -374,11 +402,16 @@ def tabulate(base):
                 if n == "pickup":
                     evidence += " from prone"
         if group == "throwing" or n == "distribute":
-            precision = law("yaw", "pitch", "pace", "full_speed", "spin_rate", "axis")
-            evidence = "Speed clipped at physical ceiling"
+            precision = law(
+                "yaw", "pitch", "command_", "pace", "full_speed", "spin_rate", "axis"
+            )
+            evidence = "Motor command and clipped delivery tested separately"
             if n == "over_standing":
                 hits = [int(x["hits"]) for x in target if mid(x)]
-                anchor = verdict(min(hits) / 1024 >= 0.9)
+                anchor = verdict(
+                    0.15 <= t2[0.4] <= 0.25 and 0.4 <= t2[0.7] <= 0.5 and t2[1] >= 0.95
+                )
+                evidence += ". T2 at 25 m. Withdrawn 20 m row follows"
                 evidence += f". Target hits {hits[0]} / {hits[1]} of 1024"
             if n.startswith("bounce"):
                 evidence += ". Second flight measured, no destination oracle"
@@ -398,7 +431,7 @@ def tabulate(base):
             anchor = verdict(int(actual["compatible"]) / int(actual["clean"]) >= 0.95)
             evidence = f"{rep['done']}/{rep['n']} reachable and {actual['compatible']} compatible"
             if n == "opportunity":
-                evidence += ". Separating velocity rejected"
+                evidence += ". Willing transfers include separating velocity"
             # Named motor outcome is delivery on the sampled clock.
             outcome = verdict(
                 all(
@@ -413,9 +446,11 @@ def tabulate(base):
             if n in ("straight", "curve", "cut"):
                 anchor = verdict(int(rep["anchor_yes"]) / int(rep["anchor_n"]) >= 0.9)
                 optimum = NA
-                evidence = f"p50 {rep['done']} attempts, {rep['anchor_yes']}/24 tackles"
+                evidence = f"p50 {rep['done']} attempts, {rep['anchor_yes']}/48 tackles"
             elif n in ("hip", "ankle", "thigh", "wrist", "arm"):
-                evidence += " at requested site, upright reach"
+                evidence += " at requested site, " + (
+                    "lowered" if n in ("hip", "ankle", "thigh") else "upright"
+                )
                 if outcome == FAIL:
                     optimum = FAIL
             elif n in ("hit", "drag", "drive", "contain"):
@@ -423,9 +458,9 @@ def tabulate(base):
         if group == "blocking":
             precision = law("force", "delay", "Blocking")
             if n == "sustain":
-                p = int(rep["anchor_yes"]) / 128
-                anchor = verdict(abs(p - 0.5) <= 2 * math.sqrt(0.25 / 128))
-                evidence = f"{rep['anchor_yes']}/128 retained past 1580 ms"
+                p = int(rep["anchor_yes"]) / int(rep["anchor_n"])
+                anchor = verdict(abs(p - 0.5) <= 0.05)
+                evidence = f"{rep['anchor_yes']}/1024 retained past 1580 ms"
             if n in ("swim", "rip"):
                 evidence += " cleared against a resisting set"
             if n in ("refit", "steer", "swim", "rip", "sustain"):
@@ -447,7 +482,17 @@ def tabulate(base):
             if n == "stiff_arm":
                 precision = law("force", "delay")
         if n == "avoidance":
-            optimum = NA
+            witnesses = read(base, "avoid")
+            assert len(witnesses) == 84 and all(
+                int(x["oracle_angle"]) > 0 for x in witnesses
+            )
+            optimum = verdict(
+                all(
+                    int(x["passed"]) and not int(x["contact"])
+                    for x in witnesses
+                    if float(x["rating"]) == 1
+                )
+            )
         if n == "release":
             precision = verdict(
                 all(
@@ -465,13 +510,26 @@ def tabulate(base):
             )
             evidence = f"{rep['anchor_yes']}/1536 in band, p50"
         table.append([group, n, outcome, optimum, precision, mono, anchor, evidence])
+    old = {(x["Group"], x["Action"]): x for x in read(OLD, "certification")}
+    changes = [schema]
+    for row in table[1:]:
+        prior = old.get(tuple(row[:2]), {})
+        changes.append(
+            row[:2]
+            + [
+                f"{prior.get(field,'NEW')} -> {value}"
+                for field, value in zip(schema[2:7], row[2:7], strict=True)
+            ]
+            + row[7:]
+        )
+    yield "changes", changes
     yield "certification", table
     yield "ordering", ordered
     yield "catch", summary
     yield "tackles", comparisons
 
 
-RAW = "approach arrows bank blocks engagement escape exchanges frames motion noise runs target".split()
+RAW = "reaim jar ceiling delayed dive_wrap toe avoid air air_trials approach arrows bank blocks engagement escape exchanges frames motion noise runs target".split()
 
 
 def compare(name, observed, expected):
@@ -505,15 +563,29 @@ def main(base, record):
         else:
             compare(name, raw, gzip.decompress(dst.read_bytes()).decode())
     tables = dict(tabulate(base))
+    cert = tables["certification"]
+    old = {
+        (row["Group"], row["Action"]): row
+        for row in read(DATA.parent / "nulla", "certification")
+    }
+    changes = [cert[0]]
+    for row in cert[1:]:
+        prior = old.pop(tuple(row[:2]), {})
+        cells = [
+            f"{prior.get(label, 'NEW')} -> {value}"
+            for label, value in zip(cert[0][2:7], row[2:7], strict=True)
+        ]
+        changes.append([*row[:2], *cells, row[-1]])
+    assert not old, "a CX-6N action was omitted"
+    tables["changes"] = changes
     for name, rows in tables.items():
         dst = DATA / (name + ".csv")
         if record:
             dst.write_text(write(rows))
         else:
             compare(name, write(rows), dst.read_text())
-    cert = tables["certification"]
     assert len({tuple(r[:2]) for r in cert}) == len(cert)
-    assert len(cert) == 97 and len({r[0] for r in cert[1:]}) == 12
+    assert len(cert) == 101 and len({r[0] for r in cert[1:]}) == 12
     if record:
         md = [
             "# OWNER BRIEFING",
@@ -522,7 +594,7 @@ def main(base, record):
             "2. Each row can be reproduced from the frozen trials.",
             "3. A pass covers the measured fixture and observable only.",
             "4. Any failure leaves that action open. NOT POSSIBLE indicates a missing comparison, including an unspecified anchor.",
-            "5. Review the [checkpoint](../CX6N_CHECKPOINT.md) before advancing a rung.",
+            "5. Review the [checkpoint](../CX6R_CHECKPOINT.md) before advancing a rung.",
             "",
             "## Certification evidence",
             "",

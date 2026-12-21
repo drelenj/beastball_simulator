@@ -77,10 +77,12 @@ step_base step_balance step_s = .6 .4 .16 # lead §3 step reach and 0.25 human s
 hold_nkg drive_nkg tear_s = 40 50 .06 # lead §4, scaled wrap, drive and overload time
 one_grip wrap_q torso_q leg_q arm_q fabric_q = .5 1 .8 .8 .6 .4 # lead §4
 tech_base tech_rating stride_pin = .6 .4 .3 # lead §§4,5,6,7
-k_push k_shed = 50 50 # owner §5 starting knobs, no calibration in CX-5
+k_push k_shed = 50 44.63 # §5 owner 18 Dec, CX-6R solve.csv repeated rip at median D10 interval
+shed_interval_ms = 131 # CX-6R lab only, same athlete and opponent, 1888 consecutive D10 intervals
 engagement_s = 1.58 # lead §5 later calibration reporting horizon
 secure_nkg secure_base secure_skill = 20 .5 .5 # lead §6
 secure_braced secure_tucked secure_exposed secure_loaded secure_extended = 1.5 1 .5 .4 .25 # lead §6
+jar_share low_shoulder low_stride = .022 .45 .8 # lead 3b v1.4 §6 and §4.1, jar duration = punch_s, lowering = step_s
 punch_s rip_share = .02 .15 # lead §6, hand_mass from part 2
 juke_base juke_skill spin_base spin_skill = .6 .3 .5 .4 # lead §7 retained speed
 spin_human_s spin_time spin_gain slip_q truck_gain = .25 1.4 .6 .6 .3 # lead §7 duration, grip threshold, posture

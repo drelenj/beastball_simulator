@@ -75,7 +75,7 @@ struct Weights {
 }; // Player and coach share a neutral, additive EP interface.
 struct Score {
   Outcomes<double> mass{};
-  double value{};
+  double value{}, loose_ep{};
   void add(Result y, double probability, double resulting, double points = 0);
 };
 struct Follow {

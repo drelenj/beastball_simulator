@@ -500,10 +500,9 @@ bool exchange_reachable(const Athlete &giver, const Athlete &receiver) {
 }
 bool compatible(const Athlete &giver, const Athlete &receiver,
                 const Option &run) {
-  return exchange_reachable(giver, receiver) && run.family == Family::Run &&
-         (run.meaning == Meaning::Handoff || run.planned ||
-          dot(sub(giver.body.position, receiver.body.position),
-              receiver.body.velocity) >= 0);
+  // Consent comes from the chosen run. Relative motion affects the
+  // exchange forecast, never the legality of an in-reach transfer.
+  return exchange_reachable(giver, receiver) && run.family == Family::Run;
 }
 void Search::exchange(const TrackView &t) {
   auto diff = sub(t.run.pos, here), dv = sub(t.run.velocity, own.velocity);

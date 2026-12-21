@@ -2,6 +2,12 @@
 // receiver runs a scripted rail through the announced pocket. No perception,
 // route choice or new launch sampling participates in either arm.
 void Suite::catches(Path bank) {
+  CSV retry(out / "reaim.csv",
+            "seed,route,arc,rail_mps,flight_ms,velocity,planned_height,actual_"
+            "floor_ms,first,first_ms,site,secure");
+  CSV toe(out / "toe.csv",
+          "seed,route,site,impact_ms,oracle_ms,floor_ms,arrival_ms,rail_mps,"
+          "relative_x,relative_y,height,aim_x_at_arrival");
   CSV file(out / "bank.csv",
            "seed,m,route,arm,reachable,front_plan,first,at_ms,p,secure,aim_ms,"
            "aim_residual,first_floor,oracle_ms,limit_ms,first_site,catching");
@@ -76,13 +82,49 @@ void Suite::catches(Path bank) {
     auto trial = m;
     trial.roster = {a};
     trial.ball.holder.clear();
-    for (int control : {0, 1, 2, 3, 4, 5, 6, 14, 15, 16, 18, 19, 20}) {
+    bool reaim = false;
+    Request replacement{};
+    for (int control : {0, 1, 2, 3, 4, 5, 6, 14, 15, 16, 18, 19, 20, 21, 22}) {
+      if (control > 20) {
+        if (!reaim)
+          break;
+        // Same start, warning, runner velocity, set and palm error as
+        // the lost throw. Isolate the aim with a nominal launch from
+        // the recorded point. No access to the result of the new catch.
+        int ticks = std::lround(
+            (control == 21 ? d / 30. : std::sqrt(2 * d / l.flight.gravity)) /
+            l.law.dt);
+        auto origin = path.front().p;
+        auto pocket = add(start, scale(b.velocity, ticks * l.law.dt));
+        pocket[2] = ready[2];
+        pocket[0] -= (b.standing_reach - ready[2]) / 2;
+        replacement = pocket_throw(l.flight, origin, pocket, ticks);
+        auto shooter = bodies[1];
+        Throwing arm{l.p};
+        shooter.body.position = add(
+            shooter.body.position,
+            sub(origin,
+                arm.release_arm(shooter.body, replacement.style, false).tip));
+        auto launch = arm.launch(shooter, replacement).ball();
+        check(norm(sub(launch.p, origin)) < 1e-8, "release");
+        path.clear();
+        while (launch.p[2] > m.ball.material.diameter / 2) {
+          path.push_back(launch);
+          launch = l.flight.free(launch, l.law.dt);
+        }
+        check(int(path.size()) > ticks &&
+                  norm(sub(path[ticks].p, pocket)) < 1e-6,
+              "airborne re-aim");
+        tilted = receive_path(b, l, path, Hold::Two, false);
+        eta = ticks * ms;
+        point = pocket;
+      }
       int mode = control < 10 ? control : 3;
       auto plan = mode >= 5 ? first_edge : mode >= 3 ? tilted : axial;
       ct::Arena arena(trial, seed);
       auto &u = arena.players.front();
       auto &body = u.a.body;
-      if (control >= 10)
+      if (control >= 10 && control <= 20)
         u.a.ratings.set(Rating::Catching, (control - 10) / 10.);
       auto rating = skill(u.a.ratings, Rating::Catching);
       Cycle rng(seed);
@@ -148,6 +190,20 @@ void Suite::catches(Path bank) {
       }
       if (control == 3 && seed < 100012 && when >= 0 && when % 32)
         frame(when, u.a, path[when].p, secure ? a.id : Id{}, true);
+      if (control == 3 && possible && d == 10 && route && first == "body" &&
+          (floor < 0 || floor > when)) {
+        auto delta = sub(path[when].p, body.position);
+        reaim = true;
+        toe.row(seed, route, site, when, oracle, floor, eta / ms, b.velocity[0],
+                delta[0], delta[1], delta[2],
+                point[0] - start[0] - b.velocity[0] * eta / second);
+      }
+      if (control > 20) {
+        retry.row(seed, route, control == 21 ? "direct" : "loft", b.velocity[0],
+                  eta / ms, replacement.speed, point[2], path.size(), first,
+                  when, site, secure);
+        continue;
+      }
       file.row(seed, d, route, mode, possible, bool(plan), first, when, prob,
                secure, j, plan ? plan->residual : -1., floor, oracle,
                path.size(), site, rating);
@@ -156,10 +212,11 @@ void Suite::catches(Path bank) {
   check(trials == 1800, "p50 throws");
 }
 void Suite::pursuit() {
-  CSV log(out / "approach.csv",
-          "path,body,axis,rating,gap,repeat,intercept,"
-          "attempt_ms,grip_ms,tackle,grounded,min_gap,"
-          "loose_ms,ground_ms,last_credit_ms,loose_site,loose_force");
+  CSV log(
+      out / "approach.csv",
+      "path,body,axis,rating,gap,repeat,intercept,"
+      "attempt_ms,grip_ms,tackle,grounded,min_gap,"
+      "loose_ms,ground_ms,last_credit_ms,loose_site,loose_force,carry_left");
   for (int kind = 0; kind < 3; kind++) {
     sweep("tackling", std::array<Id, 3>{"straight", "curve", "cut"}[kind],
           {{Rating::Speed, "speed"},
@@ -196,108 +253,112 @@ void Suite::pursuit() {
                     angle = -angle;
                   move(runner, ck, {angle, angle, angle, Mode::Forward, 0});
                 }
-                for (int solve : {0, 1}) {
-                  auto scene = m;
-                  a.body.pose = Pose::Empty;
-                  a.body.position = {18. + gap, 50, 0};
-                  a.body.torso.angle = a.body.travel.angle = a.body.gaze.angle =
-                      pi;
-                  cb = rail.front();
-                  scene.roster = {a, carrier};
-                  scene.ball.holder = carrier.id;
-                  scene.situation.possession = "B";
-                  ct::Arena ar(scene);
-                  auto &d = ar.players[0];
-                  auto &c = ar.players[1];
-                  auto &b = d.a.body;
-                  auto &x = c.a.body;
-                  ct::replan(d);
-                  ct::replan(c);
-                  Motor motor;
-                  Menu menu;
-                  menu.choice.family = Family::Finish;
-                  menu.choice.hand = Act::Drive;
-                  menu.choice.partner = carrier.id;
-                  menu.choice.effort = 1;
-                  menu.choice.heading = pi;
-                  menu.choice.height = x.com_height;
-                  menu.actions.push_back(menu.choice);
-                  Cycle rng(100 * gap + rep);
-                  motor.accept(menu, d, 0, l, rng);
-                  double closest = 1e6;
-                  int contact = -1, grip = -1, loose = -1, ground = -1;
-                  auto sense = int(timing(a.ratings, l.p).sense / ms);
-                  for (int i = 0; i < 4000 && ar.live; i++) {
-                    if (i % sense == 0) {
-                      auto future = std::span<const Vec>(path).subspan(i);
-                      auto p = solve ? pursuit_path(b, k, future, 0.).point
-                                     : future[sense];
-                      if (contact >= 0)
-                        p = x.position;
-                      auto delta = sub(p, b.position);
-                      double angle = bearing(delta);
-                      motor.command = {angle, angle, angle};
+                for (int solve : {0, 1})
+                  for (bool left : {false, true}) {
+                    auto scene = m;
+                    a.body.pose = Pose::Empty;
+                    a.body.position = {18. + gap, 50, 0};
+                    a.body.torso.angle = a.body.travel.angle =
+                        a.body.gaze.angle = pi;
+                    cb = rail.front();
+                    scene.roster = {a, carrier};
+                    scene.ball.holder = carrier.id;
+                    scene.situation.possession = "B";
+                    ct::Arena ar(scene);
+                    auto &d = ar.players[0];
+                    auto &c = ar.players[1];
+                    c.d.left_ball = left;
+                    auto &b = d.a.body;
+                    auto &x = c.a.body;
+                    ct::replan(d);
+                    ct::replan(c);
+                    Motor motor;
+                    Menu menu;
+                    menu.choice.family = Family::Finish;
+                    menu.choice.hand = Act::Drive;
+                    menu.choice.partner = carrier.id;
+                    menu.choice.effort = 1;
+                    menu.choice.heading = pi;
+                    menu.choice.height = x.com_height;
+                    menu.actions.push_back(menu.choice);
+                    Cycle rng(100 * gap + rep);
+                    motor.accept(menu, d, 0, l, rng);
+                    double closest = 1e6;
+                    int contact = -1, grip = -1, loose = -1, ground = -1;
+                    auto sense = int(timing(a.ratings, l.p).sense / ms);
+                    for (int i = 0; i < 4000 && ar.live; i++) {
+                      if (i % sense == 0) {
+                        auto future = std::span<const Vec>(path).subspan(i);
+                        auto p = solve ? pursuit_path(b, k, future, 0.).point
+                                       : future[sense];
+                        if (contact >= 0)
+                          p = x.position;
+                        auto delta = sub(p, b.position);
+                        double angle = bearing(delta);
+                        motor.command = {angle, angle, angle};
+                      }
+                      motor.action.target = x.position;
+                      motor.action.target[2] += x.com_height;
+                      motor.execute(d, i * ms, l, k);
+                      if (solve &&
+                          dot(sub(x.position, b.position), b.velocity) < 0 &&
+                          dot(direction(motor.command.direction, 0),
+                              b.velocity) < 0)
+                        motor.command.drive = -1;
+                      motor.stride(d, i * ms, l, k, motor.command);
+                      if (contact < 0) {
+                        x = rail[i + 1];
+                        ct::replan(c);
+                      } else
+                        ct::locomote(l.law, c, ck,
+                                     {x.travel.angle, x.travel.angle,
+                                      x.travel.angle, Mode::Forward, 0});
+                      if (!ar.ball.holder.empty()) {
+                        ar.ball.position = x.position;
+                        ar.ball.position[2] += x.com_height;
+                      }
+                      ar.step(i * ms);
+                      closest =
+                          std::min(closest, norm(sub(x.position, b.position)));
+                      if (loose < 0 && ar.ball.holder.empty())
+                        loose = i;
+                      if (ground < 0 && c.d.grounded)
+                        ground = i;
+                      if (contact < 0 && ct::tests::has(ar, "attempt"))
+                        contact = i;
+                      if (grip < 0 && ar.pair(0, 1).hold.active)
+                        grip = i;
+                      if (!left && solve && gap == 30 && rep == 0) {
+                        frame(i, d.a, ar.ball.position, ar.ball.holder,
+                              !ar.live);
+                        frame(i, c.a, ar.ball.position, ar.ball.holder,
+                              !ar.live);
+                      }
+                      if (contact >= 0 && i > contact + 750)
+                        break;
                     }
-                    motor.action.target = x.position;
-                    motor.action.target[2] += x.com_height;
-                    motor.execute(d, i * ms, l, k);
-                    if (solve &&
-                        dot(sub(x.position, b.position), b.velocity) < 0 &&
-                        dot(direction(motor.command.direction, 0), b.velocity) <
-                            0)
-                      motor.command.drive = -1;
-                    motor.stride(d, i * ms, l, k, motor.command);
-                    if (contact < 0) {
-                      x = rail[i + 1];
-                      ct::replan(c);
-                    } else
-                      ct::locomote(l.law, c, ck,
-                                   {x.travel.angle, x.travel.angle,
-                                    x.travel.angle, Mode::Forward, 0});
-                    if (!ar.ball.holder.empty()) {
-                      ar.ball.position = x.position;
-                      ar.ball.position[2] += x.com_height;
+                    bool tackled = ct::tests::has(ar, "tackle");
+                    int lost_site = -1;
+                    double lost_force = 0;
+                    for (auto &event : ar.events)
+                      if (event.name == "loose") {
+                        lost_site = int(event.destination);
+                        lost_force = event.force;
+                        break;
+                      }
+                    log.row(name, size, axis, r, gap, rep, solve, contact, grip,
+                            tackled, c.d.grounded, closest, loose, ground,
+                            ar.pair(0, 1).involved
+                                ? int(ar.pair(0, 1).latest / ms)
+                                : -1,
+                            lost_site, lost_force, left);
+                    if (solve) {
+                      ++tries;
+                      contacts += contact >= 0;
+                      stops += tackled;
+                      total += contact < 0 ? 4000 : contact;
                     }
-                    ar.step(i * ms);
-                    closest =
-                        std::min(closest, norm(sub(x.position, b.position)));
-                    if (loose < 0 && ar.ball.holder.empty())
-                      loose = i;
-                    if (ground < 0 && c.d.grounded)
-                      ground = i;
-                    if (contact < 0 && ct::tests::has(ar, "attempt"))
-                      contact = i;
-                    if (grip < 0 && ar.pair(0, 1).hold.active)
-                      grip = i;
-                    if (solve && gap == 30 && rep == 0) {
-                      frame(i, d.a, ar.ball.position, ar.ball.holder, !ar.live);
-                      frame(i, c.a, ar.ball.position, ar.ball.holder, !ar.live);
-                    }
-                    if (contact >= 0 && i > contact + 750)
-                      break;
                   }
-                  bool tackled = ct::tests::has(ar, "tackle");
-                  int lost_site = -1;
-                  double lost_force = 0;
-                  for (auto &event : ar.events)
-                    if (event.name == "loose") {
-                      lost_site = int(event.destination);
-                      lost_force = event.force;
-                      break;
-                    }
-                  log.row(name, size, axis, r, gap, rep, solve, contact, grip,
-                          tackled, c.d.grounded, closest, loose, ground,
-                          ar.pair(0, 1).involved
-                              ? int(ar.pair(0, 1).latest / ms)
-                              : -1,
-                          lost_site, lost_force);
-                  if (solve) {
-                    ++tries;
-                    contacts += contact >= 0;
-                    stops += tackled;
-                    total += contact < 0 ? 4000 : contact;
-                  }
-                }
               }
             row(total / tries, -1, contacts, tries, 0, 0, tries, stops);
           });

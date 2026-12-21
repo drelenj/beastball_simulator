@@ -2,6 +2,29 @@
 #include "../../src/air_math.hpp"
 #include "fixture.hpp"
 namespace labs6 {
+inline constexpr auto price_columns =
+    "seed,ms,receiver,slot,arc,flight_s,floor,p_catch,p_drop,loose_ep,ep,rank";
+inline void audit_price(CSV &log, int seed, Tick t, const Menu &m,
+                        const Option &pick) {
+  auto emit = [&](Id key, const Option &o) {
+    auto &p = o.score.mass;
+    log.row(seed, t / ms, pick.partner, key, int(o.arc), o.flight,
+            o.arc == Arc::Bounce,
+            p[size_t(Result::Catch)] + p[size_t(Result::Immediate)],
+            p[size_t(Result::Drop)], o.score.loose_ep, o.score.value,
+            o.perceived);
+  };
+  emit("choice", pick);
+  for (auto arc : {Arc::Direct, Arc::High}) {
+    const Option *best = nullptr;
+    for (auto &o : m.actions)
+      if (o.family == Family::Pass && o.partner == pick.partner &&
+          o.arc == arc && (!best || o.score.value > best->score.value))
+        best = &o;
+    if (best)
+      emit(arc == Arc::Direct ? "direct" : "loft", *best);
+  }
+}
 struct GridTest {
   struct Shape {
     double height, span, reach, mass;
@@ -15,7 +38,7 @@ struct GridTest {
   };
   int from{}, to{};
   std::array<Shape, 9> grid;
-  CSV fh, body, launch, stage, offers;
+  CSV air_price, fh, body, launch, stage, offers;
   std::ifstream quotes;
   CSV counterfactual;
   bool pricing_only = std::getenv("CX_PRICES_ONLY") != nullptr;
@@ -50,6 +73,7 @@ struct GridTest {
   void prices(int seed, const Menu &menu, const Option &selected) {
     if (from != 4 || to != 4 || quotes.is_open())
       return;
+    audit_price(air_price, seed, 0, menu, selected);
     for (auto &o : menu.actions) {
       if (o.family != Family::Pass || (!pricing_only && &o != &selected))
         continue;
@@ -64,7 +88,8 @@ struct GridTest {
     }
   }
   GridTest(Path out, Path data)
-      : fh(out / "floating.csv",
+      : air_price(out / "prices_air.csv", price_columns),
+        fh(out / "floating.csv",
            "seed,passer,receiver,m,route,catching,gap,margin_ms,belief,"
            "window,secure,catchable"),
         body(out / "body.csv",

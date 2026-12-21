@@ -1,5 +1,7 @@
 void Suite::physics() {
   using namespace ct::tests;
+  CSV proof(out / "avoid.csv",
+            "body,axis,rating,oracle_angle,oracle_gap,minimum,contact,passed");
   for (Id n : {"collision", "fall", "avoidance"}) {
     sweep("physics", n,
           {RATE(Strength), RATE(Balance), RATE(Agility), RATE(Speed)},
@@ -13,6 +15,32 @@ void Suite::physics() {
             b.velocity[0] = k.top / 2;
             p.d.base = b.position;
             if (n == "avoidance") {
+              // A constructive oracle. A successful rail certifies
+              // existence. Failure of the search would remain unknown.
+              int witness = 0;
+              double gap = 0;
+              for (int angle = 1; angle <= 90 && !witness; ++angle) {
+                auto test = p;
+                double best = 100;
+                bool touch = false;
+                q.refresh(l.law);
+                for (int i = 0; i < 1600 && !touch; i++) {
+                  auto rad = angle * deg;
+                  move(test.a.body, k, {rad, rad, rad});
+                  auto sep = norm(sub(test.a.body.position, other.position));
+                  best = std::min(best, sep);
+                  if (sep < 2 * b.height) {
+                    test.refresh(l.law);
+                    for (auto &x : test.rig)
+                      for (auto &y : q.rig)
+                        touch |= bool(ct::meet(x, y));
+                  }
+                }
+                if (!touch && test.a.body.position[0] > other.position[0]) {
+                  witness = angle;
+                  gap = best;
+                }
+              }
               prism::Tracks tracks;
               auto &known = tracks.tracks[q.a.id];
               known.team = q.a.team;
@@ -54,6 +82,8 @@ void Suite::physics() {
                         hit = true;
                 }
               }
+              proof.row(size, axis, r, witness, gap, closest, hit,
+                        b.position[0] > other.position[0]);
               row(closest, -1, !hit && b.position[0] > other.position[0]);
               return;
             }

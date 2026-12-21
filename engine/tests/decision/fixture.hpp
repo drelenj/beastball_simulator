@@ -26,7 +26,8 @@ inline bool equal(const Option &a, const Option &b) {
          a.delay == b.delay && a.flight == b.flight &&
          a.perceived == b.perceived && a.change == b.change &&
          a.uncovered == b.uncovered && a.score.value == b.score.value &&
-         a.score.mass == b.score.mass && a.request.left == b.request.left &&
+         a.score.loose_ep == b.score.loose_ep && a.score.mass == b.score.mass &&
+         a.request.left == b.request.left &&
          a.request.speed == b.request.speed &&
          a.request.elevation == b.request.elevation &&
          a.request.azimuth == b.request.azimuth &&
