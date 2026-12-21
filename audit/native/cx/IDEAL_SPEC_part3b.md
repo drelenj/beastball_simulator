@@ -69,6 +69,12 @@ CX-6N's tackler reached for the hip, thigh and ankle from an upright shoulder an
 | Truck | lowering the shoulder into the defender | brace μ 1.3 and posture raise his effective mass at the contact by (1 + 0.3 × Truck); the collision law decides | any |
 Evasion (the carrier's decision rating) chooses among them in part 3c.
 
+**Repairs after CX-6R (v1.5, 21 Dec; lead defaults).** Four of the five moves did not improve with their rating, because the table gave the rating too little to do:
+- **Juke:** the rating also sets how much of the traction limit he can use sideways, 0.6 + 0.4 × Juke (it was always the full limit, so a better juker only ran into the tackler faster). The sell works on the tackler's read: it adds 0.126 s × Juke to his reaction to the change of direction.
+- **Hurdle:** the rating also sets how far he tucks his legs, lifting knees and feet by (0.1 + 0.3 × Hurdle) × leg length at the top of the jump.
+- **Stiff arm:** while the hand is planted on the tackler's upper body, the push keeps the two trunks apart. Success is no torso or leg wrap for 0.32 s; a grip on the stiff arm itself is allowed and is the usual price.
+- **Truck:** he leans into the hit, which raises the velocity error he can absorb in that collision by × (1 + 0.6 × Truck). A tackler knocked past his own balance limit by the same collision cannot close a grip from it.
+
 ## 8. Tackles and the record
 - **Tackle attempt:** an engagement with the carrier with intent to take him down (canon Nov 25): the defender's committed takedown choice plus contact (part 3c supplies the intent).
 - **Tackle:** the carrier grounded (section 3) while one or more defenders are in contact through a hold, a drive or a collision within the last 0.32 s (0.5 s × λt); credited to the defenders in contact. The ball is spotted where it was when he grounded (canon Oct 28); the tackle count follows rulebook 6.2.

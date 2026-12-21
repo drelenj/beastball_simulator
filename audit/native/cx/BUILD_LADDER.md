@@ -32,10 +32,11 @@ For each action: a scripted intent, perfect information, sweeps of the governing
 | Contact physics | collisions, falls, avoidance of a scripted body | Strength, Balance, mass | 3b labs C1–C11 |
 
 ## Rungs C to A
+- **Wiring rule (21 Dec):** a skill certified on rung N counts only when live play runs the same code. Rung C reruns each certified lab through the live path (the athlete's own beliefs, the live motor). A lab-only copy is a failure. Reason: after CX-6R the certified hand placement (`receive_path`) and cut-off run (`pursuit_path`) were called only from tests, so PL1 did not move at all (54/107 before and after).
 - **C:** the same catalog with the athlete's own perception; report each action's loss from N to C by perception ratings (the floating-hands real-belief arm is the model).
-- **D:** small-sided ladders: passing (1v0 → 2v1 → 3v2), tackling (1v1 → 2v1), Keeper vs shooter, Archer vs carrier; replays with decision logs.
+- **D:** small-sided ladders: passing (1v0 → 2v1 → 3v2), tackling (1v1 → 2v1; success is measured on committed tackles, and starts with no commitment are reported), Keeper vs shooter, Archer vs carrier; replays with decision logs.
 - **M:** 5v5 and 11v11 scrimmages with play calls (the D10 fixtures).
 - **A:** CX-7 rules engine, full matches, part 4 calibration, performance block.
 
 ## Status
-CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs) and C (catch arms); live D10 work (rung M) found faults that belong lower. CX-6M starts the D-rung ladders for passing and tackling; the next block certifies rung N across the whole catalog.
+CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs) and C (catch arms); live D10 work (rung M) found faults that belong lower. CX-6M starts the D-rung ladders for passing and tackling; CX-6N and CX-6R certified most of rung N (348 pass, 15 fail; passing and tackling pass). PL1's flat 90% completion gate is replaced (21 Dec): thrower error alone makes about a quarter of 20 m throws uncatchable, so PL1 must reach at least the rung N rate for the distances it throws, less 5 points, and secure ≥ 90% of catchable passes.

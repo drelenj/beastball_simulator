@@ -1,9 +1,11 @@
 import json,glob,os
-B='/home/claude/cx6n/audit/native/cx/nulla/replays/'
-sets=[(n,d+'/') for n,d in (('Catch bank','bank'),('Tackling','tackling'),('Evasion','evasion'),('Throwing','throwing'),('Ball skills','ball'),('Carrying','carrying'),('Strips','strips'),('Blocking','blocking'),('Running','locomotion'),('In the air','airborne'),('Contact','physics'),('Keeper','keeper'),('Archer','archer'))]
+B='/home/claude/cx6r/audit/native/cx/nulla-r/replays/'
+sets=[(n,d+'/') for n,d in (('Passes caught in the air','air_bank'),('Old mixed passes','bank'),('Tackling','tackling'),('Evasion','evasion'),('Throwing','throwing'),('Ball skills','ball'),('Carrying','carrying'),('Strips','strips'),('Blocking','blocking'),('Running','locomotion'),('In the air','airborne'),('Contact','physics'),('Keeper','keeper'),('Archer','archer'))]
 out=[]
 def label(f):
     a,b,r=os.path.basename(f)[:-5].rsplit('-',2)
+    q=a.split('_')
+    if q[0] in('direct','loft') and len(q)==3: a=q[0]+', '+{'0':'standing','1':'led','2':'timed'}[q[1]]+', '+{'0':'facing','1':'side-on','2':'running away'}[q[2]]
     return a.replace('_',' ')+' ('+{'0':'small','1':'middle','2':'large'}[b]+' body, rating '+('1.0' if r=='10' else '0.'+r)+')'
 import os as _o
 files=[(setlab,f) for setlab,d in sets for f in sorted(glob.glob(B+d+'*.json'))]
