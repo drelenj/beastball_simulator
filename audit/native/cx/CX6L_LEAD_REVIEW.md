@@ -20,3 +20,5 @@ Each block has fixed real faults, and each fix has exposed the next layer in an 
 
 ## Acceptance
 **ACCEPTED** by DreLen, 21 Dec 2026 ("I accept All builds").
+
+Owner ruling, 20 Dec 2026: catching and passing, and tackling, are the fundamentals to fix now; the head-contact gates are set aside for now (still measured and reported, not gating).
