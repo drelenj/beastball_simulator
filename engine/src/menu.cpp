@@ -471,8 +471,7 @@ void Search::ground() {
   }
 }
 double exchange_jitter(const Ratings &r, const Rules &p) {
-  return p["lambda_t"] *
-         (p["hand_jitter_s"] +
+  return (p["hand_jitter_s"] +
           p["hand_jitter_loss_s"] * (1 - skill(r, Rating::BallHandling)));
 }
 double hand_reach(const Body &b) {
@@ -535,7 +534,7 @@ void Search::exchange(const TrackView &t) {
                        : Kind::Opportunity;
   o.planned = planned;
   o.pose = Pose::Extended;
-  double sd = l.c.time_scale *
+  double sd = 
               (l.c.hand_jitter +
                l.c.jitter_loss * (1 - skill(a.ratings, Rating::BallHandling)));
   auto projection = prediction.forecast(v, l, t.id, when);

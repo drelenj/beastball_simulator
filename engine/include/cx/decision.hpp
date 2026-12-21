@@ -157,7 +157,7 @@ struct Parameters {
                : 1 - (1 - hearing_edge) * std::max(0., portion - hearing_full) /
                          (1 - hearing_full);
   }
-  double time_scale, hand_jitter, jitter_loss, up, down, period, spread,
+  double hand_jitter, jitter_loss, up, down, period, spread,
       persistence, quality, edge;
   double accuracy_deg;
   double aim_deg;
@@ -247,7 +247,7 @@ struct Parameters {
   Parameters(const Rules &p, const Rules &r)
       : hearing(p["hearing_m"]), hearing_edge(p["hear_edge"]),
         hearing_full(p["hear_full"]), reflex(p["reflex_ms"]),
-        time_scale(p["lambda_t"]), hand_jitter(p["hand_jitter_s"]),
+        hand_jitter(p["hand_jitter_s"]),
         jitter_loss(p["hand_jitter_loss_s"]), up(sine(p["up_deg"] * air::deg)),
         down(sine(p["down_deg"] * air::deg)), period(p["cadence_ms"]),
         spread(p["spread"]), persistence(p["persistence_s"]),
@@ -257,7 +257,7 @@ struct Parameters {
         arc_samples(p["arc_samples"]), avg_height(p["avg_height"]),
         avg_mass(p["avg_mass"]), avg_reach(p["avg_reach"]),
         away_cost(p["away_cost"]), away_loss(p["away_loss"]),
-        braced_s(p["braced_s"]), brake(p["brake"]),
+        braced_s(p["braced_s"]), brake(rated(p, Rating::Deceleration)),
         carry_points(r["carry_points"]), carry_radius(r["carry_radius"]),
         catch_base(p["catch_base"]), catch_slope(p["catch_slope"]),
         catch_width(p["catch_width"]), centre(p["centre"]),
@@ -265,7 +265,7 @@ struct Parameters {
         correction_steps(p["correction_steps"]), cross_cost(p["cross_cost"]),
         cutoff_s(r["cutoff_s"]), deep_band(r["deep_band"]),
         deep_points(r["deep_points"]), down_deg(p["down_deg"]),
-        drive(p["drive"]), drive_s(r["drive_s"]), ep_bin(p["ep_bin"]),
+        drive(rated(p, Rating::Acceleration)), drive_s(r["drive_s"]), ep_bin(p["ep_bin"]),
         ep_early(p["ep_early"]), ep_late(p["ep_late"]), ep_mid(p["ep_mid"]),
         ep_short(p["ep_short"]), ep_wide(p["ep_wide"]),
         exposed_s(p["exposed_s"]), extend_s(p["extend_s"]),
@@ -288,18 +288,17 @@ struct Parameters {
         snap40_spot(r["snap40_spot"]), speed_cost(p["speed_cost"]),
         speed_sd(p["speed_sd"]), spin_cost(p["spin_cost"]),
         spin_max(p["spin_max"]), surface_players(r["surface_players"]),
-        tackles(r["tackles"]), top(p["top"]), touch_sd(p["touch_sd"]),
+        tackles(r["tackles"]), top(rated(p, Rating::Speed)), touch_sd(p["touch_sd"]),
         tucked_s(p["tucked_s"]), two_window(p["two_window"]),
         unset_share(p["unset_share"]), up_deg(p["up_deg"]),
         bearing_sd(air::deg *
                    (p["bearing_min"] + p["bearing_loss"] * (1 - centre))),
-        velocity_floor(p["lambda_v"] *
-                       (p["motion_min"] + p["motion_loss"] * (1 - centre))),
+        velocity_floor((p["motion_min"] + p["motion_loss"] * (1 - centre))),
         velocity_share(p["motion_fraction"]),
         frame_age((sense_ms + sense_ms / 2 + reflex * (1 - centre)) * ms /
                   second),
-        palm_base(p["lambda_L"] * p["palm_floor"]),
-        palm_loss(p["lambda_L"] * p["palm_loss"]) {}
+        palm_base(p["palm_floor"]),
+        palm_loss(p["palm_loss"]) {}
 };
 // Inputs are conditional on a grip and a specified technique, in order
 // Drive / Contain then drive / Wrap. The prior belongs to the actor.

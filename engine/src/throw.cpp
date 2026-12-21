@@ -14,7 +14,7 @@ bool pinned(const Body &b, bool left) {
 }
 } // namespace
 double Throwing::cap(const Athlete &a, Style style) const {
-  return p["throw_max"] * skill(a.ratings, Rating::ThrowPower) *
+  return rated(p, Rating::ThrowPower, skill(a.ratings, Rating::ThrowPower)) *
          p[shares[size_t(style)]];
 }
 Tick Throwing::load(const Athlete &a, Style style) const {
@@ -83,7 +83,7 @@ double Throwing::dispersion(double accuracy, double fraction,
                             double speed) const {
   return deg * (p["aim_deg"] + p["accuracy_deg"] * (1 - accuracy)) *
          (p["precision"] + p["speed_cost"] * fraction) *
-         (1 + p["run_cost"] * speed / p["top"]);
+         (1 + p["run_cost"] * speed / rated(p, Rating::Speed));
 }
 detail::Motion detail::motion(const Rules &p, const Ratings &ratings,
                               Vec approach, const Request &q) {
@@ -98,7 +98,7 @@ detail::Motion detail::motion(const Rules &p, const Ratings &ratings,
   double fade = (1 - cosine) / 2;
   double cost =
       p["run_cost"] + p["cross_cost"] * across + p["away_cost"] * fade;
-  double share = u / p["top"];
+  double share = u / rated(p, Rating::Speed);
   if (q.mode == ThrowMode::Planted) {
     // Brake along the current bearing until its component toward the
     // target fits the plant. No brake is needed across or retreating.
@@ -106,13 +106,13 @@ detail::Motion detail::motion(const Rules &p, const Ratings &ratings,
     double fraction = along > projection ? projection / along : 1;
     Tick brake = 0;
     if (fraction < 1) {
-      double decel = p["brake"] * skill(ratings, Rating::Deceleration);
+      double decel = rated(p, Rating::Deceleration, skill(ratings, Rating::Deceleration));
       if (!(decel > 0))
         throw std::invalid_argument("no braking capacity");
       brake = ticks(u * (1 - fraction) / decel);
     }
     Vec entry = {approach[0] * fraction, approach[1] * fraction, approach[2]};
-    double gain = std::max(0., projection) / (p["plant_divisor"] * p["top"]);
+    double gain = std::max(0., projection) / (p["plant_divisor"] * rated(p, Rating::Speed));
     double keep = p["plant_keep"];
     return {scale(entry, keep),
             1 + gain,

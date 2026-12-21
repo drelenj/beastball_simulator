@@ -1,0 +1,5 @@
+# Human calibration
+
+REAL_WORLD_STANDARD.md governs physical-v2. Units are SI unless stated by the key. RW numbers cite its sections. RW2 uses unchanged human measures or the converted CX-6R engineering settings. The EP values (epv-v1 and loose-v1) and action priors (expectations-v1) are **PROVISIONAL** under RW8. Only their lateral centres change. The movement, launch and league-maximum paths use rated().
+
+Build cx_fit, cx_decide and cx_tackle, then run python engine/tests/human/refit.py BUILD from the root. Centred least squares uses all 647 measured bodies, and the nine height/span combinations use field-player quantiles with reach and mass estimated from height and span. The catch expectation in play uses the individual logistic, evaluated afresh. The aggregate table in audit/native/cx/human/catch.csv integrates that same logistic over the new roster. The fall, drive vs grip and applied load vs security fits use the nearest empirical bracket around the transition in normalised challenge. Alternating athletes and alternating body pairs in the tackle grid provide held-out checks. These conditional tests do not estimate match frequencies.

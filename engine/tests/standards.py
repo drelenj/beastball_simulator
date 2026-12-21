@@ -6,7 +6,7 @@ from pathlib import Path
 
 root = Path("engine")
 keys = set()
-for line in (root / "rules/physical-v1.txt").read_text().splitlines():
+for line in (root / "rules/physical-v2.txt").read_text().splitlines():
     if not line or line.startswith("#"):
         continue
     data, source = line.split("#")

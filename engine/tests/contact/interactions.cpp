@@ -269,7 +269,7 @@ void stroke_lab(const Match &m, const Path &out) {
     t /= n;
     double sd = std::sqrt(ff / n - f * f), j = std::sqrt(tt / n - t * t);
     double force = .05 + .20 * (1 - r),
-           seconds = (.02 + .06 * (1 - r)) * m.standards["lambda_t"];
+           seconds = (.02 + .06 * (1 - r));
     near(f, 1, 5 * force / std::sqrt(n));
     near(sd, force, 5 * force / std::sqrt(2 * n));
     near(t, 0, 5 * seconds / std::sqrt(n));

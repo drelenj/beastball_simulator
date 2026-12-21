@@ -32,7 +32,7 @@ def verify_balance(folder):
 
 def block_report(folder):
     groups = defaultdict(list)
-    line = next(line for line in Path("engine/rules/physical-v1.txt").read_text().splitlines()
+    line = next(line for line in Path("engine/rules/physical-v2.txt").read_text().splitlines()
                 if line.startswith("engagement_s "))
     horizon = round(float(line.split()[2]) * 1000)
     for row in read(folder / "block.csv"):

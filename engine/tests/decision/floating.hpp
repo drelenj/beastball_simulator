@@ -237,8 +237,7 @@ struct GridTest {
       a.ratings.set(Rating::Catching, rating);
       Handling h{l.p};
       auto cap = h.capacity(a, Hold::Two, true, false);
-      auto sigma = l.p["lambda_L"] *
-                   (l.p["palm_floor"] + l.p["palm_loss"] * (1 - rating));
+      auto sigma = (l.p["palm_floor"] + l.p["palm_loss"] * (1 - rating));
       Vec palms[2] = {rest, rest};
       size_t k = 0;
       double best = 1e9, belief = 0;

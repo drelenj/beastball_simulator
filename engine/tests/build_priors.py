@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import openpyxl
 
-path = Path("engine/rules/physical-v1.txt")
+path = Path("engine/rules/physical-v2.txt")
 header = "# CX4 league regression"
 base = path.read_text().split(header)[0]
 s = {}

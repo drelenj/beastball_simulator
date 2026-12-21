@@ -6,6 +6,7 @@ constexpr Tick ms = 1000, second = 1000000;
 inline constexpr int sine_terms = 22;
 double sine(double radians);
 double skill(const Ratings &, Rating);
+double rated(const Rules&, Rating, double rating=1);
 void build_body(Body &, const Rules &);
 struct Timing {
   Tick sense, cadence, reaction, latest_lead;

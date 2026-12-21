@@ -64,7 +64,7 @@ def audit(root, subset=False):
 def visibility(root, prefix=""):
     # D10 fields use the centre rating for all athletes, including Vision.
     p = {}
-    for line in Path("engine/rules/physical-v1.txt").read_text().splitlines():
+    for line in Path("engine/rules/physical-v2.txt").read_text().splitlines():
         if "=" in (data := line.partition("#")[0]):
             keys, values = data.split("=")
             p.update(zip(keys.split(), values.split()))

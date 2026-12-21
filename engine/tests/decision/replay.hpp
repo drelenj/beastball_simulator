@@ -93,8 +93,7 @@ struct Replay {
       Palms palms;
       palms.active = true;
       double rating = i % 2 ? skill(a.ratings, Rating::Catching) : 1;
-      double sigma = l.p["lambda_L"] *
-                     (l.p["palm_floor"] + l.p["palm_loss"] * (1 - rating));
+      double sigma = (l.p["palm_floor"] + l.p["palm_loss"] * (1 - rating));
       for (int j = 0; j < 2; j++)
         palms.offset[j] = sub(scale(add(initial[j].wrist, initial[j].tip), .5),
                               initial[j].shoulder);

@@ -6,10 +6,10 @@ FlightTable::FlightTable(const Match &m) : law(m) {
   auto &p = m.standards;
   du = p["flight_grid_mps"];
   // Sum rather than RSS is conservative even at simultaneous takeoff.
-  double top = p["top"];
+  double top = rated(p, Rating::Speed);
   double peak =
-      p["throw_max"] * (1 + p["plant_limit"] / (p["plant_divisor"] * top)) +
-      top + std::sqrt(2 * law.gravity * p["leap"]);
+      rated(p, Rating::ThrowPower) * (1 + p["plant_limit"] / (p["plant_divisor"] * top)) +
+      top + std::sqrt(2 * law.gravity * rated(p, Rating::Jump));
   n = int(std::ceil(peak / du));
   int ticks = int(std::llround(p["flight_grid_ms"] * ms / second / law.dt));
   time_step = ticks * law.dt;

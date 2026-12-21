@@ -861,7 +861,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
     action.target = aim;
     if (action.jump && launch >= now) {
       double rise = std::max(0., aim[2] - b.standing_reach);
-      double peak = l.p["leap"] * skill(v.self.ratings, Rating::Jump);
+      double peak = rated(l.p, Rating::Jump, skill(v.self.ratings, Rating::Jump));
       double air = std::sqrt(2 * peak / l.flight.gravity) -
                    std::sqrt(2 * std::max(0., peak - rise) / l.flight.gravity);
       launch = std::max(now, meeting - Tick(std::llround(air * second)));

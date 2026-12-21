@@ -249,7 +249,7 @@ std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
                 (hold == Hold::Two ? 2 : 1) * air_control(p, a, air);
   double error = 0;
   if (q.action == Action::Swat) {
-    double max = p["throw_max"] * skill(a.ratings, Rating::ThrowPower);
+    double max = rated(p, Rating::ThrowPower, skill(a.ratings, Rating::ThrowPower));
     error = Throwing{p}.dispersion(
         skill(a.ratings, Rating::BallHandling),
         max > 0 ? std::min(1., norm(q.swing) / max) : 1, norm(b.velocity));

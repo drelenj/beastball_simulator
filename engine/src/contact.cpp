@@ -16,11 +16,11 @@ Law::Law(const Match &m) {
   low_shoulder = p["low_shoulder"];
   low_stride = p["low_stride"];
   head_fraction = p["head"];
-  top = p["top"];
+  top = rated(p, Rating::Speed);
   hand_floor = p["hand_noise_base"];
   hand_loss = p["hand_noise_loss"];
-  jitter_floor = p["hand_jitter_s"] * p["lambda_t"];
-  jitter_loss = p["hand_jitter_loss_s"] * p["lambda_t"];
+  jitter_floor = p["hand_jitter_s"];
+  jitter_loss = p["hand_jitter_loss_s"];
   dt = p["tick_us"] / second;
   g = p["gravity"];
   run = p["mu_run"];
@@ -52,7 +52,7 @@ Law::Law(const Match &m) {
   juke = p["juke_skill"];
   spin_base = p["spin_base"];
   spin = p["spin_skill"];
-  spin_duration = p["lambda_t"] * p["spin_human_s"];
+  spin_duration = p["spin_human_s"];
   spin_time = p["spin_time"];
   spin_gain = p["spin_gain"];
   slip = p["slip_q"];

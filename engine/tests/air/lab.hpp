@@ -33,11 +33,11 @@ inline Athlete prototype(const Match &m, Id team = "A") {
   for (auto &r : a.ratings.value)
     r = m.standards["centre"];
   auto &b = a.body;
-  b.height = 10 * m.standards["foot_m"];
+  b.height = m.standards["avg_height"];
   b.arm_span = b.height;
   b.standing_reach = b.height * (m.standards["shoulder"] +
                                  (1 - m.standards["shoulder_width"]) / 2);
-  b.mass = 260.6;
+  b.mass = m.standards["avg_mass"];
   b.pose = Pose::Loaded;
   build_body(b, m.standards);
   return a;

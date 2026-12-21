@@ -59,7 +59,7 @@ void releases(const Match &m, const std::filesystem::path &out,
           a.ratings.set(Rating::ThrowPower, tp);
           a.ratings.set(Rating::BallHandling, bh);
           a.body.pose = poses[i];
-          a.body.velocity = {p["top"], 0, 0};
+          a.body.velocity = {rated(p, Rating::Speed), 0, 0};
           double cap = t.cap(a, s);
           check(std::abs(cap / (67.06 * tp * shares[int(s)]) - 1) <= .005,
                 "TP scale");
@@ -111,7 +111,7 @@ void trajectory(const Match &m, const std::filesystem::path &out) {
     for (double share : {.6, .8, 1.})
       for (int angle = -10; angle <= 75; angle += 5) {
         f.material.drag = k;
-        double speed = share * p["throw_max"];
+        double speed = share * rated(p, Rating::ThrowPower);
         auto hit =
             f.ground({{0, 0, 3}, scale(direction(0, angle * deg), speed)});
         data.row(k, share, speed, angle, 3, hit.before.p[0], hit.time);
@@ -121,7 +121,7 @@ void trajectory(const Match &m, const std::filesystem::path &out) {
              "mark,speed,angle,release_z,actual_m,time_s,in_x,in_z,out_x,out_z,"
              "crossing_x,crossing_z,points");
   for (double mark : {5., 10., 15., 20., 25., 30.}) {
-    double lo = 0, hi = p["throw_max"], angle = mark > 25 ? 5. : 0.;
+    double lo = 0, hi = rated(p, Rating::ThrowPower), angle = mark > 25 ? 5. : 0.;
     auto release = [&](double v) {
       return State{{0, m.field.width / 2, 3},
                    scale(direction(0, angle * deg), v)};

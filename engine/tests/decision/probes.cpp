@@ -807,7 +807,7 @@ void tables(const League &l, const Path &out) {
                   l.c.top * r.uniform(.4, 1),
                   l.c.drive * r.uniform(.4, 1),
                   l.c.brake * r.uniform(.4, 1),
-                  l.p["lateral"] * r.uniform(.4, 1),
+                  rated(l.p, Rating::Agility) * r.uniform(.4, 1),
                   0};
     Vec d{r.uniform(-100, 100), r.uniform(-100, 100), 0};
     errors[5].push_back(

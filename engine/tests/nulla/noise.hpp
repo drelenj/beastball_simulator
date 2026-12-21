@@ -45,7 +45,7 @@ void Suite::precision() {
         delay.add(double(s.start) / second);
       }
       write("force", .05 + .20 * (1 - rating), force);
-      write("delay", l.c.time_scale * (.02 + .06 * (1 - rating)), delay);
+      write("delay",  (.02 + .06 * (1 - rating)), delay);
       a.ratings.set(Rating::Blocking, .7);
       for (Id law : {"yaw", "pitch", "pace", "pace90", "full_speed",
                      "spin_rate", "axis"}) {

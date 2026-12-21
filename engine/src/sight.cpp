@@ -40,8 +40,7 @@ Camera::Camera(const Athlete &a, const Rules &p) {
   orient(a.body);
   half = deg *
          (p["cone_base"] + p["cone_vision"] * skill(a.ratings, Rating::Vision));
-  radar = p["lambda_L"] *
-          (p["radar_base"] +
+  radar = (p["radar_base"] +
            p["radar_awareness"] * skill(a.ratings, Rating::Awareness));
   blur = 1 - skill(a.ratings, Rating::Clarity);
 }
@@ -271,13 +270,13 @@ auto bearings(double a, double b) {
 }
 } // namespace
 double velocity_sd(const Rules &p, double blur, double speed) {
-  return p["lambda_v"] * (p["motion_min"] + p["motion_loss"] * blur) +
+  return (p["motion_min"] + p["motion_loss"] * blur) +
          speed * p["motion_fraction"];
 }
 Noise::Noise(const Rules &p, double blur)
     : range(p["range_min"] + p["range_loss"] * blur),
       bearing(p["bearing_min"] + p["bearing_loss"] * blur),
-      motion(p["lambda_v"] * (p["motion_min"] + p["motion_loss"] * blur)),
+      motion((p["motion_min"] + p["motion_loss"] * blur)),
       fraction(p["motion_fraction"]), radar(p["radar_noise"]),
       edge(p["edge_loss"]), ball_divisor(p["ball_divisor"]),
       fix_angle(deg * p["fix_deg"]), fix_gain(p["k_fix"]),

@@ -69,7 +69,7 @@ inline void optima(Match &m, const League &l, const Path &out) {
   Throwing t{l.p};
   auto h = a;
   h.body.pose = Pose::Loaded;
-  double maximum = l.p["throw_max"] * skill(a.ratings, Rating::ThrowPower);
+  double maximum = rated(l.p, Rating::ThrowPower, skill(a.ratings, Rating::ThrowPower));
   auto launch = t.launch(h, {Style::Over, maximum, 0, 0});
   verify("throw_max", launch.world[0], maximum);
   verify("shot_ray", norm(sub(launch.world, {maximum, 0, 0})), 0);

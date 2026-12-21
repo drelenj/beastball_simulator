@@ -14,7 +14,7 @@ void accuracy(const Match &m, const std::filesystem::path &out, int selection) {
         "rate,se,angle_sd_deg,speed_sd_mps,nominal");
   for (double share : {.6, .8, 1.})
     for (int range : {10, 20, 25, 30, 40, 50, 60})
-      for (double u : {0., p["top"] / 2, p["top"]}) {
+      for (double u : {0., rated(p, Rating::Speed) / 2, rated(p, Rating::Speed)}) {
         if (selection && range != selection)
           continue;
         auto target = add(origin, {double(range), 0, 0});

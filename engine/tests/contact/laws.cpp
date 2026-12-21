@@ -57,7 +57,7 @@ void balance(Match m, const Path &out) {
            "rating,start_mps,command,peak_error,peak_mps,end_mps,falls");
   CSV loads(out / "push.csv",
             "mass,balance,run_mps,push_N,duration_ms,peak_error,falls");
-  for (double speed : {0., 5., 10., 15., m.standards["top"]}) {
+  for (double speed : {0., 5., 10., 15., rated(m.standards, Rating::Speed)}) {
     for (int j = 0; j <= 35; ++j) {
       int prev[7] = {1, 1, 1, 1, 1, 1, 1};
       for (double mass : {100., 200., 300.}) {

@@ -142,9 +142,9 @@ static void sweep(const char *file) {
     }
   }
   // Boundary heights, overhead mass closure and no role override.
-  for (auto key : {"min_ft", "max_ft"}) {
+  for (auto key : {"min_height", "max_height"}) {
     Body b;
-    b.height = m.standards[key] * m.standards["foot_m"];
+    b.height = m.standards[key];
     b.mass = 100;
     b.arm_span = b.height;
     b.standing_reach = b.height * 1.25;

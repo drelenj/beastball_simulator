@@ -126,5 +126,5 @@ if __name__=='__main__':
     stats,params=fit()
     print(stats,params)
     save(root/'surrogate.csv',stats)
-    path=Path('engine/rules/physical-v1.txt')
+    path=Path('engine/rules/physical-v2.txt')
     save(path,path.read_text().split('# Fitted decision responses')[0]+'# Fitted decision responses\n'+params)

@@ -174,7 +174,7 @@ void precision(const Match &m, const std::filesystem::path &out) {
   a.ratings.set(Rating::ThrowPower, 1);
   Throwing t{m.standards};
   for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
-    for (double u : {0., t.p["top"] / 2, t.p["top"]})
+    for (double u : {0., rated(t.p, Rating::Speed) / 2, rated(t.p, Rating::Speed)})
       for (int phi : {0, 90, 180})
         for (auto style :
              {Style::Over, Style::Side, Style::Touch, Style::Pitch})
@@ -204,7 +204,7 @@ void grid(const Match &m, const std::filesystem::path &out, int sector,
       "mode,u,phi,tp,ta,standing_mps,arm_mps,ground_mps,ratio,body_mps,plant_"
       "us,M,angle_sd_deg,speed_sd_mps,reachable,elevation_deg,n,hits,rate,se,"
       "brake_us,arm_max,ground_ratio");
-  const double top = t.p["top"];
+  const double top = rated(t.p, Rating::Speed);
   for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
     for (double u :
          {0., top / 4, top / 2, t.p["plant_limit"], top * 3 / 4, 22.35, top})

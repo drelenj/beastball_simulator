@@ -63,7 +63,7 @@ void contracts(const Match &m) {
     for (double phi : {0., 90., 180.})
       for (double effort : {.4, .7, 1.}) {
         auto runner = a;
-        runner.body.velocity = scale(direction(phi * deg, 0), t.p["top"]);
+        runner.body.velocity = scale(direction(phi * deg, 0), rated(t.p, Rating::Speed));
         Request base{Style::Over, v * effort, 0, 0, false, mode};
         auto plain = t.launch(runner, base);
         base.spin_axis = q.spin_axis;

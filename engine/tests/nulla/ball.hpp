@@ -226,8 +226,7 @@ void Suite::hands() {
           }
           exchanges.row(n, size, axis, r, count, clean, ok, participation);
           row(1 / jitter,
-              1 / (l.p["lambda_t"] *
-                   (.02 + .06 * (1 - skill(a.ratings, Rating::BallHandling)))),
+              1 / ((.02 + .06 * (1 - skill(a.ratings, Rating::BallHandling)))),
               ok, clean, times.mean(), times.sd(), count, ok);
         });
   }

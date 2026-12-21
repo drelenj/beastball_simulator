@@ -8,8 +8,7 @@ double step_length(const Athlete &a, const League &l) {
 }
 double placement_sd(const Ratings &r, Rating key, const Rules &p) {
   bool palm = key == Rating::Catching;
-  return p["lambda_L"] *
-         (p[palm ? "palm_floor" : "strike_floor"] +
+  return (p[palm ? "palm_floor" : "strike_floor"] +
           p[palm ? "palm_loss" : "strike_loss"] * (1 - skill(r, key)));
 }
 Vec execution_error(Random &r, double sd) {

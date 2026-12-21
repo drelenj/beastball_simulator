@@ -14,20 +14,20 @@ inline void near(double a, double b, double tol = 1e-9) {
     throw std::runtime_error("contact mismatch");
   }
 }
-inline Athlete athlete(const Match &m, Id team, double mass = 200,
+inline Athlete athlete(const Match &m, Id team, double mass = 0,
                        double r = .7) {
   auto a = lab::prototype(m, team);
   for (auto &x : a.ratings.value)
     x = r;
   auto &b = a.body;
-  b.height = b.arm_span = 2.5;
-  b.standing_reach = 3.125;
-  b.mass = mass;
+  b.height = b.arm_span = m.standards["avg_height"];
+  b.standing_reach = m.standards["avg_reach"];
+  if (mass) b.mass = mass;
   b.pose = Pose::Tucked;
   build_body(b, m.standards);
   return a;
 }
-inline Match match(Match m, double ma = 200, double mb = 200) {
+inline Match match(Match m, double ma = 0, double mb = 0) {
   m.roster = {athlete(m, "A", ma), athlete(m, "B", mb)};
   m.ball.holder = m.roster[1].id;
   m.situation.possession = "B";

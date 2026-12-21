@@ -676,7 +676,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       double fraction = along > projection ? projection / along : 1;
       Tick brake = 0;
       if (fraction < 1) {
-        double decel = l.c.brake * skill(a.ratings, Rating::Deceleration);
+        double decel = rated(l.p,Rating::Deceleration,skill(a.ratings,Rating::Deceleration));
         if (!(decel > 0))
           throw std::invalid_argument("no braking capacity");
         brake = ticks(u * (1 - fraction) / decel);

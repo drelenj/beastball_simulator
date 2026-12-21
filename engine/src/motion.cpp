@@ -5,11 +5,33 @@ constexpr double pi = std::numbers::pi, degree = pi / 180;
 double skill(const Ratings &r, Rating k) {
   return r.value.at(size_t(k)).value();
 }
+// Published maps, including their intercepts. A negative throw ceiling
+// represents no capacity. The caller may omit the rating for the maximum.
+double rated(const Rules &p, Rating axis, double rating) {
+  auto line = [&](const char *a, const char *b) {
+    return p[a] + rating * p[b];
+  };
+  switch (axis) {
+  case Rating::Speed:
+    return line("top_a", "top_b");
+  case Rating::Acceleration:
+    return line("drive_a", "drive_b");
+  case Rating::Deceleration:
+    return line("brake_a", "brake_b");
+  case Rating::Agility:
+    return line("lateral_a", "lateral_b");
+  case Rating::Jump:
+    return std::max(p["leap_min"], line("leap_a", "leap_b"));
+  case Rating::ThrowPower:
+    return std::max(0., line("throw_a", "throw_b"));
+  default:
+    throw std::invalid_argument("not a physical map");
+  }
+}
 void build_body(Body &b, const Rules &p) {
   double h = b.height, m = b.mass, w = b.arm_span;
-  if (!(h >= p["min_ft"] * p["foot_m"] && h <= p["max_ft"] * p["foot_m"] &&
-        b.standing_reach > 0 && m > 0 &&
-        std::isfinite(m + w + b.standing_reach)))
+  if (!(h >= p["min_height"] && h <= p["max_height"] && b.standing_reach > 0 &&
+        m > 0 && std::isfinite(m + w + b.standing_reach)))
     throw std::invalid_argument("body dimensions");
   // Reconcile height-based and overhead measurements with equal weight.
   double breadth = p["shoulder_width"] * h, length = (w - breadth) / 2;
@@ -50,14 +72,14 @@ Timing timing(const Ratings &r, const Rules &p) {
 }
 Limits::Limits(const Ratings &r, const Rules &p)
     : gaze_range(p["gaze_range_deg"] * degree), dt(p["tick_us"] / second),
-      top(p["top"] * skill(r, Rating::Speed)),
-      drive(p["drive"] * skill(r, Rating::Acceleration)),
-      brake(p["brake"] * skill(r, Rating::Deceleration)),
-      side(p["lateral"] * skill(r, Rating::Agility)),
+      top(rated(p, Rating::Speed, skill(r, Rating::Speed))),
+      drive(rated(p, Rating::Acceleration, skill(r, Rating::Acceleration))),
+      brake(rated(p, Rating::Deceleration, skill(r, Rating::Deceleration))),
+      side(rated(p, Rating::Agility, skill(r, Rating::Agility))),
       torso(p["torso_deg"] * degree * skill(r, Rating::Agility)),
       gaze(p["gaze_deg"] * degree), back(p["back"]), shuffle(p["shuffle"]),
       balance(skill(r, Rating::Balance)), gravity(p["gravity"]),
-      leap(p["leap"] * skill(r, Rating::Jump)),
+      leap(rated(p, Rating::Jump, skill(r, Rating::Jump))),
       rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]),
       set_run(p["set_run"]) {}
 static double wrap(double x) {
@@ -158,7 +180,8 @@ void move(Body &b, const Limits &l, Command c) {
   double cap = l.top * std::min(fraction, c.mode == Mode::Forward ? 1.
                                           : c.mode == Mode::Back  ? l.back
                                                                   : l.shuffle);
-  if(c.holding_set) cap *= l.set_run;
+  if (c.holding_set)
+    cap *= l.set_run;
   double request = std::clamp(c.drive, -1., 1.);
   double a = request < 0   ? request * l.brake
              : speed > cap ? -std::min(l.brake, (speed - cap) / dt)

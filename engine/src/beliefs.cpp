@@ -158,7 +158,7 @@ void Profiles::learn(const Id &id, Observed e, double instinct,
 }
 double growth(double anticipation, double dt, const Rules &p) {
   return (p["predict_min"] + p["predict_loss"] * (1 - anticipation)) *
-         p["drive"] * dt * dt / 2;
+         rated(p, Rating::Acceleration) * dt * dt / 2;
 }
 Motion forecast(const Motion &m, Tick at, const Knowledge &k,
                 double anticipation, const Rules &p, const Assignment *prior) {
@@ -291,11 +291,11 @@ Retention::Retention(const Athlete &a, const Rules &p) {
                           (skill(a.ratings, Rating::Focus) - p["focus_mid"]));
   double focus = skill(a.ratings, Rating::Focus),
          anticipation = skill(a.ratings, Rating::Anticipation);
-  lifetime = std::llround(second * p["lambda_t"] *
+  lifetime = std::llround(second *
                           (p["retain_base"] + focus * p["retain_focus"]));
-  drift = p["lambda_L"] * (p["drift_min"] + p["drift_loss"] * (1 - focus));
+  drift = (p["drift_min"] + p["drift_loss"] * (1 - focus));
   spread =
-      (p["predict_min"] + p["predict_loss"] * (1 - anticipation)) * p["drive"];
+      (p["predict_min"] + p["predict_loss"] * (1 - anticipation)) * rated(p, Rating::Acceleration);
 }
 void Memory::advance(Tick at, bool live, const Flight &flight, const Athlete &a,
                      const Rules &p, Random &r) {

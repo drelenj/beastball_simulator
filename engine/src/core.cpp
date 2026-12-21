@@ -20,7 +20,7 @@ Rules Rules::load(const std::string &path) {
     std::istringstream keys(line.substr(0, at)), vals(line.substr(at + 1));
     for (std::string k; keys >> k;) {
       double v;
-      if (!(vals >> v) || !std::isfinite(v) || (v < 0 && !k.starts_with("coef_")) ||
+      if (!(vals >> v) || !std::isfinite(v) || (v < 0 && !k.starts_with("coef_") && k!="leap_a" && k!="throw_a") ||
           !r.values.emplace(k, v).second)
         throw std::runtime_error("invalid rule " + k);
     }
@@ -33,7 +33,7 @@ Rules Rules::load(const std::string &path) {
 Match load_match(const std::string &p) {
   return Match(
       Rules::load(p),
-      Rules::load((std::filesystem::path(p).parent_path() / "physical-v1.txt")
+      Rules::load((std::filesystem::path(p).parent_path() / "physical-v2.txt")
                       .string()));
 }
 Match::Match(Rules r, Rules params)
@@ -44,7 +44,7 @@ Match::Match(Rules r, Rules params)
       ball{{},
            {},
            {rules["mass"], rules["diameter"], standards["air_drag"],
-            rules["retained"], rules["restitution"], rules["roll"]},
+            rules["retained"], rules["restitution"], standards["roll"]},
            {}} {}
 void Match::index_roster() {
   for (auto &a : roster) {

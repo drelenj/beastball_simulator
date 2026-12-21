@@ -72,9 +72,9 @@ void Policy::chain(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
   if (f.control || v.team != v.clocks.offence)
     return;
   const auto &c = league.c;
-  double speed = c.top * skill(v.self.ratings, Rating::Speed);
+  double speed = rated(league.p,Rating::Speed,skill(v.self.ratings,Rating::Speed));
   double arm =
-      league.p["throw_max"] * skill(v.self.ratings, Rating::ThrowPower);
+      rated(league.p, Rating::ThrowPower, skill(v.self.ratings, Rating::ThrowPower));
   Vec goal{f.attack > 0 ? league.pitch.length : 0, league.pitch.width / 2,
            league.pitch.goal_radius / 2};
   auto quality_error = [&](Noise::Error &e, Rating r) {
@@ -178,8 +178,7 @@ std::optional<Option> Policy::resume(const AthleteView &v, bool control,
                 std::abs(sine(heading - v.self.body.travel.angle));
   double lost = league.baseline * time /
                 std::max(std::numeric_limits<double>::epsilon(),
-                         league.c.drive_s * league.p["lateral"] *
-                             skill(v.self.ratings, Rating::Agility));
+                         league.c.drive_s * rated(league.p, Rating::Agility, skill(v.self.ratings, Rating::Agility)));
   auto current = league.at(route.target, identity.attack,
                            v.public_state.tackles, secs(v.clocks.drive) - dt);
   if ((route.family == Family::Carry) != control ||
