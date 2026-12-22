@@ -242,25 +242,33 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         trace += square(norm(sub(a, scale(tangent, dot(a, tangent)))));
       }
       double spread = std::sqrt(std::max(0., square(trace / 2) - det));
-      // Defenders can re-aim. Condition the transverse launch prior on
-      // one usable frame before the hand deadline, then add independent
-      // palm variance. No knowledge of another player's Clarity or
-      // Reflex. Frame age includes mean capture phase and delivery.
-      // This branch conditions on a defender attending to the ball.
-      // For the intended receiver mix the warned and unwarned cases.
-      double focus =
-          t == &player
-              ? (self.silent ? 0 : l.c.audible(distance(here, player.run.pos)))
-              : 1;
-      const double observed =
-          (1 - focus + focus * square(l.p["k_fix"])) * square(l.c.frame_age) *
-          (square(speed * l.c.bearing_sd) +
-           square(l.c.velocity_floor + l.c.velocity_share * norm(sample.v)));
+      // Integrate the expected information of each usable observation
+      // in the two transverse directions, in the flight endpoint frame.
+      // Receiver can adjust the run until the reaction deadline and
+      // the palms until the last motor revision. No hidden ratings.
+      auto frame=l.c.sense_ms*ms/double(second);
+      double focus=t==&player ? (self.silent?0:l.c.audible(distance(here,player.run.pos))) : 1;
+      double information=0;
+      double leg_start=hits.empty()?0:hits.front().time;
+      double lag=secs(l.c.clocks(v.self.ratings).latest_lead);
+      double slew=0;
+      for(double seen=leg_start+frame/2;seen+frame+lag<=span;seen+=frame){
+        double lead=span-seen;
+        double available=lead-frame;
+        double watched=focus+(1-focus)*fraction(available/(frame+l.c.response_ms*ms/second));
+        auto precision=1-watched+watched*l.p["k_fix"];
+        auto measurement=square(lead*precision)*
+             (square(speed*l.c.bearing_sd)+square(l.c.velocity_floor+l.c.velocity_share*norm(sample.v)));
+        if(measurement>0)information+=1/measurement;
+        slew=std::max(slew,l.c.palm_speed*available);
+      }
       const double placement = l.c.placement_variance(player.catching);
       for (double w : directions) {
         auto variance = trace / 2 + spread * (2 * w - 1);
-        if (span > (l.c.sense_ms + l.c.response_ms) * ms / second)
-          variance = variance * observed / (variance + observed);
+        if (information>0) {
+          double residual=std::max(0.,std::sqrt(variance)-slew);
+          variance=std::max(square(residual),variance/(1+variance*information));
+        }
         variance += placement;
         hit += variance > 0
                    ? 1 - decay(std::min(
@@ -607,8 +615,36 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     auto palm = t->reach * (1 - l.c.hand_share / 2);
     auto envelope =
         std::sqrt(std::max(0., square(palm) - square(half))) + l.c.two_window;
+    // Solve the nominal palm path in the predicted runner's moving
+    // frame. Infer span from standing reach and height. No roster lookup.
+    // The transverse integrals price deviations from this nominal path.
     auto height_fit =
         fraction(2 * probability(envelope, std::sqrt(vertical_var)) - 1);
+    double h=t->build[0];
+    if(h>=p["min_height"] && h<=p["max_height"] && t->reach>0 && t->build[2]>0) {
+      Body runner{};
+      runner.height=h;
+      runner.standing_reach=t->build[1];
+      runner.arm_span=2*t->reach+2*half;
+      runner.mass=t->build[2];
+      build_body(runner,p);
+      auto step=std::min(o.flight,l.c.set_s);
+      runner.velocity=t->run.velocity;
+      runner.position=sub(expected,scale(runner.velocity,step));
+      runner.torso.angle=bearing(scale(flat,-1));
+      thread_local std::vector<State> approach;
+      approach.clear();
+      auto ball=l.table.advance(d.ball(),o.flight-step);
+      for(double dt=0;dt<=step;dt+=l.law.dt){
+        approach.push_back(ball);
+        ball=l.flight.advance(ball,l.law.dt);
+      }
+      auto intercept=receive_path(runner,l,approach,Hold::Two,false,true,true);
+      // A nominal miss may still be recovered by the feet or by throw
+      // dispersion. Price that tail instead of removing the action.
+      if(!intercept)
+        height_fit*=probability(recovery-norm(sub(end.p,target)),scatter);
+    }
     // The finite incoming leg still has to overlap his reachable depth.
     auto finish = l.exact ? l.flight.ground(end) : l.table.ground(end);
     auto before = dot(sub(expected, d.point), flat);

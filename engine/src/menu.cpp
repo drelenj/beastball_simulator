@@ -1419,7 +1419,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   last_body = -1;
   auto &athlete = player.a;
   if (!continuing)
-    incoming_path = {};
+    incoming_path = palm_normal = {};
   if (m.choice.contest != Action::Leave && !continuing) {
     auto &random = streams.stream("motor.palms", athlete.id);
     for (auto &e : palms.error)

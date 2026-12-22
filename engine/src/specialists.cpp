@@ -524,6 +524,19 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       Vec aim_at =
           add(track.position,
               scale(track.velocity, lead + secs(v.clocks.now - track.updated)));
+      if (action.family==Family::Chase || action.family==Family::Commit ||
+          action.family==Family::Finish) {
+        // Re-solve on each delivered track. No access to the carrier motor.
+        Limits k(v.self.ratings,l.p);
+        auto age=secs(std::max<Tick>(0,v.clocks.now-track.updated));
+        thread_local std::vector<Vec> path;
+        path.clear();
+        auto steps=limits.cadence/l.law.dt/second*l.c.horizon_steps;
+        for(int j=0;j<=steps;++j)
+          path.push_back(add(track.position,scale(track.velocity,age+j*k.dt)));
+        auto arm=body.standing_reach-body.parts[size_t(Part::LArm)].from[2];
+        aim_at=pursuit_path(body,k,path,arm).point;
+      }
       if (action.hand == contact::Act::Strip ||
           action.hand == contact::Act::Punch) {
         if (v.memory.ball)
@@ -694,169 +707,30 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   State s{m.position, m.velocity, m.spin};
   s.p[2] = std::max(s.p[2], l.flight.material.diameter / 2);
   double dt = now > meeting ? secs(timing.cadence) : secs(meeting - now);
-  auto at = l.table.advance(s, lag + dt);
-  // The policy may have chosen a rebound while a direct interception
-  // is already within reach. First look for a meeting on the inbound
-  // leg. Work in the shoulder frame, with the previous palm offsets.
-  // Solve only inside the remaining action and reflex horizons.
-  auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
-  double floor = secs(timing.latest_lead);
-  auto begin = l.table.advance(s, lag);
-  auto first = begin;
-  auto shoulder = b.parts[size_t(Part::LArm)].from;
-  auto centre = b.position;
-  centre[2] += shoulder[2];
-  auto k = Limits(v.self.ratings, l.p);
-  Racer feet{b.position, b.velocity, k.top, k.drive, k.brake, k.side, 0};
-  auto error = [&](double t, State x) {
-    auto joint = add(centre, scale(horizontal(b.velocity), t));
-    // The runner can still steer before interception. Budget only
-    // progress beyond coasting on this bearing, inside the part-1
-    // acceleration and turning envelope. Never move the actual joint.
-    // Do not count a free acceleration when the feet are already
-    // braking for the receiving spot. The hand solver uses that same stop.
-    if (command.drive < 0 && k.brake > 0) {
-      auto speed = norm(horizontal(b.velocity));
-      if (speed > 0) {
-        auto dt_stop = std::min(t, speed / k.brake);
-        joint =
-            add(centre, scale(horizontal(b.velocity),
-                              dt_stop * (1 - k.brake * dt_stop / (2 * speed))));
-      }
-    } else if (action.effort > 0 && planted < 0 && !action.jump) {
-      Vec path = horizontal(sub(x.p, joint));
-      double free = travel(feet, path, t, action.effort) -
-                    dot(axis(path), b.velocity) * t;
-      if (free > 0)
-        joint = add(joint, scale(axis(path), std::min(free, norm(path))));
-    }
-    double miss = -b.standing_reach;
-    for (int i = 0; i < 2; ++i) {
-      if (action.hands == Hold::One && bool(i) == attempt(b).left)
-        continue;
-      auto arm = b.parts[size_t(i ? Part::RArm : Part::LArm)].from;
-      auto d = sub(sub(x.p, joint), scale(side, arm[1]));
-      auto r = (b.standing_reach - arm[2]) * (1 - l.c.hand_share / 2);
-      // The actuator presents a palm to the ball. Its centre is
-      // reachable only when the trailing wrist can also get there.
-      auto half = (b.standing_reach - arm[2]) * l.c.hand_share / 2;
-      auto arriving = sub(b.velocity, x.v);
-      auto normal = norm(arriving) ? unit(arriving) : Vec{};
-      miss = std::max(miss, norm(sub(d, scale(normal, half))) - (r - half));
-      if (palms.active)
-        miss =
-            std::max(miss, norm(sub(d, palms.offset[i])) - l.c.palm_speed * t);
-    }
-    return miss;
-  };
-  double when = dt;
-  bool intercepted = false;
-  if (action.contest == Action::Catch && !b.diving &&
-      b.jump == Jump::Grounded) {
-    // Advance in chords no longer than one frame. Find the closest
-    // point on each chord then check both arms on the ballistic arc.
-    double last = dt + secs(timing.sense);
-    double best = std::numeric_limits<double>::infinity();
-    double nearest = dt;
-    for (double lower = 0; lower < last;) {
-      double upper = std::min(last, lower + secs(timing.sense));
-      auto next = l.table.advance(first, upper - lower);
-      Vec start =
-          sub(sub(first.p, centre), scale(horizontal(b.velocity), lower));
-      Vec end = sub(sub(next.p, centre), scale(horizontal(b.velocity), upper));
-      auto chord = sub(end, start);
-      auto u = dot(chord, chord)
-                   ? fraction(-dot(start, chord) / dot(chord, chord))
-                   : 0;
-      double mid = std::max(floor, lower + u * (upper - lower));
-      auto span = norm(add(start, scale(chord, u)));
-      if (span <= b.arm_span / 2 + l.c.two_window +
-                      (k.top + norm(b.velocity)) * mid &&
-          mid <= upper) {
-        auto near = l.table.advance(s, lag + mid);
-        // Do not fold the arms back through the torso chasing
-        // an interception already behind the shoulder plane.
-        auto inbound = axis(sub(near.v, b.velocity));
-        auto relative =
-            sub(sub(near.p, centre), scale(horizontal(b.velocity), mid));
-        double miss = error(mid, near);
-        if (dot(relative, inbound) > 0 && dot(start, inbound) > 0) {
-          first = next;
-          lower = upper;
-          continue;
-        }
-        // Closest to the shoulder midpoint need not be closest to
-        // BOTH palms. Resolve the limiting hand on the stepped clock
-        // around a tangent instead of treating a grazing pass as lost.
-        auto window =
-            action.hands == Hold::One ? l.p["one_window"] : l.c.two_window;
-        if (miss > 0 && miss <= window) {
-          double left = std::max(lower, floor), right = upper;
-          while (right - left > l.law.dt) {
-            auto t = (left + right) / 2;
-            auto m1 = error(t, l.table.advance(s, lag + t));
-            auto next_t = std::min(t + l.law.dt, right);
-            auto m2 = error(next_t, l.table.advance(s, lag + next_t));
-            if (m1 < miss) {
-              miss = m1;
-              mid = t;
-            }
-            if (m2 < miss) {
-              miss = m2;
-              mid = next_t;
-            }
-            if (m2 < m1)
-              left = t;
-            else
-              right = t;
-          }
-        }
-        if (miss < best) {
-          best = miss;
-          nearest = mid;
-        }
-        if (miss <= 0) {
-          double lo = std::max(floor, lower), hi = mid;
-          while (hi - lo > l.law.dt) {
-            auto t = (lo + hi) / 2;
-            if (error(t, l.table.advance(s, lag + t)) <= 0)
-              hi = t;
-            else
-              lo = t;
-          }
-          when = hi;
-          intercepted = true;
-          break;
-        }
-      }
-      first = next;
-      lower = upper;
-    }
-    if (!intercepted && best <= (action.hands == Hold::One ? l.p["one_window"]
-                                                           : l.c.two_window)) {
-      // A centre-line miss smaller than the capture window can
-      // still be met by the nearest palm position on the inbound leg.
-      when = nearest;
-      intercepted = true;
-    }
+  // The same path motor runs on truth in the vacuum lab. At run time
+  // only the fused estimate is propagated, including any predicted bounce.
+  thread_local std::vector<State> path;
+  path.clear();
+  State x=l.table.advance(s,lag);
+  double until=std::max(dt,secs(timing.cadence))+secs(timing.sense);
+  for(int j=0;j*l.law.dt<=until;++j) {
+    path.push_back(x);
+    x=l.flight.advance(x,l.law.dt);
   }
-  if (intercepted) {
-    meeting = now + std::llround(when * second);
-    // The selected catch can be made on foot before the launch.
-    if (launch >= now && timing.may_revise(now, launch))
-      launch = -1;
-  } else {
-    auto dv = sub(at.v, b.velocity);
-    if (dot(dv, dv) > 0) {
-      auto shift =
-          dot(sub(add(centre, scale(b.velocity, dt)), at.p), dv) / dot(dv, dv);
-      when = std::max(floor, dt + std::clamp(shift, -secs(timing.sense),
-                                             secs(timing.sense)));
-    }
+  auto match=receive_path(b,l,path,action.hands,action.request.left,true);
+  palm_normal={};
+  if(match && timing.may_revise(now,now+Tick(match->index)*ms)){
+    meeting=now+Tick(match->index)*ms;
+    aim=match->point;
+    incoming_path=match->incoming;
+    palm_normal=match->facing;
+    if(launch>=now && timing.may_revise(now,launch)) launch=-1;
+  }else{
+    // Continue toward the announced spot until within arm reach.
+    auto at=l.table.advance(s,lag+dt);
+    incoming_path=sub(at.v,b.velocity);
+    aim=at.p;
   }
-  at = l.table.advance(s, lag + when);
-  incoming_path = sub(at.v, b.velocity);
-  aim = at.p;
   if (launch < 0 || (now <= launch && timing.may_revise(now, launch))) {
     action.target = aim;
     if (action.jump && launch >= now) {
@@ -925,41 +799,6 @@ void Motor::place(Body &b, Tick now, const League &l) {
                                        l.flight.material.diameter / 2);
     target = add(target, scale(front, std::max(0., minimum - offset)));
   }
-  if (engaged && sighted && action.contest == Action::Catch && !b.diving &&
-      !b.prone && norm(incoming_path) > 0) {
-    // Move upstream along the estimated flight until the palm is
-    // ahead of both wrists. Never change the arm length or the window.
-    auto front = scale(unit(incoming_path), -1);
-    auto arm = b.parts[size_t(Part::LArm)].from;
-    auto middle = b.position;
-    middle[2] += arm[2];
-    auto side = direction(b.torso.angle + std::numbers::pi / 2, 0);
-    double wrist = (b.standing_reach - arm[2]) * l.c.hand_share / 2;
-    // The wrist and forearm capsule must trail the ball-facing
-    // surface, including the near shoulder on a crossing throw.
-    auto minimum = wrist + std::abs(dot(side, front) * arm[1]) +
-                   b.parts[size_t(Part::LArm)].radius;
-    // Intersect the estimated ray with BOTH wrist workspaces. A
-    // radial clamp of two outstretched arms can split the palms to
-    // opposite sides of a perfectly reachable crossing. Adjust only
-    // along the ray and preserve the transverse coordinates.
-    auto delta = sub(target, middle);
-    auto along = dot(front, delta);
-    auto across = sub(delta, scale(front, along));
-    auto length = b.standing_reach - arm[2] - 2 * wrist;
-    auto upper = length + wrist;
-    for (double sign : {-1., 1.}) {
-      auto d = sub(across, scale(side, sign * arm[1]));
-      auto offset = dot(d, front);
-      double transverse = dot(d, d) - square(offset);
-      upper = std::min(
-          upper, wrist - offset +
-                     std::sqrt(std::max(0., square(length) - transverse)));
-    }
-    target = add(
-        middle,
-        add(across, scale(front, std::max(minimum, std::min(upper, along)))));
-  }
   if (guard_reach && engaged && !b.diving) {
     // Fold toward the midline without resetting the set, changing
     // the chosen action or skipping a segment/capture test.
@@ -969,6 +808,7 @@ void Motor::place(Body &b, Tick now, const League &l) {
   auto incident = norm(incoming_path) ? incoming_path : action.arrival_velocity;
   Vec facing =
       norm(incident) ? scale(unit(incident), -1) : direction(command.gaze, 0);
+  if(norm(palm_normal)) facing=palm_normal;
   Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed,
                       facing);
 }
