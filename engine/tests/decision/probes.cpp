@@ -82,6 +82,26 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // A near miss is not a trap if the ball is already leaving the chest.
+  {
+    Scene s(m,l);
+    auto &b=s.a.body;
+    b.position={};
+    b.torso.angle=0;
+    auto &chest=b.parts[size_t(Part::Torso)];
+    double z=(chest.from[2]+chest.to[2])/2;
+    double x=chest.radius+l.flight.material.diameter/2+.005;
+    std::array<Arm,2> arms{};
+    for(int i=0;i<2;++i)
+      arms[i].wrist=arms[i].tip={x,i?.25:-.25,z};
+    Handling h{l.p};
+    auto trap=[&](Vec v){
+      return h.cradled(b,arms,State{{x,0,z},v},l.flight.material);
+    };
+    check(trap({-10,0,0}),"incoming chest trap");
+    check(!trap({10,0,0}),"receding ball trapped across air");
+    check(!trap({0,10,0}),"tangential ball trapped across air");
+  }
   // Last defender at the halfway line, last defender near goal, then cover.
   if(auto dest=std::getenv("CX_FINISH_VALUES")) {
     CSV values(dest,"scene,act,variant,delay,EP,break,tackle,strip");

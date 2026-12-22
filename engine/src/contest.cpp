@@ -1,4 +1,5 @@
 #include "air_math.hpp"
+#include "cx/contact.hpp"
 #include <algorithm>
 namespace cx::air {
 namespace {
@@ -225,9 +226,16 @@ bool Handling::cradled(const Body &b, const std::array<Arm, 2> &reach,
   if (exit > enter)
     return false;
   double step = p["tick_us"] / second;
-  double nearest = std::numeric_limits<double>::infinity();
-  if (z <= torso.to[2] - torso.from[2])
-    nearest = norm(sub(offset, scale(frame.up, z))) - torso.radius;
+  // Sweep the actual relative path. Speed alone also admitted tangential
+  // near misses and balls already moving away from the surface.
+  auto hits = [&](Vec from, Vec to, double thick, Vec velocity) {
+    auto end = add(ball.p, scale(sub(ball.v, velocity), step));
+    auto gap = contact::closest({from, to}, {ball.p, end});
+    return gap.squared <= (radius + thick) * (radius + thick);
+  };
+  bool hit = z <= torso.to[2] - torso.from[2] &&
+             hits(frame.at(b, torso.from), frame.at(b, torso.to),
+                  torso.radius, b.velocity);
   for (int i = 0; i < 2; ++i) {
     const auto &arm = b.parts[size_t(i ? Part::RArm : Part::LArm)];
     auto palm = scale(add(reach[i].wrist, reach[i].tip), 1. / 2);
@@ -236,17 +244,12 @@ bool Handling::cradled(const Body &b, const std::array<Arm, 2> &reach,
       return false;
     auto root = scale(add(arm.from, arm.to), 1. / 2);
     auto elbow = frame.at(b, add(root, arm.elbow));
-    auto surface = [&](Vec from, Vec to, double thick) {
-      auto bone = sub(to, from), d = sub(ball.p, from);
-      double along = dot(bone, bone)
-                         ? std::clamp(dot(d, bone) / dot(bone, bone), 0., 1.) : 0;
-      nearest = std::min(nearest, norm(sub(d, scale(bone, along))) - thick);
-    };
-    surface(elbow, reach[i].wrist, arm.radius);
-    surface(reach[i].wrist, reach[i].tip,
-            b.parts[size_t(i ? Part::RHand : Part::LHand)].radius);
+    hit = hit || hits(elbow, reach[i].wrist, arm.radius, reach[i].velocity) ||
+          hits(reach[i].wrist, reach[i].tip,
+               b.parts[size_t(i ? Part::RHand : Part::LHand)].radius,
+               reach[i].velocity);
   }
-  return nearest <= radius + norm(sub(ball.v, b.velocity)) * step;
+  return hit;
 }
 std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
                                        const State &ball, Tick at,
