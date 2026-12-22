@@ -51,10 +51,6 @@ Match::Match(Rules r, Rules params)
   standards.values["two_window"] = standards.values["swat_window"] = radius + standards["two_clearance"];
   standards.values["one_window"] = radius + standards["one_clearance"];
 }
-double Material::resistance(double speed) const {
- const double w=std::clamp((speed-begin)/(end-begin),0.,1.);
- return drag*(cd_low+w*(cd_high-cd_low));
-}
 void Match::index_roster() {
   for (auto &a : roster) {
     a.perceived.others.clear();

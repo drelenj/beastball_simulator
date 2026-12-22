@@ -1078,6 +1078,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
           refinements[added++] = solution;
         return;
       }
+      if (iter == int(l.c.correction_steps)) return;
       if (q.speed == cap && dot(miss, rel) > 0 && arc != Arc::Bounce)
         return;
       if (arc == Arc::Bounce) {

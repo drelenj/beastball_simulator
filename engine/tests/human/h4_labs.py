@@ -66,8 +66,9 @@ def dodge(d):
 
 def calibrate(d):
     cells=defaultdict(list)
-    rows=[['seed','arc','belief','end','usable_ms','leg_ms','first_delay_ms','gap','reachable']]
+    rows=[['seed','arc','belief','end','usable_ms','leg_ms','first_delay_ms','gap','reachable','prior_impact','flight_s']]
     arms={r['seed']:r for r in read(d/'live_arms.csv') if r['arm']=='a'}
+    launch={r["seed"]:r for r in read(d/"paired.csv")}
     for p,t,s in zip(read(d/'plays.csv'),read(d/'thrown.csv'),read(d/'sighting.csv'),strict=True):
         assert p['seed']==s['seed']==t['seed']
         gap=float(s['nominal_gap'])
@@ -76,8 +77,9 @@ def calibrate(d):
         b='none' if u<0 else '0-99' if u<100 else '100-299' if u<300 else '300-599' if u<600 else '600+'
         leg=int(s['arrival_ms'])-int(s['impact_ms'])
         delay=int(s['first_ms'])-int(s['impact_ms']) if u>=0 else -1
-        rows.append([p['seed'],a,t['belief'],p['end'],u,leg,delay,gap,arms[p['seed']]['reachable']])
-        for label in ('all',b):
+        rows.append([p['seed'],a,t['belief'],p['end'],u,leg,delay,gap,arms[p['seed']]['reachable'],int(s['impact_ms'])>0,launch[p['seed']]['flight_s']])
+        stage='after' if int(s['impact_ms'])>0 else 'initial'
+        for label in ('all',b,stage,stage+' '+b):
             cells[a,label].append(rows[-1])
     write(d.name+'_throws',rows)
     summary=[['arc','ms','n','belief','actual','median_first_delay_ms','median_path_gap_m','reachable',*reasons]]
@@ -98,7 +100,7 @@ if __name__=='__main__':
         elif d.name=='w7':
             p=read(d/'plays.csv')
             h={x['seed'] for x in read(d/'pursuit.csv') if int(x['held'])}
-            picks=sorted(p,key=lambda x:(x['seed'] not in h,x['end']=='goal',int(x['seed'])))
+            picks=sorted(p,key=lambda x:(x['seed'] not in h,x['end']!='boundary',x['end']=='goal',int(x['seed'])))
             clips(d,'TL1',picks[:12]+[q for q in picks[12:] if q['end']=='goal'][:4])
         elif d.name=='PL1':
             p=read(d/'plays.csv')

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -162,7 +163,10 @@ enum class Shape { Unspecified };
 struct Material {
   double mass, diameter, drag, horizontal, restitution, roll;
   double cd_low{},cd_high{},begin{},end{};
-  double resistance(double speed) const;
+  double resistance(double speed) const {
+ const double w=std::clamp((speed-begin)/(end-begin),0.,1.);
+ return drag*(cd_low+w*(cd_high-cd_low));
+}
   Shape handling_shape{};
 };
 struct Ball {

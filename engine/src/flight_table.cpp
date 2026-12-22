@@ -109,6 +109,21 @@ State leap(const air::Flight &f, State s, double h) {
   }
   return e;
 }
+Impact crossing(const Flight &law, State original, State s, State e,
+                double stride, double z, double t) {
+  // Newton from the far end on the falling branch.
+  double h = stride;
+  for (int j = 0; j < std::numeric_limits<unsigned>::digits && std::abs(e.p[2] - z) > 1e-9; j++) {
+    h = std::clamp(h - (e.p[2] - z) / e.v[2], 0., stride);
+    e = leap(law, s, h);
+    if (e.v[2] >= 0) return law.ground(original);
+  }
+  if (std::abs(e.p[2]-z)>1e-9) return law.ground(original);
+  e.p[2] = z;
+  auto out = law.rebound(e);
+  if (2 * out.v[2] <= law.gravity * law.dt) out.v[2] = 0;
+  return Impact{t + h, e, out};
+}
 } // namespace
 Impact FlightTable::ground(State s) const {
   const auto original = s;
@@ -118,18 +133,7 @@ Impact FlightTable::ground(State s) const {
     for (int i = 0; i * stride < steps * time_step; i++) {
       auto e = leap(law, s, stride);
       if (e.p[2] <= z && e.v[2] <= 0) {
-        // Newton from the far end on the falling branch.
-        double h = stride;
-        for (int j = 0; j < std::numeric_limits<unsigned>::digits && std::abs(e.p[2] - z) > 1e-9; j++) {
-          h = std::clamp(h - (e.p[2] - z) / e.v[2], 0., stride);
-          e = leap(law, s, h);
-          if (e.v[2] >= 0) return law.ground(original);
-        }
-        if (std::abs(e.p[2]-z)>1e-9) return law.ground(original);
-        e.p[2] = z;
-        auto out = law.rebound(e);
-        if (2 * out.v[2] <= law.gravity * law.dt) out.v[2] = 0;
-        return {t + h, e, out};
+        return crossing(law, original, s, e, stride, z, t);
       }
       s = e;
       t += stride;
@@ -193,15 +197,23 @@ State FlightTable::advance(State s, double dt,
       break;
     if (s.spin != Vec{}) {
       auto e = s;
-      double rest = left;
+      double rest = left, t = 0;
+      State prev;
       while (rest > 0) {
+        prev = e;
         double h = std::min(rest, stride);
         e = leap(law, e, h);
         rest -= h;
         if (e.p[2] <= z) break;
+        t += stride;
       }
       if (e.p[2] > z) return e;
-      auto hit = ground(s);
+      // Ground uses a full final stride even if the query ended
+      // partway through it. Keep its Newton seed and exact time sum.
+      if (rest == 0) e = leap(law, prev, stride);
+      auto hit = e.p[2] <= z && e.v[2] <= 0
+                   ? crossing(law, s, prev, e, stride, z, t)
+                   : ground(s);
       if (hit.time > left) break;
       left -= hit.time;
       hit.time = dt - left;

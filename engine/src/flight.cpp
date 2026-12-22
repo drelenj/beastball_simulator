@@ -13,18 +13,6 @@ Flight::Flight(const Match &m)
       friction(m.standards["floor_mu"]),
       tangent(m.standards["tangent_restitution"]),
       magnus(m.standards["lift_limit"]) {}
-Vec Flight::acceleration(Vec v, Vec w) const {
- double speed=norm(v);
- auto a=scale(v,-material.resistance(speed)*speed);
- if(speed>0 && w!=Vec{}) {
- Vec cross{w[1]*v[2]-w[2]*v[1], w[2]*v[0]-w[0]*v[2], w[0]*v[1]-w[1]*v[0]};
- double cl=std::min(magnus,norm(w)*material.diameter/(2*speed));
- if(double n=norm(cross);n>0)
-    a=add(a,scale(cross,material.drag*cl*speed*speed/n));
- }
- a[2]-=gravity;
- return a;
-}
 State Flight::free(State s, double h) const {
  auto mid=add(s.v,scale(acceleration(s.v,s.spin),h/2));
  return {add(s.p,scale(mid,h)),add(s.v,scale(acceleration(mid,s.spin),h)),s.spin};

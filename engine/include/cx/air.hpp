@@ -43,7 +43,24 @@ struct Flight {
   Material material;
   double gravity, dt, inertia_ratio, friction, tangent, magnus;
   explicit Flight(const Match &);
-  Vec acceleration(Vec velocity, Vec spin) const;
+  // Keep the common spin and material terms visible across RK stages.
+#if defined(__GNUC__) && defined(__OPTIMIZE__)
+  __attribute__((always_inline))
+#elif defined(_MSC_VER)
+  __forceinline
+#endif
+  Vec acceleration(Vec v, Vec w) const {
+ double speed=norm(v);
+ auto a=scale(v,-material.resistance(speed)*speed);
+ if(speed>0 && w!=Vec{}) {
+ Vec cross{w[1]*v[2]-w[2]*v[1], w[2]*v[0]-w[0]*v[2], w[0]*v[1]-w[1]*v[0]};
+ double cl=std::min(magnus,norm(w)*material.diameter/(2*speed));
+ if(double n=norm(cross);n>0)
+    a=add(a,scale(cross,material.drag*cl*speed*speed/n));
+ }
+ a[2]-=gravity;
+ return a;
+}
   std::optional<State> aim(Vec release,Vec target,double speed,Vec spin={}) const;
   State free(State, double seconds) const;
   State advance(State, double seconds,
