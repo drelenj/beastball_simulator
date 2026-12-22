@@ -12,7 +12,7 @@ struct Launch {
 std::array<std::optional<Launch>, 3> aim(const League &l, double x,
                                          double speed, double y, double z) {
   std::array<std::optional<Launch>, 3> result{};
-  Vec source{l.pitch.length - x, l.pitch.width / 2, 2.5};
+  Vec source{l.pitch.length - x, l.pitch.width / 2, 1.9};
   double yaw = bearing({x, y, 0});
   auto test = [&](double angle) {
     State s{source, scale(direction(yaw, angle * deg), speed)};
@@ -54,14 +54,16 @@ struct Stop {
   Tick first = -1, end{};
 };
 Stop trial(Match m, const League &l, State shot, double r, int seed,
-           CSV &errors) {
-  auto k = athlete(m, "B", 200, r);
+           CSV *errors) {
+  // Marginal medians of all 58 measured KPR rows in human-men-0.1.
+  auto k = athlete(m, "B", 98.4, r);
   k.id = "B:11";
   k.role = "Keeper";
   auto &b = k.body;
   b.pose = Pose::Empty;
-  b.height = b.arm_span = 3.048;
-  b.standing_reach = 3.81;
+  b.height = 1.95;
+  b.arm_span = 2.0185;
+  b.standing_reach = 2.4675;
   build_body(b, l.p);
   b.torso.angle = b.gaze.angle = std::numbers::pi;
   b.position = {l.pitch.length - 1, l.pitch.width / 2, 0};
@@ -116,7 +118,7 @@ Stop trial(Match m, const League &l, State shot, double r, int seed,
     motor.place(u.a.body, t, l);
     auto prev = ball.position;
     arena.step(t);
-    if (out.first < 0)
+    if (errors && out.first < 0)
       replay.push(l, u.a.body, ball.position, t, view.clocks.now,
                   agent.predictor.flight);
     // Solo contest, so no rival can enter the tie window.
@@ -133,7 +135,8 @@ Stop trial(Match m, const League &l, State shot, double r, int seed,
         out.contact = "hand";
       }
       if (!e.holder.empty()) {
-        replay.write(l, k, seed, -1, nullptr, errors);
+        if (errors)
+          replay.write(l, k, seed, -1, nullptr, *errors);
         out.end = t;
         return out;
       }
@@ -147,7 +150,8 @@ Stop trial(Match m, const League &l, State shot, double r, int seed,
     }
     if (ball.position[0] >= l.pitch.length || ball.velocity[0] <= 0 ||
         !norm(ball.velocity)) {
-      replay.write(l, k, seed, -1, nullptr, errors);
+      if (errors)
+        replay.write(l, k, seed, -1, nullptr, *errors);
       out.goal = Judge::end(m.field, prev, ball.position, 1, false, false,
                             false, false) == Judge::Goal;
       out.end = t;
@@ -178,7 +182,7 @@ void keeper_lab(const Match &m, const League &l, const Path &out) {
             continue;
           }
           for (double r : lab::ratings) {
-            auto s = trial(m, l, root->ball, r, seed, errors);
+            auto s = trial(m, l, root->ball, r, seed, &errors);
             check(s.goal || s.first >= 0, "K1 untouched off frame");
             rows.row(d, v, target[1], target[2], family, root->angle, r, seed,
                      s.contact, !s.goal, s.goal,
@@ -186,5 +190,57 @@ void keeper_lab(const Match &m, const League &l, const Path &out) {
           }
         }
       }
+}
+
+// Paired on-target shots at fixed release speed, with the standard solo K1
+// observer, selector, movement, catch, solid and live deflection pipeline.
+// Equal-area polar strata. Exclude points where any part would miss the goal.
+void human_keepers(Match m, const Path &seed_file, const Path &out) {
+  CSV rows(out / "keeper.csv",
+           "radius,distance,rating,attempts,hand_first,body_first,saves,share");
+  for (double radius : {3., 2.5, 2.}) {
+    m.field.goal_radius = radius;
+    m.rules.values.at("goal_radius") = radius;
+    League l(m, seed_file.string());
+    auto speed = rated(l.p, Rating::ThrowPower, .8);
+    for (int d : {5, 10, 15, 20}) {
+      std::array<int, 3> hands{}, bodies{}, saves{};
+      int attempts = 0;
+      for (int i = 0; i < 10; ++i)
+        for (int j = 0; j < 12; ++j) {
+          double rad = std::sqrt((i + .5) / 10) *
+                       (radius - m.ball.material.diameter / 2);
+          double angle = (j + .5) * std::numbers::pi / 12;
+          Vec target{m.field.length,
+                     m.field.width / 2 +
+                         rad * sine(std::numbers::pi / 2 + angle),
+                     rad * sine(angle)};
+          if (!goal(m.field, target[1], target[2],
+                    m.ball.material.diameter / 2))
+            continue;
+          Vec from{m.field.length - d, m.field.width / 2, 1.9};
+          auto state = l.flight.aim(from, target, speed).value();
+          auto plane = l.flight.plane(state, target[0]).value();
+          check(norm(sub(plane.p, target)) < 1e-5, "placed shot");
+          ++attempts;
+          int idx = 0;
+          for (double rating : {.4, .7, 1.}) {
+            auto result = trial(m, l, state, rating, 12 * i + j + 1, nullptr);
+            check(result.goal || result.first >= 0, "unopposed crossing");
+            hands[idx] += result.contact == "hand";
+            bodies[idx] += result.contact == "body";
+            saves[idx] += !result.goal;
+            idx++;
+          }
+        }
+      int idx = 0;
+      for (double rating : {.4, .7, 1.}) {
+        rows.row(radius, d, rating, attempts, hands[idx], bodies[idx],
+                 saves[idx], double(saves[idx]) / attempts);
+        idx++;
+      }
+      rows.out.flush();
+    }
+  }
 }
 } // namespace labs6

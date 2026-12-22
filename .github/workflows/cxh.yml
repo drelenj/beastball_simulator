@@ -31,12 +31,14 @@ jobs:
           cp build/anchors.csv build/nulla/
           python engine/tests/nulla/certify.py build/nulla
           git diff --exit-code -- audit/native/cx/human/certification.csv
+          python engine/tests/human/verify.py build
       - uses: actions/upload-artifact@v4
         with:
           name: results-${{ matrix.os }}
           path: |
             build/anchors.csv
             build/trajectory.txt
+            build/radius/keeper.csv
             build/flights.csv
             build/nulla/air.csv
             build/nulla/approach.csv

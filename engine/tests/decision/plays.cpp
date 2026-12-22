@@ -28,6 +28,7 @@ void fixation_lab(Match &, const League &, const Path &, bool);
 void motor_lab(Match &, const League &, const Path &);
 void audit(Match &, const League &, const Path &);
 void passing_lab(const Match &, const League &, const Path &);
+void human_keepers(Match,const Path &,const Path &);
 void keeper_lab(const Match &, const League &, const Path &);
 struct Stats {
   DiveLog dives;
@@ -1344,6 +1345,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
 int main(int argc, char **argv) {
   using namespace labs6;
   auto m = load_match(argv[1]);
+  if(argc==5 && Id(argv[4])=="human-keeper"){std::filesystem::create_directories(argv[3]);human_keepers(m,argv[2],argv[3]);return 0;}
   League league(m, argv[2]);
   league.solid = !std::getenv("CX_TRANSPARENT");
   league.avoidance = !std::getenv("CX_NO_STEER");
