@@ -82,6 +82,28 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  {
+    Scene scene(m,l);
+    contact::Player player{scene.a};
+    Motor motor;
+    Cycle rng(1);
+    Menu menu;
+    auto &o=menu.choice;
+    o.family=Family::Finish; o.hand=contact::Act::Wrap;
+    o.partner="B:01"; o.delay=.3;
+    menu.actions.push_back(o);
+    motor.accept(menu,player,0,l,rng);
+    motor.accept(menu,player,100*ms,l,rng);
+    check(motor.engage==300*ms,"reach postponed");
+    o.delay=.05;
+    motor.accept(menu,player,150*ms,l,rng);
+    check(motor.engage==200*ms,"reach not advanced");
+    motor.accept(menu,player,201*ms,l,rng);
+    check(player.intent.takedown,"reach cancelled");
+    o.partner="B:02";
+    motor.accept(menu,player,250*ms,l,rng);
+    check(motor.engage==300*ms && !player.intent.takedown,"target change");
+  }
   for(bool carrier:{false,true}) {
    Scene s(m,l);
    auto y=m.field.width/2;

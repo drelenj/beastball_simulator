@@ -1508,6 +1508,10 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                           placement_sd(athlete.ratings, Rating::Catching, l.p));
   }
   bool wrap = m.choice.family == Family::Finish;
+  bool same = action.partner==m.choice.partner && action.family==m.choice.family;
+  bool continuedStroke = same && action.hand==m.choice.hand &&
+      (action.family==Family::Block || action.family==Family::Shed);
+  auto previousStroke=player.intent.hand_at;
   if (wrap || m.choice.family == Family::Block ||
       m.choice.family == Family::Shed) {
     auto &random =
@@ -1561,12 +1565,14 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
                    1,
                    now};
   if (action.family == Family::Commit || action.family == Family::Finish) {
-    player.intent.takedown = action.delay == 0;
-    engage = due;
-    player.intent.act = action.delay > 0 ? Act::Passive : action.hand;
+    engage = same && wrap ? std::min(engage,due) : due;
+    player.intent.takedown = now>=engage;
+    player.intent.act = now<engage ? Act::Passive : action.hand;
     player.intent.hand_at = engage;
     player.intent.controlled = action.controlled;
   }
+  if(continuedStroke && previousStroke)
+    player.intent.hand_at=std::min(now,*previousStroke);
   if (action.move != Move::None)
     contact::begin_move(l.law, player, action.move, action.variant);
   contact::replan(player);
