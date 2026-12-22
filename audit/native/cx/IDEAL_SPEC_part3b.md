@@ -114,3 +114,11 @@ Replaces interception at full speed for Chase, Contain, Commit and Finish agains
 - **Reach timer.** A finish on the same target keeps its first release time. Re-deciding never postpones it.
 - **Two arms.** The arms aim at opposite sides of the trunk. When the second arm arrives, the hold becomes two-handed and its limit rises.
 - **Open goal.** A carrier's breakaway chance counts only paths he can turn onto from his present velocity, and equal chances are separated by time to score.
+
+## v1.7 (22 Dec 2026, after CX-H4): square up, then hit through
+Replaces phases 1 and 2 of v1.6. Matching the carrier's velocity is withdrawn: head-on it asks a man to run backwards at sprint speed. The reach timer, two arms and open goal rules stay.
+- **Close.** Run at the interception line until the time to contact reaches the square-up time.
+- **Square up.** Two separate goals. Sideways, measured across the line to the carrier: match his believed sideways velocity and remove the predicted miss. Along the line: slow to the approach speed. The approach speed is the highest from which the defender, after his own sensing and reaction delay, can still answer a full cut and arrive with the trunks overlapping. Derive it from his motor. Reference: 2 m/s from 1.0 s out was best in the engine; professionals measure 2.8 m/s.
+- **Hit through.** Trunk to trunk. Both arms go round as the bodies meet. Closing speed is not limited: the body contact absorbs it. The arms keep him.
+- **Beaten.** Once the carrier is nearer the goal than the defender, turn and chase his future position.
+- **Tackling rating** sets how accurately the chest, not only the hand, arrives. It must change the result.
