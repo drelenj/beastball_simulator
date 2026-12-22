@@ -203,7 +203,7 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     field.clear();
     for (auto &t : people)
       if (!t.own && t.active)
-        field.push_back({t.run, t.reach, t.projected.sd, elapsed + extra});
+        field.push_back({t.run, t.reach, t.variance, elapsed + extra});
     Racer r = own;
     r.pos = x;
     double gained = travel(own, dx, elapsed) - travel(own, dx, elapsed - l.law.dt);
@@ -908,6 +908,10 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   enum KeySpace { Tactical, Specialist, Communication, Attention, KeyCount };
   auto keyOf = [&](const Option &o, Family family) {
     uint64_t target = o.partner.empty() ? 0 : 2 * symbol(o.partner);
+    // A certain breakaway has one tactical target, the mouth. Treat
+    // equal-value paths as motor variants, in fastest-forward order.
+    if (family == Family::Carry && o.score.value == league.c.carry_points)
+      return KeyCount * (1 + size_t(family));
     if (o.partner.empty() && (family == Family::Run || family == Family::Carry))
       target =
           1 + 2 * uint64_t(uint32_t(family == Family::Carry && o.variant >= 0
@@ -1417,6 +1421,19 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   for (auto &o : s.menu.actions)
     assign_set(o);
   chain(v, f, s.menu, s.timing_self.cadence);
+  // Finish is the short-range realization of a carrier-directed plan.
+  // Preserve off-ball options and the specialist's full technique menu.
+  if (v.team != v.clocks.offence) {
+    if (auto *t = s.carrier(); t && s.menu.actions.end() != std::find_if(
+        s.menu.actions.begin(), s.menu.actions.end(),
+        [](auto &o){return o.family==Family::Finish;})) {
+      auto reach=s.a.body.standing_reach-s.a.body.height*league.c.shoulder;
+      if(distance(s.here,t->run.pos)<=reach+step_length(s.a,league))
+        std::erase_if(s.menu.actions,[&](auto &o){
+          return o.partner==t->id && o.family!=Family::Finish;
+        });
+    }
+  }
   rank(v, f, s.menu, s.limits, s.timing_self.cadence);
   if (f.control && !s.menu.actions.empty())
     s.spell();
@@ -1441,7 +1458,24 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
 const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
   predictor.flight.observe(v, league);
   ReferenceScope mode(league.exact);
-  if (!clock.due(v, f, league.c.clocks(v.self.ratings))) {
+  auto timing=league.c.clocks(v.self.ratings);
+  auto snap=std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto &x){return x.first==v.clocks.receiver;});
+  if(v.team!=v.clocks.offence && (v.memory.ball || snap!=v.memory.tracks.end())) {
+    auto &body=v.self.body;
+    auto &ball=v.memory.ball ? *v.memory.ball : snap->second;
+    auto delta=horizontal(sub(ball.position,body.position));
+    auto vel=horizontal(sub(ball.velocity,body.velocity));
+    double reach=body.standing_reach-body.height*league.c.shoulder;
+    double remaining=secs(std::max<Tick>(0,clock.next-v.clocks.now)+timing.reaction);
+    double closing=-dot(vel,axis(delta));
+    // Edge trigger. Remaining inside the same contact episode does
+    // not entitle the defender to issue a new command every millisecond.
+    bool imminent=norm(delta)<=reach+std::max(0.,closing)*remaining;
+    if (imminent && !clock.imminent) clock.next=v.clocks.now;
+    if(imminent || norm(delta)>reach+std::max(0.,closing)*secs(timing.cadence+timing.reaction))
+      clock.imminent=imminent;
+  } else clock.imminent=false;
+  if (!clock.due(v, f, timing)) {
     // There can be several fresh tracks between two decisions.
     for (auto &[id, t] : v.memory.tracks) {
       auto i = predictor.beliefs.find(id);

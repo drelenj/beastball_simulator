@@ -14,6 +14,7 @@ struct Drill {
     shape.apply(b, l.p);
     bool attack = a.team == "A", runner = attack && index != 1;
     b.position = {l.pitch.length / 5, l.pitch.width / 2, 0};
+    if(rung=="solo") b.position[0]=metres;
     if (!attack) {
       b.position[0] += pass() ? metres / 2. : metres;
       b.position[1] += side * (index ? -1 : 1) *
@@ -69,7 +70,10 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
     play(m, l, seed, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
          stats, &exercise);
   };
-  if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
+  if (rung=="solo") {
+    for (int i=0;i<50;i++)
+      for (int x:{20,40,60,80}) visit(1,0,x,0,7,7,i);
+  } else if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
     // Independent extension. Fixed routes bracket the two most common arcs.
     seed=10000;
     for(int rep=0;rep<240;rep++)

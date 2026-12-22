@@ -16,8 +16,18 @@ double Search::against(Vec x, double dt, int more) const {
   return -l.at(x, -self.attack, count + more, clock - dt);
 }
 const TrackView *Search::carrier() const {
-  if (!v.memory.ball)
+  if (!v.memory.ball) {
+    // An occluded snap leaves the public receiver as a prior until a
+    // release or loss is observed. No access to the match holder.
+    if (v.team!=v.clocks.offence && !v.clocks.receiver.empty()) {
+      auto cue=v.memory.cues.find(v.clocks.receiver);
+      if(cue==v.memory.cues.end() ||
+         (cue->second!=prism::Cue::ThrowRelease && cue->second!=prism::Cue::Drop))
+        for(auto &op:people)
+          if(op.active && !op.own && op.id==v.clocks.receiver) return &op;
+    }
     return nullptr;
+  }
   auto *t = nearest(ball, v.team == v.clocks.offence);
   if (!t)
     return nullptr;
@@ -126,7 +136,7 @@ void Search::defence() {
     runner.pos = clamp(add(point, scale(t->run.velocity, window)));
     for (auto &d : people)
       if (d.own && d.active)
-        mates.push_back({d.run, d.reach, d.projected.sd, window});
+        mates.push_back({d.run, d.reach, d.variance, window});
   }
   auto reach_me = a.body.standing_reach - a.body.height * l.c.shoulder;
   auto placed = [&](Vec x, Vec *cut = nullptr) {
@@ -136,7 +146,7 @@ void Search::defence() {
     me.pos = add(here, scale(axis(d), go));
     auto speed = (travel(own,d,window)-travel(own,d,window-l.law.dt))/l.law.dt;
     me.velocity = go < norm(d) ? scale(axis(d),speed) : horizontal(t->run.velocity);
-    mates.push_back({me, reach_me, t->projected.sd, 0});
+    mates.push_back({me, reach_me, t->variance, 0});
     double p = breakaway(runner, home, clock - window, mates, cut);
     mates.pop_back();
     return -upside(p, -against(runner.pos, window), home);
@@ -144,7 +154,7 @@ void Search::defence() {
   Vec block = future;
   if (t) {
     // Intercept from the present track, before committing this option.
-    mates.push_back({own,reach_me,t->projected.sd,0});
+    mates.push_back({own,reach_me,t->variance,0});
     breakaway(t->run,home,clock,mates,&block);
     mates.pop_back();
   }
@@ -218,7 +228,7 @@ void Search::defence() {
       auto job = v.own.play.jobs.find(self.id);
       if (job != v.own.play.jobs.end() && job->second.responsibility == d.id)
         asked = 1;
-      position(Family::Mark, lane, &d, danger * (1 + asked));
+      if (&d!=t) position(Family::Mark, lane, &d, danger * (1 + asked));
       auto area = add(lane, scale(sub(future, lane), 1. / 2));
       position(Family::Zone, area, &d,
                (danger + swing) / (1 + distance(area, lane) / mark));

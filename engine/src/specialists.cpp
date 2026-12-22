@@ -535,7 +535,32 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         for(int j=0;j<=steps;++j)
           path.push_back(add(track.position,scale(track.velocity,age+j*k.dt)));
         auto arm=body.standing_reach-body.parts[size_t(Part::LArm)].from[2];
-        aim_at=pursuit_path(body,k,path,arm).point;
+        auto intercept=pursuit_path(body,k,path,arm);
+        aim_at=intercept.point;
+        // Reserve enough lateral velocity for a cut. During sensory
+        // and motor latency only the runner can react to the cut.
+        double t=intercept.index*k.dt;
+        auto runner=racer(track,v.others.at(id));
+        auto lateral=[](double side,double top,double span){
+          if(side<=0)return 0.;
+          double ramp=std::min(span,top/side);
+          return side*ramp*(span-ramp/2);
+        };
+        double cut=lateral(runner.side,runner.top,t+secs(limits.sense+limits.reaction));
+        double covered=arm+lateral(k.side,k.top,t);
+        double cap=k.top;
+        if(t>0 && cut>arm){
+          // Invert the acceleration ramp for the minimum lateral speed
+          // reserve. Beyond that ramp the defender can coast.
+          double required=k.side*t-std::sqrt(std::max(0.,square(k.side*t)-2*k.side*(cut-arm)));
+          required=std::min(required,k.top);
+          cap=std::sqrt(std::max(0.,square(k.top)-square(required)));
+          if(cut>covered) cap=std::min(cap,k.top*covered/cut);
+          cap=std::min(k.top,cap+k.brake*std::max(0.,t-secs(limits.sense)));
+        }
+        // Outside the reachable interception horizon keep closing.
+        double speed=norm(horizontal(body.velocity));
+        command.drive=intercept.residual<=0 && speed>cap ? -1 : action.effort;
       }
       if (action.hand == contact::Act::Strip ||
           action.hand == contact::Act::Punch) {

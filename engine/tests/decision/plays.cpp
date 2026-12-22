@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+  CSV closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        closest(path/"closest.csv","seed,ms,gap,closing,speed,active"),
         thrown(path / "thrown.csv", "seed,ms,distance,arc,belief"),
         strokes(path / "shed_attempts.csv", "seed,ms,actor,target,action"),
         price(path / "prices_air.csv", price_columns),
@@ -164,6 +165,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   auto same_team = [&](size_t i, size_t j) {
     return (i < split) == (j < split);
   };
+  double minGap=1e10, closingSpeed=0, defenderSpeed=0;
+  int active=-1; Tick closestAt=0;
   bool attempted = false, resolved = false;
   Id resolution;
   std::set<Id> committed;
@@ -912,6 +915,17 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       }
     }
     auto startBall = ball.position;
+    if (drill && drill->rung=="TL1"){
+      auto &u=arena.players[split].a.body;
+      auto &c=arena.players[handler].a.body;
+      auto dx=horizontal(sub(c.position,u.position));
+      if(norm(dx)<minGap){
+        minGap=norm(dx); closestAt=time;
+        closingSpeed=dot(axis(dx),sub(u.velocity,c.velocity));
+        defenderSpeed=norm(horizontal(u.velocity));
+        active=int(brains[split].action.family);
+      }
+    }
     auto before = ball.holder;
     auto shot = watch.current && watch.current->action.family == Family::Shot;
 
@@ -1336,6 +1350,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                      : dodge    ? "evasion"
                      : wrap     ? "wrap"
                                 : "collision";
+        if(active>=0) s.closest.row(seed,closestAt/ms,minGap,closingSpeed,defenderSpeed,active);
         s.exercise.row(seed, attempted, committed.size(), duplicate, touched,
                        gripped, lost, dodge, credited, cause);
       }

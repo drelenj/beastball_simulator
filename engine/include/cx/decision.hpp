@@ -449,6 +449,7 @@ struct Facts {
   Exercise exercise{Exercise::Open};
 };
 struct Clock {
+  bool imminent{};
   unsigned pending{}, trigger{};
   Tick next{}, last_ball{-1};
   size_t signals{}, whistles{};
