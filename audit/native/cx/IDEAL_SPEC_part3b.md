@@ -106,3 +106,11 @@ Evasion (the carrier's decision rating) chooses among them in part 3c.
 | C11 head contact | A strike aimed at the torso that lands high on a still, steady or moving player; a player ducking or lunging into a hand or shoulder on a legal path; head-to-head clashes; glancing contacts at the edge of the 0.126 s window | aimed-high strikes are fouls on the striker; duck-ins are no call; clashes flag each player whose own motion brought the contact; the verdict is the same at any tick phase |
 | C10 cost | 28 athletes in a crowded scrimmage for 30 s | report µs per tick by stage; propose a budget within the engine plan |
 Python's results are logged as comparison where an equivalent exists.
+
+## v1.6 (21 Dec 2026, after CX-H3): the open-field tackle
+Replaces interception at full speed for Chase, Contain, Commit and Finish against a ball carrier.
+- **Phase 1, match.** Wanted velocity = believed carrier velocity + gap x rate. The rate comes from the defender's own limits: the largest one for which he can still match the carrier's velocity, including reversing his own, before the gap reaches one arm. The carrier's velocity is believed, never true.
+- **Phase 2, close.** Inside one arm plus one step: trunk turns to the man, closing speed 2 to 3 m/s relative to him, both arms go to him.
+- **Reach timer.** A finish on the same target keeps its first release time. Re-deciding never postpones it.
+- **Two arms.** The arms aim at opposite sides of the trunk. When the second arm arrives, the hold becomes two-handed and its limit rises.
+- **Open goal.** A carrier's breakaway chance counts only paths he can turn onto from his present velocity, and equal chances are separated by time to score.

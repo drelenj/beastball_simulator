@@ -8,6 +8,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H2 (21 Dec):** rung N 333 PASS, 9 FAIL; catching passes at every distance. Rung D fails: PL1 20/66 completed, TL1 8/43. Cause of the 1v1 failure is the value layer (3c v1.8), then the tackle approach. New rule: every ladder report states how each play ended (goal, tackle, out, stall, loose), not only the success rate.
 
+**CX-H3 (21 Dec):** solo scoring 200/200 (all from y = 35), TL1 stalls 0, commitment 82/84, tackles 11/84, 29 end-line exits. Next: 3b v1.6. Solo starts must cover the width.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
