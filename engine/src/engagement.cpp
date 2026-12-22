@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "cx/contact.hpp"
 #include <numeric>
 namespace cx::contact {
@@ -263,6 +264,11 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
           norm(sub(b.a.body.position, a.a.body.position)) + std::max(0., slack);
       link.grabbing = true;
     }
+  }
+  // The second arm joins a one-handed hold when it arrives.
+  if (std::getenv("K2") && h.active && !h.two && both && hand && carrier && finding == Finding::Legal) {
+    double q = std::max(h.q, quality(law, t->b.site, true, a.intent.jersey));
+    h.q = q; h.limit = grip(law, a, q, true); h.two = true;
   }
   if (h.active) {
     auto d = sub(b.a.body.position, a.a.body.position);

@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "menu.hpp"
 namespace cx::decision {
 using contact::Act;
@@ -301,6 +302,7 @@ void Search::defence() {
           fraction(dt / l.c.drive_s);
       for (auto act : {Act::Wrap, Act::Hit, Act::Contain, Act::Drive,
                        Act::Punch, Act::Strip}) {
+        if (std::getenv("KW") && (act==Act::Hit||act==Act::Punch||act==Act::Strip)) continue;
         // A drag is a wrap followed by braking against the carrier.
         for (int location = 0; location < (act == Act::Wrap ? 3 : 1);
              ++location) {

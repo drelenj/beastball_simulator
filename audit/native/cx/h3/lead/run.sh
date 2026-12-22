@@ -1,0 +1,1 @@
+cd /home/claude/cxh3; mkdir -p /home/claude/tk/$1; CX_EVEN_ONLY=1 CX_GRID=audit/native/cx/human/grid.csv CX_FAST_ONLY=1 $2 engine/rules/section13.txt engine/rules/epv-v2.txt /home/claude/tk/$1 ladder $3 > /home/claude/tk/$1/log 2>&1; echo "$1 $3 exit $?"

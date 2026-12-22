@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "menu.hpp"
 namespace cx::decision {
 using contact::Act;
@@ -1524,7 +1525,12 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   // Reissuing the same catch cannot bypass the late-motor cutoff.
   bool fixed = continuing && meeting >= now &&
                !l.c.clocks(player.a.ratings).may_revise(now, meeting);
+  const bool same_finish = action.family == Family::Finish &&
+      m.choice.family == Family::Finish && action.partner == m.choice.partner;
+  const Tick reaching = engage;
   action = m.choice;
+  if (same_finish && std::getenv("KE"))
+    action.delay = std::min(action.delay, std::max(0., secs(reaching - now)));
   if (action.pose == Pose::Loaded &&
       (action.family == Family::Reset || action.family == Family::Carry) &&
       athlete.body.pose != Pose::Empty) {

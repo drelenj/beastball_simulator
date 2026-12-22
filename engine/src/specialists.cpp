@@ -1,3 +1,5 @@
+#include <cstdio>
+#include <cstdlib>
 #include "cx/core.hpp"
 #include "menu.hpp"
 namespace cx::decision {
@@ -423,6 +425,9 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
   }
   // End the strike through the ordinary palm actuator. Restoring
   // straight overhead arms in one tick swept them through nearby heads.
+  { static long c[8]; static bool reg=false; if(!reg){reg=true;std::atexit([]{std::fprintf(stderr,"INRANGE all %ld finish %ld engaged %ld clear %ld front %ld wrapact %ld\n",c[0],c[1],c[2],c[3],c[4],c[5]);});}
+    auto dd=horizontal(sub(action.target,b.position));
+    if((action.family==Family::Finish||action.family==Family::Contain||action.family==Family::Chase||action.family==Family::Commit)&&norm(dd)<1.2&&!b.prone&&!b.diving){c[0]++;if(action.family==Family::Finish){c[1]++;if(now>=engage){c[2]++;if(strike_clear){c[3]++;if(dot(direction(b.torso.angle,0),dd)>=0){c[4]++;if(action.hand==contact::Act::Wrap||action.hand==contact::Act::Drive||action.hand==contact::Act::Contain)c[5]++;}}}}}}
   const bool strike_now = (action.family == Family::Finish && now >= engage) ||
                           action.family == Family::Block ||
                           action.family == Family::Shed;
@@ -523,7 +528,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
                          action.family == Family::Block ||
                          action.family == Family::Shed;
     if (strike_action || action.family == Family::Chase ||
-        action.family == Family::Mark || action.family == Family::Commit) {
+        action.family == Family::Contain || action.family == Family::Mark || action.family == Family::Commit) {
       if (action.family == Family::Finish && now < engage &&
           !limits.may_revise(now, engage))
         continue;
@@ -531,8 +536,35 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       Vec aim_at =
           add(track.position,
               scale(track.velocity, lead + secs(v.clocks.now - track.updated)));
+      bool matching=false;
       if (action.family==Family::Chase || action.family==Family::Commit ||
-          action.family==Family::Finish) {
+          action.family==Family::Contain || action.family==Family::Finish) {
+        // Match the runner's velocity and close the gap at a rate that
+        // shrinks with it, so a cut costs reaction time and nothing more.
+        Limits k(v.self.ratings,l.p);
+        static const double rate=std::getenv("KM")?atof(std::getenv("KM")):.8, extra=std::getenv("KL")?atof(std::getenv("KL")):0;
+        static const bool straight=std::getenv("KS");
+        auto age=secs(std::max<Tick>(0,v.clocks.now-track.updated))+secs(limits.sense)+extra;
+        auto there=add(track.position,scale(track.velocity,age));
+        auto gap=horizontal(sub(there,body.position));
+        static const double close_v=std::getenv("KC")?atof(std::getenv("KC")):0, turn_d=std::getenv("KT")?atof(std::getenv("KT")):0;
+        double away=norm(gap);
+        auto want=add(horizontal(track.velocity),scale(axis(gap),away<4?std::max(rate*away,close_v):rate*away));
+        double w=norm(want),speed=norm(horizontal(body.velocity));
+        if(w>k.top){want=scale(want,k.top/w);w=k.top;}
+        aim_at=norm(gap)<1.6 ? there : add(body.position,want);
+        matching=true;
+        bool turnaround=dot(want,horizontal(body.velocity))<0;
+        command.drive= speed>.5&&(turnaround||speed>w+.25) ? -1 : speed<w ? 1 : 0;
+        if(norm(gap)>=1.6||true){
+          action.target={there[0],there[1],action.target[2]};
+          command.direction=command.torso=bearing(want);
+          if(straight&&turnaround&&speed>.8) command.direction=body.travel.angle;
+          if(away<turn_d) command.torso=bearing(gap);
+        }
+      }
+      if (!matching && (action.family==Family::Chase || action.family==Family::Commit ||
+          action.family==Family::Finish)) {
         // Re-solve on each delivered track. No access to the carrier motor.
         Limits k(v.self.ratings,l.p);
         auto age=secs(std::max<Tick>(0,v.clocks.now-track.updated));
@@ -574,10 +606,12 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         if (v.memory.ball)
           action.height = v.memory.ball->position[2];
       }
+      if(!matching){
       aim_at[2] = action.target[2];
       action.target = aim_at;
       command.direction = command.torso =
           bearing(sub(action.target, body.position));
+      }
     }
   }
   // A catch or swat has the same forearm as a block. Foot steering
