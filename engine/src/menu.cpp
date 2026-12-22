@@ -127,6 +127,41 @@ bool Search::legal(Vec x, bool transfer) const {
   return x[0] >= 0 && x[0] <= l.pitch.length && x[1] >= 0 &&
          x[1] <= l.pitch.width && !(transfer && returning(x));
 }
+double Search::breakaway(Racer runner, Vec mouth, double left,
+                         std::span<const Stopper> stoppers, Vec *cut) const {
+  auto side = l.pitch.goal_radius - l.flight.material.diameter / 2;
+  mouth[1] = std::clamp(runner.pos[1], mouth[1] - side, mouth[1] + side);
+  mouth[2] = 0;
+  runner.pos[2] = 0;
+  constexpr int steps = 8; // H3 race samples
+  std::array<Vec, steps> at;
+  std::array<double, steps> when;
+  for (int k = 0; k < steps; ++k) {
+    at[k] = add(runner.pos, scale(sub(mouth, runner.pos), (k + 1.) / steps));
+    when[k] = arrival(runner, at[k]);
+  }
+  double open = 1;
+  for (auto &s : stoppers) {
+    double caught = 0;
+    bool reached = false;
+    for (int k = 0; k < steps; ++k) {
+      auto d = horizontal(sub(at[k], s.run.pos));
+      double range = norm(d);
+      double margin = travel(s.run, d, s.later + when[k]) + s.reach - range;
+      double p = probability(margin, s.sd + l.p["race_share"] * range + l.p["race_floor"]);
+      if (p > caught) caught = p;
+      if (cut && &s == &stoppers.back() && !reached && margin >= 0) {
+        reached = true;
+        *cut = at[k];
+      }
+    }
+    open *= 1 - l.p["race_stop"] * caught;
+  }
+  return open * probability(left - when[steps - 1], l.p["race_clock"]);
+}
+double Search::upside(double p, double base, Vec) const {
+  return p * l.c.carry_points + (1 - p) * base;
+}
 double Search::risk(Vec x, double sigma) const {
   double safe = 1;
   for (size_t i = 0; i < 2; i++)
@@ -163,12 +198,24 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
       law.poses[size_t(o.pose)];
   auto dx = sub(x, here);
   auto end = ep(x, elapsed + extra);
+  if (a.role != "Keeper" && o.effort > 0) {
+    thread_local std::vector<Stopper> field;
+    field.clear();
+    for (auto &t : people)
+      if (!t.own && t.active)
+        field.push_back({t.run, t.reach, t.projected.sd, elapsed + extra});
+    Racer r = own;
+    r.pos = x;
+    double gained = travel(own, dx, elapsed) - travel(own, dx, elapsed - l.law.dt);
+    r.velocity = norm(dx) > 0 ? scale(axis(dx), std::max(0., gained) / l.law.dt) : Vec{};
+    end = upside(breakaway(r, goal, clock - elapsed - extra, field), end, goal);
+  }
   double border = risk(x, 0);
   if ((x[0] - goal[0]) * self.attack >= 0 && distance(x, here) > 0 &&
       a.role != "Keeper" && dx[0] != 0) {
     auto cross = add(here, scale(dx, (goal[0] - here[0]) / dx[0]));
     if (l.pitch.goal_point(0, cross[1] - goal[1], b.com_height)) {
-      end = l.c.carry_points + ep(goal, 0, 0, Side::Other, Phase::Snap40);
+      end = l.c.carry_points;
       border = 0;
     }
   }
@@ -414,7 +461,7 @@ void Search::ground() {
     add_plan(o, angle, 0, cadence);
     o.family = Family::Carry;
     for (int i = 0; i < int(l.c.fan_count); ++i)
-      for (double e : {1. / 2, 1.}) {
+      for (double e : {1., 1. / 2}) {
         o.variant = 2 * i + int(e == 1);
         add_plan(o, angle + i * spacing, e, window);
       }

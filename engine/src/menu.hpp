@@ -246,6 +246,11 @@ struct Search {
   bool legal(Vec, bool) const;
   bool returning(Vec) const;
   double risk(Vec, double) const;
+  // Chance that a runner reaches the goal mouth before anyone he races.
+  struct Stopper { Racer run; double reach, sd, later; };
+  double breakaway(Racer runner, Vec mouth, double left,
+                   std::span<const Stopper>, Vec *cut = nullptr) const;
+  double upside(double p, double base, Vec mouth) const;
   const TrackView *nearest(Vec, bool teammate = false) const;
   void fail(const Id &, Arc, const char *);
   void price_paths();

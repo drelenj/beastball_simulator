@@ -117,8 +117,42 @@ void Search::defence() {
           distance(here, future) + d.reach - distance(d.run.pos, future);
       uncovered *= 1 - pursue * probability(lead, d.projected.sd);
     }
+  // His run at our goal, with me where this option would put me.
+  thread_local std::vector<Stopper> mates;
+  mates.clear();
+  Racer runner{};
+  if (t) {
+    runner = t->run;
+    runner.pos = clamp(add(point, scale(t->run.velocity, window)));
+    for (auto &d : people)
+      if (d.own && d.active)
+        mates.push_back({d.run, d.reach, d.projected.sd, window});
+  }
+  auto reach_me = a.body.standing_reach - a.body.height * l.c.shoulder;
+  auto placed = [&](Vec x, Vec *cut = nullptr) {
+    Racer me = own;
+    auto d = horizontal(sub(x, here));
+    double go = std::min(norm(d), travel(own, d, window));
+    me.pos = add(here, scale(axis(d), go));
+    auto speed = (travel(own,d,window)-travel(own,d,window-l.law.dt))/l.law.dt;
+    me.velocity = go < norm(d) ? scale(axis(d),speed) : horizontal(t->run.velocity);
+    mates.push_back({me, reach_me, t->projected.sd, 0});
+    double p = breakaway(runner, home, clock - window, mates, cut);
+    mates.pop_back();
+    return -upside(p, -against(runner.pos, window), home);
+  };
+  Vec block = future;
+  if (t) {
+    // Intercept from the present track, before committing this option.
+    mates.push_back({own,reach_me,t->projected.sd,0});
+    breakaway(t->run,home,clock,mates,&block);
+    mates.pop_back();
+  }
+  const double loose_base = base;
+  if (t) base = placed(future);
   auto position = [&](Family family, Vec x, const TrackView *op, double worth) {
     x = clamp(x);
+    if (t) base = placed(x);
     auto &o = option(family, x, op ? op->id : Id{});
     double lost = distance(here, x) / (limits.top * window + a.body.height);
     bool marked = false;
@@ -147,7 +181,7 @@ void Search::defence() {
           probability(gap - range - travel(own, sub(t->run.pos, here), cadence),
                       t->projected.sd);
     }
-    o.score.add(Result::Progress, 1 - late, base + defer * worth / (1 + lost));
+    o.score.add(Result::Progress, 1 - late, base + (op == t ? 0. : defer * worth / (1 + lost)));
     if (family == Family::Mark) {
       // Loss of cover only to the extent another defender cannot
       // already cover the same lane by the next decision.
@@ -162,7 +196,7 @@ void Search::defence() {
     }
   };
   position(Family::Chase, future, t, swing * uncovered);
-  position(Family::Contain, add(future, scale(inward, mark)), t,
+  position(Family::Contain, t ? block : add(future, scale(inward, mark)), t,
            swing * (1 - uncovered / 2));
   position(Family::Help,
            add(future, scale(Vec{-inward[1], inward[0], 0},
@@ -172,7 +206,7 @@ void Search::defence() {
     if (!d.own && d.active) {
       auto x = add(d.run.pos, scale(d.run.velocity, cadence));
       auto lane = add(x, scale(axis(sub(home, x)), std::min(mark, d.reach)));
-      double danger = std::max(0., base - against(x, cadence)) +
+      double danger = std::max(0., loose_base - against(x, cadence)) +
                       swing * (&d == t ? uncovered : 1);
       double asked = 0;
       if (!self.silent)
@@ -189,6 +223,7 @@ void Search::defence() {
       position(Family::Zone, area, &d,
                (danger + swing) / (1 + distance(area, lane) / mark));
     }
+  if (t) base = placed(future);
   if (self.engaged) {
     for (auto h : {Act::Rip, Act::Swim, Act::Refit}) {
       auto *blocker = nearest(here);
@@ -230,6 +265,7 @@ void Search::defence() {
   for (int side : {-1, 0, 1}) {
     auto offset = scale(Vec{-inward[1], inward[0], 0}, side * reach);
     auto x = clamp(add(future, offset));
+    base = placed(x);
     auto dir = axis(sub(x, here));
     auto angle = rad(bearing(t->run.velocity) - bearing(dir));
     auto table = l.given_grip(speed, angle, t->grip);

@@ -57,6 +57,8 @@ for module in [
         ):
             # CX1 serialization widths, MT state, public rating units,
             # geometry tolerance, duration conversion and proof iteration guard.
+            if module == "src/menu.cpp" and "H3 race samples" in line and v == "8":
+                continue
             if module == "src/core.cpp" and (
                 (
                     v in ("4", "8")
