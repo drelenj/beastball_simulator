@@ -16,7 +16,10 @@ def read(file):
 
 
 def compare(f, key):
-    expected = read((base.with_name("h3") if f.name == "keeper.csv" else base) / f.name)
+    source = base.with_name("h3") if f.name == "keeper.csv" else base
+    if len(sys.argv) > 2 and f.name in {"keeper.csv", "air.csv"}:
+        source = Path(sys.argv[2])
+    expected = read(source / f.name)
     current = read(f)
     assert len(expected) == len(current)
     for a, b in zip(expected, current, strict=True):

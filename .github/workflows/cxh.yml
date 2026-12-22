@@ -30,9 +30,9 @@ jobs:
           cmake --build build --config Release --parallel 2
           ctest --test-dir build -C Release --output-on-failure
           cp build/anchors.csv build/nulla/
-          python engine/tests/human/h4_check.py build
+          python engine/tests/human/h4_check.py build audit/native/cx/h5/review
           git diff --exit-code -- audit/native/cx/h4/certification.csv
-          python engine/tests/human/verify.py build
+          python engine/tests/human/verify.py build audit/native/cx/h5/review
       - uses: actions/upload-artifact@v4
         with:
           name: results-${{ matrix.os }}
