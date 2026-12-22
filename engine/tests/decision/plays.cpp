@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
+  Path folder;
   CSV sighting, lost_grips, pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
-      : dives(path), read(path), live(path), observer(path),
+      : dives(path), read(path), live(path), observer(path), folder(path),
         sighting(path/"sighting.csv","seed,arrival_ms,impact_ms,first_ms,usable_ms,frames,forecast_leg_s,nominal_gap"),
         lost_grips(path/"lost_grips.csv","seed,defender,ms,two,last_load_N,capacity_N,overload_ms,hand,holder"),
         pursuit(path/"pursuit.csv","seed,n,w,dx,dy,y2,end,x,y,ms,min_m,relative_mps,range_ms,released_ms,wrap_ms,held,two,exit_gap,shadow_ms,observer_ms,brakes,sum_brake,turns,sum_turn"),
@@ -133,6 +134,7 @@ struct Stats {
 #include "intent.hpp"
 } // namespace labs6
 #include "ladder.hpp"
+#include "pair_trace.hpp"
 namespace labs6 {
 struct Brain : Motor {
   std::optional<Option> previous;
@@ -170,6 +172,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     return (i < split) == (j < split);
   };
   bool scripted=drill && drill->scripted(),twoHands=false,anyHold=false;
+  PairTrace trace;
+  const bool pairedRun=drill && split==1 && drill->defence>=1 && drill->defence<=2;
   int cutting=0;
   int inRange=0,releasedTicks=0,wrapping=0,shadow=0,observed=0,brakes=0,turns=0;
   double relative=0,exitGap=0,totalBrake=0,totalTurn=0;
@@ -729,6 +733,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (drill && !drill->pass()) {
         auto &o = result->choice;
         if (a.team == "B" && o.family == Family::Finish) {
+          if(pairedRun && trace.commit[i-split]<0) trace.commit[i-split]=time;
           attempted = true;
           committed.insert(a.id);
           wrap |= o.hand == contact::Act::Wrap;
@@ -1092,6 +1097,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     if(drill && !drill->pass()) for(size_t j=split;j<brains.size();++j)
       holding[j-split]=arena.pair(j,handler).hold.active;
     arena.step(time);
+    if(pairedRun) trace.observe(arena,watch.impulses,time);
     if (drill && !drill->pass()) for(size_t j=split;j<brains.size();j++){
       auto &h=arena.pair(j,handler).hold;
       if(holding[j-split] && !h.active)
@@ -1489,6 +1495,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         s.warm += stats.warm;
         s.reuse += stats.trajectories;
         s.races += stats.races;
+      }
+      if(pairedRun){
+        static CSV records(s.folder/"pair.csv",PairTrace::columns);
+        trace.write(records,*drill,seed,outcome,time,arena,line);
       }
       if (drill) {
         auto cause = !attempted ? "no_commit"

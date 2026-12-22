@@ -95,6 +95,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
         Drill q{rung,1,d,0,0,.8,.8,body,w,gen.uniform(10,40),gen.uniform(-6,6),gen.uniform(-10,10)};
         ++seed;
         if(only && seed!=only)continue;
+        if(std::getenv("CX_TRACE_H5") && (d!=2 || w<1 || i>65)) continue;
         play(m,l,i,false,l.pitch.length/5,1,rung,stats,&q);
       }
     }
