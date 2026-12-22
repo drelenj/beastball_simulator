@@ -161,9 +161,12 @@ void human_menus(Match &m,const League &l){
     motor.track(s.read(),l,s.ref.now);
     check(motor.turn[1]>0,"no cut measured");
     choose(Family::Block,"B:02");
+    const auto blocking=motor.strike;
     choose(Family::Chase,"B:01");
     check(motor.turn==Vec{},"cut survived coverage detour");
-    check(motor.strike==Vec{},"block placement leaked into pursuit");
+    // Pursuit draws its own Tackling error, never the block's.
+    check(motor.strike!=blocking && motor.strike!=Vec{},
+          "block placement leaked into pursuit");
   }
   // Rotate the entire encounter. The very same local strike error must
   // rotate with the tackler, including the chest step, on either flank.
