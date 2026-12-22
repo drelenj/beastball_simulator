@@ -444,7 +444,12 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
   // heading, stance, leap and all vertical integration from that law.
   b.velocity = ref;
   b.travel = d.planned;
+  // advance_move already rotated the hips for this spin tick.
+  // Generic locomotion must not turn them back or erase the rate.
+  auto spin=b.torso.rate;
+  if(d.move==Move::Spin) c.torso=b.torso.angle;
   move(b, k, c);
+  if(d.move==Move::Spin) b.torso.rate=spin;
   d.planned = b.travel;
   if (p.air()) {
     b.velocity[0] = before[0];

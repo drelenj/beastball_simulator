@@ -268,6 +268,10 @@ void Suite::duels() {
                 ideal, ok, N, 0, 0, N, held);
           });
   }
+  CSV response(out/"at_contact.csv",
+    "move,body,rating,rep,contact_ms,active,elapsed_ms,duration_ms,lateral_m,"
+    "lateral_mps,torso_rad,turn_rate,push_request_N,push_capacity_N,pair_force_N,peak_pair_force_N,balance_limit_mps,"
+    "balance_deficit_mps,grip_q,wrap_margin_s,success");
   CSV trials(out / "delayed.csv",
              "move,body,rating,rep,trigger_ms,lag_ms,contact_ms,hold_ms,ground_"
              "ms,loss_ms,passed,forward_mps,success");
@@ -394,6 +398,10 @@ void Suite::duels() {
             }
             int contact = -1, hold = -1, ground = -1, lost = -1;
             bool passed = false;
+            ct::Effort effort{};
+            double lateral=0,vy=0,yaw=0,rate=0,force=0,peak=0,limit=0,deficit=0,quality=0;
+            bool active=false;
+            auto duration=p.d.duration;
             for (int i = trigger; i < trigger + 1902 && ar.live; i++) {
               p.d.spent = q.d.spent = 0;
               track(i);
@@ -413,9 +421,27 @@ void Suite::duels() {
               ct::locomote(law, q, dk, intercept);
               if (ar.ball.holder == a.id)
                 ar.ball.position = add(x.position, {0, 0, x.com_height});
+              // Sample the motor demand before the collision impulse and
+              // wrap loads can overwrite the pair force in the same tick.
+              auto demand = kind == ct::Move::StiffArm
+                                ? ct::push(law, p, Act::StiffArm)
+                                : ct::Effort{};
               ar.step(i * ms);
-              if (contact < 0 && has(ar, "attempt"))
+              peak=std::max(peak,ar.pair(0,1).force);
+              if (contact < 0 && has(ar, "attempt")) {
                 contact = i;
+                effort=demand;
+                active=p.d.move==kind;
+                auto cp=ct::capture(law,p);
+                limit=cp.reach*cp.omega;
+                deficit=(cp.distance-cp.reach)*cp.omega;
+                lateral=std::abs(x.position[1]-y.position[1]);
+                vy=std::abs(x.velocity[1]);
+                yaw=std::abs(x.torso.angle);
+                rate=std::abs(x.torso.rate);
+                force=ar.pair(0,1).force;
+                quality=ar.pair(1,0).hold.q;
+              }
               auto &grip=ar.pair(1,0).hold;
               if (hold < 0 && grip.active && (n!="stiff_arm" ||
                    (grip.held.site!=Site::Arm && grip.held.site!=Site::Forearm)))
@@ -439,6 +465,10 @@ void Suite::duels() {
                                 x.velocity[0] > 0
                           : passed && hold < 0 && ground < 0 && lost < 0;
             success += ok;
+            if (axis == "technique")
+              response.row(n,size,r,rep,contact,active,contact-trigger,duration/ms,
+                lateral,vy,yaw,rate,effort.request,effort.applied,force,peak,limit,deficit,quality,
+                hold<0 ? 0. : law.stiff_s-(hold-trigger)*law.dt,ok);
             if (axis == "technique")
               trials.row(n, size, r, rep, trigger, lag, contact, hold, ground,
                          lost, passed, x.velocity[0], ok);

@@ -16,7 +16,7 @@ def read(file):
 
 
 def compare(f, key):
-    expected = read(base / f.name)
+    expected = read((base.with_name("h3") if f.name == "keeper.csv" else base) / f.name)
     current = read(f)
     assert len(expected) == len(current)
     for a, b in zip(expected, current, strict=True):
