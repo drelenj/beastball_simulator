@@ -17,6 +17,7 @@ Law::Law(const Match &m) {
   low_stride = p["low_stride"];
   head_fraction = p["head"];
   top = rated(p, Rating::Speed);
+  top_floor = rated(p, Rating::Speed, 0);
   hand_floor = p["hand_noise_base"];
   hand_loss = p["hand_noise_loss"];
   jitter_floor = p["hand_jitter_s"];

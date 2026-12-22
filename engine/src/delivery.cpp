@@ -603,8 +603,11 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double sd = drift(reaction);
     if (heard && warned < reaction)
       sd = quadrature(std::sqrt(heard)*drift(warned),std::sqrt(1-heard)*sd);
-    double response = std::max(0., total - bySight -
-                               (hits.empty() ? 0 : hits.front().time));
+    // On an unbroken flight a called receiver also moves in the time
+    // between hearing the call and seeing the ball. A rebound cancels it.
+    double response = hits.empty()
+                          ? total - reaction + heard * (reaction - warned)
+                          : std::max(0., total - bySight - hits.front().time);
     double recovery = std::max(
         0., travel(t->run, sub(target, expected), response) -
                 dot(horizontal(t->run.velocity), axis(sub(target, expected))) *

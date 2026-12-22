@@ -196,6 +196,58 @@ bool Handling::presented(const Body &b, int i, Vec relative) const {
   auto n = b.parts[size_t(i ? Part::RHand : Part::LHand)].palm_normal;
   return !norm(n) || -dot(n, relative) >= p["palm_cos"] * norm(relative);
 }
+// A two-handed attempt can finish as a trap. The ball reaches one hand, a
+// forearm or the chest in front of him while both hands are near enough to
+// close on it. Tested one step early, before the body collision would send it off.
+bool Handling::cradled(const Body &b, const std::array<Arm, 2> &reach,
+                       const State &ball, const Material &m) const {
+  Frame frame(b);
+  const auto &torso = b.parts[size_t(Part::Torso)];
+  auto offset = sub(ball.p, frame.at(b, torso.from));
+  Vec front{frame.across[1], -frame.across[0], 0};
+  double z = dot(offset, frame.up), radius = m.diameter / 2;
+  if (dot(offset, front) <= 0 || z < 0)
+    return false;
+  // Leave the ball alone while its path still enters both palm windows.
+  double enter = 0, exit = std::numeric_limits<double>::infinity();
+  for (int i = 0; i < 2; ++i) {
+    auto d = sub(ball.p, scale(add(reach[i].wrist, reach[i].tip), 1. / 2));
+    auto v = sub(ball.v, reach[i].velocity);
+    double a = dot(v, v), h = dot(d, v), c = dot(d, d) - p["two_window"] * p["two_window"];
+    double root = std::sqrt(std::max(0., h * h - a * c));
+    if (!a || h * h < a * c || !presented(b, i, v)) {
+      exit = -1;
+      break;
+    }
+    enter = std::max(enter, (-h - root) / a);
+    exit = std::min(exit, (-h + root) / a);
+  }
+  if (exit > enter)
+    return false;
+  double step = p["tick_us"] / second;
+  double nearest = std::numeric_limits<double>::infinity();
+  if (z <= torso.to[2] - torso.from[2])
+    nearest = norm(sub(offset, scale(frame.up, z))) - torso.radius;
+  for (int i = 0; i < 2; ++i) {
+    const auto &arm = b.parts[size_t(i ? Part::RArm : Part::LArm)];
+    auto palm = scale(add(reach[i].wrist, reach[i].tip), 1. / 2);
+    double length = b.standing_reach - arm.from[2];
+    if (norm(sub(ball.p, palm)) > length / 2)
+      return false;
+    auto root = scale(add(arm.from, arm.to), 1. / 2);
+    auto elbow = frame.at(b, add(root, arm.elbow));
+    auto surface = [&](Vec from, Vec to, double thick) {
+      auto bone = sub(to, from), d = sub(ball.p, from);
+      double along = dot(bone, bone)
+                         ? std::clamp(dot(d, bone) / dot(bone, bone), 0., 1.) : 0;
+      nearest = std::min(nearest, norm(sub(d, scale(bone, along))) - thick);
+    };
+    surface(elbow, reach[i].wrist, arm.radius);
+    surface(reach[i].wrist, reach[i].tip,
+            b.parts[size_t(i ? Part::RHand : Part::LHand)].radius);
+  }
+  return nearest <= radius + norm(sub(ball.v, b.velocity)) * step;
+}
 std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
                                        const State &ball, Tick at,
                                        const Material &m) const {
@@ -219,8 +271,12 @@ std::optional<Touch> Handling::contact(const Athlete &a, const Attempt &q,
     if (b.left_pinned || b.right_pinned)
       return {};
     if (hold == Hold::Two) {
-      if (std::max(distance(0), distance(1)) > p["two_window"])
-        return {};
+      if (std::max(distance(0), distance(1)) > p["two_window"]) {
+        if (q.action != Action::Catch || !q.placed || !q.sighted ||
+            !cradled(b, reach, ball, m))
+          return {};
+        hold = Hold::Trap;
+      }
     } else {
       Frame frame(b);
       const auto &torso = b.parts[size_t(Part::Torso)];

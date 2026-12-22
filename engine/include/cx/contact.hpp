@@ -45,7 +45,7 @@ struct Law {
       neck, hip, knee, elbow;
   std::array<double, size_t(Pose::Extended) + 1> poses;
   Tick tear, credit, rewind, sample;
-  double top, hand_floor, hand_loss, jitter_floor, jitter_loss;
+  double top, top_floor, hand_floor, hand_loss, jitter_floor, jitter_loss;
   int tackles;
   explicit Law(const Match &);
   double efficiency(const Athlete &, Rating) const;

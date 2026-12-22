@@ -281,7 +281,13 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     auto d = sub(b.a.body.position, a.a.body.position);
     d[2] = 0;
     auto n = norm(d) ? unit(d) : direction(a.a.body.torso.angle, 0);
-    double effort = drive(law, b) * std::clamp(b.intent.effort, 0., 1.);
+    // Leg drive falls linearly to nothing at his own top speed, as in the
+    // running law. A sprinter has little left to tear a grip with.
+    const double top = law.top_floor + (law.top - law.top_floor) *
+                                           skill(b.a.ratings, Rating::Speed);
+    double effort = drive(law, b) * std::clamp(b.intent.effort, 0., 1.) *
+                    std::max(0., 1 - std::hypot(b.a.body.velocity[0],
+                                                b.a.body.velocity[1]) / top);
     auto relative = sub(b.a.body.velocity, a.a.body.velocity);
     // The holder pulls on the gripped link. Translational impulse
     // passes to the whole body, as for a hit on the same segment.

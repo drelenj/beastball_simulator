@@ -1246,6 +1246,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
              p["cone_vision"] * skill(v.self.ratings, Rating::Vision));
   best = -std::numeric_limits<double>::infinity();
   m.gaze_angle = b.gaze.angle;
+  m.attack = f.attack;
 
   // Each gaze key occurs once. Evaluate adjacent independent polar
   // draws together. Keep the scalar path for repeated calls at one instant.
@@ -1576,6 +1577,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   bool fixed = continuing && meeting >= now &&
                !l.c.clocks(player.a.ratings).may_revise(now, meeting);
   action = m.choice;
+  attack = m.attack;
   if (action.pose == Pose::Loaded &&
       (action.family == Family::Reset || action.family == Family::Carry) &&
       athlete.body.pose != Pose::Empty) {

@@ -1,0 +1,95 @@
+Group,Action,1 Outcome,2 Optimum,3 Error,4 Monotone,5 Anchor,Evidence and failing stage
+ball,air direct,FAIL,NOT POSSIBLE,PASS,NOT POSSIBLE,PASS,18701/19608 secured. 18978 in window. See air.csv
+ball,air loft,FAIL,NOT POSSIBLE,PASS,NOT POSSIBLE,PASS,17829/18784 secured. 17912 in window. See air.csv
+ball,air both,FAIL,NOT POSSIBLE,PASS,NOT POSSIBLE,PASS,36530/38392 secured. 36890 in window. See air.csv
+tackling,straight,PASS,NOT POSSIBLE,PASS,PASS,PASS,"p50 48 attempts, 48/48 tackles"
+tackling,curve,PASS,NOT POSSIBLE,PASS,PASS,PASS,"p50 48 attempts, 48/48 tackles"
+tackling,cut,PASS,NOT POSSIBLE,PASS,PASS,PASS,"p50 48 attempts, 48/48 tackles"
+tackling,diving_ankle,PASS,PASS,PASS,PASS,NOT POSSIBLE,33/33 commands
+locomotion,sprint,PASS,PASS,NOT POSSIBLE,PASS,PASS,57/57 commands
+locomotion,accelerate,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+locomotion,brake,PASS,PASS,NOT POSSIBLE,PASS,PASS,57/57 commands
+locomotion,cut,PASS,PASS,NOT POSSIBLE,PASS,PASS,57/57 commands
+locomotion,turn,PASS,PASS,NOT POSSIBLE,PASS,PASS,57/57 commands
+locomotion,backpedal,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+locomotion,shuffle,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+locomotion,open_hip,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+locomotion,torso,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+locomotion,gaze,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+keeper,step,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+keeper,set,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,57/57 commands
+airborne,standing_jump,PASS,PASS,NOT POSSIBLE,PASS,PASS,33/33 commands
+airborne,running_jump,PASS,PASS,NOT POSSIBLE,PASS,PASS,33/33 commands
+airborne,lunge,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,33/33 commands
+airborne,dive,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,33/33 commands
+airborne,landing,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,33/33 commands
+airborne,get_up,PASS,PASS,NOT POSSIBLE,PASS,PASS,33/33 commands
+keeper,keeper_jump,PASS,PASS,NOT POSSIBLE,PASS,PASS,33/33 commands
+keeper,keeper_dive,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,33/33 commands
+ball,two_set,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1018/1024 at contact
+ball,one_set,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 925/1024 at contact
+ball,two_unset,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 925/1024 at contact
+ball,one_unset,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 29/1024 at contact
+ball,moving,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1018/1024 at contact
+ball,trap,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 663/1024 at contact
+ball,swat,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1024/1024 at contact
+ball,tip,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1024/1024 at contact
+ball,pickup,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1024/1024 at contact from prone
+keeper,keeper_catch,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1018/1024 at contact
+keeper,reach,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1018/1024 at contact
+keeper,parry,PASS,PASS,PASS,PASS,NOT POSSIBLE,p50 1024/1024 at contact
+carrying,load_exposed,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,21/21 commands
+carrying,load_tucked,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,21/21 commands
+carrying,load_braced,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,21/21 commands
+carrying,security,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,21/21 commands
+carrying,planned,PASS,NOT POSSIBLE,PASS,PASS,PASS,2048/2048 reachable and 2048 compatible
+carrying,signalled,PASS,NOT POSSIBLE,PASS,PASS,PASS,2048/2048 reachable and 2048 compatible
+carrying,opportunity,PASS,NOT POSSIBLE,PASS,PASS,PASS,2048/2048 reachable and 2048 compatible. Willing transfers include separating velocity
+throwing,over_standing,PASS,PASS,PASS,PASS,PASS,Motor command and clipped delivery tested separately. 18 m full-power T2. Additional .7 power and Touch trials follow. Target hits 422 / 892 of 1024
+throwing,over_planted,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,over_running,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,side_standing,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,side_planted,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,side_running,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,touch_standing,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,touch_planted,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,touch_running,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,pitch_standing,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,pitch_planted,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,pitch_running,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,spin,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+throwing,bounce_pass,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,"Motor command and clipped delivery tested separately. Second flight measured, no destination oracle"
+throwing,bounce_shot,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,"Motor command and clipped delivery tested separately. Second flight measured, no destination oracle"
+throwing,lob,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+keeper,distribute,PASS,PASS,PASS,PASS,NOT POSSIBLE,Motor command and clipped delivery tested separately
+tackling,upper,PASS,PASS,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,lower,PASS,PASS,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,hip,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands at requested site, lowered"
+tackling,arm,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands at requested site, upright"
+tackling,wrist,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands at requested site, upright"
+tackling,thigh,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands at requested site, lowered"
+tackling,ankle,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands at requested site, lowered"
+tackling,jersey,PASS,PASS,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,hit,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,drag,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,contain,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,drive,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,39/39 commands
+tackling,retention,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,39/39 commands matched tear verdict
+strips,punch,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands obeyed security threshold, p50 loose 1/1"
+strips,rip_strip,PASS,PASS,PASS,PASS,NOT POSSIBLE,"39/39 commands obeyed security threshold, p50 loose 1/1"
+evasion,escape,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,39/39 commands matched overload verdict
+evasion,descent,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,39/39 commands
+blocking,engage,PASS,PASS,PASS,PASS,NOT POSSIBLE,336/336 commands
+blocking,sustain,PASS,NOT POSSIBLE,PASS,PASS,PASS,514/1024 retained past 2500 ms
+blocking,steer,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,336/336 commands
+blocking,rip,FAIL,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,186/336 commands cleared against a resisting set
+blocking,swim,FAIL,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,187/336 commands cleared against a resisting set
+blocking,refit,PASS,NOT POSSIBLE,PASS,PASS,NOT POSSIBLE,336/336 commands
+evasion,juke,PASS,PASS,NOT POSSIBLE,PASS,FAIL,Escapes of 36 by technique 24 24 24
+evasion,spin,PASS,PASS,NOT POSSIBLE,PASS,FAIL,Escapes of 36 by technique 24 24 24
+evasion,hurdle,PASS,PASS,NOT POSSIBLE,PASS,PASS,Escapes of 36 by technique 0 2 6
+evasion,stiff_arm,PASS,PASS,PASS,PASS,FAIL,Escapes of 36 by technique 30 30 30
+evasion,truck,PASS,PASS,NOT POSSIBLE,PASS,FAIL,Escapes of 36 by technique 0 0 0
+physics,collision,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,45/45 commands
+physics,fall,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,45/45 commands
+physics,avoidance,PASS,PASS,NOT POSSIBLE,PASS,NOT POSSIBLE,45/45 commands cleared stationary obstacle

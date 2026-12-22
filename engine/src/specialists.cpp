@@ -115,8 +115,32 @@ void Search::contest() {
   auto delta = sub(ball, here);
   auto vel = horizontal(m.velocity);
   double closest = dot(vel, vel) ? -dot(delta, vel) / dot(vel, vel) : 0;
-  int steps = int(std::ceil((window + apex) / secs(timing_self.sense)));
   State state{ball, m.velocity, m.spin};
+  // A ball in the air stays catchable until it comes down. A lob that
+  // hangs longer than the usual look-ahead must not look out of reach.
+  double horizon = window + apex;
+  if (!low) {
+    const double falls = l.table.ground(state).time;
+    horizon = std::max(horizon, falls);
+    // A pass with no call heard still belongs to someone. It is his when
+    // it comes closer to him than to any team-mate it is flying towards.
+    if (!warning && !defend && closest > 0) {
+      auto miss = [&](Vec x) {
+        auto d = horizontal(sub(ball, x));
+        double t = dot(vel, vel) ? -dot(d, vel) / dot(vel, vel) : 0;
+        return t > 0 ? norm(add(d, scale(vel, std::min(t, falls))))
+                     : std::numeric_limits<double>::infinity();
+      };
+      const double own_miss = miss(here);
+      if (std::none_of(people.begin(), people.end(), [&](auto &t) {
+            return t.own && t.active && miss(t.run.pos) <= own_miss;
+          })) {
+        const double when = std::min(closest, falls);
+        leave = ep(l.table.advance(state, when).p, when, 0, Side::Loose);
+      }
+    }
+  }
+  int steps = int(std::ceil(horizon / secs(timing_self.sense)));
   const double shoulder = a.body.height * l.c.shoulder;
 
   // Missing the same ball has the same continuation as leaving it.
@@ -125,11 +149,11 @@ void Search::contest() {
   double concede = 0;
   if (defend && dot(forward, m.velocity) < 0) {
     double cross = (home[0] - ball[0]) / m.velocity[0];
-    if (cross >= 0 && cross <= window + apex) {
+    if (cross >= 0 && cross <= horizon) {
       auto at = l.table.advance(state, cross);
       if (at.v[0] * m.velocity[0] > 0) {
         cross += (home[0] - at.p[0]) / at.v[0];
-        if (cross >= 0 && cross <= window + apex) {
+        if (cross >= 0 && cross <= horizon) {
           at = l.table.advance(state, cross);
           const double spread =
               std::sqrt(m.variance[1] + m.variance[2] +
@@ -145,8 +169,8 @@ void Search::contest() {
   }
   // Refine the three-dimensional closest pass to a reachable palm,
   // including the change of direction or speed at a bounce.
-  double palm = std::clamp(closest, 0., window + apex);
-  if (!low && closest > 0 && closest <= window + apex) {
+  double palm = std::clamp(closest, 0., horizon);
+  if (!low && closest > 0 && closest <= horizon) {
     for (int j = 0; j < 2; j++) {
       auto q = l.table.advance(state, palm);
       auto centre = add(here, scale(horizontal(own.velocity), palm));
@@ -155,13 +179,13 @@ void Search::contest() {
       if (!dot(dv, dv))
         break;
       palm = std::clamp(palm + dot(sub(centre, q.p), dv) / dot(dv, dv), 0.,
-                        window + apex);
+                        horizon);
     }
   } else
     palm = 0;
   for (int i = 0; i <= steps + 1; ++i) {
     double dt = i ? i * secs(timing_self.sense)
-                  : std::clamp(closest, 0., window + apex);
+                  : std::clamp(closest, 0., horizon);
     if (i == steps + 1) {
       if (!palm || palm == closest)
         continue;
@@ -421,6 +445,15 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     if (action.drag && distance(b.position, action.target) <= b.arm_span / 2)
       command.drive = -1;
   }
+  if(tackle_step && planted<0 && b.jump==Jump::Grounded && !b.diving &&
+     !b.prone && !u.d.grounded && !u.d.falling && !u.d.leg_pin){
+    planted=now;
+    launch=-1;
+    entry=residual=horizontal(b.velocity);
+    step_direction=axis(*tackle_step);
+    step_distance=norm(*tackle_step);
+    tackle_step.reset();
+  }
   // End the strike through the ordinary palm actuator. Restoring
   // straight overhead arms in one tick swept them through nearby heads.
   const bool strike_now = (action.family == Family::Finish && now >= engage) ||
@@ -508,7 +541,9 @@ namespace {
 Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
   auto speed=norm(horizontal(b.velocity));
   double goal=std::min(k.top,norm(wanted));
-  bool reverse=speed>0 && dot(wanted,b.velocity)<0;
+  // A speed one step can create or remove is a standing start. Braking
+  // it would undo every first step that is not yet in line.
+  bool reverse=speed>(k.brake+k.drive)*k.dt && dot(wanted,b.velocity)<0;
   double heading=goal?bearing(wanted):b.travel.angle;
   auto gaze=bearing(gap);
   double torso=close ? gaze : gaze-std::clamp(rad(gaze-heading),-k.gaze_range,k.gaze_range);
@@ -516,35 +551,39 @@ Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
               : speed<k.top ? fraction((goal-speed)/(k.dt*k.drive*(1-speed/k.top))) : 0.;
   return {reverse?b.travel.angle:heading,torso,gaze,Mode::Forward,drive};
 }
-// Test a sensor interval at the requested closing rate followed by
-// matching the runner. Integrate the same gait/hip/traction equations
-// at quarter-frame resolution. Test velocity within one integration step.
-double matching_rate(const Body &b,Limits k,Vec gap,Vec runner,double arm,
-                     double frame,double horizon) {
-  double range=norm(gap);
-  if(range<=arm || b.jump!=Jump::Grounded || b.prone || b.diving) return 0;
-  k.dt=frame/4;
-  if(norm(runner)>k.top) runner=scale(axis(runner),k.top);
-  auto safe=[&](double rate){
-    auto body=b;
-    Vec d=gap;
-    for(double t=0;t<horizon;t+=k.dt) {
-      auto target=t<frame ? add(runner,scale(d,rate)) : runner;
-      auto pos=body.position;
-      move(body,k,follow(body,k,target,d,false));
-      d=add(d,sub(scale(runner,k.dt),sub(body.position,pos)));
-      if(norm(d)<arm)return false;
-      if(t+k.dt>=frame && norm(sub(body.velocity,runner))<=k.dt*k.side)return true;
-    }
-    return false;
-  };
-  double lo=0,hi=(k.top+norm(runner))/range;
-  if(safe(hi))return hi;
-  for(int n=0;n<8;++n){ // binary refinement of the feasible closing rate
-    auto mid=(lo+hi)/2;
-    if(safe(mid))lo=mid; else hi=mid;
-  }
-  return lo;
+// Square up, then hit through. The closing speed is absorbed by the
+// bodies. Only a miss across the line of approach beats the tackler, so
+// that component has first call on his speed. He comes under control
+// before contact because a slower approach leaves time to answer a cut.
+Vec approach(const Body &b,const Limits &k,Vec gap,Vec runner,bool beaten,
+             double early,double controlled) {
+  auto range=norm(gap);
+  auto along=axis(gap);
+  Vec across{-along[1],along[0],0};
+  if(beaten) // Turn and run to the point where a flat chase meets him.
+    return scale(axis(add(gap,scale(runner,range/k.top))),k.top);
+  auto closing=dot(sub(horizontal(b.velocity),runner),along);
+  auto contact=range/std::max(controlled,closing);
+  auto lateral=std::clamp(dot(runner,across),-k.top,k.top);
+  auto forward=std::min(contact<early ? controlled : k.top,
+                        std::sqrt(square(k.top)-square(lateral)));
+  return add(scale(along,forward),scale(across,lateral));
+}
+// One hard step across into his path. It is worth taking when the bodies
+// would otherwise pass each other during the time the step takes. Aim at
+// the miss at closest approach, not at where he is now.
+std::optional<Vec> step_across(const Body &b,Vec gap,Vec runner,double length,
+                               double first,double last) {
+  auto relative=sub(runner,horizontal(b.velocity));
+  auto speed2=dot(relative,relative);
+  if(!speed2) return {};
+  double when=-dot(gap,relative)/speed2;
+  if(when<first || when>last) return {};
+  auto miss=add(gap,scale(relative,when));
+  double off=norm(miss);
+  double arm=b.standing_reach-b.parts[size_t(Part::LArm)].from[2];
+  if(off<=b.parts[size_t(Part::Torso)].radius || off>length+arm) return {};
+  return scale(axis(miss),std::min(off,length));
 }
 } // namespace
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
@@ -554,6 +593,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   auto &body = v.self.body;
   const auto limits = l.c.clocks(v.self.ratings);
   matching=false;
+  tackle_step.reset();
   if (attention == "ball" && v.memory.ball) {
     auto &track = read && read->latest ? *read->latest : *v.memory.ball;
     auto lag = secs(std::max<Tick>(0, v.clocks.now - track.updated));
@@ -576,15 +616,28 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       auto leg=body.parts[size_t(Part::LLeg)];
       auto step=norm(sub(leg.to,leg.from))*(l.law.step_base+l.law.step_balance*skill(v.self.ratings,Rating::Balance));
       bool close=norm(d)<=arm+step;
-      if(track.captured>last_body){
-        match_rate=matching_rate(body,k,d,vel,arm,secs(limits.sense),l.p["pursuit_s"]);
-        last_body=track.captured;
-      }
-      auto wanted=add(vel,close?scale(axis(d),l.p["close_speed"]):scale(d,match_rate));
-      command=follow(body,k,wanted,d,close);
+      // Read the cut from successive sightings and answer where he will
+      // be going. Without it the tackler mirrors him one reaction late.
+      if(reading!=id) { reading=id; turn={}; last_body=-1; }
+      if(last_body>=0 && track.captured>last_body)
+        turn=add(scale(turn,1-l.p["cut_mix"]),
+                 scale(sub(vel,last_velocity),l.p["cut_mix"]/secs(track.captured-last_body)));
+      if(track.captured!=last_body) last_velocity=vel;
+      vel=add(vel,scale(turn,l.p["cut_read_s"]));
+      last_body=track.captured;
+      // Beaten: he has reached our side of the line to the goal.
+      bool beaten=d[0]*attack<0 && std::abs(d[0])>body.parts[size_t(Part::Torso)].radius;
+      auto wanted=approach(body,k,d,vel,beaten,l.p["square_s"],l.p["square_mps"]);
+      command=follow(body,k,wanted,d,!beaten && close);
       auto known=v.others.find(id);
       wrap_radius=(known!=v.others.end() && known->second.build[0]>0 ? known->second.build[0] : l.c.avg_height)*l.c.trunk_ratio;
       matching=true;
+      if(planted<0 && body.jump==Jump::Grounded && !body.diving && !body.prone){
+        // Tackling decides how truly the chest arrives, not just the hands.
+        auto error=scale(Vec{strike[0],strike[1],0},l.p["chest_error"]);
+        tackle_step=step_across(body,add(d,error),vel,step,
+            l.p["step_first"]*l.law.step_time,l.p["step_last"]*l.law.step_time);
+      }
       action.target=add(body.position,d);
       if ((action.hand==contact::Act::Strip || action.hand==contact::Act::Punch) && v.memory.ball)
         action.height=v.memory.ball->position[2];

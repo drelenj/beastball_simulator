@@ -138,6 +138,7 @@ struct Menu {
   Option choice{};
   Id gaze;
   double gaze_angle{};
+  int attack{1};
   std::optional<Message> send;
   bool hurry{};
 };
@@ -536,10 +537,13 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
 
 struct Motor {
   const char *movement_mode = "idle";
-  double brake_capacity{}, match_rate{}, wrap_radius{};
+  double brake_capacity{}, wrap_radius{};
+  int attack{1};
   bool matching{};
+  Id reading; // whose cut the velocity history below belongs to
+  std::optional<Vec> tackle_step; // body displacement of a step into him
   Tick planted{-1}, last_body{-1}, load_due{-1};
-  Vec step_direction{}, entry{}, residual{}, strike{};
+  Vec last_velocity{}, turn{}, step_direction{}, entry{}, residual{}, strike{};
   double step_distance{};
   Id attention;
   void stride(contact::Player &, Tick, const League &, const Limits &, Command);

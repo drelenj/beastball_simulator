@@ -283,7 +283,9 @@ void Search::defence() {
     auto dir = axis(sub(x, here));
     auto angle = rad(bearing(t->run.velocity) - bearing(dir));
     auto table = l.given_grip(speed, angle, t->grip);
-    double impact = norm(sub(t->run.velocity, scale(dir, limits.top))) *
+    // He arrives under control, never at a sprint.
+    const double pace = std::min(limits.top, l.p["square_mps"]);
+    double impact = norm(sub(t->run.velocity, scale(dir, pace))) *
                     a.body.mass / (a.body.mass + t->build[2]);
     double fall =
         l.response("fall",
@@ -297,6 +299,14 @@ void Search::defence() {
                         : probability(reach + travel(own, sub(x, here), dt) -
                                           distance(here, x),
                                       t->projected.sd);
+      // Hands reach further than trunks. Only a trunk meeting knocks
+      // him over, whether or not the arms also close around him.
+      double square_on = self.engaged ? 1 :
+          probability((size + a.body.height) * l.c.trunk_ratio +
+                          travel(own, sub(x, here), dt) - distance(here, x),
+                      t->projected.sd) /
+              std::max(meet, std::numeric_limits<double>::epsilon());
+      double knock = fall * fraction(square_on);
       double gone =
           probability(dt -
                           gap / std::max(std::numeric_limits<double>::epsilon(),
@@ -353,11 +363,12 @@ void Search::defence() {
                       t->grip_sd);
           double tackle = strip ? 0
                           : act == Act::Hit
-                              ? fall
-                              : table[act == Act::Contain || o.drag ? 1
+                              ? knock
+                              : 1 - (1 - (ankle ? 0 : knock)) *
+                                        (1 - held *
+                                  table[act == Act::Contain || o.drag ? 1
                                       : act == Act::Drive           ? 2
-                                                                    : 0] *
-                                    held;
+                                                                    : 0]);
           o.score.add(Result::Flagrant, high,
                       -l.at(point, -self.attack, 0, l.c.drive_s, Phase::Scrim) -
                           cost,

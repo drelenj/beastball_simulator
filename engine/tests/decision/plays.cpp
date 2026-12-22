@@ -169,7 +169,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   auto same_team = [&](size_t i, size_t j) {
     return (i < split) == (j < split);
   };
-  bool scripted=drill && drill->rung=="dodge",twoHands=false,anyHold=false;
+  bool scripted=drill && drill->scripted(),twoHands=false,anyHold=false;
+  int cutting=0;
   int inRange=0,releasedTicks=0,wrapping=0,shadow=0,observed=0,brakes=0,turns=0;
   double relative=0,exitGap=0,totalBrake=0,totalTurn=0;
   double minGap=1e10, closingSpeed=0, defenderSpeed=0;
@@ -445,6 +446,20 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &f = b.f;
       f.control = a.id == ball.holder;
       if(scripted && i==handler){
+        if(drill->rung=="T2") {
+          auto &body=player.a.body;
+          auto near=arena.players[split].a.body.position;
+          if(drill->route==2 && !cutting && norm(horizontal(sub(near,body.position)))<=3)
+            cutting=seed%4<2?1:-1;
+          double h=drill->route==1 ? .4*std::sin(std::numbers::pi*time/second/2)
+                                   : cutting*std::numbers::pi/4;
+          double pace=norm(horizontal(body.velocity));
+          double push=(drill->speed-pace)/b.k.dt;
+          b.command={h,h,h,Mode::Forward,push<0 ? -std::min(1.,-push/b.k.brake)
+                     : std::min(1.,push/(b.k.drive*(1-std::min(.99,pace/b.k.top))))};
+          b.action.family=Family::Carry;
+          continue;
+        }
         if(time%(100*ms)==0){
           auto scriptHeading=[&](const prism::AthleteView &v){
             auto &body=v.self.body;

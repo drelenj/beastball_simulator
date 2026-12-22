@@ -8,6 +8,8 @@ struct Drill {
   double tackle{}, evasion{};
   GridTest::Shape shape;
   double weight{},dx{},dy{},second_y{};
+  double speed{}; // scripted runner on route 0 straight, 1 curve, 2 one late cut
+  bool scripted() const { return rung=="dodge" || rung=="T2"; }
   bool pass() const { return offence > 1; }
   void line_up(Athlete &a, int index, const League &l, prism::Plan &plan,
                int side) const {
@@ -16,7 +18,13 @@ struct Drill {
     bool attack = a.team == "A", runner = attack && index != 1;
     b.position = {l.pitch.length / 5, l.pitch.width / 2, 0};
     if(rung=="solo") b.position={double(metres),dy,0};
-    if (rung=="dodge") {
+    if (rung=="T2") {
+      if(!attack) {
+        b.position[0]+=dx;
+        b.position[1]+=side*dy;
+        a.ratings.set(Rating::Tackling, tackle);
+      }
+    } else if (rung=="dodge") {
       if(!attack){
         b.position[0]+=dx+(index?8:0);
         b.position[1]+=index?second_y:dy;
@@ -68,6 +76,8 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
   CSV cases(out / "cases.csv",
             "seed,rung,attack,defence,metres,route,tackling,evasion");
   int seed = 0;
+  // Fresh random streams for a result not used while building.
+  const int fresh=std::getenv("CX_FRESH")?std::atoi(std::getenv("CX_FRESH")):0;
   auto visit = [&](int a, int d, int gap, int route, int tk, int ev,
                    int repeat) {
     ++seed;
@@ -75,7 +85,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
       return;
     Drill exercise{rung, a, d, gap, route, tk / 10., ev / 10., body};
     cases.row(seed, rung, a, d, gap, route, exercise.tackle, exercise.evasion);
-    play(m, l, seed, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
+    play(m, l, seed + fresh, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
          stats, &exercise);
   };
   if(rung=="dodge"){
@@ -88,6 +98,17 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
         play(m,l,i,false,l.pitch.length/5,1,rung,stats,&q);
       }
     }
+  } else if(rung=="T2") {
+    for(int route:{0,1,2}) for(double speed:{5.,7.}) for(double x:{10.,20.,30.})
+      for(double y:{0.,4.}) for(int i=0;i<10;i++){
+        ++seed;
+        if(only && seed!=only)continue;
+        auto level=std::getenv("CX_TACKLE");
+        Drill q{rung,1,1,0,route,level?std::atoi(level)/10.:.7,.7,body,0,x,y};
+        q.speed=speed;
+        cases.row(seed,rung,1,1,x,route,speed,y);
+        play(m,l,seed+fresh,false,l.pitch.length/5,i%2?-1:1,rung,stats,&q);
+      }
   } else if (rung=="solo") {
     CSV starts(out/"starts.csv","seed,x,y,sideways");
     for(int i=0;i<10;i++) for(int x:{20,40,60,80})for(int y:{5,20,35,50,65})for(int turn:{0,1}){
@@ -115,7 +136,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
               visit(d + 1, d, gap, route, 7, 7, rep);
   } else {
     check(rung == "TL1" || rung == "TL2", "rung");
-    for (int rep = 0; rep < 12; ++rep)
+    for (int rep = 0, reps = std::getenv("CX_REPS") ? std::atoi(std::getenv("CX_REPS")) : 12; rep < reps; ++rep)
       for (int gap = 10; gap <= 40; gap += 5) {
         auto level=std::getenv("CX_TACKLE");
         visit(1, rung == "TL1" ? 1 : 2, gap, 0, level?std::atoi(level):7, 7, rep);
