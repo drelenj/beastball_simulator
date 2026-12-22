@@ -36,6 +36,7 @@ enum class Act {
 enum class Move { None, Juke, Spin, Hurdle, StiffArm, Truck };
 enum class Finding { Legal, Minor = 2, Major, Flagrant, NoCall };
 struct Law {
+  double juke_side, juke_gain, sell, knee_base, knee_gain, absorb, stiff_s;
   double jar_share, low_shoulder, low_stride;
   double head_fraction, dt, g, run, set, restitution, step_base, step_balance,
       step_time, hold, drive, one, wrap, torso, leg, arm, fabric, base, skill,

@@ -112,3 +112,5 @@ mass05 mass25 mass50 mass75 mass95 = 81.56 91 99.7 108.5 121.96 # RW8, men 0.1
 roll = 0.9 # RW5
 restitution = 0.60 # RW5
 forecast_s = 0.040 # CX-H2 S3 decision integration
+juke_side juke_gain sell_s = 0.6 0.4 0.20 # CX-H2 S5 traction and sell
+knee_base knee_gain truck_absorb stiff_s = 0.1 0.3 0.6 0.50 # CX-H2 S5

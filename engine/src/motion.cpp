@@ -168,6 +168,22 @@ void move(Body &b, const Limits &l, Command c) {
       b.position[2] = 0;
       b.jump = Jump::Landing;
     }
+    if (b.hurdle_lift>0) {
+      // Flex at hip and knee. Each half-link keeps its own length.
+      double f=b.hurdle_lift*std::clamp(b.position[2]/l.leap,0.,1.);
+      for(bool left:{false,true}){
+        auto &leg=b.parts[size_t(left?Part::LLeg:Part::RLeg)];
+        auto &foot=b.parts[size_t(left?Part::LFoot:Part::RFoot)];
+        double L=leg.from[2], lift=f*L;
+        leg.to[2]=foot.from[2]=foot.to[2]=lift;
+        double forward=L*std::sqrt(f*(1-f));
+        double length=foot.to[0]-foot.from[0];
+        leg.to[0]=foot.from[0]=forward;
+        foot.to[0]=forward+length;
+        leg.elbow={forward/2,0,lift/2};
+      }
+      if(b.jump==Jump::Landing)b.hurdle_lift=0;
+    }
     for (int i = 0; i < 2; i++) {
       b.position[i] += v[i] * dt;
       b.hand_height[i] = b.standing_reach + b.position[2];

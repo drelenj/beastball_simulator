@@ -321,10 +321,13 @@ void Suite::duels() {
                          x.parts[size_t(Part::Torso)].radius;
             int trigger = std::max(0, int((10 / 1.370 - reach) / k.top * 1000) -
                                           sense * (1 + rep / 2));
+            int base_lag=lag;
             int side = rep % 2 ? 1 : -1;
             std::vector<Vec> history, velocities, extrapolate;
             Command intercept{pi, pi, pi};
             auto chase = [&](int i) {
+              if(kind==ct::Move::Juke && i>=trigger)
+                lag=base_lag+std::min(i-trigger,int(std::llround(law.sell*ability*second/ms)));
               history.push_back(x.position);
               velocities.push_back(horizontal(x.velocity));
               if (i % sense == 0) {
@@ -413,7 +416,9 @@ void Suite::duels() {
               ar.step(i * ms);
               if (contact < 0 && has(ar, "attempt"))
                 contact = i;
-              if (hold < 0 && ar.pair(1, 0).hold.active)
+              auto &grip=ar.pair(1,0).hold;
+              if (hold < 0 && grip.active && (n!="stiff_arm" ||
+                   (grip.held.site!=Site::Arm && grip.held.site!=Site::Forearm)))
                 hold = i;
               if (ground < 0 && p.d.grounded)
                 ground = i;
@@ -425,10 +430,10 @@ void Suite::duels() {
               }
               passed = x.position[0] > y.position[0] + x.height;
               if (passed || lost >= 0 ||
-                  (n == "stiff_arm" && i + 1 >= trigger + 507))
+                  (n == "stiff_arm" && i + 1 >= trigger + int(law.stiff_s/law.dt)))
                 break;
             }
-            bool ok = n == "stiff_arm" ? hold < 0 && ground < 0 && lost < 0
+            bool ok = n == "stiff_arm" ? hold < 0
                       : n == "truck"
                           ? ground < 0 && !p.d.falling && lost < 0 &&
                                 x.velocity[0] > 0

@@ -56,6 +56,8 @@ Law::Law(const Match &m) {
   spin_time = p["spin_time"];
   spin_gain = p["spin_gain"];
   slip = p["slip_q"];
+  juke_side=p["juke_side"]; juke_gain=p["juke_gain"]; sell=p["sell_s"];
+  knee_base=p["knee_base"]; knee_gain=p["knee_gain"]; absorb=p["truck_absorb"]; stiff_s=p["stiff_s"];
   truck = p["truck_gain"];
   neck = p["neck_share"];
   hip = p["hip_share"];
@@ -231,6 +233,8 @@ Capture capture(const Law &l, const Player &p) {
   double dist = p.d.gait || b.position == p.d.base
                     ? norm(offset)
                     : norm(sub(point, horizontal(p.d.base)));
+  if (p.d.move==Move::Truck)
+    reach *= 1+l.absorb*skill(p.a.ratings,Rating::Truck);
   return {point, reach, dist, omega, dist > reach};
 }
 std::optional<Site> ground(const Player &p) {
@@ -592,6 +596,7 @@ bool begin_move(const Law &l, Player &p, Move move, int side) {
     d.cue = ticks((1 - skill(p.a.ratings, Rating::Hurdle)) * l.step_time);
     d.duration = d.cue + ms;
   }
+  if(move==Move::StiffArm)d.duration=ticks(l.stiff_s);
   d.remaining = d.duration;
   return true;
 }
@@ -607,7 +612,7 @@ void advance_move(const Law &l, Player &p, const Limits &k) {
     b.torso.angle += dt * b.torso.rate;
   } else if (d.move == Move::Juke) {
     auto f = direction(b.travel.angle, 0);
-    auto a = p.available(l) / b.mass;
+    auto a = p.available(l) / b.mass * (l.juke_side+l.juke_gain*skill(p.a.ratings,Rating::Juke));
     Vec step = scale(Vec{-f[1], f[0], 0}, a * d.side * dt);
     b.velocity = add(b.velocity, step);
     d.reference = add(d.reference, step);
@@ -617,6 +622,7 @@ void advance_move(const Law &l, Player &p, const Limits &k) {
   } else if (d.move == Move::Hurdle && elapsed >= d.cue && !d.leg_pin) {
     b.velocity[2] = std::sqrt(2 * l.g * k.leap);
     b.jump = Jump::Takeoff;
+    b.hurdle_lift = l.knee_base + l.knee_gain*skill(p.a.ratings,Rating::Hurdle);
   }
   d.remaining -= step;
   if (!d.remaining)

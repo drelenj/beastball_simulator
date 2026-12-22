@@ -108,6 +108,7 @@ struct Body {
       com_height{};
   std::array<double, 2> hand_height{};
   Vec position{}, velocity{}, centre_of_mass{}, balance_moment{};
+  double hurdle_lift{};
   double balance_load{}, reserve{1};
   std::array<Segment, static_cast<size_t>(Part::Count)> parts{};
   Heading travel, torso, gaze;

@@ -230,7 +230,14 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     h.active = false;
   if (!hand)
     link.grabbing = false;
-  if (!h.active && hand && carrier && !ball.holder.empty() && wrap(act) &&
+  // Evaluate only this incoming truck impulse before acquiring a grip.
+  bool knocked=false;
+  if(hand && carrier && b.d.move==Move::Truck){
+    auto trial=a;
+    trial.a.body.velocity=add(trial.a.body.velocity,a.delta);
+    knocked=!capture(law,a).outside && capture(law,trial).outside;
+  }
+  if (!knocked && !h.active && hand && carrier && !ball.holder.empty() && wrap(act) &&
       finding == Finding::Legal && !link.grabbing) {
     double q = quality(law, t->b.site, both, a.intent.jersey);
     if (q > 0) {
@@ -328,6 +335,19 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     auto n = norm(a.intent.direction) ? unit(a.intent.direction) : t->normal;
     b.delta = add(b.delta, scale(n, f * law.dt / b.a.body.mass));
     a.d.spent += f;
+    if (act==Act::StiffArm && f>0) {
+      // Nonpenetration constraint at the planted palm. Remove closing
+      // speed with an equal and opposite impulse, no extra rebound.
+      auto axis=sub(b.a.body.position,a.a.body.position);
+      axis[2]=0;
+      if(norm(axis)){
+        axis=unit(axis);
+        double closing=dot(sub(add(a.a.body.velocity,a.delta),add(b.a.body.velocity,b.delta)),axis);
+        double impulse=std::max(0.,closing)/(1/a.a.body.mass+1/b.a.body.mass);
+        b.delta=add(b.delta,scale(axis,impulse/b.a.body.mass));
+        a.delta=sub(a.delta,scale(axis,impulse/a.a.body.mass));
+      }
+    }
     link.force = f;
   }
 }
