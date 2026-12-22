@@ -270,12 +270,13 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // A rebound invalidates pre-impact sighting innovations. The
       // first measurement is delivered only after phase + sensor delay.
       double leg_start=hits.empty() || span<=hits.front().time?0:hits.front().time;
-      double lag=secs(l.c.clocks(v.self.ratings).latest_lead);
+      // The target is not self. Integrate at league-average Reflex.
+      double lag=l.c.reflex*(1-l.c.centre)*ms/second;
       double slew=0;
       for(double seen=leg_start+frame/2;seen+frame+lag<=span;seen+=frame){
         double lead=span-seen;
         double available=lead-frame;
-        double sinceSight=seen-frame/2;
+        double sinceSight=seen-leg_start-frame/2;
         double watched=focus+(1-focus)*fraction((sinceSight-frame)/(l.c.response_ms*ms/second));
         auto precision=1-watched+watched*l.p["k_fix"];
         auto measurement=square(lead*precision)*
@@ -315,7 +316,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // For the warned target a flight too short to deliver a frame
       // cannot supply the sighting needed for a fully set catch.
       auto frame = l.c.sense_ms * ms / double(second);
-      auto sight = fraction((span - frame) / frame);
+      auto leg = span - (hits.empty() ? 0 : hits.front().time);
+      auto sight = fraction((leg - frame) / frame);
       auto speech = (l.c.say_ms + l.c.response_ms) * ms / double(second) +
                     secs(self.voice_wait);
       auto notified =
@@ -588,21 +590,21 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // for the rest of the flight as well. Keep the full arrival forecast
     // for the nominal route and price the actual correction time below.
     auto bySight = elapsed + l.c.frame_age + l.c.response_ms * ms / second;
-    auto byWord =
-        secs(self.voice_wait) + (l.c.say_ms + l.c.response_ms) * ms / second;
-    auto heard = self.silent ? 0 : l.c.audible(distance(here, t->run.pos));
-    auto reaction = std::min(total, bySight);
-    auto warned = std::min(reaction, byWord);
-    auto uncertainty = [&](double seconds) {
-      return seconds == total
-                 ? projected.sd
-                 : receiving_point(prediction, v, l, t->id, seconds).sd;
+    // The signal can arrest route drift before the new trajectory
+    // becomes observable. It cannot reveal an execution error.
+    double reaction = std::min(total, bySight);
+    double warned = std::min(reaction, secs(self.voice_wait) +
+                                      (l.c.say_ms + l.c.response_ms) * ms / second);
+    double heard = self.silent ? 0 : l.c.audible(distance(here,t->run.pos));
+    auto drift = [&](double dt) {
+      return dt == total ? projected.sd :
+             receiving_point(prediction, v, l, t->id, dt).sd;
     };
-    double sd = uncertainty(reaction);
+    double sd = drift(reaction);
     if (heard && warned < reaction)
-      sd = std::sqrt(heard * square(uncertainty(warned)) +
-                     (1 - heard) * square(sd));
-    double response = total - reaction + heard * (reaction - warned);
+      sd = quadrature(std::sqrt(heard)*drift(warned),std::sqrt(1-heard)*sd);
+    double response = std::max(0., total - bySight -
+                               (hits.empty() ? 0 : hits.front().time));
     double recovery = std::max(
         0., travel(t->run, sub(target, expected), response) -
                 dot(horizontal(t->run.velocity), axis(sub(target, expected))) *
@@ -675,6 +677,39 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double spatial = depth_fit * height_fit * contact *
                      fraction(probability(radius - offset, scatter) -
                               probability(-radius - offset, scatter));
+    // A planned bounce can be taken before the floor. Evaluate the
+    // descending shoulder-height crossing on the launch leg. Estimate
+    // reach from the receiver's own forecast, never his recorded path.
+    if (!hits.empty()) {
+      double when = hits.front().time;
+      const double shoulder = h*p["shoulder"];
+      auto crossing = hits.front().before;
+      for(int k=0;k<3 && crossing.v[2]<0;k++){
+        when = std::clamp(when + (shoulder-crossing.p[2])/crossing.v[2],
+                          0.,hits.front().time);
+        crossing = l.table.advance(d.ball(),when);
+      }
+      if(when>0 && crossing.v[2]<0 && std::abs(shoulder-crossing.p[2])<=envelope){
+        auto at = receiving_point(prediction,v,l,t->id,elapsed+when);
+        auto to = horizontal(sub(crossing.p,at.pos));
+        double time = std::max(0.,elapsed+when-bySight);
+        double extra = std::max(0., travel(t->run,to,time) -
+                       dot(horizontal(t->run.velocity),axis(to))*time);
+        double variance = square(sd);
+        for(auto dx: errors(when))
+          variance += square(dot(dx,axis(to)));
+        double radius1 = t->reach + extra;
+        double spread1 = std::sqrt(variance);
+        double reach1 = fraction(probability(radius1-norm(to),spread1) -
+                                 probability(-radius1-norm(to),spread1));
+        auto [align1,grip1] = capture(crossing,when,*t);
+        // A first touch consumes this opportunity even on a drop.
+        double touch1=reach1*align1;
+        double caught1=touch1*grip1+(1-touch1)*spatial*grip;
+        spatial=touch1+(1-touch1)*spatial;
+        if(spatial>0)grip=caught1/spatial;
+      }
+    }
     if (l.fitted)
       spatial *= l.expectations[v.own.play.jobs.contains(t->id)].respond;
     double caught = grip * spatial;

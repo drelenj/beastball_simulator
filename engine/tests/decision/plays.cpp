@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV lost_grips, pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+  CSV sighting, lost_grips, pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        sighting(path/"sighting.csv","seed,arrival_ms,impact_ms,first_ms,usable_ms,frames,forecast_leg_s,nominal_gap"),
         lost_grips(path/"lost_grips.csv","seed,defender,ms,two,last_load_N,capacity_N,overload_ms,hand,holder"),
         pursuit(path/"pursuit.csv","seed,n,w,dx,dy,y2,end,x,y,ms,min_m,relative_mps,range_ms,released_ms,wrap_ms,held,two,exit_gap,shadow_ms,observer_ms,brakes,sum_brake,turns,sum_turn"),
         paired(path/"paired.csv","seed,x,y,z,vx,vy,vz,spin_x,spin_y,spin_z,first_ms,bounce_ms,flight_s,nominal_gap"),
@@ -1372,6 +1373,19 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                                            : "other";
     }
     if (replay && (!flight || end != Judge::Live)) {
+      // Arrival is closest approach to the hand workspace on the actual
+      // path. Landing that ends an unclaimed pass is not an earlier impact.
+      Tick impact=bounceAt>=0 && released+bounceAt<replay->at ? bounceAt : 0;
+      Tick first=-1;
+      int frames=0;
+      for(auto &frame:replay->frames)
+        if(frame.sight.captured>offset+released+impact && frame.time<=replay->at) {
+          if(first<0)first=frame.time-released;
+          ++frames;
+        }
+      s.sighting.row(seed,(replay->at-released)/ms,impact/ms,first<0?-1:first/ms,
+                   first<0?-1:(replay->at-released-first)/ms,frames,
+                   eta-double(impact)/second,nominalGap);
       s.paired.row(seed,initial.p[0],initial.p[1],initial.p[2],initial.v[0],initial.v[1],initial.v[2],
         initial.spin[0],initial.spin[1],initial.spin[2],firstView<0?-1:firstView/ms,bounceAt<0?-1:bounceAt/ms,eta,nominalGap);
       replay->write(l, arena.players[recipient].a, seed, -1, &s.arms, s.errors);

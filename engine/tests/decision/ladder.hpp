@@ -101,7 +101,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
   } else if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
     // Independent extension. Fixed routes bracket the two most common arcs.
     seed=std::getenv("CX_EXTRA")?10280:10000;
-    for(int rep=0;rep<(std::getenv("CX_EXTRA")?50:std::getenv("CX_PAIR")?140:240);rep++)
+    for(int rep=0;rep<(std::getenv("CX_EXTRA")?50:std::getenv("CX_PAIR")?140:std::getenv("CX_H4")?480:240);rep++)
       for(int gap:{10,15})
         visit(2,0,gap,0,7,7,rep);
   } else if (rung == "PL1" || rung == "PL2") {
