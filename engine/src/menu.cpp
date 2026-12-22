@@ -1579,6 +1579,12 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
         random, placement_sd(athlete.ratings,
                              wrap ? Rating::Tackling : Rating::Blocking, l.p));
   }
+  // A step taken from a chase needs the same aim as a chosen finish.
+  else if (tracking) {
+    auto &random = streams.stream("motor.tackle", athlete.id);
+    strike = execution_error(
+        random, placement_sd(athlete.ratings, Rating::Tackling, l.p));
+  }
   auto start = now + m.choice.set_delay;
   hands_since = continuing ? std::min(hands_since, start) : start;
   launch = m.choice.dive || m.choice.jump || m.choice.lunge
