@@ -17,7 +17,7 @@ for label in ["PL1", "TL1"]:
     out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
         d = Path(folder)
-        subprocess.run([sys.argv[1], "engine/rules/section13.txt", "engine/rules/epv-v1.txt",
+        subprocess.run([sys.argv[1], "engine/rules/section13.txt", "engine/rules/epv-v2.txt",
                         d, "ladder", label], check=True,
                        env=dict(os.environ, CX_FAST_ONLY="1", CX_GRID="audit/native/cx/human/grid.csv",
                                 CX_REPLAY=folder,CX_EVEN_ONLY="1"))

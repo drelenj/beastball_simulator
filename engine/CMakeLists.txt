@@ -41,7 +41,7 @@ if(BUILD_TESTING)
   target_link_libraries(cx_nulla PRIVATE cx_core)
   add_test(NAME nulla COMMAND cx_nulla
     ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt
-    ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v1.txt
+    ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v2.txt
     ${CMAKE_BINARY_DIR}/nulla
     ${CMAKE_CURRENT_SOURCE_DIR}/../audit/native/cx/human/grid.csv
     human)
@@ -51,10 +51,10 @@ if(BUILD_TESTING)
   target_link_libraries(cx_decide PRIVATE cx_core)
   # Roster-dependent cases. Historical whole-world fixtures use incompatible
   # rosters and expectations. Exercise public views, D2 and scored menus here.
-  add_test(NAME decisions COMMAND cx_decide ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v1.txt ${CMAKE_BINARY_DIR}/decisions human)
-  add_test(NAME prism COMMAND cx_decide ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v1.txt ${CMAKE_BINARY_DIR}/prism solve)
+  add_test(NAME decisions COMMAND cx_decide ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v2.txt ${CMAKE_BINARY_DIR}/decisions human)
+  add_test(NAME prism COMMAND cx_decide ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v2.txt ${CMAKE_BINARY_DIR}/prism solve)
   set_tests_properties(prism decisions PROPERTIES ENVIRONMENT "CX_FAST_ONLY=1")
-  add_test(NAME keeper COMMAND cx_decide ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v1.txt ${CMAKE_BINARY_DIR}/radius human-keeper)
+  add_test(NAME keeper COMMAND cx_decide ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt ${CMAKE_CURRENT_SOURCE_DIR}/rules/epv-v2.txt ${CMAKE_BINARY_DIR}/radius human-keeper)
   add_executable(cx_shared tests/contact/moving.cpp)
   target_link_libraries(cx_shared PRIVATE cx_core)
   add_executable(cx_contact tests/contact/laws.cpp tests/contact/interactions.cpp tests/contact/head.cpp)

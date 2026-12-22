@@ -128,7 +128,7 @@ def export(exe, root, out):
                 [
                     exe,
                     "engine/rules/section13.txt",
-                    "engine/rules/epv-v1.txt",
+                    "engine/rules/epv-v2.txt",
                     temp,
                     "plays",
                     seed,

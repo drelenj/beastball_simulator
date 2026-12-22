@@ -146,6 +146,6 @@ with tempfile.TemporaryDirectory() as t:
     import os
 
     os.environ["CX_FAST_ONLY"] = "1"
-    execute("cx_decide", R / "epv-v1.txt", D, "solve")
+    execute("cx_decide", R / "epv-v2.txt", D, "solve")
     gain = float(list(csv.DictReader((D / "fixation.csv").open()))[3]["k_fix"])
     setrow("fix_deg k_fix", [5, gain], "RW8 fixation lab")

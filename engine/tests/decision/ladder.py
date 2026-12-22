@@ -163,7 +163,7 @@ def export(bin, root, out, rung):
                 [
                     bin,
                     "engine/rules/section13.txt",
-                    "engine/rules/epv-v1.txt",
+                    "engine/rules/epv-v2.txt",
                     work,
                     "ladder",
                     rung,
