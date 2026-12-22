@@ -24,6 +24,7 @@ namespace cx::decision {
 }
 namespace labs6 {
 void human_menus(Match &,const League &);
+void arc_lab(Match &,const League &,Path);
 void fixation_lab(Match &, const League &, const Path &, bool);
 void motor_lab(Match &, const League &, const Path &);
 void audit(Match &, const League &, const Path &);
@@ -1366,6 +1367,7 @@ int main(int argc, char **argv) {
     drives(m, league, out);
     return 0;
   }
+  if(argc>=5 && Id(argv[4])=="arcs"){arc_lab(m,league,out);return 0;}
   if(argc>=5 && Id(argv[4])=="human"){human_menus(m,league);return 0;}
   if (argc >= 5 && Id(argv[4]) == "solve") {
     fixation_lab(m, league, out, true);

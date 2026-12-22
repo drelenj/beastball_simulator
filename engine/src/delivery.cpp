@@ -823,7 +823,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
     q.speed = cap;
     double action = secs(prep.action);
     auto step = motion(q, az);
-    for (int iter = 0; iter < int(l.c.correction_steps); iter++) {
+    for (int iter = 0; iter <= int(l.c.correction_steps); iter++) {
       q.speed = cap;
       if (l.exact && iter)
         step = motion(q, az);
@@ -878,6 +878,11 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         want = scale(delta, 1 / (ground + l.flight.material.horizontal * leg));
         want[2] = vz;
       }
+      // Invert the midpoint drag loss over the nominal launch leg.
+      // Corrections below use the full material and impact law.
+      auto airspeed = norm(want);
+      auto drag = l.flight.material.resistance(airspeed) * airspeed * span;
+      want = add(want, scale(want, drag / 2));
       auto rel = sub(add(want, correction), step.body);
       double magnitude = norm(rel);
       if (!magnitude)
@@ -922,7 +927,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
                 distance(d.point, target))
           return;
         sampled[index]++;
-        if (!l.exact && arc == Arc::Bounce) {
+        if (!l.exact && arc == Arc::Bounce && !q.spin_rate) {
           // For a fixed technique the vertical seed fixes the allowed
           // span even on later horizontal corrections. Bound the arm by
           // the best possible heading, including a fully blocked plant.
@@ -977,8 +982,15 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       if (q.speed == cap && dot(miss, rel) > 0 && arc != Arc::Bounce)
         return;
       if (arc == Arc::Bounce) {
-        // Keep the vertical impact fixed while correcting horizontal slip.
-        miss[2] = 0;
+        // On leg two a faster upward launch delays impact. On the
+        // ascending branch the sign of the endpoint derivative reverses.
+        if (hits.size()==1) {
+          auto &hit=hits.front();
+          double dz = (span-hit.time)*l.flight.material.restitution -
+                      landed.v[2]*hit.time/std::max(rad,-hit.before.v[2]);
+          if (std::abs(dz)>l.flight.dt)
+            miss[2]=std::clamp(miss[2]*span/dz,-norm(want),norm(want));
+        } else miss[2]=0;
       }
       correction = add(correction, scale(miss, 1 / span));
     }

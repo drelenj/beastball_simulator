@@ -1312,3 +1312,81 @@ void probes(Match m, const League &l, const Path &out) {
   collision_replay(m, l, out);
 }
 } // namespace labs6
+
+namespace labs6 {
+// Witnesses of reachability. Direct inverse shooting and independent
+// fixed-time inverse solves, verified against the millisecond world.
+void arc_lab(Match &m,const League &l,Path out){
+  Random gen(231);
+  CSV log(out/"arcs.csv","trial,distance,arc,oracle,found,possible");
+  for(int i=0;i<2000;i++){
+    Scene s(m,l);
+    auto gap=gen.uniform(5,30);
+    Vec origin=s.a.body.position, p=add(origin,{gap,0,0});
+    Vec run{gen.uniform(-2,2),gen.uniform(-2,2),0};
+    s.a.body.velocity={gen.uniform(-2,2),gen.uniform(-2,2),0};
+    s.track("A:target",p,run);
+    Agent brain(l,s.f,i,s.a.ratings);
+    auto result=brain.decide(s.read(),s.f);
+    std::array<bool,3> found{};
+    for(auto &o:result.actions) if(o.family==Family::Pass)
+      found[size_t(o.arc)]=true;
+    Throwing arm{l.p};
+    auto release=arm.release_arm(s.a.body,Style::Over,false).tip;
+    auto cap=arm.cap(s.a,Style::Over);
+    auto pocket=[&](double t){
+      Vec q=add(p,scale(run,t)); q[2]=release[2]; return q;
+    };
+    auto legal=[&](Vec v){
+      Vec rel=sub(v,s.a.body.velocity);
+      Request q{Style::Over,cap,bearing(rel),bearing({norm(horizontal(rel)),rel[2],0})};
+      if(q.elevation>l.c.up_deg*deg || q.elevation< -l.c.down_deg*deg) return false;
+      return norm(arm.launch(s.a,q).relative)+1e-6>=norm(rel);
+    };
+    for(int arc=0;arc<3;arc++){
+      bool possible=false;
+      if(!arc){
+        double t=gap/cap;
+        for(int j=0;j<6;j++){
+          auto x=l.flight.aim(release,pocket(t),cap*.8);
+          if(!x)break;
+          auto hit=l.flight.plane(*x,pocket(t)[0]);
+          if(!hit)break;
+          double t2=0;
+          // Integrate to the moving target plane.
+          State a=*x;
+
+          while(a.p[0]<pocket(t2)[0] && t2<4){a=l.flight.free(a,l.law.dt);t2+=l.law.dt;}
+          if(norm(sub(a.p,pocket(t2)))<l.c.two_window && legal(x->v)){possible=true;break;}
+          t=t2;
+        }
+      }else{
+        for(double t:{1.9,2.3,2.7,3.1,3.5}){
+          if(arc==1 && t<=std::sqrt(2*gap/l.flight.gravity))continue;
+          auto target=pocket(t);
+          Vec v=scale(sub(target,release),1/t);
+          v[2]=l.flight.gravity*t/2*(arc==2?.55:1.);
+          for(int j=0;j<12;j++){
+            std::vector<Impact> hits;
+            auto end=l.table.advance({release,v},t,&hits);
+            auto miss=sub(target,end.p);
+            if(norm(miss)<=l.c.two_window && hits.size()==size_t(arc-1)&&legal(v) && norm(sub(l.flight.advance({release,v},t).p,target))<=l.c.two_window){
+              possible=true;break;
+            }
+            if(arc==2){
+              auto high=v;high[2]+=.01;
+              auto dz=(l.table.advance({release,high},t).p[2]-end.p[2])/.01;
+              if(std::abs(dz)<.01)break;
+              miss[2]=t*std::clamp(miss[2]/dz,-2.,2.);
+            }
+            v=add(v,scale(miss,1/t));
+            if(norm(v)>2*cap)break;
+          }
+          if(possible)break;
+        }
+      }
+      log.row(i,gap,arc,int(possible),int(found[arc]),int(possible||found[arc]));
+    }
+  }
+}
+}

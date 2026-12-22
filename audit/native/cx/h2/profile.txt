@@ -1,0 +1,28 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 35.93      2.03     2.03 136678835     0.00     0.00  cx::air::Flight::acceleration(std::array<double, 3ul>, std::array<double, 3ul>) const
+ 16.64      2.97     0.94 136718015     0.00     0.00  cx::Material::resistance(double) const
+ 14.16      3.77     0.80        1     0.80     3.30  cx::decision::FlightTable::FlightTable(cx::Match const&)
+ 12.74      4.49     0.72 41251379     0.00     0.00  cx::air::Flight::free(cx::air::State, double) const
+  7.08      4.89     0.40 13540770     0.00     0.00  cx::decision::(anonymous namespace)::leap(cx::air::Flight const&, cx::air::State, double)
+  1.42      4.97     0.08   679012     0.00     0.00  cx::decision::FlightTable::ground(cx::air::State) const
+  1.24      5.04     0.07   141432     0.00     0.00  cx::decision::FlightTable::advance(cx::air::State, double, std::vector<cx::air::Impact, std::a
+  1.24      5.11     0.07                             _init
+  0.88      5.16     0.05   158150     0.00     0.00  cx::decision::Search::throws(cx::decision::TrackView const*, std::array<double, 3ul>, int, boo
+  0.71      5.20     0.04   748372     0.00     0.00  cx::decision::(anonymous namespace)::clear_path(cx::prism::AthleteView const&, cx::decision::L
+  0.53      5.23     0.03  1460620     0.00     0.00  cx::decision::probability(double, double)
+  0.53      5.26     0.03   826794     0.00     0.00  cx::decision::advance_run(cx::decision::Racer const&, double, double, double, double)
+  0.53      5.29     0.03   687330     0.00     0.00  cx::air::Flight::rebound(cx::air::State) const
+  0.53      5.32     0.03   176000     0.00     0.00  cx::contact::subdivide(std::array<cx::contact::Capsule, 17ul>&, cx::WorldPose const&, cx::cont
+  0.53      5.35     0.03   176000     0.00     0.00  cx::decision::Policy::tick(cx::prism::AthleteView const&, cx::decision::Facts const&)
+  0.35      5.37     0.02   211200     0.00     0.00  cx::WorldPose::transform(cx::Body const&, cx::LocalPose&)
+  0.35      5.39     0.02   176000     0.00     0.00  cx::contact::HeadHistory::append(long, cx::Body const&, cx::LocalPose const&, cx::WorldPose co
+  0.35      5.41     0.02    68995     0.00     0.00  cx::air::direction(double, double)
+  0.35      5.43     0.02    51160     0.00     0.00  cx::decision::FlightTable::advance(cx::air::State, double, std::vector<cx::air::Impact, std::a
+  0.35      5.45     0.02    25994     0.00     0.00  cx::decision::packed::project(cx::decision::League const&, cx::decision::Pack const&, cx::air:
+  0.35      5.47     0.02    12110     0.00     0.00  cx::decision::Search::deliver(cx::decision::Passage&, cx::decision::Option&, cx::air::Delivery
+  0.35      5.49     0.02     2464     0.00     0.00  cx::Random::init(std::span<unsigned int const, 18446744073709551615ul>)
+  0.35      5.51     0.02      376     0.00     0.00  std::bad_optional_access::~bad_optional_access()
