@@ -28,7 +28,7 @@ ratings = (
 def unpack(field):
     if not field:
         return None
-    f, target, ep, owner, ranked, x, y, shadow = field.split("/")
+    f, target, ep, owner, ranked, x, y = field.split("/")
     return dict(
         family=families[int(f)],
         target=target or None,
@@ -36,7 +36,7 @@ def unpack(field):
         rating=ratings[int(owner)],
         ranked=float(ranked),
         point=[float(x), float(y)],
-        shadow=float(shadow),
+        shadow=0.0,
     )
 
 
@@ -44,7 +44,7 @@ def intent(row):
     return dict(
         plan=int(row["plan"]),
         action=unpack(row["intent"]),
-        follow_up=families[int(row["next"])] if row["next"] != "30" else None,
+        follow_up=families[int(row["next"])] if row["next"] != "25" else None,
         suspended=unpack(row["paused"]),
         movement=row["mode"],
     )

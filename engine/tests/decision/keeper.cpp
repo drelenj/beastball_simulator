@@ -197,20 +197,20 @@ void keeper_lab(const Match &m, const League &l, const Path &out) {
 // Equal-area polar strata. Exclude points where any part would miss the goal.
 void human_keepers(Match m, const Path &seed_file, const Path &out) {
   CSV rows(out / "keeper.csv",
-           "radius,distance,rating,attempts,hand_first,body_first,saves,share");
+           "radius,distance,rating,attempts,hand_first,body_first,saves,share,speed");
   for (double radius : {3., 2.5, 2.}) {
     m.field.goal_radius = radius;
     m.rules.values.at("goal_radius") = radius;
     League l(m, seed_file.string());
-    auto speed = rated(l.p, Rating::ThrowPower, .8);
+    for(double speed : {20.,rated(l.p, Rating::ThrowPower,.8),27.})
     for (int d : {5, 10, 15, 20}) {
       std::array<int, 3> hands{}, bodies{}, saves{};
       int attempts = 0;
-      for (int i = 0; i < 10; ++i)
-        for (int j = 0; j < 12; ++j) {
-          double rad = std::sqrt((i + .5) / 10) *
+      for (int i = 0; i < 24; ++i)
+        for (int j = 0; j < 24; ++j) {
+          double rad = std::sqrt((i + .5) / 24) *
                        (radius - m.ball.material.diameter / 2);
-          double angle = (j + .5) * std::numbers::pi / 12;
+          double angle = (j + .5) * std::numbers::pi / 24;
           Vec target{m.field.length,
                      m.field.width / 2 +
                          rad * sine(std::numbers::pi / 2 + angle),
@@ -225,7 +225,8 @@ void human_keepers(Match m, const Path &seed_file, const Path &out) {
           ++attempts;
           int idx = 0;
           for (double rating : {.4, .7, 1.}) {
-            auto result = trial(m, l, state, rating, 12 * i + j + 1, nullptr);
+            if(speed!=rated(l.p,Rating::ThrowPower,.8) && rating!=.7){ ++idx; continue; }
+            auto result = trial(m, l, state, rating, 24 * i + j + 1, nullptr);
             check(result.goal || result.first >= 0, "unopposed crossing");
             hands[idx] += result.contact == "hand";
             bodies[idx] += result.contact == "body";
@@ -235,8 +236,8 @@ void human_keepers(Match m, const Path &seed_file, const Path &out) {
         }
       int idx = 0;
       for (double rating : {.4, .7, 1.}) {
-        rows.row(radius, d, rating, attempts, hands[idx], bodies[idx],
-                 saves[idx], double(saves[idx]) / attempts);
+        if(speed==rated(l.p,Rating::ThrowPower,.8) || rating==.7) rows.row(radius, d, rating, attempts, hands[idx], bodies[idx],
+                 saves[idx], double(saves[idx]) / attempts,speed);
         idx++;
       }
       rows.out.flush();

@@ -1,7 +1,7 @@
 name: Human engine
 on:
   push:
-    branches: [codex/cxh, 'codex/cxh-*']
+    branches: [codex/cxh2, codex/cxh, 'codex/cxh-*']
 permissions:
   contents: read
 jobs:
@@ -30,7 +30,7 @@ jobs:
           ctest --test-dir build -C Release --output-on-failure
           cp build/anchors.csv build/nulla/
           python engine/tests/nulla/certify.py build/nulla
-          git diff --exit-code -- audit/native/cx/human/certification.csv
+          git diff --exit-code -- audit/native/cx/h2/certification.csv
           python engine/tests/human/verify.py build
       - uses: actions/upload-artifact@v4
         with:

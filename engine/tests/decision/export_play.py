@@ -94,7 +94,7 @@ def encode(folder, seed, points, participants=26, exercise="D10"):
         names=names,
         source=dict(
             seed=seed,
-            config="CX-6M " + exercise,
+            config="CX-H2 " + exercise,
             every_ms=33,
             periods=[1],
             score=dict(A=points, B=0),

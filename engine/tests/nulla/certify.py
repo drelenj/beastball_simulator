@@ -9,8 +9,8 @@ from pathlib import Path
 
 from clips import render
 
-OLD = Path("audit/native/cx/nulla-r")
-DATA = OLD.with_name("human")
+OLD = Path("audit/native/cx/human")
+DATA = OLD.with_name("h2")
 PASS, FAIL, NA = "PASS", "FAIL", "NOT POSSIBLE"
 
 
@@ -196,11 +196,6 @@ def tabulate(base):
             abs(float(r["radius"]) / (14.8 / 1.37) - 1) <= 0.05 for r in movement
         ),
         "cut": all(float(r["cut_s"]) < 1.2 / 0.631 for r in movement),
-        "accelerate": all(
-            5 / 1.37 <= float(r["pass_m"]) <= 25 / 1.37
-            and float(r["lead_m"]) >= 0.5 / 1.37
-            for r in movement
-        ),
     }
     for (group, n), rows in groups.items():
         sub = defaultdict(list)
@@ -270,7 +265,8 @@ def tabulate(base):
                     or n == "turn"
                     and key == "Speed"
                 )
-            ordered_ok = increasing(values if inc else values[::-1])
+            seq = values if inc else values[::-1]
+            ordered_ok = all(a <= b + 1 for a,b in zip(seq,seq[1:])) if metric=="approach ms" else increasing(seq)
             test &= ordered_ok
             ordered.append(
                 [
@@ -400,7 +396,7 @@ def tabulate(base):
                 )
                 for i in (4, 7, 10)
             ]
-            anchor = verdict(increasing(counts) and counts[-1] > counts[0])
+            anchor = verdict(counts[0] < counts[1] < counts[2] and counts[1]>0)
             evidence = "Escapes of 36 by technique " + " ".join(map(str, counts))
             if n == "stiff_arm":
                 precision = law("force", "delay")

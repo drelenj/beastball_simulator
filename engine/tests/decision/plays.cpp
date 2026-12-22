@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+  CSV thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        thrown(path / "thrown.csv", "seed,ms,distance,arc,belief"),
         strokes(path / "shed_attempts.csv", "seed,ms,actor,target,action"),
         price(path / "prices_air.csv", price_columns),
         exercise(path / "drill.csv", "seed,committed,defenders,duplicate,"
@@ -193,12 +194,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       // Preserve the old overlapping placement only for paired regression.
       if (!own && i == 1 && x == 99 && !std::getenv("CX_OVERLAP"))
         offset = 3;
-      b.position = {x, 50 + side * offset, 0};
+      b.position = {x, l.pitch.width/2 + side * offset, 0};
       if (i == 11)
-        b.position = {own ? 1. : 99., 50, 0};
+        b.position = {own ? 1. : 99., l.pitch.width/2, 0};
       if (i == 11) {
-        b.height = b.arm_span = 3.048;
-        b.standing_reach = 3.81;
+        b.height = 1.95; b.arm_span = 2.0185;
+        b.standing_reach = 2.4675;
         build_body(b, m.standards);
       }
       b.travel.angle = b.torso.angle = b.gaze.angle =
@@ -217,8 +218,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       m.roster.push_back(a);
     }
   m.situation.restart = snap ? "snap40" : "scrim";
-  m.situation.spot = {line, 50, 0};
-  m.ball.position = {line, 50, 2};
+  m.situation.spot = {line, l.pitch.width/2, 0};
+  m.ball.position = {line, l.pitch.width/2, 2};
   m.ball.holder = drill ? "A:01" : "A:00";
   if (drill)
     m.ball.position = add(m.roster[handler].body.position,
@@ -868,6 +869,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             ledger->row(time / ms, "release", source, issued->partner);
           flight = issued;
           if (flight->family == Family::Pass) {
+            s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
+              flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);
             replay.emplace();
             for (size_t i = 0; i < brains.size(); i++)
               if (brains[i].f.id == flight->partner)

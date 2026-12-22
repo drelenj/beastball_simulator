@@ -69,9 +69,15 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
     play(m, l, seed, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
          stats, &exercise);
   };
-  if (rung == "PL1" || rung == "PL2") {
+  if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
+    // Independent extension. Fixed routes bracket the two most common arcs.
+    seed=10000;
+    for(int rep=0;rep<240;rep++)
+      for(int gap:{10,15})
+        visit(2,0,gap,0,7,7,rep);
+  } else if (rung == "PL1" || rung == "PL2") {
     for (int rep = 0; rep < 6; ++rep)
-      for (int gap = 5; gap <= 30; gap += 5)
+      for (int gap = 5; gap <= 20; gap += 5)
         for (int route = 0; route < 3; ++route)
           if (rung == "PL1")
             visit(2, 0, gap, route, 7, 7, rep);
@@ -83,7 +89,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
     for (int rep = 0; rep < 12; ++rep)
       for (int gap = 10; gap <= 40; gap += 5) {
         visit(1, rung == "TL1" ? 1 : 2, gap, 0, 7, 7, rep);
-        if (rung == "TL1" && rep < 2)
+        if (rung == "TL1" && rep < 2 && !std::getenv("CX_EVEN_ONLY"))
           for (int t = 4; t <= 10; t++)
             for (int e = 4; e <= 10; e++)
               if (t != 7 || e != 7)

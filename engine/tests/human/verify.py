@@ -7,7 +7,7 @@ from pathlib import Path
 from collections import Counter
 
 build = Path(sys.argv[1])
-base = Path("audit/native/cx/human")
+base = Path("audit/native/cx/h2")
 
 
 def read(file):
@@ -26,7 +26,7 @@ def compare(f, key):
 
 compare(
     build / "radius/keeper.csv",
-    "radius distance rating attempts saves hand_first body_first".split(),
+    "speed radius distance rating attempts saves hand_first body_first".split(),
 )
 compare(
     build / "nulla/air.csv",
@@ -48,3 +48,12 @@ for replay in (base / "replays").glob("*/*.json"):
 for case in read(base / "certification.csv"):
     assert case["Action"].startswith("air ") or labels[case["Group"], case["Action"]]
 print(sum(labels.values()), "replay files verified")
+
+from zipfile import ZipFile
+for rung in ["PL1","TL1"]:
+    with ZipFile(base/rung/"replays.zip") as clips:
+        assert len(clips.namelist()) >= 12
+        for clip in clips.namelist():
+            rows=json.loads(clips.read(clip))["trace"]
+            assert any(a["intent"]["decisions"] for r in rows for a in r["players"].values())
+            assert all("gaze" in a for r in rows for a in r["players"].values())
