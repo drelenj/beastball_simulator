@@ -271,6 +271,10 @@ void Search::defence() {
       quadrature(placement_sd(a.ratings, Rating::Tackling, l.p), t->variance);
   double cost = l.baseline * l.c.major_s / (l.c.drive_s * l.c.surface_players);
   double turnover = ep(point, cadence);
+  // A failed hit or strip removes this defender from the race. Price
+  // the continuation against just the remaining perceived cover.
+  auto escape = -upside(breakaway(runner,home,clock-window,mates),
+                         -against(runner.pos,window),home);
   int index = 0;
   for (int side : {-1, 0, 1}) {
     auto offset = scale(Vec{-inward[1], inward[0], 0}, side * reach);
@@ -363,7 +367,7 @@ void Search::defence() {
           o.score.add(Result::Strip, live * loose, (turnover + base) / 2);
           o.score.add(Result::Tackle, live * tackle, stop);
           o.score.add(Result::Break, 1 - meet + live * (1 - loose - tackle),
-                      base);
+                      (strip || act==Act::Hit) ? escape : base);
         }
       }
     }

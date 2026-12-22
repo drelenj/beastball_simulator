@@ -82,6 +82,31 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // Last defender at the halfway line, last defender near goal, then cover.
+  if(auto dest=std::getenv("CX_FINISH_VALUES")) {
+    CSV values(dest,"scene,act,variant,delay,EP,break,tackle,strip");
+    for(int i=0;i<3;i++){
+      Scene s(m,l);
+      double x=i?10:50,y=m.field.width/2;
+      s.ref.offence=s.pub.possession="B"; s.f.control=false;
+      s.a.body.pose=Pose::Empty; s.a.body.position={x,y,0};
+      s.track("B:01",{x+1,y,0},{-6,0,0});
+      if(i==2)s.track("A:02",{x-2,y+1,0});
+      auto &ball=*s.mem.ball;
+      ball.position={x+1,y,s.a.body.com_height}; ball.velocity={-6,0,0};
+      ball.captured=ball.updated=s.ref.now;
+      auto result=s.pick();
+      std::map<int,Option> best;
+      for(auto &o:result.actions) if(o.family==Family::Finish) {
+        int act=int(o.hand);
+        if(!best.contains(act)||o.score.value>best[act].score.value)best[act]=o;
+      }
+      check(best.size()==6,"finish menu incomplete");
+      for(auto &[act,o]:best)
+        values.row(i,act,o.variant,o.delay,o.score.value,o.score.mass[size_t(Result::Break)],
+                   o.score.mass[size_t(Result::Tackle)],o.score.mass[size_t(Result::Strip)]);
+    }
+  }
   {
     Scene scene(m,l);
     contact::Player player{scene.a};
