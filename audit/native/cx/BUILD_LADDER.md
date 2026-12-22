@@ -4,6 +4,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **21 Dec 2026, real-world reset.** Beastball is now played by human athletes under Earth physics, without the Archer (`REAL_WORLD_STANDARD.md`). Every certificate earned at the old scale is lapsed until its lab is rerun at human scale. The method, labs and gates below stay; scaled anchors in the tables are read in human units; physical ratings are swept at 0.65, 0.80 and 1.00.
 
+**CX-H (21 Dec):** rung N rerun at human scale: 327 PASS, 16 FAIL. Catching fell to 81.2% of catchable passes; the lead traced it to limb thickness and hand windows (standard v1.1), prototype 94.9%. Withdrawn: the acceleration crossover-lead anchor (it was derived from the old proportional rating maps). Orderings that differ by 1 ms or less count as equal.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
