@@ -89,7 +89,49 @@ State FlightTable::path(State s, double t, Interval &cache) const {
   s.v[2] = vz;
   return s;
 }
+namespace {
+// Spinning flights leave the vertical plane, so the grid cannot hold them.
+// Fourth-order steps: the law is smooth on this scale.
+constexpr double stride = .04;
+State leap(const air::Flight &f, State s, double h) {
+  auto k1 = f.acceleration(s.v, s.spin);
+  auto v2 = add(s.v, scale(k1, h / 2));
+  auto k2 = f.acceleration(v2, s.spin);
+  auto v3 = add(s.v, scale(k2, h / 2));
+  auto k3 = f.acceleration(v3, s.spin);
+  auto v4 = add(s.v, scale(k3, h));
+  auto k4 = f.acceleration(v4, s.spin);
+  State e = s;
+  for (int i = 0; i < 3; i++) {
+    e.p[i] += h * (s.v[i] + 2 * v2[i] + 2 * v3[i] + v4[i]) / 6;
+    e.v[i] += h * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) / 6;
+  }
+  return e;
+}
+} // namespace
 Impact FlightTable::ground(State s) const {
+  if (s.spin != Vec{} && norm(s.v) <= extent()) {
+    const double z = law.material.diameter / 2;
+    double t = 0;
+    for (int i = 0; i < 1000; i++) {
+      auto e = leap(law, s, stride);
+      if (e.p[2] <= z && e.v[2] <= 0) {
+        // Newton from the far end on the falling branch.
+        double h = stride;
+        for (int j = 0; j < 8 && std::abs(e.p[2] - z) > 1e-9; j++) {
+          h = std::clamp(h - (e.p[2] - z) / e.v[2], 0., stride);
+          e = leap(law, s, h);
+          if (e.v[2] >= 0) return law.ground(s);
+        }
+        e.p[2] = z;
+        auto out = law.rebound(e);
+        if (2 * out.v[2] <= law.gravity * law.dt) out.v[2] = 0;
+        return {t + h, e, out};
+      }
+      s = e;
+      t += stride;
+    }
+  }
   if (s.spin!=Vec{} || norm(s.v) > extent())
     return law.ground(s);
   auto z = law.material.diameter / 2;
@@ -122,7 +164,7 @@ State FlightTable::advance(State s, double dt,
   auto start = s;
   double left = dt;
   while (left > 0) {
-    if (hits && hits->size() >= 2 && !law.magnus) {
+    if (hits && hits->size() >= 2) {
       // This failed proposal already has too many floor contacts.
       // Only the next aiming correction needs its miss vector. Continue
       // short residual hops analytically with the exact impulse. Never
@@ -144,8 +186,26 @@ State FlightTable::advance(State s, double dt,
     }
     if (s.p[2] == z && !s.v[2])
       return law.advance(s, left);
-    if (s.spin!=Vec{} || left > steps * time_step || norm(s.v) > extent())
+    if (left > steps * time_step || norm(s.v) > extent())
       break;
+    if (s.spin != Vec{}) {
+      auto e = s;
+      double rest = left;
+      while (rest > 0) {
+        double h = std::min(rest, stride);
+        e = leap(law, e, h);
+        rest -= h;
+        if (e.p[2] <= z) break;
+      }
+      if (e.p[2] > z) return e;
+      auto hit = ground(s);
+      if (hit.time > left) break;
+      left -= hit.time;
+      hit.time = dt - left;
+      if (hits) hits->push_back(hit);
+      s = hit.after;
+      continue;
+    }
     Interval bracket;
     auto end = path(s, left, bracket);
     if (end.p[2] > z)

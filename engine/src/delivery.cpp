@@ -20,7 +20,7 @@ void Search::prepare(Vec aim) {
   pool.approaches.clear();
   pool.vectorized = false;
 #ifdef CX_PACKED_LANES
-  pool.vectorized = !l.exact && !l.flight.magnus && packed::available();
+  pool.vectorized = !l.exact && packed::available();
   if (pool.vectorized && pool.packs.empty()) {
     size_t count = 0;
     for (auto &op : people)
@@ -71,11 +71,7 @@ void Search::prepare(Vec aim) {
 void Search::batch(const Proposal *plans, size_t n) {
   auto &columns = pool.passages;
   columns.resize(n);
-  auto accel = [&](Vec v) {
-    auto a = scale(v, -l.flight.material.resistance(norm(v)) * norm(v));
-    a[2] -= l.flight.gravity;
-    return a;
-  };
+  auto accel = [&](Vec v, Vec w) { return l.flight.acceleration(v, w); };
   for (size_t i = 0; i < n; i++) {
     auto &c = columns[i];
     auto &plan = plans[i];
@@ -89,9 +85,9 @@ void Search::batch(const Proposal *plans, size_t n) {
     auto angular = norm(d.relative) * d.sigma_angle;
     c.innovations = {scale(side, angular), scale(pitch, angular),
                      scale(arm, d.sigma_speed)};
-    c.initial[0] = accel(d.world);
+    c.initial[0] = accel(d.world, d.spin);
     if (plan.arc == Arc::Bounce)
-      c.initial[1] = accel(plan.hit.after.v);
+      c.initial[1] = accel(plan.hit.after.v, plan.hit.after.spin);
   }
   for (const auto &a : pool.approaches) {
     auto &op = *a.actor;
@@ -328,13 +324,12 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         // Flight::free uses the same first derivative for every observer
         // on a leg. Share it across the threat projections.
         auto sample = start;
-        if (l.exact || l.flight.magnus || i >= initial.size())
+        if (l.exact || i >= initial.size())
           sample = l.flight.free(start, span);
         else {
           auto mid = add(start.v, scale(initial[i], span / 2));
           sample.p = add(start.p, scale(mid, span));
-          auto a = scale(mid, -l.flight.material.resistance(norm(mid)) * norm(mid));
-          a[2] -= l.flight.gravity;
+          auto a = l.flight.acceleration(mid, start.spin);
           sample.v = add(start.v, scale(a, span));
         }
         auto point = sample.p;
@@ -922,12 +917,12 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       if (iter == 0) {
         // Gravity has no horizontal component. In the absence of Magnus
         // and floor contact, drag can only reduce horizontal range.
-        if (arc != Arc::Bounce && !l.flight.magnus &&
+        if (arc != Arc::Bounce && !q.spin_rate &&
             norm(horizontal(d.world)) * span + l.c.two_window <
                 distance(d.point, target))
           return;
         sampled[index]++;
-        if (!l.exact && arc == Arc::Bounce && !l.flight.magnus) {
+        if (!l.exact && arc == Arc::Bounce) {
           // For a fixed technique the vertical seed fixes the allowed
           // span even on later horizontal corrections. Bound the arm by
           // the best possible heading, including a fully blocked plant.
