@@ -74,6 +74,7 @@ double security(const Law &l, const Player &p) {
          l.poses.at(size_t(p.a.body.pose));
 }
 bool Hold::load(const Law &l, double applied, Tick elapsed) {
+  last_load = applied;
   overload = applied > limit ? overload + elapsed : 0;
   if (overload >= l.tear)
     active = false;
@@ -242,6 +243,7 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     double q = quality(law, t->b.site, both, a.intent.jersey);
     if (q > 0) {
       h = {t->b, q, grip(law, a, q, both), both, true};
+      h.first_left=t->a.left();
       // Allow elbow extension up to anatomical reach. Measure slack
       // from each shoulder to the gripped capsule at acquisition.
       double slack = std::numeric_limits<double>::infinity();
@@ -262,6 +264,17 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
       h.span =
           norm(sub(b.a.body.position, a.a.body.position)) + std::max(0., slack);
       link.grabbing = true;
+    }
+  }
+  // The first hand can still be holding the acquired capsule even if
+  // that hand is no longer compressing it in this step.
+  if (h.active && !h.two && hand && finding==Finding::Legal &&
+      (both || t->a.left()!=h.first_left)) {
+    auto q=quality(law,t->b.site,true,a.intent.jersey);
+    if(q>0) {
+      h.q=std::max(quality(law,h.held.site,true,a.intent.jersey),q);
+      h.limit=grip(law,a,h.q,true);
+      h.two=true;
     }
   }
   if (h.active) {

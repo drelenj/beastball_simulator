@@ -179,6 +179,8 @@ struct Hold {
   bool two{}, active{};
   Tick overload{};
   double span{};
+  bool first_left{};
+  double last_load{};
   bool load(const Law &, double, Tick);
   void pin(Player &) const;
 };

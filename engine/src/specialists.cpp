@@ -447,6 +447,13 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       Vec offset = add(scale(ahead, strike[0]), scale(across, strike[1]));
       offset[2] = strike[2];
       active.error = {offset, offset};
+      if (action.family==Family::Finish &&
+          (action.hand==contact::Act::Wrap || action.hand==contact::Act::Drive ||
+           action.hand==contact::Act::Contain)) {
+        // Opposite lateral faces, using perceived trunk breadth.
+        Vec edge=scale(across,wrap_radius);
+        active.error={sub(offset,edge),add(offset,edge)};
+      }
       Handling{league.p}.place(b, active, target, true, league.law.dt,
                                league.c.palm_speed);
       arms_set = true;
@@ -575,6 +582,8 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       }
       auto wanted=add(vel,close?scale(axis(d),l.p["close_speed"]):scale(d,match_rate));
       command=follow(body,k,wanted,d,close);
+      auto known=v.others.find(id);
+      wrap_radius=(known!=v.others.end() && known->second.build[0]>0 ? known->second.build[0] : l.c.avg_height)*l.c.trunk_ratio;
       matching=true;
       action.target=add(body.position,d);
       if ((action.hand==contact::Act::Strip || action.hand==contact::Act::Punch) && v.memory.ball)

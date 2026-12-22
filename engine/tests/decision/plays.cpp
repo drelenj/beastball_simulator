@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+  CSV lost_grips, pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        lost_grips(path/"lost_grips.csv","seed,defender,ms,two,last_load_N,capacity_N,overload_ms,hand,holder"),
         pursuit(path/"pursuit.csv","seed,n,w,dx,dy,y2,end,x,y,ms,min_m,relative_mps,range_ms,released_ms,wrap_ms,held,two,exit_gap,shadow_ms,observer_ms,brakes,sum_brake,turns,sum_turn"),
         paired(path/"paired.csv","seed,x,y,z,vx,vy,vz,spin_x,spin_y,spin_z,first_ms,bounce_ms,flight_s,nominal_gap"),
         closest(path/"closest.csv","seed,ms,gap,closing,speed,active"),
@@ -1060,9 +1061,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                  h.overload);
           }
     }
+    std::array<bool,12> holding{};
+    if(drill && !drill->pass()) for(size_t j=split;j<brains.size();++j)
+      holding[j-split]=arena.pair(j,handler).hold.active;
     arena.step(time);
     if (drill && !drill->pass()) for(size_t j=split;j<brains.size();j++){
       auto &h=arena.pair(j,handler).hold;
+      if(holding[j-split] && !h.active)
+        s.lost_grips.row(seed,j,time/ms,h.two,h.last_load,h.limit,h.overload/ms,
+                         int(arena.players[j].intent.act),ball.holder);
       anyHold|=h.active;
       twoHands|=h.active && h.two;
     }
