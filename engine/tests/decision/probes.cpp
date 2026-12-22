@@ -170,6 +170,25 @@ void human_menus(Match &m,const League &l){
     };
     check(std::abs(step(1)+step(-1))<1e-9,"chest error locked to field axes");
   }
+  // No pass call. Scene::pick rebuilds the view with the hidden ball,
+  // roster positions and ratings replaced and compares the entire menu.
+  for (int sign : {-1,1}) {
+    Scene s(m,l);
+    s.f.control=false;
+    s.f.attack=sign;
+    s.a.body.pose=Pose::Empty;
+    auto y=m.field.width/2;
+    s.track("A:other",{40,y+6,0});
+    s.track("B:other",{40,y-6,0});
+    auto &ball=*s.mem.ball;
+    ball.position={40-4.*sign,y,1.5};
+    ball.velocity={12.*sign,0,1};
+    ball.captured=ball.updated=s.ref.now;
+    auto menu=s.pick();
+    check(std::any_of(menu.actions.begin(),menu.actions.end(),[](auto &o){
+      return o.family==Family::Meet;
+    }),"uncalled pass twin did not exercise Meet");
+  }
   // Last defender at the halfway line, last defender near goal, then cover.
   if(auto dest=std::getenv("CX_FINISH_VALUES")) {
     CSV values(dest,"scene,act,variant,delay,EP,break,tackle,strip");

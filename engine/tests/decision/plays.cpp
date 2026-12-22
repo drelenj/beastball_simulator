@@ -781,7 +781,18 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           b.movement = "servo";
         twin.track(core.view(hidden, m.roster[i]), l, time,
                    &b.twin.predictor.flight);
-        check(b.aim == twin.aim && b.strike_clear == twin.strike_clear &&
+        auto request = b.attempt(a.body);
+        auto other = twin.attempt(a.body);
+        check(request.action == other.action && request.hold == other.hold &&
+                  request.committed == other.committed &&
+                  request.sighted == other.sighted &&
+                  request.placed == other.placed && request.left == other.left &&
+                  request.target == other.target && request.normal == other.normal &&
+                  request.swing == other.swing,
+              "D2 catch request");
+        check(b.turn == twin.turn && b.tackle_step == twin.tackle_step &&
+                  b.command.drive == twin.command.drive &&
+                  b.aim == twin.aim && b.strike_clear == twin.strike_clear &&
                   b.guard_reach == twin.guard_reach &&
                   b.launch == twin.launch && b.meeting == twin.meeting &&
                   b.incoming_path == twin.incoming_path &&
