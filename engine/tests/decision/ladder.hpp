@@ -30,6 +30,10 @@ struct Drill {
         b.position[1]+=index?second_y:dy;
       }
       for(auto &v:a.ratings.value)v=.80;
+    } else if (rung=="TL2S" && !attack) {
+      b.position[0]+=metres+(index?8:0);
+      if(index) b.position[1]+=second_y;
+      a.ratings.set(Rating::Tackling,tackle);
     } else if (!attack) {
       b.position[0] += pass() ? metres / 2. : metres;
       b.position[1] += side * (index ? -1 : 1) *
@@ -84,19 +88,21 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
     if (only && seed != only)
       return;
     Drill exercise{rung, a, d, gap, route, tk / 10., ev / 10., body};
+    exercise.dx=gap;
+    if(rung=="TL2S") exercise.second_y=repeat%2 ? (repeat%4==1 ? 10 : -10) : 0;
     cases.row(seed, rung, a, d, gap, route, exercise.tackle, exercise.evasion);
     play(m, l, seed + fresh, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
          stats, &exercise);
   };
   if(rung=="dodge"){
     for(int d:{1,2}) for(double w:{.5,1.,2.}){
-      Random gen(411);
+      Random gen(411+fresh);
       for(int i=1;i<=200;i++){
         Drill q{rung,1,d,0,0,.8,.8,body,w,gen.uniform(10,40),gen.uniform(-6,6),gen.uniform(-10,10)};
         ++seed;
         if(only && seed!=only)continue;
         if(std::getenv("CX_TRACE_H5") && (d!=2 || w<1 || i>65)) continue;
-        play(m,l,i,false,l.pitch.length/5,1,rung,stats,&q);
+        play(m,l,i+fresh,false,l.pitch.length/5,1,rung,stats,&q);
       }
     }
   } else if(rung=="T2") {
@@ -136,7 +142,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
             for (int d : {1, 2})
               visit(d + 1, d, gap, route, 7, 7, rep);
   } else {
-    check(rung == "TL1" || rung == "TL2", "rung");
+    check(rung == "TL1" || rung == "TL2" || rung=="TL2S", "rung");
     for (int rep = 0, reps = std::getenv("CX_REPS") ? std::atoi(std::getenv("CX_REPS")) : 12; rep < reps; ++rep)
       for (int gap = 10; gap <= 40; gap += 5) {
         auto level=std::getenv("CX_TACKLE");

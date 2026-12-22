@@ -323,22 +323,31 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   std::map<Id, prism::Cue> cues;
   Tick offset = core.ref.state.now + ms;
   std::unique_ptr<CSV> frames, ledger, log, steps;
+  auto replay_dir = std::getenv("CX_REPLAY");
+  auto clip = Path(replay_dir ? replay_dir : "");
+  if (replay_dir && drill && drill->rung=="dodge") {
+    clip/=std::to_string(drill->defence)+"-"+std::to_string(drill->weight);
+    std::filesystem::create_directories(clip);
+  }
+  if (auto limit=std::getenv("CX_CLIP_LIMIT"); limit && seed>std::atoi(limit))
+    replay_dir=nullptr;
   if (auto dir = std::getenv("CX_LOG") ? std::getenv("CX_LOG")
-                                       : std::getenv("CX_REPLAY")) {
+                                       : replay_dir) {
+    auto root = std::getenv("CX_LOG") ? Path(dir) : clip;
     log = std::make_unique<CSV>(
-        Path(dir) / (std::to_string(seed) + ".log"),
+        root / (std::to_string(seed) + ".log"),
         "seed,ms,id,plan,intent,next,paused,alternatives,release,arrival,drive,"
         "dir,vx,vy,path,torso,gaze,ball_dir,ball_seen,carrier_seen,mode,turn_"
         "ms");
     log->out << std::setprecision(5);
     steps = std::make_unique<CSV>(
-        Path(dir) / (std::to_string(seed) + ".step"),
+        root / (std::to_string(seed) + ".step"),
         "seed,ms,id,mode,turn_ms,torso,gaze,ball_dir,ball_seen,carrier_seen,"
         "drive,heading,cmd_vx,cmd_vy,vx,vy,path,avoid,held");
     steps->out << std::setprecision(5);
   }
-  if (auto folder = std::getenv("CX_REPLAY")) {
-    auto base = Path(folder) / std::to_string(seed);
+  if (replay_dir) {
+    auto base = clip / std::to_string(seed);
     frames = std::make_unique<CSV>(
         base.string() + ".csv",
         "ms,id,team,role,x,y,z,vx,vy,heading,pose,jump,diving,prone,falling,"
@@ -485,6 +494,16 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           double h=scriptHeading(core.view(m,a));
           check(h==scriptHeading(core.view(hidden,a)),"D2 scripted runner");
           b.command={h,h,h,Mode::Forward,1};
+          if(log) {
+            Option script_run;
+            auto &body=player.a.body;
+            script_run.family=Family::Carry;
+            script_run.heading=h;
+            script_run.target=add(body.position,scale(direction(h,0),b.k.top));
+            log->row(seed,time/ms,a.id,++b.trace.serial,b.trace.pack(script_run),
+                     int(script_run.then.family),"","",-1,-1,1,h,body.velocity[0],body.velocity[1],
+                     b.trace.path,body.torso.angle,body.gaze.angle,0,1,1,"script",0);
+          }
           b.action.family=Family::Carry;
         }
         continue;
