@@ -10,6 +10,10 @@ int main(int argc, char **argv) {
   using namespace cx;
   CHECK(argc == 2);
   auto m = load_match(argv[1]);
+  auto other=m.rules; other.values["diameter"] += .002;
+  Match larger(other,m.standards);
+  for(auto key: {"one_window","two_window","swat_window"})
+    CHECK(std::abs(larger.standards[key]-m.standards[key]-.001)<1e-12);
   CHECK(m.rules.values.size() > 60);
   CHECK(m.field.goal_point(0, 0, m.field.goal_radius));
   CHECK(!m.field.goal_point(m.field.goal_depth, 0, 1));

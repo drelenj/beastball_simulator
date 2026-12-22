@@ -46,7 +46,11 @@ Match::Match(Rules r, Rules params)
            {},
            {rules["mass"], rules["diameter"], standards["air_density"] * std::numbers::pi * rules["diameter"] * rules["diameter"] / (8 * rules["mass"]),
             1 / (1 + standards["inertia_ratio"]), standards["restitution"], standards["roll"],standards["cd_low"],standards["cd_high"],standards["cd_begin"],standards["cd_end"]},
-           {}} {}
+           {}} {
+  const double radius = ball.material.diameter / 2;
+  standards.values["two_window"] = standards.values["swat_window"] = radius + standards["two_clearance"];
+  standards.values["one_window"] = radius + standards["one_clearance"];
+}
 double Material::resistance(double speed) const {
  const double w=std::clamp((speed-begin)/(end-begin),0.,1.);
  return drag*(cd_low+w*(cd_high-cd_low));
