@@ -100,6 +100,16 @@ void human_menus(Match &m,const League &l){
     check(cover.family==Family::Help && cover.covering=="A:lead" &&
           (cover.target[1]-y)*flank<0 && (cover.target[0]-x)*sign<0,
           "second protects far cut");
+    // The lead and runner cross well before the goal. A late pursuit
+    // solution at the goal line must not replace the near encounter.
+    {
+      auto crossing=s;
+      crossing.mem.tracks["B:run"].velocity=crossing.mem.ball->velocity={-7.*sign,0,0};
+      crossing.mem.tracks["A:lead"].velocity={5.*sign,0,0};
+      auto cut=crossing.pick().choice;
+      check(!cut.covering.empty() && std::abs(cut.target[0]-x)<18,
+            "first encounter skipped");
+    }
     for (bool lost : {false,true}) {
       auto trace=s;
       Agent mind(l,trace.f,42,trace.a.ratings);

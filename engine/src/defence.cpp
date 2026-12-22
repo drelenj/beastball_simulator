@@ -218,23 +218,43 @@ void Search::defence() {
       const Id &id;
     };
     auto run=axis(horizontal(sub(home,point)));
+    auto lateral_velocity=sub(horizontal(t->run.velocity),
+                              scale(run,dot(t->run.velocity,run)));
     auto line=[&](double time) {
-      return add(point,scale(run,std::min(depth(point),travel(t->run,run,time))));
+      // Keep the current cut through the look-ahead. Project acceleration
+      // along the goal line of travel, without deleting transverse motion.
+      auto along=std::max(dot(t->run.velocity,run)*time,travel(t->run,run,time));
+      return add(add(point,scale(run,std::min(depth(point),along))),
+                 scale(lateral_velocity,std::min(time,window)));
     };
     auto intercept=[&](const Racer &who,double arm) {
-      double lo=0,hi=std::min(clock,arrival(t->run,home));
-      // Earliest reachable point, to one physics step. A defender behind
-      // the play cannot displace a goal-side tackler.
+      // A pursuit from behind is a different encounter. Reach is NOT
+      // monotone over the entire run. Bracket the first approach only,
+      // before the runner passes this defender's depth.
       if (self.attack*(point[0]-who.pos[0])<0)
         return std::numeric_limits<double>::infinity();
       if (distance(who.pos,point)<=arm) return 0.;
+      auto gap=[&](double at) {
+        auto d=horizontal(sub(line(at),who.pos));
+        return norm(d)-arm-travel(who,d,at);
+      };
+      double lo=0, hi=0;
+      while (hi<clock) {
+        hi=std::min(clock,lo+cadence);
+        if (gap(hi)<=0 || self.attack*(line(hi)[0]-who.pos[0])<=0)
+          break;
+        lo=hi;
+      }
       while (hi-lo>law.dt) {
         double at=(hi+lo)/2;
-        auto d=horizontal(sub(line(at),who.pos));
-        if (norm(d)<=travel(who,d,at)+arm) hi=at;
+        if (gap(at)<=0 || self.attack*(line(at)[0]-who.pos[0])<=0)
+          hi=at;
         else lo=at;
       }
-      return std::ceil(hi/law.dt)*law.dt;
+      // When the lane is already lost laterally, a cover defender
+      // who can get there first should take over.
+      auto miss=std::max(0.,gap(hi));
+      return std::ceil((hi+miss/std::max(who.top,t->run.top))/law.dt)*law.dt;
     };
     Bid me{nullptr,intercept(own,reach_me),depth(here),self.id};
     auto beats=[](const Bid &a,const Bid &b) {
@@ -263,12 +283,16 @@ void Search::defence() {
       // runner's lateral acceleration while I observe and respond. Compare
       // reachable cover angles in the same breakaway race as a chase.
       auto meet=line(first);
+      auto forward_gap=dot(sub(lead->run.pos,point),run);
+      auto overshoot=dot(sub(meet,point),run)-std::max(0.,forward_gap);
+      if (overshoot>0) meet=sub(meet,scale(run,overshoot));
       Vec side{-run[1],run[0],0};
       auto approach=add(lead->run.pos,scale(lead->run.velocity,std::min(cadence,first)));
       auto lateral=dot(sub(approach,meet),side);
       if (lateral>0 || (lateral==0 && dot(sub(here,meet),side)<0)) side=scale(side,-1);
       double response=secs(timing_self.sense+timing_self.reaction);
-      double width=lead->reach+std::max(0.,travel(t->run,side,response));
+      double width=lead->reach+std::max(0.,dot(t->run.velocity,side))*response+
+                   t->run.side*response*response/2;
       Vec escape=clamp(add(meet,scale(side,width)));
       auto chase=runner;
       runner=t->run;
@@ -279,7 +303,7 @@ void Search::defence() {
       for (auto &m:mates) m.later=horizon;
       for (double dt:{response, response+cadence}) {
         Vec x=clamp(add(escape,scale(run,std::min(depth(escape),
-                             std::max(0.,travel(t->run,run,dt))+reach_me))));
+                             std::max(norm(horizontal(t->run.velocity))*dt,travel(t->run,run,dt))+reach_me))));
         position(Family::Help,x,t,0);
         menu.actions.back().covering=lead->id;
       }
