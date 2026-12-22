@@ -47,7 +47,7 @@ void FlightRead::observe(const prism::AthleteView &v, const League &l) {
   Vec covariance{};
   double nis = 0, speed = norm(start.v);
   for (int i = 0; i < 3; i++) {
-    double slope = l.flight.material.drag *
+    double slope = l.flight.material.resistance(speed) *
                    (speed + (speed ? square(start.v[i]) / speed : 0));
     double f = 1 - dt * slope, h = dt * (1 + f) / 2;
     double var = last->velocity_variance[i];

@@ -14,8 +14,6 @@ FlightTable::FlightTable(const Match &m) : law(m) {
   int ticks = int(std::llround(p["flight_grid_ms"] * ms / second / law.dt));
   time_step = ticks * law.dt;
   steps = int(std::ceil(p["flight_grid_s"] / time_step));
-  if (law.magnus)
-    return;
   data.resize(address(0, 0, (steps / tile + 1) * tile));
   for (int u = 0; u <= n; u++)
     for (int w = -n; w <= n; w++) {
@@ -92,7 +90,7 @@ State FlightTable::path(State s, double t, Interval &cache) const {
   return s;
 }
 Impact FlightTable::ground(State s) const {
-  if (law.magnus || norm(s.v) > extent())
+  if (s.spin!=Vec{} || norm(s.v) > extent())
     return law.ground(s);
   auto z = law.material.diameter / 2;
   auto t = (s.v[2] + std::sqrt(s.v[2] * s.v[2] +
@@ -146,7 +144,7 @@ State FlightTable::advance(State s, double dt,
     }
     if (s.p[2] == z && !s.v[2])
       return law.advance(s, left);
-    if (law.magnus || left > steps * time_step || norm(s.v) > extent())
+    if (s.spin!=Vec{} || left > steps * time_step || norm(s.v) > extent())
       break;
     Interval bracket;
     auto end = path(s, left, bracket);

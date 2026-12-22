@@ -72,7 +72,7 @@ void Search::batch(const Proposal *plans, size_t n) {
   auto &columns = pool.passages;
   columns.resize(n);
   auto accel = [&](Vec v) {
-    auto a = scale(v, -l.flight.material.drag * norm(v));
+    auto a = scale(v, -l.flight.material.resistance(norm(v)) * norm(v));
     a[2] -= l.flight.gravity;
     return a;
   };
@@ -333,7 +333,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         else {
           auto mid = add(start.v, scale(initial[i], span / 2));
           sample.p = add(start.p, scale(mid, span));
-          auto a = scale(mid, -l.flight.material.drag * norm(mid));
+          auto a = scale(mid, -l.flight.material.resistance(norm(mid)) * norm(mid));
           a[2] -= l.flight.gravity;
           sample.v = add(start.v, scale(a, span));
         }
@@ -1032,7 +1032,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         if (b > g * len)
           direct = std::sqrt(2 * square(len) /
                              (b + std::sqrt(square(b) - square(g * len)))) *
-                   (1 + l.flight.material.drag * len);
+                   (1 + l.flight.material.resistance(projected) * len);
         for (double span : {direct, (direct + ideal) / 2, ideal}) {
           ++variant;
           test(q, Arc::Direct, span, false);

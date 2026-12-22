@@ -12,22 +12,43 @@ Flight::Flight(const Match &m)
       inertia_ratio(m.standards["inertia_ratio"]),
       friction(m.standards["floor_mu"]),
       tangent(m.standards["tangent_restitution"]),
-      magnus(m.standards["magnus"]) {}
+      magnus(m.standards["lift_limit"]) {}
+Vec Flight::acceleration(Vec v, Vec w) const {
+ double speed=norm(v);
+ auto a=scale(v,-material.resistance(speed)*speed);
+ if(speed>0 && w!=Vec{}) {
+ Vec cross{w[1]*v[2]-w[2]*v[1], w[2]*v[0]-w[0]*v[2], w[0]*v[1]-w[1]*v[0]};
+ double cl=std::min(magnus,norm(w)*material.diameter/(2*speed));
+ if(double n=norm(cross);n>0)
+    a=add(a,scale(cross,material.drag*cl*speed*speed/n));
+ }
+ a[2]-=gravity;
+ return a;
+}
 State Flight::free(State s, double h) const {
-  auto acceleration = [&](Vec v) {
-    auto a = scale(v, -material.drag * norm(v));
-    if (magnus != 0) {
-      const auto &w = s.spin;
-      Vec cross{w[1] * v[2] - w[2] * v[1], w[2] * v[0] - w[0] * v[2],
-                w[0] * v[1] - w[1] * v[0]};
-      a = add(a, scale(cross, magnus));
-    }
-    a[2] -= gravity;
-    return a;
-  };
-  auto mid = add(s.v, scale(acceleration(s.v), h / 2));
-  return {add(s.p, scale(mid, h)), add(s.v, scale(acceleration(mid), h)),
-          s.spin};
+ auto mid=add(s.v,scale(acceleration(s.v,s.spin),h/2));
+ return {add(s.p,scale(mid,h)),add(s.v,scale(acceleration(mid,s.spin),h)),s.spin};
+}
+// Inverse shooting with a free arrival time. Each correction replays the
+// actual flight including spin. Return only a verified, in-air solution.
+std::optional<State> Flight::aim(Vec p,Vec target,double speed,Vec spin) const {
+ auto delta=sub(target,p);
+ if(speed<=0 || norm(delta)==0)return {};
+ double t=norm(delta)/speed;
+ Vec v=scale(delta,1/t);
+ for(int iteration=0;iteration<48;iteration++){
+   State start{p,v,spin},end=start;
+   for(double time=0;time<t;time+=dt)
+     end=free(end,std::min(dt,t-time));
+   auto miss=sub(target,end.p);
+   if(norm(miss)<1e-7 && end.p[2]>=material.diameter/2)return start;
+   Vec correction=add(v,scale(miss,1/t));
+   double next=t*norm(correction)/speed;
+   if(!(next>0 && next<=2*(speed+std::sqrt(2*gravity*p[2]))/gravity))return {};
+   v=scale(correction,t/next);
+   t=next;
+ }
+ return {};
 }
 namespace {
 // Velocity at the floor contact relative to the floor.

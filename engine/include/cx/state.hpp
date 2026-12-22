@@ -160,6 +160,8 @@ struct Athlete {
 enum class Shape { Unspecified };
 struct Material {
   double mass, diameter, drag, horizontal, restitution, roll;
+  double cd_low{},cd_high{},begin{},end{};
+  double resistance(double speed) const;
   Shape handling_shape{};
 };
 struct Ball {

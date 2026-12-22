@@ -43,6 +43,8 @@ struct Flight {
   Material material;
   double gravity, dt, inertia_ratio, friction, tangent, magnus;
   explicit Flight(const Match &);
+  Vec acceleration(Vec velocity, Vec spin) const;
+  std::optional<State> aim(Vec release,Vec target,double speed,Vec spin={}) const;
   State free(State, double seconds) const;
   State advance(State, double seconds,
                 std::vector<Impact> *impacts = nullptr) const;

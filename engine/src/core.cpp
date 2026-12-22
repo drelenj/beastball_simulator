@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <utility>
+#include <numbers>
 namespace cx {
 Rules Rules::load(const std::string &path) {
   std::ifstream input(path);
@@ -43,9 +44,13 @@ Match::Match(Rules r, Rules params)
             rules["zone_radius"]},
       ball{{},
            {},
-           {rules["mass"], rules["diameter"], standards["air_drag"],
-            1 / (1 + standards["inertia_ratio"]), standards["restitution"], standards["roll"]},
+           {rules["mass"], rules["diameter"], standards["air_density"] * std::numbers::pi * rules["diameter"] * rules["diameter"] / (8 * rules["mass"]),
+            1 / (1 + standards["inertia_ratio"]), standards["restitution"], standards["roll"],standards["cd_low"],standards["cd_high"],standards["cd_begin"],standards["cd_end"]},
            {}} {}
+double Material::resistance(double speed) const {
+ const double w=std::clamp((speed-begin)/(end-begin),0.,1.);
+ return drag*(cd_low+w*(cd_high-cd_low));
+}
 void Match::index_roster() {
   for (auto &a : roster) {
     a.perceived.others.clear();
@@ -113,7 +118,7 @@ Vec landing(const Throw &t, const Material &m, double dt, double gravity) {
   Vec v{planar * std::cos(t.azimuth), planar * std::sin(t.azimuth),
         t.speed * std::sin(t.elevation)};
   auto acceleration = [&](Vec w) {
-    double k = -m.drag * std::hypot(w[0], w[1], w[2]);
+    double speed=std::hypot(w[0],w[1],w[2]); double k= -m.resistance(speed)*speed;
     return Vec{k * w[0], k * w[1], k * w[2] - gravity};
   };
   if (!(dt > 0 && x[2] > m.diameter / 2))
