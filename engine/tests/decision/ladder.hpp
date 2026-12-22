@@ -15,7 +15,7 @@ struct Drill {
     shape.apply(b, l.p);
     bool attack = a.team == "A", runner = attack && index != 1;
     b.position = {l.pitch.length / 5, l.pitch.width / 2, 0};
-    if(rung=="solo") b.position[0]=metres;
+    if(rung=="solo") b.position={double(metres),dy,0};
     if (rung=="dodge") {
       if(!attack){
         b.position[0]+=dx+(index?8:0);
@@ -42,6 +42,7 @@ struct Drill {
       a.ratings.set(Rating::Evasion, evasion);
     b.torso.angle = b.gaze.angle = (!attack || runner) ? std::numbers::pi : 0.;
     b.travel.angle = attack ? 0. : std::numbers::pi;
+    if(rung=="solo" && route)b.torso.angle=b.travel.angle=b.gaze.angle=side*std::numbers::pi/2;
   }
 };
 void play(Match, const League &, int, bool, double, int, Id, Stats &,
@@ -88,8 +89,15 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
       }
     }
   } else if (rung=="solo") {
-    for (int i=0;i<50;i++)
-      for (int x:{20,40,60,80}) visit(1,0,x,0,7,7,i);
+    CSV starts(out/"starts.csv","seed,x,y,sideways");
+    for(int i=0;i<10;i++) for(int x:{20,40,60,80})for(int y:{5,20,35,50,65})for(int turn:{0,1}){
+      ++seed;
+      if(only && seed!=only)continue;
+      Drill q{rung,1,0,x,turn,.7,.7,body};
+      q.dy=y;
+      starts.row(seed,x,y,turn);
+      play(m,l,seed,false,x,i%2?-1:1,rung,stats,&q);
+    }
   } else if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
     // Independent extension. Fixed routes bracket the two most common arcs.
     seed=std::getenv("CX_EXTRA")?10280:10000;

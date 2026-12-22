@@ -147,9 +147,9 @@ void Search::defence() {
     auto speed = (travel(own,d,window)-travel(own,d,window-l.law.dt))/l.law.dt;
     me.velocity = go < norm(d) ? scale(axis(d),speed) : horizontal(t->run.velocity);
     mates.push_back({me, reach_me, t->variance, 0});
-    double p = breakaway(runner, home, clock - window, mates, cut);
+    auto p = breakaway(runner, home, clock - window, mates, cut);
     mates.pop_back();
-    return -upside(p, -against(runner.pos, window), home);
+    return -upside(p, -against(runner.pos, window), window);
   };
   Vec block = future;
   if (t) {
@@ -274,7 +274,7 @@ void Search::defence() {
   // A failed hit or strip removes this defender from the race. Price
   // the continuation against just the remaining perceived cover.
   auto escape = -upside(breakaway(runner,home,clock-window,mates),
-                         -against(runner.pos,window),home);
+                         -against(runner.pos,window),window);
   int index = 0;
   for (int side : {-1, 0, 1}) {
     auto offset = scale(Vec{-inward[1], inward[0], 0}, side * reach);

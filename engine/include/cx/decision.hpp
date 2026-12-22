@@ -96,7 +96,7 @@ struct Option {
   Score score{};
   Rating owner{};
   double perceived{}, change{}, uncovered{};
-  bool planned{};
+  bool planned{}, mouth_run{};
   int variant{};
   double collision_cost{}, recovery_cost{}, fall_cost{}, foul_cost{};
   Tick set_delay{};

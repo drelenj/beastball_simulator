@@ -116,3 +116,4 @@ juke_side juke_gain sell_s = 0.6 0.4 0.20 # CX-H2 S5 traction and sell
 knee_base knee_gain truck_absorb stiff_s = 0.1 0.3 0.6 0.50 # CX-H2 S5
 race_share race_floor race_stop race_clock pursuit_s = 0.05 0.3 0.8 0.5 4 # CX-H3 V2
 close_speed = 2.5 # CX-H4 W1 midpoint of 2 to 3 m/s
+score_time_ep = 0.02 # CX-H4 W5 EP per second to goal

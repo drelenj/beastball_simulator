@@ -127,10 +127,29 @@ bool Search::legal(Vec x, bool transfer) const {
   return x[0] >= 0 && x[0] <= l.pitch.length && x[1] >= 0 &&
          x[1] <= l.pitch.width && !(transfer && returning(x));
 }
-double Search::breakaway(Racer runner, Vec mouth, double left,
+Search::Race Search::breakaway(Racer runner, Vec mouth, double left,
                          std::span<const Stopper> stoppers, Vec *cut) const {
   auto side = l.pitch.goal_radius - l.flight.material.diameter / 2;
-  mouth[1] = std::clamp(runner.pos[1], mouth[1] - side, mouth[1] + side);
+  // Maximum lateral turn at present speed. Before crossing the line
+  // the tangent must reach the mouth, or there must be braking room.
+  double center=mouth[1], sign=mouth[0]==0?-1.:1.;
+  double dx=sign*(mouth[0]-runner.pos[0]);
+  if(dx<0)return {};
+  auto velocity=horizontal(runner.velocity);
+  double u=norm(velocity),vx=sign*velocity[0];
+  if(vx>0 && runner.side>0 && runner.brake>0) {
+    double y=runner.pos[1]+dx*velocity[1]/vx;
+    if(std::abs(y-center)>side && dx < vx*u/(2*runner.brake)){
+      double turn=y>center?-1.:1.;
+      double radius=u*u/runner.side;
+      double sy=turn*velocity[1]/u+dx/radius;
+      if(sy<1){
+        double best=runner.pos[1]+turn*radius*(vx/u-std::sqrt(std::max(0.,1-sy*sy)));
+        if(turn*(best-center)<-side)return {};
+      }
+    }
+  }
+  mouth[1] = std::clamp(runner.pos[1], center - side, center + side);
   mouth[2] = 0;
   runner.pos[2] = 0;
   constexpr int steps = 8; // H3 race samples
@@ -157,10 +176,12 @@ double Search::breakaway(Racer runner, Vec mouth, double left,
     }
     open *= 1 - l.p["race_stop"] * caught;
   }
-  return open * probability(left - when[steps - 1], l.p["race_clock"]);
+  return {open * probability(left - when[steps - 1], l.p["race_clock"]),when.back()};
 }
-double Search::upside(double p, double base, Vec) const {
-  return p * l.c.carry_points + (1 - p) * base;
+double Search::upside(Race race, double base, double elapsed) const {
+  if(!race.chance)return base;
+  return race.chance * (l.c.carry_points-l.p["score_time_ep"]*(elapsed+race.seconds)) +
+         (1-race.chance)*base;
 }
 double Search::risk(Vec x, double sigma) const {
   double safe = 1;
@@ -188,7 +209,7 @@ void Search::fail(const Id &id, Arc arc, const char *why) {
 }
 
 void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
-                           double extra) {
+                           double extra,const Vec *end_velocity) {
   auto &law = l.law;
   auto &b = a.body;
   auto own_rating = [&](Rating r) { return skill(a.ratings, r); };
@@ -208,14 +229,18 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     r.pos = x;
     double gained = travel(own, dx, elapsed) - travel(own, dx, elapsed - l.law.dt);
     r.velocity = norm(dx) > 0 ? scale(axis(dx), std::max(0., gained) / l.law.dt) : Vec{};
-    end = upside(breakaway(r, goal, clock - elapsed - extra, field), end, goal);
+    if(end_velocity) r.velocity=*end_velocity;
+    auto race=breakaway(r,goal,clock-elapsed-extra,field);
+    end=upside(race,end,elapsed+extra);
+    o.mouth_run=race.chance==1;
   }
   double border = risk(x, 0);
   if ((x[0] - goal[0]) * self.attack >= 0 && distance(x, here) > 0 &&
       a.role != "Keeper" && dx[0] != 0) {
     auto cross = add(here, scale(dx, (goal[0] - here[0]) / dx[0]));
     if (l.pitch.goal_point(0, cross[1] - goal[1], b.com_height)) {
-      end = l.c.carry_points;
+      end = l.c.carry_points-l.p["score_time_ep"]*(extra+elapsed*(goal[0]-here[0])/dx[0]);
+      o.mouth_run=true;
       border = 0;
     }
   }
@@ -442,11 +467,26 @@ void Search::ground() {
   auto add_plan = [&](Option o, double theta, double effort, double dt) {
     o.heading = rad(theta);
     o.effort = effort;
-    Vec u = direction(theta, 0);
-    o.target = add(here, scale(u, effort ? travel(own, u, dt, effort) : 0));
+    o.mouth_run=false;
+    // A turn cannot rotate existing momentum instantaneously. Project
+    // the gait over this option, stopping at the first field crossing.
+    auto future=a.body;
+    future.position=here;
+    if(effort){
+      auto k=limits;
+      double t=0;
+      while(t<dt) {
+        k.dt=std::min(secs(timing_self.sense),dt-t);
+        move(future,k,{theta,theta,theta,Mode::Forward,effort});
+        t+=k.dt;
+        if(future.position[0]<=0 || future.position[0]>=l.pitch.length || future.position[1]<=0 || future.position[1]>=l.pitch.width)break;
+      }
+      dt=t;
+    }
+    o.target=horizontal(future.position);
     if (returning(o.target))
       return;
-    contact_price(o, o.target, dt, nearest(o.target), pose_time(o.pose));
+    contact_price(o, o.target, dt, nearest(o.target), pose_time(o.pose), &future.velocity);
     menu.actions.push_back(o);
   };
   double angle = bearing(forward),
@@ -460,6 +500,13 @@ void Search::ground() {
                                       : Family::Hold;
     add_plan(o, angle, 0, cadence);
     o.family = Family::Carry;
+    // Include the continuous bearing to the nearest legal crossing at
+    // carry height, even when it lies between fan samples.
+    Vec line=goal;
+    double radius=std::sqrt(std::max(0.,square(l.pitch.goal_radius)-square(a.body.com_height)))-l.flight.material.diameter/2;
+    line[1]+=std::clamp(here[1]-goal[1],-radius,radius);
+    o.variant=-int(menu.actions.size());
+    add_plan(o,bearing(sub(line,here)),1.,window);
     for (int i = 0; i < int(l.c.fan_count); ++i)
       for (double e : {1., 1. / 2}) {
         o.variant = 2 * i + int(e == 1);
@@ -910,7 +957,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     uint64_t target = o.partner.empty() ? 0 : 2 * symbol(o.partner);
     // A certain breakaway has one tactical target, the mouth. Treat
     // equal-value paths as motor variants, in fastest-forward order.
-    if (family == Family::Carry && o.score.value == league.c.carry_points)
+    if (family == Family::Carry && o.mouth_run)
       return KeyCount * (1 + size_t(family));
     if (o.partner.empty() && (family == Family::Run || family == Family::Carry))
       target =

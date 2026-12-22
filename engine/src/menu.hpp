@@ -248,9 +248,10 @@ struct Search {
   double risk(Vec, double) const;
   // Chance that a runner reaches the goal mouth before anyone he races.
   struct Stopper { Racer run; double reach, sd, later; };
-  double breakaway(Racer runner, Vec mouth, double left,
+  struct Race { double chance{}, seconds{}; };
+  Race breakaway(Racer runner, Vec mouth, double left,
                    std::span<const Stopper>, Vec *cut = nullptr) const;
-  double upside(double p, double base, Vec mouth) const;
+  double upside(Race, double base, double elapsed) const;
   const TrackView *nearest(Vec, bool teammate = false) const;
   void fail(const Id &, Arc, const char *);
   void price_paths();
@@ -280,7 +281,7 @@ struct Search {
   void deliver(Passage &, Option &, const Delivery &, const State &, double,
                double, Vec, const TrackView *, const std::vector<Impact> &);
   void exchange(const TrackView &);
-  void contact_price(Option &, Vec, double, const TrackView *, double);
+  void contact_price(Option &, Vec, double, const TrackView *, double, const Vec *end_velocity=nullptr);
   Score foul(const TrackView &, double, double, double, double, double);
 };
 } // namespace cx::decision
