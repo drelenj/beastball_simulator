@@ -82,6 +82,54 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // Cover comes entirely from the observer's view, even in silence.
+  // Scene::pick replays each menu with different hidden bodies and ratings.
+  for(int sign:{-1,1}) for(int flank:{-1,1}) {
+    Scene s(m,l);
+    s.f.control=false;
+    s.f.attack=sign;
+    s.f.silent=true;
+    s.a.body.pose=Pose::Empty;
+    s.ref.offence=s.pub.possession="B";
+    double y=m.field.width/2, x=m.field.length/2;
+    s.a.body.position={x-18*sign,y,0};
+    s.mem.ball->position={x,y,1};
+    s.track("B:run",{x,y,0});
+    s.track("A:lead",{x-8*sign,y+2*flank,0});
+    auto cover=s.pick().choice;
+    check(cover.family==Family::Help && cover.covering=="A:lead" &&
+          (cover.target[1]-y)*flank<0 && (cover.target[0]-x)*sign<0,
+          "second protects far cut");
+    for (bool lost : {false,true}) {
+      auto trace=s;
+      Agent mind(l,trace.f,42,trace.a.ratings);
+      auto &track=trace.mem.tracks["A:lead"];
+      track.position={x-sign/4.,y,0};
+      mind.clock.next=trace.ref.now;
+      auto initial=mind.tick(trace.read(),trace.f);
+      check(initial && initial->choice.covering=="A:lead","missing cover");
+      trace.ref.now+=ms;
+      check(!mind.tick(trace.read(),trace.f),"unprompted role change");
+      trace.ref.now+=ms;
+      track.captured=track.updated=trace.ref.now;
+      if (lost) {
+        track.position={x-2*sign,y,0};
+        track.velocity={-double(sign),0,0};
+      } else track.low_profile=true;
+      auto rescue=mind.tick(trace.read(),trace.f);
+      check(rescue && rescue->choice.covering.empty(),"late handover");
+    }
+    s.mem.tracks["A:lead"].low_profile=true;
+    check(s.pick().choice.covering.empty(),"fallen lead");
+    s.mem.tracks["A:lead"].low_profile=false;
+    s.mem.tracks["A:lead"].position[0]=x+sign;
+    check(s.pick().choice.covering.empty(),"beaten lead");
+    s.track("A:far",{x-28*sign,y,0});
+    s.mem.tracks["A:lead"].position[0]=x-8*sign;
+    check(s.pick().choice.covering=="A:lead","third defender changed the pair");
+    s.mem.tracks["A:far"].position[0]=x-12*sign;
+    check(s.pick().choice.covering.empty(),"third defender duplicated cover");
+  }
   // A near miss is not a trap if the ball is already leaving the chest.
   {
     Scene s(m,l);

@@ -606,6 +606,16 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       auto current = add(track.position, scale(track.velocity, lag));
       command.gaze = bearing(sub(current, body.position));
     }
+    if (id==action.partner && !action.covering.empty()) {
+      // Cover the selected cut point rather than mirroring the carrier.
+      // Allow stopping distance at that point and keep him in view.
+      Limits k(v.self.ratings,l.p);
+      auto d=horizontal(sub(action.target,body.position));
+      auto speed=std::min(k.top,std::sqrt(2*k.brake*norm(d)));
+      command=follow(body,k,scale(axis(d),speed),sub(track.position,body.position),false);
+      matching=true;
+      continue;
+    }
     if(id==action.partner && (action.family==Family::Chase ||
         action.family==Family::Contain || action.family==Family::Commit ||
         action.family==Family::Finish)) {
