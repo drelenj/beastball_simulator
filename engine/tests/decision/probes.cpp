@@ -130,6 +130,25 @@ void human_menus(Match &m,const League &l){
     check(motor.turn==Vec{},"cut survived coverage detour");
     check(motor.strike==Vec{},"block placement leaked into pursuit");
   }
+  // Rotate the entire encounter. The very same local strike error must
+  // rotate with the tackler, including the chest step, on either flank.
+  for (int flank : {-1, 1}) {
+    auto step=[&](int sign) {
+      Scene s(m,l);
+      s.a.body.torso.angle = sign>0 ? 0 : std::acos(-1.);
+      s.track("B:01",{40+.6*sign,m.field.width/2+.45*flank*sign,0},
+              {-5.*sign,0,0});
+      Motor motor;
+      motor.action.partner="B:01";
+      motor.action.family=Family::Finish;
+      motor.attack=sign;
+      motor.strike={0,.01,0};
+      motor.track(s.read(),l,s.ref.now);
+      check(motor.tackle_step.has_value(),"step fixture missed");
+      return (*motor.tackle_step)[1];
+    };
+    check(std::abs(step(1)+step(-1))<1e-9,"chest error locked to field axes");
+  }
   // Last defender at the halfway line, last defender near goal, then cover.
   if(auto dest=std::getenv("CX_FINISH_VALUES")) {
     CSV values(dest,"scene,act,variant,delay,EP,break,tackle,strip");

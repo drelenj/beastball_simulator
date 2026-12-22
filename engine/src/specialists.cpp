@@ -634,7 +634,11 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       matching=true;
       if(planted<0 && body.jump==Jump::Grounded && !body.diving && !body.prone){
         // Tackling decides how truly the chest arrives, not just the hands.
-        auto error=scale(Vec{strike[0],strike[1],0},l.p["chest_error"]);
+        // Use the same torso-local strike coordinates as the hands.
+        auto ahead = direction(body.torso.angle, 0);
+        Vec across{-ahead[1], ahead[0], 0};
+        auto error = scale(add(scale(ahead, strike[0]), scale(across, strike[1])),
+                           l.p["chest_error"]);
         tackle_step=step_across(body,add(d,error),vel,step,
             l.p["step_first"]*l.law.step_time,l.p["step_last"]*l.law.step_time);
       }
