@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+  CSV paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        paired(path/"paired.csv","seed,x,y,z,vx,vy,vz,spin_x,spin_y,spin_z,first_ms,bounce_ms,flight_s,nominal_gap"),
         closest(path/"closest.csv","seed,ms,gap,closing,speed,active"),
         thrown(path / "thrown.csv", "seed,ms,distance,arc,belief"),
         strokes(path / "shed_attempts.csv", "seed,ms,actor,target,action"),
@@ -284,6 +285,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
 
   std::map<Id, Tick> announced;
   Tick released = 0;
+  const auto arm = std::getenv("CX_PAIR");
+  const char intervention = arm && drill && drill->pass() ? *arm : 'a';
+  Tick firstView=-1, bounceAt=-1;
+  State initial{};
+  double eta=0, nominalGap=1e9;
+  Vec nominal{}, pathSpeed{};
   std::optional<Replay> replay;
   size_t recipient = 0;
   int flight_bounces = 0;
@@ -408,6 +415,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
     hidden.situation = m.situation;
     core.step(m, cues);
+    if (replay) {
+      // Counterfactual measurement only in this test driver. No change to
+      // the world, throw or delivery cadence of the other three arms.
+      auto &mind=core.minds.at(brains[recipient].f.id);
+      auto &seen=mind.memory.ball;
+      if(seen && seen->captured>offset+released && firstView<0)
+        firstView=time-released;
+      if(intervention=='b' && (
+         (time-released-ms)%timing(m.roster[recipient].ratings,l.p).sense==0)) {
+        prism::Motion exact{};
+        exact.position=ball.position; exact.velocity=ball.velocity;
+        exact.spin=ball.spin; exact.updated=exact.captured=core.ref.state.now;
+        seen=exact;
+      }
+    }
     cues.clear();
     std::vector<prism::Utterance> messages;
     for (size_t i = 0; i < brains.size(); ++i) {
@@ -797,6 +819,16 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           b.movement = "dive";
         auto before = a.body.position;
         b.stride(p, time, l, b.k, cmd);
+        if(replay && i==recipient){
+          auto expected=add(nominal,scale(pathSpeed,double(time-released)/second-eta));
+          if(intervention=='c'){
+            for(int axis=0;axis<2;axis++){
+              a.body.position[axis]=expected[axis];
+              a.body.velocity[axis]=pathSpeed[axis];
+            }
+          }
+          if(time-released<=eta*second) nominalGap=distance(a.body.position,expected);
+        }
         b.trace.mode = b.movement_mode;
         b.trace.path += distance(before, a.body.position);
         if (time < 600 * ms && a.body.torso.rate != 0)
@@ -862,6 +894,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (motor && motor->actor == a.id) {
         auto d = motor->finish(a, time, throwing, streams);
         if (d) {
+          if(intervention=='d') {
+            auto clean=a;
+            clean.body.pose=Pose::Loaded;
+            if(motor->blocked) clean.body.velocity=motor->approach;
+            auto planned=throwing.launch(clean,motor->request);
+            d->world=planned.world;
+            d->spin=planned.spin;
+          }
           cues[a.id] = prism::Cue::ThrowRelease;
           ball.position = d->point;
           ball.velocity = d->world;
@@ -875,6 +915,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
               flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);
             replay.emplace();
+            initial=d->ball();
+            nominal=ordered.projection.pos;
+            pathSpeed=ordered.target.velocity;
+            eta=flight->flight;
             for (size_t i = 0; i < brains.size(); i++)
               if (brains[i].f.id == flight->partner)
                 recipient = i;
@@ -1128,6 +1172,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     // Forecast and observe the same event. An unclaimed in-bounds
     // landing is loose, even if the subsequent roll goes out. The first
     // bounce of a deliberate bounce pass belongs to its trajectory.
+    if(replay && prev_vz<0 && ball.velocity[2]>=0 && bounceAt<0) bounceAt=time-released;
     if (flight && flight->family == Family::Pass && end == Judge::Live &&
         prev_vz < 0 && ball.velocity[2] >= 0 &&
         ++flight_bounces > int(flight->arc == Arc::Bounce)) {
@@ -1266,6 +1311,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                                            : "other";
     }
     if (replay && (!flight || end != Judge::Live)) {
+      s.paired.row(seed,initial.p[0],initial.p[1],initial.p[2],initial.v[0],initial.v[1],initial.v[2],
+        initial.spin[0],initial.spin[1],initial.spin[2],firstView<0?-1:firstView/ms,bounceAt<0?-1:bounceAt/ms,eta,nominalGap);
       replay->write(l, arena.players[recipient].a, seed, -1, &s.arms, s.errors);
       replay.reset();
     }

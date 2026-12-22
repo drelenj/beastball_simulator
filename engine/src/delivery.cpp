@@ -192,9 +192,27 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       quadrature(d.sigma_angle * range, d.sigma_speed * o.flight);
   auto &[near, survival, keeper, block, secured, weight, lost, innovations,
          initial] = c;
-  // First-order error transport at nominal impact, with nominal
-  // tangential retention and no drag or spin-axis variation.
+  // Price target dispersion with paired angular and speed innovations.
+  // The two delivered speeds can differ asymmetrically at the ceiling.
+  // Propagate through drag, spin and any intervening impact, once per
+  // launch. Earlier lane crossings still use the local linearization.
+  auto endpoint=innovations;
+  if(t){
+    auto speed=norm(d.relative);
+    auto sigma=d.sigma_angle;
+    for(size_t i=0;i<endpoint.size();i++){
+      auto sample=[&](double sign){
+        auto yaw=o.request.azimuth+(i==0?sign*sigma:0);
+        auto pitch=o.request.elevation+(i==1?sign*sigma:0);
+        auto v=i==2?std::clamp(speed+sign*d.sigma_speed,0.,d.arm_limit):speed;
+        State perturbed{d.point,add(sub(d.world,d.relative),scale(direction(yaw,pitch),v)),d.spin};
+        return l.table.advance(perturbed,o.flight).p;
+      };
+      endpoint[i]=scale(sub(sample(1),sample(-1)),1./2);
+    }
+  }
   auto errors = [&](double span) {
+    if(t && span==o.flight) return endpoint;
     auto x = innovations;
     for (auto &dv : x) {
       if (hits.empty() || span <= hits[0].time) {
@@ -249,13 +267,16 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       auto frame=l.c.sense_ms*ms/double(second);
       double focus=t==&player ? (self.silent?0:l.c.audible(distance(here,player.run.pos))) : 1;
       double information=0;
-      double leg_start=hits.empty()?0:hits.front().time;
+      // A rebound invalidates pre-impact sighting innovations. The
+      // first measurement is delivered only after phase + sensor delay.
+      double leg_start=hits.empty() || span<=hits.front().time?0:hits.front().time;
       double lag=secs(l.c.clocks(v.self.ratings).latest_lead);
       double slew=0;
       for(double seen=leg_start+frame/2;seen+frame+lag<=span;seen+=frame){
         double lead=span-seen;
         double available=lead-frame;
-        double watched=focus+(1-focus)*fraction(available/(frame+l.c.response_ms*ms/second));
+        double sinceSight=seen-frame/2;
+        double watched=focus+(1-focus)*fraction((sinceSight-frame)/(l.c.response_ms*ms/second));
         auto precision=1-watched+watched*l.p["k_fix"];
         auto measurement=square(lead*precision)*
              (square(speed*l.c.bearing_sd)+square(l.c.velocity_floor+l.c.velocity_share*norm(sample.v)));
@@ -735,6 +756,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         step.factor * (1 - l.c.spin_cost * q.spin_rate / l.c.spin_max);
     auto speed = q.speed * factor;
     double effort = speed / (d.cap * factor);
+    d.arm_limit = d.cap * factor;
     d.relative = scale(dir, speed);
     d.world = add(step.body, d.relative);
     d.spin = q.spin_rate ? scale(unit(q.spin_axis), q.spin_rate) : Vec{};
@@ -826,7 +848,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
   if (!norm(axis0))
     axis0 = {1, 0, 0};
   auto yaw0 = bearing(axis0);
-  auto test = [&](Request q, Arc arc, double span, bool refine) {
+  auto test = [&](Request q, Arc arc, double span, bool refine, bool rising=true) {
     Vec az = refine ? direction(q.azimuth, 0) : axis0;
 
     auto index = size_t(arc);
@@ -901,6 +923,8 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         // The dry impulse gives the seed. Integrate the actual spin and drag
         // below.
         auto rise = std::max(0., target[2] - rad);
+        // Also search the descending second leg if no ascending
+        // solution was found. Budget drag losses before seeding impact.
         auto upward = std::sqrt(2 * g * (rise + l.c.two_window));
         auto impact = upward / l.flight.material.restitution;
         auto vz =
@@ -908,7 +932,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         auto ground =
             (vz + std::sqrt(square(vz) + 2 * g * (point[2] - rad))) / g;
         auto leg =
-            (upward - std::sqrt(std::max(0., square(upward) - 2 * g * rise))) /
+            (upward + (rising?-1:1)*std::sqrt(std::max(0., square(upward) - 2 * g * rise))) /
             g;
         span = ground + leg;
         want = scale(delta, 1 / (ground + l.flight.material.horizontal * leg));
@@ -918,7 +942,11 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       // Corrections below use the full material and impact law.
       auto airspeed = norm(want);
       auto drag = l.flight.material.resistance(airspeed) * airspeed * span;
+      // Drag on the downward leg delays the bounce. Do not boost
+      // vertical launch by the loss of the entire two-leg horizontal run.
+      double vertical=want[2];
       want = add(want, scale(want, drag / 2));
+      if(arc==Arc::Bounce) want[2]=vertical;
       auto rel = sub(add(want, correction), step.body);
       double magnitude = norm(rel);
       if (!magnitude)
@@ -1018,15 +1046,18 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       if (q.speed == cap && dot(miss, rel) > 0 && arc != Arc::Bounce)
         return;
       if (arc == Arc::Bounce) {
-        // On leg two a faster upward launch delays impact. On the
-        // ascending branch the sign of the endpoint derivative reverses.
-        if (hits.size()==1) {
-          auto &hit=hits.front();
-          double dz = (span-hit.time)*l.flight.material.restitution -
-                      landed.v[2]*hit.time/std::max(rad,-hit.before.v[2]);
-          if (std::abs(dz)>l.flight.dt)
-            miss[2]=std::clamp(miss[2]*span/dz,-norm(want),norm(want));
-        } else miss[2]=0;
+        // On either side of the apex a vertical correction changes
+        // impact time, horizontal distance and rebound spin together.
+        // Differentiate the actual two-leg map at fixed arrival time.
+        auto probe=d.ball();
+        double dv=g*l.law.dt;
+        probe.v[2]+=dv;
+        auto jac=scale(sub(l.table.advance(probe,span).p,landed.p),1/dv);
+        if(std::abs(jac[2])>l.law.dt){
+          double change=std::clamp(miss[2]/jac[2],-norm(want),norm(want));
+          miss=sub(miss,scale(jac,change));
+          miss[2]=change*span;
+        }
       }
       correction = add(correction, scale(miss, 1 / span));
     }
@@ -1092,6 +1123,8 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
             continue;
           ++variant;
           test(q, Arc::Bounce, ideal, false);
+          if(!found[size_t(Arc::Bounce)] && !side)
+            test(q, Arc::Bounce, ideal, false, false);
         }
       }
     }

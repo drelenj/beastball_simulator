@@ -402,7 +402,14 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     if (action.jump && outward &&
         (landing <= buffer || landing >= league.pitch.length - buffer))
       launch = -1;
-    if (!action.effort || !remaining || remaining <= stop + speed * limits.dt ||
+    // A certified catch on the coasting path already includes the
+    // shoulder displacement. Accelerating towards its hand point would
+    // take the body off precisely the trajectory the solver used.
+    if(action.contest==Action::Catch && palm_normal!=Vec{} && now<=meeting &&
+       b.jump==Jump::Grounded && !b.diving){
+      command.direction=b.travel.angle;
+      command.drive=0;
+    } else if (!action.effort || !remaining || remaining <= stop + speed * limits.dt ||
         (speed && dot(dx, b.velocity) < 0) || (edge && speed))
       command.drive = -1;
     else
