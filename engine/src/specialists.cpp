@@ -531,7 +531,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         auto age=secs(std::max<Tick>(0,v.clocks.now-track.updated));
         thread_local std::vector<Vec> path;
         path.clear();
-        auto steps=limits.cadence/l.law.dt/second*l.c.horizon_steps;
+        auto steps=4000;
         for(int j=0;j<=steps;++j)
           path.push_back(add(track.position,scale(track.velocity,age+j*k.dt)));
         auto arm=body.standing_reach-body.parts[size_t(Part::LArm)].from[2];

@@ -1,0 +1,1 @@
+d=/home/claude/v/$1; mkdir -p $d/$2; cd /home/claude/cxh2; CX_EVEN_ONLY=1 CX_GRID=audit/native/cx/human/grid.csv CX_FAST_ONLY=1 ${BIN:-build/cx_decide} $d/section13.txt $d/epv-v1.txt $d/$2 ladder $2 > $d/$2.log 2>&1; echo "$1 $2 exit $?"; tail -1 $d/$2.log

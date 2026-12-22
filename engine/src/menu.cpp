@@ -127,6 +127,37 @@ bool Search::legal(Vec x, bool transfer) const {
   return x[0] >= 0 && x[0] <= l.pitch.length && x[1] >= 0 &&
          x[1] <= l.pitch.width && !(transfer && returning(x));
 }
+double Search::breakaway(Racer runner, Vec mouth, double left,
+                         std::span<const Stopper> stoppers, Vec *cut) const {
+  auto side = l.r["goal_radius"] - a.body.height * l.c.shoulder / 2;
+  mouth[1] = std::clamp(runner.pos[1], mouth[1] - side, mouth[1] + side);
+  mouth[2] = 0;
+  runner.pos[2] = 0;
+  constexpr int steps = 8;
+  std::array<Vec, steps> at;
+  std::array<double, steps> when;
+  for (int k = 0; k < steps; ++k) {
+    at[k] = add(runner.pos, scale(sub(mouth, runner.pos), (k + 1.) / steps));
+    when[k] = arrival(runner, at[k]);
+  }
+  double open = 1;
+  for (auto &s : stoppers) {
+    double caught = 0, best = -1e9;
+    for (int k = 0; k < steps; ++k) {
+      auto d = horizontal(sub(at[k], s.run.pos));
+      double range = norm(d);
+      double margin = travel(s.run, d, s.later + when[k]) + s.reach - range;
+      double p = probability(margin, s.sd + .05 * range + .3);
+      if (p > caught) caught = p;
+      if (cut && margin > best && best < .5) { best = margin; *cut = at[k]; }
+    }
+    open *= 1 - .8 * caught;
+  }
+  return open * probability(left - when[steps - 1], .5);
+}
+double Search::upside(double p, double base, Vec) const {
+  return p * l.c.carry_points + (1 - p) * base;
+}
 double Search::risk(Vec x, double sigma) const {
   double safe = 1;
   for (size_t i = 0; i < 2; i++)
@@ -163,6 +194,18 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
       law.poses[size_t(o.pose)];
   auto dx = sub(x, here);
   auto end = ep(x, elapsed + extra);
+  if (a.role != "Keeper") {
+    thread_local std::vector<Stopper> field;
+    field.clear();
+    for (auto &t : people)
+      if (!t.own && t.active)
+        field.push_back({t.run, t.reach, t.projected.sd, elapsed + extra});
+    Racer r = own;
+    r.pos = x;
+    double gained = travel(own, dx, elapsed) - travel(own, dx, elapsed - .05);
+    r.velocity = norm(dx) > 0 ? scale(axis(dx), std::max(0., gained) / .05) : Vec{};
+    end = upside(breakaway(r, goal, clock - elapsed - extra, field), end, goal);
+  }
   double border = risk(x, 0);
   if ((x[0] - goal[0]) * self.attack >= 0 && distance(x, here) > 0 &&
       a.role != "Keeper" && dx[0] != 0) {
