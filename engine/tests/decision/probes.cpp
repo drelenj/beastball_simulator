@@ -102,6 +102,20 @@ void human_menus(Match &m,const League &l){
     check(!trap({10,0,0}),"receding ball trapped across air");
     check(!trap({0,10,0}),"tangential ball trapped across air");
   }
+  // Losing his footing ends a hurdle that has not left the ground.
+  {
+    Scene s(m,l);
+    contact::Player player{s.a};
+    Limits k(s.a.ratings,l.p);
+    check(contact::begin_move(l.law,player,contact::Move::Hurdle,1),"hurdle fixture");
+    player.d.falling=player.a.body.diving=true;
+    for(int i=0;i<1000;++i){
+      contact::advance_move(l.law,player,k);
+      contact::advance_balance(l.law,player,(i+1)*ms);
+    }
+    check(player.a.body.jump==Jump::Grounded,"hurdle taken while falling");
+    check(player.a.body.dive_tilt==1,"fall never finished");
+  }
   // In a horizontal dive the chest faces down, not along the spine.
   {
     Scene s(m,l);

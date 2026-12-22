@@ -611,6 +611,13 @@ void advance_move(const Law &l, Player &p, const Limits &k) {
   auto &b = p.a.body;
   if (!d.remaining  || d.grounded)
     return;
+  // A move needs a planted foot. Once he is falling it is over. A hurdle
+  // cued during the fall used to suspend both, and he never landed.
+  if (d.falling) {
+    d.remaining = 0;
+    d.move = Move::None;
+    return;
+  }
   Tick step = std::min(ms, d.remaining), elapsed = d.duration - d.remaining;
   double dt = double(step) / second;
   if (d.move == Move::Spin) {
