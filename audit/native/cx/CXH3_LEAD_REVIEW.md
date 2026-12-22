@@ -27,7 +27,7 @@ Traced frame by frame and tested one change at a time. A play "with a hold" ends
 The prototype is **not** a solution: best 17 of 84. It shows the order of the blockers. After all four, 48 to 57 starts still miss on the approach, and most holds are still one-handed.
 
 ## Carriers miss an open goal
-29 of 84 plays end over the end line. In replays 5, 8 and 9 the carrier is 5 to 14 m clear and runs straight past the post, 3 to 6 m wide. Every heading that still reaches the mouth is worth 7, so nothing makes him turn until it is too late. The solo gate could not see it: all solo starts were at y = 35 (lead's gate defect).
+29 of 84 plays end over the end line. In replays 5, 8 and 9 the carrier is 3 to 14 m clear and runs past the post, 3 to 7 m from the centre of the goal. Every heading that still reaches the mouth is worth 7, so nothing makes him turn until it is too late. The solo gate could not see it: all solo starts were at y = 35 (lead's gate defect).
 
 ## Passing
 Direct passes are calibrated. Bounce is still believed 26 points too high. Loft is believed 52% and completed 27% (70 throws), and 1 of 11 in the standard lab. Clean throws add 14 direct catches of 182, so throw noise is a real but not a dominant loss.
