@@ -12,7 +12,7 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H4 (22 Dec):** solo 400/400, tackles 8/84.
 
-**CX-H5 (22 Dec, built by the lead on `claude/cxh5`):** fresh starts: open-field tackles 47%, scripted runner 91%, passes completed 76% (was 61%). Not yet reviewed by Codex. Next: second arm, two defenders dividing the work, direct-pass belief.
+**CX-H5 (22 Dec):** built by the lead, reviewed and repaired by Codex, finished by the lead on `claude/cxh5-final`. Untouched starts: tackles 44 / 51 / 57% by Tackling rating, passes 77%, no stuck plays. Next: CX-H6, two defenders. Then second arm and direct-pass belief.
 
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
