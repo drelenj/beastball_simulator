@@ -44,3 +44,25 @@ REPORT ONLY
 
 DELIVER
 Commit SHA; CI links; step 0 findings; step 1 counts; dodging and TL2 tables; regression table; changed parameters; 12 dodging and 12 TL2 replays with decision logs, losses included. Name the column for every number compared with an earlier build. Python simulator untouched. Begin with the owner briefing.
+
+CX-H6 CORRECTION 1 (22 Dec 2026). Overrides the block above where they differ.
+
+A. DRILL NAMES
+TL2 already exists in ladder.hpp (two defenders level, one arm span either side). Leave it unchanged and report it too, 336 starts. Name the new staggered drill TL2S: first defender as TL1 (10 to 40 m ahead, no side offset); second 8 m deeper, half the starts at 0 m and half at 10 m to the side, left and right equally. Ratings 0.70.
+
+B. THE 1 - (1 - p) SQUARED GATES ARE WITHDRAWN
+The owner is right: that formula describes a runner beating one defender twice in separate duels. Two defenders act on him at the same time. Do not tune toward 178 / 151 / 96 or toward 1 - (1 - p) squared. Quote them only as a reference line.
+
+C. NEW GATES
+- Pair every start: the same runner, first defender and seed, once with the second defender and once without.
+- Two defenders tackle more than one in every dodging cell and in TL2S, and the 95% interval of the paired difference is above zero.
+- Mean metres gained is lower with two than with one in every cell.
+- The regression, CPU and no-stall gates in the block stay.
+
+D. MEASURE WHAT THE SECOND MAN DOES
+For each cell, with and without him:
+- First defender's tackle rate. Does his presence make the first man's job easier?
+- Second defender's tackle rate, split by whether the first man had already missed.
+- Runner: metres gained, average forward speed, time until first contact, share of plays where he turns back or is forced out of bounds.
+- Tackles where both defenders had hold of him.
+Report how large the effect is. Do not aim for a size.
