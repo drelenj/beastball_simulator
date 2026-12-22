@@ -536,7 +536,8 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
 
 struct Motor {
   const char *movement_mode = "idle";
-  double brake_capacity{};
+  double brake_capacity{}, match_rate{};
+  bool matching{};
   Tick planted{-1}, last_body{-1}, load_due{-1};
   Vec step_direction{}, entry{}, residual{}, strike{};
   double step_distance{};

@@ -86,7 +86,7 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
                    const Limits &limits, Command cmd) {
   auto &b = u.a.body;
   movement_mode = "forward";
-  if (!b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
+  if (!matching && !b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
       action.hand == contact::Act::Passive && !pending) {
     // Compare metres available in a decision interval. Credit the
     // time saved by retaining the selected fixation through the turn.

@@ -36,12 +36,13 @@ struct Stats {
   Readback read;
   Live live;
   Recorder observer;
-  CSV paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+  CSV pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
       launches, lunges, arms, errors, scenes, events, heads, actions;
   size_t decisions{}, allocated{}, warm{}, reuse{}, races{};
   std::array<std::vector<double>, 7> cost;
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path),
+        pursuit(path/"pursuit.csv","seed,n,w,dx,dy,y2,end,x,y,ms,min_m,relative_mps,range_ms,released_ms,wrap_ms,held,two,exit_gap,shadow_ms,observer_ms,brakes,sum_brake,turns,sum_turn"),
         paired(path/"paired.csv","seed,x,y,z,vx,vy,vz,spin_x,spin_y,spin_z,first_ms,bounce_ms,flight_s,nominal_gap"),
         closest(path/"closest.csv","seed,ms,gap,closing,speed,active"),
         thrown(path / "thrown.csv", "seed,ms,distance,arc,belief"),
@@ -166,6 +167,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   auto same_team = [&](size_t i, size_t j) {
     return (i < split) == (j < split);
   };
+  bool scripted=drill && drill->rung=="dodge",twoHands=false,anyHold=false;
+  int inRange=0,releasedTicks=0,wrapping=0,shadow=0,observed=0,brakes=0,turns=0;
+  double relative=0,exitGap=0,totalBrake=0,totalTurn=0;
   double minGap=1e10, closingSpeed=0, defenderSpeed=0;
   int active=-1; Tick closestAt=0;
   bool attempted = false, resolved = false;
@@ -438,6 +442,32 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &player = arena.players[i];
       auto &f = b.f;
       f.control = a.id == ball.holder;
+      if(scripted && i==handler){
+        if(time%(100*ms)==0){
+          auto scriptHeading=[&](const prism::AthleteView &v){
+            auto &body=v.self.body;
+            Vec goal{l.pitch.length,l.pitch.width/2,0};
+            auto velocity=horizontal(body.velocity);
+            auto pull=scale(axis(horizontal(sub(goal,body.position))),b.k.top);
+            for(auto &[id,t]:v.memory.tracks) if(id.starts_with("B:")){
+              auto delta=horizontal(sub(t.position,body.position));
+              auto d=norm(delta);
+              if(!d)continue;
+              auto vel=horizontal(t.velocity);
+              double horizon=std::min(2.,.5*d/std::max(.5,norm(vel)));
+              auto flee=sub(scale(axis(add(delta,scale(vel,horizon))),-b.k.top),velocity);
+              pull=add(pull,scale(flee,4*drill->weight/d));
+            }
+            auto turn=std::remainder(bearing(pull)-body.travel.angle,2*std::numbers::pi);
+            return body.travel.angle+std::clamp(turn,-std::numbers::pi/4,std::numbers::pi/4);
+          };
+          double h=scriptHeading(core.view(m,a));
+          check(h==scriptHeading(core.view(hidden,a)),"D2 scripted runner");
+          b.command={h,h,h,Mode::Forward,1};
+          b.action.family=Family::Carry;
+        }
+        continue;
+      }
       if (drill && f.control)
         f.exercise = drill->pass() ? Exercise::Passing : Exercise::Rushing;
       f.voice_wait =
@@ -799,7 +829,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           preferred.torso = std::numbers::pi;
         }
         auto cmd = preferred;
-        if (l.avoidance) {
+        if (l.avoidance && !(scripted && i==handler)) {
           cmd = steer(core.view(m, m.roster[i]), l, b.action, cmd);
           if (cmd.direction != preferred.direction ||
               cmd.drive != preferred.drive)
@@ -818,7 +848,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         if (a.body.diving && !p.d.falling)
           b.movement = "dive";
         auto before = a.body.position;
+        double preSpeed=norm(horizontal(a.body.velocity));
+        bool turn=std::abs(cmd.direction-a.body.travel.angle)>1e-9;
         b.stride(p, time, l, b.k, cmd);
+        if(i==split && cmd.drive==-1 && preSpeed>b.k.brake*b.k.dt && !p.air()){
+          auto decel=(preSpeed-norm(horizontal(a.body.velocity)))/b.k.dt;
+          if(turn){turns++;totalTurn+=decel;}else{brakes++;totalBrake+=decel;}
+        }
         if(replay && i==recipient){
           auto expected=add(nominal,scale(pathSpeed,double(time-released)/second-eta));
           if(intervention=='c'){
@@ -959,11 +995,24 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       }
     }
     auto startBall = ball.position;
-    if (drill && drill->rung=="TL1"){
-      auto &u=arena.players[split].a.body;
+    if (drill && (drill->rung=="TL1" || scripted)) for(size_t j=split;j<brains.size();j++){
+      auto &u=arena.players[j].a.body;
       auto &c=arena.players[handler].a.body;
       auto dx=horizontal(sub(c.position,u.position));
+      auto &motor=brains[j];
+      exitGap=norm(dx);
+      observed++;
+      shadow+=exitGap>=3 && exitGap<=7 && dot(dx,sub(u.velocity,c.velocity))<=0;
+      if(exitGap<=1.2){
+        inRange++;
+        if(motor.action.family==Family::Finish && time>=motor.engage){
+          releasedTicks++;
+          auto act=motor.action.hand;
+          wrapping+=act==contact::Act::Wrap || act==contact::Act::Drive || act==contact::Act::Contain;
+        }
+      }
       if(norm(dx)<minGap){
+        relative=norm(horizontal(sub(u.velocity,c.velocity)));
         minGap=norm(dx); closestAt=time;
         closingSpeed=dot(axis(dx),sub(u.velocity,c.velocity));
         defenderSpeed=norm(horizontal(u.velocity));
@@ -1012,6 +1061,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           }
     }
     arena.step(time);
+    if (drill && !drill->pass()) for(size_t j=split;j<brains.size();j++){
+      auto &h=arena.pair(j,handler).hold;
+      anyHold|=h.active;
+      twoHands|=h.active && h.two;
+    }
     if (drill && !drill->pass() && attempted) {
       bool held = false;
       int pursuing = 0;
@@ -1320,6 +1374,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       reach.solve(s.live.oracle, seed, released, l, guard);
       control.finish(s.read, seed);
     }
+    if(scripted && time>=25*second && end==Judge::Live)end=Judge::ClockExpired;
     if (end != Judge::Live || resolved || (drill && !loose.empty())) {
       if (flight)
         s.record(seed, time, *flight,
@@ -1397,6 +1452,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                      : dodge    ? "evasion"
                      : wrap     ? "wrap"
                                 : "collision";
+        if(observed) s.pursuit.row(seed,drill->defence,drill->weight,drill->dx,drill->dy,drill->second_y,
+          outcome,ball.position[0],ball.position[1],time/ms,minGap,relative,inRange,releasedTicks,wrapping,
+          anyHold,twoHands,exitGap,shadow,observed,brakes,totalBrake,turns,totalTurn);
         if(active>=0) s.closest.row(seed,closestAt/ms,minGap,closingSpeed,defenderSpeed,active);
         s.exercise.row(seed, attempted, committed.size(), duplicate, touched,
                        gripped, lost, dodge, credited, cause);

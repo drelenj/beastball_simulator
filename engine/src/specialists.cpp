@@ -494,12 +494,59 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
 // Fine control of an already chosen reach. The latest delivered sample
 // replaces an obsolete hand point, subject to the same reflex deadline.
 // No new action, body translation or hidden ball data in this controller.
+namespace {
+// Shared servo for both the prediction and the actual motor. Finish braking
+// before steering across the reverse heading, reserving the full traction
+// budget for braking. Turn the hips independently of the braking vector.
+Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
+  auto speed=norm(horizontal(b.velocity));
+  double goal=std::min(k.top,norm(wanted));
+  bool reverse=speed>0 && dot(wanted,b.velocity)<0;
+  double heading=goal?bearing(wanted):b.travel.angle;
+  auto gaze=bearing(gap);
+  double torso=close ? gaze : gaze-std::clamp(rad(gaze-heading),-k.gaze_range,k.gaze_range);
+  auto drive=reverse ? -1. : goal<speed ? -fraction((speed-goal)/(k.brake*k.dt))
+              : speed<k.top ? fraction((goal-speed)/(k.dt*k.drive*(1-speed/k.top))) : 0.;
+  return {reverse?b.travel.angle:heading,torso,gaze,Mode::Forward,drive};
+}
+// Test a sensor interval at the requested closing rate followed by
+// matching the runner. Integrate the same gait/hip/traction equations
+// at quarter-frame resolution. Test velocity within one integration step.
+double matching_rate(const Body &b,Limits k,Vec gap,Vec runner,double arm,
+                     double frame,double horizon) {
+  double range=norm(gap);
+  if(range<=arm || b.jump!=Jump::Grounded || b.prone || b.diving) return 0;
+  k.dt=frame/4;
+  if(norm(runner)>k.top) runner=scale(axis(runner),k.top);
+  auto safe=[&](double rate){
+    auto body=b;
+    Vec d=gap;
+    for(double t=0;t<horizon;t+=k.dt) {
+      auto target=t<frame ? add(runner,scale(d,rate)) : runner;
+      auto pos=body.position;
+      move(body,k,follow(body,k,target,d,false));
+      d=add(d,sub(scale(runner,k.dt),sub(body.position,pos)));
+      if(norm(d)<arm)return false;
+      if(t+k.dt>=frame && norm(sub(body.velocity,runner))<=k.dt*k.side)return true;
+    }
+    return false;
+  };
+  double lo=0,hi=(k.top+norm(runner))/range;
+  if(safe(hi))return hi;
+  for(int n=0;n<8;++n){ // binary refinement of the feasible closing rate
+    auto mid=(lo+hi)/2;
+    if(safe(mid))lo=mid; else hi=mid;
+  }
+  return lo;
+}
+} // namespace
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
                   const FlightRead *read) {
   // Servo a selected target. Positions here are delivered beliefs, never
   // reconstructed from the arena. A changing heading is not a new intent.
   auto &body = v.self.body;
   const auto limits = l.c.clocks(v.self.ratings);
+  matching=false;
   if (attention == "ball" && v.memory.ball) {
     auto &track = read && read->latest ? *read->latest : *v.memory.ball;
     auto lag = secs(std::max<Tick>(0, v.clocks.now - track.updated));
@@ -511,6 +558,28 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       auto lag = secs(std::max<Tick>(0, v.clocks.now - track.updated));
       auto current = add(track.position, scale(track.velocity, lag));
       command.gaze = bearing(sub(current, body.position));
+    }
+    if(id==action.partner && (action.family==Family::Chase ||
+        action.family==Family::Contain || action.family==Family::Commit ||
+        action.family==Family::Finish)) {
+      Limits k(v.self.ratings,l.p);
+      auto vel=horizontal(track.velocity);
+      auto d=horizontal(sub(add(track.position,scale(vel,secs(std::max<Tick>(0,v.clocks.now-track.updated)))),body.position));
+      auto arm=body.standing_reach-body.parts[size_t(Part::LArm)].from[2];
+      auto leg=body.parts[size_t(Part::LLeg)];
+      auto step=norm(sub(leg.to,leg.from))*(l.law.step_base+l.law.step_balance*skill(v.self.ratings,Rating::Balance));
+      bool close=norm(d)<=arm+step;
+      if(track.captured>last_body){
+        match_rate=matching_rate(body,k,d,vel,arm,secs(limits.sense),l.p["pursuit_s"]);
+        last_body=track.captured;
+      }
+      auto wanted=add(vel,close?scale(axis(d),l.p["close_speed"]):scale(d,match_rate));
+      command=follow(body,k,wanted,d,close);
+      matching=true;
+      action.target=add(body.position,d);
+      if ((action.hand==contact::Act::Strip || action.hand==contact::Act::Punch) && v.memory.ball)
+        action.height=v.memory.ball->position[2];
+      continue;
     }
     if (id != action.partner || track.captured <= last_body)
       continue;
@@ -531,44 +600,6 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       Vec aim_at =
           add(track.position,
               scale(track.velocity, lead + secs(v.clocks.now - track.updated)));
-      if (action.family==Family::Chase || action.family==Family::Commit ||
-          action.family==Family::Finish) {
-        // Re-solve on each delivered track. No access to the carrier motor.
-        Limits k(v.self.ratings,l.p);
-        auto age=secs(std::max<Tick>(0,v.clocks.now-track.updated));
-        thread_local std::vector<Vec> path;
-        path.clear();
-        auto steps=std::lround(l.p["pursuit_s"]/k.dt);
-        for(int j=0;j<=steps;++j)
-          path.push_back(add(track.position,scale(track.velocity,age+j*k.dt)));
-        auto arm=body.standing_reach-body.parts[size_t(Part::LArm)].from[2];
-        auto intercept=pursuit_path(body,k,path,arm);
-        aim_at=intercept.point;
-        // Reserve enough lateral velocity for a cut. During sensory
-        // and motor latency only the runner can react to the cut.
-        double t=intercept.index*k.dt;
-        auto runner=racer(track,v.others.at(id));
-        auto lateral=[](double side,double top,double span){
-          if(side<=0)return 0.;
-          double ramp=std::min(span,top/side);
-          return side*ramp*(span-ramp/2);
-        };
-        double cut=lateral(runner.side,runner.top,t+secs(limits.sense+limits.reaction));
-        double covered=arm+lateral(k.side,k.top,t);
-        double cap=k.top;
-        if(t>0 && cut>arm){
-          // Invert the acceleration ramp for the minimum lateral speed
-          // reserve. Beyond that ramp the defender can coast.
-          double required=k.side*t-std::sqrt(std::max(0.,square(k.side*t)-2*k.side*(cut-arm)));
-          required=std::min(required,k.top);
-          cap=std::sqrt(std::max(0.,square(k.top)-square(required)));
-          if(cut>covered) cap=std::min(cap,k.top*covered/cut);
-          cap=std::min(k.top,cap+k.brake*std::max(0.,t-secs(limits.sense)));
-        }
-        // Outside the reachable interception horizon keep closing.
-        double speed=norm(horizontal(body.velocity));
-        command.drive=intercept.residual<=0 && speed>cap ? -1 : action.effort;
-      }
       if (action.hand == contact::Act::Strip ||
           action.hand == contact::Act::Punch) {
         if (v.memory.ball)

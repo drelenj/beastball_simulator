@@ -7,6 +7,7 @@ struct Drill {
   int offence{}, defence{}, metres{}, route{};
   double tackle{}, evasion{};
   GridTest::Shape shape;
+  double weight{},dx{},dy{},second_y{};
   bool pass() const { return offence > 1; }
   void line_up(Athlete &a, int index, const League &l, prism::Plan &plan,
                int side) const {
@@ -15,7 +16,13 @@ struct Drill {
     bool attack = a.team == "A", runner = attack && index != 1;
     b.position = {l.pitch.length / 5, l.pitch.width / 2, 0};
     if(rung=="solo") b.position[0]=metres;
-    if (!attack) {
+    if (rung=="dodge") {
+      if(!attack){
+        b.position[0]+=dx+(index?8:0);
+        b.position[1]+=index?second_y:dy;
+      }
+      for(auto &v:a.ratings.value)v=.80;
+    } else if (!attack) {
       b.position[0] += pass() ? metres / 2. : metres;
       b.position[1] += side * (index ? -1 : 1) *
                        (pass()         ? metres / 4.
@@ -70,7 +77,17 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
     play(m, l, seed, false, l.pitch.length / 5, repeat % 2 ? -1 : 1, rung,
          stats, &exercise);
   };
-  if (rung=="solo") {
+  if(rung=="dodge"){
+    for(int d:{1,2}) for(double w:{.5,1.,2.}){
+      Random gen(411);
+      for(int i=1;i<=200;i++){
+        Drill q{rung,1,d,0,0,.8,.8,body,w,gen.uniform(10,40),gen.uniform(-6,6),gen.uniform(-10,10)};
+        ++seed;
+        if(only && seed!=only)continue;
+        play(m,l,i,false,l.pitch.length/5,1,rung,stats,&q);
+      }
+    }
+  } else if (rung=="solo") {
     for (int i=0;i<50;i++)
       for (int x:{20,40,60,80}) visit(1,0,x,0,7,7,i);
   } else if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
@@ -92,7 +109,8 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
     check(rung == "TL1" || rung == "TL2", "rung");
     for (int rep = 0; rep < 12; ++rep)
       for (int gap = 10; gap <= 40; gap += 5) {
-        visit(1, rung == "TL1" ? 1 : 2, gap, 0, 7, 7, rep);
+        auto level=std::getenv("CX_TACKLE");
+        visit(1, rung == "TL1" ? 1 : 2, gap, 0, level?std::atoi(level):7, 7, rep);
         if (rung == "TL1" && rep < 2 && !std::getenv("CX_EVEN_ONLY"))
           for (int t = 4; t <= 10; t++)
             for (int e = 4; e <= 10; e++)
