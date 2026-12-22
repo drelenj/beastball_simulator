@@ -111,3 +111,4 @@ d_strip d_strip_width = 0.999749109468332 0.00038130953856752 # RW8, men 0.1
 mass05 mass25 mass50 mass75 mass95 = 81.56 91 99.7 108.5 121.96 # RW8, men 0.1
 roll = 0.9 # RW5
 restitution = 0.60 # RW5
+forecast_s = 0.040 # CX-H2 S3 decision integration

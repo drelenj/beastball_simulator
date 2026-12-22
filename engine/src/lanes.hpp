@@ -123,8 +123,14 @@ inline void project(const League &l, const Pack &a, const State &start,
   if (!gt(horizontal, prev))
     return;
 
-  auto dv = mid * (-l.flight.material.drag * mag(mid));
-  dv.z -= splat(l.flight.gravity);
+  // Drag at the midpoint speed, lift and gravity from the leg start.
+  auto &mat = l.flight.material;
+  auto speed_mid = mag(mid);
+  auto share = clamp((speed_mid - splat(mat.begin)) * (1. / (mat.end - mat.begin)));
+  auto dv = mid * ((share * (mat.cd_low - mat.cd_high) - splat(mat.cd_low)) * speed_mid * mat.drag);
+  double s0 = norm(start.v);
+  auto rest = add(accel, scale(start.v, mat.resistance(s0) * s0));
+  dv.x += splat(rest[0]); dv.y += splat(rest[1]); dv.z += splat(rest[2]);
   auto velocity = point(start.v) + dv * span;
   auto normal = flat(velocity) * div0(one, xy(velocity));
   auto along = inner(velocity, normal);
