@@ -1,0 +1,56 @@
+diff --git a/engine/tests/decision/ladder.hpp b/engine/tests/decision/ladder.hpp
+index d6d8454e..015661a6 100644
+--- a/engine/tests/decision/ladder.hpp
++++ b/engine/tests/decision/ladder.hpp
+@@ -85,0 +86,8 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
++    if (std::getenv("SUSPECTS")){
++      static std::set<int> picks;
++      if(picks.empty()){
++        std::ifstream ids(std::getenv("SUSPECTS"));
++        for(int x;ids>>x;)picks.insert(x);
++      }
++      if(!picks.contains(seed+fresh))return;
++    }
+diff --git a/engine/tests/decision/plays.cpp b/engine/tests/decision/plays.cpp
+index 799e4a88..df56e88f 100644
+--- a/engine/tests/decision/plays.cpp
++++ b/engine/tests/decision/plays.cpp
+@@ -39 +39 @@ struct Stats {
+-  CSV sighting, lost_grips, pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
++  CSV traps, sighting, lost_grips, pursuit, paired, closest, thrown, strokes, price, exercise, loose, change,  delayed_grip, grip, pressure, steering, decisions_log, spells,
+@@ -44,0 +45 @@ struct Stats {
++        traps(path/"traps.csv","seed,ms,id,requested,hold,left_m,right_m,speed_mps,relative_mps,probability,radial_mps"),
+@@ -322 +323,3 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
+-  if (auto dir = std::getenv("CX_LOG") ? std::getenv("CX_LOG")
++  bool clip=!std::getenv("CX_CLIPS") || seed%1000 <= (drill && drill->rung=="TL1"?12:8)
++            || (drill && drill->rung=="T2" && seed%1000%120<=3);
++  if (clip) if (auto dir = std::getenv("CX_LOG") ? std::getenv("CX_LOG")
+@@ -336 +339 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
+-  if (auto folder = std::getenv("CX_REPLAY")) {
++  if (clip) if (auto folder = std::getenv("CX_REPLAY")) {
+@@ -460,0 +464,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
++          if(log && time%(100*ms)==0){
++            b.action.heading=h;
++            b.trace.serial++;
++            log->row(seed,time/ms,a.id,b.trace.serial,b.trace.pack(b.action),int(b.action.then.family),
++                     "","",-1,-1,b.command.drive,h,body.velocity[0],body.velocity[1],b.trace.path,
++                     body.torso.angle,body.gaze.angle,0,0,0,"script",0);
++          }
+@@ -784 +794 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
+-        check(b.aim == twin.aim && b.strike_clear == twin.strike_clear &&
++        check(b.turn == twin.turn && b.tackle_step == twin.tackle_step && b.command.drive == twin.command.drive && b.aim == twin.aim && b.strike_clear == twin.strike_clear &&
+@@ -1283 +1293,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
+-          touches.push_back(*t);
++          {
++            if(t->hold==air::Hold::Trap && !hands.pending()){
++              auto reach=handling.arms(a.body,catch_it);
++              auto gap=[&](int side){
++                return norm(sub(ball.position,scale(add(reach[side].wrist,reach[side].tip),.5)));
++              };
++              auto rel=sub(ball.velocity,a.body.velocity);
++              s.traps.row(seed,time/ms,a.id,int(catch_it.hold),int(t->hold),gap(0),gap(1),
++                          norm(ball.velocity),norm(rel),t->chance,
++                          dot(rel,axis(sub(ball.position,add(a.body.position,Vec{0,0,a.body.com_height})))));
++            }
++            touches.push_back(*t);
++          }
