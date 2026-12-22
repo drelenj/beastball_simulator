@@ -4,7 +4,7 @@ Request pocket_throw(const Flight &flight, Vec origin, Vec pocket, int ticks) {
   double t = ticks * flight.dt;
   auto v = scale(sub(pocket, origin), 1 / t);
   v[2] += flight.gravity * t / 2;
-  for (int it = 0; it < 8; it++) {
+  for (int it = 0; it < 20; it++) {
     State x{origin, v};
     for (int j = 0; j < ticks; ++j)
       x = flight.free(x, flight.dt);
@@ -54,7 +54,7 @@ void Suite::inflight() {
           double loft = std::sqrt(2 * d / l.flight.gravity);
           if (b.velocity[0] < 0)
             loft = std::min(loft, -d / (2 * b.velocity[0]));
-          int ticks = std::lround((high ? loft : d / 30.) / k.dt);
+          int ticks = std::lround((high ? loft : d / (30. / 2.170)) / k.dt);
           double t = ticks * k.dt;
           Vec pocket = add(b.position, scale(b.velocity, t));
           double shoulder = b.parts[size_t(Part::LArm)].from[2];
@@ -65,6 +65,16 @@ void Suite::inflight() {
           pocket =
               add(pocket, scale(toward, (b.standing_reach - shoulder) / 2));
           auto request = pocket_throw(l.flight, origin, pocket, ticks);
+          // If running away requires a faster throw than the arm can
+          // deliver, search later clocks up to the loft. Keep the rail fixed.
+          const auto cap = thrower.cap(sender, Style::Over);
+          while (request.speed > cap && ticks < std::lround(loft / k.dt)) {
+            ticks++;
+            t = ticks * k.dt;
+            pocket = add(pocket, scale(b.velocity, k.dt));
+            request = pocket_throw(l.flight, origin, pocket, ticks);
+          }
+          check(request.speed <= cap, "out of arm range");
           auto nominal = thrower.launch(sender, request).ball();
           for (int j = 0; j < ticks; ++j)
             nominal = l.flight.advance(nominal, k.dt);

@@ -72,7 +72,7 @@ for height in np.percentile(h, [5, 50, 95]):
         grid.append([len(grid), height, ratio, span, *([1, height, span] @ proj)])
 write("grid", "id height ratio span reach mass", grid)
 write(
-    "catch",
+    "catch_expectation",
     "relative_mps league_mean_p_set_two_hands",
     enumerate(fit[:, 12:].mean(axis=0)),
 )

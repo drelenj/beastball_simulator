@@ -43,7 +43,7 @@ struct Suite {
                 i == key,
             "body");
       build_body(b, l.p);
-      b.position = {32, 50, 0};
+      b.position = {32, m.field.width / 2, 0};
     }
   }
   int size{};
@@ -57,7 +57,14 @@ struct Suite {
     name = n;
     for (size = 0; size < 3; size++)
       for (auto [key, label] : keys)
-        for (double rating : lab::ratings) {
+        for (double rating : {.4, .65, .7, .8, 1.}) {
+          const bool physical =
+              key == Rating::Speed || key == Rating::Acceleration ||
+              key == Rating::Deceleration || key == Rating::Agility ||
+              key == Rating::Jump || key == Rating::ThrowPower ||
+              key == Rating::Strength;
+          if (physical ? rating == .4 : (rating == .65 || rating == .8))
+            continue;
           auto a = bodies[size];
           axis = label;
           r = rating;
@@ -93,7 +100,6 @@ struct Suite {
                b.gaze.angle, int(b.pose), int(b.jump), b.prone, b.diving, x[0],
                x[1], x[2], y[0], y[1], y[2], ball[0], ball[1], ball[2], holder);
   }
-  void catches(Path bank);
   void pursuit();
   void inflight();
   void impacts();
@@ -109,10 +115,9 @@ struct Suite {
   }
 };
 #include "catalog.hpp"
-#include "inflight.hpp"
-// Fixed-bank re-aims use the same in-air launch solver.
 #include "first.hpp"
 #include "impacts.hpp"
+#include "inflight.hpp"
 #include "solve.hpp"
 } // namespace nulla
 int main(int argc, char **argv) {
@@ -128,10 +133,7 @@ int main(int argc, char **argv) {
     suite.inflight();
     return 0;
   }
-  if (argc == 6 || std::string(argv[6]) == "bank") {
-    suite.catches(argv[5]);
-    if (argc > 6)
-      return 0;
+  if (argc == 6) {
     suite.pursuit();
     suite.inflight();
   }

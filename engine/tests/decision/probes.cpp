@@ -16,14 +16,14 @@ struct Scene {
   prism::Officials ref;
   Random r{621};
   explicit Scene(Match &m, const League &l)
-      : l(l), base(m), a(athlete(m, "A", 200, 1)), f{a.id, "field", 1, true} {
-    a.body.position = {40, 50, 0};
+      : l(l), base(m), a(athlete(m, "A", m.standards["mass50"], 1)), f{a.id, "field", 1, true} {
+    a.body.position = {40, m.field.width/2, 0};
     a.body.pose = Pose::Loaded;
     ref.offence = pub.possession = "A";
     ref.drive = 30 * second;
     ref.now = second;
     ref.phase = prism::Phase::Live;
-    mem.ball = prism::Motion{{40, 50, 2}};
+    mem.ball = prism::Motion{{40,m.field.width/2,a.body.com_height}};
   }
   void track(Id id, Vec pos, Vec velocity = {}, double sd = .1) {
     auto team = id.substr(0, 1);
@@ -55,7 +55,7 @@ struct Scene {
       auto unseen = a;
       unseen.id = id;
       unseen.team = k.team;
-      unseen.body.position = {90, 90, 0};
+      unseen.body.position = {90, world.field.width-5, 0};
       unseen.body.velocity = {-9, 1, 0};
       for (auto &r : unseen.ratings.value)
         r = .01;
@@ -81,6 +81,19 @@ struct Scene {
     return result;
   }
 };
+void human_menus(Match &m,const League &l){
+  for(bool carrier:{false,true}) {
+   Scene s(m,l);
+   auto y=m.field.width/2;
+   s.f.control=carrier;
+   s.track("A:target",{48,y+2,0});
+   s.track("B:mark",{50,y-2,0});
+   // Scene::pick compares every option to the same delivered observations
+   // replayed with hidden opponent position and abilities replaced.
+   auto result=s.pick();
+   check(!result.actions.empty(),"empty live menu");
+  }
+}
 size_t number(const Menu &m, Family f) {
   return std::count_if(m.actions.begin(), m.actions.end(),
                        [&](auto &o) { return o.family == f; });

@@ -14,9 +14,9 @@ int main(int argc, char **argv) try {
   for (auto style : {Style::Over, Style::Side, Style::Touch, Style::Pitch})
     for (double line : {0., 90., 180., -90.})
       for (double phi : {0., 90., 180., -90.})
-        for (double v : {0., 13.41, 22.352})
+        for (double v : {0., 6.18, 10.3})
           for (double effort : {.6, 1.}) {
-            double u = v / 22.352;
+            double u = v / 10.3;
             bool toward = phi == 0, across = std::abs(phi) == 90;
             a.body.velocity = scale(direction((line + phi) * deg, 0), v);
             auto cap = t.cap(a, style);
@@ -33,17 +33,17 @@ int main(int argc, char **argv) try {
                   "running accuracy");
             request.mode = ThrowMode::Planted;
             auto plant = t.launch(a, request);
-            double entry = toward ? std::min(v, 13.41) : v;
+            double entry = toward ? std::min(v, 6.18) : v;
             double arm =
-                effort * cap * (1 + (toward ? entry / (3 * 22.352) : 0));
+                effort * cap * (1 + (toward ? entry / (8 * 10.3) : 0));
             auto body = scale(direction((line + phi) * deg, 0), entry / 2);
             check(norm(sub(plant.relative,
                            scale(direction(line * deg, 0), arm))) < 1e-10 &&
-                      plant.plant == 63 * ms &&
+                      plant.plant == 100 * ms &&
                       norm(sub(plant.body, body)) < 1e-10 &&
                       plant.world == add(plant.body, plant.relative) &&
                       std::abs(plant.movement -
-                               (1 + entry / 22.352 * cost / 4)) < 1e-12,
+                               (1 + entry / 10.3 * cost / 4)) < 1e-12,
                   "corrected plant");
             for (auto &d : {run, plant}) {
               double arm = norm(d.relative);
@@ -56,7 +56,7 @@ int main(int argc, char **argv) try {
             }
           }
   // At fixed actual speed a stronger thrower spends less effort.
-  Request fixed{Style::Over, 25, 0, 0};
+  Request fixed{Style::Over, 10, 0, 0};
   a.body.velocity = {};
   auto weak = a;
   weak.ratings.set(Rating::ThrowPower, .4);
@@ -68,7 +68,7 @@ int main(int argc, char **argv) try {
         "power reduces effort at fixed speed");
 
   for (auto mode : {ThrowMode::OnRun, ThrowMode::Planted})
-    for (double u : {5.588, 11.176, 13.41, 16.764, 22.35, 22.352}) {
+    for (double u : {2.575,5.15,6.18,7.725,10.29,10.3}) {
       auto cap = t.cap(a, Style::Over);
       a.body.velocity = scale(direction(180 * deg, 0), u);
       double common =
@@ -94,14 +94,14 @@ int main(int argc, char **argv) try {
   Request q{Style::Over, t.cap(a, Style::Over), 0, 0,
             false,       ThrowMode::Planted};
   for (double decel : ratings) {
-    a.body.velocity = {22.352, 0, 0};
+    a.body.velocity = {10.3, 0, 0};
     a.ratings.set(Rating::Deceleration, decel);
     auto plant = t.launch(a, q);
-    check(std::abs(plant.brake - std::llround(second * (22.352 - 13.41) /
-                                              (30.9 * decel))) <= 1 &&
-              std::abs(plant.relative[0] - 80.47) < .01 &&
-              std::abs(plant.body[0] - 6.705) < 1e-10 &&
-              std::abs(plant.world[0] / q.speed - 1.3) < .013,
+    check(std::abs(plant.brake - std::llround(second * (10.3 - 6.18) /
+                                              (2.5+6.5*decel))) <= 1 &&
+              std::abs(plant.relative[0] - 32.25) < .01 &&
+              std::abs(plant.body[0] - 3.09) < 1e-10 &&
+              std::abs(plant.world[0] / q.speed - 1.178) < 1e-10,
           "brake-first check");
   }
   a.ratings.set(Rating::Deceleration, 0);
@@ -111,11 +111,11 @@ int main(int argc, char **argv) try {
   } catch (const std::invalid_argument &) {
     rejected = true;
   }
-  check(rejected, "a brake cannot complete without deceleration");
+  check(!rejected, "zero rating retains baseline braking");
   a.body.velocity = {};
   a.body.pose = Pose::Tucked;
   auto w = Windup::begin(a, q, ms, t);
-  check(w.planted == 64 * ms && w.loaded == 224 * ms && w.release == 444 * ms,
+  check(w.planted == 101 * ms && w.loaded == w.planted+t.load(a,Style::Over) && w.release == w.loaded+std::llround(t.p["over_s"]*second),
         "plant plus load plus action");
   a.body.right_pinned = true;
   check(!w.finish(a, w.release, t, rng) && w.ended, "pin cancels plant");

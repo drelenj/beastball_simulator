@@ -1,4 +1,5 @@
 """Read the measured SI roster without alias ratings or imputed skills."""
+
 from pathlib import Path
 from openpyxl import load_workbook
 from _cx import Rating
@@ -11,22 +12,27 @@ def players(path=BOOK):
     try:
         rows = iter(book["Players"].values)
         header = next(rows)
-        names = {name.lower(): code for name,code in Rating.__members__.items()}
+        names = {name.lower(): code for name, code in Rating.__members__.items()}
         names.update(jumping=Rating.Jump, inairballpursuit=Rating.InAirPursuit)
-        keys = [names[k.removesuffix(" (rating)").replace(" ","").lower()] for k in header[9:]]
-        if len(set(keys))!=len(keys):
+        keys = [
+            names[k.removesuffix(" (rating)").replace(" ", "").lower()]
+            for k in header[9:]
+        ]
+        if len(set(keys)) != len(keys):
             raise ValueError("duplicate skill column")
-        seen=set()
+        seen = set()
         for row in rows:
             team, number, _, position, _, height, mass, span, standing = row[:9]
-            uid=f"{team}:{number}"
+            uid = f"{team}:{number}"
             if uid in seen or team is None or number is None:
                 raise ValueError("missing or repeated player identity")
             seen.add(uid)
-            ratings = {k:v/100 for k,v in zip(keys,row[9:]) if v is not None}
+            ratings = {k: v / 100 for k, v in zip(keys, row[9:]) if v is not None}
             if any(not 0 <= r <= 1 for r in ratings.values()):
                 raise ValueError(uid)
-            yield uid,team,"Keeper" if position=="KPR" else "field",ratings,height,span/2,standing,mass
+            yield uid, team, (
+                "Keeper" if position == "KPR" else "field"
+            ), ratings, height, span / 2, standing, mass
     finally:
         book.close()
 

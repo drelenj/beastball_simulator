@@ -11,7 +11,7 @@ void Suite::physics() {
             auto &other = q.a.body;
             q.a.id = "B:01";
             q.a.team = "B";
-            other.position[0] += 6;
+            other.position[0] += 6 / 1.370;
             b.velocity[0] = k.top / 2;
             p.d.base = b.position;
             if (n == "avoidance") {
@@ -24,7 +24,7 @@ void Suite::physics() {
                 double best = 100;
                 bool touch = false;
                 q.refresh(l.law);
-                for (int i = 0; i < 1600 && !touch; i++) {
+                for (int i = 0; i < 2536 && !touch; i++) {
                   auto rad = angle * deg;
                   move(test.a.body, k, {rad, rad, rad});
                   auto sep = norm(sub(test.a.body.position, other.position));
@@ -53,10 +53,10 @@ void Suite::physics() {
               prism::Officials clock;
               Option go;
               go.family = Family::Run;
-              go.target = {60, 50, 0};
+              go.target = {60, m.field.width / 2, 0};
               bool hit = false;
               double closest = 100;
-              for (int i = 0; i < 1600; i++) {
+              for (int i = 0; i < 2536; i++) {
                 clock.now = known.updated = known.captured = ms * i;
                 Command c;
                 auto step = steer({a.team,
@@ -101,7 +101,7 @@ void Suite::physics() {
                   p.d.falling && i < 600);
               return;
             }
-            for (int i = 0; i < 1500; i++) {
+            for (int i = 0; i < 2377; i++) {
               frame(i, p.a);
               frame(i, q.a);
               p.refresh(l.law);

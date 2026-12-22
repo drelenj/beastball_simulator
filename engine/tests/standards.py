@@ -14,7 +14,7 @@ for line in (root / "rules/physical-v2.txt").read_text().splitlines():
     assert source.strip() and names.split()
     for k, v in zip(names.split(), values.split(), strict=True):
         assert k not in keys and (
-            float(v) > 0 or k.startswith("coef_") or (k == "magnus" and float(v) == 0)
+            float(v) > 0 or k.startswith("coef_") or (k == "tangent_restitution" and float(v) == 0) or k in ("throw_a", "leap_a")
         )
         keys.add(k)
 # Whitelist algebraic 0,1,2, SI time conversion, angular conversion, array
@@ -79,6 +79,9 @@ for module in [
                 )
             ):
                 continue
+            # Inverse trajectory convergence checks, independent of sport constants.
+            if module == "src/flight.cpp" and ((v=="48" and "iteration" in line) or (v=="1e-7" and "miss" in line)):
+                continue
             if module == "src/contest.cpp" and v == "1952" and "_MSC_VER ==" in line:
                 continue
             if "array<Tick, 4>" in line and v == "4":
@@ -112,7 +115,7 @@ for section in [5, 12]:
                     if section == 5 and i <= 4
                     else "clock tested" if section == 12 and i <= 2
                     else "contact tested" if section == 12 and i in (3,14)
-                    else "verdict tested" if section == 12 and i in (18,19)
+                    else "verdict tested" if section == 12 and i in (17,18)
                     else "pending"
                 ),
             ]

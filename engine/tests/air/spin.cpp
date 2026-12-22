@@ -52,10 +52,10 @@ void contracts(const Match &m) {
   Throwing t{m.standards};
   a.ratings.set(Rating::ThrowPower, 1);
   double v = t.cap(a, Style::Over), r = f.material.diameter / 2;
-  check(f.magnus == 0, "Magnus disabled");
+  check(f.magnus == .25, "lift limit");
   auto q = Request{Style::Over, v, 0, 0};
   q.spin_axis = {1, 2, 3};
-  q.spin_rate = 190;
+  q.spin_rate = m.standards["spin_max"];
   auto d = t.launch(a, q);
   // Spin reduces the ceiling and the command together. At fixed
   // effort the angle law is unchanged, but speed SD follows the arm.
@@ -87,10 +87,10 @@ void contracts(const Match &m) {
         "flight to impact");
   auto plain = d.ball();
   plain.spin = {};
-  check(first.before.p == f.ground(plain).before.p, "same zero-lift flight");
+  check(first.before.p != f.ground(plain).before.p, "lift separates trajectories");
   auto spinless = f.rebound({{0, 0, r}, {15, 0, -15}});
-  auto axial = f.rebound({{0, 0, r}, {15, 0, -15}, {0, 0, 190}});
-  check(axial.v == spinless.v && axial.spin[2] == 190, "pole normal to floor");
+  auto axial = f.rebound({{0, 0, r}, {15, 0, -15}, {0, 0, m.standards["spin_max"]}});
+  check(axial.v == spinless.v && axial.spin[2] == m.standards["spin_max"], "pole normal to floor");
   auto mirror = fixture(f, d, 25);
   auto expected = f.rebound(mirror);
   mirror.spin[0] *= -1;
@@ -139,7 +139,7 @@ void contracts(const Match &m) {
               norm(trial->spin) > 0,
           "spin streams");
   }
-  for (auto rate : {-1., 190.01, 100.}) {
+  for (auto rate : {-1., m.standards["spin_max"]+.01, 100.}) {
     q.spin_rate = rate;
     if (rate == 100.)
       q.spin_axis = {};
@@ -174,7 +174,7 @@ void sweep(const Match &m, const std::filesystem::path &out) {
       out / "spin_kick.csv",
       "spin,rate,touch,incidence,n,kick_deg,kick_se,out_speed,speed_se");
   for (auto style : styles)
-    for (double rate : {0., 47.5, 95., 142.5, 190.}) {
+    for (double rate : {0., m.standards["spin_max"]/4,m.standards["spin_max"]/2,3*m.standards["spin_max"]/4, m.standards["spin_max"]}) {
       if (!rate && style.axis[0] == 0)
         continue;
       auto name = rate ? style.name : "none";
@@ -185,7 +185,7 @@ void sweep(const Match &m, const std::filesystem::path &out) {
       for (double effort : {.4, .7, 1.}) {
         q.speed = cap * effort;
         auto d = t.launch(a, q);
-        check(std::abs(norm(d.relative) / q.speed - (1 - .15 * rate / 190)) <
+        check(std::abs(norm(d.relative) / q.speed - (1 - .15 * rate / m.standards["spin_max"])) <
                   1e-12,
               "rate cost");
         precision.row(name, rate, effort, norm(d.relative), d.arm_limit, cap,
@@ -241,7 +241,7 @@ void curve(const Match &m, const std::filesystem::path &out) {
   Throwing t{m.standards};
   auto q = Request{Style::Over, t.cap(a, Style::Over), 0, 0};
   q.spin_axis = {0, 0, 1};
-  q.spin_rate = 190;
+  q.spin_rate = m.standards["spin_max"];
   CSV data(out / "curve.csv",
            "elevation,speed,spin,coefficient,lateral,zero_lift_y");
   for (int e = 0; e <= 75; e += 5) {

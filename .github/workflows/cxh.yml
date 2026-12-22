@@ -1,0 +1,43 @@
+name: Human engine
+on:
+  push:
+    branches: [codex/cxh, 'codex/cxh-*']
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pybind11 numpy openpyxl
+      - run: |
+          python engine/tests/rules.py
+          python engine/tests/standards.py
+          cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release -DCX_PYTHON=ON -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" -DPython_EXECUTABLE="$(python -c 'import sys;print(sys.executable)')"
+          cmake --build build --config Release --parallel 2
+          ctest --test-dir build -C Release --output-on-failure
+          cp build/anchors.csv build/nulla/
+          python engine/tests/nulla/certify.py build/nulla
+          git diff --exit-code -- audit/native/cx/human/certification.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.os }}
+          path: |
+            build/anchors.csv
+            build/trajectory.txt
+            build/flights.csv
+            build/nulla/air.csv
+            build/nulla/approach.csv
+            build/nulla/blocks.csv

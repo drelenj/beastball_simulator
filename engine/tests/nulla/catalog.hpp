@@ -14,7 +14,7 @@ void Suite::movement() {
           if (keeper)
             a.role = "Keeper";
           Command c;
-          int ticks = n == "accelerate" ? 250 : 1500;
+          int ticks = n == "accelerate" ? 396 : 2377;
           double cap = k.top;
           if (n == "backpedal") {
             c.mode = Mode::Back;
@@ -40,19 +40,19 @@ void Suite::movement() {
             c.mode = Mode::Shuffle;
             b.travel.angle = pi / 2;
             cap *= k.shuffle;
-            ticks = 300;
+            ticks = 475;
           }
           if (n == "cut" || n == "turn") {
             b.velocity[0] = cap;
             c.direction = pi / 2;
             c.drive = 0;
-            ticks = n == "turn" ? 100 : 1500;
+            ticks = n == "turn" ? 158 : 2377;
           }
           if (n == "torso" || n == "gaze") {
             c.torso = n == "torso" ? pi / 2 : 0;
             c.gaze = pi / 2;
             c.drive = 0;
-            ticks = 50;
+            ticks = 79;
           }
           int i = 0;
           for (; i < ticks;) {
@@ -102,7 +102,7 @@ void Suite::movement() {
     Command cmd;
     cmd.drive = -1;
     i = 0;
-    while (b.velocity[0] > 0 && i < 2000) {
+    while (b.velocity[0] > 0 && i < 4000) {
       move(b, k, cmd);
       i++;
     }
@@ -112,7 +112,7 @@ void Suite::movement() {
     cmd.direction = pi / 2;
     cmd.drive = 0;
     i = 0;
-    while (b.travel.angle < pi / 2 - 1e-10 && i < 2000) {
+    while (b.travel.angle < pi / 2 - 1e-10 && i < 4000) {
       cmd.torso = b.travel.angle;
       move(b, k, cmd);
       i++;
@@ -120,15 +120,15 @@ void Suite::movement() {
     auto med = bodies[j];
     Limits mid(med.ratings, l.p);
     int msec = 0;
-    while (med.body.position[0] < 82 && msec < 5000) {
+    while (med.body.position[0] < 32 + 50 / 1.370 && msec < 8000) {
       move(med.body, mid, {});
       msec++;
     }
     auto kf = k, ks = k;
-    kf.drive *= .6;
-    ks.top *= .6;
+    kf.drive = rated(l.p, Rating::Acceleration, .65);
+    ks.top = rated(l.p, Rating::Speed, .65);
     double lead = 0;
-    for (int q = 0; q < 3000; q++) {
+    for (int q = 0; q < 5000; q++) {
       move(fast, kf, {});
       move(slow, ks, {});
       lead = std::max(lead, slow.position[0] - fast.position[0]);
@@ -140,71 +140,71 @@ void Suite::movement() {
   }
   for (Id n : {"standing_jump", "running_jump", "lunge", "dive", "landing",
                "get_up", "keeper_jump", "keeper_dive"}) {
-    sweep(n.starts_with("keeper") ? "keeper" : "airborne", n,
-          {RATE(Jump), RATE(Balance), RATE(Speed)}, [&](Athlete a, Limits k) {
-            Player p{a};
-            if (n.starts_with("keeper"))
-              p.a.role = "Keeper";
-            auto &b = p.a.body;
-            Command c;
-            c.drive = 0;
-            if (n == "lunge") {
-              Motor step;
-              step.planted = 0;
-              step.step_distance = step_length(a, l);
-              step.step_direction = {1, 0, 0};
-              for (int i = 0; i < 200; i++) {
-                frame(i, p.a);
-                step.stride(p, i * ms, l, k, c);
-              }
-              row(b.position[0] - 32,
-                  b.height * l.p["hip"] * (.6 + .4 * k.balance),
-                  !b.prone && b.position[0] > 32);
-              return;
-            }
-            bool diving = n.find("dive") != Id::npos || n == "get_up";
-            if (diving)
-              dive(b, k, 0, k.dive_share * std::sqrt(2 * k.leap * k.gravity));
-            else
-              c.jump = true;
-            if (n == "running_jump")
-              b.velocity[0] = k.top;
-            int land = -1, rise = -1;
-            double peak = 0, flight = 0;
-            for (int i = 0; i < 2000; i++) {
+    sweep(
+        n.starts_with("keeper") ? "keeper" : "airborne", n,
+        {RATE(Jump), RATE(Balance), RATE(Speed)}, [&](Athlete a, Limits k) {
+          Player p{a};
+          if (n.starts_with("keeper"))
+            p.a.role = "Keeper";
+          auto &b = p.a.body;
+          Command c;
+          c.drive = 0;
+          if (n == "lunge") {
+            Motor step;
+            step.planted = 0;
+            step.step_distance = step_length(a, l);
+            step.step_direction = {1, 0, 0};
+            for (int i = 0; i < 320; i++) {
               frame(i, p.a);
-              move(b, k, c);
-              c.jump = false;
-              peak = std::max(peak, b.position[2]);
-              if (b.prone && land < 0) {
-                land = i;
-                flight = b.position[0] - 32;
-              }
-              if ((land >= 0 && !b.prone) ||
-                  (!diving && b.jump == Jump::Landing)) {
-                rise = i;
-                break;
-              }
+              step.stride(p, i * ms, l, k, c);
             }
-            frame(rise + 1, p.a, {}, "", true);
-            if (n == "get_up")
-              row((rise - land) * k.dt, .38, land >= 0 && rise > land);
-            else if (diving)
-              row(flight,
-                  k.dive_share * std::sqrt(2 * k.leap * k.gravity) *
-                      std::sqrt(
-                          2 *
-                          (b.com_height - b.parts[size_t(Part::Torso)].radius) /
-                          k.gravity),
-                  land >= 0);
-            else if (n == "landing")
-              row((rise + 1) * k.dt,
-                  std::ceil(2 * std::sqrt(2 * k.leap / k.gravity) / k.dt) *
-                      k.dt,
-                  rise > 0 && b.position[2] == 0);
-            else
-              row(peak, k.leap, rise > 0 && peak > 0);
-          });
+            row(b.position[0] - 32,
+                b.height * l.p["hip"] * (.6 + .4 * k.balance),
+                !b.prone && b.position[0] > 32);
+            return;
+          }
+          bool diving = n.find("dive") != Id::npos || n == "get_up";
+          if (diving)
+            dive(b, k, 0, k.dive_share * std::sqrt(2 * k.leap * k.gravity));
+          else
+            c.jump = true;
+          if (n == "running_jump")
+            b.velocity[0] = k.top;
+          int land = -1, rise = -1;
+          double peak = 0, flight = 0;
+          for (int i = 0; i < 4000; i++) {
+            frame(i, p.a);
+            move(b, k, c);
+            c.jump = false;
+            peak = std::max(peak, b.position[2]);
+            if (b.prone && land < 0) {
+              land = i;
+              flight = b.position[0] - 32;
+            }
+            if ((land >= 0 && !b.prone) ||
+                (!diving && b.jump == Jump::Landing)) {
+              rise = i;
+              break;
+            }
+          }
+          frame(rise + 1, p.a, {}, "", true);
+          if (n == "get_up")
+            row((rise - land) * k.dt, l.p["rise_s"], land >= 0 && rise > land);
+          else if (diving)
+            row(flight,
+                k.dive_share * std::sqrt(2 * k.leap * k.gravity) *
+                    std::sqrt(
+                        2 *
+                        (b.com_height - b.parts[size_t(Part::Torso)].radius) /
+                        k.gravity),
+                land >= 0);
+          else if (n == "landing")
+            row((rise + 1) * k.dt,
+                std::ceil(2 * std::sqrt(2 * k.leap / k.gravity) / k.dt) * k.dt,
+                rise > 0 && b.position[2] == 0);
+          else
+            row(peak, k.leap, rise > 0 && peak > 0);
+        });
   }
 }
 struct Moments {

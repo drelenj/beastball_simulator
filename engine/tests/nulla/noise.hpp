@@ -29,8 +29,8 @@ void Suite::precision() {
         }
         for (int d = 0; d < 3; ++d)
           write(Id(label) + std::to_string(d),
-                1.37 * (key == Rating::Catching ? .01 + .06 * (1 - rating)
-                                                : .02 + .10 * (1 - rating)),
+                (key == Rating::Catching ? .01 + .06 * (1 - rating)
+                                         : .02 + .10 * (1 - rating)),
                 xyz[d]);
         a.ratings.set(key, .7);
       }
@@ -45,7 +45,7 @@ void Suite::precision() {
         delay.add(double(s.start) / second);
       }
       write("force", .05 + .20 * (1 - rating), force);
-      write("delay",  (.02 + .06 * (1 - rating)), delay);
+      write("delay", (.02 + .06 * (1 - rating)), delay);
       a.ratings.set(Rating::Blocking, .7);
       for (Id law : {"yaw", "pitch", "pace", "pace90", "full_speed",
                      "spin_rate", "axis"}) {

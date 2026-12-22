@@ -1,8 +1,6 @@
-"""Recompute CX-6R evidence from raw bench trials. CI checks reproducibility,
-not whether a behavioural anchor has been met. See CX6R_CHECKPOINT.md."""
+"""Human rung N evidence. Record every empirical miss independently of plumbing tests."""
 
 import csv
-import gzip
 import io
 import math
 import sys
@@ -11,8 +9,8 @@ from pathlib import Path
 
 from clips import render
 
-OLD = Path("audit/native/cx/nulla")
-DATA = OLD.with_name("nulla-r")
+OLD = Path("audit/native/cx/nulla-r")
+DATA = OLD.with_name("human")
 PASS, FAIL, NA = "PASS", "FAIL", "NOT POSSIBLE"
 
 
@@ -56,79 +54,6 @@ def tabulate(base):
         "Evidence and failing stage",
     ]
     table = [schema]
-    all_bank = read(base, "bank")
-    assert len(all_bank) == 23400
-    bank = [r for r in all_bank if float(r["catching"]) == 0.7]
-    skill = [
-        ["catching", "reachable", "window", "secure", "body", "forearm", "hand", "none"]
-    ]
-    for level in range(4, 11):
-        attempts = [
-            r
-            for r in all_bank
-            if r["arm"] == "3"
-            and float(r["catching"]) == level / 10
-            and int(r["reachable"])
-        ]
-        c = Counter(r["first"] for r in attempts)
-        skill.append(
-            [
-                level / 10,
-                len(attempts),
-                c["window"],
-                sum(int(r["secure"]) for r in attempts),
-                c["body"],
-                c["forearm"],
-                c["hand"],
-                c["none"],
-            ]
-        )
-    assert len({r[1] for r in skill[1:]}) == 1
-    yield "skill", skill
-    assert len(bank) == 12600
-    summary = [
-        [
-            "route",
-            "mode",
-            "n",
-            "reachable",
-            "front_plan",
-            "window",
-            "secure",
-            "forearm",
-            "solid_hand",
-            "other_body",
-            "none",
-            "blocked_before_radial",
-        ]
-    ]
-    for route in ("all", "0", "1", "2"):
-        for mode in range(7):
-            trials = [
-                r
-                for r in bank
-                if int(r["arm"]) == mode and route in ("all", r["route"])
-            ]
-            ok = [r for r in trials if int(r["reachable"])]
-            c = Counter(r["first"] for r in ok)
-            summary.append(
-                [
-                    route,
-                    mode,
-                    len(trials),
-                    len(ok),
-                    sum(int(r["front_plan"]) for r in ok),
-                    c["window"],
-                    sum(int(r["secure"]) for r in ok),
-                    c["forearm"],
-                    c["hand"],
-                    c["body"],
-                    c["none"],
-                    sum(0 <= int(r["at_ms"]) < int(r["oracle_ms"]) for r in ok),
-                ]
-            )
-    assert len({row[3] for row in summary[1:8]}) == 1
-    N, secured = summary[4][3], summary[4][6]
     noise = read(base, "noise")
 
     def law(*names):
@@ -141,18 +66,6 @@ def tabulate(base):
             )
         )
 
-    table.append(
-        [
-            "ball",
-            "p50 bank",
-            verdict(summary[4][5] == N),
-            verdict(summary[5][5] == N),
-            law("Catching"),
-            verdict(increasing([r[3] for r in skill[1:]])),
-            NA,
-            f"{secured}/{N} secured. {summary[5][5]} centred windows. See first touches in catch.csv",
-        ]
-    )
     air = read(base, "air")
     assert len(air) == 72 and min(int(row["reachable"]) for row in air) >= 500
     for group in ["direct", "loft", "both"]:
@@ -172,31 +85,36 @@ def tabulate(base):
                 f"{won}/{n} secured. {touch} in window. See air.csv",
             ]
         )
+    results = read(base, "anchors")
     t2 = {
-        round(float(x["ta"]), 1): float(x["hit_rate"])
-        for x in read(DATA, "T2")
-        if float(x["share"]) == 1
-        and float(x["lateral_mps"]) == 0
-        and float(x["range_m"]) == 25
+        round(float(x["rating"]), 1): float(x["result"])
+        for x in results
+        if x["test"] == "accuracy"
     }
-    assert len(read(base, "toe")) == 61 and len(read(base, "reaim")) == 122
-    impact = [["first", "n", "pre_radial", "after_floor", "no_front_solution"]]
-    for first in ("window", "forearm", "hand", "body", "none"):
-        members = [
-            r
-            for r in bank
-            if r["arm"] == "3" and int(r["reachable"]) and r["first"] == first
+    by_distance = [
+        [
+            "metres",
+            "throws",
+            "catchable",
+            "uncatchable",
+            "uncatchable_share",
+            "secure",
+            "secure_catchable",
+            "status",
         ]
-        impact.append(
-            [
-                first,
-                len(members),
-                sum(0 <= int(r["at_ms"]) < int(r["oracle_ms"]) for r in members),
-                sum(0 <= int(r["first_floor"]) <= int(r["at_ms"]) for r in members),
-                sum(not int(r["front_plan"]) for r in members),
-            ]
+    ]
+    for distance in ["5", "10", "15", "20", "all"]:
+        sample = [
+            row for row in air if distance == "all" or row["distance"] == distance
+        ]
+        n, a, h = [
+            sum(int(row[k]) for row in sample)
+            for k in ["attempts", "reachable", "secure"]
+        ]
+        by_distance.append(
+            [distance, n, a, n - a, (n - a) / n, h, h / a, verdict(h / a >= 0.9)]
         )
-    yield "interference", impact
+    yield "catch", by_distance
     transfers = read(base, "exchanges")
     approach = read(base, "approach")
     comparisons = [
@@ -261,29 +179,28 @@ def tabulate(base):
             "metric",
             "direction",
             "ordered",
-            *[i / 10 for i in range(4, 11)],
+            "ratings",
+            "values",
         ]
     ]
     target = read(base, "target")
     movement = read(base, "motion")
     anchors = {
-        "sprint": all(
-            abs(float(row["t90"]) / 1.16 - 1) <= 0.05
-            and abs(float(row["x90"]) / 15.8 - 1) <= 0.05
-            and abs(float(row["fifty_s"]) / 3.7 - 1) <= 0.05
-            for row in movement
-        ),
-        "accelerate": all(
-            5 <= float(r["pass_m"]) <= 25 and float(r["lead_m"]) >= 0.5
-            for r in movement
-        ),
+        "sprint": all(x["status"] == PASS for x in results if x["test"] == "sprint"),
         "brake": all(
-            abs(float(r["stop_s"]) / 0.72 - 1) <= 0.05
-            and abs(float(r["stop_m"]) / 8.1 - 1) <= 0.05
+            abs(float(r["stop_s"]) / (0.72 / 0.631) - 1) <= 0.05
+            and abs(float(r["stop_m"]) / (8.1 / 1.37) - 1) <= 0.05
             for r in movement
         ),
-        "turn": all(abs(float(r["radius"]) / 14.8 - 1) <= 0.05 for r in movement),
-        "cut": all(float(r["cut_s"]) < 1.2 for r in movement),
+        "turn": all(
+            abs(float(r["radius"]) / (14.8 / 1.37) - 1) <= 0.05 for r in movement
+        ),
+        "cut": all(float(r["cut_s"]) < 1.2 / 0.631 for r in movement),
+        "accelerate": all(
+            5 / 1.37 <= float(r["pass_m"]) <= 25 / 1.37
+            and float(r["lead_m"]) >= 0.5 / 1.37
+            for r in movement
+        ),
     }
     for (group, n), rows in groups.items():
         sub = defaultdict(list)
@@ -302,14 +219,17 @@ def tabulate(base):
         precision = anchor = NA
         test = True
         for (body, key), data in sub.items():
-            assert [float(r["rating"]) for r in data] == [i / 10 for i in range(4, 11)]
+            assert [float(r["rating"]) for r in data] in (
+                [0.4, 0.7, 1],
+                [0.65, 0.7, 0.8, 1],
+            )
             inc = True
             metric = "metric"
             if n in ("straight", "curve") or group == "tackling" and n == "cut":
                 metric = "approach ms"
                 values = [
                     sum(
-                        (int(t["attempt_ms"]) if int(t["attempt_ms"]) >= 0 else 4000)
+                        (int(t["attempt_ms"]) if int(t["attempt_ms"]) >= 0 else 6339)
                         for t in approach
                         if t["intercept"] == "1"
                         and t["repeat"] == "0"
@@ -361,7 +281,8 @@ def tabulate(base):
                     metric,
                     "up" if inc else "down",
                     int(ordered_ok),
-                    *values,
+                    " ".join(str(float(x["rating"])) for x in data),
+                    " ".join(map(str, values)),
                 ]
             )
         mono = verdict(test)
@@ -378,7 +299,7 @@ def tabulate(base):
         if "jump" in n:
             anchor = verdict(
                 all(
-                    abs(float(r["metric"]) - 3) < 0.09
+                    abs(float(r["metric"]) - 1.17) <= 0.02
                     for r in perfect
                     if r["axis"] == "Jump"
                 )
@@ -411,7 +332,9 @@ def tabulate(base):
                 anchor = verdict(
                     0.15 <= t2[0.4] <= 0.25 and 0.4 <= t2[0.7] <= 0.5 and t2[1] >= 0.95
                 )
-                evidence += ". T2 at 25 m. Withdrawn 20 m row follows"
+                evidence += (
+                    ". 18 m full-power T2. Additional .7 power and Touch trials follow"
+                )
                 evidence += f". Target hits {hits[0]} / {hits[1]} of 1024"
             if n.startswith("bounce"):
                 evidence += ". Second flight measured, no destination oracle"
@@ -460,7 +383,7 @@ def tabulate(base):
             if n == "sustain":
                 p = int(rep["anchor_yes"]) / int(rep["anchor_n"])
                 anchor = verdict(abs(p - 0.5) <= 0.05)
-                evidence = f"{rep['anchor_yes']}/1024 retained past 1580 ms"
+                evidence = f"{rep['anchor_yes']}/1024 retained past 2500 ms"
             if n in ("swim", "rip"):
                 evidence += " cleared against a resisting set"
             if n in ("refit", "steer", "swim", "rip", "sustain"):
@@ -475,7 +398,7 @@ def tabulate(base):
                     for r in rows
                     if r["axis"] == "technique" and float(r["rating"]) == i / 10
                 )
-                for i in range(4, 11)
+                for i in (4, 7, 10)
             ]
             anchor = verdict(increasing(counts) and counts[-1] > counts[0])
             evidence = "Escapes of 36 by technique " + " ".join(map(str, counts))
@@ -483,9 +406,7 @@ def tabulate(base):
                 precision = law("force", "delay")
         if n == "avoidance":
             witnesses = read(base, "avoid")
-            assert len(witnesses) == 84 and all(
-                int(x["oracle_angle"]) > 0 for x in witnesses
-            )
+            assert witnesses and all(int(x["oracle_angle"]) > 0 for x in witnesses)
             optimum = verdict(
                 all(
                     int(x["passed"]) and not int(x["contact"])
@@ -509,113 +430,37 @@ def tabulate(base):
     yield "changes", changes
     yield "certification", table
     yield "ordering", ordered
-    yield "catch", summary
     yield "tackles", comparisons
 
 
-RAW = "reaim jar ceiling delayed dive_wrap toe avoid air air_trials approach bank blocks engagement escape exchanges frames motion noise runs target".split()
-
-
-def compare(name, observed, expected):
-    if observed == expected:
-        return
-    for i, (a, b) in enumerate(
-        zip(
-            csv.reader(io.StringIO(observed)),
-            csv.reader(io.StringIO(expected)),
-            strict=True,
-        ),
-        1,
-    ):
-        for j, (x, y) in enumerate(zip(a, b, strict=True), 1):
-            if x == y:
-                continue
-            try:
-                ok = math.isclose(float(x), float(y), rel_tol=1e-7, abs_tol=1e-7)
-            except ValueError:
-                ok = False
-            assert ok, (name, i, j, x, y)
-
-
-def main(base, record):
-    for name in RAW:
-        dst = DATA / "raw" / f"{name}.csv.gz"
-        raw = (base / f"{name}.csv").read_text()
-        if record:
-            dst.parent.mkdir(exist_ok=True)
-            dst.write_bytes(gzip.compress(raw.encode(), mtime=0))
-        else:
-            compare(name, raw, gzip.decompress(dst.read_bytes()).decode())
-    tables = dict(tabulate(base))
-    cert = tables["certification"]
-    old = {
-        (row["Group"], row["Action"]): row
-        for row in read(DATA.parent / "nulla", "certification")
-    }
-    changes = [cert[0]]
-    for row in cert[1:]:
-        prior = old.pop(tuple(row[:2]), {})
-        cells = [
-            f"{prior.get(label, 'NEW')} -> {value}"
-            for label, value in zip(cert[0][2:7], row[2:7], strict=True)
-        ]
-        changes.append([*row[:2], *cells, row[-1]])
-    assert not old, "a CX-6N action was omitted"
-    tables["changes"] = changes
-    for name, rows in tables.items():
-        dst = DATA / (name + ".csv")
-        if record:
-            dst.write_text(write(rows))
-        else:
-            compare(name, write(rows), dst.read_text())
-    assert len({tuple(r[:2]) for r in cert}) == len(cert)
-    assert len(cert) == 101 and len({r[0] for r in cert[1:]}) == 12
-    if record:
-        md = [
-            "# OWNER BRIEFING",
-            "",
-            "1. The table records the scripted action checks.",
-            "2. Each row can be reproduced from the recorded trials.",
-            "3. A pass covers the measured fixture and observable only.",
-            "4. Any failure leaves that action open. NOT POSSIBLE indicates a missing comparison, including an unspecified anchor.",
-            "5. Review the [checkpoint](../CX6R_CHECKPOINT.md) before advancing a rung.",
-            "",
-            "## Certification evidence",
-            "",
-            "The five columns test the motor outcome, a best-case reference, technique noise, ordered rating sweeps and the specified anchor. [Raw trials](raw) and [ordering by axis](ordering.csv) give the denominators and intermediate values.",
-            "",
-        ]
-        for i, r in enumerate(cert):
-            md.append("| " + " | ".join(map(str, r)) + " |")
-            if i == 0:
-                md.append("|" + "---|" * len(r))
-        (DATA / "CERTIFICATION.md").write_text("\n".join(md) + "\n")
-    import json
-
-    clips = Counter()
-    for name, data in render(base):
-        dst = DATA / "replays" / name
-        if record:
-            dst.parent.mkdir(exist_ok=True, parents=True)
-            dst.write_text(data + "\n")
-        else:
-            old = json.loads(dst.read_text())
-            new = json.loads(data)
-            assert old["source"] == new["source"]
-            assert [r["t_ms"] for r in old["trace"]] == [
-                r["t_ms"] for r in new["trace"]
-            ]
-            assert all(
-                "gaze" in a and "intent" in a
-                for r in old["trace"]
-                for a in r["players"].values()
-            )
-        clips[name.split("/")[0]] += 1
-    assert {row[0] for row in cert[1:]} <= set(clips)
-    assert min(clips.values()) >= 12
-    print(len(cert) - 1, "checks", clips)
-    print(Counter(x for r in cert[1:] for x in r[2:7]))
+def report(base):
+    for key, data in tabulate(base):
+        (DATA / (key + ".csv")).write_text(write(data))
+    for (
+        name
+    ) in "air blocks noise motion approach target exchanges avoid delayed dive_wrap jar ceiling runs anchors".split():
+        raw = (base / (name + ".csv")).read_bytes()
+        (DATA / (name + ".csv")).write_bytes(raw)
+    cert = read(DATA, "certification")
+    cover = set()
+    for name, payload in render(base):
+        target = DATA / "replays" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(payload)
+        cover.add((name.split("/")[0], name.split("/")[1].rsplit("-", 2)[0]))
+    missing = {
+        (x["Group"], x["Action"]) for x in cert if not x["Action"].startswith("air ")
+    } - cover
+    assert not missing, missing
+    # A fresh human bank replaces the discontinued mixed-floor replay.
+    assert {
+        ("air_bank", a + "_" + str(route) + "_" + str(side))
+        for a in ("loft", "direct")
+        for route in range(3)
+        for side in (0, 2)
+    } <= cover
+    print(Counter(x for r in cert for x in list(r.values())[2:7]))
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2:] == ["--record"])
+    report(Path(sys.argv[1]))

@@ -23,7 +23,10 @@ void Suite::impacts() {
             auto expect =
                 sign > 0 && (site == Site::Ball ||
                              (site == Site::Forearm && left == t.b.left()))
-                    ? 12. / (1 / t.a.mass + 1 / (b.mass * .022 + .4)) / .02
+                    ? 12. /
+                          (1 / t.a.mass + 1 / (b.mass * law.jar_share +
+                                               m.ball.material.mass)) /
+                          law.punch
                     : 0.;
             trace.row(b.height, int(site), t.b.left(), left, sign, force,
                       expect);
@@ -32,7 +35,7 @@ void Suite::impacts() {
     Player p{a};
     Limits k(a.ratings, l.p);
     auto start = b.parts[size_t(Part::LArm)].from[2];
-    for (int i = 0; i < 160; i++)
+    for (int i = 0; i < 250; i++)
       ct::lower(law, p, true);
     auto &low = p.a.body;
     check(std::abs(low.parts[size_t(Part::LArm)].from[2] - .45 * b.height) <
@@ -44,7 +47,7 @@ void Suite::impacts() {
       ct::locomote(law, p, k, {});
     }
     check(std::abs(norm(low.velocity) - k.top * .8) < k.top * .01, "low speed");
-    for (int i = 0; i <= 160; i++)
+    for (int i = 0; i <= 250; i++)
       ct::lower(law, p, false);
     check(std::abs(low.parts[size_t(Part::LArm)].from[2] - start) < 1e-10,
           "recover");

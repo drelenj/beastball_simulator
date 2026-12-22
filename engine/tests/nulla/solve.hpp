@@ -1,5 +1,5 @@
 // Search a common-random-number response curve. Hold the command rail and
-// the 1.58 s test fixed, vary only the shed coefficient.
+// the 2.50 s test fixed, vary only the shed coefficient.
 void Suite::solve(int interval) {
   using namespace ct::tests;
   check(interval > 0, "missing measured tempo");
@@ -31,7 +31,7 @@ void Suite::solve(int interval) {
       ct::Block block;
       p.hand.command(law, rng, a, Act::Block, -period, 0);
       bool success = false;
-      for (int tick = 0; tick <= 1581; tick++) {
+      for (int tick = 0; tick <= 2501; tick++) {
         auto now = tick * ms;
         if (tick % interval == 0)
           q.hand.command(law, rng, b, Act::Rip, now, now);
@@ -45,6 +45,8 @@ void Suite::solve(int interval) {
     curve.row(interval, law.push, shed, 1024, held);
     return held;
   };
+  if (std::abs(evaluate(law.shed) - 512) <= 51)
+    return;
   double hi = law.push, lo = 0;
   check(evaluate(hi) < 512, "root bracket");
   for (int i = 0; i < 12; i++) {

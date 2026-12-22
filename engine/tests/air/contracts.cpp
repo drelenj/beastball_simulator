@@ -16,10 +16,10 @@ int main(int argc, char **argv) try {
   a.body.position = {m.field.length - 2, y, 0};
   b.body.position = a.body.position;
   std::cerr << "set frame\n";
-  Vec pt = add(a.body.position, {.5, 0, 2});
+  Vec pt = add(a.body.position, {.38,0,a.body.parts[size_t(Part::LArm)].from[2]});
   Attempt q{Action::Catch, Hold::Two, 0, true, false, pt};
   State ball{pt, {10, 0, 0}};
-  Tick now = 200 * ms;
+  Tick now = 350 * ms;
   std::cerr << "A contact\n";
   auto left = h.contact(a, q, ball, now, mat);
   std::cerr << "B contact\n";
@@ -49,13 +49,15 @@ int main(int argc, char **argv) try {
   }
   std::cerr << "resolve\n";
   Window frame;
-  for (auto t = now; t < now + 10 * ms; t += ms) {
+  auto last=now+Tick(p["simultaneous_ms"])*ms;
+  for (auto t = now; t < last; t += ms) {
     left->at = t;
     check(!frame.sample(t, std::span(&*left, 1), mat, p, cycle),
           "reserve first contact");
   }
-  right->at = now + 10 * ms;
+  right->at = last;
   auto both = frame.sample(right->at, std::span(&*right, 1), mat, p, cycle);
+  if (!both) both=frame.sample(last+ms, {}, mat,p,cycle);
   check(both && both->first->at == now && both->rolled.size() == 2,
         "inclusive encounter");
   std::cerr << "swat\n";
@@ -83,7 +85,7 @@ int main(int argc, char **argv) try {
   q.action = Action::Leave;
   check(!h.contact(a, q, ball, now, mat), "leave");
   q.hold = Hold::One;
-  ball.p[1] += .16;
+  ball.p[1] += .117;
   q.action = Action::Catch;
   check(!h.contact(a, q, ball, now, mat), "outside one hand");
   q.action = Action::Swat;

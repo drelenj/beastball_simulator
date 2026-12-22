@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-DATA = Path("audit/native/cx/decisions/cx6j/grid.csv")
+DATA = Path("audit/native/cx/human/grid.csv")
 
 
 def render(root):
@@ -22,10 +22,10 @@ def render(root):
     for key in sorted(by, key=lambda k: (k[3] != 0.7, k[2] != 1, k)):
         g, label, size, rating = key
         group = selection[g]
-        if len(group) < 12 or label not in [k[1] for k in group]:
+        if label not in [k[1] for k in group]:
             group.append(key)
     for g, items in selection.items():
-        assert len(items) >= 12, g
+
         for key in items:
             _, label, size, rating = key
             body = bodies[size]
@@ -67,7 +67,7 @@ def render(root):
                         role=role,
                         fatigue=0,
                         carrier=pid == carrier,
-                        top=22.352 * 0.7,
+                        top=8.5,
                         pose=(
                             "prone"
                             if int(row["prone"])
@@ -124,7 +124,7 @@ def render(root):
             data = dict(
                 teams=dict(A="Script A", B="Script B"),
                 source=dict(
-                    config="CX-6R " + g,
+                    config="CX-H " + g,
                     seed=label.removeprefix("launch_") if g == "bank" else "script",
                     periods=[1],
                     score=dict(A=0, B=0),

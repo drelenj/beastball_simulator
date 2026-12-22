@@ -23,8 +23,8 @@ id,given,expected,status
 12-14,Off-ball contact outside the band; non-carrier hold,Minor,contact tested
 12-15,Delay of game,"Warning, then minor",pending
 12-16,Too many players,Minor,pending
-12-18,"Off-ball trip or tackle, contact after the whistle, contact on an immune Keeper",Major: 120 s exclusion; second major is DQ,verdict tested
-12-19,Illegal head contact (flagrant),"3-point award and the fouled team's ball at the spot (count 0, fresh Drive Clock); offender 120 s exclusion; his second is also a DQ",verdict tested
-12-20,Fourth minor by a player,60 s exclusion,pending
-12-21,Fifth minor by a player,DQ,pending
-12-22,Toss not thrown within 4 s of ready,"Toss timeout: ball to the other team at its own 40 m line or the spot, whichever is closer to its attack goal",pending
+12-17,"Off-ball trip or tackle, contact after the whistle, contact on an immune Keeper",Major: 120 s exclusion; second major is DQ,verdict tested
+12-18,Illegal head contact (flagrant),"3-point award and the fouled team's ball at the spot (count 0, fresh Drive Clock); offender 120 s exclusion; his second is also a DQ",verdict tested
+12-19,Fourth minor by a player,60 s exclusion,pending
+12-20,Fifth minor by a player,DQ,pending
+12-21,Toss not thrown within 4 s of ready,"Toss timeout: ball to the other team at its own 40 m line or the spot, whichever is closer to its attack goal",pending

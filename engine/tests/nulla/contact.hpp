@@ -56,8 +56,9 @@ void Suite::duels() {
               }
               double ideal =
                   escape
-                      ? std::min(50 * skill(a.ratings, Rating::Strength), law.g)
-                      : 40 * skill(a.ratings, Rating::Strength) *
+                      ? std::min(law.drive * skill(a.ratings, Rating::Strength),
+                                 law.g)
+                      : l.p["hold_nkg"] * skill(a.ratings, Rating::Strength) *
                             (.6 + .4 * skill(a.ratings, Rating::Tackling));
               row((escape ? load : limit) / ab.mass, ideal,
                   hold.active == (load <= limit));
@@ -103,7 +104,7 @@ void Suite::duels() {
             Palms palms;
             // Stationary start. Slew into the nominated band before the
             // contact trial. A low reach can run out of arm, which is logged.
-            for (int i = 0; i < 220; i++) {
+            for (int i = 0; i < 349; i++) {
               if (n == "hip" || n == "thigh" || n == "ankle")
                 ct::lower(law, p, true);
               hplace(p.a.body, palms, target);
@@ -119,16 +120,17 @@ void Suite::duels() {
                                       law.efficiency(a, Rating::Tackling)
                                 : law.rip * ct::grip(law, p, law.wrap, true));
               ar.step(0);
-              frame(220, p.a, ar.ball.position, ar.ball.holder, true);
-              frame(220, q.a, ar.ball.position, ar.ball.holder, true);
+              frame(349, p.a, ar.ball.position, ar.ball.holder, true);
+              frame(349, q.a, ar.ball.position, ar.ball.holder, true);
               bool lost = ar.ball.holder.empty();
               double t = .6 + .4 * skill(a.ratings, Rating::Tackling);
               double expected =
-                  (n == "punch" ? 3 * 11 / .02
-                                : .15 * 40 * ab.mass *
-                                      skill(a.ratings, Rating::Strength)) *
+                  (n == "punch"
+                       ? l.p["hand_mass"] * l.p["hand_speed"] / l.p["punch_s"]
+                       : .15 * l.p["hold_nkg"] * ab.mass *
+                             skill(a.ratings, Rating::Strength)) *
                   t /
-                  (20 * bb.mass * .7 *
+                  (l.p["secure_nkg"] * bb.mass * .7 *
                    (.5 + .5 * skill(b.ratings, Rating::BallHandling)) * .25);
               row(force / capacity, expected, lost == (force > capacity), 1, 0,
                   0, 1, lost);
@@ -142,7 +144,7 @@ void Suite::duels() {
             }
             bool acquired = false, correct = false;
             int duration = 0, first = -1;
-            for (int i = 0; i < 320 && ar.live; i++) {
+            for (int i = 0; i < 507 && ar.live; i++) {
               ar.step(i * ms);
               auto &hold = ar.pair(0, 1).hold;
               if (first < 0 && hold.active)
@@ -150,13 +152,13 @@ void Suite::duels() {
               acquired |= hold.active;
               correct |= hold.active && hold.held.site == site;
               duration += hold.active;
-              frame(220 + i, p.a, ar.ball.position, b.id);
-              frame(220 + i, q.a, ar.ball.position, b.id);
+              frame(349 + i, p.a, ar.ball.position, b.id);
+              frame(349 + i, q.a, ar.ball.position, b.id);
               for (auto &pl : ar.players)
                 pl.a.body.position =
                     add(pl.a.body.position, scale(pl.a.body.velocity, k.dt));
             }
-            auto ideal = 40 * skill(a.ratings, Rating::Strength) *
+            auto ideal = l.p["hold_nkg"] * skill(a.ratings, Rating::Strength) *
                          (.6 + .4 * skill(a.ratings, Rating::Tackling));
             double quality =
                 ct::quality(law, site, true, n == "jersey" || n == "wrist");
@@ -167,7 +169,7 @@ void Suite::duels() {
           });
   }
   CSV blocks(out / "blocks.csv",
-             "body,axis,rating,n,held_ms_mean,held_past_1580");
+             "body,axis,rating,n,held_ms_mean,held_past_2500");
   for (Id n : {"engage", "sustain", "steer", "rip", "swim", "refit"}) {
     sweep("blocking", n, {RATE(Blocking), RATE(Strength)},
           [&](Athlete a, Limits k) {
@@ -202,11 +204,11 @@ void Suite::duels() {
               p.hand.command(law, rng, p.a, Act::Block, -cadence, 0);
               int end = 0;
               bool engaged = false, cleared = false;
-              for (int i = 0; i <= 1600; ++i) {
+              for (int i = 0; i <= 2536; ++i) {
                 Tick t = i * ms;
                 if (t % cadence == 0)
                   q.hand.command(law, rng, q.a, act, t, t);
-                if (n == "refit" && i == 400) {
+                if (n == "refit" && i == 634) {
                   block.update(law, t, p, q, nullptr, act);
                   p.hand.command(law, rng, p.a, Act::Refit, t, t);
                 }
@@ -236,7 +238,7 @@ void Suite::duels() {
                 ct::Arena steer(scene, rep);
                 steer.players[0].intent = {Act::Block, false, false,  false,
                                            {0, 1, 0},  1,     -second};
-                for (int t = 0; t < 160; t++) {
+                for (int t = 0; t < 254; t++) {
                   steer.step(t * ms);
                   if (steer.players[1].a.body.velocity[1] > 0) {
                     target.velocity[1] = steer.players[1].a.body.velocity[1];
@@ -244,11 +246,11 @@ void Suite::duels() {
                   }
                 }
               }
-              held += end > 1580;
+              held += end > 2500;
               mean += end;
               ok += counter        ? cleared
                     : n == "steer" ? target.velocity[1] > 0
-                    : n == "refit" ? end > 400
+                    : n == "refit" ? end > 634
                                    : engaged;
               target.velocity = {};
             }
@@ -281,165 +283,164 @@ void Suite::duels() {
                : kind == ct::Move::Hurdle ? Rating::Hurdle
                : kind == ct::Move::Truck  ? Rating::Truck
                                           : Rating::StiffArm;
-    sweep("evasion", n, {{key, "technique"}, RATE(Strength), RATE(Balance)},
-          [&](Athlete a, Limits k) {
-            auto ability = skill(a.ratings, key);
-            int success = 0, started = 0;
-            double metric = 0, ideal = 0;
-            for (int rep = 0; rep < 12; rep++) {
-              auto b = bodies[size];
-              b.team = "B";
-              b.id = "B:01";
-              auto scene = m;
-              a.body.velocity = {k.top / 2, 0, 0};
-              a.body.pose = Pose::Exposed;
-              b.body.position = add(a.body.position, {10, 0, 0});
-              b.body.torso.angle = b.body.travel.angle = b.body.gaze.angle = pi;
-              b.body.velocity = {-k.top / 2, 0, 0};
-              scene.roster = {a, b};
-              scene.ball.holder = a.id;
-              ct::Arena ar(scene, rep);
-              auto &p = ar.players[0];
-              auto &q = ar.players[1];
-              ct::replan(p);
-              ct::replan(q);
-              q.intent = {Act::Wrap, true};
-              auto &x = p.a.body;
-              auto &y = q.a.body;
-              Limits dk(q.a.ratings, l.p);
-              auto clocks = timing(q.a.ratings, l.p);
-              int sense = int(clocks.sense / ms),
-                  lag = int((clocks.sense + clocks.reaction) / ms);
-              // Paired left/right starts. Cover one through six perception
-              // periods of lead before nominal crossing (relative speed vmax).
-              auto reach = y.standing_reach -
-                           y.parts[size_t(Part::LArm)].from[2] +
-                           y.parts[size_t(Part::RHand)].radius +
-                           x.parts[size_t(Part::Torso)].radius;
-              int trigger = std::max(0, int((10 - reach) / k.top * 1000) -
-                                            sense * (1 + rep / 2));
-              int side = rep % 2 ? 1 : -1;
-              std::vector<Vec> history, velocities, extrapolate;
-              Command intercept{pi, pi, pi};
-              auto chase = [&](int i) {
-                history.push_back(x.position);
-                velocities.push_back(horizontal(x.velocity));
-                if (i % sense == 0) {
-                  int seen = std::max(0, i - lag);
-                  extrapolate.clear();
-                  for (int j = 0; j <= 1000; ++j)
-                    extrapolate.push_back(
-                        add(history[seen],
-                            scale(velocities[seen], (i - seen + j) * k.dt)));
-                  auto dest = pursuit_path(y, dk, extrapolate, 0.).point;
-                  auto rad = bearing(horizontal(sub(dest, y.position)));
-                  intercept = {rad, rad, rad, Mode::Forward, 0};
-                }
-                return add(history[std::max(0, i - lag)],
-                           scale(velocities[std::max(0, i - lag)],
-                                 std::min(i, lag) * k.dt));
-              };
-              Palms hands, guard;
-              auto track = [&](int i) {
-                auto known = chase(i);
-                if (kind == ct::Move::Hurdle)
-                  ct::lower(law, q, true);
-                known[2] += kind == ct::Move::Hurdle
-                                ? law.low_shoulder * x.height
-                                : x.com_height;
-                hplace(y, hands, known);
-              };
-              for (int i = 0; i < trigger; i++) {
-                p.d.spent = q.d.spent = 0;
-                track(i);
-                ct::locomote(law, p, k, {0, 0, 0, Mode::Forward, 0});
-                ct::locomote(law, q, dk, intercept);
-                ar.ball.position = add(x.position, {0, 0, x.com_height});
-                ar.step(i * ms);
-                check(!has(ar, "attempt"), "defender reached before move");
-                if (!rep) {
-                  frame(i, p.a, ar.ball.position, a.id);
-                  frame(i, q.a, ar.ball.position, a.id);
-                }
+    sweep(
+        "evasion", n, {{key, "technique"}, RATE(Strength), RATE(Balance)},
+        [&](Athlete a, Limits k) {
+          auto ability = skill(a.ratings, key);
+          int success = 0, started = 0;
+          double metric = 0, ideal = 0;
+          for (int rep = 0; rep < 12; rep++) {
+            auto b = bodies[size];
+            b.team = "B";
+            b.id = "B:01";
+            auto scene = m;
+            a.body.velocity = {k.top / 2, 0, 0};
+            a.body.pose = Pose::Exposed;
+            b.body.position = add(a.body.position, {10 / 1.370, 0, 0});
+            b.body.torso.angle = b.body.travel.angle = b.body.gaze.angle = pi;
+            b.body.velocity = {-k.top / 2, 0, 0};
+            scene.roster = {a, b};
+            scene.ball.holder = a.id;
+            ct::Arena ar(scene, rep);
+            auto &p = ar.players[0];
+            auto &q = ar.players[1];
+            ct::replan(p);
+            ct::replan(q);
+            q.intent = {Act::Wrap, true};
+            auto &x = p.a.body;
+            auto &y = q.a.body;
+            Limits dk(q.a.ratings, l.p);
+            auto clocks = timing(q.a.ratings, l.p);
+            int sense = int(clocks.sense / ms),
+                lag = int((clocks.sense + clocks.reaction) / ms);
+            // Paired left/right starts. Cover one through six perception
+            // periods of lead before nominal crossing (relative speed vmax).
+            auto reach = y.standing_reach -
+                         y.parts[size_t(Part::LArm)].from[2] +
+                         y.parts[size_t(Part::RHand)].radius +
+                         x.parts[size_t(Part::Torso)].radius;
+            int trigger = std::max(0, int((10 / 1.370 - reach) / k.top * 1000) -
+                                          sense * (1 + rep / 2));
+            int side = rep % 2 ? 1 : -1;
+            std::vector<Vec> history, velocities, extrapolate;
+            Command intercept{pi, pi, pi};
+            auto chase = [&](int i) {
+              history.push_back(x.position);
+              velocities.push_back(horizontal(x.velocity));
+              if (i % sense == 0) {
+                int seen = std::max(0, i - lag);
+                extrapolate.clear();
+                for (int j = 0; j <= 1585; ++j)
+                  extrapolate.push_back(
+                      add(history[seen],
+                          scale(velocities[seen], (i - seen + j) * k.dt)));
+                auto dest = pursuit_path(y, dk, extrapolate, 0.).point;
+                auto rad = bearing(horizontal(sub(dest, y.position)));
+                intercept = {rad, rad, rad, Mode::Forward, 0};
               }
-              check(ct::begin_move(law, p, kind, side), "move");
-              started += p.d.move == kind;
-              metric = x.velocity[0];
-              ideal = k.top / 2;
-              if (n == "juke")
-                ideal *= .6 + .3 * ability;
-              if (n == "spin")
-                ideal *= .5 + .4 * ability;
-              if (n == "hurdle") {
-                metric = double(p.d.cue) / second;
-                ideal = .16 * (1 - ability);
+              return add(history[std::max(0, i - lag)],
+                         scale(velocities[std::max(0, i - lag)],
+                               std::min(i, lag) * k.dt));
+            };
+            Palms hands, guard;
+            auto track = [&](int i) {
+              auto known = chase(i);
+              if (kind == ct::Move::Hurdle)
+                ct::lower(law, q, true);
+              known[2] += kind == ct::Move::Hurdle ? law.low_shoulder * x.height
+                                                   : x.com_height;
+              hplace(y, hands, known);
+            };
+            for (int i = 0; i < trigger; i++) {
+              p.d.spent = q.d.spent = 0;
+              track(i);
+              ct::locomote(law, p, k, {0, 0, 0, Mode::Forward, 0});
+              ct::locomote(law, q, dk, intercept);
+              ar.ball.position = add(x.position, {0, 0, x.com_height});
+              ar.step(i * ms);
+              check(!has(ar, "attempt"), "defender reached before move");
+              if (!rep) {
+                frame(i, p.a, ar.ball.position, a.id);
+                frame(i, q.a, ar.ball.position, a.id);
               }
-              if (n == "stiff_arm") {
-                metric = ct::push(law, p, Act::StiffArm).applied / x.mass;
-                ideal = std::min(50 * skill(a.ratings, Rating::Strength) *
-                                     (.6 + .4 * ability),
-                                 law.g);
-              }
-              if (n == "truck") {
-                metric =
-                    ct::effective(law, p, at(ct::anatomy(x, law), Site::Upper),
-                                  {1, 0, 0}) /
-                    x.mass;
-                ideal = 1 + .3 * ability;
-              }
-              int contact = -1, hold = -1, ground = -1, lost = -1;
-              bool passed = false;
-              for (int i = trigger; i < trigger + 1200 && ar.live; i++) {
-                p.d.spent = q.d.spent = 0;
-                track(i);
-                ct::advance_move(law, p, k);
-                if (kind == ct::Move::StiffArm)
-                  hplace(x, guard, add(y.position, {0, 0, y.com_height}));
-                // Continue through the gap. Juke and spin exit on the
-                // nominated side, then rejoin the downfield heading.
-                auto exit =
-                    (kind == ct::Move::Juke || kind == ct::Move::Spin) &&
-                            x.position[0] < y.position[0]
-                        ? side * pi / 4
-                        : 0.;
-                if (x.jump != Jump::Grounded)
-                  move(x, k, {});
-                else
-                  ct::locomote(law, p, k, {exit, exit, exit});
-                ct::locomote(law, q, dk, intercept);
-                if (ar.ball.holder == a.id)
-                  ar.ball.position = add(x.position, {0, 0, x.com_height});
-                ar.step(i * ms);
-                if (contact < 0 && has(ar, "attempt"))
-                  contact = i;
-                if (hold < 0 && ar.pair(1, 0).hold.active)
-                  hold = i;
-                if (ground < 0 && p.d.grounded)
-                  ground = i;
-                if (lost < 0 && ar.ball.holder.empty())
-                  lost = i;
-                if (!rep) {
-                  frame(i, p.a, ar.ball.position, ar.ball.holder);
-                  frame(i, q.a, ar.ball.position, ar.ball.holder);
-                }
-                passed = x.position[0] > y.position[0] + x.height;
-                if (passed || lost >= 0 ||
-                    (n == "stiff_arm" && i + 1 >= trigger + 320))
-                  break;
-              }
-              bool ok = n == "stiff_arm" ? hold < 0 && ground < 0 && lost < 0
-                        : n == "truck"
-                            ? ground < 0 && !p.d.falling && lost < 0 &&
-                                  x.velocity[0] > 0
-                            : passed && hold < 0 && ground < 0 && lost < 0;
-              success += ok;
-              if (axis == "technique")
-                trials.row(n, size, r, rep, trigger, lag, contact, hold, ground,
-                           lost, passed, x.velocity[0], ok);
             }
-            moves.row(n, size, axis, r, 12, success);
-            row(metric, ideal, started, 12, 0, 0, 12, success);
-          });
+            check(ct::begin_move(law, p, kind, side), "move");
+            started += p.d.move == kind;
+            metric = x.velocity[0];
+            ideal = k.top / 2;
+            if (n == "juke")
+              ideal *= .6 + .3 * ability;
+            if (n == "spin")
+              ideal *= .5 + .4 * ability;
+            if (n == "hurdle") {
+              metric = double(p.d.cue) / second;
+              ideal = law.step_time * (1 - ability);
+            }
+            if (n == "stiff_arm") {
+              metric = ct::push(law, p, Act::StiffArm).applied / x.mass;
+              ideal = std::min(law.push * skill(a.ratings, Rating::Strength) *
+                                   (.6 + .4 * ability),
+                               law.g);
+            }
+            if (n == "truck") {
+              metric =
+                  ct::effective(law, p, at(ct::anatomy(x, law), Site::Upper),
+                                {1, 0, 0}) /
+                  x.mass;
+              ideal = 1 + .3 * ability;
+            }
+            int contact = -1, hold = -1, ground = -1, lost = -1;
+            bool passed = false;
+            for (int i = trigger; i < trigger + 1902 && ar.live; i++) {
+              p.d.spent = q.d.spent = 0;
+              track(i);
+              ct::advance_move(law, p, k);
+              if (kind == ct::Move::StiffArm)
+                hplace(x, guard, add(y.position, {0, 0, y.com_height}));
+              // Continue through the gap. Juke and spin exit on the
+              // nominated side, then rejoin the downfield heading.
+              auto exit = (kind == ct::Move::Juke || kind == ct::Move::Spin) &&
+                                  x.position[0] < y.position[0]
+                              ? side * pi / 4
+                              : 0.;
+              if (x.jump != Jump::Grounded)
+                move(x, k, {});
+              else
+                ct::locomote(law, p, k, {exit, exit, exit});
+              ct::locomote(law, q, dk, intercept);
+              if (ar.ball.holder == a.id)
+                ar.ball.position = add(x.position, {0, 0, x.com_height});
+              ar.step(i * ms);
+              if (contact < 0 && has(ar, "attempt"))
+                contact = i;
+              if (hold < 0 && ar.pair(1, 0).hold.active)
+                hold = i;
+              if (ground < 0 && p.d.grounded)
+                ground = i;
+              if (lost < 0 && ar.ball.holder.empty())
+                lost = i;
+              if (!rep) {
+                frame(i, p.a, ar.ball.position, ar.ball.holder);
+                frame(i, q.a, ar.ball.position, ar.ball.holder);
+              }
+              passed = x.position[0] > y.position[0] + x.height;
+              if (passed || lost >= 0 ||
+                  (n == "stiff_arm" && i + 1 >= trigger + 507))
+                break;
+            }
+            bool ok = n == "stiff_arm" ? hold < 0 && ground < 0 && lost < 0
+                      : n == "truck"
+                          ? ground < 0 && !p.d.falling && lost < 0 &&
+                                x.velocity[0] > 0
+                          : passed && hold < 0 && ground < 0 && lost < 0;
+            success += ok;
+            if (axis == "technique")
+              trials.row(n, size, r, rep, trigger, lag, contact, hold, ground,
+                         lost, passed, x.velocity[0], ok);
+          }
+          moves.row(n, size, axis, r, 12, success);
+          row(metric, ideal, started, 12, 0, 0, 12, success);
+        });
   }
   physics();
 }
