@@ -141,3 +141,11 @@ CX-6 builds sections 1–10 and 12 (offence, plans, gaze, handoffs, offensive si
 | D11 defence (6B) | Pursuit, contain, mark, zone, takedown choices, strips, block sheds; communication on and off | no headcount or rank rule; claims reduce duplicate pursuit; foul risk priced (head-level swings rarer when the risk is believed high) |
 | D12 air, Keeper, Archer (6B) | Contested balls with jump timing; Keeper threats from many spots; Archer targets with budgets at different times | jump timing within the contest physics; Keeper positions respond to believed threats with legality kept; Archer fires only at legal targets, values the budget's shadow price, never excludes a legal target by rule |
 | D13 cost | All decisions in D10 scenes | per-decision medians against section 15 |
+
+## v1.8 (21 Dec 2026, after CX-H2): value of open field
+Supersedes the fitted Python value table and the hand-made worths of Chase, Contain, Help, Mark and Zone against the carrier.
+- **Breakaway chance.** Along the line from the runner to the nearest point of the goal mouth, at 8 points: the runner's arrival time against how far each perceived opponent can travel by then. An opponent's chance of meeting him at a point uses his reach, his track uncertainty and 5% of the range. The chance to break through is the product over opponents of (1 - 0.8 x best meeting chance), times the chance the clock allows it.
+- **Value of a carry** = chance x 7 + (1 - chance) x table value. Both teams use the same function; the defender's value is its negative, evaluated with himself where the option would put him.
+- **Cut-off point:** a defender contains at the earliest point on that line he can reach first, not beside the carrier.
+- **Table:** first-principles start values, rising all the way to the goal, replaced later by values learned from this engine's own matches. No value may fall as the ball gets closer to the goal at equal lateral offset.
+- **Judgement noise:** 0.2 x (1 - rating) points (was 0.5), a default until full matches calibrate it.

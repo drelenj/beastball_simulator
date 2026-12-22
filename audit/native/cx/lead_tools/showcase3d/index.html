@@ -96,23 +96,26 @@ add('A',5,55,30.5,[[1.5,56,31.5],[4,63,32],[7,76,34],[10,82,40]],{h:1.89});
 add('A',6,55,40.5,[[1.5,56.2,40],[4,65,43],[7,79,44],[10,85,45]],{h:1.85});
 add('A',21,3,35,[[3,8,35],[8,15,35]],{h:1.95,keeper:1});
 const by=(tm,no)=>P.find(p=>p.team===tm&&p.no===no);
-const near=(tm,no,dx,dy,cap=9)=>(t)=>{const q=by(tm,no);return{x:q.x+q.vx*.25+dx,y:q.y+q.vy*.25+dy,cap}};
-const rush=(t)=>{const q=by('A',7);return t<3?{x:q.x,y:q.y,cap:7}:{x:76,y:31+(q.id%4)*3,cap:5}};
-add('B',50,67.2,35,rush,{h:1.92,rush:1});add('B',51,67.2,31,rush,{h:1.94,rush:1});add('B',52,67.2,39,rush,{h:1.93,rush:1});add('B',53,67.2,27,rush,{h:1.9,rush:1});
-add('B',24,69.6,57,t=>t<3.9?near('A',11,1.5,-1.1,8.9)(t):t<4.5?{x:84,y:46.0,cap:7}:{x:83.6,y:45.6,cap:1},{h:1.84});
-add('B',25,69.5,13,near('A',10,1.6,1.4,8.9),{h:1.84});
-add('B',26,70,46.5,t=>t<2.4?{x:71,y:45,cap:6}:t<5.2?{x:74+(t-2.4)*3.4,y:44.6,cap:7}:near('A',9,-2.2,2.6,6)(t),{h:1.88});
-add('B',27,70,23,near('A',8,1.6,1.6,8.6),{h:1.87});
-add('B',28,80,31,t=>t<4.5?{x:83,y:34,cap:4}:near('A',9,-1.6,-2.6,5.2)(t),{h:1.9});
-add('B',29,81,43,t=>t<4.3?{x:86.4,y:45.4,cap:3.5}:t<OFF+.1?near('A',11,.3,-.15,8.2)(t):near('A',11,.25,0,3)(t),{h:1.91});
-add('B',30,87,35,t=>t<5.2?{x:91,y:34.4,cap:3}:{x:92.4,y:35.6,cap:3.2},{h:1.89});
-add('B',41,97.6,35,[[4,97.4,35.7],[6.3,97.2,35.6],[9,97.2,36.6]],{h:1.96,keeper:1});
+const near=(tm,no,dx,dy,cap=9)=>(t)=>{const q=by(tm,no);return{x:q.x+q.vx*.08+dx,y:q.y+q.vy*.08+dy,cap,fx:q.vx,fy:q.vy}};
+// Goal side: stand between your man and the goal, matching his speed.
+const guard=(no,gap,side=0,cap=9.2)=>t=>{const q=by('A',no),x=q.x+q.vx*.08,y=q.y+q.vy*.08,d=Math.hypot(100-x,35-y)||1,u=(100-x)/d,w=(35-y)/d;return{x:x+u*gap-w*side,y:y+w*gap+u*side,cap,fx:q.vx,fy:q.vy}};
+const spot=(t,T,x,y)=>p=>({x,y,cap:Math.min(9.3,Math.hypot(x-p.x,y-p.y)/Math.max(T-t,.12))});
+const rush=n=>t=>{const q=by('A',7);if(t<THROW+.15)return{x:q.x+(n===52?.95:0),y:q.y+(n===52?.75:0),cap:n===52?8.6:7};return t<SHOT?{x:Math.min(ball2.x-3.5,83),y:ball2.y+(n-51.5)*2.2-2,cap:8.6}:{x:84,y:33+(n-50)*3,cap:3}};
+for(const[n,y,h]of[[50,35,1.92],[51,31,1.94],[52,39,1.93],[53,27,1.9]])add('B',n,67.2,y,rush(n),{h,rush:1,free:n===52?1.0:3});
+add('B',24,68.6,54.6,t=>t<2.2?spot(t,2.2,74.0,55.9):t<3.5?spot(t,3.5,79.7,52.0):t<3.95?guard(11,.95,.2,9.4)(t):t<4.3?{x:82.6,y:47,cap:7}:t<OFF+.2?near('A',11,-.55,.45,9.2)(t):{x:85.4,y:47.4,cap:3},{h:1.84,top:9.4});
+add('B',25,69.5,13.6,guard(10,1.3),{h:1.84,top:9.4});
+add('B',26,70,43.5,t=>t<2.5?{x:72.5,y:44.5,cap:6}:t<4.9?guard(9,1.6,1.2,8.4)(t):t<SHOT+.2?near('A',9,-1.0,.75,8.8)(t):{x:88,y:41,cap:3},{h:1.88});
+add('B',27,70,23.6,guard(8,1.3),{h:1.87});
+add('B',28,79,35,t=>t<3.4?spot(t,3.4,81.2,38.2):t<5.5?spot(t,5.5,86.3,39.7):t<SHOT-.3?guard(9,1.35,t>5.9?-.8:-.3,8.8)(t):guard(9,1.15,-.85,5)(t),{h:1.9});
+add('B',29,81,46,t=>t<4.85?spot(t,4.85,85.7,47.3):t<OFF+.12?near('A',11,.42,-.1,8.6)(t):near('A',11,.25,0,3)(t),{h:1.91});
+add('B',30,88,34,t=>t<4.9?{x:91.5,y:36.4,cap:4}:t<SHOT-.25?guard(9,3.1,-.95,6.5)(t):{x:93,y:36.2,cap:2},{h:1.89});
+add('B',41,97.6,35,[[3.6,98,36.2],[5.6,97.2,36.1],[6.5,96.4,35.85],[9,96.4,36.6]],{h:1.96,keeper:1});
 const E=(tm,no,...e)=>by(tm,no).ev.push(...e);
 E('A',1,['snap',-.25,.3]);E('A',7,['catch',.12,.75],['throw',THROW],['arms',7.4,10.4]);
 E('A',11,['catch',3.0,3.95],['juke',4.0,4.7],['pop',OFF],['fall',5.42,1.45,8.6]);
 E('A',9,['catch',5.3,5.95],['shot',SHOT],['arms',7.5,10.4]);
 E('B',29,['wrap',5.1,8.4],['fall',5.42,1.3,8.8]);
-E('B',24,['fall',4.35,1.3,6.6]);E('B',30,['jumpblock',SHOT-.12]);
+E('B',24,['reach',3.2,3.9],['bite',4.05,4.5],['wrap',5.15,6.2]);E('B',28,['jumpblock',SHOT-.02]);E('B',30,['jumpblock',SHOT+.06]);E('B',26,['reach',5.3,5.9],['reach',6.35,7]);E('B',52,['reach',1.95,2.75]);
 E('B',41,['ready',-2,SHOT+.05],['dive',SHOT+.12]);
 for(const n of[8,10,5,6])E('A',n,['arms',7.5+n%3*.15,10.4]);
 E('A',21,['ready',-2,3]);
@@ -121,8 +124,8 @@ let ball2={x:57,y:35};
 for(const p of P)Object.assign(p,{x:p.x0,y:p.y0,vx:0,vy:0,ph:p.id*1.7,rec:new Float32Array(N*6)});
 const goal=(p,t)=>{
   if(t<SNAP)return null;
-  if(p.block!==undefined){const d=P.filter(q=>q.rush)[p.block],q=by('A',7);const l=Math.hypot(q.x-d.x,q.y-d.y)||1;return t<7?{x:d.x+(q.x-d.x)/l*.85,y:d.y+(q.y-d.y)/l*.85,cap:4.2}:{x:78,y:30+p.block*4,cap:4}}
-  if(typeof p.way==='function')return p.way(t);
+  if(p.block!==undefined){const d=P.filter(q=>q.rush)[p.block],q=by('A',7);const l=Math.hypot(q.x-d.x,q.y-d.y)||1;return t<2.6?{x:d.x+(q.x-d.x)/l*.85,y:d.y+(q.y-d.y)/l*.85,cap:4.2}:{x:78,y:30+p.block*4,cap:4}}
+  if(typeof p.way==='function'){const g=p.way(t);return typeof g==='function'?g(p):g}
   const w=p.way.find(w=>w[0]>t);if(!w)return null;
   const d=Math.hypot(w[1]-p.x,w[2]-p.y);return{x:w[1],y:w[2],cap:Math.min(p.top,d/Math.max(w[0]-t,.12))}};
 const down=(p,t)=>p.ev.some(e=>e[0]==='fall'&&t>e[1]+.12&&t<(e[3]||99));
@@ -131,8 +134,8 @@ for(let k=0;k<N;k++){
   for(const p of P){
     const g=goal(p,t);let dx=0,dy=0;
     if(g&&!down(p,t)){const d=Math.hypot(g.x-p.x,g.y-p.y);let c=Math.min(g.cap,p.top||9,d*3.2);
-      if(p.rush&&P.some(q=>q.block!==undefined&&Math.hypot(q.x-p.x,q.y-p.y)<1.05)&&t<3.2)c=Math.min(c,.9);if(p.rush&&t>3)c=Math.min(c,4.5);
-      if(d>.02){dx=(g.x-p.x)/d*c;dy=(g.y-p.y)/d*c}}
+      if(p.rush&&P.some(q=>q.block!==undefined&&Math.hypot(q.x-p.x,q.y-p.y)<1.05)&&t<p.free)c=Math.min(c,.9);
+      if(g.fx!==undefined){dx=g.fx+(g.x-p.x)*3.4;dy=g.fy+(g.y-p.y)*3.4;const m=Math.hypot(dx,dy),k=Math.min(g.cap,p.top);if(m>k){dx*=k/m;dy*=k/m}}else if(d>.02){dx=(g.x-p.x)/d*c;dy=(g.y-p.y)/d*c}}
     let ax=dx-p.vx,ay=dy-p.vy;const n=Math.hypot(ax,ay),v=Math.hypot(p.vx,p.vy);
     const lim=(down(p,t)?7.5:(dx*p.vx+dy*p.vy>v*v?11.4*(1-v/(p.top+1.2)):8.6))*DT;
     const air=p.ev.some(e=>e[0]==='shot'&&t>e[1]-.3&&t<e[1]+.42);
@@ -188,6 +191,7 @@ function pose(p,t){
   const set=1-sm(t,.3,.7);
   if(set>0&&!p.keeper){if(p.block!==undefined||p.rush)crouch(set*(1),1.05),mix({Lx:-.75,Rx:-.75,Le:-.35,Re:-.35},set);else if(p.no!==7)crouch(set*.6),mix({Lx:-.1,Rx:-.1,Le:-.8,Re:-.8},set*.7);else crouch(set*.35),mix({Lx:-.9,Rx:-.9,Le:-.9,Re:-.9},set)}
   if(p.block!==undefined||p.rush){const k=win(t,.8,1.15,3.2,3.8);mix({Lx:-1.35,Rx:-1.35,Le:-.45+.15*Math.sin(t*9+p.id),Re:-.45-.15*Math.sin(t*9+p.id),Lz:.12,Rz:.12,sp:.42,Lh:-.65+.3*Math.sin(t*7+p.id),Rh:-.65-.3*Math.sin(t*7+p.id),Lk:.9,Rk:.9,up:-.12},k)}
+  if(p.team==='B'&&!p.rush&&!p.keeper){const k=sm(t,.3,.8)*(1-sm(v,3.5,6.5))*(1-sm(t,7.3,8));mix({Lh:-.6,Rh:-.6,Lk:.95,Rk:.95,sp:.38,hx:-.35,up:-.1,Lx:-.55,Rx:-.55,Lz:.75,Rz:.75,Le:-.5,Re:-.5},k*.8)}
   // carrying: ball tucked in the right arm
   const has=p.team==='A'&&(p.no===11&&t>CATCH+.1&&t<OFF-.25||p.no===9&&t>TAKE+.1&&t<SHOT-.45);
   let carry=0;if(p.team==='A'&&p.no===11)carry=win(t,CATCH+.08,CATCH+.35,OFF-.4,OFF-.12);if(p.team==='A'&&p.no===9)carry=win(t,TAKE+.05,TAKE+.25,SHOT-.6,SHOT-.35);
@@ -203,6 +207,8 @@ function pose(p,t){
       const u=(t-(a-.3))/.72;if(u>0&&u<1)q.up+=4*.62*u*(1-u);
       mix({Lh:.25,Rh:-.95,Lk:.45,Rk:1.45},k);mix({Rx:-1.7,Rz:1.2,Re:-1.6,Lx:-1.7,Lz:.15,Le:-.4,tw:-.95,sp:-.12},w);mix({Rx:-2.45,Rz:.2,Re:-.12,Lx:.3,Le:-1.3,tw:.6,sp:.42,Rh:-.1,Lh:.1},r)}
     if(n==='jumpblock'){const u=(t-(a-.14))/.62;if(u>0&&u<1)q.up+=4*.42*u*(1-u);mix({Lx:-2.85,Rx:-2.85,Le:-.12,Re:-.12,Lz:.12,Rz:.12},win(t,a-.3,a-.02,a+.35,a+.7))}
+    if(n==='reach'){const k=win(t,a,a+.25,b-.2,b);mix({Lx:-2.5,Rx:-1.5,Le:-.12,Re:-.3,Lz:.2,Rz:.35,hx:-.2},k)}
+    if(n==='bite'){const k=win(t,a,a+.16,b-.15,b);q.rol-=.34*k;q.up-=.1*k;mix({Lz:1,Rz:.8,Lx:-.4,Rx:-.4},k)}
     if(n==='wrap')mix({Lx:-1.45,Rx:-1.45,Le:-.75,Re:-.75,Lz:-.3,Rz:-.3,sp:.35},win(t,a,a+.2,b-.4,b));
     if(n==='fall'){const k=win(t,a,a+.42,c-.9,c);q.pit=lerp(q.pit,b,k);q.up=lerp(q.up,-.72,k);mix({Lh:-.25,Rh:-.6,Lk:.5,Rk:.9,hx:-.5},k);if(p.no!==29)mix({Lx:-1.9,Rx:-1.2,Le:-.7,Re:-.9},k*.8)}
     if(n==='ready'){const k=win(t,a,a+.3,b-.1,b);crouch(k,.62);mix({Lx:-.5,Rx:-.5,Lz:.95,Rz:.95,Le:-.7,Re:-.7},k)}
@@ -311,12 +317,12 @@ const trail=new T.Mesh(tg,new T.MeshBasicMaterial({color:'#ffe98a',transparent:t
 // ---------- Story
 const story=[[T0,'Scrimmage','Second play of the drive, 38 m out. Red needs four players set on the line. The pale strip is the 5 m neutral zone nobody may enter.'],
 [0,'The snap','The ball goes straight back 5 m to number 7. Nobody crosses until it gets there.'],
-[.9,'The pocket','Four Red blockers hold four White rushers. They can push but not grab. Number 11 cuts inside his marker.'],
-[THROW,'The pass',`One-handed throw, ${passDist.toFixed(0)} m through the air, leaving the hand at ${mph(f2.speed)} mph. Forward passes are unlimited.`],
-[CATCH,'Catch and juke','Number 11 takes it on the run, then steps outside. His marker bites and goes down.'],
-[4.85,'The offload','White wraps him up, but the ball is already gone to number 9. No tackle counts unless the ball carrier is grounded.'],
-[TAKE,'Into the Keeper Zone','Inside the yellow arc, attackers get 5 seconds. Number 9 has the Keeper and one defender to beat.'],
-[SHOT-.42,'The shot',`Jump throw from ${shotDist.toFixed(1)} m at ${mph(f4.speed)} mph. The Keeper has ${(GOAL-SHOT).toFixed(2)} seconds.`],
+[.9,'The pocket','Four Red blockers hold four White rushers. They can push but not grab. One gets loose and closes on number 7. Every receiver has a marker between him and the goal.'],
+[THROW,'The pass',`One-handed throw, ${passDist.toFixed(0)} m through the air, leaving the hand at ${mph(f2.speed)} mph. The rusher is a step from him as it leaves.`],
+[CATCH,'Catch and juke','Number 11 catches it over his marker’s hand, then sells a move inside. The marker recovers in two steps and help is already coming.'],
+[4.85,'The offload','Two defenders bring him down, and that is what frees a pass to number 9. With the ball gone before he lands, the tackle does not count.'],
+[TAKE,'Into the Keeper Zone','Inside the yellow arc, attackers get 5 seconds. Number 9 still has two defenders in front, one behind and the Keeper stepping out.'],
+[SHOT-.42,'The shot',`Jump throw from ${shotDist.toFixed(1)} m at ${mph(f4.speed)} mph. Two blockers jump with him, so he throws around them. The Keeper has ${(GOAL-SHOT).toFixed(2)} seconds.`],
 [GOAL,'Goal',`${pts} points: thrown goals from 10 to 20 m are worth 3. Closer is 2, farther is 4, and carrying it in is 7.`]];
 // ---------- Cameras
 let mode='director',t=T0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,last=0;
@@ -378,7 +384,8 @@ cv.onpointerup=cv.onpointercancel=e=>{ptr.delete(e.pointerId);pinch=0};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode!=='free')pickCam('free');dist=cl(dist*Math.exp(e.deltaY*.001),3,70)},{passive:false});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;if(e.key===' '){e.preventDefault();$('play').click()}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){t=cl(t+(e.key==='ArrowLeft'?-.1:.1),T0,T1);dirty=true}});
 setPlay(playing);booted=true;render(.016);$('load').remove();
-window.__show={set(x,m){t=x;playing=false;if(m)pickCam(m);cut=true;render(.016)},info:()=>({pass:f2.speed,passDist,off:f3.speed,shot:f4.speed,shotDist,flight:GOAL-SHOT,GOAL,pts,max:Math.max(...P.map(p=>{let m=0;for(let k=0;k<N;k++)m=Math.max(m,Math.hypot(p.rec[k*6+2],p.rec[k*6+3]));return m})),pos:[5,6,9,29].map(i=>0),at:(tm,no,q)=>at(by(tm,no),q).slice(0,2),calls:R.info.render.calls})};
+window.__show={set(x,m){t=x;playing=false;if(m)pickCam(m);cut=true;render(.016)},info:()=>({pass:f2.speed,passDist,off:f3.speed,shot:f4.speed,shotDist,flight:GOAL-SHOT,GOAL,pts,max:Math.max(...P.map(p=>{let m=0;for(let k=0;k<N;k++)m=Math.max(m,Math.hypot(p.rec[k*6+2],p.rec[k*6+3]));return m})),pos:[5,6,9,29].map(i=>0),at:(tm,no,q)=>at(by(tm,no),q).slice(0,2),calls:R.info.render.calls,gap:(a,b,q)=>{const x=at(a,q),y=at(b,q);return Math.hypot(x[0]-y[0],x[1]-y[1])},P,
+ clear:()=>{let o=[];for(const f of[f2,f3,f4]){let m=[9];for(let q=f.t0+.04;q<f.t1-.03;q+=.02){const b=inLeg(f,q);for(const p of P)if(p.team==='B'){pose(p,q);for(const L of['L','R'])for(const j of['grip','el','sh']){const d=V().setFromMatrixPosition(p.j[L][j].matrixWorld).distanceTo(b);if(d<m[0])m=[+d.toFixed(2),p.no,j,+q.toFixed(2)]}const d=V().setFromMatrixPosition(p.hd.matrixWorld).distanceTo(b);if(d<m[0])m=[+d.toFixed(2),p.no,'head',+q.toFixed(2)]}}o.push(m)}return o}})};
 requestAnimationFrame(tick);
 },30);
 }

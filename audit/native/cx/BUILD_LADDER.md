@@ -6,6 +6,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H (21 Dec):** rung N rerun at human scale: 327 PASS, 16 FAIL. Catching fell to 81.2% of catchable passes; the lead traced it to limb thickness and hand windows (standard v1.1), prototype 94.9%. Withdrawn: the acceleration crossover-lead anchor (it was derived from the old proportional rating maps). Orderings that differ by 1 ms or less count as equal.
 
+**CX-H2 (21 Dec):** rung N 333 PASS, 9 FAIL; catching passes at every distance. Rung D fails: PL1 20/66 completed, TL1 8/43. Cause of the 1v1 failure is the value layer (3c v1.8), then the tackle approach. New rule: every ladder report states how each play ended (goal, tackle, out, stall, loose), not only the success rate.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
