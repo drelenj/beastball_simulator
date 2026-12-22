@@ -272,7 +272,7 @@ void Search::defence() {
           o.drive = act == Act::Drive;
           o.drag = location == 2;
           o.height = size * (ankle             ? law.knee * l.c.hip
-                             : act == Act::Hit ? l.c.shoulder - l.c.limb_radius
+                             : act == Act::Hit ? l.c.shoulder - l.c.head_ratio
                                                : (l.c.shoulder + l.c.hip) / 2);
           double high =
               meet * probability(o.height - size * l.c.shoulder, high_sd);

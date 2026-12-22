@@ -19,7 +19,7 @@ void Suite::duels() {
             b.team = "B";
             b.id = "B:01";
             auto &ab = a.body, &bb = b.body;
-            bb.position[0] += ab.height * .32;
+            bb.position[0] += ab.height * (n == "ankle" ? .21 : .32);
             if (strip && axis == "BallHandling") {
               b.ratings.set(Rating::BallHandling, r);
               a.ratings.set(Rating::BallHandling, .7);
@@ -80,7 +80,7 @@ void Suite::duels() {
                                          bb.height * .65}));
             }
             auto target = centre(at(ct::anatomy(bb, law), site));
-            target[0] -= ab.height * .05;
+            if (n != "ankle") target[0] -= ab.height * .05;
             if (strip) {
               target[1] += ab.height * .10;
               bb.pose = Pose::Extended;

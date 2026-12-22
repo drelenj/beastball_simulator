@@ -41,7 +41,9 @@ void build_body(Body &b, const Rules &p) {
     throw std::invalid_argument("invalid span/reach");
   b.centre_of_mass = {};
   auto segment = [&](Part part, Vec start, Vec end, double mass) {
-    b.parts[size_t(part)] = {start, end, {}, h * p["limb_radius"], mass * m};
+    double span = std::hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]);
+    double radius = std::sqrt(mass * m / (p["body_density"] * std::numbers::pi * span));
+    b.parts[size_t(part)] = {start, end, {}, radius, mass * m};
     for (int i = 0; i < 3; i++)
       b.centre_of_mass[i] += mass * (start[i] + end[i]) / 2;
   };

@@ -7,7 +7,7 @@ namespace cx::decision {
 // prior. No exact torso or joint locations of the opponent are available.
 double Search::dive_time(const TrackView &op) const {
   auto fall = op.build[0] *
-              std::max(0., a.body.com_height / a.body.height - l.c.limb_radius);
+              std::max(0., a.body.com_height / a.body.height - l.c.trunk_ratio);
   return std::sqrt(2 * fall / l.flight.gravity);
 }
 // For each defender project once into the frame of the catch zone.
@@ -436,7 +436,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         auto ball = l.flight.free(start, time);
         auto body = add(centre, scale(op.run.velocity, time));
         double radius =
-            op.build[0] * l.c.limb_radius + l.flight.material.diameter / 2;
+            op.build[0] * l.c.trunk_ratio + l.flight.material.diameter / 2;
         double sd =
             quadrature(quadrature(op.variance, op.run.uncertainty * age),
                        quadrature(grow * age * age / 2,

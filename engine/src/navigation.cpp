@@ -77,7 +77,7 @@ double silhouette(const League &l, double lateral, double z, double height,
 void Search::price_paths() {
   auto &b = a.body;
   auto &law = l.law;
-  double h = p["avoid_s"], breadth = p["shoulder_width"] / 2 + l.c.limb_radius;
+  double h = p["avoid_s"], breadth = p["shoulder_width"] / 2 + l.c.trunk_ratio;
   double omega = std::sqrt(law.g / b.com_height);
   double reach =
       norm(sub(b.parts[size_t(Part::LLeg)].to,
@@ -202,7 +202,7 @@ void Search::price_paths() {
     if (norm(dx) > span && probability(norm(dx) - span, forecast.sd) == 1)
       continue;
     auto velocity = scale(horizontal(sub(forecast.pos, d.run.pos)), 1 / h);
-    double neck_band = (b.height + d.build[0]) * l.c.limb_radius + extension;
+    double neck_band = (b.height + d.build[0]) * l.c.head_ratio + extension;
     double loss_scale =
         (1 + law.restitution) * d.build[2] / (d.build[2] + b.mass);
     for (auto &[ptr, planned] : moving) {
@@ -238,7 +238,7 @@ void Search::price_paths() {
                                  probability(sep - neck_band, sd));
           if (!d.low)
             high *= probability(b.height - l.c.shoulder * d.build[0],
-                                sd + b.height * l.c.limb_radius);
+                                sd + b.parts[size_t(Part::Head)].radius);
           double foul = high * (l.c.flagrant_award + l.baseline +
                                 l.baseline * l.c.major_s /
                                     (l.c.drive_s * l.c.surface_players));
@@ -343,7 +343,7 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
        width = std::max(l.p["shoulder_width"] / 2,
                         std::sqrt(square(l.p["foot_length"]) +
                                   square(l.p["hip_width"] / 2))) +
-               l.c.limb_radius;
+               l.c.trunk_ratio;
   auto k = Limits(v.self.ratings, l.p);
   Vec u = horizontal(b.velocity);
   double speed = norm(u);

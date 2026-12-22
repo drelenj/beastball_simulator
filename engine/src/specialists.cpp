@@ -560,7 +560,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       auto head = m.position[2] + height * l.c.shoulder;
       double uncertainty = std::sqrt(m.variance[0] + m.variance[1]);
       double width =
-          std::abs(arm[1]) + (height + body.height) * l.c.limb_radius;
+          std::abs(arm[1]) + (height + body.height) * l.c.arm_ratio;
       if (norm(delta) > length + 2 * width + norm(relative) * horizon)
         continue;
       auto closing = sub(path, scale(relative, horizon));
@@ -592,7 +592,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
           dot(path, path) ? fraction(dot(path, offset) / dot(path, path)) : 0.;
       auto inside = norm(sub(offset, scale(path, t)));
       if (inside <= (body.height + l.c.avg_height) *
-                        (l.c.limb_radius + l.p["shoulder_width"] / 2))
+                        (l.c.trunk_ratio + l.p["shoulder_width"] / 2))
         strike_clear = false;
     }
   }
@@ -625,7 +625,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       // and the far end of an outstretched body. Radar has no pose.
       double lag = secs(std::max<Tick>(0, v.clocks.now - m.updated));
       double radius = (height + body.height) *
-                      (l.p["shoulder_width"] / 2 + l.c.limb_radius);
+                      (l.p["shoulder_width"] / 2 + l.c.trunk_ratio);
       double var = 0;
       for (int i = 0; i < 2; ++i)
         var +=

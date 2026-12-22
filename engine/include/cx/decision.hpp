@@ -198,7 +198,12 @@ struct Parameters {
   double flagrant_award;
   double hip;
   double horizon_steps;
-  double limb_radius;
+  // Fraction of stature for tracks without measured joint geometry.
+  static double prior_radius(const Rules &p,const char *key,double span){
+    auto h=p["avg_height"];
+    return std::sqrt(p["avg_mass"]*p[key]/(p["body_density"]*std::numbers::pi*h*span))/h;
+  }
+  double trunk_ratio, head_ratio, arm_ratio;
   double line_min;
   double major_s;
   double mass_error;
@@ -271,7 +276,7 @@ struct Parameters {
         exposed_s(p["exposed_s"]), extend_s(p["extend_s"]),
         fan_count(p["fan_count"]), flagrant_award(r["flagrant_award"]),
         hip(p["hip"]), horizon_steps(p["horizon_steps"]),
-        limb_radius(p["limb_radius"]), line_min(r["line_min"]),
+        trunk_ratio(prior_radius(p,"trunk",p["shoulder"]-p["hip"])), head_ratio(prior_radius(p,"head",1-p["shoulder"])), arm_ratio(prior_radius(p,"arm",(p["avg_reach"]/p["avg_height"]-p["shoulder"])*(1-p["hand_fraction"]))), line_min(r["line_min"]),
         major_s(r["major_s"]), mass_error(p["mass_error"]),
         mean_throw_max(p["mean_throw_max"]), middle_band(r["middle_band"]),
         middle_points(r["middle_points"]), over_s(p["over_s"]),
