@@ -102,6 +102,34 @@ void human_menus(Match &m,const League &l){
     check(!trap({10,0,0}),"receding ball trapped across air");
     check(!trap({0,10,0}),"tangential ball trapped across air");
   }
+  // A coverage detour breaks the cut history, even on returning to
+  // the same opponent. A block's placement error belongs to that block.
+  {
+    Scene s(m,l);
+    s.track("B:01",{41,m.field.width/2,0},{-4,0,0});
+    contact::Player player{s.a};
+    Cycle rng(2);
+    Motor motor;
+    Menu plan;
+    auto choose=[&](Family family, Id id) {
+      plan.choice.family=family;
+      plan.choice.partner=id;
+      plan.actions={plan.choice};
+      motor.accept(plan,player,s.ref.now,l,rng);
+      motor.track(s.read(),l,s.ref.now);
+    };
+    choose(Family::Chase,"B:01");
+    auto &track=s.mem.tracks["B:01"];
+    s.ref.now+=100*ms;
+    track.captured=track.updated=s.ref.now;
+    track.velocity[1]=2;
+    motor.track(s.read(),l,s.ref.now);
+    check(motor.turn[1]>0,"no cut measured");
+    choose(Family::Block,"B:02");
+    choose(Family::Chase,"B:01");
+    check(motor.turn==Vec{},"cut survived coverage detour");
+    check(motor.strike==Vec{},"block placement leaked into pursuit");
+  }
   // Last defender at the halfway line, last defender near goal, then cover.
   if(auto dest=std::getenv("CX_FINISH_VALUES")) {
     CSV values(dest,"scene,act,variant,delay,EP,break,tackle,strip");

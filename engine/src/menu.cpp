@@ -1545,7 +1545,18 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   bool continuing =
       action.contest != Action::Leave && m.choice.contest != Action::Leave;
   attention = m.gaze;
-  last_body = -1;
+  const auto family = m.choice.family;
+  const bool tracking = family == Family::Chase || family == Family::Contain ||
+                        family == Family::Commit || family == Family::Finish;
+  if (!tracking || reading != m.choice.partner) {
+    reading.clear();
+    last_body = -1;
+    turn = last_velocity = {};
+    tackle_step.reset();
+  }
+  // Hand placement noise is drawn for this stroke, never inherited from
+  // a different job (for example a block before a pursuit).
+  strike = {};
   auto &athlete = player.a;
   if (!continuing)
     incoming_path = palm_normal = {};
