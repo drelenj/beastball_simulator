@@ -1,117 +1,38 @@
-"""Explicit Native K10 adapter. Never copy an OVR, alias a missing ability or insert a neutral placeholder."""
-
+"""Read the measured SI roster without alias ratings or imputed skills."""
+from pathlib import Path
+from openpyxl import load_workbook
 from _cx import Rating
 
-NAMES = {
-    "LiveBallPursuit": "live_ball_pursuit",
-    "InAirPursuit": "in_air_ball_pursuit",
-}
+BOOK = Path(__file__).resolve().parents[2] / "audit/rosters/human-men-0.1.xlsx"
 
 
-def key(name):
-    return NAMES.get(
-        name,
-        "".join(
-            ("_" if i and c.isupper() else "") + c.lower() for i, c in enumerate(name)
-        ),
-    )
-
-
-def import_k10(match, teams):
-    expected = []
-    for team, roster in teams.items():
-        for person in roster.athletes:
-            values = dict(person.values)
-            origin = dict(person.sources)
-            ratings = {}
-            for name, code in Rating.__members__.items():
-                field = key(name)
-                if field not in values or field in person.defaults:
-                    continue
-                source = origin.get(field, "")
-                if "fallback" in source or source == "neutral":
-                    continue
-                if "ovr" in source.lower():
-                    raise ValueError(source)
-                ratings[code] = values[field]
-            for required in (
-                Rating.Speed,
-                Rating.Agility,
-                Rating.Acceleration,
-                Rating.ThrowPower,
-                Rating.ThrowAccuracy,
-                Rating.Catching,
-                Rating.Vision,
-            ):
-                if required not in ratings:
-                    raise ValueError((person.source_id, required))
-            match.add(
-                team + ":" + person.source_id,
-                team,
-                person.role,
-                ratings,
-                values["height_m"],
-                values["reach_m"],
-                values["standing_reach_m"],
-                values["mass_kg"],
-            )
-            expected.append(ratings)
-    match.index()
-    return expected
-
-
-def import_v05(match, book):
-    return _workbook(match, book)
-
-
-def import_v06(match, book):
-    return _workbook(match, book)
-
-
-def _workbook(match, book):
-    """Workbook already provides SI. Do not re-round or derive any skills."""
-    import openpyxl
-
-    wb = openpyxl.load_workbook(book, read_only=True, data_only=True)
+def players(path=BOOK):
+    book = load_workbook(path, read_only=True, data_only=True)
     try:
-        rows = wb["All 712 Players"].values
-        fields = next(rows)
-        aliases = {
-            "Jump": "Jumping",
-            "InAirPursuit": "In Air Ball Pursuit",
-            "StiffArm": "Stiff Arm",
-        }
-        cols = {
-            name.replace(" ", ""): i
-            for i, value in enumerate(fields)
-            if value.endswith(" (rating)")
-            for name in [value.split(" (")[0]]
-        }
-        names = {
-            code: cols[aliases.get(name, name).replace(" ", "")]
-            for name, code in Rating.__members__.items()
-            if name != "Injury"
-        }
+        rows = iter(book["Players"].values)
+        header = next(rows)
+        names = {name.lower(): code for name,code in Rating.__members__.items()}
+        names.update(jumping=Rating.Jump, inairballpursuit=Rating.InAirPursuit)
+        keys = [names[k.removesuffix(" (rating)").replace(" ","").lower()] for k in header[9:]]
+        if len(set(keys))!=len(keys):
+            raise ValueError("duplicate skill column")
+        seen=set()
         for row in rows:
-
-            def get(name):
-                return row[fields.index(name)]
-
-            values = {
-                code: row[i] / 100 for code, i in names.items() if row[i] is not None
-            }
-            team = get("Franchise")
-            uid = team + ":" + get("Player ID")
-            match.add(
-                uid,
-                team,
-                get("Position"),
-                values,
-                get("Height (m)"),
-                get("Arm span (m)") / 2,
-                get("Standing reach (m)"),
-                get("Mass (kg)"),
-            )
-            yield uid, row, values
+            team, number, _, position, _, height, mass, span, standing = row[:9]
+            uid=f"{team}:{number}"
+            if uid in seen or team is None or number is None:
+                raise ValueError("missing or repeated player identity")
+            seen.add(uid)
+            ratings = {k:v/100 for k,v in zip(keys,row[9:]) if v is not None}
+            if any(not 0 <= r <= 1 for r in ratings.values()):
+                raise ValueError(uid)
+            yield uid,team,"Keeper" if position=="KPR" else "field",ratings,height,span/2,standing,mass
     finally:
-        wb.close()
+        book.close()
+
+
+def import_men(match, path=BOOK, teams=None):
+    for player in players(path):
+        if teams is None or player[1] in teams:
+            match.add(*player)
+            yield player

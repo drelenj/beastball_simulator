@@ -149,9 +149,8 @@ PYBIND11_MODULE(_cx, m) {
            [](const Match &s, Vec point, double speed, double el, double az,
               double dt) {
              auto proof = s.ball.material;
-             proof.drag = s.rules["drag"];
              return landing({point, speed, el, az}, proof, dt,
-                            s.standards["earth_g"]);
+                            s.standards["gravity"]);
            })
       .def_property_readonly("standards",
                              [](const Match &s) { return s.standards.values; })

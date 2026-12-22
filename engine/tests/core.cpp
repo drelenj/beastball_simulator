@@ -20,7 +20,13 @@ int main(int argc, char **argv) {
   CHECK(m.roster[0].perceived.others.contains("b"));
   CHECK(m.coaches[0].tendencies["play"] == 1 &&
         m.roster[0].tendencies["carry"] == 1);
-  CHECK(zone(m.field, m.field.zone_radius, 50) == -1);
+  for(double width:{70.,100.}) {
+    auto f=m.field; f.width=width; auto y=width/2;
+    CHECK(zone(f, f.zone_radius, y)==-1);
+    CHECK(zone(f,0,y)==0 && zone(f,f.length,y)==1);
+    CHECK(goal(f,y,1,m.ball.material.diameter/2));
+    CHECK(!goal(f,y+f.goal_radius,1,m.ball.material.diameter/2));
+  }
   CHECK(sha256("abc") ==
         "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
   Random r(1);

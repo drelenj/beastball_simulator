@@ -44,7 +44,7 @@ Match::Match(Rules r, Rules params)
       ball{{},
            {},
            {rules["mass"], rules["diameter"], standards["air_drag"],
-            rules["retained"], rules["restitution"], standards["roll"]},
+            1 / (1 + standards["inertia_ratio"]), standards["restitution"], standards["roll"]},
            {}} {}
 void Match::index_roster() {
   for (auto &a : roster) {

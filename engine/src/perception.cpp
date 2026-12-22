@@ -89,7 +89,7 @@ void Core::scrimmage(const Match &m, Id offence, Id snapper, Vec receiver_spot,
                          skill(player->ratings, Rating::Defending), 0});
       continue;
     }
-    if (status.id == snapper || status.role == "KPR" || status.role == "ARC" ||
+    if (status.id == snapper || status.role == "KPR" ||
         status.role == "keeper" ||
         status.role == "Keeper")
       continue;

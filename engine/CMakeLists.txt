@@ -81,3 +81,7 @@ if(CX_PYTHON)
   pybind11_add_module(_cx NO_EXTRAS python/bind.cpp python/movement.cpp)
   target_link_libraries(_cx PRIVATE cx_core)
 endif()
+if(BUILD_TESTING AND CX_PYTHON)
+  add_test(NAME roster COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=$<TARGET_FILE_DIR:_cx>" ${Python_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/human/roster_check.py ${CMAKE_CURRENT_SOURCE_DIR}/rules/section13.txt)
+endif()
