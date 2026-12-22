@@ -122,3 +122,15 @@ Replaces phases 1 and 2 of v1.6. Matching the carrier's velocity is withdrawn: h
 - **Hit through.** Trunk to trunk. Both arms go round as the bodies meet. Closing speed is not limited: the body contact absorbs it. The arms keep him.
 - **Beaten.** Once the carrier is nearer the goal than the defender, turn and chase his future position.
 - **Tackling rating** sets how accurately the chest, not only the hand, arrives. It must change the result.
+
+## v1.8 (22 Dec 2026, built as CX-H5): refinements to v1.7
+- **Read the cut.** Project his turn 0.2 s ahead from successive sightings; otherwise the tackler mirrors him one reaction late.
+- **Step across.** When the bodies would pass each other, one hard step aimed at the predicted miss, not at where he is now. Allowed in every pursuit mode, not only a chosen finish.
+- **Finish prices.** A hit needs trunk reach. A wrap includes the same body contact. Use the approach speed, never a sprint.
+- **Held runner.** His leg drive falls linearly to zero at his own top speed.
+- **Tackling rating** sets how truly the chest arrives. The measured effect is still small.
+
+## Receivers (CX-H5)
+- An airborne ball is catchable until it comes down; the look-ahead never cuts it off.
+- An uncalled pass belongs to the team-mate it flies closest to.
+- A two-handed attempt that will miss one palm falls back to the body trap.
