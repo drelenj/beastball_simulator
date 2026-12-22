@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "menu.hpp"
 namespace cx::decision {
 using contact::Act;
@@ -324,6 +325,12 @@ void Search::defence() {
           o.height = size * (ankle             ? law.knee * l.c.hip
                              : act == Act::Hit ? l.c.shoulder - l.c.head_ratio
                                                : (l.c.shoulder + l.c.hip) / 2);
+          // A hit lands with the shoulder: the bodies must meet, not the hands.
+          static const bool HB=std::getenv("HB")!=nullptr;
+          const double all=meet;
+          double meet=all;
+          if(HB && act==Act::Hit && !self.engaged)
+            meet=probability((size+a.body.height)*l.c.trunk_ratio + travel(own,sub(x,here),dt)-distance(here,x), t->projected.sd);
           double high =
               meet * probability(o.height - size * l.c.shoulder, high_sd);
           bool strip = act == Act::Punch || act == Act::Strip;

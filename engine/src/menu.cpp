@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "menu.hpp"
 namespace cx::decision {
 using contact::Act;
@@ -1576,6 +1577,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   bool fixed = continuing && meeting >= now &&
                !l.c.clocks(player.a.ratings).may_revise(now, meeting);
   action = m.choice;
+  { static const char *fw=std::getenv("FW"); if(fw && action.family==Family::Finish){ action.hand=Act::Wrap; action.drive=action.drag=action.controlled=false; action.height=.5*(l.c.shoulder+l.c.hip)*player.a.body.height; if(*fw>='2') action.delay=0; if(*fw=='3') action.drag=true; if(*fw=='4'){action.hand=Act::Drive;action.drive=true;} } }
   if (action.pose == Pose::Loaded &&
       (action.family == Family::Reset || action.family == Family::Carry) &&
       athlete.body.pose != Pose::Empty) {

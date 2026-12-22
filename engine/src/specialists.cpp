@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "cx/core.hpp"
 #include "menu.hpp"
 namespace cx::decision {
@@ -582,6 +583,23 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       }
       auto wanted=add(vel,close?scale(axis(d),l.p["close_speed"]):scale(d,match_rate));
       command=follow(body,k,wanted,d,close);
+      static const char *sq=std::getenv("SQ");
+      if(sq){
+        static const double SP=std::atof(sq),SL=std::getenv("SL")?std::atof(std::getenv("SL")):1.3,DR=std::getenv("DR")?std::atof(std::getenv("DR")):0.,LG=std::getenv("LG")?std::atof(std::getenv("LG")):0.;
+        double r=norm(d);Vec u=axis(d),lx{-u[1],u[0],0};
+        auto own=horizontal(body.velocity);double vc=-dot(sub(vel,own),u);double tg=r/std::max(1.,vc);
+        double lat=dot(vel,lx);
+        bool past=d[0]*(id[0]==65?1:-1)>.3; // he is nearer our goal than we are
+        Vec want;
+        if(past){double T=r/k.top;Vec to=add(d,scale(vel,T));want=scale(axis(to),k.top);}
+        else{
+          double S=(tg<SL||r<2)?SP:k.top;if(tg<DR)S=k.top;
+          double L=std::clamp(lat*(1+LG),-k.top,k.top);S=std::min(S,std::sqrt(std::max(0.,k.top*k.top-L*L)));
+          want=add(scale(u,S),scale(lx,L));
+        }
+        command=follow(body,k,want,d,false);
+        if(r<1.5&&!past){command.torso=bearing(d);}
+      }
       auto known=v.others.find(id);
       wrap_radius=(known!=v.others.end() && known->second.build[0]>0 ? known->second.build[0] : l.c.avg_height)*l.c.trunk_ratio;
       matching=true;
