@@ -119,3 +119,4 @@ square_s square_mps = 1.0 2.0 # CX-H5 T1, professional tacklers 2.8 +- 1.1 m/s a
 score_time_ep = 0.02 # CX-H4 W5 EP per second to goal
 cut_read_s cut_mix chest_error = 0.2 0.5 5 # CX-H5 T1, T5 fitted on TL1 seeds 1001 to 1336
 step_first step_last = 0.3 0.8 # CX-H5 T4 time to closest approach, shares of step_s
+race_certain = 0.9 # CX-H5 lead estimate, chance from which reaching the mouth is the whole plan

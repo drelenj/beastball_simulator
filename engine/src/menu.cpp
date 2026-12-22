@@ -232,7 +232,7 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     if(end_velocity) r.velocity=*end_velocity;
     auto race=breakaway(r,goal,clock-elapsed-extra,field);
     end=upside(race,end,elapsed+extra);
-    o.mouth_run=race.chance==1;
+    o.mouth_run=race.chance>=l.p["race_certain"];
   }
   double border = risk(x, 0);
   if ((x[0] - goal[0]) * self.attack >= 0 && distance(x, here) > 0 &&
@@ -955,10 +955,12 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   enum KeySpace { Tactical, Specialist, Communication, Attention, KeyCount };
   auto keyOf = [&](const Option &o, Family family) {
     uint64_t target = o.partner.empty() ? 0 : 2 * symbol(o.partner);
-    // A certain breakaway has one tactical target, the mouth. Treat
-    // equal-value paths as motor variants, in fastest-forward order.
-    if (family == Family::Carry && o.mouth_run)
-      return KeyCount * (1 + size_t(family));
+    // A runner who is through has one tactical target, the mouth. Paths
+    // to it, with a man near or not, are motor variants of that plan. With
+    // separate errors "score now" loses to "score in a moment" for ever.
+    if (o.mouth_run && o.move == Move::None &&
+        (family == Family::Carry || family == Family::Duel))
+      return KeyCount * (1 + size_t(Family::Carry));
     if (o.partner.empty() && (family == Family::Run || family == Family::Carry))
       target =
           1 + 2 * uint64_t(uint32_t(family == Family::Carry && o.variant >= 0
@@ -974,8 +976,10 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     size_t n = size_t(o.family);
     o.owner = o.family == Family::Shot   ? Rating::Finishing
               : o.family == Family::Pass ? Rating::Passing
-              : o.family == Family::Duel ? Rating::Evasion
-                                         : parent;
+              : o.family == Family::Duel &&
+                      !(o.mouth_run && o.move == Move::None)
+                  ? Rating::Evasion
+                  : parent;
     if (o.contest == Action::Leave && o.family != Family::Stay &&
         f.role == "field" &&
         (parent == Rating::InAirPursuit || parent == Rating::LiveBallPursuit))
