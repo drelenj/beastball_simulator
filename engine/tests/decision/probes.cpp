@@ -102,6 +102,27 @@ void human_menus(Match &m,const League &l){
     check(!trap({10,0,0}),"receding ball trapped across air");
     check(!trap({0,10,0}),"tangential ball trapped across air");
   }
+  // In a horizontal dive the chest faces down, not along the spine.
+  {
+    Scene s(m,l);
+    auto &b=s.a.body;
+    auto &chest=b.parts[size_t(Part::Torso)];
+    b.position={0,0,1};
+    b.diving=true;
+    b.dive_axis={1,0,0};
+    b.dive_tilt=1;
+    double x=(chest.from[2]+chest.to[2])/2-b.com_height;
+    auto trap=[&](int side) {
+      double z=1+chest.radius+side*(chest.radius+l.flight.material.diameter/2-.001);
+      std::array<Arm,2> arms{};
+      for(int i=0;i<2;++i)
+        arms[i].wrist=arms[i].tip={x,i?.25:-.25,z};
+      return Handling{l.p}.cradled(b,arms,State{{x,0,z},{0,0,-1.*side}},
+                                   l.flight.material);
+    };
+    check(trap(-1),"diving chest");
+    check(!trap(1),"dorsal trap during dive");
+  }
   // A coverage detour breaks the cut history, even on returning to
   // the same opponent. A block's placement error belongs to that block.
   {

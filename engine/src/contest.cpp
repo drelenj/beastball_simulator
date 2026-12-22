@@ -23,14 +23,16 @@ struct Frame {
     centre[2] +=
         c * b.com_height + b.dive_tilt * b.parts[size_t(Part::Torso)].radius;
   }
+  Vec front() const {
+    return {across[1] * up[2], -across[0] * up[2],
+            -std::sqrt(std::max(0., 1 - up[2] * up[2]))};
+  }
   Vec at(const Body &b, Vec local) const {
     auto x = add(centre, add(scale(up, local[2] - b.com_height),
                              scale(across, local[1])));
     if (!local[0])
       return x;
-    return add(x, scale(Vec{across[1] * up[2], -across[0] * up[2],
-                            -std::sqrt(std::max(0., 1 - up[2] * up[2]))},
-                        local[0]));
+    return add(x, scale(front(), local[0]));
   }
 };
 } // namespace
@@ -205,7 +207,7 @@ bool Handling::cradled(const Body &b, const std::array<Arm, 2> &reach,
   Frame frame(b);
   const auto &torso = b.parts[size_t(Part::Torso)];
   auto offset = sub(ball.p, frame.at(b, torso.from));
-  Vec front{frame.across[1], -frame.across[0], 0};
+  auto front = frame.front();
   double z = dot(offset, frame.up), radius = m.diameter / 2;
   if (dot(offset, front) <= 0 || z < 0)
     return false;
