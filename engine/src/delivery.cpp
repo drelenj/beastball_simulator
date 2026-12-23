@@ -319,7 +319,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       auto leg = span - (hits.empty() ? 0 : hits.front().time);
       auto sight = fraction((leg - frame) / frame);
       auto speech = (l.c.say_ms + l.c.response_ms) * ms / double(second) +
-                    secs(self.voice_wait);
+                    pool.voice_offset(v,self,player.id);
       auto notified =
           self.silent ? 0 : l.c.audible(distance(here, player.run.pos));
       auto ready =
@@ -593,8 +593,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // The signal can arrest route drift before the new trajectory
     // becomes observable. It cannot reveal an execution error.
     double reaction = std::min(total, bySight);
-    double warned = std::min(reaction, secs(self.voice_wait) +
-                                      (l.c.say_ms + l.c.response_ms) * ms / second);
+    double warned = std::clamp(pool.voice_offset(v,self,t->id) +
+                                      (l.c.say_ms + l.c.response_ms) * ms / second,0.,reaction);
     double heard = self.silent ? 0 : l.c.audible(distance(here,t->run.pos));
     auto drift = [&](double dt) {
       return dt == total ? projected.sd :
@@ -963,7 +963,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       if (!t || self.silent)
         return delay;
       double speech =
-          secs(self.voice_wait) +
+          pool.voice_offset(v,self,t->id) +
           (l.c.say_ms + l.c.response_ms + l.c.sense_ms) * ms / second;
       auto needed =
           std::max(delay, speech + std::max(0., l.c.set_s - span) - prep);
