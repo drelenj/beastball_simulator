@@ -1,7 +1,98 @@
 #include "cx/core.hpp"
 #include "menu.hpp"
 namespace cx::decision {
-void FlightRead::observe(const prism::AthleteView &v, const League &l) {
+// The passer named a place and a time. Until the flight has been watched
+// that is better evidence than one glance at the ball, so the first sighting
+// is combined with it once, each weighted by its own uncertainty. A flight
+// that contradicts the call is taken as seen.
+void FlightRead::expect(const prism::AthleteView &v, const League &l,
+                        const Id &id) {
+  auto word = incoming(v, id);
+  if (!word || !latest || latest->captured <= word->arrival)
+    return;
+  const double left = secs(word->meet - latest->updated);
+  if (left <= 0)
+    return;
+  auto &m = *latest;
+  const double floor = l.flight.material.diameter / 2;
+  State ball{m.position, m.velocity, m.spin};
+  ball.p[2] = std::max(ball.p[2], floor);
+  // An average thrower at full effort. His rating is not public.
+  const double angle = deg * (l.c.aim_deg + l.c.accuracy_deg * (1 - l.c.centre)) *
+                       (l.c.precision + l.c.speed_cost);
+  const double pace = l.c.speed_sd + l.c.touch_sd * (1 - l.c.centre);
+  auto fuse = [&](bool bounce) {
+    auto advance = [&](State x) {
+      if (bounce)
+        return l.table.advance(x, left);
+      const int n = int(std::ceil(left * second / (l.c.sense_ms * ms)));
+      for (int i = 0; i < n; i++)
+        x = l.flight.free(x, left / n);
+      return x;
+    };
+    const auto end = advance(ball);
+    const auto need = scale(sub(word->point, ball.p), 1 / left);
+    const auto along = norm(horizontal(need)) ? axis(need) : Vec{1, 0, 0};
+    const std::array<Vec, 3> frame{along, Vec{-along[1], along[0], 0},
+                                   Vec{0, 0, 1}};
+    // Speed error moves the arrival along the throw, aim error across it.
+    const double path = left * std::hypot(norm(horizontal(need)),
+                                          need[2] + l.flight.gravity * left / 2);
+    const std::array<double, 3> scatter{path * pace, path * angle,
+                                        path * std::hypot(angle, pace)};
+    auto next = m;
+    next.position = ball.p;
+    next.variance = next.velocity_variance = {};
+    Vec covariance{};
+    double nis = 0;
+    // A rebound makes height a two-valued function of the launch.
+    for (int i = 0; i < 3; i++) {
+      double a = 0, b = 0;
+      for (int k = 0; k < 3; k++) {
+        a += square(frame[i][k]) * m.variance[k];
+        b += square(frame[i][k]) * m.velocity_variance[k];
+      }
+      double ka = 0, kb = 0, h = 0;
+      if (!(bounce && i == 2)) {
+        const double step = std::sqrt(b);
+        if (!(step > 0))
+          return false;
+        auto nudged = ball;
+        nudged.v = add(nudged.v, scale(frame[i], step));
+        h = dot(frame[i], sub(advance(nudged).p, end.p)) / step;
+        const double z = dot(frame[i], sub(word->point, end.p));
+        const double total =
+            a + square(h) * b + square(scatter[i]) + square(l.c.two_window);
+        nis += square(z) / total;
+        ka = a / total;
+        kb = h * b / total;
+        next.position = add(next.position, scale(frame[i], ka * z));
+        next.velocity = add(next.velocity, scale(frame[i], kb * z));
+      }
+      for (int k = 0; k < 3; k++) {
+        const double w = square(frame[i][k]);
+        next.variance[k] += w * a * (1 - ka);
+        next.velocity_variance[k] += w * b * (1 - h * kb);
+        covariance[k] -= w * a * kb;
+      }
+    }
+    if (nis > l.c.innovation)
+      return false;
+    m = next;
+    cross = covariance;
+    return true;
+  };
+  if (!fuse(false))
+    fuse(true);
+}
+void FlightRead::observe(const prism::AthleteView &v, const League &l,
+                         const Id &id) {
+  const auto before = latest ? latest->captured : Tick(-1);
+  follow(v, l);
+  if (latest && latest->captured != before && sightings == 1)
+    expect(v, l, id);
+}
+void FlightRead::follow(const prism::AthleteView &v, const League &l) {
   // A cue can be visible without the ball. Remember its epoch until
   // the next measurement. Never consult the world's touch ledger.
   for (auto &[id, cue] : v.memory.cues)

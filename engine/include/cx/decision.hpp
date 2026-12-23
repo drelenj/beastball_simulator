@@ -399,7 +399,11 @@ struct FlightRead {
   Tick discontinuity{-1};
   unsigned sightings{};
   std::optional<prism::Motion> latest;
-  void observe(const prism::AthleteView &, const League &);
+  void observe(const prism::AthleteView &, const League &, const Id & = {});
+
+private:
+  void follow(const prism::AthleteView &, const League &);
+  void expect(const prism::AthleteView &, const League &, const Id &);
 };
 struct Predictor {
   FlightRead flight;

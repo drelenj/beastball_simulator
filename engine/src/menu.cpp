@@ -1324,7 +1324,7 @@ Menu Policy::decide(const AthleteView &v, const Facts &f) {
   return build(v, f);
 }
 const Menu &Policy::build(const AthleteView &v, const Facts &f) {
-  predictor.flight.observe(v, league);
+  predictor.flight.observe(v, league, f.id);
   if (f.id != identity.id)
     throw std::invalid_argument("decision identity");
   ReferenceScope mode(league.exact);
@@ -1508,7 +1508,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
   return s.menu;
 }
 const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
-  predictor.flight.observe(v, league);
+  predictor.flight.observe(v, league, f.id);
   ReferenceScope mode(league.exact);
   auto timing=league.c.clocks(v.self.ratings);
   auto snap=std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto &x){return x.first==v.clocks.receiver;});
