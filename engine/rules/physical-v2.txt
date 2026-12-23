@@ -121,3 +121,4 @@ cut_read_s cut_mix chest_error = 0.2 0.5 5 # CX-H5 T1, T5 fitted on TL1 seeds 10
 step_first step_last = 0.3 0.8 # CX-H5 T4 time to closest approach, shares of step_s
 race_certain = 0.9 # CX-H5 lead estimate, chance from which reaching the mouth is the whole plan
 bounce_share = 0.7 # CX-H7, second-leg over first-leg completion, PL1 320001 to 350072
+early_share early_s = 0.75 0.5 # CX-H7, share of the time left a receiver plans to need, and most he keeps in hand

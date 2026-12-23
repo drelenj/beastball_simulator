@@ -199,6 +199,10 @@ std::optional<Interception> receive_path(const Body &b, const League &l,
   auto centre = scale(add(arms[0].shoulder, arms[1].shoulder), 1. / 2);
   for (size_t j = 0; j < path.size(); ++j) {
     auto &x = path[j];
+    // An off-centre catch before the ball bounces is taken. A cleaner one
+    // off the turf is no reason to pull the hands away from it.
+    if (edge && j && path[j - 1].v[2] < 0 && x.v[2] > 0)
+      break;
     auto v = sub(x.v, b.velocity);
     if (!norm(v))
       continue;

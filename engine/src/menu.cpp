@@ -1554,6 +1554,13 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   command.gaze = m.gaze_angle;
   if (m.actions.empty())
     return;
+  // In place with the hands on the line of the ball, he finishes the
+  // catch. A better idea now is worth less than the one in his hands.
+  if (action.contest == Action::Catch && action.family == Family::Meet &&
+      sighted && palm_normal != Vec{} && meeting > now &&
+      secs(meeting - now) <= l.p["early_s"] &&
+      m.choice.contest == Action::Catch)
+    return;
   bool continuing =
       action.contest != Action::Leave && m.choice.contest != Action::Leave;
   attention = m.gaze;

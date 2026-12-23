@@ -164,6 +164,25 @@ void FlightRead::follow(const prism::AthleteView &v, const League &l) {
   cross = covariance;
   sightings = count + 1;
 }
+// A catch is not the end of the play. Where the man who takes the ball at
+// this place and time has carried it a moment later, until the first
+// opponent can close on him. Chances at different times are only
+// comparable once each has had the same time to run.
+Vec Search::onward(Vec from, Racer runner, double after, double span) const {
+  for (auto &r : people) {
+    if (r.own || !r.active || !r.run.top)
+      continue;
+    auto at = add(r.run.pos, scale(horizontal(r.run.velocity), after));
+    span = std::min(span, (norm(horizontal(sub(from, at))) - r.reach) /
+                              r.run.top);
+  }
+  if (span <= 0)
+    return from;
+  runner.pos = from;
+  auto to = add(from, scale(forward, travel(runner, forward, span)));
+  to[0] = std::clamp(to[0], 0., l.pitch.length);
+  return to;
+}
 void Search::contest() {
   auto m = prediction.flight.latest.value_or(*v.memory.ball);
   ball = m.position;
@@ -308,7 +327,9 @@ void Search::contest() {
       beaten = probability(margin, quadrature(sd, rival->projected.sd)) *
                probability(rival->build[1] + rival->jump - x[2], sd);
     }
-    double own_ep = ep(x, dt), lost = against(x, dt);
+    // Everyone settles at the last of the chances. The ball ends there.
+    double own_ep = ep(onward(x, own, dt, horizon - dt), horizon),
+           lost = against(x, dt);
 
     leave = std::min(leave, lost * beaten + base * (1 - beaten));
     const auto facing = bearing(sub(x, here));
@@ -453,6 +474,24 @@ void Search::keeper() {
   if (t && v.team != v.clocks.offence)
     defend_signals(t);
 }
+namespace {
+// Shared servo for both the prediction and the actual motor. Finish braking
+// before steering across the reverse heading, reserving the full traction
+// budget for braking. Turn the hips independently of the braking vector.
+Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
+  auto speed=norm(horizontal(b.velocity));
+  double goal=std::min(k.top,norm(wanted));
+  // A speed one step can create or remove is a standing start. Braking
+  // it would undo every first step that is not yet in line.
+  bool reverse=speed>(k.brake+k.drive)*k.dt && dot(wanted,b.velocity)<0;
+  double heading=goal?bearing(wanted):b.travel.angle;
+  auto gaze=bearing(gap);
+  double torso=close ? gaze : gaze-std::clamp(rad(gaze-heading),-k.gaze_range,k.gaze_range);
+  auto drive=reverse ? -1. : goal<speed ? -fraction((speed-goal)/(k.brake*k.dt))
+              : speed<k.top ? fraction((goal-speed)/(k.dt*k.drive*(1-speed/k.top))) : 0.;
+  return {reverse?b.travel.angle:heading,torso,gaze,Mode::Forward,drive};
+}
+} // namespace
 void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
   auto &b = u.a.body;
@@ -526,27 +565,22 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     // A certified catch on the coasting path already includes the
     // shoulder displacement. Accelerating towards its hand point would
     // take the body off precisely the trajectory the solver used.
+    // Be there early. The read of a long ball shifts by a stride or two
+    // before it arrives, and a man on schedule has nothing left to give.
+    const double early = league.p["early_s"], left = secs(meeting - now);
     if(action.contest==Action::Catch && palm_normal!=Vec{} && now<=meeting &&
+       left<=early &&
        b.jump==Jump::Grounded && !b.diving){
       command.direction=b.travel.angle;
       command.drive=0;
     } else if (receiving && !edge && meeting > now && remaining &&
                !action.dive && b.jump == Jump::Grounded) {
-      double dt = secs(meeting - now);
-      // Constant acceleration to erase the longitudinal miss, limited
-      // by the normal speed/traction law. Steer out lateral drift too.
-      auto coast = scale(horizontal(b.velocity),dt);
-      auto miss = sub(dx,coast);
-      auto course = sub(scale(dx,2),coast);
-      if (dot(course,dx)>0)
-        command.direction=bearing(course);
-      double accel=2*dot(miss,axis(dx))/(dt*dt);
-      if (speed && dot(dx,b.velocity)<0)
-        command.drive=-1;
-      else if(accel<0)
-        command.drive=-fraction(-accel/limits.brake);
-      else
-        command.drive=fraction(accel/limits.drive);
+      double dt = std::max(left * league.p["early_share"], left - early);
+      // Hold the pace that covers the ground in that time, reached at once.
+      // It falls as the gap closes, so he settles under the ball.
+      const auto go = follow(b, limits, scale(dx, 1 / dt), dx, false);
+      command.direction = go.direction;
+      command.drive = go.drive;
     } else if (!action.effort || !remaining || remaining <= stop + speed * limits.dt ||
         (speed && dot(dx, b.velocity) < 0) || (edge && speed))
       command.drive = -1;
@@ -566,9 +600,14 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
           off < quarter ? 1 - (1 - limits.shuffle) * off / quarter
                         : limits.shuffle + (limits.back - limits.shuffle) *
                                                (off - quarter) / quarter;
-      const double need = std::max(command.drive ? remaining / secs(meeting - now)
-                                                 : 0., speed);
-      if (need > share * limits.top * limits.set_run) {
+      const double need = std::max(
+          command.drive ? remaining / std::max(left * league.p["early_share"],
+                                               left - early)
+                        : 0.,
+          speed);
+      // Turning round twice costs more ground than it is worth.
+      const double pace = share * limits.top * limits.set_run;
+      if (need > (left > early ? pace / 2 : pace)) {
         const double look = wrap(command.gaze - command.direction);
         command.torso = command.gaze - std::clamp(look, -limits.gaze_range,
                                                   limits.gaze_range);
@@ -671,22 +710,6 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
 // replaces an obsolete hand point, subject to the same reflex deadline.
 // No new action, body translation or hidden ball data in this controller.
 namespace {
-// Shared servo for both the prediction and the actual motor. Finish braking
-// before steering across the reverse heading, reserving the full traction
-// budget for braking. Turn the hips independently of the braking vector.
-Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
-  auto speed=norm(horizontal(b.velocity));
-  double goal=std::min(k.top,norm(wanted));
-  // A speed one step can create or remove is a standing start. Braking
-  // it would undo every first step that is not yet in line.
-  bool reverse=speed>(k.brake+k.drive)*k.dt && dot(wanted,b.velocity)<0;
-  double heading=goal?bearing(wanted):b.travel.angle;
-  auto gaze=bearing(gap);
-  double torso=close ? gaze : gaze-std::clamp(rad(gaze-heading),-k.gaze_range,k.gaze_range);
-  auto drive=reverse ? -1. : goal<speed ? -fraction((speed-goal)/(k.brake*k.dt))
-              : speed<k.top ? fraction((goal-speed)/(k.dt*k.drive*(1-speed/k.top))) : 0.;
-  return {reverse?b.travel.angle:heading,torso,gaze,Mode::Forward,drive};
-}
 // Square up, then hit through. The closing speed is absorbed by the
 // bodies. Only a miss across the line of approach beats the tackler, so
 // that component has first call on his speed. He comes under control
@@ -927,7 +950,6 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       if (blocked(r, l.c.avg_height))
         launch = -1;
   }
-  if(std::getenv("CX_TR2")){static thread_local Tick lt=0; if(now-lt>=100*ms||now<lt){lt=now;fprintf(stderr,"RF %lld c%d fam %d mean %d cap %lld meet %lld | pos %.2f %.2f v %.1f %.1f tors %.2f | ball %.1f %.1f %.1f | aim %.2f %.2f %.2f tgt %.2f %.2f | drv %.2f dir %.2f pn %d\n",(long long)(now/ms),int(action.contest),int(action.family),int(action.meaning),v.memory.ball?(long long)(v.memory.ball->captured/ms):-1LL,(long long)(meeting/ms),body.position[0],body.position[1],body.velocity[0],body.velocity[1],body.torso.angle,v.memory.ball?v.memory.ball->position[0]:0,v.memory.ball?v.memory.ball->position[1]:0,v.memory.ball?v.memory.ball->position[2]:0,aim[0],aim[1],aim[2],action.target[0],action.target[1],command.drive,command.direction,palm_normal!=Vec{});}}//TR2
   if (action.contest == Action::Leave || !v.memory.ball)
     return;
   auto &m =
