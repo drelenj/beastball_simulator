@@ -63,6 +63,10 @@ struct PathAudit {
     speed=slowest=norm(horizontal(b.velocity));
     trunk=b.torso.angle;
     thrower.body.pose=Pose::Loaded;
+    // Windup::finish has already delivered this ball. A pin applied after
+    // the loaded boundary did not prevent that release. Reconstruct it on
+    // this observer copy with the same free arm as the motor.
+    (o.request.left ? thrower.body.left_pinned : thrower.body.right_pinned) = false;
     Throwing motor{l.p};
     auto intended=motor.launch(thrower,o.request).ball();
     intended.p=ball.p;
