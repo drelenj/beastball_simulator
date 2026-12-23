@@ -495,6 +495,12 @@ void audit(Match &m, const League &l, const Path &out) {
       check(norm(sub(state.p, o.target)) <= l.p["two_window"] &&
                 hits.size() == int(o.arc == Arc::Bounce),
             "D1 flight replay");
+      auto at = l.table.advance(motor.ball(), o.intercept_s);
+      check(o.intercept_s>0 && norm(sub(at.p,o.intercept))<=l.c.two_window,
+            "H7 meeting lies on the actual launch");
+      auto secure = o.score.mass[size_t(Result::Catch)] +
+                    o.score.mass[size_t(Result::Immediate)];
+      check(secure>=0 && secure<=1, "H7 single reception distribution");
     }
     auto pass = number(actions, Family::Pass),
          shot = number(actions, Family::Shot);

@@ -719,7 +719,7 @@ const TrackView *Search::meeting(const TrackView &primary, Proposal &plan) {
       return body;
     };
     auto consider = [&](double dt, const State &s) {
-      if(dt<=0 || dt+wait>=clock || !legal(s.p,true) ||
+      if(dt<=(bounce?plan.hit.time:0) || dt+wait>=clock || !legal(s.p,true) ||
          s.p[2]>actor.build[1]+actor.jump+l.c.two_window) return;
       double total=wait+dt;
       auto gap=horizontal(sub(s.p,r.pos));
@@ -727,7 +727,7 @@ const TrackView *Search::meeting(const TrackView &primary, Proposal &plan) {
       auto height=s.p[2]-h;
       auto radius=actor.reach+l.c.two_window;
       double room=radius-quadrature(excess,height>0?std::max(0.,height-actor.jump):height);
-      if(room<0 && &actor!=&primary) return;
+      if(room<0 && (&actor!=&primary || (!bounce && plan.hit.time>0))) return;
       // Score a clean meeting before invoking full lane quadrature on
       // the winner. A ball crossing a rival's workspace earlier can
       // never be made safer by sampling it more often.
@@ -752,12 +752,15 @@ const TrackView *Search::meeting(const TrackView &primary, Proposal &plan) {
       time=dt;
       chosen=s;
     };
-    consider(plan.flight,plan.end);
-    for(int i=0;i<=int(bounce);++i) {
-      double start=i?plan.hit.time:0;
-      double stop=(!i && bounce)?plan.hit.time:until;
-      auto left=i?plan.hit.after:origin;
-      auto right=(!i && bounce)?plan.hit.before:landing.before;
+    // Synthetic first-leg searches seed the descending crossing
+    // rather than treating the floor as a shoulder-height aim.
+    if (bounce || plan.hit.time == 0)
+      consider(plan.flight,plan.end);
+    {
+      double start=bounce?plan.hit.time:0;
+      double stop=until;
+      auto left=bounce?plan.hit.after:origin;
+      auto right=landing.before;
       auto d=horizontal(sub(left.p,centre(start)));
       auto slope=sub(horizontal(sub(right.p,centre(stop))),d);
       auto u=dot(slope,slope)?fraction(-dot(slope,d)/dot(slope,slope)):0;
@@ -784,11 +787,12 @@ const TrackView *Search::meeting(const TrackView &primary, Proposal &plan) {
        distance(other.run.pos,origin.p)<=other.run.top*(wait+until)+other.reach+
                                         norm(origin.v)*until)
       test(other);
+  if (best < 0 && !bounce && plan.hit.time>0) return nullptr;
   plan.end=chosen;
   plan.elapsed=wait+time;
   plan.flight=time;
   plan.target=chosen.p;
-  if(bounce && time<=plan.hit.time) plan.arc=Arc::High;
+
   return winner;
 }
 void Search::throws(const TrackView *t, Vec aim, int key, bool late,
@@ -928,20 +932,44 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       hits.push_back(hit);
     // Moving endpoints have different closing angles and race times.
     if (t) {
-      auto window = plan;
-      auto receiver = meeting(*t, window);
-      if (window.arc != Arc::Bounce) hits.clear();
-      prepare(window.target);
-      batch(&window, 1);
-      o.intercept = window.target;
-      o.intercept_s = o.flight = window.flight;
-      o.partner = receiver->id;
-      o.planned = receiver->projected.known;
-      deliver(pool.passages.front(), o, launch, window.end, window.elapsed,
-              error, window.target, receiver, hits);
-      // Refinement solves the launch, whereas the message describes
-      // the meeting. Do not change the launch by truncating its clock.
-      menu.actions.back().flight = span;
+      auto evaluate = [&](Proposal window) {
+        auto receiver = meeting(*t, window);
+        if (!receiver) return;
+        prepare(window.target);
+        batch(&window, 1);
+        Option candidate = o;
+        candidate.intercept = window.target;
+        candidate.intercept_s = candidate.flight = window.flight;
+        candidate.partner = receiver->id;
+        candidate.planned = receiver->projected.known;
+        deliver(pool.passages.front(), candidate, launch, window.end,
+                window.elapsed, error, window.target, receiver, hits);
+        // Refine the original launch. Announce the selected meeting.
+        menu.actions.back().flight = span;
+      };
+      evaluate(plan);
+      if (arc == Arc::Bounce && hit.time > l.law.dt) {
+        // Compare the full conditional capture prices. A rebound
+        // demands new sightings and has a different velocity. Neither
+        // the clean-leg geometry nor the endpoint alone can rank them.
+        auto first = plan;
+        first.arc = Arc::High;
+        first.flight = hit.time - l.law.dt;
+        first.elapsed = elapsed - span + first.flight;
+        first.end = l.table.advance(launch.ball(), first.flight);
+        hits.clear();
+        auto post = menu.actions.size()-1;
+        evaluate(first);
+        auto caught = [](const Option &x) {
+          return x.score.mass[size_t(Result::Catch)] +
+                 x.score.mass[size_t(Result::Immediate)];
+        };
+        if (menu.actions.size()>post+1) {
+          if (caught(menu.actions.back()) > caught(menu.actions[post]))
+            menu.actions[post] = std::move(menu.actions.back());
+          menu.actions.pop_back();
+        }
+      }
     } else
       deliver(column, o, launch, end, elapsed, error, point, t, hits);
   };
