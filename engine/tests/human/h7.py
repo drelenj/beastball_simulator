@@ -6,9 +6,13 @@ import csv, gzip, math, sys
 w=Path(sys.argv[1])
 out=Path("audit/native/cx/h7")
 
-def rows(tag,drill):
+def rows(tag,drill,offset=None):
     for folder in sorted((w/tag).glob(drill+'[0-9]*')):
         if not folder.is_dir(): continue
+        # The PL1 series uses pl<offset>, PL2 uses pl2<offset>.
+        suffix=folder.name[len(drill):]
+        if drill=='pl' and len(suffix)>6: continue
+        if offset is not None and suffix!=str(offset): continue
         table={}
         for name in ['plays','path','thrown','sighting','leads','paired']:
             file=folder/(name+'.csv')
@@ -24,9 +28,13 @@ def rows(tag,drill):
         for row in table.values():
             row['ok']=int(row['end']=='target')
             if 'actual_ms' in row:
+                if tag!='base' or drill!='prior':
+                    for field in list(row):
+                        if field.startswith('alt_'): del row[field]
                 row['class']=('caught' if row['ok'] else
                    'available' if row['actual_ms']>=0 else
                    'execution' if row['clean_ms']>=0 else
+                   'unsearched' if 'alt_spare_ms' not in row else
                    'choice' if row['alt_spare_ms']>=0 else 'none found')
                 row['lead_m']=math.hypot(row['fx']-row['man_x'],row['fy']-row['man_y'])
                 row['throw_m']=math.hypot(*(row['err_'+i] for i in 'xyz'))
