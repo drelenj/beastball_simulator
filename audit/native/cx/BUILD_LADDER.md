@@ -16,6 +16,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H6 (22 Dec):** two defenders beat one everywhere once the dodging drill was made fair (live: 69% against 51% of 1,008). The cover rule lowered tackles and was withdrawn. Engine unchanged from CX-H5. Next: CX-H7, throwing to a running receiver (38% caught, standing 64%).
 
+**CX-H7 (23 Dec):** Codex's build missed its gates and is not taken, but it found the drill's false start. The lead then found receivers scripted to run backwards and six catching faults. On the same corrected drill and unused starts, 148 to 204 of 288 (71%); standing passes 94%. Long throws to runners remain 43 of 96. Next: CX-H8, Codex reviews the repair, then the long throw.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
