@@ -43,3 +43,27 @@ REPORT ONLY
 
 DELIVER
 Commit SHA; CI links; step 1 table and counts; PL1 per step by route and distance; beliefs; regression table; changed parameters; 12 PL1 and 8 PL2 replays with decision logs, misses included. Name the column for every number compared with an earlier build. Python simulator untouched. Begin with the owner briefing.
+
+CX-H7 CORRECTION 1 (22 Dec 2026). Overrides the block above where they differ. The owner's rule: a passer does not throw to a receiver. He throws a ball to a place, with an arc and a speed, and means a receiver to meet it somewhere along its path.
+
+A. WHAT THE ENGINE DOES NOW
+Search::passes offers four aim points per receiver, every one derived from that man: where he is, where he is projected, space, and a led point. Each is set at his shoulder height. Search::deliver then prices his catch mainly at that end point, allowing for time along the ray, while opponents are checked along the whole flight. The receiver already looks for a meeting anywhere on the path. Confirm this reading first; correct me if it is wrong.
+
+B. STEP 1, CHANGED QUESTION
+For each miss do not ask only where the passer thought the man would be. Ask:
+- Was there any point on the ball's actual path, between his lowest and highest legal catch, that he could have reached in time? Give the spare time or shortfall at the best such point.
+- Was there one on the intended path, before throw error?
+- What place, arc and speed, legal for this passer at that instant, would have given him the most spare time?
+Classes: bad choice (a better throw existed), throw error, receiver did not take a meeting that was there, no good throw existed.
+
+C. STEP 2, CHANGED DESIGN
+- The passer's option is a throw: place, arc, speed and release time. The receiver is who he expects to meet it.
+- Add places that come from the field, not only from the man: points ahead along the receiver's believed run and to either side that he can reach, on the ground side away from believed opponents. Keep the count small and reuse the existing pruning.
+- Value of a throw: along the catchable part of the flight, compare the receiver's believed arrival with the ball's and with each opponent's. Take his best meeting, with its own catch speed, height and direction. Do not add up several chances to catch the same ball.
+- Whoever meets it best may take it. If a second team-mate can meet the same ball, count him only where the first cannot.
+- A firm ball to a standing man is the same case with a short path.
+- The receiver uses the same path reasoning from his own sightings, and may meet the ball earlier or later than the passer meant.
+Beliefs only, no hidden state.
+
+D. GATES
+Unchanged, plus: report the spare time at the best meeting for caught and missed throws, and the share of throws whose best meeting was not at the aimed point.

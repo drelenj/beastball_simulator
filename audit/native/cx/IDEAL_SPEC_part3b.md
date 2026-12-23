@@ -134,3 +134,6 @@ Replaces phases 1 and 2 of v1.6. Matching the carrier's velocity is withdrawn: h
 - An airborne ball is catchable until it comes down; the look-ahead never cuts it off.
 - An uncalled pass belongs to the team-mate it flies closest to.
 - A two-handed attempt that will miss one palm falls back to the body trap.
+
+## Passing principle (owner, 22 Dec 2026)
+A passer throws to a place, with an arc and a speed. The receiver is meant to meet the ball somewhere along its path. The unit of choice is the throw; the man is who is expected to meet it.
