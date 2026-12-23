@@ -106,6 +106,8 @@ struct Option {
   air::Hold hands{air::Hold::Two};
   Follow then{};
   Vec arrival_velocity{}; // delivered flight extrapolated to the chosen meeting
+  Vec intercept{}; // receiving opportunity, independent of the launch aim
+  double intercept_s{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {

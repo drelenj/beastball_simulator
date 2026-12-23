@@ -1089,9 +1089,9 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     call.family = Family::Signal;
     call.meaning = Meaning::Pass;
     call.play = pass.partner;
-    call.target = pass.target;
+    call.target = pass.intercept_s ? pass.intercept : pass.target;
     call.flight =
-        pass.delay + pass.flight + secs(d.load + d.action + d.plant + d.brake);
+        pass.delay + (pass.intercept_s ? pass.intercept_s : pass.flight) + secs(d.load + d.action + d.plant + d.brake);
     double listen = 0, leak = 0;
     for (auto &t : work->people) {
       double chance = league.c.audible(distance(b.position, t.run.pos));

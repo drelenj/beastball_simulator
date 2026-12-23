@@ -646,31 +646,12 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // The transverse integrals price deviations from this nominal path.
     auto height_fit =
         fraction(2 * probability(envelope, std::sqrt(vertical_var)) - 1);
-    double h=t->build[0];
-    if(h>=p["min_height"] && h<=p["max_height"] && t->reach>0 && t->build[2]>0) {
-      Body runner{};
-      runner.height=h;
-      runner.standing_reach=t->build[1];
-      runner.arm_span=2*t->reach+2*half;
-      runner.mass=t->build[2];
-      build_body(runner,p);
-      auto step=std::min(o.flight,l.c.set_s);
-      runner.velocity=t->run.velocity;
-      runner.position=sub(expected,scale(runner.velocity,step));
-      runner.torso.angle=bearing(scale(flat,-1));
-      thread_local std::vector<State> approach;
-      approach.clear();
-      auto ball=l.table.advance(d.ball(),o.flight-step);
-      for(double dt=0;dt<=step;dt+=l.law.dt){
-        approach.push_back(ball);
-        ball=l.flight.advance(ball,l.law.dt);
-      }
-      auto intercept=receive_path(runner,l,approach,Hold::Two,false,true,true);
-      // A nominal miss may still be recovered by the feet or by throw
-      // dispersion. Price that tail instead of removing the action.
-      if(!intercept)
-        height_fit*=probability(recovery-norm(sub(end.p,target)),scatter);
-    }
+    // The selected point is in the moving shoulder frame. Integrate
+    // both vertical edges there, including the actual height offset.
+    auto dz = end.p[2]-expected[2]-t->build[0]*l.c.shoulder;
+    auto vertical_sd = std::sqrt(vertical_var);
+    height_fit = fraction(probability(envelope - dz, vertical_sd) -
+                          probability(-envelope - dz, vertical_sd));
     // The finite incoming leg still has to overlap his reachable depth.
     auto finish = l.exact ? l.flight.ground(end) : l.table.ground(end);
     auto before = dot(sub(expected, d.point), flat);
@@ -680,39 +661,6 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double spatial = depth_fit * height_fit * contact *
                      fraction(probability(radius - offset, scatter) -
                               probability(-radius - offset, scatter));
-    // A planned bounce can be taken before the floor. Evaluate the
-    // descending shoulder-height crossing on the launch leg. Estimate
-    // reach from the receiver's own forecast, never his recorded path.
-    if (!hits.empty()) {
-      double when = hits.front().time;
-      const double shoulder = h*p["shoulder"];
-      auto crossing = hits.front().before;
-      for(int k=0;k<3 && crossing.v[2]<0;k++){
-        when = std::clamp(when + (shoulder-crossing.p[2])/crossing.v[2],
-                          0.,hits.front().time);
-        crossing = l.table.advance(d.ball(),when);
-      }
-      if(when>0 && crossing.v[2]<0 && std::abs(shoulder-crossing.p[2])<=envelope){
-        auto at = receiving_point(prediction,v,l,t->id,elapsed+when);
-        auto to = horizontal(sub(crossing.p,at.pos));
-        double time = std::max(0.,elapsed+when-bySight);
-        double extra = std::max(0., travel(t->run,to,time) -
-                       dot(horizontal(t->run.velocity),axis(to))*time);
-        double variance = square(sd);
-        for(auto dx: errors(when))
-          variance += square(dot(dx,axis(to)));
-        double radius1 = t->reach + extra;
-        double spread1 = std::sqrt(variance);
-        double reach1 = fraction(probability(radius1-norm(to),spread1) -
-                                 probability(-radius1-norm(to),spread1));
-        auto [align1,grip1] = capture(crossing,when,*t);
-        // A first touch consumes this opportunity even on a drop.
-        double touch1=reach1*align1;
-        double caught1=touch1*grip1+(1-touch1)*spatial*grip;
-        spatial=touch1+(1-touch1)*spatial;
-        if(spatial>0)grip=caught1/spatial;
-      }
-    }
     if (l.fitted)
       spatial *= l.expectations[v.own.play.jobs.contains(t->id)].respond;
     double caught = grip * spatial;
@@ -739,6 +687,102 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                 loose(end.p));
   }
   menu.actions.push_back(o);
+}
+// A launch has a single outcome distribution. Use the two ends of
+// each flight leg, the arrival plane and relative closest approaches
+// to seed the meeting search. Refine in the moving shoulder frame.
+const TrackView *Search::meeting(const TrackView &primary, Proposal &plan) {
+  const auto wait = plan.elapsed - plan.flight;
+  const auto origin = plan.launch.ball();
+  const bool bounce = plan.arc == Arc::Bounce;
+  const auto landing = l.table.ground(bounce ? plan.hit.after : origin);
+  const auto until = (bounce ? plan.hit.time : 0) + landing.time;
+  double best = -1;
+  State chosen = plan.end;
+  double time = plan.flight;
+  const TrackView *winner = &primary;
+  auto test = [&](const TrackView &actor) {
+    const auto &r = actor.run;
+    const double h = actor.build[0] * l.c.shoulder;
+    auto track = receiving_point(prediction,v,l,actor.id,wait+plan.flight);
+    auto vel = scale(horizontal(sub(track.pos,r.pos)),1/(wait+plan.flight));
+    auto centre = [&](double dt) {
+      auto body = add(r.pos,scale(vel,wait+dt));
+      body[2] += h;
+      return body;
+    };
+    auto consider = [&](double dt, const State &s) {
+      if(dt<=0 || dt+wait>=clock || !legal(s.p,true) ||
+         s.p[2]>actor.build[1]+actor.jump+l.c.two_window) return;
+      double total=wait+dt;
+      auto gap=horizontal(sub(s.p,r.pos));
+      auto excess=std::max(0.,norm(gap)-travel(r,gap,total));
+      auto height=s.p[2]-h;
+      auto radius=actor.reach+l.c.two_window;
+      double room=radius-quadrature(excess,height>0?std::max(0.,height-actor.jump):height);
+      if(room<0 && &actor!=&primary) return;
+      // Score a clean meeting before invoking full lane quadrature on
+      // the winner. A ball crossing a rival's workspace earlier can
+      // never be made safer by sampling it more often.
+      auto relative=sub(s.v,vel);
+      auto miss=norm(sub(s.p,centre(dt)));
+      double width=quadrature(radius, r.uncertainty);
+      double alignment=probability(room,width) /
+          (1+square(miss/width));
+      auto capacity=std::max(actor.catching,std::numeric_limits<double>::epsilon());
+      double quality=alignment/(1+exponential((norm(relative)-capacity)/(l.c.catch_width*capacity)));
+      if (quality<=best) return;
+      for(auto &op:people) {
+        if(op.own || !op.active) continue;
+        auto d=horizontal(sub(s.p,op.run.pos));
+        if(norm(d)>op.run.top*total+op.reach || s.p[2]>op.build[1]+op.jump) continue;
+        quality*=1-probability(travel(op.run,d,total)+op.reach-norm(d),
+                               quadrature(op.run.uncertainty,l.c.two_window));
+        if(quality<=best) return;
+      }
+      best=quality;
+      winner=&actor;
+      time=dt;
+      chosen=s;
+    };
+    consider(plan.flight,plan.end);
+    for(int i=0;i<=int(bounce);++i) {
+      double start=i?plan.hit.time:0;
+      double stop=(!i && bounce)?plan.hit.time:until;
+      auto left=i?plan.hit.after:origin;
+      auto right=(!i && bounce)?plan.hit.before:landing.before;
+      auto d=horizontal(sub(left.p,centre(start)));
+      auto slope=sub(horizontal(sub(right.p,centre(stop))),d);
+      auto u=dot(slope,slope)?fraction(-dot(slope,d)/dot(slope,slope)):0;
+      // Also seed the descending shoulder crossing. The horizontal
+      // projection can be above even a jumping catch.
+      auto descend=right.v[2]<0?stop+(h-right.p[2])/right.v[2]:stop;
+      for(double guess:{start+u*(stop-start),descend}) {
+        double dt=std::clamp(guess,start,stop);
+        for(int j=0;j<=2;j++) {
+          auto s=l.table.advance(left,dt-start);
+          consider(dt,s);
+          auto dv=sub(s.v,vel);
+          if(!dot(dv,dv))break;
+          auto next=std::clamp(dt+dot(sub(centre(dt),s.p),dv)/dot(dv,dv),start,stop);
+          if(std::abs(next-dt)<l.law.dt)break;
+          dt=next;
+        }
+      }
+    }
+  };
+  test(primary);
+  for(auto &other:people)
+    if(&other!=&primary && other.own && other.active &&
+       distance(other.run.pos,origin.p)<=other.run.top*(wait+until)+other.reach+
+                                        norm(origin.v)*until)
+      test(other);
+  plan.end=chosen;
+  plan.elapsed=wait+time;
+  plan.flight=time;
+  plan.target=chosen.p;
+  if(bounce && time<=plan.hit.time) plan.arc=Arc::High;
+  return winner;
 }
 void Search::throws(const TrackView *t, Vec aim, int key, bool late,
                     bool lead) {
@@ -873,10 +917,20 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       hits.push_back(hit);
     // Moving endpoints have different closing angles and race times.
     if (t) {
-      prepare(point);
-      batch(&plan, 1);
-      deliver(pool.passages.front(), o, launch, end, elapsed, error, point, t,
-              hits);
+      auto window = plan;
+      auto receiver = meeting(*t, window);
+      if (window.arc != Arc::Bounce) hits.clear();
+      prepare(window.target);
+      batch(&window, 1);
+      o.intercept = window.target;
+      o.intercept_s = o.flight = window.flight;
+      o.partner = receiver->id;
+      o.planned = receiver->projected.known;
+      deliver(pool.passages.front(), o, launch, window.end, window.elapsed,
+              error, window.target, receiver, hits);
+      // Refinement solves the launch, whereas the message describes
+      // the meeting. Do not change the launch by truncating its clock.
+      menu.actions.back().flight = span;
     } else
       deliver(column, o, launch, end, elapsed, error, point, t, hits);
   };
@@ -1251,8 +1305,8 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
       // leg before solving. For positive spans the same request therefore
       // gives identical motor inputs and outcomes. Keep both variants,
       // sample counts and independent noise slots, sharing only the price.
-      if (!t && !l.exact && added == 2 && best.arc == Arc::Bounce) {
-        batch(refinements.data(), 1);
+      if (!l.exact && added == 2 && best.arc == Arc::Bounce) {
+        if (!t) batch(refinements.data(), 1);
         price(refinements.front(), pool.passages.front());
         menu.actions.push_back(menu.actions.back());
         menu.actions.back().variant = refinements.back().variant;
@@ -1334,7 +1388,7 @@ void Search::passes() {
       }
     int index = 0;
     for (auto target : {t.run.pos, t.projected.pos, space, led}) {
-      if (++index == int(PassAim::Count) &&
+      if (++index == (1+int(PassAim::Arrival)) &&
           (distance(target, t.run.pos) == 0 ||
            distance(target, t.projected.pos) == 0 ||
            distance(target, space) == 0))
@@ -1345,7 +1399,22 @@ void Search::passes() {
         continue;
       }
       for (bool late : {false, true})
-        throws(&t, target, key += stride, late, index == int(PassAim::Count));
+        throws(&t, target, key += stride, late, index == (1+int(PassAim::Arrival)));
+    }
+    // Lead into free field rather than aiming every throw at a body.
+    // Use one attainable lateral stride on either side of his route.
+    // The nearest opponent determines which flank is considered first.
+    auto run = axis(horizontal(sub(led,t.run.pos)));
+    if (!norm(run)) run=forward;
+    Vec flank{-run[1],run[0],0};
+    if (auto rival=nearest(led); rival && dot(flank,sub(rival->run.pos,led))>0)
+      flank=scale(flank,-1);
+    auto ahead=add(led,scale(run,travel(t.run,run,cadence)));
+    for(double sign:{1.,-1.}) {
+      auto target=add(ahead,scale(flank,sign*t.run.side*square(cadence)/2));
+      target[2]=t.build[0]*l.c.shoulder;
+      if (legal(target,true))
+        throws(&t,target,key+=stride,false);
     }
   };
   // Warm the previous receiver's candidates even on a changed view.

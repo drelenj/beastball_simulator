@@ -53,7 +53,7 @@ inline const prism::Word *incoming(const AthleteView &v, const Id &id) {
       return i->meet > v.clocks.now ? &*i : nullptr;
   return nullptr;
 }
-enum class PassAim { Current, Window, Space, Arrival, Count };
+enum class PassAim { Current, Window, Space, Arrival, Left, Right, Count };
 struct TrackView {
   Id id;
   bool own{}, active{}, keeper{}, marked{};
@@ -275,6 +275,7 @@ struct Search {
   double grow{}, precision{}, error_rate{};
   void passes();
   void throws(const TrackView *, Vec, int, bool, bool lead = false);
+  const TrackView *meeting(const TrackView &, Proposal &);
   double dive_time(const TrackView &) const;
   void prepare(Vec);
   void batch(const Proposal *, size_t);
