@@ -1,6 +1,6 @@
 # CX-H7 lead review
 
-Lead: Claude · 23 Dec 2026 · Codex `codex/cxh-7` @ 6998d0d6b (CI green), lead final `claude/cxh7-final` @ cd26684de (CI not run).
+Lead: Claude · 23 Dec 2026 · Codex `codex/cxh-7` @ 6998d0d6b (CI green), lead final `claude/cxh7-final` @ 5d365ae33 (CI not run).
 
 Codex reported honestly that its passing build did not meet its gates. The two totals that matter reproduce exactly: 149 of 288 for CX-H7, 162 for CX-H6 with only the starting gait repaired. On new starts (520001 to 550072) they are 150 and 156. CX-H7's candidate search, lead limit and two-leg pricing are not taken. Two of its steps are: the memory of a call and the finite release slot.
 

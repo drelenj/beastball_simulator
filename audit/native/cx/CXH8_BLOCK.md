@@ -1,11 +1,11 @@
 # CX-H8 · Review the passing repair, then the long throw to a runner
 
-Base: `claude/cxh7-final` @ cd26684de. Branch `codex/cxh-8`. Lead review: `claude/hp002-audit:audit/native/cx/CXH7_LEAD_REVIEW.md`.
+Base: `claude/cxh7-final` @ 5d365ae33. Branch `codex/cxh-8`. Lead review: `claude/hp002-audit:audit/native/cx/CXH7_LEAD_REVIEW.md`.
 
 Your running-start diagnosis was right and is in the base, with your call memory (a7550b48f) and release slot (99dbad5ea). The flight candidates, lead limit and two-leg pricing are not. They were not retested on this base; propose any of them again only with a paired gain here.
 
 ## Part 1 · Review the base before building
-1. Get CI green. The workflow now points at `audit/native/cx/h7/review`.
+1. Get CI green. The keeper reference is now in `audit/native/cx/h7/review`.
 2. Reproduce PL1 on 720001, 730001, 740001, 750001 (204 of 288), the 960 set at 380000 (899), PL2 at 320000 and 330000 (106 and 98 of 144), TL1 and T2 at 410000 (170, 333), solo 400.
 3. Attack these six changes and repair what is wrong, one commit each:
    - `FlightRead::expect`: call fused with the first sighting. Check it uses only delivered information, applies once, and is refused when the throw differs from the call.
