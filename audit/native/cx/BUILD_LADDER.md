@@ -14,6 +14,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H5 (22 Dec):** built by the lead, reviewed and repaired by Codex, finished by the lead on `claude/cxh5-final`. Untouched starts: tackles 44 / 51 / 57% by Tackling rating, passes 77%, no stuck plays. Next: CX-H6, two defenders. Then second arm and direct-pass belief.
 
+**CX-H6 (22 Dec):** two defenders beat one everywhere once the dodging drill was made fair (live: 69% against 51% of 1,008). The cover rule lowered tackles and was withdrawn. Engine unchanged from CX-H5. Next: CX-H7, throwing to a running receiver (38% caught, standing 64%).
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
