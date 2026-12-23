@@ -608,59 +608,66 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double response = hits.empty()
                           ? total - reaction + heard * (reaction - warned)
                           : std::max(0., total - bySight - hits.front().time);
-    double recovery = std::max(
-        0., travel(t->run, sub(target, expected), response) -
-                dot(horizontal(t->run.velocity), axis(sub(target, expected))) *
-                    response);
-    // A one-sided CDF counted every throw behind the near edge as
-    // catchable, even a miss past the far edge. Integrate both edges
-    // of the believed hand workspace, including throw dispersion.
-    auto radius = t->reach + recovery;
-    // A catch can happen anywhere on the incoming path. The intentional
-    // upstream offset (and a speed error along that ray) changes its time,
-    // not the lateral miss. Work in the receiver's relative frame.
-    Vec relative = sub(end.v, t->run.velocity);
-    auto flat = axis(horizontal(relative));
-    Vec across{-flat[1], flat[0], 0};
-    auto offset = std::abs(dot(sub(end.p, expected), across));
+    // Project the runner's remaining correction onto each axis
+    // separately. Running forward is not spare sideways displacement.
+    const Vec relative = sub(end.v, projected.velocity);
+    Vec flat = axis(horizontal(relative));
+    if (!norm(flat)) flat = axis(horizontal(d.world));
+    const Vec across{-flat[1], flat[0], 0};
+    auto recover = [&](Vec along) {
+      // Translate the moving shoulder origin with the route. A course
+      // correction is limited by turn/braking and by the forward race.
+      auto coast = dot(horizontal(projected.velocity),along)*response;
+      auto dv = t->run.side;
+      auto motion = norm(horizontal(t->run.velocity));
+      if (motion) {
+        auto cosine = dot(axis(horizontal(t->run.velocity)), along);
+        auto thrust = cosine<0 ? t->run.brake : t->run.drive;
+        dv = quadrature(thrust*cosine,t->run.side*std::sqrt(std::max(0.,1-square(cosine))));
+      }
+      return std::max(0.,std::min(dv*square(response)/2,t->run.top*response-coast));
+    };
+    auto offset = dot(sub(end.p, expected), across);
     double cross_var = 0;
     for (auto dx : errors(o.flight))
       cross_var += square(dot(dx, across));
     auto scatter = std::sqrt(square(sd) + cross_var);
-    // Feet can recover a lateral miss. They cannot repair the vertical
-    // component of a missed catch point. Project the launch innovations
-    // onto the vertical axis transverse to the approaching ball.
+    // A steep descent converts downrange error to an earlier or
+    // later meeting. Only for a flat flight is the second transverse
+    // axis vertical. Project both dispersion and workspace on it.
     Vec vertical = scale(flat, -relative[2]);
     vertical[2] = norm(horizontal(relative));
     if (norm(vertical))
       vertical = scale(vertical, 1 / norm(vertical));
-    double vertical_var = 0;
+    double vertical_var = square(sd)*dot(horizontal(vertical),horizontal(vertical));
     for (auto dx : errors(o.flight))
       vertical_var += square(dot(dx, vertical));
     auto half = t->build[0] * p["shoulder_width"] / 2;
     auto palm = t->reach * (1 - l.c.hand_share / 2);
     auto envelope =
         std::sqrt(std::max(0., square(palm) - square(half))) + l.c.two_window;
-    // Solve the nominal palm path in the predicted runner's moving
-    // frame. Infer span from standing reach and height. No roster lookup.
-    // The transverse integrals price deviations from this nominal path.
-    auto height_fit =
-        fraction(2 * probability(envelope, std::sqrt(vertical_var)) - 1);
-    // The selected point is in the moving shoulder frame. Integrate
-    // both vertical edges there, including the actual height offset.
-    auto dz = end.p[2]-expected[2]-t->build[0]*l.c.shoulder;
-    auto vertical_sd = std::sqrt(vertical_var);
-    height_fit = fraction(probability(envelope - dz, vertical_sd) -
-                          probability(-envelope - dz, vertical_sd));
-    // The finite incoming leg still has to overlap his reachable depth.
+    auto shoulder = expected;
+    shoulder[2] += t->build[0]*l.c.shoulder;
+    double dz = dot(sub(end.p,shoulder),vertical);
+    auto bounds = [&](double centre, double noise, Vec dir, double size) {
+      double weight = norm(horizontal(dir));
+      auto positive = weight*recover(axis(horizontal(dir)));
+      auto negative = weight*recover(scale(axis(horizontal(dir)),-1));
+      return fraction(probability(size+positive-centre,noise)
+                      - probability(-size-negative-centre,noise));
+    };
+    auto height_fit = bounds(dz,std::sqrt(vertical_var),vertical,envelope);
     auto finish = l.exact ? l.flight.ground(end) : l.table.ground(end);
-    auto before = dot(sub(expected, d.point), flat);
-    auto beyond = dot(sub(finish.before.p, expected), flat);
-    auto depth_fit = fraction(probability(before + radius, sd) +
-                              probability(beyond + radius, sd) - 1);
+    // Clip to the finite incoming leg in the same moving frame.
+    auto start = hits.empty()?d.ball():hits.front().after;
+    auto leg = o.flight-(hits.empty()?0:hits.front().time);
+    auto tangent = unit(relative);
+    double before = dot(sub(sub(shoulder,scale(projected.velocity,leg)),start.p),tangent);
+    double beyond = dot(sub(sub(finish.before.p,scale(projected.velocity,finish.time)),shoulder),tangent);
+    double depth_fit = fraction(probability(before+envelope,sd)+
+                                probability(beyond+envelope,sd)-1);
     double spatial = depth_fit * height_fit * contact *
-                     fraction(probability(radius - offset, scatter) -
-                              probability(-radius - offset, scatter));
+                     bounds(offset,scatter,across,t->reach);
     if (l.fitted)
       spatial *= l.expectations[v.own.play.jobs.contains(t->id)].respond;
     double caught = grip * spatial;
@@ -726,7 +733,7 @@ const TrackView *Search::meeting(const TrackView &primary, Proposal &plan) {
       // never be made safer by sampling it more often.
       auto relative=sub(s.v,vel);
       auto miss=norm(sub(s.p,centre(dt)));
-      double width=quadrature(radius, r.uncertainty);
+      double width=quadrature(radius,quadrature(actor.variance,r.uncertainty*total));
       double alignment=probability(room,width) /
           (1+square(miss/width));
       auto capacity=std::max(actor.catching,std::numeric_limits<double>::epsilon());
@@ -991,6 +998,12 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         // technique solve through its own release and flight.
         auto centre =
             lead || dot(sub(aim, proj.pos), path) < 0 ? proj.pos : aim;
+        // A timed assignment describes intent. It cannot confer instant
+        // acceleration, or sideways motion outside the believed motor.
+        auto delta = horizontal(sub(centre,t->run.pos));
+        double possible = travel(t->run,delta,dt+span);
+        if (norm(delta)>possible)
+          centre=add(t->run.pos,scale(axis(delta),possible));
         centre[2] = aim[2];
         // Aim through the middle of the two-palm working depth, along
         // the incoming bearing. Use the thrower's estimate of the build.
