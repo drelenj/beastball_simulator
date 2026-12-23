@@ -82,6 +82,32 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // Launch and appointment are distinct. Exercise both legs, a
+  // second possible claimant and a rival, under the hidden-world twin.
+  for (double side : {-1.,1.}) {
+    Scene s(m,l);
+    s.f.exercise=Exercise::Passing;
+    auto y=m.field.width/2;
+    s.track("A:R",{50,y,0},{4,side,0});
+    s.track("A:S",{48,y+3*side,0},{1,-side,0});
+    s.track("B:M",{46,y-2*side,0});
+    auto menu=s.pick();
+    bool changed=false, bounce=false;
+    for (auto &o:menu.actions) {
+      if(o.family!=Family::Pass) continue;
+      auto launch=Throwing{l.p}.launch(s.a,o.request);
+      auto at=l.table.advance(launch.ball(),o.intercept_s);
+      check(o.intercept_s>0 && norm(sub(at.p,o.intercept))<=l.c.two_window,
+            "H7 meeting lies on the launch");
+      auto secure=o.score.mass[size_t(Result::Catch)]+o.score.mass[size_t(Result::Immediate)];
+      check(secure>=0 && secure<=1,"H7 single reception distribution");
+      changed |= std::abs(o.intercept_s-o.flight)>l.law.dt;
+      bounce |= o.arc==Arc::Bounce;
+    }
+    check(changed && bounce,"H7 independent meeting search");
+    check(menu.send && menu.send->at==menu.choice.intercept &&
+          menu.send->key==menu.choice.partner,"H7 announce the meeting");
+  }
   // A near miss is not a trap if the ball is already leaving the chest.
   {
     Scene s(m,l);
@@ -495,12 +521,7 @@ void audit(Match &m, const League &l, const Path &out) {
       check(norm(sub(state.p, o.target)) <= l.p["two_window"] &&
                 hits.size() == int(o.arc == Arc::Bounce),
             "D1 flight replay");
-      auto at = l.table.advance(motor.ball(), o.intercept_s);
-      check(o.intercept_s>0 && norm(sub(at.p,o.intercept))<=l.c.two_window,
-            "H7 meeting lies on the actual launch");
-      auto secure = o.score.mass[size_t(Result::Catch)] +
-                    o.score.mass[size_t(Result::Immediate)];
-      check(secure>=0 && secure<=1, "H7 single reception distribution");
+
     }
     auto pass = number(actions, Family::Pass),
          shot = number(actions, Family::Shot);
