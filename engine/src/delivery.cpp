@@ -851,6 +851,10 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
   };
   auto g = l.flight.gravity, rad = l.flight.material.diameter / 2;
   double delay = late ? cadence : 0;
+  // "Next cadence" is a release slot on this pass plan. Replanning
+  // at that boundary must not move the same slot out another cadence.
+  if (late && t && pool.warned == t->id)
+    delay = std::clamp(cadence + pool.voice_offset(v,self,t->id),0.,cadence);
   auto displacement = [&](double dt) {
     auto dx = scale(own.velocity, dt);
     // A downward component at contact cannot transport the shoulder
