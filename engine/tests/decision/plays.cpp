@@ -279,6 +279,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   m.ball.velocity = {};
   m.roster[handler].body.pose = Pose::Tucked;
   contact::Arena arena(m, seed);
+  // In the pass ladder the received starting velocity is the commanded
+  // gait, not an impulse. A receiver can be between policy ticks at t=0.
+  if (drill && drill->pass())
+    for (auto &runner : arena.players)
+      if (norm(horizontal(runner.a.body.velocity))) {
+        contact::replan(runner);
+        check(!contact::capture(arena.law, runner).outside, "balanced running start");
+      }
   const auto guard = arena.players[keeper];
   Observe watch{s.observer, seed, snap, split};
   arena.diagnostic = &watch.impulses;
