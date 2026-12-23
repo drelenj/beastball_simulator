@@ -737,8 +737,11 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     o.score.add(
         Result::Boundary, sails,
         ep(floor.before.p, total + floor.time, 0, Side::Other, Phase::Toss));
+    // A quick pass leaves the receiver time to run with it. Compare every
+    // throw at the same moment, up to the end of a called route.
+    const double done = total + cadence, settle = std::max(done, l.p["route_s"]);
     o.score.add(Result::Catch, live * caught * (1 - near),
-                ep(next, total + cadence));
+                ep(onward(next, t->run, done, settle - done), settle));
     o.score.add(Result::Immediate, live * caught * near,
                 ep(target, total, 1, Side::Own, Phase::Scrim));
     o.score.add(Result::Drop, std::max(0., live * (1 - caught) - sails),
