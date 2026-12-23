@@ -240,6 +240,7 @@ void Search::contest() {
         o.heading = facing;
         o.effort = effort;
         o.contest = act;
+        o.reception = !defend && !low && act == Action::Catch;
         o.arrival_velocity = sub(state.v, own.velocity);
         o.variant = i * 2 + int(act == Action::Swat);
         o.flight = dt;
@@ -407,11 +408,12 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       else if (action.meaning == Meaning::Pass)
         command.torso = command.gaze;
     }
-    // When leaving a route for a warned pass, the old heading can
-    // be opposite the new one. A brake to zero alone cannot rotate
-    // the hips before acceleration resumes. Turn through the brake.
-    if (action.meaning == Meaning::Pass && !sighted && remaining)
-      command.torso = command.direction;
+    // Run through a reception. The goal is simultaneous arrival, not
+    // zero velocity at the hand target. Watch the ball even while the
+    // travel heading is away from it (the motor enforces hip limits).
+    bool receiving = action.reception || action.meaning == Meaning::Pass;
+    if (receiving)
+      command.torso = command.gaze;
     auto stop = limits.brake ? square(speed) / (2 * limits.brake) : 0;
     const double buffer = b.height * league.p["foot_length"];
     const double outward = std::max(0., std::abs(b.velocity[0]));
@@ -433,6 +435,23 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
        b.jump==Jump::Grounded && !b.diving){
       command.direction=b.travel.angle;
       command.drive=0;
+    } else if (receiving && !edge && meeting > now && remaining &&
+               !action.dive && b.jump == Jump::Grounded) {
+      double dt = secs(meeting - now);
+      // Constant acceleration to erase the longitudinal miss, limited
+      // by the normal speed/traction law. Steer out lateral drift too.
+      auto coast = scale(horizontal(b.velocity),dt);
+      auto miss = sub(dx,coast);
+      auto course = sub(scale(dx,2),coast);
+      if (dot(course,dx)>0)
+        command.direction=bearing(course);
+      double accel=2*dot(miss,axis(dx))/(dt*dt);
+      if (speed && dot(dx,b.velocity)<0)
+        command.drive=-1;
+      else if(accel<0)
+        command.drive=-fraction(-accel/limits.brake);
+      else
+        command.drive=fraction(accel/limits.drive);
     } else if (!action.effort || !remaining || remaining <= stop + speed * limits.dt ||
         (speed && dot(dx, b.velocity) < 0) || (edge && speed))
       command.drive = -1;
@@ -594,6 +613,8 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   const auto limits = l.c.clocks(v.self.ratings);
   matching=false;
   tackle_step.reset();
+  if ((action.reception || action.meaning == Meaning::Pass) && v.memory.ball)
+    attention = "ball";
   if (attention == "ball" && v.memory.ball) {
     auto &track = read && read->latest ? *read->latest : *v.memory.ball;
     auto lag = secs(std::max<Tick>(0, v.clocks.now - track.updated));
