@@ -41,7 +41,8 @@ def metrics(build, label, rows):
     assert num('credit0')+num('credit1')-both==ends['tackle']
     times=[float(x['contact_ms']) for x in rows if float(x['contact_ms'])>=0]
     return dict(build=build,cell=label,n=n,tackles=ends['tackle'],goals=ends['goal'],
-                exits=ends['boundary'],ground=ends['ground'],strips=ends['strip'],
+                side=sum(x['exit_line']=='side' for x in rows),
+                end_line=sum(x['exit_line']=='end' for x in rows),exits=ends['boundary'],ground=ends['ground'],strips=ends['strip'],
                 clock=ends['drive_clock'],d1=num('credit0'),d2=num('credit1'),
                 d1_pct=round(100*num('credit0')/n,3),d2_pct=round(100*num('credit1')/n,3),
                 d2_after_miss=num('second_after_miss'),
@@ -52,7 +53,8 @@ def metrics(build, label, rows):
                 back=num('back'),back_or_out=sum(x['back']=='1' or x['out']=='1' for x in rows),
                 collision_plays=num('collision'),collision_plays_per100=round(num('collision')*100/n,3),
                 impulse_runs=num('collision_episodes'),both_commit_500ms=num('together'),
-                both_commit_pct=round(num('together')*100/n,3))
+                both_commit_pct=round(num('together')*100/n,3),
+                overlap=num('overlap'),overlap_pct=round(num('overlap')*100/n,3))
 
 
 summaries, effects, trials, reg = [],[],[],[]
@@ -69,7 +71,13 @@ for build, root in [('H5',base),('H6',current)]:
                 # Historical observer prior to TL2S kept the TL gap in cases.
                 assert float(x['dx']) in (0,float(c['metres']))
                 x['dx']=c['metres']
-        for x,p in zip(rows,plays):
+        calls=read(root,drill,'drill')
+        for x,p,d in zip(rows,plays,calls,strict=True):
+            assert x['seed']==d['seed']
+            x['overlap']=d['duplicate']
+            x['exit_line']=''
+            if p['end']=='boundary':
+                x['exit_line']='side' if not 0<=float(p['y'])<=70 else 'end'
             assert (x['seed'],x['end'])==(p['seed'],p['end'])
             trials.append(dict(build=build,**x,x=p['x'],y=p['y']))
         if drill=='dodge':

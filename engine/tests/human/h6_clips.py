@@ -20,9 +20,9 @@ for rung in ['dodge','TL2','TL2S']:
             cells = [r for r in rows if r['w']==w and r['n']=='2'
                      and (clips/(r['seed']+'.log')).exists()]
             count = 4 if rung=='dodge' else 12
-            picked = []
+            picked = [r for r in cells if r["end"]=="drive_clock"][:1]
             for end in ['goal','tackle']:
-                picked.extend([x for x in cells if x['end']==end][:count//2])
+                picked.extend([x for x in cells if x['end']==end][:min(count//2,count-len(picked))])
             assert {'goal','tackle'} <= {x['end'] for x in picked}
             picked.extend([x for x in cells if x not in picked][:count-len(picked)])
             for r in picked:
