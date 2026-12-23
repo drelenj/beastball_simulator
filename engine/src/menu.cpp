@@ -1076,8 +1076,6 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                 v.clocks.now});
     if (m.choice.move != Move::None || f.engaged)
       interrupt();
-    if (!plan || m.choice.covering!=plan->covering || m.choice.partner!=plan->partner)
-      work->in_reach=false;
     plan = m.choice;
   }
   // The prospective teammate is the recipient of the selected pass,
@@ -1513,33 +1511,6 @@ const Menu *Policy::tick(const AthleteView &v, const Facts &f) {
   predictor.flight.observe(v, league);
   ReferenceScope mode(league.exact);
   auto timing=league.c.clocks(v.self.ratings);
-  // A cover defender need not wait a cadence to inherit the tackle.
-  // There is no public grip flag. Infer separation from delivered tracks.
-  if (plan && !plan->covering.empty() && v.team!=v.clocks.offence) {
-    auto lead=v.memory.tracks.lower(plan->covering);
-    auto man=v.memory.tracks.lower(plan->partner);
-    if (lead==v.memory.tracks.end() || lead->first!=plan->covering ||
-        man==v.memory.tracks.end() || man->first!=plan->partner)
-      clock.next=v.clocks.now;
-    else {
-      auto &mate=lead->second;
-      auto d=horizontal(sub(man->second.position,mate.position));
-      auto build=v.others.at(lead->first).build;
-      auto reach=build[0]>0 ? build[1]-build[0]*league.c.shoulder :
-                             league.c.avg_reach-league.c.avg_height*league.c.shoulder;
-      bool close=norm(d)<=reach;
-      bool lost=work->in_reach && !close &&
-                dot(d,sub(man->second.velocity,mate.velocity))>0;
-      if (lost || mate.low_profile || f.attack*d[0]<0) {
-        if (lost) {
-          work->released_by=lead->first;
-          work->released_runner=man->first;
-        }
-        clock.next=v.clocks.now;
-      }
-      work->in_reach=close;
-    }
-  } else work->in_reach=false;
   auto snap=std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto &x){return x.first==v.clocks.receiver;});
   if(v.team!=v.clocks.offence && (v.memory.ball || snap!=v.memory.tracks.end())) {
     auto &body=v.self.body;

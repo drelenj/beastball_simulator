@@ -485,6 +485,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             Vec goal{l.pitch.length,l.pitch.width/2,0};
             auto velocity=horizontal(body.velocity);
             auto pull=scale(axis(horizontal(sub(goal,body.position))),b.k.top);
+            // One runner has one amount of caution, shared among the men he
+            // sees by nearness. Summing it made him a harder dodger whenever
+            // a defender was added. CX_SUMMED restores that historical drill.
+            static const bool fair=!std::getenv("CX_SUMMED");
+            double nearest=1e9,total=0;
+            for(auto &[id,t]:v.memory.tracks) if(id.starts_with("B:")){
+              double d=norm(horizontal(sub(t.position,body.position)));
+              if(d){nearest=std::min(nearest,d);total+=1/d;}
+            }
             for(auto &[id,t]:v.memory.tracks) if(id.starts_with("B:")){
               auto delta=horizontal(sub(t.position,body.position));
               auto d=norm(delta);
@@ -492,7 +501,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               auto vel=horizontal(t.velocity);
               double horizon=std::min(2.,.5*d/std::max(.5,norm(vel)));
               auto flee=sub(scale(axis(add(delta,scale(vel,horizon))),-b.k.top),velocity);
-              pull=add(pull,scale(flee,4*drill->weight/d));
+              pull=add(pull,scale(flee,4*drill->weight/d*(fair && total ? 1/(nearest*total) : 1)));
             }
             auto turn=std::remainder(bearing(pull)-body.travel.angle,2*std::numbers::pi);
             return body.travel.angle+std::clamp(turn,-std::numbers::pi/4,std::numbers::pi/4);

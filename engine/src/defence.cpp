@@ -139,18 +139,17 @@ void Search::defence() {
         mates.push_back({d.run, d.reach, d.variance, window});
   }
   auto reach_me = a.body.standing_reach - a.body.height * l.c.shoulder;
-  double horizon=window;
   auto placed = [&](Vec x, Vec *cut = nullptr) {
     Racer me = own;
     auto d = horizontal(sub(x, here));
-    double go = std::min(norm(d), travel(own, d, horizon));
+    double go = std::min(norm(d), travel(own, d, window));
     me.pos = add(here, scale(axis(d), go));
-    auto speed = (travel(own,d,horizon)-travel(own,d,horizon-l.law.dt))/l.law.dt;
+    auto speed = (travel(own,d,window)-travel(own,d,window-l.law.dt))/l.law.dt;
     me.velocity = go < norm(d) ? scale(axis(d),speed) : horizontal(t->run.velocity);
     mates.push_back({me, reach_me, t->variance, 0});
-    auto p = breakaway(runner, home, clock - horizon, mates, cut);
+    auto p = breakaway(runner, home, clock - window, mates, cut);
     mates.pop_back();
-    return -upside(p, -against(runner.pos, horizon), horizon);
+    return -upside(p, -against(runner.pos, window), window);
   };
   Vec block = future;
   if (t) {
@@ -206,121 +205,13 @@ void Search::defence() {
       o.uncovered = alone * (1 - late) * defer * worth / (1 + lost);
     }
   };
-  // Local two-man race. No roster ordering, shared assignment or need for
-  // a call. Predict contact on the runner's route to our goal. Compare in
-  // motor ticks, giving the deeper defender cover on a tie.
-  const TrackView *lead=nullptr;
-  if (!t || t->id!=pool.released_runner) pool.released_by.clear();
-  if (t && !mates.empty() && !self.engaged) {
-    struct Bid {
-      const TrackView *mate;
-      double at, depth;
-      const Id &id;
-    };
-    auto run=axis(horizontal(sub(home,point)));
-    auto lateral_velocity=sub(horizontal(t->run.velocity),
-                              scale(run,dot(t->run.velocity,run)));
-    auto line=[&](double time) {
-      // Keep the current cut through the look-ahead. Project acceleration
-      // along the goal line of travel, without deleting transverse motion.
-      auto along=std::max(dot(t->run.velocity,run)*time,travel(t->run,run,time));
-      return add(add(point,scale(run,std::min(depth(point),along))),
-                 scale(lateral_velocity,std::min(time,window)));
-    };
-    auto intercept=[&](const Racer &who,double arm) {
-      // A pursuit from behind is a different encounter. Reach is NOT
-      // monotone over the entire run. Bracket the first approach only,
-      // before the runner passes this defender's depth.
-      if (self.attack*(point[0]-who.pos[0])<0)
-        return std::numeric_limits<double>::infinity();
-      if (distance(who.pos,point)<=arm) return 0.;
-      auto gap=[&](double at) {
-        auto d=horizontal(sub(line(at),who.pos));
-        return norm(d)-arm-travel(who,d,at);
-      };
-      double lo=0, hi=0;
-      while (hi<clock) {
-        hi=std::min(clock,lo+cadence);
-        if (gap(hi)<=0 || self.attack*(line(hi)[0]-who.pos[0])<=0)
-          break;
-        lo=hi;
-      }
-      while (hi-lo>law.dt) {
-        double at=(hi+lo)/2;
-        if (gap(at)<=0 || self.attack*(line(at)[0]-who.pos[0])<=0)
-          hi=at;
-        else lo=at;
-      }
-      // When the lane is already lost laterally, a cover defender
-      // who can get there first should take over.
-      auto miss=std::max(0.,gap(hi));
-      return std::ceil((hi+miss/std::max(who.top,t->run.top))/law.dt)*law.dt;
-    };
-    Bid me{nullptr,intercept(own,reach_me),depth(here),self.id};
-    auto beats=[](const Bid &a,const Bid &b) {
-      if (a.at!=b.at) return a.at<b.at;
-      if (a.depth!=b.depth) return a.depth>b.depth;
-      return a.id<b.id;
-    };
-    double first=me.at;
-    int ahead=0;
-    for (auto &d:people) if (d.own && d.active && !d.low && !d.keeper) {
-      if (d.id==pool.released_by) {
-        if (dot(sub(d.run.pos,point),sub(d.run.velocity,t->run.velocity))>=0)
-          continue;
-        pool.released_by.clear();
-      }
-      Bid bid{&d,intercept(d.run,d.reach),depth(d.run.pos),d.id};
-      if (std::isfinite(bid.at) && beats(bid,me)) {
-        ++ahead;
-        lead=bid.mate;
-        first=bid.at;
-      }
-    }
-    if (ahead!=1 || !std::isfinite(me.at)) lead=nullptr;
-    if (lead) {
-      // Escape at the far edge of the first man's reach. Allow for the
-      // runner's lateral acceleration while I observe and respond. Compare
-      // reachable cover angles in the same breakaway race as a chase.
-      auto meet=line(first);
-      auto forward_gap=dot(sub(lead->run.pos,point),run);
-      auto overshoot=dot(sub(meet,point),run)-std::max(0.,forward_gap);
-      if (overshoot>0) meet=sub(meet,scale(run,overshoot));
-      Vec side{-run[1],run[0],0};
-      auto approach=add(lead->run.pos,scale(lead->run.velocity,std::min(cadence,first)));
-      auto lateral=dot(sub(approach,meet),side);
-      if (lateral>0 || (lateral==0 && dot(sub(here,meet),side)<0)) side=scale(side,-1);
-      double response=secs(timing_self.sense+timing_self.reaction);
-      double width=lead->reach+std::max(0.,dot(t->run.velocity,side))*response+
-                   t->run.side*response*response/2;
-      Vec escape=clamp(add(meet,scale(side,width)));
-      auto chase=runner;
-      runner=t->run;
-      runner.pos=escape;
-      // Arrival at the threatened cut, then the race to the mouth.
-      // Include the lead as a stopper even if the runner gets to his flank.
-      horizon=std::max(first,response);
-      for (auto &m:mates) m.later=horizon;
-      for (double dt:{response, response+cadence}) {
-        Vec x=clamp(add(escape,scale(run,std::min(depth(escape),
-                             std::max(norm(horizontal(t->run.velocity))*dt,travel(t->run,run,dt))+reach_me))));
-        position(Family::Help,x,t,0);
-        menu.actions.back().covering=lead->id;
-      }
-      for (auto &m:mates) m.later=window;
-      runner=chase;
-      horizon=window;
-    }
-  }
-  if (!lead) {
-    position(Family::Chase, future, t, swing * uncovered);
-    position(Family::Contain, t ? block : add(future, scale(inward, mark)), t,
-             swing * (1 - uncovered / 2));
-    position(Family::Help,
-             add(future, scale(Vec{-inward[1], inward[0], 0},
-                               (here[1] > future[1] ? 1 : -1) * mark)),
-             t, swing * (1 - uncovered + help) / 2);
-  }
+  position(Family::Chase, future, t, swing * uncovered);
+  position(Family::Contain, t ? block : add(future, scale(inward, mark)), t,
+           swing * (1 - uncovered / 2));
+  position(Family::Help,
+           add(future, scale(Vec{-inward[1], inward[0], 0},
+                             (here[1] > future[1] ? 1 : -1) * mark)),
+           t, swing * (1 - uncovered + help) / 2);
   for (auto &d : people)
     if (!d.own && d.active) {
       auto x = add(d.run.pos, scale(d.run.velocity, cadence));
@@ -339,7 +230,7 @@ void Search::defence() {
         asked = 1;
       if (&d!=t) position(Family::Mark, lane, &d, danger * (1 + asked));
       auto area = add(lane, scale(sub(future, lane), 1. / 2));
-      if (!lead || &d!=t) position(Family::Zone, area, &d,
+      position(Family::Zone, area, &d,
                (danger + swing) / (1 + distance(area, lane) / mark));
     }
   if (t) base = placed(future);
@@ -366,7 +257,7 @@ void Search::defence() {
     }
   }
   defend_signals(t);
-  if (lead || !t || (t->keeper && distance(goal, point) <= radius))
+  if (!t || (t->keeper && distance(goal, point) <= radius))
     return;
   // Conditional on contact. Timing and approach set arrival and grip
   // probability. Only a committed defender executes a takedown.

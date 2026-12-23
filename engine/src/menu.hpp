@@ -159,9 +159,6 @@ struct Threat {
   double r, variance, pass, danger;
 };
 struct Workspace {
-  // Local optical evidence of a lost contest, scoped to this ball carrier.
-  Id released_by, released_runner;
-  bool in_reach{};
   std::vector<Threat> threats;
   std::vector<Approach> approaches;
   std::vector<Pack> packs;

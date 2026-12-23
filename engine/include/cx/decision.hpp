@@ -106,7 +106,6 @@ struct Option {
   air::Hold hands{air::Hold::Two};
   Follow then{};
   Vec arrival_velocity{}; // delivered flight extrapolated to the chosen meeting
-  Id covering; // teammate whose missed tackle this Help would cover
   bool same_plan(const Option &) const;
 };
 struct Rejection {
