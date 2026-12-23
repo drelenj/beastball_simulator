@@ -167,6 +167,13 @@ struct Workspace {
   Vec last_aim{};
   bool prepared{};
   double partner_best{};
+  // Own speech, not a delivery receipt. A revised aim at the same
+  // runner during one pass plan need not start the warning clock over.
+  Id warned;
+  Tick speech_start{};
+  double voice_offset(const AthleteView &view, const Facts &f, const Id &id) const {
+    return warned==id ? double(speech_start-view.clocks.now)/second : secs(f.voice_wait);
+  }
   Policy::Reuse *stats{};
   const Option *best{};
   std::vector<Target> sets;

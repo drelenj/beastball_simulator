@@ -1146,6 +1146,10 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
   // its own signal to an unrelated request (or to the silence option).
   if (m.choice.family == Family::Pass && !f.silent) {
     auto &call = m.signals.back();
+    if (work->warned != call.play) {
+      work->warned = call.play;
+      work->speech_start = v.clocks.now + f.voice_wait;
+    }
     m.send = Message{
         f.id,          std::to_string(int(Meaning::Pass)),
         Meaning::Pass, false,
@@ -1153,6 +1157,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
         call.target,   {}};
     m.hurry = false;
   }
+  else work->warned.clear();
   if (m.send && m.send->meaning == Meaning::Cover)
     std::swap(m.send->key, m.send->responsibility);
   // A change of marks announces the vacated assignment. If already
