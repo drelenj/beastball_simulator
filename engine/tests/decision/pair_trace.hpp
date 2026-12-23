@@ -45,6 +45,20 @@ struct PairTrace {
       }
     }
   }
+  const char *constraint() const {
+    if (held<0) return "none";
+    if (two) return "both";
+    if (front<0) return "turned";
+    if (extension>0) return "reach";
+    return opposite ? "side" : "late";
+  }
+  void end_grip(CSV &log,int seed,Tick until) {
+    if (held<0) return;
+    log.row(seed,held/ms,(until-held)/ms,constraint(),
+            extension<1e6?extension:0,hand_gap<1e6?hand_gap:0,
+            front>-1e6?front:0);
+    *this={};
+  }
   void observe(contact::Arena &a, const std::vector<contact::PairImpulse> &hits, Tick t) {
     const bool pair=a.players.size()==3;
     auto &c=a.players[0].a.body;
@@ -93,7 +107,7 @@ struct PairTrace {
     auto leader=commit[0]==commit[1]?(commit[0]<0?"none":"tie"):
         commit[1]<0 || (commit[0]>=0 && commit[0]<commit[1])?"D1":"D2";
     double gain=a.players[0].a.body.position[0]-start;
-    auto arm=held<0?"none":two?"both":front<0?"turned":extension>0?"reach":opposite?"side":"late";
+    auto arm=constraint();
     csv.row(seed,q.rung,q.defence,q.weight,q.dx,q.dy,q.second_y,outcome,t/ms,
             gain,gain/((t+ms)/double(second)),back,outcome=="boundary",stamp(contact),
             stamp(touch[0]),stamp(touch[1]),stamp(commit[0]),stamp(commit[1]),leader,

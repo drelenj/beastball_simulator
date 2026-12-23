@@ -43,6 +43,7 @@ def metrics(build, label, rows):
     return dict(build=build,cell=label,n=n,tackles=ends['tackle'],goals=ends['goal'],
                 exits=ends['boundary'],ground=ends['ground'],strips=ends['strip'],
                 clock=ends['drive_clock'],d1=num('credit0'),d2=num('credit1'),
+                d1_pct=round(100*num('credit0')/n,3),d2_pct=round(100*num('credit1')/n,3),
                 d2_after_miss=num('second_after_miss'),
                 d2_no_prior_miss=num('credit1')-num('second_after_miss'),
                 joint_credit=both,tackle_both_held=num('shared_hold'),
@@ -61,6 +62,13 @@ for build, root in [('H5',base),('H6',current)]:
         rows=read(root,drill,'pair')
         plays=read(root,drill,'plays')
         assert len(rows)==len(plays)==(1200 if drill=='dodge' else 336)
+        if drill.startswith('TL'):
+            cases=read(root,drill,'cases')
+            assert len(cases)==len(rows)
+            for x,c in zip(rows,cases):
+                # Historical observer prior to TL2S kept the TL gap in cases.
+                assert float(x['dx']) in (0,float(c['metres']))
+                x['dx']=c['metres']
         for x,p in zip(rows,plays):
             assert (x['seed'],x['end'])==(p['seed'],p['end'])
             trials.append(dict(build=build,**x,x=p['x'],y=p['y']))
@@ -77,7 +85,7 @@ for build, root in [('H5',base),('H6',current)]:
         a,b=(cells['TL1'],cells['TL2S']) if name=='live' else (cells[name+'/1'],cells[name+'/2'])
         ds=list(changes(a,b))
         delta=100*mean(ds)
-        half=196*stdev(ds)/sqrt(len(a))
+        half=100*1.96*stdev(ds)/sqrt(len(a))
         dm=mean(float(y['gain_m'])-float(x['gain_m']) for x,y in zip(a,b))
         effects.append(dict(build=build,cell=name,n=len(a),plus=ds.count(1),minus=ds.count(-1),
                             pp=round(delta,3),lo95=round(delta-half,3),hi95=round(delta+half,3),
@@ -85,7 +93,7 @@ for build, root in [('H5',base),('H6',current)]:
     for drill,success,n in [('TL1','tackle',336),('TL2','tackle',336),('TL2S','tackle',336),
                             ('T2','tackle',360),('PL1','target',960),('solo','goal',400)]:
         p=read(root,drill,'plays')
-        assert len(p)==n
+        assert len(p)==n and len({x['seed'] for x in p})==n
         ends=Counter(x['end'] for x in p)
         assert not ends.keys()-set('tackle goal boundary ground strip drive_clock target loose other'.split())
         side=sum(x['end']=='boundary' and not 0<=float(x['y'])<=70 for x in p)
@@ -105,3 +113,13 @@ with gzip.open(output/'trials.csv.gz','wt',newline='') as f:
     w.writerows(trials)
 arm=Counter(x['spare_arm'] for x in cells['TL1'])
 print(arm)
+save('holds',read(current,'TL1','arms'))
+if (current.parent/'perf').exists():
+    trials=[]
+    for name,b in [('H5','v0'),('H6','b')]:
+        for mode in ['base','front']:
+            for i in range(1,4):
+                csvfile=current.parent/'perf'/f'{b}-{mode}-{i}.csv'
+                with csvfile.open() as f:
+                    trials.append(dict(build=name,mode=mode,trial=i,**next(csv.DictReader(f))))
+    save('cpu',trials)

@@ -172,7 +172,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     return (i < split) == (j < split);
   };
   bool scripted=drill && drill->scripted(),twoHands=false,anyHold=false;
-  PairTrace trace;
+  PairTrace trace,episode;
+  CSV *arms=nullptr;
+  if (drill && drill->rung=="TL1") {
+    static CSV holds(s.folder/"arms.csv",
+        "seed,start_ms,held_ms,spare_arm,reach_gap_m,hand_gap_m,front_m");
+    arms=&holds;
+  }
   const bool pairedRun=drill && split==1 && drill->defence>=1 && drill->defence<=2;
   int cutting=0;
   int inRange=0,releasedTicks=0,wrapping=0,shadow=0,observed=0,brakes=0,turns=0;
@@ -1117,6 +1123,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       holding[j-split]=arena.pair(j,handler).hold.active;
     arena.step(time);
     if(pairedRun) trace.observe(arena,watch.impulses,time);
+    if (arms) {
+      if (arena.pair(1,0).hold.active)
+        episode.observe(arena,watch.impulses,time);
+      else episode.end_grip(*arms,seed,time);
+    }
     if (drill && !drill->pass()) for(size_t j=split;j<brains.size();j++){
       auto &h=arena.pair(j,handler).hold;
       if(holding[j-split] && !h.active)
@@ -1515,6 +1526,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         s.reuse += stats.trajectories;
         s.races += stats.races;
       }
+      if (arms) episode.end_grip(*arms,seed,time+ms);
       if(pairedRun){
         static CSV records(s.folder/"pair.csv",PairTrace::columns);
         trace.write(records,*drill,seed,outcome,time,arena,line);
