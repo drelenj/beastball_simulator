@@ -88,8 +88,11 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
   movement_mode = "forward";
   if (!matching && !b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
       action.hand == contact::Act::Passive && !pending) {
-    // Compare metres available in a decision interval. Credit the
-    // time saved by retaining the selected fixation through the turn.
+    // Compare metres available over the run still ahead. Judged over one
+    // decision interval, turning round never pays for itself and a man
+    // facing the wrong way would run backwards for the whole route. The
+    // fixation is needed again at every decision, so looking away costs
+    // its recovery each time.
     auto wrap = [](double x) {
       return x -
              2 * std::numbers::pi *
@@ -100,16 +103,27 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
     auto hip = wrap(cmd.direction + diff -
                     std::clamp(diff, -limits.gaze_range, limits.gaze_range));
     double best = -std::numeric_limits<double>::infinity();
+    const double run = std::max(
+        dt, limits.top ? norm(horizontal(sub(action.target, b.position))) /
+                             limits.top
+                       : dt);
+    const double off = std::abs(wrap(cmd.direction - b.torso.angle));
+    const double quarter = std::numbers::pi / 2;
+    const double entry_share =
+        off < quarter ? 1 - (1 - limits.shuffle) * off / quarter
+                      : limits.shuffle + (limits.back - limits.shuffle) *
+                                             (off - quarter) / quarter;
     auto consider = [&](double angle, Mode mode, double share,
                         const char *name) {
       auto turn = std::abs(wrap(angle - b.torso.angle));
       auto lost =
           std::max(0., std::abs(wrap(cmd.gaze - angle)) - limits.gaze_range);
-      double turn_s = limits.torso ? turn / limits.torso : dt;
-      double useful =
-          dt - std::min(dt, turn_s) * (1 - share) - lost / limits.gaze;
-      double score =
-          share * useful - std::min(dt, turn_s) * (1 - limits.shuffle);
+      double turn_s = limits.torso ? turn / limits.torso : run;
+      // Metres while turning, at the mean of both gaits, then at the new.
+      turn_s = std::min(run, turn_s);
+      double score = (share + entry_share) / 2 * turn_s +
+                     share * (run - turn_s) -
+                     share * run * std::min(1., lost / (limits.gaze * dt));
       if (score > best) {
         best = score;
         cmd.torso = angle;

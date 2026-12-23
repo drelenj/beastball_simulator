@@ -584,6 +584,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     auto projected = receiving_point(prediction, v, l, t->id, total);
     auto expected = projected.pos;
     auto [contact, grip] = capture(end, o.flight, *t);
+    if (!hits.empty())
+      grip *= p["bounce_share"];
     // Condition on responding to this pass. The free-motion prior only
     // runs until a runner can react. From then on, he is correcting to
     // the same flight as the thrower, not making independent random cuts
@@ -709,6 +711,10 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         // A first touch consumes this opportunity even on a drop.
         double touch1=reach1*align1;
         double caught1=touch1*grip1+(1-touch1)*spatial*grip;
+        if (touch1 * grip1 > (1 - touch1) * spatial * grip) {
+          o.intercept = crossing.p;
+          o.intercept_s = when;
+        }
         spatial=touch1+(1-touch1)*spatial;
         if(spatial>0)grip=caught1/spatial;
       }

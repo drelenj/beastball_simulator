@@ -96,7 +96,7 @@ struct Option {
   Score score{};
   Rating owner{};
   double perceived{}, change{}, uncovered{};
-  bool planned{}, mouth_run{};
+  bool planned{}, mouth_run{}, reception{};
   int variant{};
   double collision_cost{}, recovery_cost{}, fall_cost{}, foul_cost{};
   Tick set_delay{};
@@ -106,6 +106,8 @@ struct Option {
   air::Hold hands{air::Hold::Two};
   Follow then{};
   Vec arrival_velocity{}; // delivered flight extrapolated to the chosen meeting
+  Vec intercept{}; // where the pass is meant to be taken, if not at its aim
+  double intercept_s{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {

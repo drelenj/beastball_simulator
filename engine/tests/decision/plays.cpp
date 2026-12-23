@@ -903,7 +903,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             !received.contains(a.id) && b.action.family != Family::Meet) {
           preferred.drive = 0;
           preferred.direction = 0;
-          preferred.torso = std::numbers::pi;
+          // He runs downfield and looks back. Hips turned to the passer
+          // would make every route a backpedal at half speed.
+          preferred.torso = a.body.velocity[0] ? 0 : std::numbers::pi;
         }
         auto cmd = preferred;
         if (l.avoidance && !(scripted && i==handler)) {

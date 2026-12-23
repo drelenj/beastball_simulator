@@ -1089,9 +1089,12 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     call.family = Family::Signal;
     call.meaning = Meaning::Pass;
     call.play = pass.partner;
-    call.target = pass.target;
+    // Call the place and time he means it to be taken. A bounce pass is
+    // often meant for the drop, with the rebound as the second chance.
+    const bool drop = pass.intercept_s > 0;
+    call.target = drop ? pass.intercept : pass.target;
     call.flight =
-        pass.delay + pass.flight + secs(d.load + d.action + d.plant + d.brake);
+        pass.delay + (drop ? pass.intercept_s : pass.flight) + secs(d.load + d.action + d.plant + d.brake);
     double listen = 0, leak = 0;
     for (auto &t : work->people) {
       double chance = league.c.audible(distance(b.position, t.run.pos));
