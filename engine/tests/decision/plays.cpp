@@ -135,6 +135,7 @@ struct Stats {
 } // namespace labs6
 #include "ladder.hpp"
 #include "pair_trace.hpp"
+#include "path_audit.hpp"
 namespace labs6 {
 struct Brain : Motor {
   std::optional<Option> previous;
@@ -172,6 +173,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     return (i < split) == (j < split);
   };
   bool scripted=drill && drill->scripted(),twoHands=false,anyHold=false;
+  PathAudit audit;
   PairTrace trace,episode;
   CSV *arms=nullptr;
   if (drill && drill->rung=="TL1") {
@@ -923,6 +925,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           if(turn){turns++;totalTurn+=decel;}else{brakes++;totalBrake+=decel;}
         }
         if(replay && i==recipient){
+          if(drill) audit.observe(a.body,time);
           auto expected=add(nominal,scale(pathSpeed,double(time-released)/second-eta));
           if(intervention=='c'){
             for(int axis=0;axis<2;axis++){
@@ -1025,6 +1028,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             for (size_t i = 0; i < brains.size(); i++)
               if (brains[i].f.id == flight->partner)
                 recipient = i;
+            if(drill){
+              auto caster=a;
+              if(motor->blocked) caster.body.velocity=motor->approach;
+              audit.start(l,caster,arena.players[recipient].a,*flight,initial,nominal,time);
+            }
           }
           solid.release(source, issued->request.left);
           watch.release(time, *flight, ball, arena.players[keeper].a,
@@ -1459,6 +1467,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                    eta-double(impact)/second,nominalGap);
       s.paired.row(seed,initial.p[0],initial.p[1],initial.p[2],initial.v[0],initial.v[1],initial.v[2],
         initial.spin[0],initial.spin[1],initial.spin[2],firstView<0?-1:firstView/ms,bounceAt<0?-1:bounceAt/ms,eta,nominalGap);
+      if(drill) audit.write(s.folder,seed,drill->metres,drill->route,*replay,time);
       replay->write(l, arena.players[recipient].a, seed, -1, &s.arms, s.errors);
       replay.reset();
     }

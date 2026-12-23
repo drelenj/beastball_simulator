@@ -53,6 +53,8 @@ struct Drill {
     } else
       a.ratings.set(Rating::Evasion, evasion);
     b.torso.angle = b.gaze.angle = (!attack || runner) ? std::numbers::pi : 0.;
+    if (pass() && runner && route && std::getenv("CX_FACE_FORWARD"))
+      b.torso.angle=0;
     b.travel.angle = attack ? 0. : std::numbers::pi;
     if(rung=="solo" && route)b.torso.angle=b.travel.angle=b.gaze.angle=side*std::numbers::pi/2;
   }
