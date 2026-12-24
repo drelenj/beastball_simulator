@@ -733,11 +733,24 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // after sight of this leg. No advance knowledge of throw error.
     double available = std::max(0., total - bySight -
                                        (hits.empty() ? 0. : hits.back().time));
-    double ramp = t->run.side > 0 ? std::min(available, t->run.top / t->run.side) : 0;
-    double width = t->reach + t->run.side * ramp * (available - ramp / 2);
-    double spatial = depth_fit * height_fit * contact *
-                     fraction(probability(width - offset, scatter) -
-                              probability(-width - offset, scatter));
+    auto lateral_span = [&](double interval) {
+      double ramp = t->run.side > 0 ? std::min(interval,t->run.top / t->run.side) : 0;
+      return t->reach + t->run.side * ramp * (interval - ramp / 2);
+    };
+    auto inside = [&](double span, double bias, double sigma) {
+      return fraction(probability(span - bias,sigma) - probability(-span - bias,sigma));
+    };
+    // A warning lets him change his run toward the announced place
+    // before he sees the launch. It cannot help him correct throw error
+    // any earlier. The two constraints are on the same deviation.
+    double width = lateral_span(available);
+    double lateral = inside(width,offset,scatter);
+    if (heard && hits.empty() && warned < reaction) {
+      double start = inside(lateral_span(total-warned),offset,scatter);
+      double finish = inside(width,0,std::sqrt(cross_var));
+      lateral += heard * (std::min(start,finish) - lateral);
+    }
+    double spatial = depth_fit * height_fit * contact * lateral;
     // A planned bounce can be taken before the floor. Evaluate the
     // descending shoulder-height crossing on the launch leg. Estimate
     // reach from the receiver's own forecast, never his recorded path.
@@ -810,8 +823,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         contact *= present;
       }
       o.forecast = {heard, respond, depth_fit, height_fit,
-                    fraction(probability(width - offset, scatter) -
-                             probability(-width - offset, scatter)),
+                    lateral,
                     contact, grip, survival, offset, scatter, width,
                     double(!hits.empty()), before_floor, double(competing)};
       spatial *= respond;
