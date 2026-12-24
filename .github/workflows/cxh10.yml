@@ -6,15 +6,15 @@ permissions:
   contents: read
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[train10]')
+    if: contains(github.event.head_commit.message, '[review10]') || contains(github.event.head_commit.message, '[pairs10]')
     strategy:
       matrix:
-        tag: [update]
+        tag: ${{ contains(github.event.head_commit.message, '[review10]') && fromJSON('["H9","base"]') || fromJSON('["base","final"]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ matrix.tag == 'H9' && 'af099169376a1e0bed9452cb59e8e4c51d29a750' || matrix.tag == 'base' && (contains(github.event.head_commit.message, '[review10]') && github.sha || '037f90743d045b40d66bca53d7949c370818b242') || github.sha }}
           sparse-checkout: engine
       - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target cx_decide
       - uses: actions/upload-artifact@v4
@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [train0,train1,train2,train3,train4,train5,train6,train7]
+        group: ${{ contains(github.event.head_commit.message, '[review10]') && fromJSON('["old0 old1","old2 old3","lead tackle","ref0 ref1","train0 train1 train2 train3","train4 train5 train6 train7"]') || fromJSON('["live0 live1","live2 live3","pl0 pl1","pl2 pl3","regs","cal duo"]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
