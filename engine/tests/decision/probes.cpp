@@ -82,6 +82,37 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  for (double side : {1.,-1.}) {
+    Scene scene(m,l);
+    auto &raw=*scene.mem.ball;
+    raw.position={40,35,2};
+    raw.velocity={side*10,0,2};
+    raw.captured=raw.updated=scene.ref.now;
+    raw.variance={.01,.01,.01};
+    raw.velocity_variance={1,1,1};
+    prism::Word w{};
+    w.team="A"; w.subject=scene.f.id; w.sender="A:07";
+    w.arrival=scene.ref.now-ms;
+    w.meet=scene.ref.now+200*ms;
+    w.probability[size_t(prism::Meaning::Pass)]=1;
+    w.point=l.table.advance({raw.position,raw.velocity,{}},.2).p;
+    w.point[1]+=.1;
+    scene.board.heard.push_back(w);
+    FlightRead f;
+    f.observe(scene.read(),l,scene.f.id);
+    check(f.latest->velocity[1]>0,"consistent call unused");
+    auto once=*f.latest;
+    f.observe(scene.read(),l,scene.f.id);
+    check(*f.latest==once,"call duplicated in same frame");
+    f.discontinuity=++raw.captured;
+    raw.updated=++scene.ref.now;
+    f.observe(scene.read(),l,scene.f.id);
+    check(*f.latest==raw,"old call reapplied after discontinuity");
+    scene.board.heard.back().point[2]+=8;
+    FlightRead bad;
+    bad.observe(scene.read(),l,scene.f.id);
+    check(*bad.latest==raw,"impossible airborne call fused as rebound");
+  }
   // A near miss is not a trap if the ball is already leaving the chest.
   {
     Scene s(m,l);

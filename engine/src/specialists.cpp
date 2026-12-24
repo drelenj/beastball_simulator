@@ -8,7 +8,8 @@ namespace cx::decision {
 void FlightRead::expect(const prism::AthleteView &v, const League &l,
                         const Id &id) {
   auto word = incoming(v, id);
-  if (!word || !latest || latest->captured <= word->arrival)
+  if (!word || !latest || latest->captured <= word->arrival ||
+      word->arrival <= last_word)
     return;
   const double left = secs(word->meet - latest->updated);
   if (left <= 0)
@@ -17,6 +18,15 @@ void FlightRead::expect(const prism::AthleteView &v, const League &l,
   const double floor = l.flight.material.diameter / 2;
   State ball{m.position, m.velocity, m.spin};
   ball.p[2] = std::max(ball.p[2], floor);
+  // A warning is a single observation. Do not spend it on a ball
+  // still held by its sender or recycle it after a reset at the floor.
+  for (auto &[id, carrier] : v.memory.tracks)
+    if (id == word->sender &&
+        norm(sub(m.velocity,carrier.velocity)) * secs(l.c.sense_ms*ms) <=
+          std::sqrt(m.variance[0]+m.variance[1]+carrier.variance[0]+carrier.variance[1]) &&
+        distance(carrier.position,m.position) < v.self.body.arm_span/2)
+      return;
+  last_word = word->arrival;
   // An average thrower at full effort. His rating is not public.
   const double angle = deg * (l.c.aim_deg + l.c.accuracy_deg * (1 - l.c.centre)) *
                        (l.c.precision + l.c.speed_cost);
@@ -82,7 +92,9 @@ void FlightRead::expect(const prism::AthleteView &v, const League &l,
     cross = covariance;
     return true;
   };
-  if (!fuse(false))
+  // The rebound model omits the vertical innovation. It cannot
+  // explain an incompatible height on a flight that never bounced.
+  if (!fuse(false) && l.table.ground(ball).time < left)
     fuse(true);
 }
 void FlightRead::observe(const prism::AthleteView &v, const League &l,

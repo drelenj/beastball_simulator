@@ -398,7 +398,7 @@ struct BallCache {
 // Private estimate made only from successive delivered ball sightings.
 struct FlightRead {
   Vec cross{}; // Cov(position, velocity) in each sensor axis
-  Tick discontinuity{-1};
+  Tick discontinuity{-1}, last_word{-1};
   unsigned sightings{};
   std::optional<prism::Motion> latest;
   void observe(const prism::AthleteView &, const League &, const Id & = {});
