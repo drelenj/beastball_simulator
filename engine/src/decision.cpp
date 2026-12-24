@@ -196,7 +196,7 @@ League::League(const Match &m, const std::string &file)
         throw std::runtime_error("action prior");
     stream >> std::ws;
     const bool split = !stream.eof();
-    for (auto &outlets : response)
+    for (auto &outlets : movement_prior)
       for (size_t i=0; i<outlets.size(); ++i)
         for (auto &rate : outlets[i]) {
           rate = expectations[i].respond;

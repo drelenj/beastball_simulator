@@ -768,7 +768,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         return other.own && other.active && other.id != t->id;
       });
       // Hearing is a probability from the visible geometry, never a receipt.
-      const auto &rates = l.response[competing][assigned];
+      const auto &rates = l.movement_prior[competing][assigned];
       const double respond = rates[0] + heard * (rates[1] - rates[0]);
       spatial *= respond;
       before_floor *= respond;
