@@ -22,6 +22,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H8 (24 Dec UTC):** Verified and accepted. Running receivers keep a meeting they can reach: unused starts 208 to 249 of 288 (86%). Forecasts fail on a response factor fitted before the repairs. Open 3v2 completes 43% of throws. Next: CX-H9, forecasts and open 3v2.
 
+**CX-H9 (24 Dec UTC):** Match ball in the engine. Standing, free and called passes 261 of 288 on unused starts. Lead final removes a carry price that made runners easier to tackle and stops two receivers chasing one ball: open 3v2 intended catches 167 to 199 of 403. Open forecast still 84 against 49. Next: CX-H10, open play.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
