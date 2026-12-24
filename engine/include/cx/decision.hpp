@@ -115,6 +115,8 @@ struct Option {
   double intercept_s{};
   Tick rendezvous{-1};
   bool retained{};
+  double route_seconds{}; // time to the next authored knot at selection
+  double scheduled{}, receipt{}, opportunity{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -150,6 +152,12 @@ struct Menu {
   int attack{1};
   std::optional<Message> send;
   bool hurry{};
+  struct Progression {
+    Id receiver;
+    size_t index{};
+    double on_time{}, clear{}, now{}, wait{}, next{};
+    bool passed{}, exit{};
+  } read;
   bool contested_booking{}; // a rival can touch the ball before the previous meeting
 };
 // Resolve names once. All searches on a build share immutable numbers.
@@ -377,6 +385,7 @@ struct League {
   };
   // Public open-play observations, indexed by receipt before release.
   std::optional<std::array<Presentation,2>> presentation;
+  std::optional<std::array<Presentation,2>> windows;
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;
@@ -497,6 +506,9 @@ class Policy {
   Facts identity;
   Cycle rng;
   Noise noise;
+  size_t read_index{};
+  Tick read_epoch{-1}, inspected{-1};
+  void progress(const prism::AthleteView &, const Facts &, Menu &, Tick);
   std::optional<Option> plan;
   void rank(const prism::AthleteView &, const Facts &, Menu &, const Limits &,
             Tick);
@@ -560,6 +572,7 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
                      const Racer &, Vec, double, bool, Forms * = nullptr);
 
 struct Motor {
+  Tick route_due{};
   const char *movement_mode = "idle";
   double brake_capacity{}, wrap_radius{};
   int attack{1};

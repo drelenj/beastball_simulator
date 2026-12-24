@@ -184,6 +184,12 @@ void Core::sync(const Scene &s) {
     const auto &plan = it == ref.coaches.end() ? empty : it->second;
     if (!copies.contains(id) || copies.at(id) != plan)
       minds.at(id).own = copies[id] = plan;
+    auto &book=minds.at(id).own;
+    if (ref.state.snapped>=0) {
+      book.play.snap(ref.state.snapped);
+      // A runner gets his schedule, never a private progression or its cursor.
+      if (id!=book.play.receiver) book.play.reads.clear();
+    }
   }
 }
 void Core::dispatch(const Scene &scene, Tick now, const Rules &p) {

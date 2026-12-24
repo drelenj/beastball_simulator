@@ -137,6 +137,22 @@ void boundary(Match m, Match other, const Path &out) {
     Plan private_plan{core == &one ? "secret" : "different"};
     private_plan.jobs["B:2"].route[5 * second] = {core == &one ? 30. : 80., 50.,
                                                   0.};
+    // Reverse only the read order after checking its canonical round trip.
+    Plan ordered{"read", "split", "B:1"};
+    ordered.relative=true;
+    for(Id key:{"B:2","B:3"}) {
+      Vec place{24, 4, 0};
+      ordered.jobs[key].route[second]=place;
+      ordered.jobs[key].windows.push_back({place,second,2*second});
+      ordered.reads.push_back({key,0,place,2});
+    }
+    check(Plan::decode(ordered.encode())==ordered,"plan wire");
+    auto hash=ordered.digest();
+    std::reverse(ordered.reads.begin(),ordered.reads.end());
+    check(hash!=ordered.digest(),"read order hashed");
+    auto snap=ordered;
+    snap.snap(5*second);
+    check(snap.jobs.at("B:2").windows.at(0).opens==6*second,"window epoch");
     core->ref.send("B", Message::Play, private_plan);
     core->ref.send("A", Message::Preload, {"alternate"});
   }

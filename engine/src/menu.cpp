@@ -47,6 +47,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
   menu.hurry = false;
   menu.spell = {};
   menu.choice = {};
+  menu.read = {};
   menu.gaze.clear();
   menu.finish.reset();
   menu.trials = menu.refined = menu.bounded = menu.unsearched = menu.selected =
@@ -739,8 +740,12 @@ void Search::support(std::optional<double> leaving) {
   }
   if (auto j = v.own.play.jobs.find(a.id); j != v.own.play.jobs.end()) {
     auto k = j->second.route.upper_bound(v.clocks.now);
-    if (k != j->second.route.end())
+    if (k != j->second.route.end()) {
       run(k->second, 1, true, -2);
+      if (!leaving && !j->second.windows.empty() &&
+          v.clocks.now <= j->second.windows.back().closes + timing_self.cadence)
+        menu.actions.back().route_seconds = secs(k->first-v.clocks.now);
+    }
   }
   auto call = incoming(v, a.id);
   if (call) {
@@ -956,6 +961,102 @@ void Policy::remember(Rejection why) {
     }
   failures.push_back(why);
 }
+// A private look at an authored picture. Blank space needs a look too:
+// the absence of an opponent outside the viewed sector is not a clearance.
+void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
+  const auto &play=v.own.play;
+  if (play.reads.empty() || f.id!=play.receiver || !f.control) return;
+  auto now=v.clocks.now;
+  if (read_epoch!=v.clocks.snapped) {
+    read_epoch=v.clocks.snapped;
+    read_index=0;
+    inspected=-1;
+  }
+  auto &r=m.read;
+  while(read_index<play.reads.size()) {
+    auto &read=play.reads[read_index];
+    auto job=play.jobs.find(read.receiver);
+    if(job==play.jobs.end() || read.window>=job->second.windows.size() ||
+       job->second.windows[read.window].closes<=now) {
+      ++read_index;
+      inspected=-1;
+      continue;
+    }
+    auto &w=job->second.windows[read.window];
+    r.index=read_index;
+    r.receiver=read.receiver;
+    if(inspected<0) inspected=now;
+    auto t=secs(std::max(Tick{},w.opens-now));
+    auto track=std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto &p){return p.first==read.receiver;});
+    if(track!=v.memory.tracks.end()) {
+      auto &k=v.others.at(read.receiver);
+      auto runner=racer(track->second,k);
+      auto d=horizontal(sub(w.place,runner.pos));
+      auto q=predictor.forecast(v,league,read.receiver,t);
+      double late=secs(w.closes-now);
+      double slack=travel(runner,d,late)+(k.build[1]-k.build[0]*league.c.shoulder)-norm(d);
+      r.on_time=probability(slack,q.sd);
+    }
+    r.clear=1;
+    for(auto &p:work->people) if(!p.own && p.active) {
+      auto pos=add(p.run.pos,scale(p.run.velocity,t));
+      r.clear*=probability(distance(pos,read.clear)-read.radius,
+                           p.projected.sd);
+    }
+    auto head=horizontal(sub(read.clear,v.self.body.position));
+    double cone=deg*(league.p["cone_base"]+league.p["cone_vision"]*skill(v.self.ratings,Rating::Vision));
+    bool viewed=std::abs(rad(bearing(head)-v.self.body.gaze.angle))<=cone &&
+                now-inspected>=league.c.clocks(v.self.ratings).sense;
+    if (!viewed) r.clear*=1./2;
+    // A check-down is still available now. Value keeping the ball to
+    // inspect the next outlet against the immediate throw and the cost
+    // of another decision under pressure. No ordinal change to pass EP.
+    std::optional<size_t> wait;
+    double floor=-std::numeric_limits<double>::infinity();
+    double standing=floor, current=floor, later=floor;
+    for(size_t i=0;i<m.actions.size();++i) {
+      auto &o=m.actions[i];
+      if (o.family==Family::Hold || o.family==Family::Protect || o.family==Family::Reset) {
+        if(!wait || o.perceived>standing) {wait=i;standing=o.perceived;}
+      }
+      if(o.family!=Family::Pass) continue;
+      if(o.partner==read.receiver) current=std::max(current,o.perceived);
+      else if(std::any_of(play.reads.begin()+read_index+1,play.reads.end(),
+             [&](const auto &x){return x.receiver==o.partner;}))
+        later=std::max(later,o.perceived);
+    }
+    r.now=current==floor?0:current;
+    r.next=later==floor?0:later;
+    bool advance=viewed && (current==floor || later>current ||
+       r.clear*r.on_time<1-r.clear*r.on_time);
+    if (wait) {
+      auto &st=m.actions[*wait];
+      double safe=st.score.mass[size_t(Result::Progress)];
+      auto look=advance?later:current;
+      auto gain=look==floor?0.:std::max(0.,look-standing);
+      auto cost=league.baseline*secs(dt)/league.c.drive_s;
+      auto slack=secs(w.opens-now)-secs(dt);
+      r.wait=standing+safe*gain*(advance?1:r.clear*r.on_time)-cost;
+      if ((advance || slack>0) && r.wait>m.actions[m.selected].perceived)
+        m.selected=*wait;
+    }
+    if(advance) {
+      r.passed=true;
+      ++read_index;
+      inspected=-1;
+    }
+    return;
+  }
+  r.exit=true;
+  // A named exit is a continuation when no read is good. The ordinary
+  // open menu decides between it and any more valuable live opportunity.
+  if (play.exit!=prism::Exit::Open) {
+    Family exit=play.exit==prism::Exit::Run ? Family::Carry : Family::Protect;
+    for(size_t i=0;i<m.actions.size();++i)
+      if(m.actions[i].family==exit && m.actions[i].perceived>=m.actions[m.selected].perceived)
+        m.selected=i;
+  }
+}
 void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                   const Limits &limits, Tick dt) {
   auto &p = league.p;
@@ -1111,6 +1212,29 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
             (!keep || m.actions[i].perceived>m.actions[*keep].perceived))
           keep=i;
       if (keep) m.selected=*keep;
+    }
+    progress(v,f,m,dt);
+    // A timetable commits a runner to threatening his place even if
+    // another receiver is earlier in the progression. An observed
+    // obstruction, a new pass word or a tracked flight releases him.
+    if (!f.control && !f.engaged && !incoming(v,f.id) &&
+        v.team==v.clocks.offence && v.own.play.jobs.contains(f.id) &&
+        !v.own.play.jobs.at(f.id).windows.empty()) {
+      for(size_t i=0;i<m.actions.size();++i) {
+        auto &o=m.actions[i];
+        if(o.route_seconds<=0) continue;
+        bool blocked=false;
+        Vec line=horizontal(sub(o.target,b.position));
+        Vec velocity=scale(line,1/o.route_seconds);
+        for(auto &d:work->people) if(d.active && !d.own) {
+          auto gap=horizontal(sub(d.run.pos,b.position));
+          auto dv=horizontal(sub(velocity,d.run.velocity));
+          double at=dot(dv,dv)>0?std::clamp(dot(gap,dv)/dot(dv,dv),0.,
+                    std::min(o.route_seconds,secs(dt)+secs(league.c.clocks(v.self.ratings).reaction))):0.;
+          if(norm(sub(gap,scale(dv,at)))<d.reach+b.arm_span/2) blocked=true;
+        }
+        if(!blocked) m.selected=i;
+      }
     }
     m.choice = m.actions[m.selected];
     if (plan && plan->family == Family::Mark &&
@@ -1371,6 +1495,21 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       m.gaze = x.key;
       m.gaze_angle = x.yaw;
     }
+  }
+  if(f.control && !m.read.receiver.empty()) {
+    auto &read=v.own.play.reads[m.read.index];
+    auto it=std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto &p){return p.first==read.receiver;});
+    auto point=read.clear;
+    if(it!=v.memory.tracks.end())
+      point=scale(add(point,it->second.position),1./2);
+    m.gaze=read.receiver;
+    m.gaze_angle=bearing(sub(point,b.position));
+  } else if(m.choice.route_seconds>0) {
+    auto it=std::find_if(v.memory.tracks.begin(),v.memory.tracks.end(),[&](auto &p){return p.first==v.own.play.receiver;});
+    m.gaze=v.own.play.receiver;
+    auto point=it!=v.memory.tracks.end()?it->second.position:
+               v.memory.ball?v.memory.ball->position:v.public_state.spot;
+    m.gaze_angle=bearing(sub(point,b.position));
   }
 }
 Menu Policy::decide(const AthleteView &v, const Facts &f) {
@@ -1657,6 +1796,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   bool fixed = continuing && meeting >= now &&
                !l.c.clocks(player.a.ratings).may_revise(now, meeting);
   action = m.choice;
+  route_due=now+std::llround(action.route_seconds*second);
   attack = m.attack;
   if (action.pose == Pose::Loaded &&
       (action.family == Family::Reset || action.family == Family::Carry) &&

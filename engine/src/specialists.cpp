@@ -625,6 +625,19 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     load_due = -1;
   }
   brake_capacity = limits.brake;
+  // Servo to the required mean speed, not full drive between decisions.
+  // On crossing the knot coast through it until a new decision arrives.
+  if(action.route_seconds>0 && now<route_due) {
+    auto d=horizontal(sub(action.target,b.position));
+    double left=secs(route_due-now);
+    double speed=norm(horizontal(b.velocity));
+    double want=std::min(limits.top,norm(d)/left);
+    command.direction=norm(d)>0?bearing(d):b.travel.angle;
+    command.torso=command.direction;
+    double accel=limits.drive*(1-speed/limits.top);
+    command.drive=want<speed ? -fraction((speed-want)/(limits.dt*limits.brake))
+                  : accel>0?fraction((want-speed)/(limits.dt*accel)):0;
+  } else if(action.route_seconds>0) command.drive=0;
   command.jump = false;
   command.holding_set =
       action.contest != Action::Leave &&

@@ -134,6 +134,7 @@ struct Stats {
 #include "intent.hpp"
 } // namespace labs6
 #include "ladder.hpp"
+#include "pl3.hpp"
 #include "pair_trace.hpp"
 #include "path_audit.hpp"
 namespace labs6 {
@@ -174,7 +175,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   };
   bool scripted=drill && drill->scripted(),twoHands=false,anyHold=false;
   PathAudit audit;
-  const bool full = drill && drill->pass() && std::getenv("CX_LIVE");
+  const bool pl3=drill && drill->rung=="PL3";
+  const char arm11=pl3 && std::getenv("CX_PLAN")?*std::getenv("CX_PLAN"):'c';
+  const bool decoy=pl3 && (arm11=='d'||arm11=='e');
+  Probe11 probe;
+  const bool full = pl3 || (drill && drill->pass() && std::getenv("CX_LIVE"));
   const bool diagnose = drill && drill->pass() && std::getenv("CX_H8_TRACE");
   PairTrace trace,episode;
   CSV *arms=nullptr;
@@ -238,6 +243,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       }
       if (drill)
         drill->line_up(a, i, l, script, side);
+      if(pl3) align11(a,i,side,l,script,drill->route);
       if (drill && drill->pass() && own && i == 1)
         if (auto power = std::getenv("CX_ARM"))
           a.ratings.set(Rating::ThrowPower, std::stod(power));
@@ -262,6 +268,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       "A", "A:01",
       candidates.empty() ? Id{} : prism::designate(candidates, false, {}, 0),
       true);
+  if(pl3) install11(script,drill->route,arm11);
+  if(full && !pl3 && std::getenv("CX_BROKEN")) script={};
   core.ref.coaches["A"].play = script;
   core.ref.revision++;
   std::vector<Brain> brains;
@@ -455,6 +463,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         timer = marked ? 0 : timer + ms;
       }
     }
+    if(pl3) probe.sample(time,m,l,drill->route,flight.has_value(),received.contains("A:00"),received.contains("A:02"));
     hidden.situation = m.situation;
     core.step(m, cues);
     if (replay) {
@@ -559,7 +568,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (a.team == "B")
         for (size_t j = 0; j < (drill ? split : 11); ++j)
           f.engaged |= arena.pair(j, i).block.engaged;
-      f.windup_locked = player.d.grounded ||
+      f.windup_locked = (decoy && f.control) || player.d.grounded ||
                         player.d.falling ||
                         (motor && motor->actor == a.id &&
                          (motor->releasing || motor->blocked));
@@ -631,7 +640,19 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         s.decisions++;
         s.allocated += allocations;
       }
-      auto alternate = b.twin.tick(core.view(hidden, a), f);
+      auto shadow=core.view(hidden,a);
+      // Permute the offence's private progression alone. The other team's
+      // delivered history must give the same menu on every live tick.
+      if(pl3 && a.team=="B") {
+        auto &private_reads=core.minds.at("A:01").own.play.reads;
+        std::reverse(private_reads.begin(),private_reads.end());
+        check(shadow.own.play.reads.empty() && std::none_of(shadow.own.play.jobs.begin(),shadow.own.play.jobs.end(),[](auto &j){return !j.second.windows.empty();}),"private plan");
+      }
+      auto alternate = b.twin.tick(shadow, f);
+      if(pl3 && a.team=="B"){
+        auto &private_reads=core.minds.at("A:01").own.play.reads;
+        std::reverse(private_reads.begin(),private_reads.end());
+      }
       check(bool(result) == bool(alternate), "wake mismatch");
       if (b.exact) {
         auto ref = b.exact->tick(view, f);
@@ -643,6 +664,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         continue;
       boundary(*result, *alternate);
       check(b.main.clock.trigger == b.twin.clock.trigger, "D2 clock");
+      if(pl3 && f.control && !motor && !result->actions.empty()){
+        static CSV looks(s.folder/"progress.csv","seed,ms,card,first,index,look,on_time,clear,current,wait,later,advance,exit,choice,target,ep");
+        auto &q=result->read;
+        auto &o=result->choice;
+        looks.row(seed,time/ms,drill->route,plays11[drill->route].first,q.index,q.receiver,q.on_time,q.clear,q.now,q.wait,q.next,q.passed,q.exit,int(o.family),o.partner,o.perceived);
+      }
       if (diagnose && f.control) {
         static CSV log(s.folder / "search.csv", "seed,ms,options,passes,family,failures,call");
         log.row(seed,time/ms,result->actions.size(),
@@ -1129,6 +1156,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             ledger->row(time / ms, "release", source, issued->partner);
           flight = issued;
           if (flight->family == Family::Pass) {
+            if(pl3) {
+              static CSV fit(s.folder/"training.csv","seed,ms,scheduled,receipt,opportunity,grip,partner");
+              fit.row(seed,time/ms,flight->scheduled,flight->receipt,flight->opportunity,flight->forecast.grip,flight->partner);
+            }
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
               flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);
             replay.emplace();
@@ -1591,8 +1622,20 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       reach.solve(s.live.oracle, seed, released, l, guard);
       control.finish(s.read, seed);
     }
+    if (pl3 && (time==3*second || (decoy && (end!=Judge::Live || resolved)))) {
+      static CSV def(s.folder/"shadows.csv","seed,ms,card,path0,path1,x0,y0,x1,y1");
+      def.row(seed,time/ms,drill->route,probe.path[0],probe.path[1],probe.before[0][0],probe.before[0][1],probe.before[1][0],probe.before[1][1]);
+      if(decoy) end=Judge::ClockExpired;
+    }
     if(scripted && time>=25*second && end==Judge::Live)end=Judge::ClockExpired;
     if (end != Judge::Live || resolved || (drill && !loose.empty())) {
+      if(pl3) {
+        static CSV windows(s.folder/"windows.csv","seed,card,side,receiver,rank,open,changed,impeded,seen,nearest,delta,span");
+        for(int i:{0,1}){
+          auto &r=probe.runner[i];
+          windows.row(seed,drill->route,side,i,1+int(i!=plays11[drill->route].first),r.open,r.changed,r.impeded,r.seen,r.closest,r.error,m.roster[2*i].body.arm_span);
+        }
+      }
       if (flight)
         s.record(seed, time, *flight,
                  end == Judge::Goal       ? Result::Goal

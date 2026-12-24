@@ -176,14 +176,37 @@ Motion sample(const Camera &, Vec, Vec, double multiplier, const Rules &,
               Random &, bool radar = false);
 Frame capture(const Match &, const Scene &, const Athlete &, Tick,
               const std::map<Id, Cue> &, Random &);
+// The named route knot is the front of a reception window. All authored
+// times are relative to the snap until the play is installed.
+struct CatchWindow {
+  Vec place{};
+  Tick opens{}, closes{};
+  bool operator==(const CatchWindow &) const = default;
+};
+struct Read {
+  Id receiver;
+  size_t window{};
+  Vec clear{};
+  double radius{};
+  bool operator==(const Read &) const = default;
+};
+enum class Exit { Open, Run, Protect };
 struct Assignment {
   std::map<Tick, Vec> route;
   Id responsibility;
+  std::vector<CatchWindow> windows;
   bool operator==(const Assignment &) const = default;
 };
 struct Plan {
   Id name, formation, receiver;
   std::map<Id, Assignment> jobs;
+  std::vector<Read> reads;
+  Exit exit{};
+  bool relative{};
+  std::string encode() const;
+  static Plan decode(std::string_view);
+  std::string digest() const;
+  void snap(Tick);
   bool operator==(const Plan &) const = default;
 };
 struct Playbook {
@@ -229,6 +252,7 @@ struct Officials {
   Phase phase{};
   bool radio{}, hurry{};
   Id offence, receiver, defender;
+  Tick snapped{-1};
   bool operator==(const Officials &) const = default;
 };
 enum class Message { Play, Adjustment, Preload };

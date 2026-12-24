@@ -22,6 +22,8 @@ jobs:
             *off) sed -i 's/if (mate)/if (false \&\& mate)/;s/if (mate \&\& his/if (false \&\& mate \&\& his/' engine/src/specialists.cpp;;
             named) sed -i 's/if (!warning \&\& !defend \&\& !low \&\& dt > 0)/if (named \&\& !warning \&\& !defend \&\& !low \&\& dt > 0)/' engine/src/specialists.cpp;;
           esac
+      - if: matrix.tag == 'base'
+        run: sed -i '/core.ref.coaches\["A"\].play = script;/i\  if(full \&\& std::getenv("CX_BROKEN")) script={};' engine/tests/decision/plays.cpp
       - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target cx_decide
       - uses: actions/upload-artifact@v4
         with:
