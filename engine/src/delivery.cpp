@@ -664,8 +664,12 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // the displacement achievable relative to the coasting receiver.
     auto height_edge = [&](double sign) {
       Vec direction = scale(flat, sign);
-      double room = std::max(0., travel(t->run, direction, response) -
-                                    dot(direction, t->run.velocity) * response);
+      // Speech can prepare the nominal route, but throw error only
+      // becomes observable after launch (or the last impact).
+      double seen = std::max(0., total - bySight -
+                                 (hits.empty() ? 0. : hits.back().time));
+      double room = std::max(0., travel(t->run, direction, seen) -
+                                    dot(direction, t->run.velocity) * seen);
       return probability(envelope + room * norm(horizontal(vertical)),
                          std::sqrt(vertical_var));
     };
@@ -701,6 +705,18 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     auto beyond = dot(sub(finish.before.p, expected), flat);
     auto depth_fit = fraction(probability(before + radius, sd) +
                               probability(beyond + radius, sd) - 1);
+    // A route projection is a desired place. It cannot instantly
+    // reverse the runner's delivered velocity. Test the race from
+    // the coasting position at the cue on each information branch.
+    auto reachable = [&](double cue) {
+      Vec from = add(t->run.pos, scale(horizontal(t->run.velocity), cue));
+      Vec gap = horizontal(sub(end.p, from));
+      double room = travel(t->run, gap, total - cue) + t->reach - norm(gap);
+      return probability(room, drift(cue));
+    };
+    double race = heard * reachable(warned) + (1 - heard) * reachable(reaction);
+    // Both bounds describe the same event, not independent trials.
+    depth_fit = std::min(depth_fit, race);
     double spatial = depth_fit * height_fit * contact *
                      fraction(probability(radius - offset, scatter) -
                               probability(-radius - offset, scatter));
