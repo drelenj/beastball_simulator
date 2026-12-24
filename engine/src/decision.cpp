@@ -194,6 +194,15 @@ League::League(const Match &m, const std::string &file)
       if (!(stream >> x.save >> x.commit >> x.strip >> x.respond >>
             x.tackle_rate >> x.loss_rate))
         throw std::runtime_error("action prior");
+    stream >> std::ws;
+    const bool split = !stream.eof();
+    for (auto &outlets : response)
+      for (size_t i=0; i<outlets.size(); ++i)
+        for (auto &rate : outlets[i]) {
+          rate = expectations[i].respond;
+          if (split && (!(stream >> rate) || !(rate>=0 && rate<=1)))
+            throw std::runtime_error("receiver response prior");
+        }
     fitted = true;
   }
 

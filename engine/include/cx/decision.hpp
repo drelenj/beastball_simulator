@@ -362,6 +362,9 @@ struct League {
     double save{}, commit{}, strip{}, respond{}, tackle_rate{}, loss_rate{};
   };
   std::array<Prior, 2> expectations{};
+  // [another tracked outlet][active assigned route][warning heard].
+  // Legacy tables without these observations use their pooled response.
+  std::array<std::array<std::array<double,2>,2>,2> response{};
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;

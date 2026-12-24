@@ -745,9 +745,17 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       }
     }
     if (l.fitted) {
-      const auto response=l.expectations[v.own.play.jobs.contains(t->id)].respond;
-      spatial *= response;
-      before_floor *= response;
+      auto job = v.own.play.jobs.find(t->id);
+      bool assigned = job != v.own.play.jobs.end() &&
+                      job->second.route.upper_bound(v.clocks.now) != job->second.route.end();
+      bool competing = std::any_of(people.begin(), people.end(), [&](const auto &other) {
+        return other.own && other.active && other.id != t->id;
+      });
+      // Hearing is a probability from the visible geometry, never a receipt.
+      const auto &rates = l.response[competing][assigned];
+      const double respond = rates[0] + heard * (rates[1] - rates[0]);
+      spatial *= respond;
+      before_floor *= respond;
     }
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
