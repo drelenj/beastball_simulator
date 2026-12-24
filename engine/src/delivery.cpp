@@ -785,6 +785,11 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // Hearing is a probability from the visible geometry, never a receipt.
       const auto &rates = l.movement_prior[competing][assigned];
       const double respond = rates[0] + heard * (rates[1] - rates[0]);
+      o.forecast = {heard, respond, depth_fit, height_fit,
+                    fraction(probability(width - offset, scatter) -
+                             probability(-width - offset, scatter)),
+                    contact, grip, survival, offset, scatter, width,
+                    double(!hits.empty()), before_floor, double(competing)};
       spatial *= respond;
       before_floor *= respond;
     }

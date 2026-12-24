@@ -797,6 +797,24 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         if (f.control && attempted)
           dodge |= o.move != contact::Move::None;
       }
+      if (diagnose && i < split && !f.control) {
+        static CSV response(s.folder/"receivers.csv",
+           "seed,ms,id,ball_age,call,other,choice,attempt,meet_count,meet_ep,choice_ep,target_x,target_y,speed");
+        int mine=0, other=0, n=0;
+        double best=-1e9;
+        for (auto &w:view.board.heard)
+          if (w.team==a.team && w.meet>view.clocks.now &&
+              w.probability[size_t(prism::Meaning::Pass)]==1)
+            (w.subject==a.id?mine:other)++;
+        for(auto &x:result->actions)
+          if(x.family==Family::Meet && x.contest==Action::Catch) {
+            ++n; best=std::max(best,x.score.value);
+          }
+        auto &c=result->choice;
+        response.row(seed,time/ms,a.id,view.memory.ball?
+            (view.clocks.now-view.memory.ball->captured)/ms:-1,mine,other,
+            int(c.family),int(c.contest),n,best,c.score.value,c.target[0],c.target[1],norm(a.body.velocity));
+      }
       if (diagnose && i < split) {
         static CSV events(s.folder/"appointments.csv",
           "seed,ms,id,control,family,chosen_s,x,y,z,call_s,sample,falls,prior_ms,prior_z,shoulder_s,shoulder_z,choice_ep,shorter_m,shorter_ep,shorter_p,aim_m,cap,effort,arc,known");
@@ -816,6 +834,22 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
              (shoulder<0 || o.flight<shoulder)) {
             shoulder=o.flight; height=o.height;
           }
+        }
+        if(f.control && c.family==Family::Pass){
+          static CSV terms(s.folder/"terms.csv",
+            "seed,ms,id,plan,arc,ep,belief,hear,response,depth,height,lateral,palm,grip,survival,gap,sd,width,bounce,first,competition,shorter_m,shorter_ep,shorter_p,partner,shorter_arc");
+          auto &z=c.forecast;
+          const Option *shorter=nullptr;
+          for(auto &opt:result->actions)
+            if(opt.family==Family::Pass && distance(a.body.position,opt.target)<gap &&
+               (!shorter || opt.score.value>shorter->score.value)) shorter=&opt;
+          terms.row(seed,time/ms,c.partner,gap,int(c.arc),c.score.value,
+            c.score.mass[size_t(Result::Catch)]+c.score.mass[size_t(Result::Immediate)],
+            z.hear,z.response,z.depth,z.height,z.lateral,z.palm,z.grip,z.survival,
+            z.route_gap,z.spread,z.window,z.drop,z.first,z.competition,
+            shorter?distance(a.body.position,shorter->target):-1,shorter?shorter->score.value:0,
+            shorter?shorter->score.mass[size_t(Result::Catch)]+shorter->score.mass[size_t(Result::Immediate)]:0,
+            shorter?shorter->partner:"",shorter?int(shorter->arc):-1);
         }
         auto &m=b.main.predictor.flight.latest;
         double falls=-1;
@@ -1258,6 +1292,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             }
         }
     for (auto &c : arena.contacts) {
+      if(diagnose && !same_team(c.first,c.second)){
+        static CSV bumps(s.folder/"bumps.csv","seed,ms,id,opponent");
+        bumps.row(seed,time/ms,arena.players[std::min(c.first,c.second)].a.id,
+                  arena.players[std::max(c.first,c.second)].a.id);
+      }
       auto mark = [&](size_t i, size_t j, auto site, auto other) {
         if (!brains[i].diving)
           return;

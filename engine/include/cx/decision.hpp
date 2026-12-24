@@ -79,7 +79,12 @@ struct Follow {
   double value{}, error{};
   bool operator==(const Follow &) const = default;
 };
+struct ReceptionEstimate {
+  double hear{}, response{}, depth{}, height{}, lateral{}, palm{}, grip{},
+      survival{}, route_gap{}, spread{}, window{}, drop{}, first{}, competition{};
+};
 struct Option {
+  ReceptionEstimate forecast{};
   Family family{};
   Id partner;
   Vec target{};
