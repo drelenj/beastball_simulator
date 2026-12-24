@@ -572,6 +572,10 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
           std::max(0., square(r) - square(arm[1]) -
                            square(action.target[2] - b.position[2] - arm[2])));
       auto inbound = horizontal(incoming_path);
+      // A warning gives a palm point. Until the first sight, put the
+      // shoulders behind it using the observed bearing of the passer.
+      if (action.meaning == Meaning::Pass && !sighted && !norm(inbound))
+        inbound = scale(direction(command.gaze, 0), -1);
       if (norm(inbound) > 0) {
         // Keep lateral alignment without stepping through the hands.
         auto closing = axis(inbound);
@@ -625,6 +629,11 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     } else if (receiving && !edge && meeting > now && remaining &&
                !action.dive && b.jump == Jump::Grounded) {
       double dt = std::max(left * league.p["early_share"], left - early);
+      // A runner who can already make the rendezvous on his present
+      // stride must not sprint through it to bank an early arrival.
+      if (action.contest == Action::Catch && dot(dx, b.velocity) > 0 &&
+          remaining <= speed * left + buffer)
+        dt = left;
       // Hold the pace that covers the ground in that time, reached at once.
       // It falls as the gap closes, so he settles under the ball.
       const auto go = follow(b, limits, scale(dx, 1 / dt), dx, false);
@@ -1057,6 +1066,10 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
     x=l.flight.advance(x,l.law.dt);
   }
   auto match=receive_path(b,l,path,action.hands,action.request.left,true);
+  // A late frame cannot cancel the stroke already in progress
+  // when there is no longer time to replace it.
+  if (palm_normal != Vec{} && meeting >= now && !timing.may_revise(now, meeting))
+    return;
   palm_normal={};
   if(match && timing.may_revise(now,now+Tick(match->index)*ms)){
     meeting=now+Tick(match->index)*ms;
