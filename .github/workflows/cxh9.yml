@@ -8,46 +8,50 @@ jobs:
   compile:
     if: contains(github.event.head_commit.message, '[H9 trials]')
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        version: [old, new]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.version == 'old' && 'f1ed39466936f38c14073d1615de0b2de9f2ee09' || github.sha }}
+          sparse-checkout: engine
       - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target cx_decide
       - uses: actions/upload-artifact@v4
         with:
-          name: ladder
-          path: build/cx_decide
+          name: ladder-${{ matrix.version }}
+          path: |
+            build/cx_decide
+            engine/rules
   trials:
     needs: compile
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        group: ['live0 live1', 'live2 live3', 'live4 tl', 'tl2 cal', 'pl0 pl1', 'pl2 pl3', 'lob reproduce', 'old0 old1', 'fit0 fit1', 'lead short']
+        group: ['live0 live1', 'live2 live3', 'live4 tl', 'tl2 cal', 'pl0 pl1', 'pl2 pl3', 'lob reproduce', 'old0 old1', 'lead short']
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-          filter: blob:none
           sparse-checkout: |
-            engine
+            engine/tests/human
             audit/native/cx/human
       - uses: actions/download-artifact@v4
         with:
-          name: ladder
+          pattern: ladder-*
       - shell: bash
         env:
-          MESSAGE: ${{ github.event.head_commit.message }}
-          GROUPS_H9: ${{ matrix.group }}
+          CX_BANK: 3000000
+          TASKS: ${{ matrix.group }}
         run: |
-          chmod +x cx_decide
-          tasks=()
-          for g in $GROUPS_H9; do
-            if [[ $MESSAGE == *'ball bank'* ]]; then
-              if [[ $g == lead || $g == reproduce || $g == old* || $g == short ]]; then tasks+=("H8:$g"); fi
-            elif [[ $g == fit* ]]; then continue
-            fi
-            tasks+=("H9:$g")
-          done
-          printf '%s\n' "${tasks[@]}" | xargs -r -P 4 -n 1 bash -ec '[[ -z "$1" ]] || bash engine/tests/human/h9_bank.sh ./cx_decide "${1%:*}" "${1#*:}" "results/${1%:*}"' _
+          chmod +x ladder-*/build/cx_decide
+          for version in old new; do
+            ln -s "$PWD/audit" "ladder-$version/audit"
+            for task in $TASKS; do
+              if [[ $version == old && $task != live* && $task != tl* && $task != cal && $task != pl* ]]; then continue; fi
+              echo "$version $task"
+            done
+          done | xargs -P 4 -n 2 bash -ec 'root="$PWD"; cd "ladder-$1"; bash "$root/engine/tests/human/h9_bank.sh" ./build/cx_decide H9 "$2" "$root/results/$1/H9"' _
       - uses: actions/upload-artifact@v4
         if: always()
         with:

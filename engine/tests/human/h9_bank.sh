@@ -16,6 +16,9 @@ else
 fi
 run(){
     local name=$1 rung=$2 offset=$3 dir=$out/$task/$1$3
+    case $task in
+        pl*|live*|cal|tl*) offset=$((offset + ${CX_BANK:-0}));;
+    esac
     CX_FRESH=$offset "$exe" "$rules/section13.txt" "$rules/epv-v2.txt" "$dir" ladder "$rung" > "$dir.log"
     cut -d, -f7 "$dir/plays.csv"|sort|uniq -c
     # Retain release, movement and decision evidence, omit the large generic trace.
