@@ -1,0 +1,11 @@
+build,active_meet,throws,target,other,untouched,loose,belief
+ball,both,125,51,20,20,54,0.612053
+ball,intended,189,100,0,52,89,0.629809
+ball,neither,40,0,0,39,40,0.560751
+ball,other,24,0,9,13,15,0.585767
+ball,sequential,4,0,0,2,4,0.658916
+final,both,242,93,63,40,86,0.863592
+final,intended,119,59,0,39,60,0.822312
+final,neither,12,0,0,12,12,0.8049
+final,other,20,0,8,10,12,0.859304
+final,sequential,4,0,0,2,4,0.873615

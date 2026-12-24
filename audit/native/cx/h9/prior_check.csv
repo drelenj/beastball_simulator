@@ -1,0 +1,7 @@
+column,events,observations,rate
+finish,527,2927,0.180048
+strip_given_finish,0,527,0
+near_tackle,0,35,0
+near_strip,0,35,0
+deep_tackle,18,116,0.155172
+deep_strip,0,116,0

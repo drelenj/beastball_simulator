@@ -1,0 +1,17 @@
+bank,build,signal,starts,throws,caught,untouched,expired,mean_believed_pct,caught_per_throw_pct
+pl_pl,ball,zero,51,51,31,6,0,81.60126,60.784314
+pl_pl,ball,later,45,45,33,4,0,81.147986,73.333333
+pl_pl,final,zero,56,56,52,1,0,98.300255,92.857143
+pl_pl,final,later,40,40,37,1,0,98.124689,92.5
+reproduce_dev,H8,zero,7,7,2,0,0,81.188858,28.571429
+reproduce_dev,H8,later,17,17,13,2,0,80.251167,76.470588
+reproduce_dev,ball,zero,11,11,6,0,0,81.608844,54.545455
+reproduce_dev,ball,later,13,13,10,1,0,80.920199,76.923077
+reproduce_dev,final,zero,13,13,12,0,0,98.377707,92.307692
+reproduce_dev,final,later,11,11,8,0,0,98.037936,72.727273
+short_dev,H8,zero,8,8,1,2,0,80.795358,12.5
+short_dev,H8,later,16,16,9,4,0,80.612304,56.25
+short_dev,ball,zero,13,13,8,3,0,81.582729,61.538462
+short_dev,ball,later,11,11,8,0,0,81.263776,72.727273
+short_dev,final,zero,15,15,13,0,0,98.309817,86.666667
+short_dev,final,later,9,9,9,0,0,98.246384,100
