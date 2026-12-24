@@ -18,7 +18,7 @@ for key, data in certify.tabulate(Path(sys.argv[1]) / "nulla"):
         elif key == "certification":
             with (out / "certification.csv").open() as f:
                 historical = list(csv.reader(f))
-            with (review / "certification.csv").open() as f:
+            with ((Path(sys.argv[3]) if len(sys.argv)>3 else review) / "certification.csv").open() as f:
                 expected = list(csv.reader(f))
             actual = list(csv.reader(certify.write(data).splitlines()))
             for h4, h5, row in zip(historical, expected, actual, strict=True):

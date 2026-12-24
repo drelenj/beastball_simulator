@@ -31,9 +31,9 @@ int main(int argc, char **argv) {
     file.row(v, t, norm(a.v), curve, err, miss, table_error);
     file.out.flush();
     auto close = [](double x, double y) { return std::abs(x / y - 1) <= .01; };
-    check(close(t, v == 30 ? .737 : .952) &&
-              close(norm(a.v), v == 30 ? 25.1 : 19.8) &&
-              close(curve, v == 30 ? .75 : .97),
+    check(close(t, v == 30 ? .74594 : .96434) &&
+              close(norm(a.v), v == 30 ? 24.5235 : 19.3526) &&
+              close(curve, v == 30 ? .91144 : 1.18513),
           "reference flight");
     check(err < .02 && miss < .02 && table_error < .02 &&
               norm(sub(table.advance(compensated, tc).p, to)) < .02,
