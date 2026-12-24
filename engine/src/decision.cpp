@@ -209,6 +209,18 @@ League::League(const Match &m, const std::string &file)
             d.position_sd < 0 || d.velocity_sd < 0 ||
             std::abs(d.covariance) > d.position_sd * d.velocity_sd)
           throw std::runtime_error("receiver drift prior");
+    std::ifstream observations(source.parent_path() / "presentation-v1.txt");
+    if (observations) {
+      for (auto &cell : presentation.emplace()) {
+        int offered, attempting, reachable, hands;
+        if (!(observations >> offered >> attempting >> reachable >> hands)
+            || offered < attempting || attempting < reachable || reachable <= 0
+            || reachable < hands || hands < 0)
+          throw std::runtime_error("invalid presentation bank");
+        cell.attempt = double(attempting) / offered;
+        cell.palm = double(hands) / reachable;
+      }
+    }
     fitted = true;
   }
 

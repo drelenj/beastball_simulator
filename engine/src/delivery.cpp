@@ -784,7 +784,31 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                       job->second.route.upper_bound(v.clocks.now) != job->second.route.end();
       // Hearing is a probability from the visible geometry, never a receipt.
       const auto &rates = l.movement_prior[competing][assigned];
-      const double respond = rates[0] + heard * (rates[1] - rates[0]);
+      double respond = rates[0] + heard * (rates[1] - rates[0]);
+      // Public availability survives a gap in the passer's view of
+      // the other outlet. No position or ability is inferred from it.
+      bool shared = l.presentation && std::any_of(v.public_state.personnel.begin(),
+          v.public_state.personnel.end(), [&](const auto &s) {
+            return s.on_field && !s.excluded && s.team==v.team &&
+                   s.id!=a.id && s.id!=t->id && s.role=="field";
+          });
+      if (shared) {
+        // The old hand calculation is conditional on tracking and
+        // presenting at the intended crossing. Forecast whether those
+        // hands will actually be there first. Mix the joint events
+        // across warning receipt rather than multiplying marginals.
+        const auto &[silent,called] = *l.presentation;
+        const double receipt = pool.voice_offset(v,self,t->id) +
+            (l.c.say_ms + l.c.sense_ms) * ms / double(second);
+        const double notified = receipt <= elapsed ? heard : 0.;
+        respond = notified*called.attempt + (1-notified)*silent.attempt;
+        const double joint = notified*called.attempt*called.palm +
+                             (1-notified)*silent.attempt*silent.palm;
+        const double present = respond > 0 ? joint/respond : 0.;
+        spatial *= present;
+        before_floor *= present;
+        contact *= present;
+      }
       o.forecast = {heard, respond, depth_fit, height_fit,
                     fraction(probability(width - offset, scatter) -
                              probability(-width - offset, scatter)),

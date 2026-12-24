@@ -372,6 +372,11 @@ struct League {
   std::array<std::array<std::array<double,2>,2>,2> movement_prior{};
   struct Drift { double position_sd{}, velocity_sd{}, covariance{}; };
   std::array<Drift,2> release_drift{};
+  struct Presentation {
+    double attempt{}, palm{};
+  };
+  // Public open-play observations, indexed by receipt before release.
+  std::optional<std::array<Presentation,2>> presentation;
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;
