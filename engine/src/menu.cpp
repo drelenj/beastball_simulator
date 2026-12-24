@@ -683,7 +683,7 @@ Score Search::foul(const TrackView &t, double contact, double benefit,
   s.add(Result::Progress, 1 - low - high - major, benefit);
   return s;
 }
-void Search::support() {
+void Search::support(std::optional<double> leaving) {
   const size_t start = menu.actions.size();
   // Air decisions need track dispersion only. Defer the more expensive
   // route mixture until this athlete actually has a support menu.
@@ -769,7 +769,11 @@ void Search::support() {
     o.score.add(Result::Progress, 1, advanced);
     menu.actions.push_back(o);
   }
-  if (call)
+  // With the ball already airborne, a support run cannot earn a
+  // second pass from the player who just released it. Leaving this ball
+  // has the same continuation on a heard and an unannounced flight.
+  if (leaving) loose = *leaving;
+  if (call || leaving)
     for (size_t i = start; i < menu.actions.size(); ++i) {
       auto &path = menu.actions[i];
       path.score = {};
@@ -829,7 +833,7 @@ void Search::support() {
                                 : 1;
         double benefit = base + gain * win * timely * threatened * continuity;
         o.score =
-            foul(t, timely, call ? loose : benefit, o.target[2], minor, cost);
+            foul(t, timely, (call || leaving) ? loose : benefit, o.target[2], minor, cost);
         menu.actions.push_back(o);
       }
     }
@@ -1417,17 +1421,14 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
       if (f.role == "field") {
         auto leave = s.menu.actions.back().score.value;
         auto start = s.menu.actions.size();
-        if (v.team == v.clocks.offence)
-          s.support();
-        else
+        if (v.team == v.clocks.offence) {
+          s.support(leave);
+        } else {
           s.defence();
-        double base = v.team == v.clocks.offence ? s.ep(s.ball, s.cadence)
-                                                 : s.against(s.ball, s.cadence);
-        // For the intended receiver, support already prices leaving
-        // the announced ball as loose. Do not credit possession twice.
-        if (!incoming(v, f.id))
+          double base = s.against(s.ball, s.cadence);
           for (size_t i = start; i < s.menu.actions.size(); ++i)
             s.menu.actions[i].score.value += leave - base;
+        }
       }
     } else if (!f.control && f.role == "Keeper")
       s.keeper();

@@ -266,7 +266,7 @@ struct Search {
   void price_paths();
   void spell();
   void ground();
-  void support();
+  void support(std::optional<double> leaving = {});
   void signals();
   const TrackView *carrier() const;
   bool free_ball() const;
