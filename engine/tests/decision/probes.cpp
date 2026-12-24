@@ -82,6 +82,45 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // A long support run and an uncommitted defender dropping away from
+  // the ball must be able to open the hips and keep looking back.
+  for (auto job : {Family::Run, Family::Mark})
+    for (double heading : {0., std::numbers::pi}) {
+      Scene s(m,l);
+      contact::Player player{s.a};
+      auto &body=player.a.body;
+      body.pose=Pose::Empty;
+      body.torso.angle=body.gaze.angle=heading+std::numbers::pi;
+      Motor motor;
+      motor.action.family=job;
+      motor.action.target=add(body.position,scale(direction(heading,0),20));
+      Limits k(player.a.ratings,l.p);
+      motor.stride(player,0,l,k,{heading,body.torso.angle,body.gaze.angle});
+      check(Id(motor.movement_mode)=="open","long run locked into reverse");
+      check(std::abs(std::remainder(body.gaze.angle-body.torso.angle,
+                                   2*std::numbers::pi))<=k.gaze_range+1e-10,
+            "gaze beyond hips");
+    }
+  {
+    Scene s(m,l);
+    contact::Player player{s.a};
+    Motor motor;
+    motor.action.family=Family::Meet;
+    motor.action.contest=Action::Catch;
+    motor.sighted=true;
+    motor.palm_normal={1,0,0};
+    motor.meeting=s.ref.now+Tick(l.p["early_s"]*second);
+    Menu revised;
+    revised.choice=motor.action;
+    revised.choice.target={42,m.field.width/2,1};
+    revised.actions={revised.choice};
+    Cycle stream(7);
+    motor.accept(revised,player,s.ref.now,l,stream);
+    check(motor.action.target!=revised.choice.target,"lost in-hand contact");
+    motor.palm_normal={};
+    motor.accept(revised,player,s.ref.now,l,stream);
+    check(motor.action.target==revised.choice.target,"stale in-hand lock");
+  }
   for (double side : {1.,-1.}) {
     Scene scene(m,l);
     auto &raw=*scene.mem.ball;
