@@ -13,7 +13,8 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.reception == b.reception && a.arrival_velocity == b.arrival_velocity &&
+  return a.retained == b.retained && a.rendezvous == b.rendezvous &&
+         a.reception == b.reception && a.arrival_velocity == b.arrival_velocity &&
          a.intercept == b.intercept && a.intercept_s == b.intercept_s && a.then == b.then &&
          a.lunge == b.lunge && a.recovery_cost == b.recovery_cost &&
          a.foul_cost == b.foul_cost && a.fall_cost == b.fall_cost &&
