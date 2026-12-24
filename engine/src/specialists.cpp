@@ -237,6 +237,14 @@ void Search::contest() {
                      ? ep(warning->point, secs(warning->meet - v.clocks.now), 0,
                           Side::Loose)
                      : base;
+  // A pass called to a team-mate is his. What letting it go is worth
+  // depends on his chance at it, not on the ball being lost.
+  const TrackView *mate = nullptr;
+  if (!warning && !defend)
+    for (auto &t : people)
+      if (t.own && t.active && incoming(v, t.id))
+        mate = &t;
+  double his = 0, his_ep = 0;
   // Sample each capture interval and the closest horizontal pass, including
   // the intervening bounce. The flight table is the observer's law.
   auto delta = sub(ball, here);
@@ -382,6 +390,18 @@ void Search::contest() {
         }
       }
     }
+    if (mate && dt > 0) {
+      Vec gap = horizontal(sub(x, mate->run.pos));
+      double margin = mate->reach + travel(mate->run, gap, dt) - norm(gap);
+      double chance =
+          probability(margin, quadrature(sd, quadrature(mate->variance,
+                                                        mate->run.uncertainty * dt))) *
+          probability(mate->build[1] + mate->jump - x[2], sd) * (1 - beaten);
+      if (chance > his) {
+        his = chance;
+        his_ep = progress(x, mate->run, dt);
+      }
+    }
     // Everyone settles at the last of the chances. The ball ends there.
     double own_ep = defend ? ep(onward(x, own, dt, horizon - dt), horizon)
                            : progress(x, own, dt),
@@ -466,6 +486,14 @@ void Search::contest() {
       }
     }
   }
+  if (mate)
+    leave = std::max(leave, his * his_ep + (1 - his) * leave);
+  // Two men at one ball hinder each other. If he is likely to have it,
+  // the rest leave it to him and move for what comes next.
+  if (mate && his > 1 - his)
+    std::erase_if(menu.actions, [](const auto &o) {
+      return o.family == Family::Meet && o.contest == Action::Catch;
+    });
   leave -= concede;
   for (auto &o : menu.actions)
     o.score.value += leave * o.score.mass[size_t(Result::Miss)];
@@ -616,8 +644,7 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     // Run through a reception. The goal is simultaneous arrival, not
     // zero velocity at the hand target. Watch the ball even while the
     // travel heading is away from it (the motor enforces hip limits).
-    static const bool timed = !std::getenv("CX_NOTIMED");
-    bool receiving = timed && (action.reception || action.meaning == Meaning::Pass);
+    bool receiving = action.reception || action.meaning == Meaning::Pass;
     auto stop = limits.brake ? square(speed) / (2 * limits.brake) : 0;
     const double buffer = b.height * league.p["foot_length"];
     const double outward = std::max(0., std::abs(b.velocity[0]));

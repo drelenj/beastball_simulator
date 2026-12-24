@@ -232,8 +232,13 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     r.velocity = norm(dx) > 0 ? scale(axis(dx), std::max(0., gained) / l.law.dt) : Vec{};
     if(end_velocity) r.velocity=*end_velocity;
     auto race=breakaway(r,goal,clock-elapsed-extra,field);
-    // The same continuation applies regardless of support availability.
-    end=progress(x,r,elapsed+extra);
+    // When a pass and a carry compete, keep the carrier's open running
+    // time too. Alone he has nothing to weigh it against, and crediting
+    // it there made carriers run into tackles they used to avoid.
+    if (std::any_of(people.begin(),people.end(),[](const auto &t) {
+          return t.own && t.active;
+        }))
+      end=progress(x,r,elapsed+extra);
     end=upside(race,end,elapsed+extra);
     o.mouth_run=race.chance>=l.p["race_certain"];
   }
