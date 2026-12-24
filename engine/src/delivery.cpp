@@ -642,8 +642,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     for (auto dx : errors(o.flight))
       cross_var += square(dot(dx, across));
     auto scatter = std::sqrt(square(sd) + cross_var);
-    // Feet can recover a lateral miss. They cannot repair the vertical
-    // component of a missed catch point. Project the launch innovations
+    // A change of height also shifts a descending crossing along the
+    // ground. Project the launch innovations
     // onto the vertical axis transverse to the approaching ball.
     Vec vertical = scale(flat, -relative[2]);
     vertical[2] = norm(horizontal(relative));
@@ -659,8 +659,17 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // Solve the nominal palm path in the predicted runner's moving
     // frame. Infer span from standing reach and height. No roster lookup.
     // The transverse integrals price deviations from this nominal path.
-    auto height_fit =
-        fraction(2 * probability(envelope, std::sqrt(vertical_var)) - 1);
+    // The normal to a level pass is vertical (no recovery with feet).
+    // For a steep descent it is nearly horizontal. Price each tail with
+    // the displacement achievable relative to the coasting receiver.
+    auto height_edge = [&](double sign) {
+      Vec direction = scale(flat, sign);
+      double room = std::max(0., travel(t->run, direction, response) -
+                                    dot(direction, t->run.velocity) * response);
+      return probability(envelope + room * norm(horizontal(vertical)),
+                         std::sqrt(vertical_var));
+    };
+    auto height_fit = fraction(height_edge(1) + height_edge(-1) - 1);
     double h=t->build[0];
     if(h>=p["min_height"] && h<=p["max_height"] && t->reach>0 && t->build[2]>0) {
       Body runner{};
