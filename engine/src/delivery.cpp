@@ -598,7 +598,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     auto expected = projected.pos;
     auto [contact, grip] = capture(end, o.flight, *t);
     if (!hits.empty())
-      grip *= p["bounce_share"];
+      grip = fraction(grip*l.bounce_share);
     // Condition on responding to this pass. The free-motion prior only
     // runs until a runner can react. From then on, he is correcting to
     // the same flight as the thrower, not making independent random cuts

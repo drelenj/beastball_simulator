@@ -439,7 +439,7 @@ void Search::contest() {
         // A ball coming up off the turf finds shins and thighs before
         // hands. Letting a catchable ball bounce is a worse chance.
         if (dt > falls)
-          secure *= p["bounce_share"];
+          secure = std::min(win,secure*l.bounce_share);
         double second_leg = (own_ep + lost) / 2;
         double swat = second_leg + skill(a.ratings, Rating::BallHandling) *
                                        (own_ep - second_leg) / 2;

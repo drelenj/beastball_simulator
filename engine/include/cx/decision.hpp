@@ -340,7 +340,7 @@ struct League {
   std::vector<TackleNode> tackles;
   // Off-line continuation estimates by origin, nearest team, attacking x.
   std::array<std::array<std::vector<double>, 2>, 2> uncontrolled;
-  double zone_width{};
+  double zone_width{}, bounce_share{};
   std::array<std::pair<double, double>, 3> response_params;
   std::array<double, 3> given_grip(double speed, double angle,
                                    double strength) const;

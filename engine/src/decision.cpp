@@ -141,6 +141,16 @@ League::League(const Match &m, const std::string &file)
     row.angle *= deg;
     tackles.push_back(row);
   }
+  // Observed secure / reached, normalized to the first leg. Kept
+  // with the league priors, separate from physical catch capacity.
+  std::ifstream fit(std::filesystem::path(file).parent_path() / "reception-v1.txt");
+  std::string version;
+  double first, reached, hop, rebounded;
+  if (!(fit>>version>>first>>reached>>hop>>rebounded) ||
+      version!="reception/1" || !(first>0 && reached>=first && hop>=0 &&
+                                 rebounded>0 && rebounded>=hop))
+    throw std::runtime_error("invalid reception counts");
+  bounce_share=hop*reached/(first*rebounded);
   if (tackles.empty())
     throw std::runtime_error("missing tackle calibration");
   nx = size_t(pitch.length / p["ep_bin"]);

@@ -53,13 +53,18 @@ def trace(a):
                 print('%4d %2d x%.1f z%.2f dt%.2f floor%.2f shoulder%.2f motor%.2f'%(e['ms'],e['family'],e['x'],e['z'],e['chosen_s'],e['falls'],e['shoulder_s'],(e['prior_ms']-e['ms'])/1000))
 
 def fit(a):
-    z=[x for x in a if x['arc']==2 and x['first']!='none']
-    rates=[]
+    # Reached = a physical hand or body contact. Compare each leg
+    # across the entire training bank. Closest palm time can precede
+    # a real contact on the rebound, so use the actual impact clock.
+    assert len(a)==576 and all(x['passes']==1 for x in a)
+    z=[x for x in a if x['first']!='none']
+    counts=[]
     for hop in (False,True):
-        b=[x for x in z if bool(x['impact_ms'])==hop]
-        rates.append(mean(x['ok'] for x in b))
-        print(hop,len(b),sum(x['ok'] for x in b),rates[-1])
-    print('ratio',rates[1]/rates[0])
+        b=[x for x in z if (0<x['bounce_ms']<x['flight_ms'])==hop]
+        counts += [sum(x['ok'] for x in b),len(b)]
+    print('first and rebound',counts,'ratio',counts[2]*counts[1]/(counts[3]*counts[0]))
+    Path('engine/rules/reception-v1.txt').write_text(
+        'reception/1 '+' '.join(map(str,counts))+'\n')
 
 if __name__=='__main__':
     for arg in sys.argv[1:]:
