@@ -6,28 +6,16 @@ permissions:
   contents: read
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[study10]')
+    if: contains(github.event.head_commit.message, '[train10]')
     strategy:
       matrix:
-        tag: [price, mate, combined]
+        tag: [update]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           sparse-checkout: engine
-      - uses: actions/checkout@v4
-        if: matrix.tag == 'price'
-        with:
-          ref: 037f90743d045b40d66bca53d7949c370818b242
-          sparse-checkout: engine
-          path: old-source
-      - shell: bash
-        run: |
-          if [[ ${{ matrix.tag }} = price ]];then
-            cp old-source/engine/src/{menu.cpp,menu.hpp,specialists.cpp} engine/src/
-            cp old-source/engine/tests/decision/probes.cpp engine/tests/decision/
-          elif [[ ${{ matrix.tag }} = mate ]];then rm engine/rules/presentation-v1.txt;fi
       - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target cx_decide
       - uses: actions/upload-artifact@v4
         with:
@@ -40,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [old0, old1, old2, old3]
+        group: [train0,train1,train2,train3,train4,train5,train6,train7]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
