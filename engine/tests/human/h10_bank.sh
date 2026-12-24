@@ -20,7 +20,7 @@ case $task in
   tackle) run TL1 920000;run TL1 1020000;run TL2S 1700000;;
   lead) for n in 320000 330000;do run PL2 "$n";done;;
   ref*) for ((i=0;i<4;i++));do run PL1 $((920000+200000*${task#ref}+10000*i));done;;
-  pl*) for ((i=0;i<4;i++));do CX_H8_TRACE=1 run PL1 $((8400000+40000*${task#pl}+10000*i));done;;
+  pl*) for ((i=0;i<4;i++));do CX_H8_TRACE=1 run PL1 $((4100000+40000*${task#pl}+10000*i));done;;
   duo) for n in 8650000 8660000;do run PL2 "$n";done;;
   regs) run TL1 8700000;run TL2S 8700000;run T2 8700000;run solo 0;;
   cal) CX_CALIBRATION=1 run PL1 8800000;;
