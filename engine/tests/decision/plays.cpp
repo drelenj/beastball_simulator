@@ -684,10 +684,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         double ep[2] = {-1e6, -1e6};
         for (auto &pass : result->actions)
           if (pass.family == Family::Pass) {
-            int idx = (pass.partner == "A:02") != plays11[drill->route].first;
+            int idx = (pass.partner == "A:02") != first11(drill->route);
             ep[idx] = std::max(ep[idx], pass.score.value);
           }
-        looks.row(seed, time / ms, drill->route, plays11[drill->route].first,
+        looks.row(seed, time / ms, drill->route, first11(drill->route),
                   q.index, q.receiver, q.on_time, q.clear, q.now, q.wait,
                   q.next, q.passed, q.exit, int(o.family), o.partner,
                   o.perceived, ep[0], ep[1]);
@@ -1671,7 +1671,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         for (int i : {0, 1}) {
           auto &r = probe.runner[i];
           windows.row(seed, drill->route, side, i,
-                      1 + int(i != plays11[drill->route].first), r.open,
+                      1 + int(i != first11(drill->route)), r.open,
                       r.changed, r.impeded, r.avoided, r.seen, r.closest,
                       r.error, m.roster[2 * i].body.arm_span);
         }

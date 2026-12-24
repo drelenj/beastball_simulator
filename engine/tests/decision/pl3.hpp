@@ -12,8 +12,87 @@ constexpr Concept plays11[] = {
     {"deep-right", 1, {9, 12}, {2.25, 1.75}, {4., 4.5}},
     {"level-left", 0, {10, 7}, {1.75, 2.0}, {4., 3.5}},
     {"check-right", 1, {13, 6}, {2.5, 1.5}, {4.5, 3.}}};
+// Routes run from a standing start at playing speed, with breaks. Knots are
+// seconds, metres downfield and metres toward the middle. The last knot is
+// the front of the window; the runner carries on along that last leg.
+struct Knot {
+  double t, x, y;
+};
+struct Route {
+  Knot stem, front;
+};
+struct Card {
+  const char *name;
+  int first;
+  Route run[2];
+};
+constexpr Card live11[] = {
+    {"slant-go", 0, {{{1.4, 5.5, 0}, {2.4, 9.5, 4}}, {{1.6, 7, 0}, {2.7, 15, 0}}}},
+    {"out-dig", 0, {{{1.4, 5.5, 0}, {2.2, 7, -4}}, {{2.1, 10.5, 0}, {3.1, 12, 5}}}},
+    {"curl-post", 1, {{{2.0, 10, 0}, {3.1, 16, 3.5}}, {{1.9, 9.5, 0}, {2.7, 8, 1}}}},
+    {"cross-over", 1, {{{2.1, 10.5, 0}, {3.3, 14, 6}}, {{1.2, 4, 2}, {2.2, 6, 8}}}}};
+inline bool standing11() {
+  static const bool on = std::getenv("CX_CARDS") != nullptr;
+  return on;
+}
+// Extra seconds before each window, to separate a route that is timed too
+// tightly from one that is run badly.
+inline double slack11() {
+  static const double x =
+      std::getenv("CX_SLACK") ? std::stod(std::getenv("CX_SLACK")) : 0.;
+  return x;
+}
+inline double opens11(int card, int r) {
+  return standing11() ? live11[card].run[r].front.t + slack11() : plays11[card].opens[r];
+}
+inline int first11(int card) {
+  return standing11() ? live11[card].first : plays11[card].first;
+}
+// Front of the window, metres downfield of the line and toward the middle.
+inline std::array<double, 2> front11(int card, int r) {
+  if (standing11())
+    return {live11[card].run[r].front.x, 10 - live11[card].run[r].front.y};
+  auto &c = plays11[card];
+  return {c.depth[r] + c.opens[r] * c.speed[r], 6};
+}
+inline void stand11(Athlete &a, int index, int side, const League &l,
+                    prism::Plan &plan, int card) {
+  auto &b = a.body;
+  const Vec spot{l.pitch.length / 5, l.pitch.width / 2, 0};
+  b.position = spot;
+  b.velocity = {};
+  if (a.team == "B") {
+    // One man over each runner and one who comes for the passer.
+    b.position[0] += index == 2 ? 7 : 6;
+    b.position[1] += index == 2 ? 0 : side * (index ? -9 : 9);
+    b.travel.angle = b.torso.angle = b.gaze.angle = std::numbers::pi;
+    return;
+  }
+  if (index == 1)
+    return;
+  const int r = index / 2;
+  const double out = side * (r ? -1. : 1.);
+  b.position[1] += out * 10;
+  b.travel.angle = b.torso.angle = b.gaze.angle = 0;
+  auto &route = live11[card].run[r];
+  auto at = [&](const Knot &k) {
+    return add(spot, Vec{k.x, out * (10 - k.y), 0});
+  };
+  auto &job = plan.jobs[a.id];
+  job.route.clear();
+  Vec stem = at(route.stem), place = at(route.front);
+  Vec v = scale(sub(place, stem), 1 / (route.front.t - route.stem.t));
+  Tick start = std::llround(opens11(card, r) * second);
+  job.route[Tick(std::llround((route.stem.t + slack11() / 2) * second))] = stem;
+  job.route[start] = place;
+  job.route[start + second] = add(place, v);
+  job.route[start + 2 * second] = add(place, scale(v, 2));
+  job.windows.push_back({place, start, start + second});
+}
 inline void align11(Athlete &a, int index, int side, const League &l,
                     prism::Plan &plan, int card) {
+  if (standing11())
+    return stand11(a, index, side, l, plan, card);
   const auto &c = plays11[card];
   auto &b = a.body;
   b.position = {l.pitch.length / 5, l.pitch.width / 2, 0};
@@ -48,16 +127,17 @@ inline void align11(Athlete &a, int index, int side, const League &l,
   job.windows.push_back({place, start, start + second});
 }
 inline void install11(prism::Plan &p, int card, char arm) {
-  auto &c = plays11[card];
-  p.name = c.name;
+  p.name = standing11() ? live11[card].name : plays11[card].name;
+  const int first = first11(card);
   p.relative = true;
-  for (int i : {c.first, 1 - c.first}) {
+  for (int i : {first, 1 - first}) {
     Id key = i ? "A:02" : "A:00";
     auto &job = p.jobs.at(key);
+    const Vec front = job.windows.front().place;
     if (arm == 'a')
       job.windows.clear();
     if (arm == 'c' || arm == 'd' || arm == 'e')
-      p.reads.push_back({key, 0, job.route.begin()->second, 2.});
+      p.reads.push_back({key, 0, front, 2.});
   }
   if (arm == 'e') {
     p.jobs.erase(p.reads.back().receiver);
@@ -76,18 +156,17 @@ struct Probe11 {
   Vec before[2]{};
   void sample(Tick t, const Match &m, const League &l, int card, bool flight,
               bool heard0, bool heard2) {
-    auto &c = plays11[card];
     for (int i : {0, 1}) {
+      const auto place = front11(card, i);
       auto &pos = m.roster[3 + i].body.position;
       if (t)
         path[i] += distance(pos, before[i]);
       before[i] = pos;
       auto &r = runner[i];
       auto &a = m.roster[2 * i];
-      double delta = double(t) / second - c.opens[i];
-      double dx = a.body.position[0] - l.pitch.length / 5 - c.depth[i] -
-                  c.opens[i] * c.speed[i];
-      double dy = std::abs(a.body.position[1] - l.pitch.width / 2) - 6;
+      double delta = double(t) / second - opens11(card, i);
+      double dx = a.body.position[0] - l.pitch.length / 5 - place[0];
+      double dy = std::abs(a.body.position[1] - l.pitch.width / 2) - place[1];
       double gap = std::hypot(dx, dy);
       if (gap < r.closest) {
         r.closest = gap;
