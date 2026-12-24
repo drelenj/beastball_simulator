@@ -1,0 +1,10 @@
+bank,control,metric,n,control_count,final_count,added,removed,delta_pp,low95_pp,high95_pp
+live_open,ball,untouched,480,125,100,44,69,-5.208333,-9.528398,-0.888269
+live_open,corrected,untouched,480,118,100,44,62,-3.75,-7.945014,0.445014
+called5,ball,target,96,62,81,26,7,19.791667,8.693679,30.889654
+rest,ball,target,1056,883,949,125,59,6.25,3.759519,8.740481
+cal_cal,ball,target,960,896,861,19,54,-3.645833,-5.375822,-1.915845
+tl_TL1,ball,tackle,336,180,224,86,42,13.095238,6.636208,19.554268
+tl_T2,ball,tackle,360,332,332,0,0,0,0.0,0.0
+tl2_TL2S,ball,tackle,336,240,251,58,47,3.27381,-2.702219,9.249838
+tl_solo,ball,goal,400,400,400,0,0,0,0.0,0.0
