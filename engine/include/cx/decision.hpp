@@ -157,6 +157,7 @@ struct Menu {
     size_t index{};
     double on_time{}, clear{}, now{}, wait{}, next{};
     bool passed{}, exit{};
+    bool operator==(const Progression &) const = default;
   } read;
   bool contested_booking{}; // a rival can touch the ball before the previous meeting
 };

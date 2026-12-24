@@ -42,4 +42,4 @@ case $4 in
   [abcde]) export CX_PLAN=$4 CX_GROUPS=3;;
 esac
 ./build/cx_decide engine/rules/section13.txt engine/rules/epv-v2.txt "$dir" ladder "$2" >"$dir/log"
-find "$dir" -type f ! -name plays.csv ! -name thrown.csv ! -name leads.csv ! -name paired.csv ! -name windows.csv ! -name progress.csv ! -name shadows.csv ! -name training.csv ! -name responses.csv ! -name live_catch.csv -delete
+find "$dir" -type f ! -name plays.csv ! -name thrown.csv ! -name leads.csv ! -name paired.csv ! -name windows.csv ! -name progress.csv ! -name shadows.csv ! -name log ! -name training.csv ! -name responses.csv ! -name live_catch.csv -delete

@@ -65,7 +65,7 @@ struct Probe11 {
   struct Visit {
     double closest{1e6}, error{1e6};
     bool open{}, seen{}, changed{}, impeded{};
-    double step{};
+    bool avoided{};
   } runner[2];
   double path[2]{};
   Vec before[2]{};

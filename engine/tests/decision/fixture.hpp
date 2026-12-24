@@ -13,7 +13,9 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.retained == b.retained && a.rendezvous == b.rendezvous &&
+  return a.scheduled==b.scheduled && a.receipt==b.receipt &&
+         a.opportunity==b.opportunity && a.route_seconds==b.route_seconds &&
+         a.retained == b.retained && a.rendezvous == b.rendezvous &&
          a.reception == b.reception && a.arrival_velocity == b.arrival_velocity &&
          a.intercept == b.intercept && a.intercept_s == b.intercept_s && a.then == b.then &&
          a.lunge == b.lunge && a.recovery_cost == b.recovery_cost &&
@@ -156,6 +158,7 @@ inline void boundary(const Menu &a, const Menu &b) {
                 << o.score.value << "\n";
       throw std::runtime_error("nan");
     }
+  check(a.read == b.read, "D2 private progression");
   check(a.spell == b.spell, "D2 carry forecast");
   if (a.send && b.send)
     check(a.send->sender == b.send->sender && a.send->code == b.send->code &&

@@ -1014,13 +1014,16 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
     std::optional<size_t> wait;
     double floor=-std::numeric_limits<double>::infinity();
     double standing=floor, current=floor, later=floor;
+    const Option *attempt=nullptr;
     for(size_t i=0;i<m.actions.size();++i) {
       auto &o=m.actions[i];
       if (o.family==Family::Hold || o.family==Family::Protect || o.family==Family::Reset) {
         if(!wait || o.perceived>standing) {wait=i;standing=o.perceived;}
       }
       if(o.family!=Family::Pass) continue;
-      if(o.partner==read.receiver) current=std::max(current,o.perceived);
+      if(o.partner==read.receiver) {
+        if(o.perceived>current) {current=o.perceived;attempt=&o;}
+      }
       else if(std::any_of(play.reads.begin()+read_index+1,play.reads.end(),
              [&](const auto &x){return x.receiver==o.partner;}))
         later=std::max(later,o.perceived);
@@ -1032,13 +1035,26 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
     if (wait) {
       auto &st=m.actions[*wait];
       double safe=st.score.mass[size_t(Result::Progress)];
-      auto look=advance?later:current;
-      auto gain=look==floor?0.:std::max(0.,look-standing);
+      // Price *information*, not priority. Split the forecast into good
+      // and bad pictures without changing its unconditional EP. A second
+      // look lets us keep possession instead of releasing into the bad
+      // picture. Waiting costs clock and risks losing the ball.
+      double after=advance?std::max(standing,later):standing;
+      if(!advance && attempt && now+dt<w.opens && !viewed) {
+        double bad=std::min(1-r.clear*r.on_time,
+                           attempt->score.mass[size_t(Result::Drop)]);
+        if(bad>0 && bad<1) {
+          double miss=attempt->score.loose_ep/attempt->score.mass[size_t(Result::Drop)];
+          double good=(current-bad*miss)/(1-bad);
+          after=(1-bad)*std::max(standing,good)+bad*std::max(standing,miss);
+        } else after=std::max(standing,current);
+      }
       auto cost=league.baseline*secs(dt)/league.c.drive_s;
-      auto slack=secs(w.opens-now)-secs(dt);
-      r.wait=standing+safe*gain*(advance?1:r.clear*r.on_time)-cost;
-      if ((advance || slack>0) && r.wait>m.actions[m.selected].perceived)
+      r.wait=standing+safe*(after-standing)-cost;
+      if (v.clocks.drive>dt && r.wait>m.actions[m.selected].perceived) {
         m.selected=*wait;
+        st.perceived=r.wait;
+      }
     }
     if(advance) {
       r.passed=true;
@@ -1217,9 +1233,9 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     // A timetable commits a runner to threatening his place even if
     // another receiver is earlier in the progression. An observed
     // obstruction, a new pass word or a tracked flight releases him.
-    if (!f.control && !f.engaged && !incoming(v,f.id) &&
+    if (!f.control && !f.engaged && !v.own.play.jobs.empty() &&
         v.team==v.clocks.offence && v.own.play.jobs.contains(f.id) &&
-        !v.own.play.jobs.at(f.id).windows.empty()) {
+        !v.own.play.jobs.at(f.id).windows.empty() && !incoming(v,f.id)) {
       for(size_t i=0;i<m.actions.size();++i) {
         auto &o=m.actions[i];
         if(o.route_seconds<=0) continue;

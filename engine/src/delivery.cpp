@@ -832,18 +832,26 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                        (noise+square(t->run.drive*eta)+dot(diff,diff)+square(missed/eta));
             o.scheduled=std::max(o.scheduled,fit*width/(width+late));
           }
-          if(l.windows) {
+          if(l.windows && o.scheduled>0) {
             auto &[quiet,ready]=*l.windows;
             auto w=o.scheduled+(1-o.scheduled)*notified;
             respond=(1-w)*quiet.attempt+w*ready.attempt;
-            joint=(1-w)*quiet.attempt*quiet.palm+w*ready.attempt*ready.palm;
+            // Window receivers correct along the whole trajectory.
+            // Fit first-hand odds, leaving zero exposure at zero and
+            // retaining the original survival and conditional grip.
+            auto present=[&](const League::Presentation &cell) {
+              double numerator=cell.palm;
+              double denominator=spatial*numerator+(1-spatial)*(1-numerator);
+              return denominator>0 ? cell.attempt*numerator/denominator : 0.;
+            };
+            joint=(1-w)*present(quiet)+w*present(ready);
           }
         }
         o.opportunity=spatial*survival;
         const double present = respond > 0 ? joint/respond : 0.;
         spatial *= present;
         before_floor *= present;
-        contact *= present;
+        contact = fraction(contact*present);
       }
       o.forecast = {heard, respond, depth_fit, height_fit,
                     fraction(probability(width - offset, scatter) -

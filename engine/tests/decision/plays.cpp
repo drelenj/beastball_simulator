@@ -665,10 +665,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       boundary(*result, *alternate);
       check(b.main.clock.trigger == b.twin.clock.trigger, "D2 clock");
       if(pl3 && f.control && !motor && !result->actions.empty()){
-        static CSV looks(s.folder/"progress.csv","seed,ms,card,first,index,look,on_time,clear,current,wait,later,advance,exit,choice,target,ep");
+        static CSV looks(s.folder/"progress.csv","seed,ms,card,first,index,look,on_time,clear,current,wait,later,advance,exit,choice,target,ep,first_ep,second_ep");
         auto &q=result->read;
         auto &o=result->choice;
-        looks.row(seed,time/ms,drill->route,plays11[drill->route].first,q.index,q.receiver,q.on_time,q.clear,q.now,q.wait,q.next,q.passed,q.exit,int(o.family),o.partner,o.perceived);
+        double ep[2]={-1e6,-1e6};
+        for(auto &pass:result->actions) if(pass.family==Family::Pass){
+          int idx=(pass.partner=="A:02")!=plays11[drill->route].first;
+          ep[idx]=std::max(ep[idx],pass.score.value);
+        }
+        looks.row(seed,time/ms,drill->route,plays11[drill->route].first,q.index,q.receiver,q.on_time,q.clear,q.now,q.wait,q.next,q.passed,q.exit,int(o.family),o.partner,o.perceived,ep[0],ep[1]);
       }
       if (diagnose && f.control) {
         static CSV log(s.folder / "search.csv", "seed,ms,options,passes,family,failures,call");
@@ -1015,6 +1020,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           if (cmd.direction != preferred.direction ||
               cmd.drive != preferred.drive)
             b.movement = "avoidance";
+          if(pl3 && i<split && i!=handler && !probe.runner[i/2].open &&
+              (cmd.direction!=preferred.direction || cmd.drive!=preferred.drive))
+            probe.runner[i/2].avoided=true;
           auto hidden_cmd =
               steer(core.view(hidden, m.roster[i]), l, b.action, preferred);
           check(cmd.direction == hidden_cmd.direction &&
@@ -1630,10 +1638,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     if(scripted && time>=25*second && end==Judge::Live)end=Judge::ClockExpired;
     if (end != Judge::Live || resolved || (drill && !loose.empty())) {
       if(pl3) {
-        static CSV windows(s.folder/"windows.csv","seed,card,side,receiver,rank,open,changed,impeded,seen,nearest,delta,span");
+        static CSV windows(s.folder/"windows.csv","seed,card,side,receiver,rank,open,changed,impeded,avoided,seen,nearest,delta,span");
         for(int i:{0,1}){
           auto &r=probe.runner[i];
-          windows.row(seed,drill->route,side,i,1+int(i!=plays11[drill->route].first),r.open,r.changed,r.impeded,r.seen,r.closest,r.error,m.roster[2*i].body.arm_span);
+          windows.row(seed,drill->route,side,i,1+int(i!=plays11[drill->route].first),r.open,r.changed,r.impeded,r.avoided,r.seen,r.closest,r.error,m.roster[2*i].body.arm_span);
         }
       }
       if (flight)
