@@ -679,8 +679,13 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // becomes observable after launch (or the last impact).
       double seen = std::max(0., total - bySight -
                                  (hits.empty() ? 0. : hits.back().time));
-      double room = std::max(0., travel(t->run, direction, seen) -
-                                    dot(direction, t->run.velocity) * seen);
+      // Once the runner presents his hands on the coasting path the
+      // receiving motor stops driving (Motor::execute). Count only
+      // displacement he can bank before that interval, without
+      // accelerating through the final stroke to recover both tails.
+      double steer = std::max(0.,seen - p["early_s"]);
+      double room = std::max(0., travel(t->run, direction, steer) -
+                                    dot(direction, t->run.velocity) * steer);
       return probability(envelope + room * norm(horizontal(vertical)),
                          std::sqrt(vertical_var));
     };
