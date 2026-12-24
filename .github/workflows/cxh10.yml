@@ -6,16 +6,26 @@ permissions:
   contents: read
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[review10]') || contains(github.event.head_commit.message, '[pairs10]')
+    if: contains(github.event.head_commit.message, '[price10]') || contains(github.event.head_commit.message, '[review10]') || contains(github.event.head_commit.message, '[pairs10]')
     strategy:
       matrix:
-        tag: ${{ contains(github.event.head_commit.message, '[review10]') && fromJSON('["H9","base"]') || fromJSON('["base","final"]') }}
+        tag: ${{ contains(github.event.head_commit.message, '[price10]') && fromJSON('["price_only"]') || contains(github.event.head_commit.message, '[review10]') && fromJSON('["H9","base"]') || fromJSON('["base","final"]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ matrix.tag == 'H9' && 'af099169376a1e0bed9452cb59e8e4c51d29a750' || matrix.tag == 'base' && '037f90743d045b40d66bca53d7949c370818b242' || github.sha }}
           sparse-checkout: engine
+      - uses: actions/checkout@v4
+        if: matrix.tag == 'price_only'
+        with:
+          ref: 037f90743d045b40d66bca53d7949c370818b242
+          sparse-checkout: engine
+          path: observed
+      - if: matrix.tag == 'price_only'
+        run: |
+          cp observed/engine/src/{menu.hpp,menu.cpp,specialists.cpp} engine/src/
+          cp observed/engine/tests/decision/probes.cpp engine/tests/decision/
       - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target cx_decide
       - uses: actions/upload-artifact@v4
         with:
@@ -28,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ contains(github.event.head_commit.message, '[review10]') && fromJSON('["old0 old1","old2 old3","lead tackle","ref0 ref1","train0 train1 train2 train3","train4 train5 train6 train7"]') || fromJSON('["live0 live1","live2 live3","live4 live5","live6 live7","pl0 pl1","pl2 pl3","regs","cal duo"]') }}
+        group: ${{ contains(github.event.head_commit.message, '[price10]') && fromJSON('["old0","old1","old2","old3"]') || contains(github.event.head_commit.message, '[review10]') && fromJSON('["old0 old1","old2 old3","lead tackle","ref0 ref1","train0 train1 train2 train3","train4 train5 train6 train7"]') || fromJSON('["live0 live1","live2 live3","live4 live5","live6 live7","pl0 pl1","pl2 pl3","regs","cal duo"]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
