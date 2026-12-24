@@ -221,10 +221,12 @@ League::League(const Match &m, const std::string &file)
       }
     }
     std::ifstream fit(source.parent_path() / "windows-v1.txt");
-    if (fit) for(auto &row:windows.emplace()) {
-      if(!(fit>>row.attempt>>row.palm) || row.attempt<0 || row.attempt>1 ||
-         row.palm<0 || row.palm>1) throw std::runtime_error("window observations");
-    }
+    if (fit)
+      for (auto &row : windows.emplace()) {
+        if (!(fit >> row.attempt >> row.palm) || row.attempt < 0 ||
+            row.attempt > 1 || row.palm < 0 || row.palm > 1)
+          throw std::runtime_error("window observations");
+      }
     fitted = true;
   }
 

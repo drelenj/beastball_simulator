@@ -1,5 +1,5 @@
-#include "cx/perception.hpp"
 #include "cx/core.hpp"
+#include "cx/perception.hpp"
 #include <iomanip>
 #include <sstream>
 namespace cx::prism {
@@ -9,22 +9,28 @@ std::string Plan::encode() const {
   std::ostringstream out;
   out.imbue(std::locale::classic());
   out << std::setprecision(std::numeric_limits<double>::max_digits10)
-      << "mesh/2 " << std::quoted(name) << ' ' << std::quoted(formation)
-      << ' ' << std::quoted(receiver) << ' ' << relative << ' ' << int(exit)
-      << ' ' << jobs.size();
-  auto point = [&](Vec v) { for(double x:v) out << ' ' << x; };
-  for (auto &[id,job]:jobs) {
+      << "mesh/2 " << std::quoted(name) << ' ' << std::quoted(formation) << ' '
+      << std::quoted(receiver) << ' ' << relative << ' ' << int(exit) << ' '
+      << jobs.size();
+  auto point = [&](Vec v) {
+    for (double x : v)
+      out << ' ' << x;
+  };
+  for (auto &[id, job] : jobs) {
     out << ' ' << std::quoted(id) << ' ' << std::quoted(job.responsibility)
         << ' ' << job.route.size();
-    for (auto &[at,x]:job.route) { out << ' ' << at; point(x); }
+    for (auto &[at, x] : job.route) {
+      out << ' ' << at;
+      point(x);
+    }
     out << ' ' << job.windows.size();
-    for(auto &w:job.windows) {
+    for (auto &w : job.windows) {
       out << ' ' << w.opens << ' ' << w.closes;
       point(w.place);
     }
   }
   out << ' ' << reads.size();
-  for (auto &r:reads) {
+  for (auto &r : reads) {
     out << ' ' << std::quoted(r.receiver) << ' ' << r.window << ' ' << r.radius;
     point(r.clear);
   }
@@ -39,53 +45,65 @@ Plan Plan::decode(std::string_view bytes) {
   Id format;
   int mode;
   size_t n;
-  in >> format >> std::quoted(q.name) >> std::quoted(q.formation)
-     >> std::quoted(q.receiver) >> q.relative >> mode >> n;
-  auto require=[](bool ok){ if(!ok) throw std::invalid_argument("invalid play"); };
-  require(format=="mesh/2" && mode>=0 && mode<=int(Exit::Protect));
-  q.exit=Exit(mode);
-  auto point = [&](Vec &v) { for(double &x:v) in >> x; };
-  while(n--){
+  in >> format >> std::quoted(q.name) >> std::quoted(q.formation) >>
+      std::quoted(q.receiver) >> q.relative >> mode >> n;
+  auto require = [](bool ok) {
+    if (!ok)
+      throw std::invalid_argument("invalid play");
+  };
+  require(format == "mesh/2" && mode >= 0 && mode <= int(Exit::Protect));
+  q.exit = Exit(mode);
+  auto point = [&](Vec &v) {
+    for (double &x : v)
+      in >> x;
+  };
+  while (n--) {
     Id key;
     size_t count;
     in >> std::quoted(key);
     require(!q.jobs.contains(key));
-    auto &job=q.jobs[key];
+    auto &job = q.jobs[key];
     in >> std::quoted(job.responsibility) >> count;
-    while(count--){
+    while (count--) {
       Tick at;
       in >> at;
-      require(at>=0 && !job.route.contains(at));
+      require(at >= 0 && !job.route.contains(at));
       point(job.route[at]);
     }
     in >> count;
-    while(count--){
-      auto &w=job.windows.emplace_back();
+    while (count--) {
+      auto &w = job.windows.emplace_back();
       in >> w.opens >> w.closes;
       point(w.place);
-      require(w.closes>w.opens && job.route.at(w.opens)==w.place &&
-              (job.windows.size()==1 || job.windows[job.windows.size()-2].closes<=w.opens));
+      require(w.closes > w.opens && job.route.at(w.opens) == w.place &&
+              (job.windows.size() == 1 ||
+               job.windows[job.windows.size() - 2].closes <= w.opens));
     }
   }
   in >> n;
-  while(n--){
-    auto &r=q.reads.emplace_back();
+  while (n--) {
+    auto &r = q.reads.emplace_back();
     in >> std::quoted(r.receiver) >> r.window >> r.radius;
     point(r.clear);
-    require(r.radius>0 && r.window<q.jobs.at(r.receiver).windows.size());
+    require(r.radius > 0 && r.window < q.jobs.at(r.receiver).windows.size());
   }
-  require(q.encode()==bytes);
+  require(q.encode() == bytes);
   return q;
 }
 void Plan::snap(Tick at) {
-  if (!relative) return;
-  for (auto &[id,job]:jobs) {
-    std::map<Tick,Vec> installed;
-    for (auto &[t,x]:job.route) installed.emplace(t+at,x);
+  if (!relative)
+    return;
+  for (auto &[id, job] : jobs) {
+    std::map<Tick, Vec> installed;
+    for (auto &[t, x] : job.route)
+      installed.emplace(t + at, x);
     job.route.swap(installed);
-    for (auto &w:job.windows) { w.opens+=at; w.closes+=at; }
+    for (auto &w : job.windows) {
+      w.opens += at;
+      w.closes += at;
+    }
   }
-  relative=false;
+  relative = false;
 }
 
 Referee::Referee(const Match &m) : rules(m.rules), p(m.standards) {
@@ -136,7 +154,7 @@ void Referee::whistle(Id offence, Id receiver, Id defence, bool fresh,
   coaches.clear();
   prior.clear();
   state.phase = toss ? Phase::Toss : Phase::Scrimmage;
-  state.snapped=-1;
+  state.snapped = -1;
   state.hurry = false;
   state.radio = !toss;
   state.offence = offence;
@@ -194,7 +212,7 @@ bool Referee::release(bool set, bool legal) {
   }
   close();
   state.phase = Phase::Live;
-  state.snapped=state.now;
+  state.snapped = state.now;
   ++revision;
   record(snap ? "snap" : "toss released", snap ? "6.6" : "6.5", state.offence);
   record("live clocks", "10.1", state.offence);
@@ -274,8 +292,8 @@ void Referee::step() {
       for (auto &[id, job] : c.jobs)
         b.play.jobs[id] = job;
       if (!c.reads.empty()) {
-        b.play.reads=c.reads;
-        b.play.exit=c.exit;
+        b.play.reads = c.reads;
+        b.play.exit = c.exit;
       }
       if (!c.receiver.empty())
         b.play.receiver = c.receiver;

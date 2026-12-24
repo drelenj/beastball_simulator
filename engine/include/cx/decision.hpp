@@ -386,7 +386,7 @@ struct League {
   };
   // Public open-play observations, indexed by receipt before release.
   std::optional<std::array<Presentation,2>> presentation;
-  std::optional<std::array<Presentation,2>> windows;
+  std::optional<std::array<Presentation, 2>> windows;
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;

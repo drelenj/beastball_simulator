@@ -130,11 +130,14 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
       starts.row(seed,x,y,turn);
       play(m,l,seed,false,x,i%2?-1:1,rung,stats,&q);
     }
-  } else if(rung=="PL3"){
-    int reps=std::getenv("CX_GROUPS")?std::atoi(std::getenv("CX_GROUPS")):1;
-    for(int n=0;n<reps;n++)for(int card=0;card<4;card++)for(int mirror=0;mirror<2;mirror++)
-      visit(3,2,12,card,7,7,mirror);
-  } else if (rung=="PL1" && std::getenv("CX_CALIBRATION")) {
+  } else if (rung == "PL3") {
+    int reps =
+        std::getenv("CX_GROUPS") ? std::atoi(std::getenv("CX_GROUPS")) : 1;
+    for (int n = 0; n < reps; n++)
+      for (int card = 0; card < 4; card++)
+        for (int mirror = 0; mirror < 2; mirror++)
+          visit(3, 2, 12, card, 7, 7, mirror);
+  } else if (rung == "PL1" && std::getenv("CX_CALIBRATION")) {
     // Independent extension. Fixed routes bracket the two most common arcs.
     seed=std::getenv("CX_EXTRA")?10280:10000;
     for(int rep=0;rep<(std::getenv("CX_EXTRA")?50:std::getenv("CX_PAIR")?140:std::getenv("CX_H4")?480:240);rep++)

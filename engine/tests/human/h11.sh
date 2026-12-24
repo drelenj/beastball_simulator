@@ -8,6 +8,12 @@ if (($#==1)); then
     done
   elif [[ $BANK == fit ]];then
     for i in {0..3};do echo "$1 PL3 $((24000000+40000*TASK+10000*i)) c";done
+  elif [[ $BANK == bands ]];then
+    for i in {0..9};do
+      n=$((27000000+100000*TASK+10000*i))
+      echo "$1 PL2 $n broken"
+      if [[ $i -lt 3 ]];then echo "$1 PL2 $n live";fi
+    done
   elif [[ $TASK -lt 10 ]];then
     for i in {0..3};do
       n=$((25000000+40000*TASK+10000*i))
@@ -42,4 +48,8 @@ case $4 in
   [abcde]) export CX_PLAN=$4 CX_GROUPS=3;;
 esac
 ./build/cx_decide engine/rules/section13.txt engine/rules/epv-v2.txt "$dir" ladder "$2" >"$dir/log"
+if [[ $BANK == bands ]];then
+  find "$dir" -type f ! -name plays.csv ! -name thrown.csv -delete
+  exit
+fi
 find "$dir" -type f ! -name plays.csv ! -name thrown.csv ! -name leads.csv ! -name paired.csv ! -name windows.csv ! -name progress.csv ! -name shadows.csv ! -name log ! -name training.csv ! -name responses.csv ! -name live_catch.csv -delete

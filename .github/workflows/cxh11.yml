@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[leaving]') || contains(github.event.head_commit.message, '[fit11]') || contains(github.event.head_commit.message, '[gate11]')
+    if: contains(github.event.head_commit.message, '[leaving]') || contains(github.event.head_commit.message, '[fit11]') || contains(github.event.head_commit.message, '[gate11]') || contains(github.event.head_commit.message, '[bands11]')
     strategy:
       matrix:
         tag: ${{ contains(github.event.head_commit.message, '[leaving]') && fromJSON('["h9","h10","h9off","h10off","named"]') || contains(github.event.head_commit.message, '[fit11]') && fromJSON('["front"]') || fromJSON('["base","front"]') }}
@@ -50,7 +50,7 @@ jobs:
       - shell: bash
         env:
           TASK: ${{ matrix.group }}
-          BANK: ${{ contains(github.event.head_commit.message, '[leaving]') && 'leave' || contains(github.event.head_commit.message, '[fit11]') && 'fit' || 'gate' }}
+          BANK: ${{ contains(github.event.head_commit.message, '[leaving]') && 'leave' || contains(github.event.head_commit.message, '[fit11]') && 'fit' || contains(github.event.head_commit.message, '[bands11]') && 'bands' || 'gate' }}
         run: |
           chmod +x exe-*/build/cx_decide
           for folder in exe-*;do

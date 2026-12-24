@@ -121,7 +121,75 @@ void clocks(const Match &m, const Path &out) {
             designate(list, false, "", 0) == "S",
         "availability");
 }
+// Paired snap with precisely one difference. No one has moved and no
+// one has spoken. An order change is private even across MESH delivery.
+void hidden_order(const Match &m) {
+  Plan ordered{"read", "split", "A:1"};
+  ordered.relative = true;
+  for (Id key : {"A:2", "A:3"}) {
+    for (Tick t : {second, 3 * second}) {
+      Vec point{24. + double(t) / second, 5, 0};
+      auto &job = ordered.jobs[key];
+      job.route[t] = point;
+      job.windows.push_back({point, t, t + second});
+    }
+    ordered.reads.push_back(
+        {key, 0, ordered.jobs[key].route.begin()->second, 2});
+  }
+  ordered.exit = Exit::Protect;
+  auto copy = Plan::decode(ordered.encode());
+  check(ordered == copy && ordered.digest() == copy.digest(), "plan wire");
+  std::reverse(copy.reads.begin(), copy.reads.end());
+  check(ordered.digest() != copy.digest(), "order hashed");
+  auto bad = ordered;
+  bad.reads[0].window = 2;
+  bool invalid = false;
+  try {
+    (void)Plan::decode(bad.encode());
+  } catch (const std::invalid_argument &) {
+    invalid = true;
+  }
+  check(invalid, "invalid window");
+  Core one(m, 40), two(m, 40);
+  for (auto *core : {&one, &two}) {
+    core->ref.whistle("A", "A:1", "B:1", true);
+    core->ref.coaches["A"].play = core == &one ? ordered : copy;
+    for (int i = 0; i < 200; ++i)
+      core->step(m);
+    check(core->ref.hurry("A:1") && core->ref.release(true, true),
+          "private snap");
+  }
+  bool tested = false;
+  for (int i = 0; i < 400; ++i) {
+    auto a = one.step(m), b = two.step(m);
+    for (auto &player : m.roster) {
+      auto x = one.view(m, player), y = two.view(m, player);
+      if (player.id == "A:1") {
+        check(x.own.play.reads != y.own.play.reads, "different progression");
+        continue;
+      }
+      check(x.own == y.own && x.own.play.reads.empty(), "private order");
+      if (player.team == "A") {
+        auto &job = x.own.play.jobs.at("A:2");
+        check(job.windows.front().opens == x.clocks.snapped + second &&
+                  job.windows.back().opens == x.clocks.snapped + 3 * second,
+              "snap epoch");
+      } else {
+        tested = true;
+        check(
+            x.own.play.jobs.empty() && x.memory == y.memory &&
+                x.others == y.others && x.board == y.board &&
+                x.clocks == y.clocks &&
+                a.contains(player.id) == b.contains(player.id) &&
+                (!a.contains(player.id) || a.at(player.id) == b.at(player.id)),
+            "hidden order before observable divergence");
+      }
+    }
+  }
+  check(tested, "defender twin present");
+}
 void boundary(Match m, Match other, const Path &out) {
+  hidden_order(m);
   auto &a = m.roster[0];
   auto &hidden = other.roster.back();
   hidden.ratings.set(Rating::Catching, .01);
@@ -137,22 +205,6 @@ void boundary(Match m, Match other, const Path &out) {
     Plan private_plan{core == &one ? "secret" : "different"};
     private_plan.jobs["B:2"].route[5 * second] = {core == &one ? 30. : 80., 50.,
                                                   0.};
-    // Reverse only the read order after checking its canonical round trip.
-    Plan ordered{"read", "split", "B:1"};
-    ordered.relative=true;
-    for(Id key:{"B:2","B:3"}) {
-      Vec place{24, 4, 0};
-      ordered.jobs[key].route[second]=place;
-      ordered.jobs[key].windows.push_back({place,second,2*second});
-      ordered.reads.push_back({key,0,place,2});
-    }
-    check(Plan::decode(ordered.encode())==ordered,"plan wire");
-    auto hash=ordered.digest();
-    std::reverse(ordered.reads.begin(),ordered.reads.end());
-    check(hash!=ordered.digest(),"read order hashed");
-    auto snap=ordered;
-    snap.snap(5*second);
-    check(snap.jobs.at("B:2").windows.at(0).opens==6*second,"window epoch");
     core->ref.send("B", Message::Play, private_plan);
     core->ref.send("A", Message::Preload, {"alternate"});
   }

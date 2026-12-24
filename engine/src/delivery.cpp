@@ -807,51 +807,59 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
             (l.c.say_ms + l.c.sense_ms) * ms / double(second);
         const double notified = receipt <= elapsed ? heard : 0.;
         respond = notified*called.attempt + (1-notified)*silent.attempt;
-        double joint = notified*called.attempt*called.palm +
-                             (1-notified)*silent.attempt*silent.palm;
-        o.receipt=notified;
+        double joint = notified * called.attempt * called.palm +
+                       (1 - notified) * silent.attempt * silent.palm;
+        o.receipt = notified;
         // Does the runner expect to take a ball on this path? Relate the
         // meeting to the window and compare delivered motion with the
         // timetable, allowing for position and speed uncertainty.
-        if(assigned && !v.own.play.reads.empty() && !job->second.windows.empty()) {
-          double at=o.intercept_s>0 ? elapsed+o.intercept_s : total;
-          auto clock=v.clocks.now+std::llround(at*second);
-          for(auto &w:job->second.windows) {
-            if(w.closes<v.clocks.now) continue;
-            double width=secs(w.closes-w.opens);
-            auto &track=v.memory.tracks.at(t->id);
-            auto next=job->second.route.upper_bound(v.clocks.now);
-            auto gap=horizontal(sub(next->second,track.position));
-            double eta=secs(next->first-v.clocks.now);
-            auto velocity=scale(gap,1/eta);
-            double missed=std::max(0.,norm(gap)-travel(t->run,gap,eta)-t->reach);
-            double late=std::max({0.,secs(w.opens-clock),secs(clock-w.closes)});
-            auto noise=track.velocity_variance[0]+track.velocity_variance[1];
-            auto diff=horizontal(sub(velocity,track.velocity));
-            double fit=(noise+square(t->run.drive*eta))/
-                       (noise+square(t->run.drive*eta)+dot(diff,diff)+square(missed/eta));
-            o.scheduled=std::max(o.scheduled,fit*width/(width+late));
+        if (assigned && !v.own.play.reads.empty() &&
+            !job->second.windows.empty()) {
+          double at = o.intercept_s > 0 ? elapsed + o.intercept_s : total;
+          auto clock = v.clocks.now + std::llround(at * second);
+          for (auto &w : job->second.windows) {
+            if (w.closes < v.clocks.now)
+              continue;
+            double width = secs(w.closes - w.opens);
+            auto &track = v.memory.tracks.at(t->id);
+            auto next = job->second.route.upper_bound(v.clocks.now);
+            auto gap = horizontal(sub(next->second, track.position));
+            double eta = secs(next->first - v.clocks.now);
+            auto velocity = scale(gap, 1 / eta);
+            double missed =
+                std::max(0., norm(gap) - travel(t->run, gap, eta) - t->reach);
+            double late =
+                std::max({0., secs(w.opens - clock), secs(clock - w.closes)});
+            auto noise =
+                track.velocity_variance[0] + track.velocity_variance[1];
+            auto diff = horizontal(sub(velocity, track.velocity));
+            double fit = (noise + square(t->run.drive * eta)) /
+                         (noise + square(t->run.drive * eta) + dot(diff, diff) +
+                          square(missed / eta));
+            o.scheduled = std::max(o.scheduled, fit * width / (width + late));
           }
-          if(l.windows && o.scheduled>0) {
-            auto &[quiet,ready]=*l.windows;
-            auto w=o.scheduled+(1-o.scheduled)*notified;
-            respond=(1-w)*quiet.attempt+w*ready.attempt;
+          if (l.windows && o.scheduled > 0) {
+            auto &[quiet, ready] = *l.windows;
+            auto w = o.scheduled + (1 - o.scheduled) * notified;
+            respond = (1 - w) * quiet.attempt + w * ready.attempt;
             // Window receivers correct along the whole trajectory.
             // Fit first-hand odds, leaving zero exposure at zero and
             // retaining the original survival and conditional grip.
-            auto present=[&](const League::Presentation &cell) {
-              double numerator=cell.palm;
-              double denominator=spatial*numerator+(1-spatial)*(1-numerator);
-              return denominator>0 ? cell.attempt*numerator/denominator : 0.;
+            auto present = [&](const League::Presentation &cell) {
+              double numerator = cell.palm;
+              double denominator =
+                  spatial * numerator + (1 - spatial) * (1 - numerator);
+              return denominator > 0 ? cell.attempt * numerator / denominator
+                                     : 0.;
             };
-            joint=(1-w)*present(quiet)+w*present(ready);
+            joint = (1 - w) * present(quiet) + w * present(ready);
           }
         }
-        o.opportunity=spatial*survival;
+        o.opportunity = spatial * survival;
         const double present = respond > 0 ? joint/respond : 0.;
         spatial *= present;
         before_floor *= present;
-        contact = fraction(contact*present);
+        contact = fraction(contact * present);
       }
       o.forecast = {heard, respond, depth_fit, height_fit,
                     fraction(probability(width - offset, scatter) -

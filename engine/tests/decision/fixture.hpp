@@ -13,16 +13,17 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.scheduled==b.scheduled && a.receipt==b.receipt &&
-         a.opportunity==b.opportunity && a.route_seconds==b.route_seconds &&
+  return a.scheduled == b.scheduled && a.receipt == b.receipt &&
+         a.opportunity == b.opportunity && a.route_seconds == b.route_seconds &&
          a.retained == b.retained && a.rendezvous == b.rendezvous &&
-         a.reception == b.reception && a.arrival_velocity == b.arrival_velocity &&
-         a.intercept == b.intercept && a.intercept_s == b.intercept_s && a.then == b.then &&
-         a.lunge == b.lunge && a.recovery_cost == b.recovery_cost &&
-         a.foul_cost == b.foul_cost && a.fall_cost == b.fall_cost &&
-         a.set_delay == b.set_delay && a.collision_cost == b.collision_cost &&
-         a.drag == b.drag && a.height == b.height && a.takeoff == b.takeoff &&
-         a.jump == b.jump &&
+         a.reception == b.reception &&
+         a.arrival_velocity == b.arrival_velocity &&
+         a.intercept == b.intercept && a.intercept_s == b.intercept_s &&
+         a.then == b.then && a.lunge == b.lunge &&
+         a.recovery_cost == b.recovery_cost && a.foul_cost == b.foul_cost &&
+         a.fall_cost == b.fall_cost && a.set_delay == b.set_delay &&
+         a.collision_cost == b.collision_cost && a.drag == b.drag &&
+         a.height == b.height && a.takeoff == b.takeoff && a.jump == b.jump &&
          a.dive == b.dive && a.drive == b.drive && a.contest == b.contest &&
          a.hands == b.hands && a.same_plan(b) && a.target == b.target &&
          a.play == b.play && a.meaning == b.meaning && a.planned == b.planned &&
