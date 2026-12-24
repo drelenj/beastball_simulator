@@ -21,7 +21,7 @@ run(){
     # Retain release, movement and decision evidence, omit the large generic trace.
     find "$dir" -type f ! -name plays.csv ! -name leads.csv ! -name live_catch.csv ! -name responses.csv \
       ! -name sighting.csv ! -name path.csv ! -name routes.csv ! -name appointments.csv ! -name search.csv \
-      ! -name thrown.csv ! -name paired.csv ! -name launches.csv ! -name spells.csv ! -name roles.csv \
+      ! -name thrown.csv ! -name paired.csv ! -name launches.csv ! -name spells.csv ! -name roles.csv ! -name commit.csv \
       ! -name cases.csv ! -name impacts.csv ! -name prices_air.csv -delete
 }
 case $task in

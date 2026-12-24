@@ -43,7 +43,7 @@ jobs:
           for g in $GROUPS_H9; do
             if [[ $MESSAGE == *'ball bank'* ]]; then
               if [[ $g == lead || $g == reproduce || $g == old* || $g == short ]]; then tasks+=("H8:$g"); fi
-            elif [[ $g == fit* || $g == short || $g == lead ]]; then continue
+            elif [[ $g == fit* ]]; then continue
             fi
             tasks+=("H9:$g")
           done
