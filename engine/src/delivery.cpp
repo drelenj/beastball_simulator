@@ -641,7 +641,18 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double cross_var = 0;
     for (auto dx : errors(o.flight))
       cross_var += square(dot(dx, across));
-    auto scatter = std::sqrt(square(sd) + cross_var);
+    bool competing = std::any_of(people.begin(), people.end(), [&](const auto &other) {
+        return other.own && other.active && other.id != t->id;
+      });
+    // Running off a mark or block changes the other runner's line
+    // during windup. Propagate the measured cross-track residual to
+    // visual response, without counting the track prior twice.
+    const auto &drift_at_release = l.release_drift[competing];
+    double lag = reaction - elapsed;
+    double release_var = square(drift_at_release.position_sd) +
+                         square(lag * drift_at_release.velocity_sd) +
+                         2 * lag * drift_at_release.covariance;
+    auto scatter = std::sqrt(std::max(square(sd), release_var) + cross_var);
     // A change of height also shifts a descending crossing along the
     // ground. Project the launch innovations
     // onto the vertical axis transverse to the approaching ball.
@@ -717,9 +728,16 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double race = heard * reachable(warned) + (1 - heard) * reachable(reaction);
     // Both bounds describe the same event, not independent trials.
     depth_fit = std::min(depth_fit, race);
+    // Braking along the route buys no sideways travel. Bound lateral
+    // correction by the receiver's own lateral acceleration and speed
+    // after sight of this leg. No advance knowledge of throw error.
+    double available = std::max(0., total - bySight -
+                                       (hits.empty() ? 0. : hits.back().time));
+    double ramp = t->run.side > 0 ? std::min(available, t->run.top / t->run.side) : 0;
+    double width = t->reach + t->run.side * ramp * (available - ramp / 2);
     double spatial = depth_fit * height_fit * contact *
-                     fraction(probability(radius - offset, scatter) -
-                              probability(-radius - offset, scatter));
+                     fraction(probability(width - offset, scatter) -
+                              probability(-width - offset, scatter));
     // A planned bounce can be taken before the floor. Evaluate the
     // descending shoulder-height crossing on the launch leg. Estimate
     // reach from the receiver's own forecast, never his recorded path.
@@ -764,9 +782,6 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       auto job = v.own.play.jobs.find(t->id);
       bool assigned = job != v.own.play.jobs.end() &&
                       job->second.route.upper_bound(v.clocks.now) != job->second.route.end();
-      bool competing = std::any_of(people.begin(), people.end(), [&](const auto &other) {
-        return other.own && other.active && other.id != t->id;
-      });
       // Hearing is a probability from the visible geometry, never a receipt.
       const auto &rates = l.movement_prior[competing][assigned];
       const double respond = rates[0] + heard * (rates[1] - rates[0]);

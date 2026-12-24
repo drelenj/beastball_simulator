@@ -365,6 +365,8 @@ struct League {
   // [another tracked outlet][active assigned route][warning heard].
   // Legacy tables without these observations use their pooled response.
   std::array<std::array<std::array<double,2>,2>,2> movement_prior{};
+  struct Drift { double position_sd{}, velocity_sd{}, covariance{}; };
+  std::array<Drift,2> release_drift{};
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;

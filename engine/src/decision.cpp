@@ -203,6 +203,12 @@ League::League(const Match &m, const std::string &file)
           if (split && (!(stream >> rate) || !(rate>=0 && rate<=1)))
             throw std::runtime_error("receiver response prior");
         }
+    if (split)
+      for (auto &d : release_drift)
+        if (!(stream >> d.position_sd >> d.velocity_sd >> d.covariance) ||
+            d.position_sd < 0 || d.velocity_sd < 0 ||
+            std::abs(d.covariance) > d.position_sd * d.velocity_sd)
+          throw std::runtime_error("receiver drift prior");
     fitted = true;
   }
 
