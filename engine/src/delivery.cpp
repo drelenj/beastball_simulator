@@ -316,7 +316,9 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // For the warned target a flight too short to deliver a frame
       // cannot supply the sighting needed for a fully set catch.
       auto frame = l.c.sense_ms * ms / double(second);
-      auto leg = span - (hits.empty() ? 0 : hits.front().time);
+      // A catch before the impact has the entire launch leg in view.
+      auto leg = span - (hits.empty() || span <= hits.front().time
+                             ? 0 : hits.front().time);
       auto sight = fraction((leg - frame) / frame);
       auto speech = (l.c.say_ms + l.c.response_ms) * ms / double(second) +
                     pool.voice_offset(v,self,player.id);
