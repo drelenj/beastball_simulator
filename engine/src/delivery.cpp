@@ -772,7 +772,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
   menu.actions.push_back(o);
 }
 void Search::throws(const TrackView *t, Vec aim, int key, bool late,
-                    bool lead) {
+                    bool lead, bool check) {
   Throwing model{p};
   auto motion = [&](const Request &q, Vec axis) -> air::detail::Motion {
     auto approach = own.velocity;
@@ -967,7 +967,7 @@ void Search::throws(const TrackView *t, Vec aim, int key, bool late,
         // and the actual route (including a called cut back). For each
         // technique solve through its own release and flight.
         auto centre =
-            lead || dot(sub(aim, proj.pos), path) < 0 ? proj.pos : aim;
+            !check && (lead || dot(sub(aim, proj.pos), path) < 0) ? proj.pos : aim;
         centre[2] = aim[2];
         // Aim through the middle of the two-palm working depth, along
         // the incoming bearing. Use the thrower's estimate of the build.
@@ -1354,6 +1354,7 @@ void Search::passes() {
       return;
     }
     exchange(t);
+    const auto before = menu.actions.size();
     auto space =
         add(t.projected.pos, scale(forward, travel(t.run, forward, cadence)));
     // The window projection ignores load + release time. Also offer
@@ -1381,6 +1382,19 @@ void Search::passes() {
       }
       for (bool late : {false, true})
         throws(&t, target, key += stride, late, index == int(PassAim::Count));
+    }
+    // The four route leads can all run out of field or arm. Offer the
+    // braking point after a visual response, without projecting it back
+    // onto the runaway route in the trajectory solver.
+    if (menu.actions.size() == before && t.run.brake > 0) {
+      Vec velocity = horizontal(t.run.velocity);
+      double lag = secs(prep.action + prep.load) + l.c.frame_age +
+                   l.c.response_ms * ms / second;
+      Vec check = add(t.run.pos, scale(velocity, lag + norm(velocity) / (2 * t.run.brake)));
+      check[2] = t.build[0] * l.c.shoulder;
+      if (legal(check, true))
+        for (bool late : {false, true})
+          throws(&t, check, key += stride, late, false, true);
     }
   };
   // Warm the previous receiver's candidates even on a changed view.

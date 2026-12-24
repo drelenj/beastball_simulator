@@ -12,7 +12,7 @@ cp -r engine/rules "$rules"
 if [[ $tag == H8 ]]; then
     git show f7a1f0918:engine/rules/section13.txt > "$rules/section13.txt"
 else
-    sed -i "s/.188 .185 .191/.200 .197 .203/" "$rules/section13.txt"
+    grep -qF "= .200 .197 .203 .45 .425 .475" "$rules/section13.txt"
 fi
 run(){
     local name=$1 rung=$2 offset=$3 dir=$out/$task/$1$3

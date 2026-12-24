@@ -211,7 +211,7 @@ struct Workspace {
     people.reserve(n * 2);
     threats.reserve(n * 2);
     points.reserve(n * 2);
-    menu.actions.reserve((n * size_t(PassAim::Count) +
+    menu.actions.reserve((n * (size_t(PassAim::Count) + 1) +
                           size_t(l.c.aperture_cols * l.c.aperture_rows)) *
                          2 * size_t(l.c.fan_count) * 2);
     moving.reserve(menu.actions.capacity());
@@ -219,7 +219,7 @@ struct Workspace {
     menu.signals.reserve(n * 3);
     menu.failures.reserve(menu.actions.capacity());
     times.resize(n * 2);
-    sets.resize((n * size_t(PassAim::Count) +
+    sets.resize((n * (size_t(PassAim::Count) + 1) +
                  size_t(l.c.aperture_cols * l.c.aperture_rows)) *
                 2);
     for (auto &set : sets)
@@ -283,7 +283,7 @@ struct Search {
   std::array<StyleData, size_t(Style::Pitch) + 1> styles{};
   double grow{}, precision{}, error_rate{};
   void passes();
-  void throws(const TrackView *, Vec, int, bool, bool lead = false);
+  void throws(const TrackView *, Vec, int, bool, bool lead = false, bool check = false);
   double dive_time(const TrackView &) const;
   void prepare(Vec);
   void batch(const Proposal *, size_t);

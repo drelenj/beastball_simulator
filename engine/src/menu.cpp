@@ -1443,6 +1443,8 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
           s.passes();
         if (f.exercise == Exercise::Passing)
           std::erase_if(s.menu.actions, [](auto &o) {return o.family != Family::Pass;});
+        if (f.exercise == Exercise::Passing && s.menu.actions.empty())
+          s.ground();
       } else
         s.support();
       s.signals();
