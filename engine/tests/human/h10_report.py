@@ -11,7 +11,9 @@ import sys
 def data(d, group, key="plays"):
     xs = [
         x
-        for file in sorted(d.glob(group + "*/*/" + key + ".csv"))
+        for file in sorted(
+            d.glob(group + ("*/" if "/" in group else "*/*/") + key + ".csv")
+        )
         for x in read(file.parent, key)
     ]
     rows = {x["seed"]: x for x in xs}
@@ -86,8 +88,6 @@ def main(review, study, gate, out):
                     for v in (
                         "target",
                         "other",
-                        "loose",
-                        "intercept",
                         "tackle",
                         "boundary",
                         "out",
@@ -142,7 +142,9 @@ def main(review, study, gate, out):
 
         def subset(build):
             group, _, fixture = src.partition("/")
-            records = data(gate / build, group)
+            records = data(
+                gate / build, group + "/" + fixture + "-" if fixture else group
+            )
             return {
                 i: r for i, r in records.items() if not fixture or r["call"] == fixture
             }

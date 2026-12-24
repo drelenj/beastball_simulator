@@ -14,15 +14,15 @@ case $task in
     case $task in
       old*) n=$((1020000+1500000*(${task#old}/2)+50000*(${task#old}%2)));;
       train*) n=$((6400000+50000*${task#train}));;
-      live*) n=$((7800000+50000*${task#live}));;
+      live*) n=$((11800000+50000*${task#live}));;
     esac
     for ((i=0;i<5;i++));do CX_H8_TRACE=1 CX_LIVE=1 run PL2 $((n+i*10000));done;;
   tackle) run TL1 920000;run TL1 1020000;run TL2S 1700000;;
   lead) for n in 320000 330000;do run PL2 "$n";done;;
   ref*) for ((i=0;i<4;i++));do run PL1 $((920000+200000*${task#ref}+10000*i));done;;
-  pl*) for ((i=0;i<4;i++));do CX_H8_TRACE=1 run PL1 $((4100000+40000*${task#pl}+10000*i));done;;
-  duo) for n in 8650000 8660000;do run PL2 "$n";done;;
-  regs) run TL1 8700000;run TL2S 8700000;run T2 8700000;run solo 0;;
-  cal) CX_CALIBRATION=1 run PL1 8800000;;
+  pl*) for ((i=0;i<4;i++));do CX_H8_TRACE=1 run PL1 $((12400000+40000*${task#pl}+10000*i));done;;
+  duo) for n in 12650000 12660000;do run PL2 "$n";done;;
+  regs) run TL1 12700000;run TL2S 12700000;run T2 12700000;run solo 0;;
+  cal) CX_CALIBRATION=1 run PL1 12800000;;
   *) exit 2;;
 esac
