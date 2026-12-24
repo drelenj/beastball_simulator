@@ -702,8 +702,8 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       double dt = std::max(left * league.p["early_share"], left - early);
       // A runner who can already make the rendezvous on his present
       // stride must not sprint through it to bank an early arrival.
-      if (action.contest == Action::Catch && dot(dx, b.velocity) > 0 &&
-          remaining <= speed * left + buffer)
+      if (action.contest == Action::Catch && palm_normal != Vec{} &&
+          norm(sub(dx,scale(horizontal(b.velocity),left))) <= buffer)
         dt = left;
       // Hold the pace that covers the ground in that time, reached at once.
       // It falls as the gap closes, so he settles under the ball.
