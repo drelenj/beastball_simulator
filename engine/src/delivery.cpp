@@ -196,6 +196,16 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
   // The two delivered speeds can differ asymmetrically at the ceiling.
   // Propagate through drag, spin and any intervening impact, once per
   // launch. Earlier lane crossings still use the local linearization.
+  // Speech is heard where the athletes are when the call finishes.
+  // Integrate hearing over delivered evidence, never delivery receipts.
+  auto hearing = [&](const TrackView &player) {
+    if (self.silent) return 0.;
+    auto when=pool.voice_offset(v,self,player.id)+secs(Tick(l.c.say_ms)*ms);
+    if (when>=total) return 0.;
+    auto separation=sub(player.run.pos,here);
+    auto drift=sub(player.run.velocity,own.velocity);
+    return l.c.audible(norm(add(horizontal(separation),scale(horizontal(drift),when))));
+  };
   auto endpoint=innovations;
   if(t){
     auto speed=norm(d.relative);
@@ -265,7 +275,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       // Receiver can adjust the run until the reaction deadline and
       // the palms until the last motor revision. No hidden ratings.
       auto frame=l.c.sense_ms*ms/double(second);
-      double focus=t==&player ? (self.silent?0:l.c.audible(distance(here,player.run.pos))) : 1;
+      double focus=t==&player ? hearing(player) : 1;
       double information=0;
       // A rebound invalidates pre-impact sighting innovations. The
       // first measurement is delivered only after phase + sensor delay.
@@ -323,7 +333,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
       auto speech = (l.c.say_ms + l.c.response_ms) * ms / double(second) +
                     pool.voice_offset(v,self,player.id);
       auto notified =
-          self.silent ? 0 : l.c.audible(distance(here, player.run.pos));
+          hearing(player);
       auto ready =
           notified * fraction((elapsed + span - speech - l.c.set_s) / frame) +
           (1 - notified) * fraction((span - frame - l.c.set_s -
@@ -600,7 +610,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     double reaction = std::min(total, bySight);
     double warned = std::clamp(pool.voice_offset(v,self,t->id) +
                                       (l.c.say_ms + l.c.response_ms) * ms / second,0.,reaction);
-    double heard = self.silent ? 0 : l.c.audible(distance(here,t->run.pos));
+    double heard = hearing(*t);
     auto drift = [&](double dt) {
       return dt == total ? projected.sd :
              receiving_point(prediction, v, l, t->id, dt).sd;
