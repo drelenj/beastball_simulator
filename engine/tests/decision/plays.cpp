@@ -1085,6 +1085,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           cues[a.id] = prism::Cue::ThrowRelease;
           ball.position = d->point;
           ball.velocity = d->world;
+          // A carried ball descending before release has not bounced.
+          // Compare velocities across this actual flight step only.
+          prev_vz = ball.velocity[2];
           ball.spin = d->spin;
           ball.holder.clear();
           source = a.id;
