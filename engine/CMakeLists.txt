@@ -37,6 +37,8 @@ if(BUILD_TESTING)
   target_link_libraries(cx_fit PRIVATE cx_core)
   add_executable(cx_minute tests/human/minute.cpp)
   target_link_libraries(cx_minute PRIVATE cx_core)
+  add_executable(cx_h8_range tests/human/h8_range.cpp)
+  target_link_libraries(cx_h8_range PRIVATE cx_core)
   add_executable(cx_nulla tests/nulla/lab.cpp)
   target_link_libraries(cx_nulla PRIVATE cx_core)
   add_test(NAME nulla COMMAND cx_nulla
