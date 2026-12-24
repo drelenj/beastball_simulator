@@ -173,6 +173,44 @@ def fit(data, folder):
     path.write_text("".join(" ".join(map(str, row)) + "\n" for row in lines))
 
 
+def opportunity_fit(data, policy, folder):
+    """Estimate conditional presentation using the forecaster's own opportunity.
+
+    Fit the two moments sum(x * (observed first hand - expected first hand)) = 0,
+    x=(1-h,h). No completion labels or outcomes of selected validation plays.
+    """
+    rates = []
+    for line in policy.read_text().splitlines():
+        n, tries, possible, hand = map(int, line.split())
+        rates.append((tries / n, tries / n * hand / possible))
+    (a0, j0), (a1, j1) = rates
+    m00 = m01 = m11 = y0 = y1 = 0.0
+    for row in data:
+        # Invert the training policy's mixture to recover h, including
+        # its release deadline. Remove conditional grip and the old joint
+        # prior from the logged estimate to leave the opportunity mass.
+        h = (row["response"] - a0) / (a1 - a0)
+        exposure = row["issued"] / (row["grip"] * ((1 - h) * j0 + h * j1))
+        if not (0 <= h <= 1 and 0 <= exposure <= 1):
+            raise ValueError((row["seed"], h, exposure))
+        m00 += exposure * (1 - h) ** 2
+        m01 += exposure * h * (1 - h)
+        m11 += exposure * h * h
+        y0 += (1 - h) * row["hand"]
+        y1 += h * row["hand"]
+    determinant = m00 * m11 - m01 * m01
+    joint = ((y0 * m11 - y1 * m01) / determinant, (y1 * m00 - y0 * m01) / determinant)
+    with (folder / "presentation-v2.txt").open("w") as out:
+        for heard in (False, True):
+            sample = [g for g in data if g["called"] == heard and not g["first_def"]]
+            tries = sum(g["sample_action"] == 1 or g["hand"] for g in sample)
+            palm = joint[heard] * len(sample) / tries
+            if not 0 <= palm <= 1:
+                raise ValueError("inconsistent conditional presentation fit")
+            print(len(sample), tries, palm, file=out)
+    print("opportunity", len(data), m00, m01, m11, y0, y1, joint)
+
+
 if __name__ == "__main__":
     for build in ("H9", "base", "price", "mate", "combined", "update", "final"):
         root = Path(sys.argv[1]) / build
@@ -210,3 +248,7 @@ if __name__ == "__main__":
                 write(out.with_suffix(".csv"), b)
                 if task == "train":
                     fit(b, root)
+                    if build == "update":
+                        opportunity_fit(
+                            b, Path("audit/native/cx/h10/training-policy.txt"), root
+                        )
