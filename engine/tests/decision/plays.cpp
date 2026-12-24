@@ -325,6 +325,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   Vec nominal{}, pathSpeed{};
   std::optional<Replay> replay;
   size_t recipient = 0;
+  std::array<int,32> avoid_ms{};
   int flight_bounces = 0;
   Id source;
   bool deep = false;
@@ -642,6 +643,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         continue;
       boundary(*result, *alternate);
       check(b.main.clock.trigger == b.twin.clock.trigger, "D2 clock");
+      if (diagnose && f.control) {
+        static CSV log(s.folder / "search.csv", "seed,ms,options,passes,family,failures,call");
+        log.row(seed,time/ms,result->actions.size(),
+                std::count_if(result->actions.begin(),result->actions.end(),[](auto &o){return o.family==Family::Pass;}),
+                int(result->choice.family),result->failures.size(),bool(result->send));
+      }
       if (!result->actions.empty()) {
         auto &c = result->choice;
         if (c.hand == contact::Act::Rip || c.hand == contact::Act::Swim)
@@ -952,6 +959,29 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           check(cmd.direction == hidden_cmd.direction &&
                     cmd.drive == hidden_cmd.drive,
                 "D2 steering");
+        }
+        if (diagnose && i<split && i!=handler) {
+          auto evidence=core.view(m, m.roster[i]);
+          bool altered=false;
+          if (preferred.direction!=cmd.direction || preferred.drive!=cmd.drive) {
+            auto local=evidence.memory;
+            std::erase_if(local.tracks.data,[&](auto &pair){return pair.second.team!=evidence.team;});
+            auto solo=steer({evidence.team,evidence.self,local,evidence.others,
+                evidence.own,evidence.board,evidence.public_state,evidence.clocks},
+                l,b.action,preferred);
+            altered=cmd.direction!=solo.direction || cmd.drive!=solo.drive;
+          }
+          auto &count=avoid_ms[i];
+          if (altered) ++count;
+          if(time%(20*ms)==0 || (time==released && replay)) {
+            static CSV rows(s.folder/"routes.csv",
+              "seed,id,ms,x,y,vx,vy,choice,drive,dir,aim_x,aim_y,aim_z,meet,palm,sighted,avoid_ms,active,set_start");
+            rows.row(seed,a.id,time/ms,a.body.position[0],a.body.position[1],
+                a.body.velocity[0],a.body.velocity[1],int(b.action.family),
+                cmd.drive,cmd.direction,b.aim[0],b.aim[1],b.aim[2],b.meeting/ms,
+                b.palm_normal!=Vec{},b.sighted,count,b.action.contest!=Action::Leave,
+                b.hands_since/ms);
+          }
         }
         if (b.movement == "run" && cmd.direction != a.body.travel.angle &&
             norm(a.body.velocity) > 0)

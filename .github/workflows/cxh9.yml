@@ -1,0 +1,56 @@
+name: H9 paired evidence
+on:
+  push:
+    branches: [codex/cxh-9]
+permissions:
+  contents: read
+jobs:
+  compile:
+    if: contains(github.event.head_commit.message, '[H9 trials]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 --target cx_decide
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ladder
+          path: build/cx_decide
+  trials:
+    needs: compile
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ['live0 live1', 'live2 live3', 'live4 tl', 'tl2 cal', 'pl0 pl1', 'pl2 pl3', 'lob reproduce', 'old0 old1', 'fit0 fit1', 'lead short']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            engine
+            audit/native/cx/human
+      - uses: actions/download-artifact@v4
+        with:
+          name: ladder
+      - shell: bash
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          GROUPS_H9: ${{ matrix.group }}
+        run: |
+          chmod +x cx_decide
+          tasks=()
+          for g in $GROUPS_H9; do
+            if [[ $MESSAGE == *'ball bank'* ]]; then
+              if [[ $g == lead || $g == reproduce || $g == old* || $g == short ]]; then tasks+=("H8:$g"); fi
+            elif [[ $g == fit* || $g == short || $g == lead ]]; then continue
+            fi
+            tasks+=("H9:$g")
+          done
+          printf '%s\n' "${tasks[@]}" | xargs -r -P 4 -n 1 bash -ec '[[ -z "$1" ]] || bash engine/tests/human/h9_bank.sh ./cx_decide "${1%:*}" "${1#*:}" "results/${1%:*}"' _
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ strategy.job-index }}
+          path: results
+          retention-days: 7
