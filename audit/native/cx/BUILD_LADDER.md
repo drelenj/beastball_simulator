@@ -18,6 +18,8 @@ Lead: Claude · 20 Dec 2026 · status: DESIGN COMPLETE. Owner direction (20 Dec)
 
 **CX-H7 (23 Dec):** Codex's build missed its gates and is not taken, but it found the drill's false start. The lead then found receivers scripted to run backwards and six catching faults. On the same corrected drill and unused starts, 148 to 204 of 288 (71%); standing passes 94%. Long throws to runners remain 43 of 96. Next: CX-H8, Codex reviews the repair, then the long throw.
 
+**CX-H8 (24 Dec UTC):** Verified, recommended for acceptance. Running receivers keep a meeting they can reach: unused starts 208 to 249 of 288 (86%). Forecasts fail on a response factor fitted before the repairs. Open 3v2 completes 43% of throws. Next: CX-H9, forecasts and open 3v2.
+
 ## The rule
 Each rung is certified before the next is trusted. A failure found on a higher rung is traced down to the lowest rung where it appears, and fixed and re-certified there. Live 11-a-side play is the last place a fault should be found, not the first.
 
