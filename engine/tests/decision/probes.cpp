@@ -179,6 +179,49 @@ void human_menus(Match &m,const League &l){
                       [](auto &o){return o.retained;})!=covered,
           "defended meeting overrode the scored contest");
   }
+  // Replay the same evidence against an unrelated hidden roster. Only
+  // a current word plus a reachable, tracked receiver warrants yielding.
+  for (double sign : {-1.,1.}) {
+    Scene s(m,l);
+    s.f.control=false;
+    s.f.attack=int(sign);
+    s.a.body.pose=Pose::Empty;
+    const auto y=m.field.width/2;
+    auto &ball=*s.mem.ball;
+    ball.position={40-4*sign,y,1.6};
+    ball.velocity={12*sign,0,1};
+    ball.updated=ball.captured=s.ref.now;
+    prism::Word w{};
+    w.team="A"; w.subject="A:04"; w.sender="A:07";
+    w.arrival=s.ref.now-ms;
+    w.meet=s.ref.now+400*ms;
+    w.probability[size_t(prism::Meaning::Pass)]=1;
+    w.point=l.table.advance({ball.position,ball.velocity,{}},.4).p;
+    auto offers=[](const auto &m) {
+      return std::any_of(m.actions.begin(),m.actions.end(),[](const auto &o) {
+        return o.family==Family::Meet && o.contest==Action::Catch;
+      });
+    };
+    s.board.heard.push_back(w);
+    check(offers(s.pick()),"untracked name suppressed catch");
+    s.track(w.subject,{40+sign,y,0});
+    auto yield=s.pick();
+    check(!offers(yield),"did not leave called catch");
+    check(std::any_of(yield.actions.begin(),yield.actions.end(),[](auto &o){
+      return o.family==Family::Run && o.effort>0;
+    }),"no outlet run after yielding");
+    s.mem.tracks[w.subject].position[1]+=m.field.width/4;
+    auto rescue=s.pick();
+    check(offers(rescue) && rescue.choice.contest==Action::Catch,
+          "continued to leave a ball after receiver beaten");
+    s.mem.tracks[w.subject].position[1]=y;
+    w.subject=s.a.id;
+    w.arrival=s.ref.now;
+    s.board.heard.push_back(w);
+    check(offers(s.pick()),"old addressee retained after new call");
+    s.board.heard.clear();
+    check(offers(s.pick()),"inferred teammate removed catch");
+  }
   // A near miss is not a trap if the ball is already leaving the chest.
   {
     Scene s(m,l);

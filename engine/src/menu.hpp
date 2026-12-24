@@ -48,9 +48,9 @@ double decay(double);
 Racer racer(const prism::Motion &, const prism::Knowledge &);
 inline const prism::Word *incoming(const AthleteView &v, const Id &id) {
   for (auto i = v.board.heard.rbegin(); i != v.board.heard.rend(); ++i)
-    if (i->probability[size_t(Meaning::Pass)] == 1 && i->subject == id &&
-        i->team == v.team)
-      return i->meet > v.clocks.now ? &*i : nullptr;
+    if (i->probability[size_t(Meaning::Pass)] == 1 && i->team == v.team)
+      // One ball. A new pass announcement supersedes the previous addressee.
+      return i->subject == id && i->meet > v.clocks.now ? &*i : nullptr;
   return nullptr;
 }
 enum class PassAim { Current, Window, Space, Arrival, Count };
@@ -243,6 +243,10 @@ struct Search {
   Timing timing_self;
   double cadence, window, clock;
   int count;
+  // A local continuation, discarded when the next view arrives.
+  const TrackView *receiving_mate{};
+  Vec receive_place{};
+  double receive_after{}, receive_chance{};
   Workspace &pool;
   std::vector<TrackView> &people;
   Menu &menu;

@@ -244,7 +244,12 @@ void Search::contest() {
     for (auto &t : people)
       if (t.own && t.active && incoming(v, t.id))
         mate = &t;
+  const bool named = mate != nullptr;
   double his = 0, his_ep = 0;
+  // No positive possession credit just because a different runner
+  // is nearer the initial ray. He must be able to get to this flight.
+  if (!warning && !defend && !low)
+    leave = ep(ball, cadence, 0, Side::Loose);
   // Sample each capture interval and the closest horizontal pass, including
   // the intervening bounce. The flight table is the observer's law.
   auto delta = sub(ball, here);
@@ -390,16 +395,31 @@ void Search::contest() {
         }
       }
     }
-    if (mate && dt > 0) {
-      Vec gap = horizontal(sub(x, mate->run.pos));
-      double margin = mate->reach + travel(mate->run, gap, dt) - norm(gap);
-      double chance =
-          probability(margin, quadrature(sd, quadrature(mate->variance,
-                                                        mate->run.uncertainty * dt))) *
-          probability(mate->build[1] + mate->jump - x[2], sd) * (1 - beaten);
-      if (chance > his) {
-        his = chance;
-        his_ep = progress(x, mate->run, dt);
+    if (!warning && !defend && !low && dt > 0) {
+      for (auto &runner : people) {
+        if (!runner.own || !runner.active || (named && mate != &runner))
+          continue;
+        Vec gap = horizontal(sub(x, runner.run.pos));
+        double margin = runner.reach + travel(runner.run, gap, dt) - norm(gap);
+        const double spread = quadrature(sd, quadrature(runner.variance,
+                                                        runner.run.uncertainty * dt));
+        // Without a word, infer an outlet only from observed movement
+        // into the flight. A second man's theoretical sprint is no claim.
+        if (!named) {
+          const auto motion = horizontal(runner.run.velocity);
+          if (dot(motion,gap) <= 0) continue;
+          margin = runner.reach - norm(sub(gap,scale(motion,dt)));
+          if (margin <= best.margin) continue;
+        }
+        double chance = probability(margin, spread) *
+            probability(runner.build[1] + runner.jump - x[2], sd) * (1 - beaten);
+        if (chance > his) {
+          mate = &runner;
+          his = chance;
+          his_ep = progress(x, runner.run, dt);
+          receive_place = x;
+          receive_after = dt;
+        }
       }
     }
     // Everyone settles at the last of the chances. The ball ends there.
@@ -490,10 +510,17 @@ void Search::contest() {
     leave = std::max(leave, his * his_ep + (1 - his) * leave);
   // Two men at one ball hinder each other. If he is likely to have it,
   // the rest leave it to him and move for what comes next.
-  if (mate && his > 1 - his)
-    std::erase_if(menu.actions, [](const auto &o) {
-      return o.family == Family::Meet && o.contest == Action::Catch;
-    });
+  if (mate && his > 1 - his) {
+    receiving_mate = mate;
+    receive_chance = his;
+    // As for a catch, swatting this teammate's uncontested ball defeats
+    // the call. Re-evaluate from scratch each frame. Inferred movement
+    // changes the value of leaving, not the existence of an interception.
+    if (named)
+      std::erase_if(menu.actions, [](const auto &o) {
+        return o.family == Family::Meet;
+      });
+  }
   leave -= concede;
   for (auto &o : menu.actions)
     o.score.value += leave * o.score.mass[size_t(Result::Miss)];

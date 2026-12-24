@@ -780,6 +780,23 @@ void Search::support(std::optional<double> leaving) {
       auto &path = menu.actions[i];
       path.score = {};
       path.score.add(Result::Drop, 1, loose);
+      // Value an outlet after the first catch. A second pass is possible
+      // only after control, and running into his hands spoils the play.
+      if (receiving_mate && path.family == Family::Run) {
+        auto gap = horizontal(sub(path.target,here));
+        Vec at = add(here,scale(axis(gap),std::min(norm(gap),travel(own,gap,receive_after))));
+        const auto space = norm(horizontal(sub(at,receive_place)));
+        const auto reach = receiving_mate->reach + a.body.arm_span / 2;
+        const auto clear = probability(space - reach, receiving_mate->variance);
+        const auto after = receive_after + space / l.c.mean_throw_max;
+        const auto open = nearest(at);
+        const double free = open ? probability(distance(at, open->projected.pos) -
+                              open->reach, open->projected.sd) : 1;
+        const double next = this->progress(receive_place,receiving_mate->run,receive_after);
+        const double outlet = free * std::max(0., ep(at, after) - next);
+        const double spill = ep(receive_place, receive_after, 0, Side::Loose);
+        path.score.value += receive_chance * (clear*outlet + (1-clear)*(spill-next));
+      }
     }
   if (self.snap_hold)
     return;
@@ -834,8 +851,16 @@ void Search::support(std::optional<double> leaving) {
                                 ? probability(t.reach, handler->projected.sd)
                                 : 1;
         double benefit = base + gain * win * timely * threatened * continuity;
-        o.score =
-            foul(t, timely, (call || leaving) ? loose : benefit, o.target[2], minor, cost);
+        if (receiving_mate) {
+          // Only a timely block that shields the impending receiver
+          // has a continuation benefit during the flight.
+          auto gap = horizontal(sub(receive_place, t.run.pos));
+          const double threat = probability(t.reach + travel(t.run,gap,receive_after) -
+                                             norm(gap),t.projected.sd);
+          benefit = loose + receive_chance * threat * win * gain *
+              probability(receive_after - dt,t.projected.sd / std::max(limits.top,std::numeric_limits<double>::epsilon()));
+        } else if (call || leaving) benefit = loose;
+        o.score = foul(t, timely, benefit, o.target[2], minor, cost);
         menu.actions.push_back(o);
       }
     }
