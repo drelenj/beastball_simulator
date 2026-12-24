@@ -174,6 +174,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   };
   bool scripted=drill && drill->scripted(),twoHands=false,anyHold=false;
   PathAudit audit;
+  const bool full = drill && drill->pass() && std::getenv("CX_LIVE");
+  const bool diagnose = drill && drill->pass() && std::getenv("CX_H8_TRACE");
   PairTrace trace,episode;
   CSV *arms=nullptr;
   if (drill && drill->rung=="TL1") {
@@ -236,6 +238,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       }
       if (drill)
         drill->line_up(a, i, l, script, side);
+      if (drill && drill->pass() && own && i == 1)
+        if (auto power = std::getenv("CX_ARM"))
+          a.ratings.set(Rating::ThrowPower, std::stod(power));
       m.situation.personnel.push_back(
           {{}, a.id, team, a.role, true, false});
       m.roster.push_back(a);
@@ -533,7 +538,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         }
         continue;
       }
-      if (drill && f.control)
+      if (drill && !full && f.control)
         f.exercise = drill->pass() ? Exercise::Passing : Exercise::Rushing;
       f.voice_wait =
           std::max<Tick>(0, b.last_call + Tick(l.c.say_ms) * ms - time);
@@ -785,6 +790,35 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         if (f.control && attempted)
           dodge |= o.move != contact::Move::None;
       }
+      if (diagnose && i < split) {
+        static CSV events(s.folder/"appointments.csv",
+          "seed,ms,id,control,family,chosen_s,x,y,z,call_s,sample,falls,prior_ms,prior_z,shoulder_s,shoulder_z,choice_ep,shorter_m,shorter_ep,shorter_p,aim_m,cap,effort,arc,known");
+        const auto &c=result->choice;
+        double shoulder=-1, height=-1, alt=-1, value=-1e9, rate=-1;
+        auto gap=distance(a.body.position,c.target);
+        auto cap=throwing.cap(a,c.request.style);
+        for(auto &o:result->actions){
+          if(o.family==Family::Pass && o.partner==c.partner &&
+             distance(a.body.position,o.target)<gap-l.c.two_window &&
+             o.score.value>value) {
+            alt=distance(a.body.position,o.target); value=o.score.value;
+            rate=o.score.mass[size_t(Result::Catch)]+o.score.mass[size_t(Result::Immediate)];
+          }
+          if(o.family==Family::Meet && o.contest==Action::Catch &&
+             std::abs(o.height-a.body.height*l.c.shoulder)<l.c.two_window &&
+             (shoulder<0 || o.flight<shoulder)) {
+            shoulder=o.flight; height=o.height;
+          }
+        }
+        auto &m=b.main.predictor.flight.latest;
+        double falls=-1;
+        if(m && m->position[2]>l.flight.material.diameter/2)
+          falls=l.table.ground({m->position,m->velocity,m->spin}).time-double(view.clocks.now-m->updated)/second;
+        events.row(seed,time/ms,a.id,f.control,int(c.family),c.flight,c.target[0],
+            c.target[1],c.target[2],c.intercept_s,m?(m->captured-offset)/ms:-1,
+            falls,b.meeting/ms,b.aim[2],shoulder,height,c.score.value,alt,value,rate,gap,
+            cap,cap?c.request.speed/cap:0,int(c.arc),c.planned);
+      }
       b.accept(*result, player, time, l, streams);
       auto &o = b.action;
 
@@ -899,7 +933,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         // Execute the drill route until the runner receives his warning
         // or starts contesting a tracked flight. Avoidance still applies.
         auto preferred = b.command;
-        if (drill && drill->pass() && i < split && i != handler &&
+        if (drill && !full && drill->pass() && i < split && i != handler &&
             !received.contains(a.id) && b.action.family != Family::Meet) {
           preferred.drive = 0;
           preferred.direction = 0;

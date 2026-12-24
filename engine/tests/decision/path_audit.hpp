@@ -63,6 +63,8 @@ struct PathAudit {
     speed=slowest=norm(horizontal(b.velocity));
     trunk=b.torso.angle;
     thrower.body.pose=Pose::Loaded;
+    // A pin after Windup entered release cannot cancel a delivered throw.
+    (o.request.left ? thrower.body.left_pinned : thrower.body.right_pinned)=false;
     Throwing motor{l.p};
     auto intended=motor.launch(thrower,o.request).ball();
     intended.p=ball.p;
