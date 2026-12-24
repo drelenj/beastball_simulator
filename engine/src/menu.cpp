@@ -231,6 +231,12 @@ void Search::contact_price(Option &o, Vec x, double elapsed, const TrackView *d,
     r.velocity = norm(dx) > 0 ? scale(axis(dx), std::max(0., gained) / l.law.dt) : Vec{};
     if(end_velocity) r.velocity=*end_velocity;
     auto race=breakaway(r,goal,clock-elapsed-extra,field);
+    // When a pass and a carry compete, keep the carrier's open
+    // running time too. The race already prices a clean breakaway.
+    if (std::any_of(people.begin(),people.end(),[](const auto &t) {
+          return t.own && t.active;
+        }))
+      end=progress(x,r,elapsed+extra);
     end=upside(race,end,elapsed+extra);
     o.mouth_run=race.chance>=l.p["race_certain"];
   }
@@ -1392,7 +1398,7 @@ const Menu &Policy::build(const AthleteView &v, const Facts &f) {
             false);
         auto catches = ready * Handling{league.p}.probability(speed, capacity);
         meet.score = {};
-        meet.score.add(Result::Catch, catches, s.ep(at, time));
+        meet.score.add(Result::Catch, catches, s.progress(at, s.own, time));
         meet.score.add(Result::Drop, 1 - catches, missed);
         s.menu.actions.insert(s.menu.actions.begin(), meet);
       }

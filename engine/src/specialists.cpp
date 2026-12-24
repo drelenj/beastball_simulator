@@ -195,6 +195,11 @@ Vec Search::onward(Vec from, Racer runner, double after, double span) const {
   to[0] = std::clamp(to[0], 0., l.pitch.length);
   return to;
 }
+double Search::progress(Vec from, Racer runner, double after) const {
+  // One valuation clock for an open run and a secure reception.
+  double until=std::max(after,std::min(clock,l.p["route_s"]));
+  return ep(onward(from,runner,after,until-after),until);
+}
 void Search::contest() {
   auto m = prediction.flight.latest.value_or(*v.memory.ball);
   ball = m.position;
@@ -340,7 +345,8 @@ void Search::contest() {
                probability(rival->build[1] + rival->jump - x[2], sd);
     }
     // Everyone settles at the last of the chances. The ball ends there.
-    double own_ep = ep(onward(x, own, dt, horizon - dt), horizon),
+    double own_ep = defend ? ep(onward(x, own, dt, horizon - dt), horizon)
+                           : progress(x, own, dt),
            lost = against(x, dt);
 
     leave = std::min(leave, lost * beaten + base * (1 - beaten));

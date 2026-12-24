@@ -579,7 +579,8 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
                 held * ep(lost, total, 0, Side::Other) +
                     (1 - held) * loose(lost));
   } else {
-    auto next = add(target, scale(t->run.velocity, cadence));
+    double before_floor = 0, first_time = 0;
+    Vec first_point{};
 
     // Keep the original contact and grip model. The receiver's
     // movement prior must be evaluated at arrival, not at a fixed cadence.
@@ -712,7 +713,10 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         auto [align1,grip1] = capture(crossing,when,*t);
         // A first touch consumes this opportunity even on a drop.
         double touch1=reach1*align1;
-        double caught1=touch1*grip1+(1-touch1)*spatial*grip;
+        before_floor=touch1*grip1;
+        first_point=crossing.p;
+        first_time=elapsed+when;
+        double caught1=before_floor+(1-touch1)*spatial*grip;
         if (touch1 * grip1 > (1 - touch1) * spatial * grip) {
           o.intercept = crossing.p;
           o.intercept_s = when;
@@ -721,8 +725,11 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         if(spatial>0)grip=caught1/spatial;
       }
     }
-    if (l.fitted)
-      spatial *= l.expectations[v.own.play.jobs.contains(t->id)].respond;
+    if (l.fitted) {
+      const auto response=l.expectations[v.own.play.jobs.contains(t->id)].respond;
+      spatial *= response;
+      before_floor *= response;
+    }
     double caught = grip * spatial;
     // A missed reception is still a moving ball. Estimate its first floor
     // contact using the same drag and ground crossing as the flight lab.
@@ -739,13 +746,16 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     o.score.add(
         Result::Boundary, sails,
         ep(floor.before.p, total + floor.time, 0, Side::Other, Phase::Toss));
-    // A quick pass leaves the receiver time to run with it. Compare every
-    // throw at the same moment, up to the end of a called route.
-    const double done = total + cadence, settle = std::max(done, l.p["route_s"]);
-    o.score.add(Result::Catch, live * caught * (1 - near),
-                ep(onward(next, t->run, done, settle - done), settle));
-    o.score.add(Result::Immediate, live * caught * near,
-                ep(target, total, 1, Side::Own, Phase::Scrim));
+    // The first touch consumes the pass. Settle each mutually exclusive
+    // reception at its actual time and position (including a called drop).
+    auto settle=[&](Vec point,double at,double mass) {
+      if (mass<=0) return;
+      o.score.add(Result::Catch, live * mass * (1-near), progress(point,t->run,at));
+      o.score.add(Result::Immediate, live * mass * near,
+                  ep(point,at,1,Side::Own,Phase::Scrim));
+    };
+    settle(first_point,first_time,before_floor);
+    settle(target,total,caught-before_floor);
     o.score.add(Result::Drop, std::max(0., live * (1 - caught) - sails),
                 loose(end.p));
   }
