@@ -1,4 +1,4 @@
-"""Reconstruct the CX-H11 tables from the three independent workflow banks."""
+"""Reconstruct the CX-H11 tables from the paired workflow banks."""
 import sys
 from collections import Counter, defaultdict
 from math import hypot, sqrt
@@ -127,6 +127,17 @@ def windows(front,out):
                                  seen_rate=seen/n if n else "",
                                  median_gap_m=median(r["nearest"] for r in group) if n else ""))
     write(out/"windows.csv",table)
+    per_runner=[]
+    for arm in "bcd":
+        events=rows(front/arm,"windows")
+        for i in [0,1]:
+            for rank in [0,1,2]:
+                sample=[r for r in events if r["receiver"]==i and (not rank or r["rank"]==rank)]
+                clear=[r for r in sample if r["open"] and not r["impeded"] and not r["avoided"]]
+                timed=sum(abs(r["delta"])<=.30000001 and r["nearest"]<=r["span"]/2 for r in clear)
+                per_runner.append(dict(arm=arm,runner="A:0"+str(2*i),rank=rank,starts=len(sample),
+                                       clear=len(clear),timed=timed,seen=sum(r["seen"] for r in clear)))
+    write(out/"by_runner.csv",per_runner)
     ds,es=[idx(front/a,"shadows") for a in "de"]
     assert ds.keys()==es.keys()
     data=[]
@@ -172,18 +183,69 @@ def reads(front,out):
                          later_better=int(pick==1 and last["second_ep"]>last["first_ep"] and last["first_ep"]>-1e6),
                          end=p["end"]))
     write(out/"reads.csv",data)
+    write(out/"cards.csv",[
+        dict(card=k,throws=len(part),first=sum(r["rank"]==1 for r in part),
+             second=sum(r["rank"]==2 for r in part),
+             target=sum(r["end"]=="target" for r in part),
+             visited_second=sum(r["looked_second"] for r in part),
+             missed_later=sum(r["later_better"] for r in part))
+        for k in range(4) for part in [[r for r in data if r["card"]==k]]
+    ])
+    write(out/"looks.csv", (dict(seed=k, **{col:r[col] for col in r if col!="seed"})
+                              for k in sorted(groups) for r in groups[k]))
+
+
+def extension(root,out):
+    starts=[]
+    comparisons=[]
+    bands=[]
+    for bank in ("live","broken"):
+        for experiment in ("extra","pooled"):
+            sample={}
+            for version in ("base","front"):
+                d=root/"extra"/version/bank
+                outcomes, shots=idx(d),idx(d,"thrown")
+                if experiment=="extra":
+                    assert len(outcomes) == {"live":1152, "broken":3840}[bank]
+                    for k in sorted(outcomes):
+                        starts.append(dict(bank=bank,build=version,seed=k,end=outcomes[k]["end"],
+                                           belief=shots.get(k,{}).get("belief","")))
+                if experiment=="pooled":
+                    original=root/"gate"/version/bank
+                    assert outcomes.keys().isdisjoint(idx(original).keys())
+                    outcomes.update(idx(original))
+                    shots.update(idx(original,"thrown"))
+                sample[version]=outcomes
+                cells=defaultdict(list)
+                for k,row in shots.items():
+                    cells[min(9,int(row["belief"]*10))].append(k)
+                for b,keys in [("all",list(shots))]+[(i*10,g) for i,g in sorted(cells.items())]:
+                    rate=mean(outcomes[k]["end"]=="target" for k in keys)
+                    pred=mean(shots[k]["belief"] for k in keys)
+                    bands.append(dict(bank=bank,sample=experiment,build=version,starts=len(outcomes),
+                                      band=b,n=len(keys),pred=pred,caught=sum(outcomes[k]["end"]=="target" for k in keys),
+                                      rate=rate,pp=100*(pred-rate)))
+            for label in ("target","team"):
+                comparisons.append(effect(bank+" "+experiment,sample["base"],sample["front"],label))
+    write(out/"extension.csv",bands)
+    write(out/"extra_starts.csv",starts)
+    write(out/"extended_pairs.csv",comparisons)
 
 
 def cpu(root,out):
     data=[]
+    raw=[]
     for fixture in ["base","front"]:
         vals={}
         for version in ["base","front"]:
             cells=[next(read(root,version+"-"+fixture+"-"+str(i))) for i in range(1,4)]
+            raw.extend(dict(fixture=fixture,version=version,sample=i,**c)
+                       for i,c in enumerate(cells,1))
             vals[version]=median(c["cpu_s"] for c in cells)
             assert all(c["decisions"]==1540 for c in cells)
         data.append(dict(fixture=fixture,**vals,ratio=vals["front"]/vals["base"]))
     write(out/"cpu.csv",data)
+    write(out/"trials.csv",raw)
 
 
 if __name__ == "__main__":
@@ -196,3 +258,4 @@ if __name__ == "__main__":
     windows(root/"gate/front",out)
     reads(root/"gate/front",out)
     cpu(root/"cpu",out)
+    if (root/"extra").exists(): extension(root,out)

@@ -1,0 +1,5 @@
+card,throws,first,second,target,visited_second,missed_later
+0,240,0,240,232,14,0
+1,240,240,0,226,2,0
+2,240,240,0,225,0,0
+3,240,1,239,227,8,1

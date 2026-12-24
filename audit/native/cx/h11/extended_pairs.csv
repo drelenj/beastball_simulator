@@ -1,0 +1,9 @@
+comparison,outcome,n,before,after,wins,losses,pp,low,high
+live extra,target,1152,459,459,0,0,0,0.0,0.0
+live extra,team,1152,506,506,0,0,0,0.0,0.0
+live pooled,target,1632,652,652,0,0,0,0.0,0.0
+live pooled,team,1632,725,725,0,0,0,0.0,0.0
+broken extra,target,3840,1342,1342,0,0,0,0.0,0.0
+broken extra,team,3840,1591,1591,0,0,0,0.0,0.0
+broken pooled,target,4080,1424,1424,0,0,0,0.0,0.0
+broken pooled,team,4080,1689,1689,0,0,0,0.0,0.0
