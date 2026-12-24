@@ -376,7 +376,7 @@ void Search::contest() {
         double spread = quadrature(sd, quadrature(op.variance, op.run.uncertainty * dt));
         double chance = probability(margin, spread) *
                         probability(op.build[1] + op.jump - x[2], sd);
-        if (chance > .5) {
+        if (chance > 1 - chance) {
           menu.contested_booking = true;
           break;
         }
