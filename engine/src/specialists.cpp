@@ -590,7 +590,8 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       auto inbound = horizontal(incoming_path);
       // A warning gives a palm point. Until the first sight, put the
       // shoulders behind it using the observed bearing of the passer.
-      if (action.meaning == Meaning::Pass && !sighted && !norm(inbound))
+      if (action.meaning == Meaning::Pass && !sighted && !norm(inbound) &&
+          (norm(dx) > depth || norm(horizontal(b.velocity)) > limits.brake * limits.dt))
         inbound = scale(direction(command.gaze, 0), -1);
       if (norm(inbound) > 0) {
         // Keep lateral alignment without stepping through the hands.
