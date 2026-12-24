@@ -145,6 +145,7 @@ struct Menu {
   int attack{1};
   std::optional<Message> send;
   bool hurry{};
+  bool contested_booking{}; // a rival can touch the ball before the previous meeting
 };
 // Resolve names once. All searches on a build share immutable numbers.
 struct Parameters {

@@ -366,6 +366,22 @@ void Search::contest() {
       beaten = probability(margin, quadrature(sd, rival->projected.sd)) *
                probability(rival->build[1] + rival->jump - x[2], sd);
     }
+    // The booked sample runs last. Check the preceding lane as well
+    // as the endpoint, including a faster rival beyond the nearest.
+    if (booked > dt && dt > 0 && !menu.contested_booking) {
+      for (const auto &op : people) {
+        if (op.own || !op.active) continue;
+        Vec gap = horizontal(sub(x, op.run.pos));
+        double margin = op.reach + travel(op.run, gap, dt) - norm(gap);
+        double spread = quadrature(sd, quadrature(op.variance, op.run.uncertainty * dt));
+        double chance = probability(margin, spread) *
+                        probability(op.build[1] + op.jump - x[2], sd);
+        if (chance > .5) {
+          menu.contested_booking = true;
+          break;
+        }
+      }
+    }
     // Everyone settles at the last of the chances. The ball ends there.
     double own_ep = defend ? ep(onward(x, own, dt, horizon - dt), horizon)
                            : progress(x, own, dt),
@@ -398,7 +414,7 @@ void Search::contest() {
           o.rendezvous=v.clocks.now+Tick(std::llround(dt*second));
           // Keep the actual appointment only while the new ball still
           // intersects its hand workspace and this athlete can make it.
-          if (i==steps+3 && form.margin>=0 && pool.best) {
+          if (i==steps+3 && !menu.contested_booking && form.margin>=0 && pool.best) {
             const double hand=a.body.standing_reach-shoulder+l.c.two_window;
             o.retained=norm(sub(x,pool.best->target))<=hand;
           }

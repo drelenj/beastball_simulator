@@ -40,6 +40,7 @@ Search::Search(const League &league, const AthleteView &view, const Facts &f,
       people(w.people), menu(w.menu) {
   people.clear();
   menu.actions.clear();
+  menu.contested_booking = false;
   menu.signals.clear();
   menu.failures.clear();
   menu.send.reset();
@@ -1573,8 +1574,8 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
     return;
   // In place with the hands on the line of the ball, he finishes the
   // catch. A better idea now is worth less than the one in his hands.
-  if (action.contest == Action::Catch && action.family == Family::Meet &&
-      sighted && palm_normal != Vec{} && meeting > now &&
+  if (!m.contested_booking && action.contest == Action::Catch &&
+      action.family == Family::Meet && sighted && palm_normal != Vec{} && meeting > now &&
       secs(meeting - now) <= l.p["early_s"] &&
       m.choice.contest == Action::Catch)
     return;

@@ -152,6 +152,33 @@ void human_menus(Match &m,const League &l){
     bad.observe(scene.read(),l,scene.f.id);
     check(*bad.latest==raw,"impossible airborne call fused as rebound");
   }
+  // Same appointment and same ball, with or without a defender
+  // between the passer and the receiver. Test both directions.
+  for (double side : {-1.,1.}) for (bool covered : {false,true}) {
+    Scene s(m,l);
+    s.f.control=false;
+    s.a.body.pose=Pose::Empty;
+    auto &ball=*s.mem.ball;
+    Vec centre=s.a.body.position;
+    centre[2]=s.a.body.height*l.c.shoulder;
+    ball.position=add(centre,Vec{-4*side,0,0});
+    ball.velocity={10*side,0,2};
+    ball.captured=ball.updated=s.ref.now;
+    if (covered) s.track("B:05",add(s.a.body.position,Vec{-3*side,0,0}));
+    Option old{};
+    old.family=Family::Meet;
+    old.reception=true;
+    old.contest=Action::Catch;
+    old.rendezvous=s.ref.now+400*ms;
+    old.target=l.table.advance({ball.position,ball.velocity,{}},.4).p;
+    Agent policy(l,s.f,123,s.a.ratings);
+    policy.adopt(old);
+    auto menu=policy.decide(s.read(),s.f);
+    check(menu.contested_booking==covered,"booking threat");
+    check(std::any_of(menu.actions.begin(),menu.actions.end(),
+                      [](auto &o){return o.retained;})!=covered,
+          "defended meeting overrode the scored contest");
+  }
   // A near miss is not a trap if the ball is already leaving the chest.
   {
     Scene s(m,l);
