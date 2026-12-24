@@ -1,6 +1,6 @@
 # CX-H8 lead review
 
-Lead: Claude · 24 Dec 2026 (UTC) · Codex `codex/cxh-8` @ f7a1f0918 (CI green on Linux and Windows). No lead changes. Recommended for acceptance.
+Lead: Claude · 24 Dec 2026 (UTC) · Codex `codex/cxh-8` @ f7a1f0918 (CI green on Linux and Windows). No lead changes.
 
 ## Reproduced
 | Check | Codex | Lead |
@@ -34,4 +34,4 @@ Open 3v2: believed 61%, caught 43% of 189 throws. 60 of the 96 loose balls were 
 - `contact_price` credits the open run only when a teammate is active, so one carry has two prices.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

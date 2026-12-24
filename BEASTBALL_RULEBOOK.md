@@ -1,6 +1,6 @@
-# Beastball Rulebook, version 2.0
+# Beastball Rulebook, version 2.1
 
-21 Dec 2026: the real-world edition (human athletes, Earth physics, 100 m x 70 m field, no Archer); replaces version 1.1 of 16-19 Dec 2026 · owner DreLen · consolidated by the lead (Claude)
+23 Dec 2026: the Beastball match ball replaces the handball (section 3.3). 21 Dec 2026: the real-world edition (human athletes, Earth physics, 100 m x 70 m field, no Archer); replaces version 1.1 of 16-19 Dec 2026 · owner DreLen · consolidated by the lead (Claude)
 
 This is the single rules source for the sport and for the compiled engine (CX). It starts from **Rulebook Draft 1.0** (14 Nov 2026, ratified in full by DreLen the same day; original PDF at `rulebook_source/Beastball_Rulebook_Draft_1.0.pdf`). Every owner ruling made since, through the pre-build audit answers of 16 Dec 2026, is folded in. Where a later ruling replaced Draft 1.0, only the later rule appears here; the change log at the end lists each change and its source.
 
@@ -77,8 +77,9 @@ A field player may take the Keeper role only once **both** the designated starte
 
 ### 3.3 Ball
 - One game ball for the whole match.
-- The ball is a real handball: size 3 for men (circumference 58-60 cm, 425-475 g), size 2 for women (54-56 cm, 325-375 g). It obeys real air drag, spin and bounce (21 Dec 2026; replaces the fictional ball material).
-- Engine values: men's ball diameter 0.188 m, mass 0.45 kg. Flight and bounce values are in the real-world standard (`audit/native/cx/REAL_WORLD_STANDARD.md`). The owner delegated the ball to whatever throws best (16 Dec 2026); the lead chose the handball because it is the ball built for hard one-handed throwing.
+- **The Beastball match ball** (owner, 23 Dec 2026; replaces the handball of 21 Dec). A round, hollow, air-filled ball for men: diameter 20 cm (19.7-20.3), mass 450 g (425-475) with air. Tacky foamed polyurethane cover with a raised texture, three claw-mark finger channels and one winding seam; EVA foam cushion; woven polyester shell; butyl rubber bladder. It obeys real air drag, spin and bounce.
+- **Women's ball:** PENDING. Handball size 2 (54-56 cm, 325-375 g) stands in until the owner sets it.
+- Engine values: men's ball diameter 0.200 m, mass 0.45 kg. Flight and bounce values are in the real-world standard (`audit/native/cx/REAL_WORLD_STANDARD.md`). Grip, drag and bounce are estimates until a real ball is measured.
 - The ball's shape affects handling (carry, strip, catch, loose ball), not flight.
 
 ### 3.4 Regulation equipment
@@ -348,7 +349,7 @@ Every number the engine uses for a rule comes from this table and nowhere else.
 | Missed snap / offside spot change | 5 m |
 | Toss-in clearance / ready / deadline | 3 m / 1.5 s / 4 s after ready |
 | Carry release radius | 3 m (from the release point or last offensive touch) |
-| Ball (men) | diameter 0.188 m (0.185-0.191), mass 0.45 kg (0.425-0.475); drag, spin and bounce from the real-world standard |
+| Ball (men) | diameter 0.200 m (0.197-0.203), mass 0.45 kg (0.425-0.475); drag, spin and bounce from the real-world standard |
 | Throw bands | under 10 m: 2; 10–20 m: 3; 20 m and over: 4 |
 | Carry / half goal / full-goal award / flagrant award / own goal | 7 / 1 / 3 / 3 / 2 |
 | Exclusions | major or flagrant 120 s; fourth minor 60 s |
@@ -363,7 +364,7 @@ None at present. Zone sizes, throw bands, points and clocks are carried over unc
 2. The 4-point band stays as it is (section 5).
 3. Line rule N = 4, including the snapper (section 6.3).
 4. (Freeze points: withdrawn with the Archer, 21 Dec 2026.)
-5. The ball is a real handball (section 3.3, 21 Dec 2026).
+5. The ball is the Beastball match ball (section 3.3, 23 Dec 2026).
 6. The gameday roster stays 22 (section 2.1).
 
 ## 15. Change log from Draft 1.0
@@ -402,3 +403,4 @@ None at present. Zone sizes, throw bands, points and clocks are carried over unc
 | Surface | 100 m x 100 m | 100 m x 70 m | Owner, 21 Dec 2026 |
 | Archer | One per team | Removed, with arrows, freezes and platforms | Owner, 21 Dec 2026 |
 | Ball | Fictional material | Real handball (size 3 men, size 2 women) | Lead under the owner's 16 Dec delegation, 21 Dec 2026 |
+| Ball | Real handball (size 3 men) | Beastball match ball, 20 cm, 450 g; women's ball pending | Owner, 23 Dec 2026 |

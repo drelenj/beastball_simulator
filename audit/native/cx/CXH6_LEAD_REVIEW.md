@@ -9,4 +9,4 @@ Both failures trace to the lead: an unfair drill and a wrong cover rule. See `h6
 Recommendation: ACCEPT the final once CI is green on it.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

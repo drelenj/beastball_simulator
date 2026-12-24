@@ -32,4 +32,4 @@ CTest 13/13. `air.csv`, `runs.csv`, `flights.csv` and `anchors.csv` byte-identic
 CX-H2: real limbs and hand windows, speed, aiming, evasion, then live wiring of catching and tackling. It absorbs CX-6S.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

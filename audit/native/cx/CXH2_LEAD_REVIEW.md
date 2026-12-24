@@ -31,4 +31,4 @@ CTest 13/13. TL1 and PL1 `drill.csv` byte-identical. CI green per Codex; not rec
 CX-H3. Prototype: `claude/cxh2-lead-prototype`.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

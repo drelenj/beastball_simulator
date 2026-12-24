@@ -11,4 +11,4 @@ Recommendation: ACCEPT once CI is green on the final commit. Open against the or
 Lead's view on the tackle gate: 60% was the lead's own figure, not a measurement. One man alone against an equal runner, with 70 m of width, need not reach it. Team defence is what should be judged next.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

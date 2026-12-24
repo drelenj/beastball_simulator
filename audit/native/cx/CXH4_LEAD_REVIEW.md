@@ -50,4 +50,4 @@ A second defender adds almost nothing at w = 1 and 2. Likely both run at the man
 W6 spoiled an arc that was right: direct was believed 68.0% and completed 67.7%; now 48.1% against 70.9%. Bounce (78.9% against 58.4%) and loft (51.3% against 28.4%) stay too optimistic. He therefore chooses bounces, 46 of 72 throws in PL1, and completes 17 of them.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

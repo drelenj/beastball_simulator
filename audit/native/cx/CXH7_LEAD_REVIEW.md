@@ -44,4 +44,4 @@ CTest 13/13. Air table unchanged, anchors 11/11, 94 certified actions checked. K
 Recommendation: do not accept codex/cxh-7. Accept the lead final after Codex's independent review and a green CI.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).

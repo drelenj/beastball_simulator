@@ -33,4 +33,4 @@ The prototype is **not** a solution: best 17 of 84. It shows the order of the bl
 Direct passes are calibrated. Bounce is still believed 26 points too high. Loft is believed 52% and completed 27% (70 throws), and 1 of 11 in the standard lab. Clean throws add 14 direct catches of 182, so throw noise is a real but not a dominant loss.
 
 ## Acceptance
-Pending DreLen.
+ACCEPTED by DreLen, 23 Dec 2026 (CX-H through CX-H8).
