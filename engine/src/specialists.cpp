@@ -311,7 +311,24 @@ void Search::contest() {
     }
   } else
     palm = 0;
-  for (int i = 0; i <= steps + 1; ++i) {
+  // A regular frame grid can straddle the descending catch window.
+  // Add the actual shoulder crossing and re-evaluate the previous
+  // appointment on the newly delivered path at its original clock.
+  const bool receiving=!low && !defend && a.role=="field";
+  double descending=0, booked=0;
+  if (receiving) {
+    auto before=l.table.ground(state).before;
+    double t=falls;
+    for (int j=0;j<3 && before.v[2]<0;++j) {
+      t=std::clamp(t+(shoulder-before.p[2])/before.v[2],0.,falls);
+      before=l.table.advance(state,t);
+    }
+    if (before.v[2]<0 && std::abs(before.p[2]-shoulder)<=l.c.two_window)
+      descending=t;
+    if (pool.best && pool.best->reception && pool.best->rendezvous>v.clocks.now)
+      booked=secs(pool.best->rendezvous-v.clocks.now);
+  }
+  for (int i = 0; i <= steps + (receiving?3:1); ++i) {
     double dt = i ? i * secs(timing_self.sense)
                   : std::clamp(closest, 0., horizon);
     if (i == steps + 1) {
@@ -319,6 +336,11 @@ void Search::contest() {
         continue;
       dt = palm;
       state = {ball, m.velocity, m.spin};
+    }
+    if (i>steps+1) {
+      dt=i==steps+2 ? descending : booked;
+      if (!(dt>0 && dt<=horizon)) continue;
+      state={ball,m.velocity,m.spin};
     }
     if (i == 1)
       state = {ball, m.velocity, m.spin};
@@ -372,6 +394,15 @@ void Search::contest() {
         o.effort = effort;
         o.contest = act;
         o.reception = !defend && !low && act == Action::Catch;
+        if (o.reception) {
+          o.rendezvous=v.clocks.now+Tick(std::llround(dt*second));
+          // Keep the actual appointment only while the new ball still
+          // intersects its hand workspace and this athlete can make it.
+          if (i==steps+3 && form.margin>=0 && pool.best) {
+            const double hand=a.body.standing_reach-shoulder+l.c.two_window;
+            o.retained=norm(sub(x,pool.best->target))<=hand;
+          }
+        }
         o.arrival_velocity = sub(state.v, own.velocity);
         o.variant = i * 2 + int(act == Action::Swat);
         o.flight = dt;

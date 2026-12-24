@@ -1073,6 +1073,14 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
                 m.actions[m.selected].change, p, skill(v.self.ratings, parent)))
     m.selected = *current;
   if (!m.actions.empty()) {
+    if (m.actions[m.selected].reception) {
+      std::optional<size_t> keep;
+      for(size_t i=0;i<m.actions.size();++i)
+        if (m.actions[i].retained &&
+            (!keep || m.actions[i].perceived>m.actions[*keep].perceived))
+          keep=i;
+      if (keep) m.selected=*keep;
+    }
     m.choice = m.actions[m.selected];
     if (plan && plan->family == Family::Mark &&
         m.choice.family == Family::Mark && plan->partner != m.choice.partner)

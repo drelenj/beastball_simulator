@@ -108,6 +108,8 @@ struct Option {
   Vec arrival_velocity{}; // delivered flight extrapolated to the chosen meeting
   Vec intercept{}; // where the pass is meant to be taken, if not at its aim
   double intercept_s{};
+  Tick rendezvous{-1};
+  bool retained{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
