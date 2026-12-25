@@ -5,6 +5,7 @@ namespace labs6 {
 inline void coverage_lab(const Match &source, const League &l,
                          const Path &out) {
   bool rl=std::getenv("CX_RL1");
+  CSV feet(out/"gaits.csv","seed,route,rating,hold_ms,pedal_ms,shuffle_ms,open_ms,run_ms");
   CSV rlrows(out/"release.csv","seed,route,mirror,cushion,rating,foot,allow,sep,contact,sales,bid,miss,value");
   CSV rows(out / "cv1.csv", "seed,route,mirror,cushion,rating,opening,sep,goal_"
                             "side,along,reach,corner,min_mps,peak_in,exit_mps,"
@@ -76,6 +77,7 @@ inline void coverage_lab(const Match &source, const League &l,
             contact::replan(attack);
             contact::replan(defend);
             auto clocks = l.c.clocks(d.ratings);
+            std::array<int,5> planned{};
             Tick next = clocks.reaction;
             double low = 1e6, high = 0, near = 1e6;
             for (Tick t = 0; t < w.opens; t += ms) {
@@ -116,6 +118,10 @@ inline void coverage_lab(const Match &source, const League &l,
               attack.d.spent = defend.d.spent = 0;
               run.stride(attack, t, l, kr, run.command);
               cover.stride(defend, t, l, kd, cover.command);
+              if (cover.matching) {
+                std::string_view mode=cover.movement_mode;
+                ++planned[mode=="hold"?0:mode=="back"?1:mode=="shuffle"?2:mode=="open"?3:4];
+              }
               if (rl) {
                 arena.step(t);
                 contacted |= !arena.contacts.empty();
@@ -129,6 +135,8 @@ inline void coverage_lab(const Match &source, const League &l,
                 low = std::min(low, speed);
               near = std::min(near, distance(a.body.position, vertex));
             }
+            if(cushion && !rl)
+              feet.row(seed,route,rating/10.,planned[0],planned[1],planned[2],planned[3],planned[4]);
             auto gap = sub(body.position, a.body.position);
             if(rl) {
               double miss=distance(a.body.position,w.place);

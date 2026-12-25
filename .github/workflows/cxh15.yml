@@ -50,12 +50,14 @@ jobs:
           path: results
           retention-days: 14
   compare:
-    if: contains(github.event.head_commit.message, '[after15]')
+    if: contains(github.event.head_commit.message, '[bridge15]')
     runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
-          - {bank: frozen, commit: 6900b3f6b73d01205ee7e140d000573e8ea07329}
+          - {bank: frozen, commit: f2ed8e77c5c84b554c48993976f14ae460d00510}
+          - {bank: flight, commit: 1c35b06debc650615525816e750c094c4f8041e3}
+          - {bank: reserve, commit: ddfae72a232739fff8fdd8f7a03fbb116841b6ad}
           - {bank: roles, commit: 6d7d623bc1388c786489a63462504497bd46d068}
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +66,7 @@ jobs:
           sparse-checkout: engine
       - shell: bash
         run: |
-          if [[ ${{ matrix.bank }} == frozen ]]; then
+          if [[ ${{ matrix.bank }} != roles ]]; then
             sed -i '90i\    if (rung=="PL3" && route!=1) return;' engine/tests/decision/ladder.hpp
           else
             sed -i '/auto \&b=brains\[i\];$/a\    if (std::getenv("CX_PASSER_ONLY") \&\& i==1) b.stepping=false;\n    if (std::getenv("CX_ROUTES_ONLY") \&\& (i==0 || i==2)) b.stepping=false;' engine/tests/decision/plays.cpp
@@ -96,22 +98,36 @@ jobs:
           path: frozen
       - uses: actions/download-artifact@v4
         with:
+          name: flight
+          path: flight
+      - uses: actions/download-artifact@v4
+        with:
+          name: reserve
+          path: reserve
+      - uses: actions/download-artifact@v4
+        with:
           name: roles
           path: roles
       - shell: bash
         env:
           TASK: ${{ matrix.group }}
         run: |
-          for x in frozen roles; do chmod +x "$x/build/cx_decide"; ln -s "$PWD/audit" "$x/audit"; done
+          for x in frozen roles flight reserve; do chmod +x "$x/build/cx_decide"; ln -s "$PWD/audit" "$x/audit"; done
           (cd frozen && BANK=before bash ../engine/tests/human/h15.sh step) &
           a=$!
+          (cd flight && BANK=before bash ../engine/tests/human/h15.sh step) &
+          c=$!
+          (cd reserve && BANK=before bash ../engine/tests/human/h15.sh step) &
+          d=$!
           (cd roles && CX_PASSER_ONLY=1 BANK=passer bash ../engine/tests/human/h15.sh step) &
           b=$!
           (cd roles && CX_ROUTES_ONLY=1 BANK=routes bash ../engine/tests/human/h15.sh step)
           wait "$a"
           wait "$b"
+          wait "$c"
+          wait "$d"
           mkdir -p results/before
-          mv frozen/results/before/step results/before/frozen
+          for x in frozen reserve flight; do mv "$x"/results/before/step results/before/"$x"; done
           for x in passer routes; do mv roles/results/"$x"/step results/before/"$x"; done
       - uses: actions/upload-artifact@v4
         with:

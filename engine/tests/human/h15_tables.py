@@ -63,19 +63,49 @@ def launches(d):
         if prior:prior[-1]['outcome']=r['outcome']
     return v,shots
 
+cpu=[]
+for fixture in ['base','front']:
+    for version,prefix in [('H14','old'),('H15','new')]:
+        rows=[load('.',f'cost-{prefix}-{fixture}-{i}')[0] for i in range(1,4)]
+        vals=[float(r['cpu_s']) for r in rows]
+        cpu.append([version,fixture,rows[0]['seconds'],rows[0]['decisions'],*vals,sorted(vals)[1]])
+emit('cpu','version fixture simulation_s decisions cpu_s1 cpu_s2 cpu_s3 median',cpu)
+if (root/'q'/'gaits.csv').exists():
+    gaits=load('q','gaits')
+    assert len(gaits)==2592
+    modes=[]
+    for route in '012345':
+        for level in [.5,.7,.9]:
+            g=[r for r in gaits if r['route']==route and float(r['rating'])==level]
+            modes.append([route,level,*[sum(int(r[m+'_ms']) for r in g) for m in
+                                        ('hold','pedal','shuffle','open','run')]])
+    emit('gaits','route rating hold_ms pedal_ms shuffle_ms open_ms run_ms',modes)
 controls=[]
-for g in ['frozen','passer','routes','step','marking','receivers','meet','timetable']:
+events=[]
+for g in ['frozen','flight','reserve','passer','routes','step','marking','receivers','meet','timetable']:
     if not (root/'before'/g).exists(): continue
     v,t=launches('before/'+g)
     a=[q[0] for q in t.values() if q]
+    assert len(v)==72
+    offers={(x['seed'],x['ms']):x for x in get('before/'+g,'training')}
+    touches={(x['seed'],x['release_ms']):x for x in get('before/'+g,'live_catch')}
+    for i,x in sorted(v.items()):
+        shot=t[i][0] if t[i] else {}
+        k=i,shot.get('ms')
+        events.append([g,i,x['ending'],x['run'],shot.get('ms'),offers.get(k,{}).get('partner'),
+                       shot.get('arc'),shot.get('distance'),shot.get('belief'),touches.get(k,{}).get('first'),
+                       shot.get('outcome','no-throw')])
     controls.append([g,len(v),len(a),sum(x['outcome']=='target' for x in a),sum(int(r['run']) for r in v.values()),sum(int(r['sack']) for r in v.values()),mean(float(x['ep']) for x in v.values())])
+emit('outdig','variant seed end run release_ms receiver arc distance belief first outcome',events)
 emit('controls','variant starts first_throws intended runs sacks ep',controls)
 if not (root/'after').exists():sys.exit()
-cards,bands,regress,pairs=[],[],[],[]
+cards,bands,regress,pairs,starts=[],[],[],[],[]
 for bank,label in [('before','H14'),('after','H15')]:
     for g in ['real','jog']:
         v,t=launches(bank+'/'+g)
         assert len(v)==288
+        for i,x in sorted(v.items()):
+            starts.append([label,g,i,x['card'],x['ending'],x['ep'],x['sack'],len(t[i]),t[i][0]['outcome'] if t[i] else 'no-throw'])
         for card in ['all','0','1','2','3']:
             keys=[i for i in v if card=='all' or v[i]['card']==card]
             a=[t[i][0] for i in keys if t[i]]
@@ -98,6 +128,7 @@ for bank,label in [('before','H14'),('after','H15')]:
         c=Counter(r['end'] for r in get(bank+'/'+g,'plays'))
         test='target' if g in ['cal','pl1','duo'] else 'goal' if g=='solo' else 'tackle'
         regress.append([label,g,c.total(),test,c[test],dict(c)])
+emit('plays','build drill seed card ending ep sack throws first_result',starts)
 emit('cards','build drill card starts throws intended other goals sacks ep',cards)
 emit('value','drill card n H14 H15 delta low95 high95',pairs)
 emit('calibration','build drill group throws belief caught error',bands)
