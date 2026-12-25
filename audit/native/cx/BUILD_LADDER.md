@@ -67,3 +67,5 @@ CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs)
 **CX-H11 (24 Dec):** Plays now carry windows and reads. On jogging straight routes catches rise 191 to 228 of 240. On real routes with a rusher there is no gain. The passer has no idea where an unseen receiver should be. Next: CX-H12, real routes and the man he cannot see.
 
 **CX-H12 (25 Dec):** Receivers hit their windows and the passer keeps unseen men in mind. Against the previous engine with routes only, catches are level (177 of 240 each) and value is +0.54 ± 0.55. Defenders are run past, and every cut stops dead. Next: CX-H13, cover the route and cut like an athlete.
+
+**CX-H13 (25 Dec):** Defenders now stay goal side and goals about halve against the old marking (98 to 52 of 192). The defensive call adds nothing measurable. Lead fix: deep balls no longer run on past the receiver, +5 catches per 100 unused starts. Timed plays match plain routes on three cards of four; slant-go is the exception. Next: CX-H14, the go ball first and then footwork; tackling after a catch follows.
