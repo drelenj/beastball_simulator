@@ -84,12 +84,27 @@ if __name__=="__main__":
         _,base = estimate([dict(r,scheduled=0,flight=0,route_known=0,spread=0,offset=0,bend=0,motion_gap=0,mark=0) for r in part],fit(pooled))
         flat = [dict(r,bend=0,motion_gap=0,mark=0) for r in train]
         _,no_cut = estimate([dict(r,bend=0,motion_gap=0,mark=0) for r in part],fit(flat))
+        short = [dict(r,flight=0) for r in train]
+        _,static = estimate([dict(r,flight=0) for r in part],fit(short))
         for i,r in enumerate(part):
-            r.update(pair=base[i],no_cut=no_cut[i],pred_attempt=attempt[i],pred_hand=hand[i])
+            r.update(no_horizon=static[i],pair=base[i],no_cut=no_cut[i],pred_attempt=attempt[i],pred_hand=hand[i])
     for label in sorted(set(r['source'] for r in data)):
         g = [r for r in data if r['source']==label]
         print(label,len(g),{k:round(float(np.mean([r[k] for r in g])),4) for k in
               ('attempt','hand','pair','no_cut','pred_attempt','pred_hand','scheduled','receipt','opportunity','spread')},file=sys.stderr)
+    if len(sys.argv)>3:
+        with Path(sys.argv[3]).open('w') as fp:
+            w=csv.writer(fp,lineterminator='\n')
+            w.writerow(['bank','throws','attempt','predicted','first_hand','predicted_hand',
+                        'brier_no_time','brier_with_time'])
+            for label in ['all']+sorted(set(r['source'] for r in data)):
+                g=[r for r in data if label=='all' or r['source']==label]
+                def rate(k):
+                    return round(float(np.mean([r[k] for r in g])),6)
+                def error(k):
+                    return round(float(np.mean([(r[k]-r['hand'])**2 for r in g])),6)
+                w.writerow([label,len(g),rate('attempt'),rate('pred_attempt'),rate('hand'),
+                            rate('pred_hand'),error('no_horizon'),error('pred_hand')])
     if len(sys.argv)>2:
         with Path(sys.argv[2]).open("w") as f:
             w=csv.DictWriter(f,fieldnames=data[0],lineterminator="\n")
