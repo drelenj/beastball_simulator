@@ -461,6 +461,18 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   }
   hidden.ball.position = {100, 1, 2};
   std::vector<Id> posture(arena.players.size());
+  // Everyone's place, speed and job at the throw and at the catch.
+  auto spots = [&](Tick time, const char *event) {
+    static CSV log(s.folder / "spots.csv",
+                   "seed,ms,event,id,x,y,vx,vy,gaze,choice,partner");
+    for (size_t i = 0; i < arena.players.size(); ++i) {
+      auto &u = arena.players[i];
+      auto &z = u.a.body;
+      log.row(seed, time / ms, event, u.a.id, z.position[0], z.position[1],
+              z.velocity[0], z.velocity[1], z.gaze.angle,
+              int(brains[i].action.family), brains[i].action.partner);
+    }
+  };
   for (Tick time = 0; time <= 30 * second; time += ms) {
     if (time > 1500 * ms && std::getenv("CX_PREFIX"))
       return;
@@ -1244,6 +1256,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                       flight->forecast.drop, flight->bend, flight->motion_gap,
                       flight->mark);
             }
+            if (pl3) spots(time, "throw");
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
               flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);
             replay.emplace();
@@ -1681,6 +1694,19 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                    : changed                               ? "intercept"
                    : ball.holder == brains[recipient].f.id ? "target"
                                                            : "other";
+      // A run is followed to the whistle, so follow a catch there too.
+      // Otherwise the drill pays for yards after a scramble and never for
+      // yards after a reception.
+      static const bool on = std::getenv("CX_PLAY_ON") != nullptr;
+      if (on && pl3 && end == Judge::Live &&
+          (resolution == "target" || resolution == "other")) {
+        static CSV caught(s.folder / "caught.csv",
+                          "seed,ms,card,outcome,holder,x,y");
+        caught.row(seed, time / ms, drill->route, resolution, ball.holder,
+                   ball.position[0], ball.position[1]);
+        spots(time, "catch");
+        resolved = false;
+      }
     }
     if (replay && (!flight || end != Judge::Live)) {
       // Arrival is closest approach to the hand workspace on the actual
