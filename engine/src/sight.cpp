@@ -309,10 +309,7 @@ static Motion sample(const Camera &c, Vec point, Vec v, double factor,
   Motion m;
   // Same visual bearing innovation. A radar return or hidden chest
   // never gets the field, even for a previously sighted athlete.
-  if (torso) {
-    m.shoulder=*torso+azimuth;
-    m.shoulder_sd=deg*p.bearing*p.precision(c.angle(add(c.eye,axis)));
-  }
+  if (torso) m.shoulder = *torso + azimuth;
   m.position = add(c.eye, scale(axis, range + dr * errors[2]));
   for (size_t i = 0; i < 3; ++i)
     m.velocity[i] = v[i] + dv * errors[i + 3];
@@ -324,6 +321,7 @@ static Motion sample(const Camera &c, Vec point, Vec v, double factor,
             : p.precision(c.angle(m.position)) *
                   (1 + p.edge * sq(std::min(1., c.angle(m.position) / c.half)));
   double radial = perceived * p.range * gain;
+  if (torso) m.shoulder_sd=deg*p.bearing*gain;
   double tangent = perceived * deg * p.bearing * gain;
   m.velocity_variance.fill(
       sq((p.motion + norm(m.velocity) * p.fraction) * gain));

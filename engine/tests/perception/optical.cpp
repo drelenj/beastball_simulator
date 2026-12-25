@@ -90,7 +90,7 @@ void optical(Match m, const Path &out) {
   };
   // Ray to the lower torso intersects the short head capsule.
   auto tall = frame().seen.at(far.id);
-  check(tall.track.parts == (Head | Upper) && !tall.build &&
+  check(tall.track.parts == (Head | Upper) && tall.track.shoulder && !tall.build &&
             tall.cue == Cue::FullDraw,
         "partial");
   far = athlete(m, "B:far", 1.9);
@@ -115,7 +115,7 @@ void optical(Match m, const Path &out) {
                   !f.seen.contains(b.id) && f.ball.has_value() == (offset < 0),
               "radar");
         if (!f.anonymous.empty())
-          check(!f.anonymous[0].parts && f.anonymous[0].team == "B",
+          check(!f.anonymous[0].shoulder && !f.anonymous[0].parts && f.anonymous[0].team == "B",
                 "anonymous");
       }
     edges.row(rating, c.half / deg, c.radar, tall.track.parts);

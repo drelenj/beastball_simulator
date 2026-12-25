@@ -40,7 +40,7 @@ jobs:
       - shell: bash
         env:
           TASK: ${{ matrix.group }}
-          BANK: ${{ contains(github.event.head_commit.message, '[old14]') && 'old' || contains(github.event.head_commit.message, '[pass14]') && 'pace' || 'eval' }}
+          BANK: ${{ contains(github.event.head_commit.message, '[old14]') && 'old' || contains(github.event.head_commit.message, '[pass14]') && 'pace' || 'final' }}
         run: |
           chmod +x build/cx_decide
           bash engine/tests/human/h14.sh | xargs -P4 -n2 bash -e engine/tests/human/h14.sh

@@ -31,6 +31,8 @@ struct Technique {
   double straight_tolerance=8*rad;  // small corrections usable with either foot
 };
 struct Steps {
+  static constexpr double epsilon=1.e-9;
+  static constexpr int cost_slices=8;
   Technique style{};
   int support=-1; // +1 left, -1 right. This is a support proxy, not foot IK.
   double remaining=0, authority=1;
@@ -38,7 +40,7 @@ struct Steps {
   Aim held{};
   Command command(const Body& b,const Limits& k,Aim request) {
     double v=speed(b);
-    if(remaining<=1.e-9) {
+    if(remaining<=epsilon) {
       if(count++) support=-support;
       held=request;
       double error=yaw(held.heading-b.travel.angle);

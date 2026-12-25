@@ -1101,14 +1101,14 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
 // and our estimates enter the comparison.
 void Motor::offer(const AthleteView &v,const Limits &k) {
   auto now=v.clocks.now;
-  if (!allow_sell || now<offer_after || feet.remaining>0 || command.drive<=0 ||
+  if (!allow_sell || now<offer_after || feet.remaining>footwork::Steps::epsilon || command.drive<=0 ||
       (action.family!=Family::Carry && !(action.family==Family::Run &&
          action.route_seconds>0 && !turning && !through))) return;
   auto &b=v.self.body;
   double speed=norm(horizontal(b.velocity));
   double span=feet.style.quick+(feet.style.long_step-feet.style.quick)*fraction(speed/k.top);
   auto tick=Tick(std::ceil(span*second));
-  offer_after=now+tick;
+
   auto forward=direction(command.direction,0);
   auto aim=action.route_seconds && bend.arrival ? bend.finish : action.target;
   auto exit=axis(horizontal(sub(aim,b.position)));
@@ -1123,7 +1123,13 @@ void Motor::offer(const AthleteView &v,const Limits &k) {
     auto &other=v.others.at(id);
     double side=other.traits[size_t(prism::Side)].mean;
     double range=norm(gap);
-    double horizon=std::min(range/k.top,secs(action.route_seconds>0?bend.arrival:tick+tick));
+    // Earliest time to cover the gap under our own acceleration,
+    // bounded by the available route time. A man starting from rest
+    // cannot get there in range/top speed.
+    auto run_time=2*range/(speed+std::sqrt(speed*speed+2*k.drive*range));
+    double horizon=std::min(std::max(run_time,range/k.top),
+                            action.route_seconds && bend.arrival ? secs(bend.arrival)
+                                                               : secs(tick+tick));
     if (horizon<span || side<=0) continue;
     auto rel=sub(add(gap,scale(m.velocity,horizon)),scale(exit,speed*horizon));
     double base=norm(rel);
@@ -1131,16 +1137,29 @@ void Motor::offer(const AthleteView &v,const Limits &k) {
     double reach=b.arm_span/2+other.build[1]-other.build[0];
     if (base>reach+side*horizon*horizon/2+(k.top-speed)*horizon) continue;
     double trust=footwork::weight(skill(v.self.ratings,Rating::Anticipation),0,0);
-    for (int sign:{-1,1}) {
-      double yaw=sign*angle;
-      auto lure=sub(direction(command.direction+yaw,0),forward);
-      auto displacement=scale(lure,std::min(side*span*span/2,trust*speed*span));
+    // Compare a partial show and a full one. The shoulders slew
+    // into and out of the cue. They do not spend the entire step
+    // at full twist. Integrate the speed cost over that triangle.
+    for (double yaw:{-angle,-angle/2,angle/2,angle}) {
+      double cost=0,plain=speed,sold=speed;
+      constexpr int subdivisions=footwork::Steps::cost_slices;
+      const double dt=2*span/subdivisions;
+      auto next=[&](double u,double top){
+        return u>top ? std::max(top,u-k.brake*dt)
+                     : u+command.drive*k.drive*(1-u/top)*dt;
+      };
+      for(int n=0;n<subdivisions;++n) {
+        double t=(n+1./2)*dt;
+        double off=std::min(std::abs(yaw),k.torso*std::min(t,2*span-t));
+        plain=next(plain,k.top);
+        sold=next(sold,k.top*(1-(1-k.shuffle)*off/(std::numbers::pi/2)));
+        cost+=(plain-sold)*dt;
+      }
+      auto lure=sub(direction(command.direction+trust*yaw,0),forward);
+      auto displacement=scale(lure,sold*std::min(span,horizon-span));
+      double bound=side*span*span/2;
+      if (norm(displacement)>bound) displacement=scale(axis(displacement),bound);
       auto after=norm(add(rel,displacement));
-      // Same hip cap as move(). Charge lost acceleration as well as
-      // extra time in the defender's reach.
-      double cap=k.top*(1-(1-k.shuffle)*angle/(std::numbers::pi/2));
-      auto accel=[&](double top){return std::max(-k.brake,k.drive*(1-speed/top));};
-      double cost=(accel(k.top)-accel(cap))*span*span;
       auto risk=[&](double d){return std::max(0.,reach-d);};
       double net=after-base-cost-std::max(0.,risk(after-cost)-risk(base));
       if (net>best) {best=net;sell_yaw=yaw;}

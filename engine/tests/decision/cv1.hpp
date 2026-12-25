@@ -11,8 +11,9 @@ inline void coverage_lab(const Match &source, const League &l,
                             "window_gap,turn_in,entry_cap,clock_margin");
   for (int route = 0; route < 8; route++)
     for (int mirror : {-1, 1})
-      for (double cushion : {0., 1., 3., 6.})
+      for (double initial : {0., 1., 3., 6.})
         for (int rating : {5, 7, 9}) {
+          double cushion = initial;
           if (rl && (route>=2 || !cushion)) continue;
           if (rl && cushion!=1) cushion=cushion==3 ? 2.2 : 3.1;
           if ((route >= 6 && cushion) || (!cushion && rating != 7))
@@ -34,6 +35,7 @@ inline void coverage_lab(const Match &source, const League &l,
                   {{}, p.id, p.team, "field", true, false});
             }
             m.ball = {};
+            m.ball.material = source.ball.material;
             m.ball.position = {l.pitch.length, l.pitch.width,
                                l.flight.material.diameter /
                                    2}; // parked outside both jobs
@@ -102,8 +104,15 @@ inline void coverage_lab(const Match &source, const League &l,
                 cover.command = {h, h, h};
                 next = t + clocks.cadence;
               }
-              if (t >= clocks.reaction)
-                cover.track(vd, l, t);
+              if (t >= clocks.reaction) {
+                if (rep==0 && !vd.memory.tracks.contains(a.id) && t==clocks.reaction) {
+                  auto twin=cover; auto hidden=m;
+                  hidden.roster[0].body.torso.angle+=std::numbers::pi;
+                  twin.track(core.view(hidden,d),l,t);
+                  cover.track(vd,l,t);
+                  check(twin.command.direction==cover.command.direction && twin.command.drive==cover.command.drive,"hidden shoulder");
+                } else cover.track(vd,l,t);
+              }
               attack.d.spent = defend.d.spent = 0;
               run.stride(attack, t, l, kr, run.command);
               cover.stride(defend, t, l, kd, cover.command);

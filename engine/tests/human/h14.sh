@@ -13,7 +13,7 @@ if (($#==0));then
       6) echo pair TL2S;;
     esac
     echo jog PL3
-    if [[ $BANK == eval ]];then
+    if [[ $BANK == final ]];then
       echo nofake PL3
       echo g PL3
       case $TASK in
@@ -51,4 +51,4 @@ if [[ $TASK -ge 7 && -n ${dseed:-} ]];then
 fi
 if [[ $1 == cal ]];then export CX_CALIBRATION=1;fi
 build/cx_decide engine/rules/section13.txt engine/rules/epv-v2.txt "$d" ladder "$2" >"$d/log"
-find "$d" -type f ! -name plays.csv ! -name training.csv ! -name caught.csv ! -name thrown.csv ! -name spots.csv ! -name progress.csv ! -name windows.csv ! -name live_catch.csv ! -name route.csv ! -name value.csv ! -name log -delete
+find "$d" -type f ! -name plays.csv ! -name offers.csv ! -name training.csv ! -name caught.csv ! -name thrown.csv ! -name spots.csv ! -name progress.csv ! -name windows.csv ! -name live_catch.csv ! -name route.csv ! -name value.csv ! -name log -delete

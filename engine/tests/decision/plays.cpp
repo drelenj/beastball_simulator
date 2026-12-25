@@ -1812,6 +1812,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
     if(scripted && time>=25*second && end==Judge::Live)end=Judge::ClockExpired;
     if (end != Judge::Live || resolved || (drill && !loose.empty())) {
+      if (drill) {
+        static CSV offers(s.folder / "offers.csv", "seed,id,sales,bid");
+        for (size_t actor=0;actor<brains.size();++actor)
+          offers.row(seed,arena.players[actor].a.id,brains[actor].sales,brains[actor].sell_net);
+      }
       if (pl3) {
         static CSV windows(s.folder / "windows.csv",
                            "seed,card,side,receiver,rank,open,changed,impeded,"
