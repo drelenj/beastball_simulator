@@ -510,7 +510,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   };
   const bool on16=pl3 && std::getenv("CX_PLAY_ON");
   const Id ablation=std::getenv("CX_PROBE16")?std::getenv("CX_PROBE16"):"";
-  std::vector<Arrival16> arrival(brains.size());
+  std::vector<Arrival16> arrivals16(brains.size());
   Tick caught16=-1;
   Id owner16;
   bool spell16=false;
@@ -520,7 +520,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       size_t h=0;
       while (arena.players.at(h).a.id!=owner16)++h;
       for(size_t j=split;j<brains.size();++j)
-        arrival[j].see(time,brains[j],arena.players[j],arena.players[h],arena.pair(h,j),l);
+        arrivals16[j].see(time,brains[j],arena.players[j],arena.players[h],arena.pair(h,j),l);
     }
     if (pl3 && time % (50 * ms) == 0 && !ball.holder.empty() &&
         ball.holder[0] == 'A' && ball.holder != "A:01") {
@@ -1970,7 +1970,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if(on16 && caught16>=0){
         static CSV arr(s.folder/"arrival.csv","seed,catch_ms,carrier,id,closest_ms,gap,closing,relative,angle_rad,side,reach,in_step,can_touch,touch,hold,feet_s,avoid,aimed,family,end");
         for(size_t j=split;j<brains.size();++j){
-          auto &z=arrival[j];
+          auto &z=arrivals16[j];
           arr.row(seed,caught16/ms,owner16,brains[j].f.id,z.at/ms,z.gap,z.closing,z.relative,
                    z.angle,z.side,z.reach,z.engaged,z.gap<=z.reach,z.touch,z.grip,z.support,z.avoids,z.aimed,z.action,outcome);
         }
