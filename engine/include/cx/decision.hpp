@@ -499,6 +499,7 @@ struct Facts {
   Tick unmarked{};
   Tick voice_wait{}, set_elapsed{};
   Exercise exercise{Exercise::Open};
+  Id isolated_outlet{}; // test fixture only
 };
 struct Clock {
   bool imminent{};

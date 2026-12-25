@@ -247,6 +247,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         drill->line_up(a, i, l, script, side);
       if (pl3)
         align11(a, i, side, l, script, drill->route);
+      if(pl3 && !own && i==1 && std::getenv("CX_PARK")) b.position[0]=l.pitch.length-1;
       if (drill && drill->pass() && own && i == 1)
         if (auto power = std::getenv("CX_ARM"))
           a.ratings.set(Rating::ThrowPower, std::stod(power));
@@ -675,6 +676,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (a.team == "B")
         for (size_t j = 0; j < (drill ? split : 11); ++j)
           f.engaged |= arena.pair(j, i).block.engaged;
+      if(pl3 && a.id=="A:01" && std::getenv("CX_SINGLE")) f.isolated_outlet="A:00";
+      if(pl3 && a.id=="A:02" && std::getenv("CX_NO_WINDOW")) core.minds.at(a.id).own.play.jobs.at(a.id).windows.clear();
       f.windup_locked = (decoy && f.control) || player.d.grounded ||
                         player.d.falling ||
                         (motor && motor->actor == a.id &&

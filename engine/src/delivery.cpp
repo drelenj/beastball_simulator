@@ -1529,6 +1529,7 @@ void Search::passes() {
   int key = 0;
   auto stride = int(l.c.fan_count) * int(l.c.fan_count);
   auto visit = [&](const TrackView &t) {
+    if (!self.isolated_outlet.empty() && self.isolated_outlet!=t.id) return;
     pool.partner_best = -std::numeric_limits<double>::infinity();
     key = 0;
     if (!t.active) {
