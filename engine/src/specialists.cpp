@@ -1108,6 +1108,26 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         action.height=v.memory.ball->position[2];
       continue;
     }
+    if(id==action.partner && action.family==Family::Mark){
+      Limits k(v.self.ratings,l.p);
+      auto man=racer(track,v.others.at(id));
+      auto gap=horizontal(sub(man.pos,body.position));
+      double horizon;
+      auto place=cover_lane(man,body,k,limits,attack,&horizon);
+      action.target=place;
+      // Approach the moving boundary at a speed we can take back out.
+      auto offset=horizontal(sub(place,body.position));
+      // Follow the velocity of the reachable boundary. Using the last
+      // observed velocity here instead loses a full acceleration phase
+      // on a standing start, even when the position anticipates it.
+      Vec deep{-double(attack),0,0};
+      auto response=secs(limits.sense+limits.reaction);
+      double future=(travel(man,deep,horizon)-travel(man,deep,horizon-response))/response;
+      auto wanted=add(Vec{deep[0]*future,man.velocity[1],0},scale(offset,1/horizon));
+      command=follow(body,k,wanted,gap,false);
+      last_body=track.captured;
+      continue;
+    }
     if (id != action.partner || track.captured <= last_body)
       continue;
     last_body = track.captured;

@@ -90,6 +90,36 @@ void Search::defend_signals(const TrackView *t) {
                       l.pitch.zone_radius));
     }
 }
+// Defend the deep edge of the reachable set. Let him turn upfield
+// immediately. Through our reaction and hip turn measure the
+// difference in travel plus one acceleration time constant
+// of pursuit. Re-solve from the delivered track at each servo step.
+Vec cover_lane(const Racer &man,const Body& body,const Limits& k,
+               const Timing &clock,int attack,double* horizon) {
+  Vec deep{-double(attack),0,0};
+  auto v=horizontal(body.velocity);
+  double u=dot(v,deep);
+  double yaw=std::abs(rad(bearing(deep)-body.torso.angle));
+  double open=std::max(0.,yaw-k.gaze_range)/k.torso;
+  double turn=norm(sub(v,scale(deep,u)))/k.side;
+  double brake=std::max(0.,-u)/k.brake;
+  double respond=secs(clock.sense+clock.reaction);
+  double delay=respond+std::max(open,turn+brake);
+  // Own acceleration time constant. Use the same finite chase horizon
+  // for a faster man, for whom a speed match would take forever.
+  double chase=k.top/k.drive;
+  double dt=delay+chase;
+  Racer me{body.position,v,k.top,k.drive,k.brake,k.side,0};
+  // Coasting during the reaction is followed by a turn and acceleration.
+  double defend=u*respond+travel(me,deep,dt-respond-open);
+  double gain=travel(man,deep,dt)-defend;
+  auto target=man.pos;
+  target[0]+=deep[0]*std::max(0.,gain);
+  target[1]+=man.velocity[1]*respond;
+  if(horizon)*horizon=dt;
+  return target;
+}
+
 void Search::defence() {
   const auto *t = carrier();
   auto &law = l.law;
@@ -215,7 +245,7 @@ void Search::defence() {
   for (auto &d : people)
     if (!d.own && d.active) {
       auto x = add(d.run.pos, scale(d.run.velocity, cadence));
-      auto lane = add(x, scale(axis(sub(home, x)), std::min(mark, d.reach)));
+      auto lane = cover_lane(d.run,a.body,limits,timing_self,self.attack);
       double danger = std::max(0., loose_base - against(x, cadence)) +
                       swing * (&d == t ? uncovered : 1);
       double asked = 0;
