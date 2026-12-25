@@ -82,6 +82,58 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // The route is common knowledge. The sensor and learning layers must
+  // never receive a synthetic observation, even for an unseen second read.
+  for (double mirror : {-1., 1.}) {
+    Scene s(m, l);
+    s.ref.snapped = 0;
+    auto &p = s.book.play;
+    p.receiver = s.f.id;
+    for (Id name : {"A:p", "A:q", "B:x"}) {
+      s.track(name, {51, 35, 0});
+      auto &j = p.jobs[name];
+      j.route[0] = {40, 35 + 10 * mirror, 0};
+      j.route[2 * second] = {48, 35 + 10 * mirror, 0};
+      j.route[4 * second] = {48, 35 + 4 * mirror, 0};
+      j.windows = {{j.route.rbegin()->second, 4 * second, 5 * second}};
+      if (name[0] == 'A')
+        p.reads.push_back({name, 0, j.windows.front().place, 2});
+    }
+    s.mem.tracks.clear();
+    prism::Tracks scratch;
+    check(expected_people(s.read(), s.f, l, scratch) &&
+              !scratch.tracks.contains("B:x") &&
+              scratch.tracks.at("A:q").captured < 0,
+          "private route without sighting");
+    auto first = scratch.tracks.at("A:q").variance[0];
+    auto menu = s.pick();
+    check(s.mem.tracks.empty() &&
+              std::any_of(menu.actions.begin(), menu.actions.end(),
+                          [](auto &o) {
+                            return o.family == Family::Pass &&
+                                   o.partner == "A:q";
+                          }),
+          "unseen outlet available without sensor write");
+    s.ref.now = 2 * second + ms;
+    expected_people(s.read(), s.f, l, scratch);
+    check(scratch.tracks.at("A:q").variance[0] > first,
+          "age and change of direction");
+    auto after = scratch.tracks.at("A:q").variance[0];
+    p.jobs.at("A:q").route[4 * second] = {56, 35 + 10 * mirror, 0};
+    expected_people(s.read(), s.f, l, scratch);
+    check(scratch.tracks.at("A:q").variance[0] < after,
+          "additional uncertainty at cut");
+    auto &seen = s.mem.tracks["A:q"];
+    seen.position = {44, 27, 0};
+    seen.captured = seen.updated = s.ref.now;
+    seen.team = "A";
+    expected_people(s.read(), s.f, l, scratch);
+    check(scratch.tracks.at("A:q") == seen,
+          "fresh evidence overrides timetable");
+    s.ref.offence = "B";
+    check(!expected_people(s.read(), s.f, l, scratch),
+          "defender cannot infer an offensive job");
+  }
   // A long support run and an uncommitted defender dropping away from
   // the ball must be able to open the hips and keep looking back.
   for (auto job : {Family::Run, Family::Mark})

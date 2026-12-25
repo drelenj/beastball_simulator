@@ -56,8 +56,8 @@ inline std::array<double, 2> front11(int card, int r) {
   return {c.depth[r] + c.opens[r] * c.speed[r], 6};
 }
 inline bool alignment12(const char *name) {
-  auto x=std::getenv("CX_ALIGN");
-  return x && Id(x)==name;
+  auto x = std::getenv("CX_ALIGN");
+  return x && Id(x) == name;
 }
 // Earliest traversal of the prescribed straight segments. At a discontinuous
 // heading the only exact solution has zero speed at the vertex. Brake on the
@@ -66,46 +66,58 @@ struct Schedule12 {
   Tick stem{}, open{}, margin{}, turn{};
   double speed{};
 };
-inline Schedule12 schedule12(Body b, const Limits &k, Vec stem, Vec front, Timing clocks) {
-  const auto in=bearing(sub(stem,b.position)), out=bearing(sub(front,stem));
-  bool corner=std::abs(std::remainder(in-out,2*std::numbers::pi))>1e-9;
+inline Schedule12 schedule12(Body b, const Limits &k, Vec stem, Vec front,
+                             Timing clocks) {
+  const auto in = bearing(sub(stem, b.position)),
+             out = bearing(sub(front, stem));
+  bool corner = std::abs(std::remainder(in - out, 2 * std::numbers::pi)) > 1e-9;
   Schedule12 s;
-  auto leg=[&](Vec p,double dir,bool stop){
-    Command cmd{dir,dir,dir};
-    double length=distance(p,b.position);
-    Vec start=b.position;
-    for(Tick t=ms;t<=30*second;t+=ms){
-      double left=length-distance(start,b.position);
-      auto u=norm(b.velocity);
-      if(stop){
+  auto leg = [&](Vec p, double dir, bool stop) {
+    Command cmd{dir, dir, dir};
+    double length = distance(p, b.position);
+    Vec start = b.position;
+    for (Tick t = ms; t <= 30 * second; t += ms) {
+      double left = length - distance(start, b.position);
+      auto u = norm(b.velocity);
+      if (stop) {
         // v^2/(2b) + (u+v)dt/2 <= remaining
-        double h=k.brake*k.dt/2;
-        double limit=std::sqrt(std::max(0.,h*h+2*k.brake*left-u*k.dt*k.brake))-h;
-        if(limit<=u) cmd.drive=std::max(-1.,(limit-u)/(k.brake*k.dt));
-        else cmd.drive=std::min(1.,(limit-u)/(k.dt*k.drive*(1-u/k.top)));
+        double h = k.brake * k.dt / 2;
+        double limit = std::sqrt(std::max(0., h * h + 2 * k.brake * left -
+                                                  u * k.dt * k.brake)) -
+                       h;
+        if (limit <= u)
+          cmd.drive = std::max(-1., (limit - u) / (k.brake * k.dt));
+        else
+          cmd.drive =
+              std::min(1., (limit - u) / (k.dt * k.drive * (1 - u / k.top)));
       }
-      cx::move(b,k,cmd);
-      if(stop ? (left<.001 && norm(b.velocity)<1e-6) : distance(start,b.position)>=length){
-        check(distance(p,b.position)<.02,"motor missed knot");
+      cx::move(b, k, cmd);
+      if (stop ? (left < .001 && norm(b.velocity) < 1e-6)
+               : distance(start, b.position) >= length) {
+        check(distance(p, b.position) < .02, "motor missed knot");
         return t;
       }
     }
     throw std::runtime_error("unreachable route leg");
   };
   // At rest align feet first. Hips can finish rotating during acceleration.
-  auto turn=[&](double dir){
-    Tick t=0;
-    while(std::abs(std::remainder(dir-b.travel.angle,2*std::numbers::pi))>1e-8 && t<second){
-      cx::move(b,k,{dir,dir,dir,Mode::Forward,0});
-      t+=ms;
+  auto turn = [&](double dir) {
+    Tick t = 0;
+    while (std::abs(std::remainder(dir - b.travel.angle,
+                                   2 * std::numbers::pi)) > 1e-8 &&
+           t < second) {
+      cx::move(b, k, {dir, dir, dir, Mode::Forward, 0});
+      t += ms;
     }
     return t;
   };
-  s.stem=turn(in); s.stem+=leg(stem,in,corner);
-  if(corner) s.turn=turn(out);
-  s.open=s.stem+s.turn+leg(front,out,false);
-  s.speed=norm(b.velocity);
-  s.margin=clocks.cadence+clocks.reaction;
+  s.stem = turn(in);
+  s.stem += leg(stem, in, corner);
+  if (corner)
+    s.turn = turn(out);
+  s.open = s.stem + s.turn + leg(front, out, false);
+  s.speed = norm(b.velocity);
+  s.margin = clocks.cadence + clocks.reaction;
   return s;
 }
 inline void stand11(Athlete &a, int index, int side, const League &l,
@@ -118,13 +130,14 @@ inline void stand11(Athlete &a, int index, int side, const League &l,
     // One man over each runner and one who comes for the passer.
     b.position[0] += index == 3 ? 20 : index == 2 ? 7 : 6;
     b.position[1] += index >= 2 ? 0 : side * (index ? -9 : 9);
-    if(auto arm=std::getenv("CX_PLAN"); arm && *arm=='g')
-      b.position[0]=l.pitch.length-index*2;
+    if (auto arm = std::getenv("CX_PLAN"); arm && *arm == 'g')
+      b.position[0] = l.pitch.length - index * 2;
     b.travel.angle = b.torso.angle = b.gaze.angle = std::numbers::pi;
     return;
   }
   if (index == 1) {
-    if(!alignment12("lead") && !alignment12("level")) b.position[0]-=5;
+    if (!alignment12("lead") && !alignment12("level"))
+      b.position[0] -= 5;
     return;
   }
   const int r = index / 2;
@@ -140,15 +153,16 @@ inline void stand11(Athlete &a, int index, int side, const League &l,
   Vec stem = at(route.stem), place = at(route.front);
   Vec v = scale(sub(place, stem), 1 / (route.front.t - route.stem.t));
   Tick start = std::llround(opens11(card, r) * second);
-  Tick cut=std::llround((route.stem.t+slack11()/2)*second);
-  if(!alignment12("lead")){
-    auto sched=schedule12(b,Limits(a.ratings,l.p),stem,place,l.c.clocks(a.ratings));
-    cut=sched.stem+sched.margin;
-    start=sched.open+sched.margin+Tick(std::llround(slack11()*second));
-    v=scale(sub(place,stem),sched.speed/distance(place,stem));
-    job.route[0]=b.position;
+  Tick cut = std::llround((route.stem.t + slack11() / 2) * second);
+  if (!alignment12("lead")) {
+    auto sched = schedule12(b, Limits(a.ratings, l.p), stem, place,
+                            l.c.clocks(a.ratings));
+    cut = sched.stem + sched.margin;
+    start = sched.open + sched.margin + Tick(std::llround(slack11() * second));
+    v = scale(sub(place, stem), sched.speed / distance(place, stem));
+    job.route[0] = b.position;
   }
-  job.route[cut]=stem;
+  job.route[cut] = stem;
   job.route[start] = place;
   job.route[start + second] = add(place, v);
   job.route[start + 2 * second] = add(place, scale(v, 2));
@@ -218,8 +232,8 @@ struct Probe11 {
     bool avoided{};
   } runner[2];
   struct Motion {
-    Tick stem{}, opening{},brake{-1},drive{-1},look{-1};
-    double vmin{1e6},peak{},prior{},atLook{};
+    Tick stem{}, opening{}, brake{-1}, drive{-1}, look{-1};
+    double vmin{1e6}, peak{}, prior{}, atLook{};
   } motion[2];
   double path[2]{};
   Vec before[2]{};
@@ -233,24 +247,28 @@ struct Probe11 {
       before[i] = pos;
       auto &r = runner[i];
       auto &a = m.roster[2 * i];
-      auto &z=motion[i];
-      double delta=double(t-z.opening)/second;
-      auto &b=a.body;
-      double speed=norm(horizontal(b.velocity));
-      bool cut=standing11() && (card!=0 || !i);
-      if(cut && t<=z.opening && z.drive<0){
-        if(z.brake<0 && t<z.stem && speed<z.prior-1e-6)z.brake=t;
-        if(z.brake>=0){
-          z.vmin=std::min(z.vmin,speed);
-          if(speed>z.prior+1e-6)z.drive=t;
+      auto &z = motion[i];
+      double delta = double(t - z.opening) / second;
+      auto &b = a.body;
+      double speed = norm(horizontal(b.velocity));
+      bool cut = standing11() && (card != 0 || !i);
+      if (cut && t <= z.opening && z.drive < 0) {
+        if (z.brake < 0 && t < z.stem && speed < z.prior - 1e-6)
+          z.brake = t;
+        if (z.brake >= 0) {
+          z.vmin = std::min(z.vmin, speed);
+          if (speed > z.prior + 1e-6)
+            z.drive = t;
         }
       }
-      z.peak=std::max(z.peak,speed);
-      z.prior=speed;
-      auto head=bearing(sub(m.roster[1].body.position,b.position));
-      if(z.look<0 && std::abs(std::remainder(head-b.gaze.angle,2*std::numbers::pi))<=l.p["cone_base"]*std::numbers::pi/180) {
-        z.look=t;
-        z.atLook=speed;
+      z.peak = std::max(z.peak, speed);
+      z.prior = speed;
+      auto head = bearing(sub(m.roster[1].body.position, b.position));
+      if (z.look < 0 &&
+          std::abs(std::remainder(head - b.gaze.angle, 2 * std::numbers::pi)) <=
+              l.p["cone_base"] * std::numbers::pi / 180) {
+        z.look = t;
+        z.atLook = speed;
       }
       double dx = a.body.position[0] - l.pitch.length / 5 - place[0];
       double dy = std::abs(a.body.position[1] - l.pitch.width / 2) - place[1];
@@ -262,7 +280,7 @@ struct Probe11 {
       if (delta <= 0 && (flight || (i ? heard2 : heard0)))
         r.changed = true;
       if (delta <= 0)
-        for (size_t j=3;j<m.roster.size();++j)
+        for (size_t j = 3; j < m.roster.size(); ++j)
           r.impeded |= distance(a.body.position, m.roster[j].body.position) <
                        (a.body.arm_span + m.roster[j].body.arm_span) / 2;
       if (!delta) {

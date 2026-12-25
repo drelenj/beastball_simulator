@@ -876,102 +876,129 @@ std::optional<Vec> step_across(const Body &b,Vec gap,Vec runner,double length,
 } // namespace
 // Re-evaluate from the clock and route, not the age of the decision.
 // This lets the motor start and finish braking between two decisions.
-void Motor::run_route(const AthleteView &v,const League &l,const Limits &k,const Id &id) {
-  const auto &play=v.own.play;
-  auto it=play.jobs.find(id);
-  if(it==play.jobs.end() || it->second.windows.empty())return;
-  const auto &job=it->second;
-  auto now=v.clocks.now;
-  auto knot=job.route.upper_bound(now);
-  if(knot==job.route.end())return;
+void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
+                      const Id &id) {
+  const auto &play = v.own.play;
+  auto it = play.jobs.find(id);
+  if (it == play.jobs.end() || it->second.windows.empty())
+    return;
+  const auto &job = it->second;
+  auto now = v.clocks.now;
+  auto knot = job.route.upper_bound(now);
+  if (knot == job.route.end())
+    return;
   // A straight stem is a waypoint, not a place to finish accelerating.
   // Reserve the speed needed on its faster continuation.
-  auto &b=v.self.body;
-  auto speed=norm(horizontal(b.velocity));
-  auto line=horizontal(sub(knot->second,b.position));
-  double d=norm(line),left=secs(knot->first-now);
-  double heading=d>0?bearing(line):b.travel.angle;
-  auto ahead=std::next(knot);
-  bool cut=false;
-  if(knot!=job.route.begin() && ahead!=job.route.end()){
-    auto in=sub(knot->second,std::prev(knot)->second);
-    auto out=sub(ahead->second,knot->second);
-    cut=dot(axis(in),axis(out))<1-std::sqrt(std::numeric_limits<double>::epsilon());
+  auto &b = v.self.body;
+  auto speed = norm(horizontal(b.velocity));
+  auto line = horizontal(sub(knot->second, b.position));
+  double d = norm(line), left = secs(knot->first - now);
+  double heading = d > 0 ? bearing(line) : b.travel.angle;
+  auto ahead = std::next(knot);
+  bool cut = false;
+  if (knot != job.route.begin() && ahead != job.route.end()) {
+    auto in = sub(knot->second, std::prev(knot)->second);
+    auto out = sub(ahead->second, knot->second);
+    cut = dot(axis(in), axis(out)) <
+          1 - std::sqrt(std::numeric_limits<double>::epsilon());
   }
-  const auto &w=job.windows.front();
-  bool after_plant=false;
-  for(auto j=job.route.begin();j!=knot;++j){
-    if(j==job.route.begin())continue;
-    auto a=axis(sub(j->second,std::prev(j)->second));
-    auto next=axis(sub(std::next(j)->second,j->second));
-    after_plant|=dot(a,next)<1-std::sqrt(std::numeric_limits<double>::epsilon());
+  const auto &w = job.windows.front();
+  bool after_plant = false;
+  for (auto j = job.route.begin(); j != knot; ++j) {
+    if (j == job.route.begin())
+      continue;
+    auto a = axis(sub(j->second, std::prev(j)->second));
+    auto next = axis(sub(std::next(j)->second, j->second));
+    after_plant |=
+        dot(a, next) < 1 - std::sqrt(std::numeric_limits<double>::epsilon());
   }
   // Carry enough speed to coast to a straight landmark. At a vertex
   // solve d=u*t-u²/(2b) for coast then full brake, and limit the next
   // step as well. At rest reorient the feet before driving out.
-  double want=std::min(k.top,d/left);
-  bool plant=false;
-  if(!cut && knot->first<job.windows.front().opens && ahead!=job.route.end()){
-    double final=norm(sub(ahead->second,knot->second))/secs(ahead->first-knot->first);
-    double tau=k.top/k.drive;
-    double span=secs(ahead->first-knot->first);
+  double want = std::min(k.top, d / left);
+  bool plant = false;
+  if (!cut && knot->first < job.windows.front().opens &&
+      ahead != job.route.end()) {
+    double final = norm(sub(ahead->second, knot->second)) /
+                   secs(ahead->first - knot->first);
+    double tau = k.top / k.drive;
+    double span = secs(ahead->first - knot->first);
     // Minimum speed here that can cover the next leg at full drive.
-    auto required=k.top-(k.top-final)*span/(tau*(1-std::exp(-span/tau)));
-    if(dot(line,sub(ahead->second,knot->second))<=0 || d<speed*k.dt){
-      heading=bearing(sub(ahead->second,b.position));
-      want=norm(horizontal(sub(ahead->second,b.position)))/secs(ahead->first-now);
+    auto required =
+        k.top - (k.top - final) * span / (tau * (1 - std::exp(-span / tau)));
+    if (dot(line, sub(ahead->second, knot->second)) <= 0 || d < speed * k.dt) {
+      heading = bearing(sub(ahead->second, b.position));
+      want = norm(horizontal(sub(ahead->second, b.position))) /
+             secs(ahead->first - now);
     } else {
       // Avoid travelling past the stem early. Accelerate to required
       // only when the full-drive distance still fits.
-      double ramp=required>speed?tau*std::log((k.top-speed)/std::max(k.drive*k.dt,k.top-required)):0;
-      if(left<=ramp+k.dt)want=std::max(want,required);
+      double ramp =
+          required > speed
+              ? tau * std::log((k.top - speed) /
+                               std::max(k.drive * k.dt, k.top - required))
+              : 0;
+      if (left <= ramp + k.dt)
+        want = std::max(want, required);
     }
   }
-  if(cut){
-    auto bdt=k.brake*k.dt/2;
-    double stop=std::sqrt(std::max(0.,bdt*bdt+2*k.brake*d-speed*k.brake*k.dt))-bdt;
-    auto disc=left*left-2*d/k.brake;
-    want=std::min(stop,disc>0?2*d/(left+std::sqrt(disc)):k.top);
-    plant=stop<=speed+k.drive*k.dt;
-    if(plant)heading=b.travel.angle;
+  if (cut) {
+    auto bdt = k.brake * k.dt / 2;
+    double stop = std::sqrt(std::max(0., bdt * bdt + 2 * k.brake * d -
+                                             speed * k.brake * k.dt)) -
+                  bdt;
+    auto disc = left * left - 2 * d / k.brake;
+    want = std::min(stop, disc > 0 ? 2 * d / (left + std::sqrt(disc)) : k.top);
+    plant = stop <= speed + k.drive * k.dt;
+    if (plant)
+      heading = b.travel.angle;
   }
-  command.direction=command.torso=heading;
-  auto accel=k.drive*(1-speed/k.top);
-  command.drive=want<speed?-fraction((speed-want)/(k.dt*k.brake))
-                :accel>0?fraction((want-speed)/(k.dt*accel)):0;
-  if(speed==0 && std::abs(rad(heading-b.travel.angle))>k.torso*k.dt)
-    command.drive=0;
-  auto passer=v.public_state.spot;
-  if(v.memory.tracks.contains(play.receiver))passer=v.memory.tracks.at(play.receiver).position;
-  else if(v.memory.ball)passer=v.memory.ball->position;
-  auto look=bearing(sub(passer,b.position));
-  auto lead=std::max(std::abs(rad(look-b.gaze.angle))/k.gaze,
-                   std::max(0.,std::abs(rad(look-b.torso.angle))-k.gaze_range)/k.torso)
-            + secs(l.c.clocks(v.self.ratings).sense);
-  if(look_epoch!=v.clocks.snapped){
-    route_gaze=false;
-    look_epoch=v.clocks.snapped;
+  command.direction = command.torso = heading;
+  auto accel = k.drive * (1 - speed / k.top);
+  command.drive = want < speed ? -fraction((speed - want) / (k.dt * k.brake))
+                  : accel > 0  ? fraction((want - speed) / (k.dt * accel))
+                               : 0;
+  if (speed == 0 && std::abs(rad(heading - b.travel.angle)) > k.torso * k.dt)
+    command.drive = 0;
+  auto passer = v.public_state.spot;
+  if (v.memory.tracks.contains(play.receiver))
+    passer = v.memory.tracks.at(play.receiver).position;
+  else if (v.memory.ball)
+    passer = v.memory.ball->position;
+  auto look = bearing(sub(passer, b.position));
+  auto lead = std::max(std::abs(rad(look - b.gaze.angle)) / k.gaze,
+                       std::max(0., std::abs(rad(look - b.torso.angle)) -
+                                        k.gaze_range) /
+                           k.torso) +
+              secs(l.c.clocks(v.self.ratings).sense);
+  if (look_epoch != v.clocks.snapped) {
+    route_gaze = false;
+    look_epoch = v.clocks.snapped;
   }
-  bool covered=false,level=false;
-  if(!cut && !after_plant){
-    double closest=std::numeric_limits<double>::infinity();
-    for(auto &[who,m]:v.memory.tracks)if(m.team!=v.team){
-      auto delta=horizontal(sub(m.position,b.position));
-      auto front=axis(line);
-      auto along=dot(delta,front);
-      auto offset=norm(sub(delta,scale(front,along)));
-      auto &profile=v.others.at(who);
-      auto room=profile.traits[size_t(prism::Speed)].mean*std::max(0.,secs(w.opens-now));
-      if(offset<=room+b.arm_span/2 && along<=room+norm(sub(w.place,b.position)) && norm(delta)<closest){
-        closest=norm(delta);
-        covered=true;
-        level=along<=0;
+  bool covered = false, level = false;
+  if (!cut && !after_plant) {
+    double closest = std::numeric_limits<double>::infinity();
+    for (auto &[who, m] : v.memory.tracks)
+      if (m.team != v.team) {
+        auto delta = horizontal(sub(m.position, b.position));
+        auto front = axis(line);
+        auto along = dot(delta, front);
+        auto offset = norm(sub(delta, scale(front, along)));
+        auto &profile = v.others.at(who);
+        auto room = profile.traits[size_t(prism::Speed)].mean *
+                    std::max(0., secs(w.opens - now));
+        if (offset <= room + b.arm_span / 2 &&
+            along <= room + norm(sub(w.place, b.position)) &&
+            norm(delta) < closest) {
+          closest = norm(delta);
+          covered = true;
+          level = along <= 0;
+        }
       }
-    }
   }
-  route_gaze|=plant || after_plant || level ||
-              (!covered && secs(w.opens-now)<=lead) || now>=w.opens;
-  command.gaze=route_gaze?look:heading;
+  route_gaze |= plant || after_plant || level ||
+                (!covered && secs(w.opens - now) <= lead) || now >= w.opens;
+  command.gaze = route_gaze ? look : heading;
 }
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
                   const FlightRead *read) {
@@ -1066,8 +1093,8 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
           bearing(sub(action.target, body.position));
     }
   }
-  if(action.route_seconds>0)
-    run_route(v,l,Limits(v.self.ratings,l.p),action.play);
+  if (action.route_seconds > 0)
+    run_route(v, l, Limits(v.self.ratings, l.p), action.play);
   // A catch or swat has the same forearm as a block. Foot steering
   // cannot retract it. Anticipate a standing head inside the sweep
   // through one arm slew, using only a delivered build and track.

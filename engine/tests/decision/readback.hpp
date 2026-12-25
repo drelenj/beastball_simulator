@@ -30,7 +30,9 @@ struct Trace {
     if (o.family != Family::Pass)
       return;
     issued = time;
-    prism::AthleteView v{input.team,input.self,a.last_tracks(input),input.others,input.own,input.board,input.public_state,input.clocks};
+    prism::AthleteView v{input.team,         input.self,  a.last_tracks(input),
+                         input.others,       input.own,   input.board,
+                         input.public_state, input.clocks};
     target = v.memory.tracks.at(o.partner);
     auto j = v.own.play.jobs.find(o.partner);
     job = j != v.own.play.jobs.end() &&

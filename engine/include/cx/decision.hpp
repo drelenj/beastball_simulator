@@ -386,10 +386,20 @@ struct League {
   };
   // Public open-play observations, indexed by receipt before release.
   std::optional<std::array<Presentation,2>> presentation;
-  enum Feature { Intercept, Schedule, Notice, Spread, Offset, Bend, MotionGap, Mark, FeatureCount };
-  using ResponseFit=std::array<double,FeatureCount>;
+  enum Feature {
+    Intercept,
+    Schedule,
+    Notice,
+    Spread,
+    Offset,
+    Bend,
+    MotionGap,
+    Mark,
+    FeatureCount
+  };
+  using ResponseFit = std::array<double, FeatureCount>;
   std::optional<std::array<Presentation, 2>> windows;
-  std::optional<std::array<ResponseFit,2>> presentation_model;
+  std::optional<std::array<ResponseFit, 2>> presentation_model;
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;
@@ -523,7 +533,9 @@ class Policy {
             Tick);
 
 public:
-  const prism::Tracks &last_tracks(const prism::AthleteView &v) const {return planned_view ? scene : v.memory;}
+  const prism::Tracks &last_tracks(const prism::AthleteView &v) const {
+    return planned_view ? scene : v.memory;
+  }
   Predictor predictor;
   Weights tendencies{};
   Clock clock;
@@ -584,7 +596,8 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
 struct Motor {
   Tick route_due{}, look_epoch{-1};
   bool route_gaze{};
-  void run_route(const prism::AthleteView &, const League &, const Limits &, const Id &);
+  void run_route(const prism::AthleteView &, const League &, const Limits &,
+                 const Id &);
   const char *movement_mode = "idle";
   double brake_capacity{}, wrap_radius{};
   int attack{1};

@@ -12,7 +12,7 @@ if (($#==0));then
     exit 0
   fi
   for s in "$n" "$((n+10000))";do
-    if [[ $BANK == base ]];then echo "real a $s"; fi
+    echo "real a $s"
     echo "real c $s"
     echo "live x $s"
   done

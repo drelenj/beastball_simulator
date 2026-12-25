@@ -743,11 +743,11 @@ void Search::support(std::optional<double> leaving) {
     if (k != j->second.route.end()) {
       run(k->second, 1, true, -2);
       if (!leaving && !j->second.windows.empty() &&
-          v.clocks.now <= j->second.windows.back().closes + timing_self.cadence)
-        {
-          menu.actions.back().route_seconds = secs(k->first - v.clocks.now);
-          menu.actions.back().play=a.id;
-        }
+          v.clocks.now <=
+              j->second.windows.back().closes + timing_self.cadence) {
+        menu.actions.back().route_seconds = secs(k->first - v.clocks.now);
+        menu.actions.back().play = a.id;
+      }
     }
   }
   auto call = incoming(v, a.id);
@@ -1017,16 +1017,17 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
     double cone =
         deg * (league.p["cone_base"] +
                league.p["cone_vision"] * skill(v.self.ratings, Rating::Vision));
-    auto sight_delay=[&](Vec delta){
-      auto off=std::abs(rad(bearing(delta)-v.self.body.gaze.angle));
-      auto &k=work->resolve(v.self.ratings,league.p);
-      auto hips=std::abs(rad(bearing(delta)-v.self.body.torso.angle));
-      auto scan=std::max(std::max(0.,off-cone)/k.gaze,std::max(0.,hips-k.gaze_range)/k.torso);
+    auto sight_delay = [&](Vec delta) {
+      auto off = std::abs(rad(bearing(delta) - v.self.body.gaze.angle));
+      auto &k = work->resolve(v.self.ratings, league.p);
+      auto hips = std::abs(rad(bearing(delta) - v.self.body.torso.angle));
+      auto scan = std::max(std::max(0., off - cone) / k.gaze,
+                           std::max(0., hips - k.gaze_range) / k.torso);
       return scan + secs(league.c.clocks(v.self.ratings).sense);
     };
     bool viewed =
         std::abs(rad(bearing(head) - v.self.body.gaze.angle)) <= cone &&
-        secs(now-inspected)>=sight_delay(head);
+        secs(now - inspected) >= sight_delay(head);
     if (!viewed)
       r.clear *= 1. / 2;
     // A check-down is still available now. Value keeping the ball to
@@ -1056,9 +1057,9 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
       } else if (std::any_of(
                      play.reads.begin() + read_index + 1, play.reads.end(),
                      [&](const auto &x) { return x.receiver == o.partner; }))
-        if(o.perceived>later){
-          later=o.perceived;
-          next_look=horizontal(sub(o.target,v.self.body.position));
+        if (o.perceived > later) {
+          later = o.perceived;
+          next_look = horizontal(sub(o.target, v.self.body.position));
         }
     }
     r.now = current == floor ? 0 : current;
@@ -1085,17 +1086,19 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
         } else
           after = std::max(standing, current);
       }
-      double look=std::max(secs(dt),sight_delay(advance?next_look:head));
+      double look = std::max(secs(dt), sight_delay(advance ? next_look : head));
       // A longer look exposes the passer to the rush for that long.
-      safe=std::pow(fraction(safe),look/secs(dt));
-      for(auto &p:work->people)if(!p.own && p.active){
-        auto gap=horizontal(sub(v.self.body.position,p.run.pos));
-        double spare=norm(gap)-p.reach-travel(p.run,gap,look);
-        safe=std::min(safe,probability(spare,p.projected.sd));
-      }
+      safe = std::pow(fraction(safe), look / secs(dt));
+      for (auto &p : work->people)
+        if (!p.own && p.active) {
+          auto gap = horizontal(sub(v.self.body.position, p.run.pos));
+          double spare = norm(gap) - p.reach - travel(p.run, gap, look);
+          safe = std::min(safe, probability(spare, p.projected.sd));
+        }
       auto cost = league.baseline * look / league.c.drive_s;
       r.wait = standing + safe * (after - standing) - cost;
-      if (secs(v.clocks.drive) > look && r.wait > m.actions[m.selected].perceived) {
+      if (secs(v.clocks.drive) > look &&
+          r.wait > m.actions[m.selected].perceived) {
         m.selected = *wait;
         st.perceived = r.wait;
       }
@@ -1582,7 +1585,7 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     // The route servo schedules the glance from the plant, mark and
     // time left. Do not lock attention to the passer from the snap.
     m.gaze.clear();
-    m.gaze_angle=m.choice.heading;
+    m.gaze_angle = m.choice.heading;
   }
 }
 Menu Policy::decide(const AthleteView &v, const Facts &f) {
@@ -1595,84 +1598,105 @@ bool expected_people(const AthleteView &v, const Facts &f, const League &l,
                      prism::Tracks &out) {
   const auto &plan = v.own.play;
   if (plan.jobs.empty() || v.clocks.snapped < 0 || v.team != v.clocks.offence ||
-      !std::any_of(plan.jobs.begin(),plan.jobs.end(),[](auto &j){return !j.second.windows.empty();}))
+      !std::any_of(
+          plan.jobs.begin(), plan.jobs.end(),
+          [](auto &j) { return !j.second.windows.empty(); }))
     return false;
   auto now = v.clocks.now;
-  bool changed=false;
-  auto add_prior=[&](const Id &id,const prism::Assignment *job){
-    auto who=v.others.find(id);
-    if(id==f.id || who==v.others.end() || who->second.team!=v.team)return;
-    if(job && job->route.upper_bound(now)==job->route.end())return;
-    const bool seen=v.memory.tracks.contains(id);
-    auto since=seen?v.memory.tracks.at(id).captured:v.clocks.snapped;
-    auto lag=now-since;
-    if(seen && lag<=l.c.clocks(v.self.ratings).sense*2)return;
-    if(!changed){
-      out=v.memory;
-      changed=true;
+  bool changed = false;
+  auto add_prior = [&](const Id &id, const prism::Assignment *job) {
+    auto who = v.others.find(id);
+    if (id == f.id || who == v.others.end() || who->second.team != v.team)
+      return;
+    if (job && job->route.upper_bound(now) == job->route.end())
+      return;
+    const bool seen = v.memory.tracks.contains(id);
+    auto since = seen ? v.memory.tracks.at(id).captured : v.clocks.snapped;
+    auto lag = now - since;
+    if (seen && lag <= l.c.clocks(v.self.ratings).sense * 2)
+      return;
+    if (!changed) {
+      out = v.memory;
+      changed = true;
     }
-    auto &m=out.tracks[id];
-    auto &k=who->second;
-    double elapsed=secs(std::max<Tick>(0,lag));
-    double sd=k.traits[size_t(prism::Speed)].sd;
-    double anticipation=skill(v.self.ratings,Rating::Anticipation);
-    double drift=(l.c.predict_min+l.c.predict_loss*(1-anticipation))*l.c.drive;
-    if(!seen){
-      m.team=v.team;
-      m.captured=-1;
-      m.position=v.public_state.spot;
+    auto &m = out.tracks[id];
+    auto &k = who->second;
+    double elapsed = secs(std::max<Tick>(0, lag));
+    double sd = k.traits[size_t(prism::Speed)].sd;
+    double anticipation = skill(v.self.ratings, Rating::Anticipation);
+    double drift =
+        (l.c.predict_min + l.c.predict_loss * (1 - anticipation)) * l.c.drive;
+    if (!seen) {
+      m.team = v.team;
+      m.captured = -1;
+      m.position = v.public_state.spot;
       m.velocity_variance.fill(square(sd));
     }
-    double extra=square(sd*elapsed);
-    if(job){
-      auto &path=job->route;
-      auto next=path.upper_bound(now);
+    double extra = square(sd * elapsed);
+    if (job) {
+      auto &path = job->route;
+      auto next = path.upper_bound(now);
       Vec velocity{};
-      if(next!=path.begin()){
-        auto prev=std::prev(next);
-        velocity=scale(sub(next->second,prev->second),1/secs(next->first-prev->first));
-      }else if(std::next(next)!=path.end()){
-        auto after=std::next(next);
-        velocity=scale(sub(after->second,next->second),1/secs(after->first-next->first));
+      if (next != path.begin()) {
+        auto prev = std::prev(next);
+        velocity = scale(sub(next->second, prev->second),
+                         1 / secs(next->first - prev->first));
+      } else if (std::next(next) != path.end()) {
+        auto after = std::next(next);
+        velocity = scale(sub(after->second, next->second),
+                         1 / secs(after->first - next->first));
       }
-      auto place=sub(next->second,scale(velocity,secs(next->first-now)));
-      if(!seen){
-        m.position=place;
-        m.velocity=velocity;
-      }else{
+      auto place = sub(next->second, scale(velocity, secs(next->first - now)));
+      if (!seen) {
+        m.position = place;
+        m.velocity = velocity;
+      } else {
         // Move the last observation toward the schedule only by as much
         // as the estimated acceleration permits. Keep the residual as risk.
-        auto delta=horizontal(sub(place,m.position));
-        double room=k.traits[size_t(prism::Start)].mean*elapsed*elapsed/2;
-        double fit=std::min(norm(delta),room);
-        m.position=add(m.position,scale(axis(delta),fit));
-        extra+=square(norm(delta)-fit);
-        auto dv=sub(velocity,m.velocity);
-        m.velocity=add(m.velocity,scale(axis(dv),std::min(norm(dv),elapsed*k.traits[size_t(prism::Start)].mean)));
+        auto delta = horizontal(sub(place, m.position));
+        double room =
+            k.traits[size_t(prism::Start)].mean * elapsed * elapsed / 2;
+        double fit = std::min(norm(delta), room);
+        m.position = add(m.position, scale(axis(delta), fit));
+        extra += square(norm(delta) - fit);
+        auto dv = sub(velocity, m.velocity);
+        m.velocity =
+            add(m.velocity,
+                scale(axis(dv),
+                      std::min(norm(dv),
+                               elapsed * k.traits[size_t(prism::Start)].mean)));
       }
       // Each unobserved change in direction introduces another timing
       // error (velocity change times one uncertain response interval).
-      for(auto it=path.upper_bound(since);it!=next;++it){
-        if(it==path.begin())continue;
-        auto a=std::prev(it),b=std::next(it);
-        auto incoming=scale(sub(it->second,a->second),1/secs(it->first-a->first));
-        auto outgoing=scale(sub(b->second,it->second),1/secs(b->first-it->first));
-        if(dot(axis(incoming),axis(outgoing))<1-std::sqrt(std::numeric_limits<double>::epsilon()))
-          extra+=dot(sub(outgoing,incoming),sub(outgoing,incoming))*square(l.c.frame_age);
+      for (auto it = path.upper_bound(since); it != next; ++it) {
+        if (it == path.begin())
+          continue;
+        auto a = std::prev(it), b = std::next(it);
+        auto incoming =
+            scale(sub(it->second, a->second), 1 / secs(it->first - a->first));
+        auto outgoing =
+            scale(sub(b->second, it->second), 1 / secs(b->first - it->first));
+        if (dot(axis(incoming), axis(outgoing)) <
+            1 - std::sqrt(std::numeric_limits<double>::epsilon()))
+          extra += dot(sub(outgoing, incoming), sub(outgoing, incoming)) *
+                   square(l.c.frame_age);
       }
-    }else{
+    } else {
       // A passer outside sight can leave the pocket. The snap spot or
       // last delivered ball location anchors his initial expectation.
-      if(!seen && v.memory.ball && v.memory.ball->captured<=v.clocks.snapped)
-        m.position=horizontal(v.memory.ball->position);
-      extra+=square(drift*elapsed*elapsed/2);
+      if (!seen && v.memory.ball && v.memory.ball->captured <= v.clocks.snapped)
+        m.position = horizontal(v.memory.ball->position);
+      extra += square(drift * elapsed * elapsed / 2);
     }
-    m.updated=now;
-    for(int j:{0,1})m.variance[j]+=extra;
+    m.updated = now;
+    for (int j : {0, 1})
+      m.variance[j] += extra;
   };
-  for(auto &[id,job]:plan.jobs)
-    if(!job.windows.empty())add_prior(id,&job);
-  if(!plan.receiver.empty())add_prior(plan.receiver,nullptr);
+  for (auto &[id, job] : plan.jobs)
+    if (!job.windows.empty())
+      add_prior(id, &job);
+  if (!plan.receiver.empty())
+    add_prior(plan.receiver, nullptr);
   return changed;
 }
 const Menu &Policy::build(const AthleteView &raw, const Facts &f) {
@@ -1681,9 +1705,10 @@ const Menu &Policy::build(const AthleteView &raw, const Facts &f) {
     throw std::invalid_argument("decision identity");
   ReferenceScope mode(league.exact);
   predictor.observe(raw, league);
-  planned_view=expected_people(raw,f,league,scene);
-  const auto &beliefs=last_tracks(raw);
-  AthleteView v{raw.team,raw.self,beliefs,raw.others,raw.own,raw.board,raw.public_state,raw.clocks};
+  planned_view = expected_people(raw, f, league, scene);
+  const auto &beliefs = last_tracks(raw);
+  AthleteView v{raw.team, raw.self,  beliefs,          raw.others,
+                raw.own,  raw.board, raw.public_state, raw.clocks};
   work->stats = &reuse;
   work->best = plan ? &*plan : nullptr;
   work->next = 0;

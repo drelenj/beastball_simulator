@@ -857,45 +857,55 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         }
         // Can the runner keep to this appointment? A turn still to
         // plant for and a route-speed mismatch are distinct from lateness.
-        if(assigned){
-          auto &path=job->second.route;
-          auto it=path.upper_bound(v.clocks.now);
-          auto need=scale(horizontal(sub(it->second,t->run.pos)),1/secs(it->first-v.clocks.now));
-          auto error=norm(sub(need,horizontal(t->run.velocity)));
-          if(t->run.top>0)o.motion_gap=error/(error+t->run.top);
-          for(; it!=path.end() && std::next(it)!=path.end(); ++it){
-            if(it==path.begin())continue;
-            auto a=axis(sub(it->second,std::prev(it)->second));
-            auto b=axis(sub(std::next(it)->second,it->second));
-            o.bend=std::max(o.bend,norm(sub(a,b))/2);
+        if (assigned) {
+          auto &path = job->second.route;
+          auto it = path.upper_bound(v.clocks.now);
+          auto need = scale(horizontal(sub(it->second, t->run.pos)),
+                            1 / secs(it->first - v.clocks.now));
+          auto error = norm(sub(need, horizontal(t->run.velocity)));
+          if (t->run.top > 0)
+            o.motion_gap = error / (error + t->run.top);
+          for (; it != path.end() && std::next(it) != path.end(); ++it) {
+            if (it == path.begin())
+              continue;
+            auto a = axis(sub(it->second, std::prev(it)->second));
+            auto b = axis(sub(std::next(it)->second, it->second));
+            o.bend = std::max(o.bend, norm(sub(a, b)) / 2);
           }
         }
         // Closest approach of a delivered mark to the receiver's run.
         // This is pressure on the runner, distinct from lane survival.
-        for(auto &man:people)if(!man.own && man.active){
-          auto gap=horizontal(sub(man.run.pos,t->run.pos));
-          auto dv=horizontal(sub(man.run.velocity,t->run.velocity));
-          auto along=dot(dv,dv);
-          auto closest=along>0?std::clamp(-dot(gap,dv)/along,0.,total):0.;
-          double room=man.reach+t->reach;
-          if(room>0)o.mark=std::max(o.mark,room/(room+norm(add(gap,scale(dv,closest)))));
-        }
+        for (auto &man : people)
+          if (!man.own && man.active) {
+            auto gap = horizontal(sub(man.run.pos, t->run.pos));
+            auto dv = horizontal(sub(man.run.velocity, t->run.velocity));
+            auto along = dot(dv, dv);
+            auto closest =
+                along > 0 ? std::clamp(-dot(gap, dv) / along, 0., total) : 0.;
+            double room = man.reach + t->reach;
+            if (room > 0)
+              o.mark = std::max(
+                  o.mark, room / (room + norm(add(gap, scale(dv, closest)))));
+          }
         o.opportunity = spatial * survival;
         if (l.presentation_model) {
           // One pooled response and first-hand model for shared and
           // unscheduled outlets. No card, team, distance or arc labels.
           auto &[try_fit, hand_fit] = *l.presentation_model;
           auto odds = [&](const League::ResponseFit &p) {
-            return exponential(-(p[League::Intercept]+p[League::Schedule]*o.scheduled+
-               p[League::Notice]*notified+p[League::Spread]*scatter/(scatter+width)+
-               p[League::Offset]*offset/(offset+width)+p[League::Bend]*o.bend+
-               p[League::MotionGap]*o.motion_gap+p[League::Mark]*o.mark));
+            return exponential(-(
+                p[League::Intercept] + p[League::Schedule] * o.scheduled +
+                p[League::Notice] * notified +
+                p[League::Spread] * scatter / (scatter + width) +
+                p[League::Offset] * offset / (offset + width) +
+                p[League::Bend] * o.bend + p[League::MotionGap] * o.motion_gap +
+                p[League::Mark] * o.mark));
           };
-          respond = 1/(1+odds(try_fit));
+          respond = 1 / (1 + odds(try_fit));
           // Odds of presenting a hand scale with nonzero physical
           // exposure. Zero reach remains zero. Lane survival, the two
           // mutually exclusive legs and grip are still priced once.
-          joint = respond/(spatial+odds(hand_fit));
+          joint = respond / (spatial + odds(hand_fit));
         }
         const double present = respond > 0 ? joint/respond : 0.;
         spatial *= present;
