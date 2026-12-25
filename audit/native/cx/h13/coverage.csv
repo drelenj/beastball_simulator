@@ -1,0 +1,9 @@
+build,event,n,deep_back_or_stationary,rush_on_passer,mark0,mark1
+eval/real-a,throw,968,614,44,682,850
+eval/real-a,catch,535,427,54,311,366
+eval/real-c,throw,944,504,41,628,805
+eval/real-c,catch,409,341,48,203,271
+eval/called-a,throw,973,969,956,968,957
+eval/called-a,catch,619,484,120,557,530
+eval/called-c,throw,951,949,941,943,946
+eval/called-c,catch,470,376,96,424,374

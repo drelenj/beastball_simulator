@@ -1,0 +1,15 @@
+drill,n,metric,H12,old_mark,H13,delta_pp
+jog-c,480,target_starts,452,453,451,-0.208333
+jog-c,480,caught_starts,452,453,451,-0.208333
+live-x,960,target_starts,394,403,419,2.604167
+live-x,960,caught_starts,435,450,467,3.333333
+single-x,288,target_starts,264,,264,0.0
+single-x,288,caught_starts,264,,264,0.0
+cal-x,960,target_starts,927,,927,0.0
+cal-x,960,caught_starts,927,,927,0.0
+duo-x,288,target_starts,237,233,229,-2.777778
+duo-x,288,caught_starts,238,233,229,-3.125
+TL1-x,336,tackle,161,,156,-1.488095
+TL2S-x,336,tackle,237,,247,2.97619
+T2-x,360,tackle,329,,320,-2.5
+solo-x,400,goal,400,,400,0.0
