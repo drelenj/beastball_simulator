@@ -86,7 +86,7 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
                    const Limits &limits, Command cmd) {
   auto &b = u.a.body;
   movement_mode = "forward";
-  if (!matching && !b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
+  if (!action.route_seconds && !matching && !b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
       action.hand == contact::Act::Passive && !pending) {
     // Compare metres available over the run still ahead. Judged over one
     // decision interval, turning round never pays for itself and a man
@@ -148,6 +148,17 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
         consider(cmd.direction + side * std::numbers::pi / 2, Mode::Shuffle,
                  limits.shuffle, "shuffle");
     }
+  }
+  if (stepping && planted < 0 && !u.d.grounded && !u.d.leg_pin &&
+      !u.d.held && !u.d.spent && !u.d.falling && !u.air() &&
+      !cmd.jump && !b.diving && !b.prone && b.jump == Jump::Grounded &&
+      u.d.move == contact::Move::None) {
+    if (now < selling_until && (action.family==Family::Run || action.family==Family::Carry))
+      cmd.torso = cmd.direction + sell_yaw;
+    cmd=footwork::steer(feet,b,limits,cmd);
+  } else {
+    feet.remaining=0;
+    selling_until=-1;
   }
   if (planted < 0 || u.d.grounded || u.d.leg_pin || u.d.falling || 
       u.air()) {

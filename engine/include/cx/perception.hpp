@@ -16,6 +16,7 @@ struct Knowledge {
   Capacities<Normal> traits{};
   Vec build{};
   size_t samples{};
+  double distrust{};
   bool operator==(const Knowledge &) const = default;
 };
 struct Observed {
@@ -57,6 +58,8 @@ struct Motion {
   Tick captured{}, updated{};
   Id team;
   unsigned parts{};
+  std::optional<double> shoulder;
+  double shoulder_sd{};
   bool low_profile{}; // optical posture cue, never attached to radar
   bool operator==(const Motion &) const = default;
 };

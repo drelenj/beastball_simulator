@@ -28,7 +28,7 @@ struct Limits {
   double dt, top, drive, brake, side, torso, gaze, back, shuffle, balance,
       gravity, leap;
   Tick rise;
-  double dive_share, set_run;
+  double dive_share, set_run, ground_accel;
   Limits(const Ratings &, const Rules &);
 };
 void move(Body &, const Limits &, Command);

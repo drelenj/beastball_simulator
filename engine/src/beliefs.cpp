@@ -237,7 +237,24 @@ void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
     while (pos < tracks.size() && tracks.data[pos].first < id)
       ++pos;
     if (pos < tracks.size() && tracks.data[pos].first == id)
-      tracks.data[pos].second = r.track;
+    {
+      auto &prev=tracks.data[pos].second;
+      if (a.team!=r.track.team && prev.shoulder && prev.captured+timing(a.ratings,p).sense==f.at) {
+        // Only learn a contradiction when the new velocity actually
+        // broke away from the shoulder cue, above observation noise.
+        auto &u=prev.velocity;
+        auto &v=r.track.velocity;
+        double across=u[0]*v[1]-u[1]*v[0];
+        double ux=std::hypot(u[0],u[1]), vx=std::hypot(v[0],v[1]);
+        double noise=prev.velocity_variance[0]*sq(vx)+r.track.velocity_variance[0]*sq(ux);
+        if (sq(across)>noise && vx*ux>0) {
+          double cue=u[0]*sine(*prev.shoulder)-u[1]*sine(*prev.shoulder+std::numbers::pi/2);
+          if (cue*across<0 && sq(cue)>prev.velocity_variance[0]+sq(ux*prev.shoulder_sd))
+            profiles.known.at(id).distrust+=skill(a.ratings,Rating::Instinct)*sq(cue/ux);
+        }
+      }
+      prev=r.track;
+    }
     else
       tracks.data.emplace(tracks.begin() + pos, id, r.track);
     ++pos;

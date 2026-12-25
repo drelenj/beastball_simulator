@@ -83,7 +83,7 @@ Limits::Limits(const Ratings &r, const Rules &p)
       balance(skill(r, Rating::Balance)), gravity(p["gravity"]),
       leap(rated(p, Rating::Jump, skill(r, Rating::Jump))),
       rise(std::llround(p["rise_s"] * second)), dive_share(p["dive_share"]),
-      set_run(p["set_run"]) {}
+      set_run(p["set_run"]), ground_accel(p["gravity"]*p["mu_run"]) {}
 static double wrap(double x) {
   return x - 2 * pi * std::floor((x + pi) / (2 * pi));
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include "footwork.hpp"
 #include "contact.hpp"
 #include "flight_table.hpp"
 #include "perception.hpp"
@@ -606,6 +607,12 @@ struct CutPath {
 };
 CutPath solve_cut(Vec, Vec, Vec, double, const Limits &);
 struct Motor {
+  footwork::Steps feet{};
+  bool stepping{true}, read_chest{true}, allow_sell{true};
+  Tick selling_until{-1}, offer_after{-1};
+  double sell_yaw{}, sell_net{};
+  unsigned sales{};
+  void offer(const prism::AthleteView &, const Limits &);
   Tick cut_epoch{-1};
   CutPath bend{};
   bool turning{}, through{};

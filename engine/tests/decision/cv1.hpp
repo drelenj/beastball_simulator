@@ -4,6 +4,8 @@
 namespace labs6 {
 inline void coverage_lab(const Match &source, const League &l,
                          const Path &out) {
+  bool rl=std::getenv("CX_RL1");
+  CSV rlrows(out/"release.csv","seed,route,mirror,cushion,rating,foot,allow,sep,contact,sales,bid,miss,value");
   CSV rows(out / "cv1.csv", "seed,route,mirror,cushion,rating,opening,sep,goal_"
                             "side,along,reach,corner,min_mps,peak_in,exit_mps,"
                             "window_gap,turn_in,entry_cap,clock_margin");
@@ -11,9 +13,13 @@ inline void coverage_lab(const Match &source, const League &l,
     for (int mirror : {-1, 1})
       for (double cushion : {0., 1., 3., 6.})
         for (int rating : {5, 7, 9}) {
+          if (rl && (route>=2 || !cushion)) continue;
+          if (rl && cushion!=1) cushion=cushion==3 ? 2.2 : 3.1;
           if ((route >= 6 && cushion) || (!cushion && rating != 7))
             continue;
-          for (int rep = 0; rep < (cushion ? 24 : 1); rep++) {
+          if(!cushion || !std::getenv("QUICK14")) for (int foot:{-1,1}) for(int allow:{0,1})
+          for (int rep = 0; rep < (cushion ? (rl?8:24) : 1); rep++) {
+            if(!rl && (foot==1 || allow==0)) continue;
             int seed = 53000000 + (std::getenv("CX_FRESH") ? std::atoi(std::getenv("CX_FRESH")) : 0) + route * 100000 + (mirror == 1 ? 50000 : 0) +
                        int(cushion) * 1000 + rating * 100 + rep;
             Match m = source;
@@ -59,7 +65,12 @@ inline void coverage_lab(const Match &source, const League &l,
             cover.action.partner = cover.attention = a.id;
             cover.command = {std::numbers::pi, std::numbers::pi,
                              std::numbers::pi, Mode::Forward, 0};
-            contact::Player attack{a}, defend{d};
+            run.feet.support=foot;
+            run.allow_sell=rl && allow;
+            cover.read_chest=!std::getenv("CX_BLIND");
+            contact::Arena arena(m,seed);
+            auto &attack=arena.players[0], &defend=arena.players[1];
+            bool contacted=false;
             contact::replan(attack);
             contact::replan(defend);
             auto clocks = l.c.clocks(d.ratings);
@@ -76,6 +87,7 @@ inline void coverage_lab(const Match &source, const League &l,
               check(vd.own.play.jobs.empty(), "CV1 defender got the route");
               run.action.target = j.route.upper_bound(t)->second;
               run.run_route(va, l, kr, a.id);
+              if (rl) run.offer(va,kr);
               if (t >= next && vd.memory.tracks.contains(a.id)) {
                 auto &z = vd.memory.tracks.at(a.id);
                 Vec x = add(z.position,
@@ -95,6 +107,10 @@ inline void coverage_lab(const Match &source, const League &l,
               attack.d.spent = defend.d.spent = 0;
               run.stride(attack, t, l, kr, run.command);
               cover.stride(defend, t, l, kd, cover.command);
+              if (rl) {
+                arena.step(t);
+                contacted |= !arena.contacts.empty();
+              }
               a.body = attack.a.body;
               body = defend.a.body;
               auto speed = norm(a.body.velocity);
@@ -105,6 +121,13 @@ inline void coverage_lab(const Match &source, const League &l,
               near = std::min(near, distance(a.body.position, vertex));
             }
             auto gap = sub(body.position, a.body.position);
+            if(rl) {
+              double miss=distance(a.body.position,w.place);
+              // Net open metres after the route correction still required.
+              double usable=norm(gap)-miss;
+              rlrows.row(seed,route,mirror,cushion,rating/10.,foot,allow,norm(gap),
+                         contacted,run.sales,run.sell_net,miss,usable);
+            }
             rows.row(seed, route, mirror, cushion, rating / 10., w.opens / ms,
                      norm(gap), gap[0] >= 0, gap[0],
                      d.body.standing_reach - l.c.shoulder * d.body.height, near,

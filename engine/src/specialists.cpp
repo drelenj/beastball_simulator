@@ -891,14 +891,15 @@ Command bend_step(const Body &b, const Limits &k, const CutPath &q,
   if (!u && std::abs(rad(angle - b.travel.angle)) > k.torso * k.dt)
     cmd.drive = 0;
   else if (!turning && q.bends) {
-    double h = k.brake * k.dt / 2;
-    double allowed =
-        std::sqrt(std::max(0., square(q.entry) +
-                                   2 * k.brake * (along - q.advance) +
-                                   square(h) - u * k.brake * k.dt)) -
-        h;
-    if (allowed < u)
-      cmd.drive = std::max(-1., (allowed - u) / (k.dt * k.brake));
+    // Commit a speed that still leaves enough track to brake at
+    // the next support. Interpolate within the current support.
+    footwork::Technique step;
+    double span=step.quick+(step.long_step-step.quick)*fraction(u/k.top);
+    double remain=std::max(0.,along-q.advance);
+    double allowed=footwork::approach(k.top,q.entry,remain,u,k.brake,span);
+    if (allowed<u) cmd.drive=std::max(-1.,(allowed-u)/u);
+    else if (k.top>u) cmd.drive=fraction((allowed-u)/(k.top-u));
+    if (u==0 && !allowed) turning=true;
   }
   return cmd;
 }
@@ -909,7 +910,7 @@ CutPath solve_cut(Vec start, Vec vertex, Vec finish, double facing,
   std::array key{start[0],  start[1],  vertex[0], vertex[1],
                  finish[0], finish[1], facing,    k.top,
                  k.drive,   k.brake,   k.side,    k.torso,
-                 k.balance, k.back,    k.shuffle, k.dt};
+                 k.balance, k.ground_accel, k.back,    k.shuffle, k.dt};
   static thread_local std::map<decltype(key), CutPath> cache;
   if (auto i = cache.find(key); i != cache.end())
     return i->second;
@@ -922,6 +923,7 @@ CutPath solve_cut(Vec start, Vec vertex, Vec finish, double facing,
   best.bends =
       norm(sub(in, out)) > std::sqrt(std::numeric_limits<double>::epsilon());
   auto try_arc = [&](double advance, double entry) {
+    footwork::Steps steps;
     CutPath q = best;
     q.advance = std::clamp(advance, 0., length);
     q.entry = std::clamp(entry, 0., k.top);
@@ -937,7 +939,14 @@ CutPath solve_cut(Vec start, Vec vertex, Vec finish, double facing,
     for (Tick t = ms; best.arrival ? t < best.arrival : secs(t) < budget;
          t += ms) {
       auto cmd = bend_step(b, k, q, turning);
-      cx::move(b, k, cmd);
+      auto previous=b.velocity, origin=b.position;
+      cx::move(b, k, footwork::steer(steps,b,k,cmd));
+      // Match contact::locomote's unopposed traction projection.
+      auto dv=sub(b.velocity,previous);
+      double limit=k.ground_accel*k.dt;
+      if (norm(dv)>limit) dv=scale(dv,limit/norm(dv));
+      b.velocity=add(previous,dv);
+      b.position=add(origin,scale(add(previous,b.velocity),k.dt/2));
       auto gap = distance(b.position, vertex);
       if (gap < nearest) {
         nearest = gap;
@@ -1019,7 +1028,8 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
         command.direction = command.torso = bearing(sub(w.place,b.position));
         double pace = distance(b.position,w.place)/std::max(k.dt,secs(w.opens-now));
         double speed=norm(horizontal(b.velocity));
-        command.drive=speed<pace ? 1 : speed>pace ? -fraction((speed-pace)/(k.dt*k.brake)) : 0;
+        command.drive = speed < pace ? fraction((pace-speed)/(k.top-speed))
+                        : speed > pace ? -(speed-pace)/speed : 0;
       } else if (through) {
         command.direction = command.torso = departure;
         command.drive = 1;
@@ -1086,6 +1096,64 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
                 (!covered && secs(w.opens - now) <= lead) || now >= w.opens;
   command.gaze = route_gaze ? look : heading;
 }
+// Compare clear metres on the intended exit. Use one support interval to
+// show the cue and one to unwind it. Only the opponent's observed body
+// and our estimates enter the comparison.
+void Motor::offer(const AthleteView &v,const Limits &k) {
+  auto now=v.clocks.now;
+  if (!allow_sell || now<offer_after || feet.remaining>0 || command.drive<=0 ||
+      (action.family!=Family::Carry && !(action.family==Family::Run &&
+         action.route_seconds>0 && !turning && !through))) return;
+  auto &b=v.self.body;
+  double speed=norm(horizontal(b.velocity));
+  double span=feet.style.quick+(feet.style.long_step-feet.style.quick)*fraction(speed/k.top);
+  auto tick=Tick(std::ceil(span*second));
+  offer_after=now+tick;
+  auto forward=direction(command.direction,0);
+  auto aim=action.route_seconds && bend.arrival ? bend.finish : action.target;
+  auto exit=axis(horizontal(sub(aim,b.position)));
+  double execution=skill(v.self.ratings,Rating::Agility);
+  double angle=std::min(k.torso*span, std::numbers::pi/2)*execution;
+  if (!angle || norm(exit)==0) return;
+  double best=0;
+  for (auto &[id,m]:v.memory.tracks) {
+    if (m.team==v.team || !m.parts || m.low_profile) continue;
+    auto gap=horizontal(sub(m.position,b.position));
+    if (dot(gap,forward)<=0) continue;
+    auto &other=v.others.at(id);
+    double side=other.traits[size_t(prism::Side)].mean;
+    double range=norm(gap);
+    double horizon=std::min(range/k.top,secs(action.route_seconds>0?bend.arrival:tick+tick));
+    if (horizon<span || side<=0) continue;
+    auto rel=sub(add(gap,scale(m.velocity,horizon)),scale(exit,speed*horizon));
+    double base=norm(rel);
+    // A cue cannot affect an opponent unable to contest this path.
+    double reach=b.arm_span/2+other.build[1]-other.build[0];
+    if (base>reach+side*horizon*horizon/2+(k.top-speed)*horizon) continue;
+    double trust=footwork::weight(skill(v.self.ratings,Rating::Anticipation),0,0);
+    for (int sign:{-1,1}) {
+      double yaw=sign*angle;
+      auto lure=sub(direction(command.direction+yaw,0),forward);
+      auto displacement=scale(lure,std::min(side*span*span/2,trust*speed*span));
+      auto after=norm(add(rel,displacement));
+      // Same hip cap as move(). Charge lost acceleration as well as
+      // extra time in the defender's reach.
+      double cap=k.top*(1-(1-k.shuffle)*angle/(std::numbers::pi/2));
+      auto accel=[&](double top){return std::max(-k.brake,k.drive*(1-speed/top));};
+      double cost=(accel(k.top)-accel(cap))*span*span;
+      auto risk=[&](double d){return std::max(0.,reach-d);};
+      double net=after-base-cost-std::max(0.,risk(after-cost)-risk(base));
+      if (net>best) {best=net;sell_yaw=yaw;}
+    }
+  }
+  if (best>0) {
+    sell_net+=best;
+    sales++;
+    selling_until=now+tick;
+    offer_after=now+tick+tick;
+  }
+}
+
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
                   const FlightRead *read) {
   // Servo a selected target. Positions here are delivered beliefs, never
@@ -1160,6 +1228,13 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
     if (id == action.partner && action.family == Family::Mark) {
       Limits k(v.self.ratings, l.p);
       auto man = racer(track, v.others.at(id));
+      if (read_chest && track.shoulder && norm(horizontal(man.velocity))) {
+        auto a=bearing(man.velocity);
+        auto w=footwork::weight(skill(v.self.ratings, Rating::Anticipation),
+                               v.others.at(id).distrust, square(track.shoulder_sd));
+        man.velocity=scale(direction(a+w*rad(*track.shoulder-a),0),
+                           norm(horizontal(man.velocity)));
+      }
       auto gap = horizontal(sub(man.pos, body.position));
       double horizon;
       auto place = cover_lane(man, body, k, limits, attack, &horizon);
@@ -1212,6 +1287,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   }
   if (action.route_seconds > 0)
     run_route(v, l, Limits(v.self.ratings, l.p), action.play);
+  if (action.route_seconds>0 || action.family==Family::Carry) offer(v, Limits(v.self.ratings,l.p));
   // A catch or swat has the same forearm as a block. Foot steering
   // cannot retract it. Anticipate a standing head inside the sweep
   // through one arm slew, using only a delivered build and track.

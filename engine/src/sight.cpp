@@ -282,7 +282,7 @@ Noise::Noise(const Rules &p, double blur)
       fix_angle(deg * p["fix_deg"]), fix_gain(p["k_fix"]),
       build{p["height_error"], p["reach_error"], p["mass_error"]} {}
 static Motion sample(const Camera &c, Vec point, Vec v, double factor,
-                     const Noise &p, Random &r, bool radar) {
+                     const Noise &p, Random &r, bool radar, const double *torso=nullptr) {
   auto d = sub(point, c.eye);
   double range = norm(d);
   double dr = range * p.range * factor;
@@ -307,6 +307,12 @@ static Motion sample(const Camera &c, Vec point, Vec v, double factor,
       add(scale(add(scale(forward, local[0]), scale(side, local[1])), tilt[0]),
           scale(up, tilt[2]));
   Motion m;
+  // Same visual bearing innovation. A radar return or hidden chest
+  // never gets the field, even for a previously sighted athlete.
+  if (torso) {
+    m.shoulder=*torso+azimuth;
+    m.shoulder_sd=deg*p.bearing*p.precision(c.angle(add(c.eye,axis)));
+  }
   m.position = add(c.eye, scale(axis, range + dr * errors[2]));
   for (size_t i = 0; i < 3; ++i)
     m.velocity[i] = v[i] + dv * errors[i + 3];
@@ -411,7 +417,9 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
     auto &obs = parts ? f.seen.data.emplace_back().second : scratch;
     if (parts)
       f.seen.data.back().first = id;
-    obs.track = read(pos, body.velocity, parts != 0, rays.targets[j].gain);
+    obs.track = sample(c,pos,body.velocity,rays.targets[j].gain,p,r,!parts,
+                       parts & Upper ? &body.torso.angle : nullptr);
+    obs.track.captured=obs.track.updated=now;
     obs.track.parts = parts;
     // Only an optically exposed trunk carries a visible posture cue.
     // Never transmit true tilt, joints, height or a hidden fall state.

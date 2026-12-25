@@ -1203,6 +1203,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         auto before = a.body.position;
         double preSpeed=norm(horizontal(a.body.velocity));
         bool turn=std::abs(cmd.direction-a.body.travel.angle)>1e-9;
+        if (std::getenv("CX_STEPS_A") && i>=split)
+          b.stepping=b.read_chest=false;
+        if (std::getenv("CX_STEPS_B") && i<split)
+          b.stepping=b.allow_sell=false;
+        if (std::getenv("CX_NO_SELL")) b.allow_sell=false;
         b.stride(p, time, l, b.k, cmd);
         if(i==split && cmd.drive==-1 && preSpeed>b.k.brake*b.k.dt && !p.air()){
           auto decel=(preSpeed-norm(horizontal(a.body.velocity)))/b.k.dt;

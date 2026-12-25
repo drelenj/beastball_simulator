@@ -13,6 +13,16 @@ if (($#==0));then
       6) echo pair TL2S;;
     esac
     echo jog PL3
+    if [[ $BANK == eval ]];then
+      echo nofake PL3
+      echo g PL3
+      case $TASK in
+        7) echo carrier TL1;;
+        8) echo defence TL1;;
+        9) echo carrier2 TL2S;;
+        10) echo defence2 TL2S;;
+      esac
+    fi
   fi
   exit
 fi
@@ -24,10 +34,20 @@ if [[ $2 == PL3 ]];then
  if [[ $1 != jog ]];then export CX_CARDS=real CX_COVER=1;fi
  case $1 in
  a) export CX_PLAN=a;;
+ nofake) export CX_NO_SELL=1;;
+ g) export CX_PLAN=g;;
  park) export CX_CARD0=1 CX_PARK=1;;
  chase) export CX_CARD0=1 CX_NO_WINDOW=1;;
  single) export CX_CARD0=1 CX_SINGLE=1;;
  esac
+fi
+case $1 in
+ carrier*) export CX_STEPS_A=1; dseed=5;;
+ defence*) export CX_STEPS_B=1; dseed=5;;
+esac
+if [[ $TASK -ge 7 && -n ${dseed:-} ]];then
+ [[ $2 == TL2S ]] && dseed=6
+ export CX_FRESH=$((85000000+dseed*100000))
 fi
 if [[ $1 == cal ]];then export CX_CALIBRATION=1;fi
 build/cx_decide engine/rules/section13.txt engine/rules/epv-v2.txt "$d" ladder "$2" >"$d/log"
