@@ -1013,7 +1013,14 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
         through = true;
         departure = b.travel.angle;
       }
-      if (through) {
+      if (!cut && !through) {
+        // Use the reserve as running time rather than dead time at
+        // the snap. Keep enough pace for the next leg of the schedule.
+        command.direction = command.torso = bearing(sub(w.place,b.position));
+        double pace = distance(b.position,w.place)/std::max(k.dt,secs(w.opens-now));
+        double speed=norm(horizontal(b.velocity));
+        command.drive=speed<pace ? 1 : speed>pace ? -fraction((speed-pace)/(k.dt*k.brake)) : 0;
+      } else if (through) {
         command.direction = command.torso = departure;
         command.drive = 1;
       } else {
@@ -1075,14 +1082,8 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
         }
       }
   }
-  // The window is an arrival time. A mark staying on top cannot
-  // postpone looking past the launch needed to make that window.
-  if (auto mate = v.others.find(play.receiver); mate != v.others.end()) {
-    double arm = mate->second.traits[size_t(prism::Ability::Arm)].mean;
-    if (arm > 0) lead += distance(passer, w.place) / arm;
-  }
-  route_gaze |= plant || after_plant || (covered && level) ||
-                secs(w.opens - now) <= lead;
+  route_gaze |= plant || after_plant || level ||
+                (!covered && secs(w.opens - now) <= lead) || now >= w.opens;
   command.gaze = route_gaze ? look : heading;
 }
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,

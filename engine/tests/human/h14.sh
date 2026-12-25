@@ -2,7 +2,7 @@ set -eu
 if (($#==0));then
   for t in a c;do echo "$t PL3";done
   if [[ $BANK == old ]];then for t in park chase single;do echo "$t PL3";done;fi
-  if [[ $BANK != pass ]];then
+  if [[ $BANK != pace ]];then
     case $TASK in
       0) echo pl1 PL1;;
       1) echo cal PL1;;
