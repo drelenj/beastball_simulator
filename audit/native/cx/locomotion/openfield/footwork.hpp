@@ -1,0 +1,63 @@
+#pragma once
+#include "cx/motion.hpp"
+#include <numbers>
+
+// SI units, radians, +x downfield and +y to the athlete's left at heading 0.
+namespace footwork {
+using namespace cx;
+constexpr double rad = std::numbers::pi / 180.;
+inline double yaw(double a) { return std::remainder(a,360*rad); }
+inline double speed(const Body& b) {return std::hypot(b.velocity[0],b.velocity[1]);}
+
+struct Aim {
+  double heading, pace, chest, eyes;
+  Mode mode = Mode::Forward;
+};
+inline Aim run(double degrees, double pace) {
+  double a = rad*degrees;
+  return {a,pace,a,a};
+}
+// Along-stem distance to the planned entry, with room for a pending step.
+// Accounts for uninterrupted longitudinal braking only.
+inline double approach(double cruise, double entry, double distance,
+                       double v, double brake, double delay) {
+  return std::min(cruise,std::sqrt(entry*entry+2*brake*std::max(0.,distance-v*delay)));
+}
+struct Technique {
+  double quick=.155, long_step=.230; // seconds between steering decisions
+  double inside=.58;                // fraction of turn authority on inside support
+  double straight_tolerance=8*rad;  // small corrections usable with either foot
+};
+struct Steps {
+  Technique style{};
+  int support=-1; // +1 left, -1 right. This is a support proxy, not foot IK.
+  double remaining=0, authority=1;
+  unsigned count=0;
+  Aim held{};
+  Command command(const Body& b,const Limits& k,Aim request) {
+    double v=speed(b);
+    if(remaining<=1.e-9) {
+      if(count++) support=-support;
+      held=request;
+      double error=yaw(held.heading-b.travel.angle);
+      // Break exact 180-degree ties towards the outside of the support foot.
+      if(std::abs(std::abs(error)-180*rad)<1e-10){
+        error=-support*180*rad;
+        held.heading=b.travel.angle+error;
+      }
+      authority=error*support>style.straight_tolerance ? style.inside : 1.;
+      double stride=style.quick+(style.long_step-style.quick)*std::clamp(v/k.top,0.,1.);
+      remaining+=stride;
+    }
+    remaining-=k.dt;
+    double delta=yaw(held.heading-b.travel.angle);
+    // Constrain requested steering, leave the combined force allocation to cx.
+    double budget=authority*k.dt*(v>0?k.side/v:k.torso);
+    double direction=b.travel.angle+std::clamp(delta,-budget,budget);
+    double dv=held.pace-v;
+    double drive=std::clamp(dv/(k.dt*(dv<0?k.brake:k.drive)),-1.,1.);
+    // Cue changes are independent of the latched leg plan. CX limits both rates.
+    return {direction,request.chest,request.eyes,held.mode,drive};
+  }
+};
+}

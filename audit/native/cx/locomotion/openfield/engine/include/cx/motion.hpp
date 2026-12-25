@@ -1,0 +1,75 @@
+#pragma once
+#include "random.hpp"
+#include <set>
+namespace cx {
+constexpr Tick ms = 1000, second = 1000000;
+inline constexpr int sine_terms = 22;
+double sine(double radians);
+double skill(const Ratings &, Rating);
+double rated(const Rules&, Rating, double rating=1);
+void build_body(Body &, const Rules &);
+struct Timing {
+  Tick sense, cadence, reaction, latest_lead;
+  bool may_revise(Tick now, Tick event) const {
+    return event >= now && event - now >= latest_lead;
+  }
+};
+Timing timing(const Ratings &, const Rules &);
+enum class Mode { Forward, Back, Shuffle };
+struct Command {
+  double direction{}, torso{}, gaze{};
+  Mode mode{};
+  double drive{1}; // signed fraction, negative brakes
+  bool jump{};
+  bool holding_set{};
+};
+struct Limits {
+  double gaze_range;
+  double dt, top, drive, brake, side, torso, gaze, back, shuffle, balance,
+      gravity, leap;
+  Tick rise;
+  double dive_share, set_run;
+  Limits(const Ratings &, const Rules &);
+};
+void move(Body &, const Limits &, Command);
+struct Self {
+  const Body &body;
+  const Ratings &ratings;
+};
+using Policy = Command (*)(Self, const Evidence &, const PublicState &,
+                           Random &);
+struct Witness {
+  Id id, actor;
+  Tick instant;
+  std::string type, section;
+  Values keys, state;
+};
+struct Event {
+  Tick instant;
+  Id actor;
+  std::string kind;
+};
+struct Clock {
+  Tick capture{}, decision{};
+  std::map<Tick, Evidence> observations;
+  std::map<Tick, Command> requests;
+  Command active{0, 0, 0, Mode::Forward, 0};
+};
+class Cycle {
+  std::map<Id, Clock> clocks;
+  std::map<std::pair<Id, Id>, Random> bank;
+  std::set<Id> identities;
+  Tick now{};
+  int64_t seed;
+
+public:
+  explicit Cycle(int64_t n) : seed(n) {}
+  std::vector<Event> events;
+  std::vector<Witness> witnesses;
+  void claim(const Id &);
+  Random &stream(const Id &, const Id &);
+  using Sense = Evidence (*)(const Match &, const Id &, Tick, Random &);
+  void step(Match &, Sense, Policy);
+  Tick instant() const { return now; }
+};
+} // namespace cx

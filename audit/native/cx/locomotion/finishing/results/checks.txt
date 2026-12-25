@@ -1,0 +1,38 @@
+PASS wing exact replay
+PASS wing shot released airborne
+PASS wing keeper stays within 5 cm of starting depth
+PASS wing controlled pass before shot load and action complete
+PASS lob, airborne catch, release and 2 point finish
+PASS wing seeded repeat
+PASS wing aiming at current position misses moving hands
+PASS seam exact replay
+PASS seam shot released airborne
+PASS seam keeper stays within 5 cm of starting depth
+PASS seam controlled pass before shot load and action complete
+PASS moving reception, then takeoff and close finish
+PASS seam seeded repeat
+PASS seam aiming at current position misses moving hands
+PASS wall exact replay
+PASS wall shot released airborne
+PASS wall keeper stays within 5 cm of starting depth
+PASS jump clears block for three
+PASS wall seeded repeat
+PASS same shot from ground intercepted by raised block
+PASS centre exact replay
+PASS centre shot released airborne
+PASS centre keeper stays within 5 cm of starting depth
+PASS keeper stops central attempt
+PASS centre seeded repeat
+PASS high outside target clears central keeper
+PASS all finite, points follow goals and keeper holds depth
+PASS every trial resolves
+PASS no pass-dependent shot before catch plus motor delay
+PASS whole ball under crown
+PASS curved goal excludes upper corner
+PASS ball clears ground
+PASS scoring band at 2.990000 m
+PASS scoring band at 3.000000 m
+PASS scoring band at 10.000000 m
+PASS scoring band at 20.000000 m
+PASS output streams valid
+37 passed, 0 failed

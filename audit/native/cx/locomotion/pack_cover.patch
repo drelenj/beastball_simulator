@@ -1,0 +1,52 @@
+diff --git a/engine/tests/decision/cv1.hpp b/engine/tests/decision/cv1.hpp
+index 4b467f0d9..9193429f0 100644
+--- a/engine/tests/decision/cv1.hpp
++++ b/engine/tests/decision/cv1.hpp
+@@ -64,6 +64,10 @@ inline void coverage_lab(const Match &source, const League &l,
+             contact::replan(defend);
+             auto clocks = l.c.clocks(d.ratings);
+             Tick next = clocks.reaction;
++            const int pk = std::getenv("CX_PACK") ? std::atoi(std::getenv("CX_PACK")) : 0;
++            coverage::Cover pc(clocks, mirror, false,
++                               footwork::Aim{0, 0, std::numbers::pi, std::numbers::pi, Mode::Back}, 0);
++            footwork::Steps feet; feet.support = mirror;
+             double low = 1e6, high = 0, near = 1e6;
+             for (Tick t = 0; t < w.opens; t += ms) {
+               core.step(m);
+@@ -90,10 +94,23 @@ inline void coverage_lab(const Match &source, const League &l,
+                 cover.command = {h, h, h};
+                 next = t + clocks.cadence;
+               }
+-              if (t >= clocks.reaction)
++              if (t >= clocks.reaction && !pk)
+                 cover.track(vd, l, t);
+               attack.d.spent = defend.d.spent = 0;
+               run.stride(attack, t, l, kr, run.command);
++              if (pk) {
++                coverage::Sample see{a.body.position[0], a.body.position[1],
++                                     a.body.velocity[0], a.body.velocity[1]};
++                auto aim = pc.step(int(t / ms), defend.a.body, kd, &see).aim;
++                Command c;
++                if (pk == 1) c = feet.command(defend.a.body, kd, aim);
++                else {
++                  double dv = aim.pace - norm(defend.a.body.velocity);
++                  c = {aim.heading, aim.chest, aim.eyes, aim.mode,
++                       std::clamp(dv / (kd.dt * (dv < 0 ? kd.brake : kd.drive)), -1., 1.)};
++                }
++                cx::move(defend.a.body, kd, c);
++              } else
+               cover.stride(defend, t, l, kd, cover.command);
+               a.body = attack.a.body;
+               body = defend.a.body;
+diff --git a/engine/tests/decision/plays.cpp b/engine/tests/decision/plays.cpp
+index 1101bb160..a00efe5a8 100644
+--- a/engine/tests/decision/plays.cpp
++++ b/engine/tests/decision/plays.cpp
+@@ -137,6 +137,7 @@ struct Stats {
+ #include "pair_trace.hpp"
+ #include "path_audit.hpp"
+ #include "pl3.hpp"
++#include "../../../audit/native/cx/locomotion/defense/coverage.hpp"
+ #include "cv1.hpp"
+ namespace labs6 {
+ struct Brain : Motor {

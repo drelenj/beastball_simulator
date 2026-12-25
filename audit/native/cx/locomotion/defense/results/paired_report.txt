@@ -1,0 +1,46 @@
+Reader -> Cover, mean of per-run values. Distances in metres. Band is 0.60–2.00 m.
+all below 0.60 m, Reader / Cover 41 11
+  all 216 smaller mean 161 smaller final 197
+    mean 3.0095 2.6003
+    end 5.3733 3.4663
+    band 0.3155 0.3397
+  both clear 169 smaller mean 129 smaller final 151
+    mean 3.1226 2.6906
+    end 5.635 3.8161
+    band 0.3217 0.3229
+release below 0.60 m, Reader / Cover 20 7
+  all 54 smaller mean 48 smaller final 53
+    mean 2.7255 2.0023
+    end 4.9525 1.295
+    band 0.3194 0.4882
+  both clear 28 smaller mean 28 smaller final 28
+    mean 2.8923 2.0486
+    end 5.1029 1.1363
+    band 0.2906 0.4661
+return below 0.60 m, Reader / Cover 0 0
+  all 54 smaller mean 54 smaller final 54
+    mean 4.2526 3.2161
+    end 9.6279 6.5468
+    band 0.368 0.396
+  both clear 54 smaller mean 54 smaller final 54
+    mean 4.2526 3.2161
+    end 9.6279 6.5468
+    band 0.368 0.396
+bend below 0.60 m, Reader / Cover 21 4
+  all 54 smaller mean 25 smaller final 54
+    mean 2.7872 2.7964
+    end 3.913 3.0518
+    band 0.2283 0.2295
+  both clear 33 smaller mean 13 smaller final 33
+    mean 2.8596 2.8735
+    end 3.8648 3.0031
+    band 0.2316 0.2091
+glance below 0.60 m, Reader / Cover 0 0
+  all 54 smaller mean 34 smaller final 36
+    mean 2.2726 2.3863
+    end 2.9999 2.9717
+    band 0.3464 0.245
+  both clear 54 smaller mean 34 smaller final 36
+    mean 2.2726 2.3863
+    end 2.9999 2.9717
+    band 0.3464 0.245

@@ -1,0 +1,92 @@
+PASS CX ball diameter and mass
+PASS Two-hand radius includes ball radius
+PASS Larger diameter affects both drag and hand window
+PASS draw keep replay
+PASS draw cut replay
+PASS draw lead replay
+PASS draw lead release time and direction
+PASS draw lead delayed pursuit
+PASS draw trail replay
+PASS draw trail release time and direction
+PASS draw trail delayed pursuit
+PASS draw read replay
+PASS draw read matches selected branch and reaches zone
+PASS draw pressure replay
+PASS draw pressure matches selected branch and reaches zone
+PASS Inside pursuit leaves forward lane
+PASS Reject excessive lead power
+PASS Windup cannot ignore early pressure
+PASS tracking draw keep 400 seeded replay and event invariants
+PASS tracking draw cut 400 seeded replay and event invariants
+PASS tracking draw lead 400 seeded replay and event invariants
+PASS tracking draw trail 400 seeded replay and event invariants
+PASS tracking draw read 400 seeded replay and event invariants
+PASS tracking draw pressure 400 seeded replay and event invariants
+PASS tracking draw lead 600 seeded replay and event invariants
+PASS tracking draw trail 600 seeded replay and event invariants
+PASS fixed draw lead 400 seeded replay and event invariants
+PASS fixed draw trail 400 seeded replay and event invariants
+PASS wide keep replay
+PASS wide cut replay
+PASS wide lead replay
+PASS wide lead release time and direction
+PASS wide lead delayed pursuit
+PASS wide trail replay
+PASS wide trail release time and direction
+PASS wide trail delayed pursuit
+PASS wide read replay
+PASS wide read matches selected branch and reaches zone
+PASS wide pressure replay
+PASS wide pressure matches selected branch and reaches zone
+PASS Wide defender can deny a pass
+PASS Runner momentum carries trailing pass downfield
+PASS tracking wide keep 400 seeded replay and event invariants
+PASS tracking wide cut 400 seeded replay and event invariants
+PASS tracking wide lead 400 seeded replay and event invariants
+PASS tracking wide trail 400 seeded replay and event invariants
+PASS tracking wide read 400 seeded replay and event invariants
+PASS tracking wide pressure 400 seeded replay and event invariants
+PASS tracking wide lead 600 seeded replay and event invariants
+PASS tracking wide trail 600 seeded replay and event invariants
+PASS fixed wide lead 400 seeded replay and event invariants
+PASS fixed wide trail 400 seeded replay and event invariants
+PASS split keep replay
+PASS split cut replay
+PASS split lead replay
+PASS split lead release time and direction
+PASS split lead delayed pursuit
+PASS split trail replay
+PASS split trail release time and direction
+PASS split trail delayed pursuit
+PASS split read replay
+PASS split read matches selected branch and reaches zone
+PASS split pressure replay
+PASS split pressure matches selected branch and reaches zone
+PASS Plant escapes where straight carry fails
+PASS tracking split keep 400 seeded replay and event invariants
+PASS tracking split cut 400 seeded replay and event invariants
+PASS tracking split lead 400 seeded replay and event invariants
+PASS tracking split trail 400 seeded replay and event invariants
+PASS tracking split read 400 seeded replay and event invariants
+PASS tracking split pressure 400 seeded replay and event invariants
+PASS tracking split lead 600 seeded replay and event invariants
+PASS tracking split trail 600 seeded replay and event invariants
+PASS fixed split lead 400 seeded replay and event invariants
+PASS fixed split trail 400 seeded replay and event invariants
+PASS mixed reads match chosen actions
+keep mixed entries 0/120
+cut mixed entries 88/120
+lead mixed entries 48/120
+trail mixed entries 42/120
+read mixed entries 80/120
+pressure mixed entries 99/120
+At least one branch enters in 112/120 mixed starts
+PASS holdout reads match chosen actions
+keep holdout entries 0/120
+cut holdout entries 79/120
+lead holdout entries 43/120
+trail holdout entries 41/120
+read holdout entries 73/120
+pressure holdout entries 91/120
+At least one branch enters in 100/120 holdout starts
+77 passed, 0 failed

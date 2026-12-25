@@ -1,0 +1,2 @@
+Pairs 216 | positive 158 | mean gap change at 1s 0.0820788 m
+Both paths clear 0.60 m 149 | mean change 0.0857397 m | gain > 5 cm 59 | loss > 5 cm 3 | within 5 cm 87

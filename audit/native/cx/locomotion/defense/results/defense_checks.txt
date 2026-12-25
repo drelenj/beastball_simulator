@@ -1,0 +1,28 @@
+PASS  release motion limits, observation delay and clearance screen
+PASS  release exact repeat
+PASS  release mirror with swapped supports
+PASS  release controller influences defender path
+PASS  backpedal, shuffle and turn requested
+PASS  return motion limits, observation delay and clearance screen
+PASS  return exact repeat
+PASS  return mirror with swapped supports
+PASS  return controller influences defender path
+PASS  brake and drive after runner reverses
+PASS  bend motion limits, observation delay and clearance screen
+PASS  bend exact repeat
+PASS  bend mirror with swapped supports
+PASS  bend controller influences defender path
+PASS  fast approach triggers opening and recovery
+PASS  glance motion limits, observation delay and clearance screen
+PASS  glance exact repeat
+PASS  glance mirror with swapped supports
+PASS  glance controller influences defender path
+PASS  stays on chosen shoulder through gaze fake
+PASS  changed sighting only affects commands at next cadence plus latency
+PASS  same leg motion with different gaze produces identical defense
+PASS  paired cases include both screened and retained paths
+PASS  all paired trials respect motion and observation bounds
+PASS  twenty vertical approach probes respect movement limits
+PASS  no retreat toward the approaching runner in vertical probes
+PASS  result streams writable
+27 passed, 0 failed
