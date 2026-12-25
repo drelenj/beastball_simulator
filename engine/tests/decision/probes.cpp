@@ -134,6 +134,24 @@ void human_menus(Match &m,const League &l){
     check(!expected_people(s.read(), s.f, l, scratch),
           "defender cannot infer an offensive job");
   }
+  for (double sign : {-1., 1.}) {
+    Scene s(m, l);
+    s.ref.snapped = 0;
+    s.a.body.velocity = {sign * 5, 0, 0};
+    s.track("B:front", {40 + sign * 5, 35, 0});
+    auto &job = s.book.play.jobs[s.f.id];
+    job.route[0] = {40 - sign * 5, 35, 0};
+    job.route[second + ms] = {40 - sign * .1, 35, 0};
+    job.route[3 * second] = {40 + sign * 10, 35, 0};
+    job.windows = {{job.route.rbegin()->second, 3 * second, 4 * second}};
+    Motor motor;
+    Limits k(s.a.ratings, l.p);
+    motor.run_route(s.read(), l, k, s.f.id);
+    check(!motor.route_gaze, "past a waypoint but still covered");
+    s.mem.tracks["B:front"].position = s.a.body.position;
+    motor.run_route(s.read(), l, k, s.f.id);
+    check(motor.route_gaze, "level with the mark");
+  }
   // A long support run and an uncommitted defender dropping away from
   // the ball must be able to open the hips and keep looking back.
   for (auto job : {Family::Run, Family::Mark})

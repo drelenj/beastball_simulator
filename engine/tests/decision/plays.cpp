@@ -693,12 +693,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         s.decisions++;
         s.allocated += allocations;
       }
-      auto shadow = core.view(hidden, a);
       // Permute the offence's private progression alone. The other team's
       // delivered history must give the same menu on every live tick.
       if (pl3 && a.team == "B") {
         auto &private_reads = core.minds.at("A:01").own.play.reads;
         std::reverse(private_reads.begin(), private_reads.end());
+      }
+      auto shadow = core.view(hidden, a);
+      if (pl3 && a.team == "B") {
         check(shadow.own.play.reads.empty() &&
                   std::none_of(
                       shadow.own.play.jobs.begin(), shadow.own.play.jobs.end(),

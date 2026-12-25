@@ -981,7 +981,9 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
     for (auto &[who, m] : v.memory.tracks)
       if (m.team != v.team) {
         auto delta = horizontal(sub(m.position, b.position));
-        auto front = axis(line);
+        // A runner can pass an intermediate waypoint before its clock.
+        // Test the mark along the run, never back toward that waypoint.
+        auto front = direction(heading, 0);
         auto along = dot(delta, front);
         auto offset = norm(sub(delta, scale(front, along)));
         auto &profile = v.others.at(who);
