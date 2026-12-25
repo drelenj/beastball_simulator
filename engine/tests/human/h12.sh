@@ -53,4 +53,4 @@ case $1 in
 esac
 ./build/cx_decide engine/rules/section13.txt engine/rules/epv-v2.txt "$dir" ladder "$rung" >"$dir/log"
 if [[ $1 != real || $2 == a || $BANK == fit ]];then rm -f "$dir/feet.csv";fi
-find "$dir" -type f ! -name plays.csv ! -name thrown.csv ! -name feet.csv ! -name route.csv ! -name value.csv ! -name timetable.csv ! -name windows.csv ! -name progress.csv ! -name shadows.csv ! -name log ! -name training.csv ! -name responses.csv ! -name live_catch.csv -delete
+find "$dir" -type f ! -name plays.csv ! -name thrown.csv ! -name feet.csv ! -name route.csv ! -name over_shoulder.csv ! -name value.csv ! -name timetable.csv ! -name windows.csv ! -name progress.csv ! -name shadows.csv ! -name log ! -name training.csv ! -name responses.csv ! -name live_catch.csv -delete

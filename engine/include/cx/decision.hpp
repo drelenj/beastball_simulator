@@ -579,7 +579,9 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
                      const Racer &, Vec, double, bool, Forms * = nullptr);
 
 struct Motor {
-  Tick route_due{};
+  Tick route_due{}, look_epoch{-1};
+  bool route_gaze{};
+  void run_route(const prism::AthleteView &, const League &, const Limits &, const Id &);
   const char *movement_mode = "idle";
   double brake_capacity{}, wrap_radius{};
   int attack{1};

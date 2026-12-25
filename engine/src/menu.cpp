@@ -744,7 +744,10 @@ void Search::support(std::optional<double> leaving) {
       run(k->second, 1, true, -2);
       if (!leaving && !j->second.windows.empty() &&
           v.clocks.now <= j->second.windows.back().closes + timing_self.cadence)
-        menu.actions.back().route_seconds = secs(k->first - v.clocks.now);
+        {
+          menu.actions.back().route_seconds = secs(k->first - v.clocks.now);
+          menu.actions.back().play=a.id;
+        }
     }
   }
   auto call = incoming(v, a.id);
@@ -1576,14 +1579,10 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
     m.gaze = read.receiver;
     m.gaze_angle = bearing(sub(point, b.position));
   } else if (m.choice.route_seconds > 0) {
-    auto it =
-        std::find_if(v.memory.tracks.begin(), v.memory.tracks.end(),
-                     [&](auto &p) { return p.first == v.own.play.receiver; });
-    m.gaze = v.own.play.receiver;
-    auto point = it != v.memory.tracks.end() ? it->second.position
-                 : v.memory.ball             ? v.memory.ball->position
-                                             : v.public_state.spot;
-    m.gaze_angle = bearing(sub(point, b.position));
+    // The route servo schedules the glance from the plant, mark and
+    // time left. Do not lock attention to the passer from the snap.
+    m.gaze.clear();
+    m.gaze_angle=m.choice.heading;
   }
 }
 Menu Policy::decide(const AthleteView &v, const Facts &f) {

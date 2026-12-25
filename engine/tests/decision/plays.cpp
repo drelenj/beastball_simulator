@@ -277,6 +277,19 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     z.opening=job.windows.front().opens;
     z.stem=job.route.upper_bound(0)->first;
     if(standing11() && !alignment12("lead")){
+      static CSV speed(s.folder/"over_shoulder.csv","seed,travel_gaze_deg,top,final,torso");
+      if(!i)for(int yaw:{0,150,165,180}){
+        auto test=a;
+        Limits lim(a.ratings,l.p);
+        test.body.velocity={lim.top,0,0};
+        contact::Player runner{};
+        runner.a=test;
+        contact::replan(runner);
+        Motor motor;
+        for(Tick at=0;at<second;at+=ms)
+          motor.stride(runner,at,l,lim,Command{0,0,yaw*std::numbers::pi/180});
+        speed.row(seed,yaw,lim.top,norm(runner.a.body.velocity),runner.a.body.torso.angle);
+      }
       static CSV timetable(s.folder/"timetable.csv","seed,card,man,stem,turn,earliest,margin,opening,exit_speed");
       auto q=schedule12(a.body,Limits(a.ratings,l.p),job.route.at(z.stem),job.route.at(z.opening),l.c.clocks(a.ratings));
       timetable.row(seed,drill->route,i,q.stem/ms,q.turn/ms,q.open/ms,q.margin/ms,z.opening/ms,q.speed);
@@ -1205,10 +1218,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             if (full) {
               static CSV fit(
                   s.folder / "training.csv",
-                  "seed,ms,scheduled,receipt,opportunity,grip,partner");
+                  "seed,ms,scheduled,receipt,opportunity,grip,partner,spread,offset,width,survival,flight,drop");
               fit.row(seed, time / ms, flight->scheduled, flight->receipt,
                       flight->opportunity, flight->forecast.grip,
-                      flight->partner);
+                      flight->partner,flight->forecast.spread,flight->forecast.route_gap,
+                      flight->forecast.window,flight->forecast.survival,flight->flight,flight->forecast.drop);
             }
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
               flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);
