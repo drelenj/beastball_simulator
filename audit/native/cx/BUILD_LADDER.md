@@ -65,3 +65,5 @@ CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs)
 **CX-H10 (24 Dec):** Open-play forecast now honest, 48 against 47% on unused starts (was 83 against 47). One belief band fails. Catches level. The largest cause found for misses is receivers who never hear the call: 25% caught against 63%, and +17 points per start when every call is heard. Next: CX-H11, a play as a shared expectation: windows for receivers, reads for the passer (owner direction, 24 Dec). Reading the passer's arm comes after.
 
 **CX-H11 (24 Dec):** Plays now carry windows and reads. On jogging straight routes catches rise 191 to 228 of 240. On real routes with a rusher there is no gain. The passer has no idea where an unseen receiver should be. Next: CX-H12, real routes and the man he cannot see.
+
+**CX-H12 (25 Dec):** Receivers hit their windows and the passer keeps unseen men in mind. Against the previous engine with routes only, catches are level (177 of 240 each) and value is +0.54 ± 0.55. Defenders are run past, and every cut stops dead. Next: CX-H13, cover the route and cut like an athlete.
