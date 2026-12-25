@@ -1,7 +1,7 @@
 """CV1 paired tracking. The receiver's route is not an input to the defender."""
 import csv
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, NormalDist
 import sys
 
 root, out = map(Path,sys.argv[1:])
@@ -19,6 +19,19 @@ def write(name, data):
         w.writeheader()
         for r in data:
             w.writerow({k:round(v,7) if isinstance(v,float) else v for k,v in r.items()})
+
+
+def paired_interval(delta):
+    # Simultaneous 97.5% Wilson intervals for gains and losses.
+    z=NormalDist().inv_cdf(.9875)
+    def wilson(count):
+        n=len(delta)
+        centre=(count+z*z/2)/(n+z*z)
+        margin=z*(count*(1-count/n)+z*z/4)**.5/(n+z*z)
+        return centre-margin,centre+margin
+    a,b=wilson(delta.count(1))
+    c,d=wilson(delta.count(-1))
+    return a-d,b-c
 
 
 a,b = read('before'), read('after')
@@ -41,11 +54,11 @@ for route in names[:6]:
             g=[r for r in pairs if r['route']==route and r['cushion']==cushion and rate in ('all',r['rating'])]
             delta=[r['deep_new']-r['deep_old'] for r in g]
             gap=mean(delta)
-            half=1.96*stdev(delta)/len(g)**.5
+            lo,hi=paired_interval(delta)
             summary.append(dict(route=route,cushion=cushion,rating=rate,n=len(g),
                                 old_m=mean(r['sep_old'] for r in g),new_m=mean(r['sep_new'] for r in g),
                                 old_goal=mean(r['deep_old'] for r in g),new_goal=mean(r['deep_new'] for r in g),
-                                gain=gap,low=gap-half,high=gap+half,
+                                gain=gap,low=lo,high=hi,
                                 old_in_reach=sum(r['sep_old']<=r['reach'] for r in g),
                                 new_in_reach=sum(r['sep_new']<=r['reach'] for r in g)))
 write('cv1',summary)

@@ -82,6 +82,45 @@ struct Scene {
   }
 };
 void human_menus(Match &m,const League &l){
+  // A private job changes the choice, not the other team's evidence.
+  for (int sign : {-1, 1}) {
+    Scene s(m, l);
+    s.ref.snapped = 0;
+    s.ref.offence = s.pub.possession = "B";
+    s.ref.receiver = "B:q";
+    s.a.body.pose = Pose::Empty;
+    s.f.control = false;
+    s.f.attack = sign;
+    s.a.body.torso.angle = sign > 0 ? 0 : std::numbers::pi;
+    s.track("B:q", {40 + 18. * sign, 35, 0});
+    s.mem.ball->position = {40 + 18. * sign, 35, 1};
+    s.track("B:x", {40 + 6. * sign, 32, 0}, {-6. * sign, 0, 0});
+    s.track("A:other", {40 + 4. * sign, 36, 0});
+    auto &job = s.book.play.jobs[s.f.id].responsibility;
+    job = "B:x";
+    auto mark = s.pick().choice;
+    check(mark.family == Family::Mark && mark.partner == "B:x" &&
+              (mark.target[0] - (40 + 6. * sign)) * sign < 0,
+          "mark protects depth");
+    job = "rush";
+    auto rush = s.pick().choice;
+    check((rush.family == Family::Chase || rush.family == Family::Commit ||
+           rush.family == Family::Finish) &&
+              rush.partner == "B:q",
+          "rush the believed carrier");
+    job = "deep";
+    check(s.pick().choice.play == "deep", "stay over the top");
+    s.mem.tracks["B:x"].position[0] = 40 + 2. * sign;
+    auto help = s.pick().choice;
+    check(help.family == Family::Mark && help.partner == "B:x",
+          "cover a runner who cleared his man");
+    s.mem.tracks["B:x"].position[0] = 40 + 6. * sign;
+    s.mem.ball = prism::Motion{{40., 34., 4.}};
+    s.mem.ball->velocity = {0, 0, -2};
+    s.mem.cues["B:q"] = prism::Cue::ThrowRelease;
+    auto air = s.pick().choice;
+    check(air.play != "deep", "release for a playable flight");
+  }
   // The route is common knowledge. The sensor and learning layers must
   // never receive a synthetic observation, even for an unseen second read.
   for (double mirror : {-1., 1.}) {
