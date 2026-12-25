@@ -1,0 +1,4 @@
+control,intervention,n,ep_change,half95,intended_any_change,half95_catches,better,worse
+old/c,pace/c,288,0.11132,0.17656,0.07292,0.03159,33,19
+old/c,final/c,288,-0.53173,0.46863,-0.06944,0.0717,110,150
+clean/nofake,final/c,288,0.02094,0.40561,-0.00347,0.06211,102,100

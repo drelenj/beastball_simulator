@@ -1,0 +1,22 @@
+build,drill,n,outcome,count,rate,endings
+old,cal,960,target,925,0.96354,"{'loose': 35, 'target': 925}"
+old,duo,144,target,118,0.81944,"{'loose': 25, 'other': 1, 'target': 118}"
+old,pair,336,tackle,226,0.67262,"{'boundary': 7, 'goal': 98, 'ground': 5, 'tackle': 226}"
+old,pl1,72,target,63,0.875,"{'loose': 9, 'target': 63}"
+old,solo,400,goal,400,1.0,{'goal': 400}
+old,t2,360,tackle,321,0.89167,"{'boundary': 21, 'goal': 17, 'ground': 1, 'tackle': 321}"
+old,tl,336,tackle,148,0.44048,"{'boundary': 3, 'goal': 180, 'ground': 4, 'strip': 1, 'tackle': 148}"
+final,cal,960,target,863,0.89896,"{'loose': 97, 'target': 863}"
+final,duo,144,target,94,0.65278,"{'loose': 44, 'other': 2, 'tackle': 4, 'target': 94}"
+final,pair,336,tackle,227,0.6756,"{'boundary': 3, 'goal': 101, 'ground': 5, 'tackle': 227}"
+final,pl1,72,target,57,0.79167,"{'loose': 15, 'target': 57}"
+final,solo,400,goal,400,1.0,{'goal': 400}
+final,t2,360,tackle,334,0.92778,"{'boundary': 3, 'goal': 23, 'tackle': 334}"
+final,tl,336,tackle,144,0.42857,"{'boundary': 10, 'goal': 173, 'ground': 9, 'tackle': 144}"
+clean,cal,960,target,925,0.96354,"{'loose': 35, 'target': 925}"
+clean,carrier,336,tackle,170,0.50595,"{'boundary': 10, 'goal': 151, 'ground': 5, 'tackle': 170}"
+clean,carrier2,336,tackle,244,0.72619,"{'boundary': 4, 'goal': 85, 'ground': 3, 'tackle': 244}"
+clean,defence,336,tackle,129,0.38393,"{'boundary': 10, 'goal': 193, 'ground': 4, 'tackle': 129}"
+clean,defence2,336,tackle,205,0.61012,"{'boundary': 2, 'goal': 125, 'ground': 4, 'tackle': 205}"
+clean,duo,144,target,106,0.73611,"{'loose': 28, 'other': 2, 'tackle': 8, 'target': 106}"
+clean,pl1,72,target,63,0.875,"{'loose': 9, 'target': 63}"

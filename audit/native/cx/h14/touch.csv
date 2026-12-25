@@ -1,0 +1,10 @@
+build,fixture,records,hands,bodies,untouched
+old,pl1,72,64,6,2
+old,duo,144,121,16,7
+old,cal,960,943,16,1
+clean,pl1,72,64,6,2
+clean,duo,136,114,15,7
+clean,cal,960,943,16,1
+final,pl1,72,60,8,4
+final,duo,140,104,22,14
+final,cal,960,887,63,10

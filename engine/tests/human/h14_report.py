@@ -122,13 +122,14 @@ for one,two in [('old/c','pace/c'),('old/c','final/c'),('clean/nofake','final/c'
         pairs.append([one,two,len(keys),*estimate(delta),*estimate([int(k in outcomes[1])-int(k in outcomes[0]) for k in keys]),sum(x>0 for x in delta),sum(x<0 for x in delta)])
 emit('paired','control intervention n ep_change half95 intended_any_change half95_catches better worse',pairs)
 sales=[]
-for d in sorted((root/'final').glob('*')):
+for d in sorted((root/'final').glob('*'))+sorted((root/'clean').glob('*')):
+    if d.name in ('carrier','carrier2','defence','defence2','nofake') and d.parent.name=='final': continue
     rows=records(d,'offers')
     ids={r['seed'] for r in rows}
     if not ids:continue
     sold={r['seed'] for r in rows if int(r['sales'])>0}
-    sales.append([d.name,len(ids),len(sold),sum(int(r['sales']) for r in rows)])
-emit('shows','fixture starts used_starts attempts',sales)
+    sales.append([d.parent.name,d.name,len(ids),len(sold),sum(int(r['sales']) for r in rows)])
+emit('shows','build fixture starts used_starts attempts',sales)
 timings=[]
 for key in ('base','front'):
     costs=[]
@@ -137,3 +138,42 @@ for key in ('base','front'):
         if vals: costs.append(median(vals))
     if len(costs)==2: timings.append([key,*costs,costs[1]/costs[0]])
 emit('cpu','scene reference_cpu_s build_cpu_s ratio',timings)
+contrast=[]
+controls=('old/c','old/park','old/chase','old/single','pass/c','pace/c','pace/a','final/c')
+for key in controls:
+    d=root/key
+    cards={r['seed'] for r in records(d,'value') if r['card']=='0'}
+    first={r['seed']:r for r in reversed(records(d,'training')) if r['seed'] in cards}
+    catches={r['seed']:r for r in reversed(records(d,'caught')) if r['seed'] in cards}
+    pairing={i for i in cards if int(i)%100000<=2}
+    go={i for i,r in first.items() if r['partner']=='A:02'}
+    launch=[r for r in records(d,'spots') if r['id']=='A:02' and r['event']=='throw' and r['seed'] in go and r['ms']==first[r['seed']]['ms']]
+    if cards:
+        contrast.append([key,len(cards),len(first),len(pairing),sum(catches.get(i,{}).get('outcome')=='target' for i in pairing),len(go),avg(launch,'x') if launch else '',avg(launch,'vx') if launch else '',sum(r['choice']=='21' for r in launch)])
+emit('contrast','fixture starts first_throws paired_n paired_target go x vx meet',contrast)
+impacts=[]
+for build in ('old','clean','final'):
+    for case in ('pl1','duo','cal'):
+        rows=records(root/build/case,'live_catch')
+        if rows:
+            impacts.append([build,case,len(rows),sum(x['first'].endswith('_hand') for x in rows),sum(x['first'].endswith('_body') for x in rows),sum(x['first']=='none' for x in rows)])
+emit('touch','build fixture records hands bodies untouched',impacts)
+
+# Win/loss counts use the same absolute seed, including the staggered pair.
+rates=[]
+for trial in ('tl','pair','pl1','cal','duo','t2','solo'):
+    def result(build,name):
+        rows=records(root/build/name,'plays')
+        return {r['seed']:r['end'] for r in rows}
+    ref=result('old',trial)
+    test=result('final',trial)
+    outcome='goal' if trial=='solo' else 'tackle' if trial in ('tl','pair','t2') else 'target'
+    for fixture in ([trial,'carrier','defence'] if trial=='tl' else
+                    [trial,'carrier2','defence2'] if trial=='pair' else [trial]):
+        for build in ('clean','final'):
+            alt=result(build,fixture)
+            if not alt or (fixture!=trial and build=='final'):continue
+            assert ref.keys()==alt.keys()
+            delta=[int(alt[k]==outcome)-int(ref[k]==outcome) for k in ref]
+            rates.append([trial,build,fixture,outcome,len(delta),delta.count(1),delta.count(-1),*estimate(delta)])
+emit('changes','base_fixture build trial outcome pairs gained lost difference half95',rates)
