@@ -262,7 +262,8 @@ struct Search {
   double progress(Vec from, Racer runner, double after) const;
   double risk(Vec, double) const;
   // Chance that a runner reaches the goal mouth before anyone he races.
-  struct Stopper { Racer run; double reach, sd, later; };
+  // going: chance he is really on his way to the runner
+  struct Stopper { Racer run; double reach, sd, later, going{1}; };
   struct Race { double chance{}, seconds{}; };
   Race breakaway(Racer runner, Vec mouth, double left,
                    std::span<const Stopper>, Vec *cut = nullptr) const;

@@ -176,7 +176,7 @@ Search::Race Search::breakaway(Racer runner, Vec mouth, double left,
         *cut = at[k];
       }
     }
-    open *= 1 - l.p["race_stop"] * caught;
+    open *= 1 - l.p["race_stop"] * caught * s.going;
   }
   return {open * probability(left - when[steps - 1], l.p["race_clock"]),when.back()};
 }

@@ -166,8 +166,15 @@ void Search::defence() {
     runner = t->run;
     runner.pos = clamp(add(point, scale(t->run.velocity, window)));
     for (auto &d : people)
-      if (d.own && d.active)
-        mates.push_back({d.run, d.reach, d.variance, window});
+      if (d.own && d.active) {
+        // Count on a team-mate only as far as he is seen to be going.
+        // Otherwise every man leaves the tackle to the others.
+        auto seen = prediction.beliefs.find(d.id);
+        mates.push_back({d.run, d.reach, d.variance, window,
+                         seen == prediction.beliefs.end()
+                             ? 0.
+                             : seen->second.weights[size_t(Tactic::Pursue)]});
+      }
   }
   auto reach_me = a.body.standing_reach - a.body.height * l.c.shoulder;
   auto placed = [&](Vec x, Vec *cut = nullptr) {
@@ -190,7 +197,12 @@ void Search::defence() {
     mates.pop_back();
   }
   const double loose_base = base;
+  // Once someone other than the snap receiver has the ball, an attacker
+  // without it matters only if finding him beats letting the carrier run,
+  // and the called assignment is over.
+  const bool caught = t && t->id != v.clocks.receiver;
   if (t) base = placed(future);
+  const double run_base = base;
   auto position = [&](Family family, Vec x, const TrackView *op, double worth) {
     x = clamp(x);
     if (t) base = placed(x);
@@ -247,8 +259,8 @@ void Search::defence() {
     if (!d.own && d.active) {
       auto x = add(d.run.pos, scale(d.run.velocity, cadence));
       auto lane = cover_lane(d.run, a.body, limits, timing_self, self.attack);
-      double danger = std::max(0., loose_base - against(x, cadence)) +
-                      swing * (&d == t ? uncovered : 1);
+      double danger = std::max(0., (caught ? run_base : loose_base) - against(x, cadence)) +
+                      swing * (&d == t ? uncovered : caught ? 0 : 1);
       double asked = 0;
       if (!self.silent)
         for (auto &w : v.board.heard)
@@ -257,12 +269,12 @@ void Search::defence() {
             asked = std::max(asked, w.probability[size_t(Meaning::Switch)] +
                                         w.probability[size_t(Meaning::Cover)]);
       auto job = v.own.play.jobs.find(self.id);
-      if (job != v.own.play.jobs.end() && job->second.responsibility == d.id)
+      if (job != v.own.play.jobs.end() && job->second.responsibility == d.id && !caught)
         asked = 1;
       if (&d!=t) position(Family::Mark, lane, &d, danger * (1 + asked));
       auto area = add(lane, scale(sub(future, lane), 1. / 2));
       position(Family::Zone, area, &d,
-               (danger + swing) / (1 + distance(area, lane) / mark));
+               (danger + (caught ? 0 : swing)) / (1 + distance(area, lane) / mark));
     }
   // Hold the deep edge even if the ball is still in front. Work
   // laterally behind the deepest threat, never chase the shallow fake.
