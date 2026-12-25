@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[old14]') || contains(github.event.head_commit.message, '[pass14]') || contains(github.event.head_commit.message, '[eval14]')
+    if: contains(github.event.head_commit.message, '[clean14]') || contains(github.event.head_commit.message, '[old14]') || contains(github.event.head_commit.message, '[pass14]') || contains(github.event.head_commit.message, '[eval14]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
       - shell: bash
         env:
           TASK: ${{ matrix.group }}
-          BANK: ${{ contains(github.event.head_commit.message, '[old14]') && 'old' || contains(github.event.head_commit.message, '[pass14]') && 'pace' || 'final' }}
+          BANK: ${{ contains(github.event.head_commit.message, '[old14]') && 'old' || contains(github.event.head_commit.message, '[pass14]') && 'pace' || contains(github.event.head_commit.message, '[clean14]') && 'clean' || 'final' }}
         run: |
           chmod +x build/cx_decide
           bash engine/tests/human/h14.sh | xargs -P4 -n2 bash -e engine/tests/human/h14.sh

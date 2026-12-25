@@ -19,6 +19,8 @@ def compare(f, key):
     source = base.with_name("h3") if f.name == "keeper.csv" else base
     if len(sys.argv) > 2 and f.name in {"keeper.csv", "air.csv"}:
         source = Path(sys.argv[2])
+    if len(sys.argv) > 3 and f.name == "keeper.csv":
+        source = Path(sys.argv[3])
     expected = read(source / f.name)
     current = read(f)
     assert len(expected) == len(current)

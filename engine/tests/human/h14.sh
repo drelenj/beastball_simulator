@@ -1,5 +1,19 @@
 set -eu
 if (($#==0));then
+  if [[ $BANK == clean ]];then
+    echo nofake PL3
+    case $TASK in
+      0) echo pl1 PL1;;
+      1) echo cal PL1;;
+      2) echo duo PL2;;
+      7) echo carrier TL1;;
+      8) echo defence TL1;;
+      9) echo carrier2 TL2S;;
+      10) echo defence2 TL2S;;
+    esac
+    echo jog PL3
+    exit
+  fi
   for t in a c;do echo "$t PL3";done
   if [[ $BANK == old ]];then for t in park chase single;do echo "$t PL3";done;fi
   if [[ $BANK != pace ]];then
@@ -48,6 +62,9 @@ esac
 if [[ $TASK -ge 7 && -n ${dseed:-} ]];then
  [[ $2 == TL2S ]] && dseed=6
  export CX_FRESH=$((85000000+dseed*100000))
+fi
+if [[ $BANK == clean ]];then
+  case $1 in pl1|duo|cal|jog) export CX_STEPS_B=1;;esac
 fi
 if [[ $1 == cal ]];then export CX_CALIBRATION=1;fi
 build/cx_decide engine/rules/section13.txt engine/rules/epv-v2.txt "$d" ladder "$2" >"$d/log"

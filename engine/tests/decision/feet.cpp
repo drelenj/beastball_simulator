@@ -1,0 +1,87 @@
+#include "fixture.hpp"
+using namespace labs6;
+
+int main(int argc,char **argv) {
+  check(argc==3,"rules EP");
+  auto m=load_match(argv[1]);
+  League l(m,argv[2]);
+  m.roster={athlete(m,"A"),athlete(m,"B")};
+  auto &a=m.roster[0], &d=m.roster[1];
+  a.id="A:00";
+  d.id="B:00";
+  a.body.position={4,0,0};
+  d.body.position={};
+  m.situation.personnel.clear();
+  for(auto &p:m.roster) m.situation.personnel.push_back({{},p.id,p.team,"field",true,false});
+  Limits k(a.ratings,l.p);
+  contact::Player p{a};
+  contact::replan(p);
+  auto q=p;
+  Motor run,other;
+  other.stepping=false;
+  for(Tick t=0;t<4*second;t+=ms) {
+    p.d.spent=q.d.spent=0;
+    run.stride(p,t,l,k,{});
+    other.stride(q,t,l,k,{});
+    check(p.a.body.position==q.a.body.position && p.a.body.velocity==q.a.body.velocity,
+          "ground controller changed straight sprint");
+  }
+  footwork::Steps leg;
+  auto first=leg.command(a.body,k,{0,k.top,0,0});
+  auto next=leg.command(a.body,k,{1,0,1,1});
+  check(first.direction==next.direction && first.drive==next.drive &&
+        next.torso==1 && next.gaze==1,"support must hold only feet");
+
+  prism::Core core(m,14);
+  auto observation=[&](double yaw,unsigned mask) {
+    a.body.torso.angle=yaw;
+    prism::Scene scene(m);
+    prism::Camera c(d,m.standards);
+    prism::Noise noise(m.standards,c.blur);
+    prism::Rays rays;
+    auto i=scene.index(d.id);
+    rays.project(scene,i,c,m.ball.position,noise);
+    rays.targets.at(scene.index(a.id)).mask=mask;
+    prism::Frame f;
+    Random r("CX-H14/visibility");
+    prism::expose(f,m,scene,i,0,{},r,c,noise,rays);
+    return f;
+  };
+  auto one=observation(-1,prism::Head);
+  auto two=observation(1,prism::Head);
+  check(one.seen.at(a.id).track==two.seen.at(a.id).track &&
+        !one.seen.at(a.id).track.shoulder,"covered chest leaked");
+  auto clear=observation(1,prism::Upper);
+  check(clear.seen.at(a.id).track.shoulder.has_value(),"missing optical cue");
+  auto &mind=core.minds.at(d.id);
+  mind.memory.receive(one,mind.profiles,d,m.standards);
+  Motor left,right;
+  left.action.family=Family::Mark;
+  left.action.partner=a.id;
+  right=left;
+  auto hidden=m;
+  hidden.roster[0].body.torso.angle=-1;
+  hidden.roster[0].body.velocity={0,k.top,0};
+  core.minds.at(a.id).own.play.jobs[a.id].route[second]={4,4,0};
+  left.track(core.view(m,d),l,0);
+  core.minds.at(a.id).own.play.jobs[a.id].route[second]={4,-4,0};
+  right.track(core.view(hidden,d),l,0);
+  check(left.action.target==right.action.target &&
+        left.command.direction==right.command.direction &&
+        left.command.drive==right.command.drive,"private cut or unseen torso leaked");
+  // Same two delivered sightings. An observed contradiction must
+  // increase uncertainty even when the torso is subsequently hidden.
+  auto &prior=clear.seen.data.front().second.track;
+  prior.shoulder=1;
+  prior.velocity={k.top,0,0};
+  prior.velocity_variance={};
+  mind.memory.receive(clear,mind.profiles,d,m.standards);
+  two.at=timing(d.ratings,m.standards).sense;
+  auto &later=two.seen.data.front().second.track;
+  later.captured=later.updated=two.at;
+  later.velocity={0,-k.top,0};
+  later.velocity_variance={};
+  mind.memory.receive(two,mind.profiles,d,m.standards);
+  check(mind.profiles.known.at(a.id).distrust>0 && !mind.memory.tracks.at(a.id).shoulder,
+        "failed to learn from a false cue or retained invisible torso");
+}
