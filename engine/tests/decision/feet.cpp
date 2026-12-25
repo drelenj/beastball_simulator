@@ -69,6 +69,26 @@ int main(int argc,char **argv) {
   check(left.action.target==right.action.target &&
         left.command.direction==right.command.direction &&
         left.command.drive==right.command.drive,"private cut or unseen torso leaked");
+  // Both roles choose their feet from the same delivered evidence.
+  // Swap the attack's private plan, an unseen velocity and a hidden chest.
+  for(bool deep:{false,true}) {
+    Motor x;
+    x.attack=-1;
+    x.action.family=deep?Family::Zone:Family::Mark;
+    if(deep) x.action.play="deep";
+    else x.action.partner=a.id;
+    x.feet.remaining=.12;
+    auto y=x;
+    x.track(core.view(m,d),l,0);
+    core.minds.at(a.id).own.play.jobs.clear();
+    y.track(core.view(hidden,d),l,0);
+    check(x.matching && y.matching && x.cover_id==a.id &&
+          x.cover_request==y.cover_request && x.command.mode==y.command.mode &&
+          x.command.torso==y.command.torso && x.command.gaze==y.command.gaze &&
+          x.command.pace==y.command.pace && x.command.drive==y.command.drive &&
+          x.command.direction==y.command.direction,"cover feet used hidden evidence");
+    core.minds.at(a.id).own.play.jobs[a.id].route[second]={4,-4,0};
+  }
   // Same two delivered sightings. An observed contradiction must
   // increase uncertainty even when the torso is subsequently hidden.
   auto &prior=clear.seen.data.front().second.track;

@@ -138,6 +138,7 @@ struct Stats {
 #include "path_audit.hpp"
 #include "pl3.hpp"
 #include "cv1.hpp"
+#include "reversals.hpp"
 namespace labs6 {
 struct Brain : Motor {
   std::optional<Option> previous;
@@ -1986,6 +1987,7 @@ int main(int argc, char **argv) {
   std::filesystem::create_directories(out);
   if (argc >= 5 && Id(argv[4]) == "CV1") {
     coverage_lab(m, league, out);
+    if (!std::getenv("CX_RL1")) reversals(m,league,out);
     return 0;
   }
   std::unique_ptr<League> reference;

@@ -625,7 +625,12 @@ struct Motor {
   const char *movement_mode = "idle";
   double brake_capacity{}, wrap_radius{};
   int attack{1};
-  bool matching{};
+  bool matching{}, cover_deep{};
+  Id cover_id;
+  Tick cover_seen{-1};
+  unsigned cover_step{};
+  Vec cover_request{};
+  Command cover_command{};
   Id reading; // whose cut the velocity history below belongs to
   std::optional<Vec> tackle_step; // body displacement of a step into him
   Tick planted{-1}, last_body{-1}, load_due{-1};

@@ -613,6 +613,96 @@ Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
   c.pace=reverse ? 0. : goal;
   return c;
 }
+// Compare reachable answers, not a cushion in metres. The motion projection
+// below is for ranking only. Execution goes through follow, Steps and move.
+Command cover_feet(const League &l,const Body &b,const Limits &k,const Timing &clock,
+                   const Racer &r,int attack,double planted,int count,double left,
+                   bool safety,Vec &place,Vec &request) {
+  const Vec deep{-double(attack),0,0};
+  const auto velocity=horizontal(b.velocity);
+  const auto run=horizontal(r.velocity);
+  const double react=secs(clock.sense+clock.reaction)+planted;
+  double horizon;
+  auto edge=cover_lane(r,b,k,clock,attack,&horizon);
+  horizon+=planted;
+  auto gap=horizontal(sub(r.pos,b.position));
+  auto eyes=bearing(gap);
+  double future=(travel(r,deep,horizon)-travel(r,deep,horizon-react))/react;
+  auto over=add(Vec{deep[0]*future,run[1],0},
+                scale(horizontal(sub(edge,b.position)),1/horizon));
+  // A second possible catch is underneath, continuing on the heading
+  // shown. A backwards break must be chased rather than led upfield.
+  auto short_point=add(r.pos,scale(run,react));
+  auto under=add(run,scale(gap,1/horizon));
+  auto long_point=add(edge,scale(deep,future*react));
+  auto swing=[&](Vec p) {
+    return std::max(0.,l.at(p,-attack,count,left-react)-
+             l.at(p,-attack,count,left-react,Phase::Live,Side::Other));
+  };
+  double closing=dot(run,deep);
+  // Time to redirect the seen velocity into the deep lane relative to
+  // our time to respond. A free start still threatens full acceleration.
+  double redirect=std::abs(run[1])/std::max(r.side,footwork::Steps::epsilon)+
+                  std::max(0.,-closing)/std::max(r.brake,footwork::Steps::epsilon);
+  // A lateral observation shortens the threatening run only by the
+  // time it takes to turn back. At rest preserve the acceleration phase.
+  double threat=fraction(1-redirect/horizon);
+  double high=swing(long_point),low=swing(short_point);
+  double weight=safety?1:threat*high/std::max(high*threat+low*(1-threat),footwork::Steps::epsilon);
+  auto want=add(scale(over,weight),scale(under,1-weight));
+  if(safety) {
+    // Never close towards the line. Track the midpoint assigned by the
+    // deep job while the threat remains in front.
+    want[0]=deep[0]*std::max(0.,dot(over,deep));
+    want[1]=(place[1]-b.position[1])/horizon;
+  } else place=add(b.position,scale(want,horizon));
+  double hd=norm(want)?bearing(want):b.travel.angle;
+  double diff=rad(eyes-hd);
+  // Evaluate every gait at the SAME horizon. Comparing at the
+  // instant each gait attains its own speed makes staying still win
+  // immediately even against a runner who is about to pass.
+  auto locked=scale(velocity,planted);
+  auto available=horizon-planted;
+  double best=std::numeric_limits<double>::infinity();
+  Command chosen{};
+  auto try_step=[&](Mode mode,double angle,double cap) {
+    double hip=std::abs(rad(angle-b.torso.angle))/k.torso;
+    double blind=std::max(0.,std::abs(rad(angle-eyes))-k.gaze_range)/k.torso;
+    double yaw=std::abs(rad(angle-hd))/(std::numbers::pi/2);
+    double share=yaw<1?1-(1-k.shuffle)*yaw:k.shuffle+(k.back-k.shuffle)*(yaw-1);
+    double limit=std::min(cap,k.top*share);
+    auto speed=std::min(limit,norm(want));
+    auto aim=scale(direction(hd,0),speed);
+    // Project speed along the chosen heading. While the hips rotate,
+    // the existing hip law limits acceleration, but motion continues.
+    auto old=dot(velocity,direction(hd,0));
+    double across=norm(sub(velocity,scale(direction(hd,0),old)));
+    double turn=across/k.side+std::max(0.,-old)/k.brake;
+    double settle=std::min(available,std::max(turn,hip));
+    double initial=std::clamp(old,0.,speed);
+    double lost=(speed-initial)*settle/2;
+    auto progress=add(locked,scale(direction(hd,0),speed*available-lost));
+    auto miss=[&](Vec path) {
+      Vec err=sub(scale(path,horizon),progress);
+      // Missing a change of direction costs another look.
+      return square(norm(err))+square(norm(sub(aim,path))*(react+blind));
+    };
+    auto loss=weight*miss(over)+(1-weight)*miss(under);
+    if(safety) loss=miss(want);
+    if(loss<best) {
+      best=loss;
+      request=aim;
+      chosen.mode=mode;
+      chosen.torso=angle;
+    }
+  };
+  try_step(Mode::Forward,eyes,0);
+  try_step(Mode::Back,hd+std::numbers::pi,k.top*k.back);
+  try_step(Mode::Shuffle,hd+std::copysign(std::numbers::pi/2,diff),k.top*k.shuffle);
+  try_step(Mode::Forward,hd+diff-std::clamp(diff,-k.gaze_range,k.gaze_range),k.top);
+  try_step(Mode::Forward,hd,k.top);
+  return chosen;
+}
 } // namespace
 void Motor::execute(contact::Player &u, Tick now, const League &league,
                     const Limits &limits) {
@@ -1198,6 +1288,16 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   const auto limits = l.c.clocks(v.self.ratings);
   matching=false;
   tackle_step.reset();
+  const bool safety=action.family==Family::Zone && action.play=="deep";
+  Id last;
+  if (safety) {
+    double depth=-std::numeric_limits<double>::infinity();
+    for (auto &[id,t]:v.memory.tracks)
+      if (t.team!=v.team && -attack*t.position[0]>depth) {
+        last=id;
+        depth=-attack*t.position[0];
+      }
+  }
   if (action.family == Family::Zone && action.play == "deep") {
     Limits k(v.self.ratings, l.p);
     auto delta = horizontal(sub(action.target, body.position));
@@ -1261,7 +1361,8 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         action.height=v.memory.ball->position[2];
       continue;
     }
-    if (id == action.partner && action.family == Family::Mark) {
+    if ((id == action.partner && action.family == Family::Mark) ||
+        (safety && id==last)) {
       Limits k(v.self.ratings, l.p);
       auto man = racer(track, v.others.at(id));
       if (read_chest && track.shoulder && norm(horizontal(man.velocity))) {
@@ -1271,23 +1372,22 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         man.velocity=scale(direction(a+w*rad(*track.shoulder-a),0),
                            norm(horizontal(man.velocity)));
       }
-      auto gap = horizontal(sub(man.pos, body.position));
-      double horizon;
-      auto place = cover_lane(man, body, k, limits, attack, &horizon);
-      action.target = place;
-      // Approach the moving boundary at a speed we can take back out.
-      auto offset = horizontal(sub(place, body.position));
-      // Follow the velocity of the reachable boundary. Using the last
-      // observed velocity here instead loses a full acceleration phase
-      // on a standing start, even when the position anticipates it.
-      Vec deep{-double(attack), 0, 0};
-      auto response = secs(limits.sense + limits.reaction);
-      double future =
-          (travel(man, deep, horizon) - travel(man, deep, horizon - response)) /
-          response;
-      auto wanted = add(Vec{deep[0] * future, man.velocity[1], 0},
-                        scale(offset, 1 / horizon));
-      command = follow(body, k, wanted, gap, false);
+      matching=true;
+      if (track.captured!=cover_seen || feet.count!=cover_step || cover_id!=id ||
+          cover_deep!=safety) {
+        cover_seen=track.captured;
+        cover_step=feet.count;
+        cover_id=id;
+        cover_deep=safety;
+        cover_command=cover_feet(l,body,k,limits,man,attack,std::max(0.,feet.remaining),
+            v.public_state.tackles,secs(v.clocks.drive),safety,action.target,cover_request);
+      }
+      // Keep the gait choice, never the signed one-tick throttle.
+      command=follow(body,k,cover_request,sub(man.pos,body.position),false);
+      command.mode=cover_command.mode;
+      command.torso=cover_command.torso;
+      if(safety && v.memory.ball)
+        command.gaze=bearing(sub(v.memory.ball->position,body.position));
       last_body = track.captured;
       continue;
     }
