@@ -263,6 +263,25 @@ void Search::defence() {
       position(Family::Zone, area, &d,
                (danger + swing) / (1 + distance(area, lane) / mark));
     }
+  // Hold the deep edge even if the ball is still in front. Work
+  // laterally behind the deepest threat, never chase the shallow fake.
+  auto assignment = v.own.play.jobs.find(self.id);
+  if (assignment!=v.own.play.jobs.end() && assignment->second.responsibility=="deep") {
+    auto guard=here;
+    guard[1]=home[1];
+    double beyond=0;
+    for(auto &d:people) if(!d.own && d.active){
+      auto lane=cover_lane(d.run,a.body,limits,timing_self,self.attack);
+      double loss=self.attack*(here[0]-lane[0]);
+      if(loss>beyond){
+        beyond=loss;
+        guard[0]=lane[0];
+        guard[1]=(lane[1]+home[1])/2;
+      }
+    }
+    position(Family::Zone,guard,nullptr,0);
+    menu.actions.back().play="deep";
+  }
   if (t) base = placed(future);
   if (self.engaged) {
     for (auto h : {Act::Rip, Act::Swim, Act::Refit}) {

@@ -318,6 +318,16 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   if (full && !pl3 && std::getenv("CX_BROKEN"))
     script = {};
   core.ref.coaches["A"].play = script;
+  const bool coverage = pl3 && std::getenv("CX_COVER");
+  if (coverage) {
+    prism::Plan call;
+    call.name="Man deep";
+    call.jobs["B:00"].responsibility="A:00";
+    call.jobs["B:01"].responsibility="A:02";
+    call.jobs["B:02"].responsibility="rush";
+    call.jobs["B:03"].responsibility="deep";
+    core.ref.coaches["B"].play=prism::Plan::decode(call.encode());
+  }
   core.ref.revision++;
   std::vector<Brain> brains;
   for (auto &a : m.roster)
@@ -717,7 +727,22 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         auto &private_reads = core.minds.at("A:01").own.play.reads;
         std::reverse(private_reads.begin(), private_reads.end());
       }
+      // Withhold the call from all defensive minds in the offence twin.
+      std::array<prism::Plan,4> saved;
+      auto swap_call=[&]{
+        if(coverage && a.team=="A"){
+          size_t index=0;
+          for(auto &[id,mind]:core.minds)
+            if(id.starts_with("B:")) std::swap(saved.at(index++),mind.own.play);
+        }
+      };
+      swap_call();
       auto shadow = core.view(hidden, a);
+      swap_call();
+      if(coverage && a.team=="A")
+        check(shadow.own.play==view.own.play && shadow.own.play.name!="Man deep","private defence");
+      if(coverage && a.team=="B")
+        check(view.own.play.jobs.contains(a.id),"missing defence");
       if (pl3 && a.team == "B") {
         check(shadow.own.play.reads.empty() &&
                   std::none_of(
@@ -1253,14 +1278,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               static CSV fit(
                   s.folder / "training.csv",
                   "seed,ms,scheduled,receipt,opportunity,grip,partner,spread,"
-                  "offset,width,survival,flight,drop,bend,motion_gap,mark");
+                  "offset,width,survival,flight,drop,bend,motion_gap,mark,route_known");
               fit.row(seed, time / ms, flight->scheduled, flight->receipt,
                       flight->opportunity, flight->forecast.grip,
                       flight->partner, flight->forecast.spread,
                       flight->forecast.route_gap, flight->forecast.window,
                       flight->forecast.survival, flight->flight,
                       flight->forecast.drop, flight->bend, flight->motion_gap,
-                      flight->mark);
+                      flight->mark,flight->route_known);
             }
             if (pl3) spots(time, "throw");
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),

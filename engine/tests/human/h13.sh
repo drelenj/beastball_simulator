@@ -15,12 +15,12 @@ if (($#==0));then
     else
       echo "called a $s"
       echo "called c $s"
-      echo "real c $s"
+      echo "real a $s"; echo "real c $s"; echo "real d $s"
     fi
     echo "live x $s"
   done
   echo "jog c $n"
-  if [[ $BANK == eval ]];then echo "real d $n";fi
+  if [[ $BANK == eval ]];then echo "real g $n";fi
   case $TASK in
     10|11|12|13) echo "single x $n";;
     14|15) echo "duo x $n";;

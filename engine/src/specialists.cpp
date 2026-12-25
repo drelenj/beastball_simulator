@@ -1053,6 +1053,13 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   const auto limits = l.c.clocks(v.self.ratings);
   matching=false;
   tackle_step.reset();
+  if(action.family==Family::Zone && action.play=="deep") {
+    Limits k(v.self.ratings,l.p);
+    auto delta=horizontal(sub(action.target,body.position));
+    auto speed=std::min(k.top,sqrt(2*k.brake*norm(delta)));
+    auto look=v.memory.ball ? v.memory.ball->position : v.public_state.spot;
+    command=follow(body,k,scale(axis(delta),speed),sub(look,body.position),false);
+  }
   if ((action.reception || action.meaning == Meaning::Pass) && v.memory.ball)
     attention = "ball";
   if (attention == "ball" && v.memory.ball) {

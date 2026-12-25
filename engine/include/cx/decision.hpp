@@ -116,7 +116,7 @@ struct Option {
   Tick rendezvous{-1};
   bool retained{};
   double route_seconds{}; // time to the next authored knot at selection
-  double scheduled{}, receipt{}, opportunity{}, bend{}, motion_gap{}, mark{};
+  double scheduled{}, receipt{}, opportunity{}, bend{}, motion_gap{}, mark{}, route_known{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -530,7 +530,7 @@ class Policy {
   void progress(const prism::AthleteView &, const Facts &, Menu &, Tick);
   std::optional<Option> plan;
   void rank(const prism::AthleteView &, const Facts &, Menu &, const Limits &,
-            Tick);
+            Tick, const Id *);
 
 public:
   const prism::Tracks &last_tracks(const prism::AthleteView &v) const {

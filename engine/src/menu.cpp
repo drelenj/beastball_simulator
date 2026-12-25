@@ -1123,7 +1123,7 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
   }
 }
 void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
-                  const Limits &limits, Tick dt) {
+                  const Limits &limits, Tick dt, const Id *holder) {
   auto &p = league.p;
   auto &b = v.self.body;
 
@@ -1279,6 +1279,42 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
       if (keep) m.selected=*keep;
     }
     progress(v, f, m, dt);
+    // Like a called route, hold an assignment until delivered evidence
+    // releases it. A live catch or a free ball returns to open play.
+    if (!f.control && !f.engaged && v.team!=v.clocks.offence &&
+        v.own.play.jobs.contains(f.id) && (holder || !v.memory.ball)) {
+      const auto &job=v.own.play.jobs.at(f.id).responsibility;
+      const auto cue=v.memory.cues.find(v.clocks.receiver);
+      bool flight=cue!=v.memory.cues.end() &&
+        (cue->second==prism::Cue::ThrowRelease || cue->second==prism::Cue::Drop);
+      if(!flight && (!holder || *holder==v.clocks.receiver)){
+        Id mark=job;
+        if(job=="deep"){
+          // Only break to a man who has cleared the other defenders.
+          double last=0; bool seen=false;
+          auto depth=[&](Vec x){return f.attack<0?x[0]:league.pitch.length-x[0];};
+          for(auto &d:work->people)if(d.active&&d.own){
+            seen=true;
+            last=std::max(last,depth(d.run.pos));
+          }
+          if(seen)for(auto &d:work->people)if(d.active&&!d.own&&depth(d.run.pos)>last){
+            last=depth(d.run.pos);
+            mark=d.id;
+          }
+        }
+        std::optional<size_t> assigned;
+        for(size_t i=0;i<m.actions.size();++i){
+          auto &o=m.actions[i];
+          bool rush=job=="rush" || (holder && mark==*holder);
+          bool match=rush ? (o.family==Family::Chase || o.family==Family::Commit ||
+                             o.family==Family::Finish)
+                    : mark=="deep"? o.family==Family::Zone && o.play=="deep"
+                    : o.family==Family::Mark && o.partner==mark;
+          if(match && (!assigned || compare(o)>compare(m.actions[*assigned])))assigned=i;
+        }
+        if(assigned)m.selected=*assigned;
+      }
+    }
     // A timetable commits a runner to threatening his place even if
     // another receiver is earlier in the progression. An observed
     // obstruction, a new pass word or a tracked flight releases him.
@@ -1865,7 +1901,8 @@ const Menu &Policy::build(const AthleteView &raw, const Facts &f) {
         });
     }
   }
-  rank(v, f, s.menu, s.limits, s.timing_self.cadence);
+  const auto *carrier_belief = v.team!=v.clocks.offence && !v.own.play.jobs.empty() ? s.carrier() : nullptr;
+  rank(v, f, s.menu, s.limits, s.timing_self.cadence, carrier_belief ? &carrier_belief->id : nullptr);
   if (f.control && !s.menu.actions.empty())
     s.spell();
   // The announced route or a receiver holding for the pass can prepare

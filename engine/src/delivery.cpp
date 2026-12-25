@@ -810,6 +810,7 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
         double joint = notified * called.attempt * called.palm +
                        (1 - notified) * silent.attempt * silent.palm;
         o.receipt = notified;
+        o.route_known=assigned;
         // Does the runner expect to take a ball on this path? Relate the
         // meeting to the window and compare delivered motion with the
         // timetable, allowing for position and speed uncertainty.
