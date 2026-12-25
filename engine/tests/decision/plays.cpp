@@ -824,6 +824,22 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (!result)
         continue;
       boundary(*result, *alternate);
+      if(on16 && spell16 && f.control && !motor) {
+        static CSV choices(s.folder/"second.csv",
+            "seed,ms,owner,choice,ep,keep,cut,ahead,behind");
+        auto category=[&](const Option &o) {
+          if(o.family==Family::Pass)return o.target[0]>=a.body.position[0]?2:3;
+          if(o.family==Family::Duel || (o.family==Family::Carry &&
+              std::abs(std::remainder(o.heading-a.body.travel.angle,2*std::numbers::pi)) >
+              std::numbers::pi/l.c.fan_count))return 1;
+          return 0;
+        };
+        double best[4]={-100,-100,-100,-100};
+        for(auto &o:result->actions)
+          best[category(o)]=std::max(best[category(o)],o.score.value);
+        choices.row(seed,time/ms,a.id,category(result->choice),result->choice.score.value,
+                    best[0],best[1],best[2],best[3]);
+      }
       check(b.main.clock.trigger == b.twin.clock.trigger, "D2 clock");
       if (pl3 && f.control && !motor && !result->actions.empty()) {
         static CSV looks(
