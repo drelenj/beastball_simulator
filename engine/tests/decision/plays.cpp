@@ -494,6 +494,28 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
   };
   for (Tick time = 0; time <= 30 * second; time += ms) {
+    if (pl3 && time % (50 * ms) == 0 && !ball.holder.empty() &&
+        ball.holder[0] == 'A' && ball.holder != "A:01") {
+      static CSV run(s.folder / "after.csv",
+                     "seed,ms,holder,x,y,vx,vy,near,near_id,near_dx,near_v,family,goal_side,engaged");
+      size_t h = 0;
+      for (size_t i = 0; i < arena.players.size(); ++i)
+        if (arena.players[i].a.id == ball.holder) h = i;
+      auto &c = arena.players[h].a.body;
+      double best = 1e9; size_t k = 0; int side_count = 0;
+      for (size_t i = 0; i < arena.players.size(); ++i)
+        if (arena.players[i].a.team == "B") {
+          auto &d = arena.players[i].a.body;
+          side_count += d.position[0] >= c.position[0];
+          double g = norm(horizontal(sub(d.position, c.position)));
+          if (g < best) { best = g; k = i; }
+        }
+      auto &d = arena.players[k].a.body;
+      run.row(seed, time / ms, ball.holder, c.position[0], c.position[1], c.velocity[0],
+              c.velocity[1], best, arena.players[k].a.id, d.position[0] - c.position[0],
+              norm(horizontal(d.velocity)), int(brains[k].action.family), side_count,
+              int(arena.players[h].d.grounded));
+    }
     if (time > 1500 * ms && std::getenv("CX_PREFIX"))
       return;
     for (size_t i = 0; i < brains.size(); ++i) {

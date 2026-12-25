@@ -14,7 +14,7 @@ inline void coverage_lab(const Match &source, const League &l,
           if ((route >= 6 && cushion) || (!cushion && rating != 7))
             continue;
           for (int rep = 0; rep < (cushion ? 24 : 1); rep++) {
-            int seed = 53000000 + route * 100000 + (mirror == 1 ? 50000 : 0) +
+            int seed = 53000000 + (std::getenv("CX_FRESH") ? std::atoi(std::getenv("CX_FRESH")) : 0) + route * 100000 + (mirror == 1 ? 50000 : 0) +
                        int(cushion) * 1000 + rating * 100 + rep;
             Match m = source;
             m.roster = {athlete(m, "A"), athlete(m, "B", 0, rating / 10.)};

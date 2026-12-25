@@ -67,7 +67,10 @@ inline Schedule12 schedule12(Body b, const Limits &k, Vec stem, Vec front,
                              Timing clocks) {
   auto q = solve_cut(b.position, stem, front, b.travel.angle, k);
   check(q.arrival > 0 && q.miss <= .5, "no feasible rounded cut");
-  return {q.stem, q.arrival, clocks.reaction + clocks.sense, 0, q.exit};
+  // Past the window he runs with his hands ready, so carry the timetable on
+  // at the pace the body model allows then. The free sprint overthrew him.
+  return {q.stem, q.arrival, clocks.reaction + clocks.sense, 0,
+          std::min(q.exit, k.top * k.set_run)};
 }
 inline void stand11(Athlete &a, int index, int side, const League &l,
                     prism::Plan &plan, int card) {
