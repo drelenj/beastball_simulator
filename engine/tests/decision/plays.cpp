@@ -308,11 +308,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                       q.open / ms, q.margin / ms, z.opening / ms, q.speed);
       }
     }
-  int first13=0;
-  if(pl3){
-    first13=standing11()?int(probe.motion[1].opening < probe.motion[0].opening):first11(drill->route);
-    static CSV order(s.folder/"progression.csv","seed,card,concept_man,first,opens0,opens1");
-    order.row(seed,drill->route,first11(drill->route),first13,probe.motion[0].opening/ms,probe.motion[1].opening/ms);
+  int first13 = 0;
+  if (pl3) {
+    first13 = standing11()
+                  ? int(probe.motion[1].opening < probe.motion[0].opening)
+                  : first11(drill->route);
+    static CSV order(s.folder / "progression.csv",
+                     "seed,card,concept_man,first,opens0,opens1");
+    order.row(seed, drill->route, first11(drill->route), first13,
+              probe.motion[0].opening / ms, probe.motion[1].opening / ms);
     install11(script, drill->route, arm11);
   }
   if (full && !pl3 && std::getenv("CX_BROKEN"))
@@ -321,12 +325,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   const bool coverage = pl3 && std::getenv("CX_COVER");
   if (coverage) {
     prism::Plan call;
-    call.name="Man deep";
-    call.jobs["B:00"].responsibility="A:00";
-    call.jobs["B:01"].responsibility="A:02";
-    call.jobs["B:02"].responsibility="rush";
-    call.jobs["B:03"].responsibility="deep";
-    core.ref.coaches["B"].play=prism::Plan::decode(call.encode());
+    call.name = "Man deep";
+    call.jobs["B:00"].responsibility = "A:00";
+    call.jobs["B:01"].responsibility = "A:02";
+    call.jobs["B:02"].responsibility = "rush";
+    call.jobs["B:03"].responsibility = "deep";
+    core.ref.coaches["B"].play = prism::Plan::decode(call.encode());
   }
   core.ref.revision++;
   std::vector<Brain> brains;
@@ -728,21 +732,24 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         std::reverse(private_reads.begin(), private_reads.end());
       }
       // Withhold the call from all defensive minds in the offence twin.
-      std::array<prism::Plan,4> saved;
-      auto swap_call=[&]{
-        if(coverage && a.team=="A"){
-          size_t index=0;
-          for(auto &[id,mind]:core.minds)
-            if(id.starts_with("B:")) std::swap(saved.at(index++),mind.own.play);
+      std::array<prism::Plan, 4> saved;
+      auto swap_call = [&] {
+        if (coverage && a.team == "A") {
+          size_t index = 0;
+          for (auto &[id, mind] : core.minds)
+            if (id.starts_with("B:"))
+              std::swap(saved.at(index++), mind.own.play);
         }
       };
       swap_call();
       auto shadow = core.view(hidden, a);
       swap_call();
-      if(coverage && a.team=="A")
-        check(shadow.own.play==view.own.play && shadow.own.play.name!="Man deep","private defence");
-      if(coverage && a.team=="B")
-        check(view.own.play.jobs.contains(a.id),"missing defence");
+      if (coverage && a.team == "A")
+        check(shadow.own.play == view.own.play &&
+                  shadow.own.play.name != "Man deep",
+              "private defence");
+      if (coverage && a.team == "B")
+        check(view.own.play.jobs.contains(a.id), "missing defence");
       if (pl3 && a.team == "B") {
         check(shadow.own.play.reads.empty() &&
                   std::none_of(
@@ -779,10 +786,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             int idx = (pass.partner == "A:02") != first13;
             ep[idx] = std::max(ep[idx], pass.score.value);
           }
-        looks.row(seed, time / ms, drill->route, first13,
-                  q.index, q.receiver, q.on_time, q.clear, q.now, q.wait,
-                  q.next, q.passed, q.exit, int(o.family), o.partner,
-                  o.perceived, ep[0], ep[1]);
+        looks.row(seed, time / ms, drill->route, first13, q.index, q.receiver,
+                  q.on_time, q.clear, q.now, q.wait, q.next, q.passed, q.exit,
+                  int(o.family), o.partner, o.perceived, ep[0], ep[1]);
       }
       if (diagnose && f.control) {
         static CSV log(s.folder / "search.csv", "seed,ms,options,passes,family,failures,call");
@@ -1278,14 +1284,15 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               static CSV fit(
                   s.folder / "training.csv",
                   "seed,ms,scheduled,receipt,opportunity,grip,partner,spread,"
-                  "offset,width,survival,flight,drop,bend,motion_gap,mark,route_known");
+                  "offset,width,survival,flight,drop,bend,motion_gap,mark,"
+                  "route_known");
               fit.row(seed, time / ms, flight->scheduled, flight->receipt,
                       flight->opportunity, flight->forecast.grip,
                       flight->partner, flight->forecast.spread,
                       flight->forecast.route_gap, flight->forecast.window,
                       flight->forecast.survival, flight->flight,
                       flight->forecast.drop, flight->bend, flight->motion_gap,
-                      flight->mark,flight->route_known);
+                      flight->mark, flight->route_known);
             }
             if (pl3) spots(time, "throw");
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
@@ -1790,10 +1797,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                      stamp(z.brake), stamp(z.drive),
                      z.vmin == 1e6 ? -1. : z.vmin, stamp(z.look), z.atLook,
                      z.peak, time / ms, ball.holder == m.roster[2 * i].id);
-          windows.row(seed, drill->route, side, i,
-                      1 + int(i != first13), r.open,
-                      r.changed, r.impeded, r.avoided, r.seen, r.closest,
-                      r.error, m.roster[2 * i].body.arm_span,r.on_clock);
+          windows.row(seed, drill->route, side, i, 1 + int(i != first13),
+                      r.open, r.changed, r.impeded, r.avoided, r.seen,
+                      r.closest, r.error, m.roster[2 * i].body.arm_span,
+                      r.on_clock);
         }
       }
       if (flight)
@@ -1923,7 +1930,10 @@ int main(int argc, char **argv) {
   league.avoidance = !std::getenv("CX_NO_STEER");
   Path out(argv[3]);
   std::filesystem::create_directories(out);
-  if(argc>=5 && Id(argv[4])=="CV1"){coverage_lab(m,league,out);return 0;}
+  if (argc >= 5 && Id(argv[4]) == "CV1") {
+    coverage_lab(m, league, out);
+    return 0;
+  }
   std::unique_ptr<League> reference;
   if (std::getenv("CX_REFERENCE"))
     league.exact = true;

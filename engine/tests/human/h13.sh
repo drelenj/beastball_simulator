@@ -2,6 +2,13 @@
 set -euo pipefail
 if (($#==0));then
   n=$((60000000+TASK*100000))
+  if [[ $BANK == control ]];then
+    echo "live x $n"
+    echo "live x $((n+10000))"
+    echo "jog c $n"
+    if [[ $TASK == 14 || $TASK == 15 ]];then echo "duo x $n";fi
+    exit 0
+  fi
   if [[ $BANK == fit ]];then
     n=$((55000000+TASK*100000))
     for arm in a c;do echo "called $arm $n";echo "real $arm $n";done
@@ -15,7 +22,7 @@ if (($#==0));then
     else
       echo "called a $s"
       echo "called c $s"
-      echo "real a $s"; echo "real c $s"; echo "real d $s"
+      echo "real a $s"; echo "real c $s"; echo "real d $s"; echo "called d $s"
     fi
     echo "live x $s"
   done

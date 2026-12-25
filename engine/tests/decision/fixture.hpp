@@ -13,11 +13,11 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.bend == b.bend && a.motion_gap == b.motion_gap && a.mark == b.mark && a.route_known == b.route_known &&
-         a.scheduled == b.scheduled && a.receipt == b.receipt &&
-         a.opportunity == b.opportunity && a.route_seconds == b.route_seconds &&
-         a.retained == b.retained && a.rendezvous == b.rendezvous &&
-         a.reception == b.reception &&
+  return a.bend == b.bend && a.motion_gap == b.motion_gap && a.mark == b.mark &&
+         a.route_known == b.route_known && a.scheduled == b.scheduled &&
+         a.receipt == b.receipt && a.opportunity == b.opportunity &&
+         a.route_seconds == b.route_seconds && a.retained == b.retained &&
+         a.rendezvous == b.rendezvous && a.reception == b.reception &&
          a.arrival_velocity == b.arrival_velocity &&
          a.intercept == b.intercept && a.intercept_s == b.intercept_s &&
          a.then == b.then && a.lunge == b.lunge &&

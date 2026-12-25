@@ -63,10 +63,11 @@ struct Schedule12 {
   Tick stem{}, open{}, margin{}, turn{};
   double speed{};
 };
-inline Schedule12 schedule12(Body b,const Limits& k,Vec stem,Vec front,Timing clocks){
-  auto q=solve_cut(b.position,stem,front,b.travel.angle,k);
-  check(q.arrival>0 && q.miss<=.5,"no feasible rounded cut");
-  return {q.stem,q.arrival,clocks.reaction+clocks.sense,0,q.exit};
+inline Schedule12 schedule12(Body b, const Limits &k, Vec stem, Vec front,
+                             Timing clocks) {
+  auto q = solve_cut(b.position, stem, front, b.travel.angle, k);
+  check(q.arrival > 0 && q.miss <= .5, "no feasible rounded cut");
+  return {q.stem, q.arrival, clocks.reaction + clocks.sense, 0, q.exit};
 }
 inline void stand11(Athlete &a, int index, int side, const League &l,
                     prism::Plan &plan, int card) {
@@ -156,7 +157,8 @@ inline void align11(Athlete &a, int index, int side, const League &l,
 inline void install11(prism::Plan &p, int card, char arm) {
   p.name = standing11() ? live11[card].name : plays11[card].name;
   const int first = standing11() ? int(p.jobs.at("A:02").windows.front().opens <
-                            p.jobs.at("A:00").windows.front().opens) : first11(card);
+                                       p.jobs.at("A:00").windows.front().opens)
+                                 : first11(card);
   p.relative = true;
   for (int i : {first, 1 - first}) {
     Id key = i ? "A:02" : "A:00";
@@ -224,7 +226,8 @@ struct Probe11 {
       double dx = a.body.position[0] - l.pitch.length / 5 - place[0];
       double dy = std::abs(a.body.position[1] - l.pitch.width / 2) - place[1];
       double gap = std::hypot(dx, dy);
-      if(std::abs(delta)<=.3)r.on_clock=std::min(r.on_clock,gap);
+      if (std::abs(delta) <= .3)
+        r.on_clock = std::min(r.on_clock, gap);
       if (gap < r.closest) {
         r.closest = gap;
         r.error = delta;

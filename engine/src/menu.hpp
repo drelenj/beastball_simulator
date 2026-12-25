@@ -45,7 +45,8 @@ inline bool called(const AthleteView &v, const Id &id, Meaning kind,
   return false;
 }
 double decay(double);
-Vec cover_lane(const Racer&, const Body&, const Limits&, const Timing&, int, double * = nullptr);
+Vec cover_lane(const Racer &, const Body &, const Limits &, const Timing &, int,
+               double * = nullptr);
 Racer racer(const prism::Motion &, const prism::Knowledge &);
 inline const prism::Word *incoming(const AthleteView &v, const Id &id) {
   for (auto i = v.board.heard.rbegin(); i != v.board.heard.rend(); ++i)

@@ -879,72 +879,103 @@ std::optional<Vec> step_across(const Body &b,Vec gap,Vec runner,double length,
 // solver evaluates the actual step including hip rotation and traction.
 namespace {
 constexpr double tolerance13 = 1. / 2; // CX-H13 corner and arrival disks, m
-Command bend_step(const Body& b,const Limits& k,const CutPath& q, bool& turning) {
-  auto approach=axis(sub(q.vertex,q.start));
-  double along=dot(sub(q.vertex,b.position),approach);
-  double u=norm(horizontal(b.velocity));
-  turning |= along<=q.advance;
-  auto delta=turning ? sub(q.finish,b.position) : approach;
-  double angle=bearing(delta);
-  Command cmd{angle,angle,angle};
-  if(!u && std::abs(rad(angle-b.travel.angle))>k.torso*k.dt)
-    cmd.drive=0;
-  else if(!turning && q.bends){
-    double h=k.brake*k.dt/2;
-    double allowed=std::sqrt(std::max(0.,square(q.entry)+2*k.brake*(along-q.advance)+square(h)-u*k.brake*k.dt))-h;
-    if(allowed<u) cmd.drive=std::max(-1.,(allowed-u)/(k.dt*k.brake));
+Command bend_step(const Body &b, const Limits &k, const CutPath &q,
+                  bool &turning) {
+  auto approach = axis(sub(q.vertex, q.start));
+  double along = dot(sub(q.vertex, b.position), approach);
+  double u = norm(horizontal(b.velocity));
+  turning |= along <= q.advance;
+  auto delta = turning ? sub(q.finish, b.position) : approach;
+  double angle = bearing(delta);
+  Command cmd{angle, angle, angle};
+  if (!u && std::abs(rad(angle - b.travel.angle)) > k.torso * k.dt)
+    cmd.drive = 0;
+  else if (!turning && q.bends) {
+    double h = k.brake * k.dt / 2;
+    double allowed =
+        std::sqrt(std::max(0., square(q.entry) +
+                                   2 * k.brake * (along - q.advance) +
+                                   square(h) - u * k.brake * k.dt)) -
+        h;
+    if (allowed < u)
+      cmd.drive = std::max(-1., (allowed - u) / (k.dt * k.brake));
   }
   return cmd;
 }
-}
-CutPath solve_cut(Vec start,Vec vertex,Vec finish,double facing,const Limits& k){
+} // namespace
+CutPath solve_cut(Vec start, Vec vertex, Vec finish, double facing,
+                  const Limits &k) {
   // Only the movement parameters and route geometry enter this cache.
-  std::array key{start[0],start[1],vertex[0],vertex[1],finish[0],finish[1],facing,k.top,k.drive,k.brake,k.side,k.torso,k.balance,k.back,k.shuffle,k.dt};
-  static thread_local std::map<decltype(key),CutPath> cache;
-  if(auto i=cache.find(key);i!=cache.end())return i->second;
-  double length=distance(start,vertex);
-  auto in=axis(sub(vertex,start)),out=axis(sub(finish,vertex));
+  std::array key{start[0],  start[1],  vertex[0], vertex[1],
+                 finish[0], finish[1], facing,    k.top,
+                 k.drive,   k.brake,   k.side,    k.torso,
+                 k.balance, k.back,    k.shuffle, k.dt};
+  static thread_local std::map<decltype(key), CutPath> cache;
+  if (auto i = cache.find(key); i != cache.end())
+    return i->second;
+  double length = distance(start, vertex);
+  auto in = axis(sub(vertex, start)), out = axis(sub(finish, vertex));
   CutPath best{};
-  best.start=start;best.vertex=vertex;best.finish=finish;
-  best.bends=norm(sub(in,out))>std::sqrt(std::numeric_limits<double>::epsilon());
-  auto try_arc=[&](double advance,double entry){
-    CutPath q=best;
-    q.advance=std::clamp(advance,0.,length);
-    q.entry=std::clamp(entry,0.,k.top);
-    Body b{};b.position=start;b.torso.angle=b.travel.angle=b.gaze.angle=facing;
-    bool turning=false;
-    double nearest=std::numeric_limits<double>::infinity();
+  best.start = start;
+  best.vertex = vertex;
+  best.finish = finish;
+  best.bends =
+      norm(sub(in, out)) > std::sqrt(std::numeric_limits<double>::epsilon());
+  auto try_arc = [&](double advance, double entry) {
+    CutPath q = best;
+    q.advance = std::clamp(advance, 0., length);
+    q.entry = std::clamp(entry, 0., k.top);
+    Body b{};
+    b.position = start;
+    b.torso.angle = b.travel.angle = b.gaze.angle = facing;
+    bool turning = false;
+    double nearest = std::numeric_limits<double>::infinity();
     // A loop outside the route corridor cannot improve on a stop and turn.
-    double budget=(length+distance(vertex,finish))/k.top+
-      2*(k.top/k.drive+k.top/k.brake+std::numbers::pi/k.torso);
-    for(Tick t=ms;best.arrival?t<best.arrival:secs(t)<budget;t+=ms){
-      auto cmd=bend_step(b,k,q,turning);
-      cx::move(b,k,cmd);
-      auto gap=distance(b.position,vertex);
-      if(gap<nearest){nearest=gap;q.stem=t;}
-      if(turning && nearest>tolerance13 && gap>nearest) return;
-      if(distance(b.position,finish)<=tolerance13){
-        if(nearest<=tolerance13) {
-          q.arrival=t;q.exit=norm(b.velocity);q.miss=nearest;best=q;
+    double budget =
+        (length + distance(vertex, finish)) / k.top +
+        2 * (k.top / k.drive + k.top / k.brake + std::numbers::pi / k.torso);
+    for (Tick t = ms; best.arrival ? t < best.arrival : secs(t) < budget;
+         t += ms) {
+      auto cmd = bend_step(b, k, q, turning);
+      cx::move(b, k, cmd);
+      auto gap = distance(b.position, vertex);
+      if (gap < nearest) {
+        nearest = gap;
+        q.stem = t;
+      }
+      if (turning && nearest > tolerance13 && gap > nearest)
+        return;
+      if (distance(b.position, finish) <= tolerance13) {
+        if (nearest <= tolerance13) {
+          q.arrival = t;
+          q.exit = norm(b.velocity);
+          q.miss = nearest;
+          best = q;
         }
         return;
       }
     }
   };
-  try_arc(0,k.top);
-  if(best.bends){
+  try_arc(0, k.top);
+  if (best.bends) {
     // Sweep speed and turn-in, then subdivide around the quickest feasible
     // trajectory. These are search resolutions, not athletic parameters.
-    constexpr int cells=12; // cut search subdivisions
-    auto da=length/cells,du=k.top/cells;
-    for(int i=0;i<cells;i++)for(int j=0;j<=cells;j++)try_arc(i*da,j*du);
-    for(int pass=0;pass<3;pass++){ // cut search subdivisions
-      auto a=best.advance,u=best.entry;
-      da/=4;du/=4; // cut search subdivisions
-      for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++)try_arc(a+i*da,u+j*du); // cut search subdivisions
+    constexpr int cells = 12; // cut search subdivisions
+    auto da = length / cells, du = k.top / cells;
+    for (int i = 0; i < cells; i++)
+      for (int j = 0; j <= cells; j++)
+        try_arc(i * da, j * du);
+    for (int pass = 0; pass < 3; pass++) { // cut search subdivisions
+      auto a = best.advance, u = best.entry;
+      constexpr int subdivision = 4; // cut search subdivisions
+      da /= subdivision;
+      du /= subdivision;
+      for (int i = -subdivision; i <= subdivision; i++)
+        for (int j = -subdivision; j <= subdivision; j++)
+          try_arc(a + i * da, u + j * du); // cut search subdivisions
     }
   }
-  return cache.emplace(key,best).first->second;
+  return cache.emplace(key, best).first->second;
 }
 // Re-evaluate from the clock and route, not the age of the decision.
 // This lets the motor start and finish braking between two decisions.
@@ -960,48 +991,51 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
   if (knot == job.route.end())
     return;
   const auto &w = job.windows.front();
-  auto &b=v.self.body;
+  auto &b = v.self.body;
   double heading{};
-  bool cut=false,plant=false,after_plant=false;
-  auto first=job.route.begin();
-  if(first->first==v.clocks.snapped && std::next(first)!=job.route.end() &&
-      std::next(first)->first<w.opens) {
-    auto vertex=std::next(first)->second;
-    if(cut_epoch!=v.clocks.snapped || bend.finish!=w.place || bend.vertex!=vertex){
-      cut_epoch=v.clocks.snapped;
-      turning=through=false;
-      bend=solve_cut(first->second,vertex,w.place,attack>0?0.:std::numbers::pi,k);
+  bool cut = false, plant = false, after_plant = false;
+  auto first = job.route.begin();
+  if (first->first == v.clocks.snapped && std::next(first) != job.route.end() &&
+      std::next(first)->first < w.opens) {
+    auto vertex = std::next(first)->second;
+    if (cut_epoch != v.clocks.snapped || bend.finish != w.place ||
+        bend.vertex != vertex) {
+      cut_epoch = v.clocks.snapped;
+      turning = through = false;
+      bend = solve_cut(first->second, vertex, w.place,
+                       attack > 0 ? 0. : std::numbers::pi, k);
     }
-    if(bend.arrival){
-      cut=bend.bends;
-      auto exit=axis(sub(w.place,vertex));
-      if(!through && (distance(w.place,b.position)<=tolerance13 ||
-                      (turning && dot(sub(b.position,w.place),exit)>=0))){
-        through=true;
-        departure=b.travel.angle;
+    if (bend.arrival) {
+      cut = bend.bends;
+      auto exit = axis(sub(w.place, vertex));
+      if (!through && (distance(w.place, b.position) <= tolerance13 ||
+                       (turning && dot(sub(b.position, w.place), exit) >= 0))) {
+        through = true;
+        departure = b.travel.angle;
       }
-      if(through){
-        command.direction=command.torso=departure;
-        command.drive=1;
-      }else{
-        auto req=bend_step(b,k,bend,turning);
-        command.drive=now<w.opens-bend.arrival?0:req.drive;
-        command.direction=command.torso=req.direction;
-        plant=cut && (req.drive<0 || turning);
+      if (through) {
+        command.direction = command.torso = departure;
+        command.drive = 1;
+      } else {
+        auto req = bend_step(b, k, bend, turning);
+        command.drive = now < w.opens - bend.arrival ? 0 : req.drive;
+        command.direction = command.torso = req.direction;
+        plant = cut && (req.drive < 0 || turning);
       }
-      after_plant=cut && (turning || through);
-      heading=command.direction;
+      after_plant = cut && (turning || through);
+      heading = command.direction;
     }
   }
-  if(cut_epoch!=v.clocks.snapped || !bend.arrival){
-    auto d=horizontal(sub(knot->second,b.position));
-    double speed=norm(horizontal(b.velocity));
-    heading=norm(d)>0?bearing(d):b.travel.angle;
-    command.direction=command.torso=heading;
-    double want=std::min(k.top,norm(d)/secs(knot->first-now));
-    auto accel=k.drive*(1-speed/k.top);
-    command.drive=want<speed?-fraction((speed-want)/(k.dt*k.brake)):
-        accel>0?fraction((want-speed)/(k.dt*accel)):0;
+  if (cut_epoch != v.clocks.snapped || !bend.arrival) {
+    auto d = horizontal(sub(knot->second, b.position));
+    double speed = norm(horizontal(b.velocity));
+    heading = norm(d) > 0 ? bearing(d) : b.travel.angle;
+    command.direction = command.torso = heading;
+    double want = std::min(k.top, norm(d) / secs(knot->first - now));
+    auto accel = k.drive * (1 - speed / k.top);
+    command.drive = want < speed ? -fraction((speed - want) / (k.dt * k.brake))
+                    : accel > 0  ? fraction((want - speed) / (k.dt * accel))
+                                 : 0;
   }
   auto passer = v.public_state.spot;
   if (v.memory.tracks.contains(play.receiver))
@@ -1053,12 +1087,13 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
   const auto limits = l.c.clocks(v.self.ratings);
   matching=false;
   tackle_step.reset();
-  if(action.family==Family::Zone && action.play=="deep") {
-    Limits k(v.self.ratings,l.p);
-    auto delta=horizontal(sub(action.target,body.position));
-    auto speed=std::min(k.top,sqrt(2*k.brake*norm(delta)));
-    auto look=v.memory.ball ? v.memory.ball->position : v.public_state.spot;
-    command=follow(body,k,scale(axis(delta),speed),sub(look,body.position),false);
+  if (action.family == Family::Zone && action.play == "deep") {
+    Limits k(v.self.ratings, l.p);
+    auto delta = horizontal(sub(action.target, body.position));
+    auto speed = std::min(k.top, sqrt(2 * k.brake * norm(delta)));
+    auto look = v.memory.ball ? v.memory.ball->position : v.public_state.spot;
+    command = follow(body, k, scale(axis(delta), speed),
+                     sub(look, body.position), false);
   }
   if ((action.reception || action.meaning == Meaning::Pass) && v.memory.ball)
     attention = "ball";
@@ -1115,24 +1150,27 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
         action.height=v.memory.ball->position[2];
       continue;
     }
-    if(id==action.partner && action.family==Family::Mark){
-      Limits k(v.self.ratings,l.p);
-      auto man=racer(track,v.others.at(id));
-      auto gap=horizontal(sub(man.pos,body.position));
+    if (id == action.partner && action.family == Family::Mark) {
+      Limits k(v.self.ratings, l.p);
+      auto man = racer(track, v.others.at(id));
+      auto gap = horizontal(sub(man.pos, body.position));
       double horizon;
-      auto place=cover_lane(man,body,k,limits,attack,&horizon);
-      action.target=place;
+      auto place = cover_lane(man, body, k, limits, attack, &horizon);
+      action.target = place;
       // Approach the moving boundary at a speed we can take back out.
-      auto offset=horizontal(sub(place,body.position));
+      auto offset = horizontal(sub(place, body.position));
       // Follow the velocity of the reachable boundary. Using the last
       // observed velocity here instead loses a full acceleration phase
       // on a standing start, even when the position anticipates it.
-      Vec deep{-double(attack),0,0};
-      auto response=secs(limits.sense+limits.reaction);
-      double future=(travel(man,deep,horizon)-travel(man,deep,horizon-response))/response;
-      auto wanted=add(Vec{deep[0]*future,man.velocity[1],0},scale(offset,1/horizon));
-      command=follow(body,k,wanted,gap,false);
-      last_body=track.captured;
+      Vec deep{-double(attack), 0, 0};
+      auto response = secs(limits.sense + limits.reaction);
+      double future =
+          (travel(man, deep, horizon) - travel(man, deep, horizon - response)) /
+          response;
+      auto wanted = add(Vec{deep[0] * future, man.velocity[1], 0},
+                        scale(offset, 1 / horizon));
+      command = follow(body, k, wanted, gap, false);
+      last_body = track.captured;
       continue;
     }
     if (id != action.partner || track.captured <= last_body)

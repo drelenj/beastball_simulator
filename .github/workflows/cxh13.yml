@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[old13]') || contains(github.event.head_commit.message, '[fit13]') || contains(github.event.head_commit.message, '[eval13]')
+    if: contains(github.event.head_commit.message, '[control13]') || contains(github.event.head_commit.message, '[old13]') || contains(github.event.head_commit.message, '[fit13]') || contains(github.event.head_commit.message, '[eval13]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,21 @@ jobs:
           git diff -U1 FETCH_HEAD 6900b3f6b73d01205ee7e140d000573e8ea07329 -- engine/tests/decision/plays.cpp | git -C frozen apply
           cmake -S frozen/engine -B frozen/build -DCMAKE_BUILD_TYPE=Release
           cmake --build frozen/build -j4 --target cx_decide
+      - if: contains(github.event.head_commit.message, '[control13]')
+        name: Restore H12 marks only in a disposable checkout
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          p=Path('engine/src/specialists.cpp')
+          s=p.read_text()
+          i=s.index('    if (id == action.partner && action.family == Family::Mark)')
+          j=s.index('    if (id != action.partner',i)
+          p.write_text(s[:i]+s[j:])
+          p=Path('engine/src/defence.cpp')
+          s=p.read_text()
+          i=s.index('auto lane = cover_lane(d.run')
+          p.write_text(s[:i]+'auto lane = add(x, scale(axis(sub(home, x)), std::min(mark, d.reach)));'+s[s.index(';',i)+1:])
+          PYTHON
       - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j4 --target cx_decide
       - uses: actions/upload-artifact@v4
         with:
@@ -53,7 +68,7 @@ jobs:
       - shell: bash
         env:
           TASK: ${{ matrix.group }}
-          BANK: ${{ contains(github.event.head_commit.message, '[old13]') && 'old' || contains(github.event.head_commit.message, '[fit13]') && 'fit' || 'eval' }}
+          BANK: ${{ contains(github.event.head_commit.message, '[old13]') && 'old' || contains(github.event.head_commit.message, '[fit13]') && 'fit' || contains(github.event.head_commit.message, '[control13]') && 'control' || 'eval' }}
         run: |
           chmod +x build/cx_decide
           if [[ $BANK == old ]];then chmod +x frozen/build/cx_decide;fi

@@ -116,7 +116,8 @@ struct Option {
   Tick rendezvous{-1};
   bool retained{};
   double route_seconds{}; // time to the next authored knot at selection
-  double scheduled{}, receipt{}, opportunity{}, bend{}, motion_gap{}, mark{}, route_known{};
+  double scheduled{}, receipt{}, opportunity{}, bend{}, motion_gap{}, mark{},
+      route_known{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -395,6 +396,9 @@ struct League {
     Bend,
     MotionGap,
     Mark,
+    RouteKnown,
+    Horizon,
+    ScheduledHorizon,
     FeatureCount
   };
   using ResponseFit = std::array<double, FeatureCount>;
@@ -594,16 +598,16 @@ ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
                      const Racer &, Vec, double, bool, Forms * = nullptr);
 
 struct CutPath {
-  Vec start{},vertex{},finish{};
-  double advance{},entry{},exit{},miss{};
-  Tick arrival{},stem{};
+  Vec start{}, vertex{}, finish{};
+  double advance{}, entry{}, exit{}, miss{};
+  Tick arrival{}, stem{};
   bool bends{};
 };
-CutPath solve_cut(Vec,Vec,Vec,double,const Limits&);
+CutPath solve_cut(Vec, Vec, Vec, double, const Limits &);
 struct Motor {
   Tick cut_epoch{-1};
   CutPath bend{};
-  bool turning{},through{};
+  bool turning{}, through{};
   double departure{};
 
   Tick route_due{}, look_epoch{-1};
