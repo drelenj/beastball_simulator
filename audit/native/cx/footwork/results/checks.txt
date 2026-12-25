@@ -1,0 +1,25 @@
+PASS  release repeatability
+PASS  release mirror with mirrored supports
+PASS  release reference stays outside 0.60 m screening distance
+PASS  return repeatability
+PASS  return mirror with mirrored supports
+PASS  return reference stays outside 0.60 m screening distance
+PASS  bend repeatability
+PASS  bend mirror with mirrored supports
+PASS  bend reference stays outside 0.60 m screening distance
+PASS  glance repeatability
+PASS  glance mirror with mirrored supports
+PASS  glance reference stays outside 0.60 m screening distance
+PASS  straight sprint matches unwrapped CX
+PASS  chest changes during committed step
+PASS  turn develops after support switch
+PASS  glance without lane drift
+PASS  planned brake tightens comeback
+PASS  two linked turns retain at least 80 percent of starting speed
+PASS  reader changes gap without changing runner
+PASS  reference sells left and exits right
+PASS  opposite first support changes clearance
+PASS  deceleration rating changes stopping
+PASS  first defender response obeys CX latency
+PASS  paired sweep and proximity screen
+24 passed, 0 failed
