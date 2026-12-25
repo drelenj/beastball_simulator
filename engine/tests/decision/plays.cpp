@@ -163,6 +163,9 @@ struct Brain : Motor {
     command.torso = command.gaze = a.body.torso.angle;
   }
 };
+} // namespace labs6
+#include "arrival16.hpp"
+namespace labs6 {
 Id name(Judge::End e) {
   return std::array<Id, 6>{"live",     "tackle", "goal",
                            "boundary", "change", "drive_clock"}[e];
@@ -505,7 +508,20 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               int(brains[i].action.family), brains[i].action.partner);
     }
   };
+  const bool on16=pl3 && std::getenv("CX_PLAY_ON");
+  const Id ablation=std::getenv("CX_PROBE16")?std::getenv("CX_PROBE16"):"";
+  std::vector<Arrival16> arrival(brains.size());
+  Tick caught16=-1;
+  Id owner16;
+  bool spell16=false;
   for (Tick time = 0; time <= 30 * second; time += ms) {
+    if (spell16 && owner16!=ball.holder)spell16=false;
+    if (spell16) {
+      size_t h=0;
+      while (arena.players.at(h).a.id!=owner16)++h;
+      for(size_t j=split;j<brains.size();++j)
+        arrival[j].see(time,brains[j],arena.players[j],arena.players[h],arena.pair(h,j),l);
+    }
     if (pl3 && time % (50 * ms) == 0 && !ball.holder.empty() &&
         ball.holder[0] == 'A' && ball.holder != "A:01") {
       static CSV run(s.folder / "after.csv",
@@ -1166,7 +1182,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
           preferred.torso = a.body.velocity[0] ? 0 : std::numbers::pi;
         }
         auto cmd = preferred;
-        if (l.avoidance && !(scripted && i==handler)) {
+        if(spell16 && i>=split && ablation=="brake" && b.matching &&
+           b.action.partner==owner16){
+          auto &tracks=core.view(m,m.roster[i]).memory.tracks;
+          if(tracks.contains(owner16)){
+            auto &t=tracks.at(owner16);
+            auto gap=horizontal(sub(t.position,a.body.position));
+            double own=norm(horizontal(a.body.velocity));
+            double closing=dot(sub(a.body.velocity,t.velocity),axis(gap));
+            if(closing>0 && closing*closing>2*b.k.brake*norm(gap) && own>0){
+              cmd.drive=-1; cmd.pace=0;
+            }
+          }
+        }
+        if (l.avoidance && !(scripted && i==handler) &&
+            !(spell16 && i>=split && ablation=="avoid")) {
           cmd = steer(core.view(m, m.roster[i]), l, b.action, cmd);
           if (cmd.direction != preferred.direction ||
               cmd.drive != preferred.drive)
@@ -1793,6 +1823,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         caught.row(seed, time / ms, drill->route, resolution, ball.holder,
                    ball.position[0], ball.position[1]);
         spots(time, "catch");
+        if(caught16<0){
+          caught16=time;
+          owner16=ball.holder;
+          spell16=true;
+          if(ablation=="free")
+            for(size_t j=split;j<brains.size();++j)brains[j].stepping=false;
+        }
         resolved = false;
       }
     }
@@ -1929,6 +1966,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         // handler finishes behind the original line of scrimmage.
         value.row(seed, drill->route, side, outcome, ep, !passes && run,
                   !passes && credited && !run, turnover);
+      }
+      if(on16 && caught16>=0){
+        static CSV arr(s.folder/"arrival.csv","seed,catch_ms,carrier,id,closest_ms,gap,closing,relative,angle_rad,side,reach,in_step,can_touch,touch,hold,feet_s,avoid,aimed,family,end");
+        for(size_t j=split;j<brains.size();++j){
+          auto &z=arrival[j];
+          arr.row(seed,caught16/ms,owner16,brains[j].f.id,z.at/ms,z.gap,z.closing,z.relative,
+                   z.angle,z.side,z.reach,z.engaged,z.gap<=z.reach,z.touch,z.grip,z.support,z.avoids,z.aimed,z.action,outcome);
+        }
       }
       watch.result(time, outcome, m);
       watch.finish();
