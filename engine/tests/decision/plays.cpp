@@ -561,12 +561,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
     if (pl3 && standing11() && !(time % (20 * ms))) {
       static CSV steps(s.folder / "feet.csv",
-                       "seed,ms,runner,x,y,speed,angle,gaze,to_passer");
+                       "seed,ms,runner,x,y,speed,angle,gaze,to_passer,torso");
       for (int i : {0, 1}) {
         auto &b = m.roster[2 * i].body;
         steps.row(seed, time / ms, i, b.position[0], b.position[1],
                   norm(horizontal(b.velocity)), b.travel.angle, b.gaze.angle,
-                  bearing(sub(m.roster[1].body.position, b.position)));
+                  bearing(sub(m.roster[1].body.position, b.position)), b.torso.angle);
       }
     }
     if (pl3)

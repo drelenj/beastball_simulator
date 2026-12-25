@@ -1075,8 +1075,14 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
         }
       }
   }
-  route_gaze |= plant || after_plant || level ||
-                (!covered && secs(w.opens - now) <= lead) || now >= w.opens;
+  // The window is an arrival time. A mark staying on top cannot
+  // postpone looking past the launch needed to make that window.
+  if (auto mate = v.others.find(play.receiver); mate != v.others.end()) {
+    double arm = mate->second.traits[size_t(prism::Ability::Arm)].mean;
+    if (arm > 0) lead += distance(passer, w.place) / arm;
+  }
+  route_gaze |= plant || after_plant || (covered && level) ||
+                secs(w.opens - now) <= lead;
   command.gaze = route_gaze ? look : heading;
 }
 void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
