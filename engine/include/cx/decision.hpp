@@ -116,7 +116,7 @@ struct Option {
   Tick rendezvous{-1};
   bool retained{};
   double route_seconds{}; // time to the next authored knot at selection
-  double scheduled{}, receipt{}, opportunity{};
+  double scheduled{}, receipt{}, opportunity{}, bend{}, motion_gap{}, mark{};
   bool same_plan(const Option &) const;
 };
 struct Rejection {
@@ -386,7 +386,10 @@ struct League {
   };
   // Public open-play observations, indexed by receipt before release.
   std::optional<std::array<Presentation,2>> presentation;
+  enum Feature { Intercept, Schedule, Notice, Spread, Offset, Bend, MotionGap, Mark, FeatureCount };
+  using ResponseFit=std::array<double,FeatureCount>;
   std::optional<std::array<Presentation, 2>> windows;
+  std::optional<std::array<ResponseFit,2>> presentation_model;
   bool fitted{};
   std::vector<Cell> cells;
   std::vector<double> disk_angles;

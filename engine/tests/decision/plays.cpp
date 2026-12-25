@@ -286,8 +286,8 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         runner.a=test;
         contact::replan(runner);
         Motor motor;
-        for(Tick at=0;at<second;at+=ms)
-          motor.stride(runner,at,l,lim,Command{0,0,yaw*std::numbers::pi/180});
+        for(Tick at=0;at<second;at+=ms){ runner.d.spent=0;
+          motor.stride(runner,at,l,lim,Command{0,0,yaw*std::numbers::pi/180}); }
         speed.row(seed,yaw,lim.top,norm(runner.a.body.velocity),runner.a.body.torso.angle);
       }
       static CSV timetable(s.folder/"timetable.csv","seed,card,man,stem,turn,earliest,margin,opening,exit_speed");
@@ -1218,11 +1218,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             if (full) {
               static CSV fit(
                   s.folder / "training.csv",
-                  "seed,ms,scheduled,receipt,opportunity,grip,partner,spread,offset,width,survival,flight,drop");
+                  "seed,ms,scheduled,receipt,opportunity,grip,partner,spread,offset,width,survival,flight,drop,bend,motion_gap,mark");
               fit.row(seed, time / ms, flight->scheduled, flight->receipt,
                       flight->opportunity, flight->forecast.grip,
                       flight->partner,flight->forecast.spread,flight->forecast.route_gap,
-                      flight->forecast.window,flight->forecast.survival,flight->flight,flight->forecast.drop);
+                      flight->forecast.window,flight->forecast.survival,flight->flight,flight->forecast.drop,flight->bend,flight->motion_gap,flight->mark);
             }
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
               flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);

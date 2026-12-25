@@ -1657,7 +1657,7 @@ bool expected_people(const AthleteView &v, const Facts &f, const League &l,
         auto a=std::prev(it),b=std::next(it);
         auto incoming=scale(sub(it->second,a->second),1/secs(it->first-a->first));
         auto outgoing=scale(sub(b->second,it->second),1/secs(b->first-it->first));
-        if(dot(axis(incoming),axis(outgoing))<1-1e-9)
+        if(dot(axis(incoming),axis(outgoing))<1-std::sqrt(std::numeric_limits<double>::epsilon()))
           extra+=dot(sub(outgoing,incoming),sub(outgoing,incoming))*square(l.c.frame_age);
       }
     }else{

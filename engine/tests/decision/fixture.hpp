@@ -13,7 +13,8 @@ using lab::check;
 using lab::CSV;
 using Path = std::filesystem::path;
 inline bool equal(const Option &a, const Option &b) {
-  return a.scheduled == b.scheduled && a.receipt == b.receipt &&
+  return a.bend==b.bend && a.motion_gap==b.motion_gap && a.mark==b.mark &&
+         a.scheduled == b.scheduled && a.receipt == b.receipt &&
          a.opportunity == b.opportunity && a.route_seconds == b.route_seconds &&
          a.retained == b.retained && a.rendezvous == b.rendezvous &&
          a.reception == b.reception &&

@@ -896,7 +896,7 @@ void Motor::run_route(const AthleteView &v,const League &l,const Limits &k,const
   if(knot!=job.route.begin() && ahead!=job.route.end()){
     auto in=sub(knot->second,std::prev(knot)->second);
     auto out=sub(ahead->second,knot->second);
-    cut=dot(axis(in),axis(out))<1-1e-9;
+    cut=dot(axis(in),axis(out))<1-std::sqrt(std::numeric_limits<double>::epsilon());
   }
   const auto &w=job.windows.front();
   bool after_plant=false;
@@ -904,7 +904,7 @@ void Motor::run_route(const AthleteView &v,const League &l,const Limits &k,const
     if(j==job.route.begin())continue;
     auto a=axis(sub(j->second,std::prev(j)->second));
     auto next=axis(sub(std::next(j)->second,j->second));
-    after_plant|=dot(a,next)<1-1e-9;
+    after_plant|=dot(a,next)<1-std::sqrt(std::numeric_limits<double>::epsilon());
   }
   // Carry enough speed to coast to a straight landmark. At a vertex
   // solve d=u*t-u²/(2b) for coast then full brake, and limit the next

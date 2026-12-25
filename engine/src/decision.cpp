@@ -220,13 +220,22 @@ League::League(const Match &m, const std::string &file)
         cell.attempt = double(attempting) / offered;
       }
     }
-    std::ifstream fit(source.parent_path() / "windows-v1.txt");
-    if (fit)
+    std::ifstream fit(source.parent_path() / "presentation-v3.txt");
+    if(fit) {
+      for(auto &row:presentation_model.emplace())
+        for(double &coefficient:row)
+          if(!(fit>>coefficient) || !std::isfinite(coefficient))
+            throw std::runtime_error("receiver model");
+    }
+    else {
+    std::ifstream legacy(source.parent_path() / "windows-v1.txt");
+    if (legacy)
       for (auto &row : windows.emplace()) {
-        if (!(fit >> row.attempt >> row.palm) || row.attempt < 0 ||
+        if (!(legacy >> row.attempt >> row.palm) || row.attempt < 0 ||
             row.attempt > 1 || row.palm < 0 || row.palm > 1)
           throw std::runtime_error("window observations");
       }
+    }
     fitted = true;
   }
 
