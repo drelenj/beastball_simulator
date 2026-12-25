@@ -178,7 +178,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   const bool pl3 = drill && drill->rung == "PL3";
   const char arm11 =
       pl3 && std::getenv("CX_PLAN") ? *std::getenv("CX_PLAN") : 'c';
-  const bool decoy = pl3 && (arm11 == 'd' || arm11 == 'e');
+  const bool decoy = pl3 && (arm11 == 'd' || arm11 == 'e' || arm11 == 'g');
   Probe11 probe;
   const bool full = pl3 || (drill && drill->pass() && std::getenv("CX_LIVE"));
   const bool diagnose = drill && drill->pass() && std::getenv("CX_H8_TRACE");
@@ -270,6 +270,18 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       "A", "A:01",
       candidates.empty() ? Id{} : prism::designate(candidates, false, {}, 0),
       true);
+  if(pl3) for(int i:{0,1}){
+    auto &a=m.roster[2*i];
+    auto &job=script.jobs.at(a.id);
+    auto &z=probe.motion[i];
+    z.opening=job.windows.front().opens;
+    z.stem=job.route.upper_bound(0)->first;
+    if(standing11() && !alignment12("lead")){
+      static CSV timetable(s.folder/"timetable.csv","seed,card,man,stem,turn,earliest,margin,opening,exit_speed");
+      auto q=schedule12(a.body,Limits(a.ratings,l.p),job.route.at(z.stem),job.route.at(z.opening),l.c.clocks(a.ratings));
+      timetable.row(seed,drill->route,i,q.stem/ms,q.turn/ms,q.open/ms,q.margin/ms,z.opening/ms,q.speed);
+    }
+  }
   if (pl3)
     install11(script, drill->route, arm11);
   if (full && !pl3 && std::getenv("CX_BROKEN"))
@@ -465,6 +477,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
               distance(op.body.position, body.position) <= l.r["mark_distance"])
             marked = true;
         timer = marked ? 0 : timer + ms;
+      }
+    }
+    if(pl3 && standing11() && !(time%(20*ms))) {
+      static CSV steps(s.folder/"feet.csv","seed,ms,runner,x,y,speed,angle,gaze,to_passer");
+      for(int i:{0,1}){
+        auto &b=m.roster[2*i].body;
+        steps.row(seed,time/ms,i,b.position[0],b.position[1],norm(horizontal(b.velocity)),
+                  b.travel.angle,b.gaze.angle,bearing(sub(m.roster[1].body.position,b.position)));
       }
     }
     if (pl3)
@@ -1182,7 +1202,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             ledger->row(time / ms, "release", source, issued->partner);
           flight = issued;
           if (flight->family == Family::Pass) {
-            if (pl3) {
+            if (full) {
               static CSV fit(
                   s.folder / "training.csv",
                   "seed,ms,scheduled,receipt,opportunity,grip,partner");
@@ -1653,7 +1673,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       control.finish(s.read, seed);
     }
     if (pl3 &&
-        (time == 3 * second || (decoy && (end != Judge::Live || resolved)))) {
+        (time == (standing11()?5:3) * second || (decoy && (end != Judge::Live || resolved)))) {
       static CSV def(s.folder / "shadows.csv",
                      "seed,ms,card,path0,path1,x0,y0,x1,y1");
       def.row(seed, time / ms, drill->route, probe.path[0], probe.path[1],
@@ -1670,6 +1690,11 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                            "avoided,seen,nearest,delta,span");
         for (int i : {0, 1}) {
           auto &r = probe.runner[i];
+          auto &z=probe.motion[i];
+          static CSV motion(s.folder/"route.csv","seed,card,receiver,stem,opens,brake,drive,min_speed,look,vlook,max_speed,end,held");
+          auto stamp=[](Tick t){return t<0?-1:t/ms;};
+          motion.row(seed,drill->route,i,z.stem/ms,z.opening/ms,stamp(z.brake),stamp(z.drive),
+                     z.vmin==1e6?-1.:z.vmin,stamp(z.look),z.atLook,z.peak,time/ms,ball.holder==m.roster[2*i].id);
           windows.row(seed, drill->route, side, i,
                       1 + int(i != first11(drill->route)), r.open,
                       r.changed, r.impeded, r.avoided, r.seen, r.closest,
@@ -1722,6 +1747,18 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                           Side::Other);
         s.loose.row(seed, z.time / ms, z.origin, z.x[0], z.x[1], z.home, z.away,
                     z.v, z.w, z.recovery, points, next);
+      }
+      if (pl3) {
+        static CSV value(s.folder/"value.csv","seed,card,side,ending,ep,run,sack,turnover");
+        auto clock=double(core.ref.state.drive)/second;
+        bool run=m.roster[handler].body.position[0]>line;
+        bool turnover=outcome=="intercept" || end==Judge::Boundary || end==Judge::ClockExpired;
+        double ep=outcome=="goal"?l.r["carry_points"]+l.at(ball.position,1,0,l.c.drive_s,Phase::Snap40,Side::Other)
+          :turnover?l.at(ball.position,1,0,l.c.drive_s,outcome=="intercept"?Phase::Live:Phase::Scrim,Side::Other)
+          :outcome=="target" || outcome=="other"?l.at(ball.position,1,0,clock)
+          :outcome=="loose" || outcome=="strip"?l.at(ball.position,1,0,clock,Phase::Live,Side::Loose,.5)
+          :l.at(ball.position,1,credited,l.c.drive_s,Phase::Scrim);
+        value.row(seed,drill->route,side,outcome,ep,!passes && run,credited && !run,turnover);
       }
       watch.result(time, outcome, m);
       watch.finish();
