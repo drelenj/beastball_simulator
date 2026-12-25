@@ -71,9 +71,20 @@ namespace footwork {
 // acceleration sample at its first millisecond.
 inline Command steer(Steps &s,const Body &b,const Limits &k,Command c) {
   auto v=speed(b);
-  double pace=c.drive>0 ? v+c.drive*(k.top-v) : v*(1+c.drive);
-  if (v==0 && c.drive==0 && s.remaining<=0 &&
-      std::abs(yaw(c.direction-b.travel.angle))<=k.torso*k.dt) return c;
+  // A servo saturates drive on an error of a centimetre a second. Held for a
+  // step that is a sprint or a dead stop, so hold the speed it asked for.
+  double pace=c.pace>=0 ? std::min(c.pace,k.top) : c.drive>0 ? v+c.drive*(k.top-v) : v*(1+c.drive);
+  // Below the walk-to-run speed both feet share the ground and he shifts his
+  // weight freely. Only a running man is committed to the foot he is on.
+  if (v<k.walk) {
+    s.remaining=0;
+    return c;
+  }
+  // He can always stop pushing. Only a new direction or more pace needs a foot.
+  if (c.pace<0 && c.drive==0 && s.remaining>Steps::epsilon) {
+    s.held.pace=v;
+    if (c.direction==b.travel.angle) s.held.heading=b.travel.angle;
+  }
   auto out=s.command(b,k,{c.direction,pace,c.torso,c.gaze,c.mode});
   out.holding_set=c.holding_set;
   return out;

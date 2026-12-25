@@ -22,6 +22,7 @@ struct Command {
   double drive{1}; // signed fraction, negative brakes
   bool jump{};
   bool holding_set{};
+  double pace{-1}; // speed a servo is asking for, m/s; negative if it only set drive
 };
 struct Limits {
   double gaze_range;
@@ -29,6 +30,7 @@ struct Limits {
       gravity, leap;
   Tick rise;
   double dive_share, set_run, ground_accel;
+  double walk; // walk-to-run speed at Froude 1/2 (Alexander 1989), v^2 = g leg / 2
   Limits(const Ratings &, const Rules &);
 };
 void move(Body &, const Limits &, Command);

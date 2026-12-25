@@ -483,6 +483,7 @@ Command steer(const AthleteView &v, const League &l, const Option &o,
     c.direction = bearing(best);
   double limit = change < 0 ? k.brake : accel;
   c.drive = limit ? std::clamp(change / (h * limit), -1., 1.) : 0;
+  c.pace = norm(best);
   return c;
 }
 } // namespace cx::decision

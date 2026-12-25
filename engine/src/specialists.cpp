@@ -609,7 +609,9 @@ Command follow(const Body &b,const Limits &k,Vec wanted,Vec gap,bool close) {
   double torso=close ? gaze : gaze-std::clamp(rad(gaze-heading),-k.gaze_range,k.gaze_range);
   auto drive=reverse ? -1. : goal<speed ? -fraction((speed-goal)/(k.brake*k.dt))
               : speed<k.top ? fraction((goal-speed)/(k.dt*k.drive*(1-speed/k.top))) : 0.;
-  return {reverse?b.travel.angle:heading,torso,gaze,Mode::Forward,drive};
+  Command c{reverse?b.travel.angle:heading,torso,gaze,Mode::Forward,drive};
+  c.pace=reverse ? 0. : goal;
+  return c;
 }
 } // namespace
 void Motor::execute(contact::Player &u, Tick now, const League &league,
@@ -697,6 +699,7 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
        b.jump==Jump::Grounded && !b.diving){
       command.direction=b.travel.angle;
       command.drive=0;
+      command.pace=-1;
     } else if (receiving && !edge && meeting > now && remaining &&
                !action.dive && b.jump == Jump::Grounded) {
       double dt = std::max(left * league.p["early_share"], left - early);
@@ -710,11 +713,21 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       const auto go = follow(b, limits, scale(dx, 1 / dt), dx, false);
       command.direction = go.direction;
       command.drive = go.drive;
+      command.pace = go.pace;
     } else if (!action.effort || !remaining || remaining <= stop + speed * limits.dt ||
-        (speed && dot(dx, b.velocity) < 0) || (edge && speed))
+        (speed && dot(dx, b.velocity) < 0) || (edge && speed)) {
       command.drive = -1;
-    else
+      command.pace = -1;
+    } else {
       command.drive = action.effort;
+      // He means to stop on the point. Take no more pace into the step
+      // than it can cover or his brakes can then take out.
+      const auto &t = feet.style;
+      double span = t.quick + (t.long_step - t.quick) * fraction(speed / limits.top);
+      command.pace = std::min({speed + action.effort * (limits.top - speed),
+                               remaining / span,
+                               std::sqrt(2 * limits.brake * remaining)});
+    }
     // Facing the ball turns a man running away from it into a backpedal.
     // Square up only when the meeting can still be made at that pace.
     // Until then keep the hips downfield and look over the shoulder.
@@ -746,8 +759,10 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
   if (action.family == Family::Finish && now >= engage) {
     u.intent.takedown = true;
     u.intent.act = action.hand;
-    if (action.drag && distance(b.position, action.target) <= b.arm_span / 2)
+    if (action.drag && distance(b.position, action.target) <= b.arm_span / 2) {
       command.drive = -1;
+      command.pace = -1;
+    }
   }
   if(tackle_step && planted<0 && b.jump==Jump::Grounded && !b.diving &&
      !b.prone && !u.d.grounded && !u.d.falling && !u.d.leg_pin){
@@ -910,7 +925,7 @@ CutPath solve_cut(Vec start, Vec vertex, Vec finish, double facing,
   std::array key{start[0],  start[1],  vertex[0], vertex[1],
                  finish[0], finish[1], facing,    k.top,
                  k.drive,   k.brake,   k.side,    k.torso,
-                 k.balance, k.ground_accel, k.back,    k.shuffle, k.dt};
+                 k.balance, k.ground_accel, k.walk, k.back,    k.shuffle, k.dt};
   static thread_local std::map<decltype(key), CutPath> cache;
   if (auto i = cache.find(key); i != cache.end())
     return i->second;
@@ -1003,6 +1018,7 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
   auto &b = v.self.body;
   double heading{};
   bool cut = false, plant = false, after_plant = false;
+  command.pace = -1;
   auto first = job.route.begin();
   if (first->first == v.clocks.snapped && std::next(first) != job.route.end() &&
       std::next(first)->first < w.opens) {
@@ -1053,6 +1069,7 @@ void Motor::run_route(const AthleteView &v, const League &l, const Limits &k,
     command.drive = want < speed ? -fraction((speed - want) / (k.dt * k.brake))
                     : accel > 0  ? fraction((want - speed) / (k.dt * accel))
                                  : 0;
+    command.pace = want;
   }
   auto passer = v.public_state.spot;
   if (v.memory.tracks.contains(play.receiver))

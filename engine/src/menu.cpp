@@ -2065,6 +2065,7 @@ void Motor::accept(const Menu &m, contact::Player &player, Tick now,
   command.direction = action.heading;
   command.torso = action.effort ? action.heading : athlete.body.torso.angle;
   command.drive = action.effort ? action.effort : -1;
+  command.pace = -1;
   player.intent = {action.hand,
                    false,
                    false,
