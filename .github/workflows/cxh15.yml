@@ -49,3 +49,72 @@ jobs:
           name: samples-${{ matrix.group }}
           path: results
           retention-days: 14
+  compare:
+    if: contains(github.event.head_commit.message, '[after15]')
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {bank: frozen, commit: 6900b3f6b73d01205ee7e140d000573e8ea07329}
+          - {bank: roles, commit: 6d7d623bc1388c786489a63462504497bd46d068}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.commit }}
+          sparse-checkout: engine
+      - shell: bash
+        run: |
+          if [[ ${{ matrix.bank }} == frozen ]]; then
+            sed -i '90i\    if (rung=="PL3" && route!=1) return;' engine/tests/decision/ladder.hpp
+          else
+            sed -i '/auto \&b=brains\[i\];$/a\    if (std::getenv("CX_PASSER_ONLY") \&\& i==1) b.stepping=false;\n    if (std::getenv("CX_ROUTES_ONLY") \&\& (i==0 || i==2)) b.stepping=false;' engine/tests/decision/plays.cpp
+          fi
+          cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4 --target cx_decide
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.bank }}
+          path: |
+            build/cx_decide
+            engine/rules
+  isolate:
+    needs: compare
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3,4,5,6,7,8,9,10,11]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            engine/tests/human
+            audit/native/cx/human
+      - uses: actions/download-artifact@v4
+        with:
+          name: frozen
+          path: frozen
+      - uses: actions/download-artifact@v4
+        with:
+          name: roles
+          path: roles
+      - shell: bash
+        env:
+          TASK: ${{ matrix.group }}
+        run: |
+          for x in frozen roles; do chmod +x "$x/build/cx_decide"; ln -s "$PWD/audit" "$x/audit"; done
+          (cd frozen && BANK=before bash ../engine/tests/human/h15.sh step) &
+          a=$!
+          (cd roles && CX_PASSER_ONLY=1 BANK=passer bash ../engine/tests/human/h15.sh step) &
+          b=$!
+          (cd roles && CX_ROUTES_ONLY=1 BANK=routes bash ../engine/tests/human/h15.sh step)
+          wait "$a"
+          wait "$b"
+          mkdir -p results/before
+          mv frozen/results/before/step results/before/frozen
+          for x in passer routes; do mv roles/results/"$x"/step results/before/"$x"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples-controls-${{ matrix.group }}
+          path: results
+          retention-days: 14

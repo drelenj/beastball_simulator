@@ -86,6 +86,18 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
                    const Limits &limits, Command cmd) {
   auto &b = u.a.body;
   movement_mode = "forward";
+  if (matching && (action.family == Family::Mark ||
+                   (action.family == Family::Zone && action.play == "deep"))) {
+    if (!norm(cover_request))
+      movement_mode = "hold";
+    else if (cmd.mode == Mode::Back)
+      movement_mode = "back";
+    else if (cmd.mode == Mode::Shuffle)
+      movement_mode = "shuffle";
+    else if (std::abs(rad(cmd.torso - bearing(cover_request))) >
+             footwork::Steps::epsilon)
+      movement_mode = "open";
+  }
   if (!action.route_seconds && !matching && !b.diving && !b.prone && !cmd.jump && action.contest == Action::Leave &&
       action.hand == contact::Act::Passive && !pending) {
     // Compare metres available over the run still ahead. Judged over one
