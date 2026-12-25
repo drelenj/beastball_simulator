@@ -6,7 +6,7 @@ bool intentional(const Option &o, const Id &id, Vec position, double radius) {
   if (o.family == Family::Meet || o.family == Family::Loose)
     return distance(o.target, position) <= radius;
   return o.partner == id &&
-         (o.family == Family::Block || o.family == Family::Finish ||
+         (o.closing || o.family == Family::Block || o.family == Family::Finish ||
           o.family == Family::Shed || o.move == Move::StiffArm ||
           o.move == Move::Truck);
 }

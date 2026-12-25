@@ -511,6 +511,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   const bool on16=pl3 && std::getenv("CX_PLAY_ON");
   const Id ablation=std::getenv("CX_PROBE16")?std::getenv("CX_PROBE16"):"";
   std::vector<Arrival16> arrivals16(brains.size());
+  const Id isolated=std::getenv("CX_ISOLATE")?std::getenv("CX_ISOLATE"):"";
   Tick caught16=-1;
   Id owner16;
   bool spell16=false;
@@ -520,7 +521,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       size_t h=0;
       while (arena.players.at(h).a.id!=owner16)++h;
       for(size_t j=split;j<brains.size();++j)
-        arrivals16[j].see(time,brains[j],arena.players[j],arena.players[h],arena.pair(h,j),l);
+        arrivals16[j].see(time,brains[j],arena.players[j],arena.players[h],arena.pair(j,h),l);
     }
     if (pl3 && time % (50 * ms) == 0 && !ball.holder.empty() &&
         ball.holder[0] == 'A' && ball.holder != "A:01") {
@@ -623,6 +624,12 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       auto &a = m.roster[i];
       auto &player = arena.players[i];
       auto &f = b.f;
+      if (!isolated.empty() || !ablation.empty()) {
+        // Start the isolated treatment on the first catch, as a restart
+        // from the common prefix. Production never reads these switches.
+        f.angles=isolated=="part1" && caught16>=0;
+        f.outlets=isolated=="part2" && caught16>=0;
+      }
       f.control = a.id == ball.holder;
       if(scripted && i==handler){
         if(drill->rung=="T2") {
@@ -786,10 +793,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       // Withhold the call from all defensive minds in the offence twin.
       std::array<prism::Plan, 4> saved;
       auto swap_call = [&] {
-        if (coverage && a.team == "A") {
+        if (pl3) {
           size_t index = 0;
           for (auto &[id, mind] : core.minds)
-            if (id.starts_with("B:"))
+            if (id[0] != a.team[0])
               std::swap(saved.at(index++), mind.own.play);
         }
       };

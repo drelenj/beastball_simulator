@@ -1341,7 +1341,11 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       last_body=track.captured;
       // Beaten: he has reached our side of the line to the goal.
       bool beaten=d[0]*attack<0 && std::abs(d[0])>body.parts[size_t(Part::Torso)].radius;
-      auto wanted=approach(body,k,d,vel,beaten,l.p["square_s"],l.p["square_mps"]);
+      auto offset=action.lane;
+      // Leave room to deliver the final step through the actual trunk.
+      if(norm(offset)>0)
+        offset=scale(offset,fraction((norm(d)-arm-step)/norm(offset)));
+      auto wanted=approach(body,k,add(d,offset),vel,beaten,l.p["square_s"],l.p["square_mps"]);
       command=follow(body,k,wanted,d,!beaten && close);
       auto known=v.others.find(id);
       wrap_radius=(known!=v.others.end() && known->second.build[0]>0 ? known->second.build[0] : l.c.avg_height)*l.c.trunk_ratio;

@@ -137,6 +137,10 @@ void Search::defence() {
   double base = against(future, cadence), stop = against(point, cadence, 1);
   double swing =
       std::max(0., stop - base) + l.baseline * fraction(cadence / l.c.drive_s);
+  const bool caught = t && t->id != v.clocks.receiver;
+  const bool angles = caught && self.angles;
+  thread_local std::vector<Stopper> mates;
+  mates.clear();
   double uncovered = 1, help = 0;
   for (auto &d : people)
     if (d.own && d.active) {
@@ -156,25 +160,17 @@ void Search::defence() {
         help = 1;
       double lead =
           distance(here, future) + d.reach - distance(d.run.pos, future);
+      auto going = pursue;
+      if (!angles)
+        going = it == prediction.beliefs.end() ? 0 : it->second.weights[size_t(Tactic::Pursue)];
+      mates.push_back({d.run,d.reach,d.variance,window,going});
       uncovered *= 1 - pursue * probability(lead, d.projected.sd);
     }
   // His run at our goal, with me where this option would put me.
-  thread_local std::vector<Stopper> mates;
-  mates.clear();
   Racer runner{};
   if (t) {
-    runner = t->run;
-    runner.pos = clamp(add(point, scale(t->run.velocity, window)));
-    for (auto &d : people)
-      if (d.own && d.active) {
-        // Count on a team-mate only as far as he is seen to be going.
-        // Otherwise every man leaves the tackle to the others.
-        auto seen = prediction.beliefs.find(d.id);
-        mates.push_back({d.run, d.reach, d.variance, window,
-                         seen == prediction.beliefs.end()
-                             ? 0.
-                             : seen->second.weights[size_t(Tactic::Pursue)]});
-      }
+    runner=t->run;
+    runner.pos=clamp(add(point,scale(runner.velocity,window)));
   }
   auto reach_me = a.body.standing_reach - a.body.height * l.c.shoulder;
   auto placed = [&](Vec x, Vec *cut = nullptr) {
@@ -186,8 +182,24 @@ void Search::defence() {
     me.velocity = go < norm(d) ? scale(axis(d),speed) : horizontal(t->run.velocity);
     mates.push_back({me, reach_me, t->variance, 0});
     auto p = breakaway(runner, home, clock - window, mates, cut);
+    double loss=upside(p,-against(runner.pos,window),window);
+    if (angles) {
+      // Compare each defender placement against both cuts the runner
+      // could make during the same look-ahead, including other stoppers.
+      Vec lateral{-inward[1],inward[0],0};
+      for(int side : {-1,1}){
+        Racer cut_run=runner;
+        auto dv=scale(lateral,side*runner.side*window);
+        auto next=add(runner.velocity,dv);
+        if(norm(next)>runner.top)next=scale(axis(next),runner.top);
+        cut_run.velocity=next;
+        cut_run.pos=clamp(add(point,scale(add(next,runner.velocity),window/2)));
+        auto escape=breakaway(cut_run,home,clock-window,mates);
+        loss=std::max(loss,upside(escape,-against(cut_run.pos,window),window));
+      }
+    }
     mates.pop_back();
-    return -upside(p, -against(runner.pos, window), window);
+    return -loss;
   };
   Vec block = future;
   if (t) {
@@ -200,7 +212,6 @@ void Search::defence() {
   // Once someone other than the snap receiver has the ball, an attacker
   // without it matters only if finding him beats letting the carrier run,
   // and the called assignment is over.
-  const bool caught = t && t->id != v.clocks.receiver;
   if (t) base = placed(future);
   const double run_base = base;
   auto position = [&](Family family, Vec x, const TrackView *op, double worth) {
@@ -248,9 +259,31 @@ void Search::defence() {
       o.uncovered = alone * (1 - late) * defer * worth / (1 + lost);
     }
   };
-  position(Family::Chase, future, t, swing * uncovered);
+  // One Chase choice, irrespective of how many approach lines we test.
+  Vec chase=future;
+  if(angles && !mates.empty()){
+    double best=placed(chase);
+    Vec across{-inward[1],inward[0],0};
+    double shift=std::min(reach_me,runner.side*window*window/2);
+    for(int side : {-1,1}){
+      auto x=clamp(add(future,scale(across,side*shift)));
+      auto score=placed(x);
+      if(score>best){best=score;chase=x;}
+    }
+  }
+  position(Family::Chase, chase, t, swing * uncovered);
+  if(angles){
+    menu.actions.back().lane=sub(chase,future);
+    menu.actions.back().closing=true;
+  }
   position(Family::Contain, t ? block : add(future, scale(inward, mark)), t,
            swing * (1 - uncovered / 2));
+  if(angles){
+    // A contain intercept should not collapse into a chase at installation.
+    auto &o=menu.actions.back();
+    o.lane=sub(o.target,future);
+    o.closing=true;
+  }
   position(Family::Help,
            add(future, scale(Vec{-inward[1], inward[0], 0},
                              (here[1] > future[1] ? 1 : -1) * mark)),

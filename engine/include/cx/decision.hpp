@@ -85,6 +85,8 @@ struct ReceptionEstimate {
       survival{}, route_gap{}, spread{}, window{}, drop{}, first{}, competition{};
 };
 struct Option {
+  Vec lane{}; // offset from the delivered pursuit track, never a world target
+  bool closing{};
   ReceptionEstimate forecast{};
   Family family{};
   Id partner;
@@ -501,6 +503,7 @@ struct Facts {
   Tick voice_wait{}, set_elapsed{};
   Exercise exercise{Exercise::Open};
   Id isolated_outlet{}; // test fixture only
+  bool angles{true}, outlets{true}; // paired policy ablations
 };
 struct Clock {
   bool imminent{};
