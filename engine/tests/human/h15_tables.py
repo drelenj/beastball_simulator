@@ -61,6 +61,12 @@ def launches(d):
     for r in get(d,'caught'):
         prior=[x for x in shots[r['seed']] if int(x['ms'])<=int(r['ms'])]
         if prior:prior[-1]['outcome']=r['outcome']
+    # H14 and the paired H15 bank still allowed post-catch tackles
+    # in the sack column. Preserve those flags in the play audit.
+    for seed, r in v.items():
+        r['recorded_sack']=r['sack']
+        if shots[seed]:
+            r['sack']='0'
     return v,shots
 
 cpu=[]
@@ -95,9 +101,11 @@ for g in ['frozen','flight','reserve','passer','routes','step','marking','receiv
         events.append([g,i,x['ending'],x['run'],shot.get('ms'),offers.get(k,{}).get('partner'),
                        shot.get('arc'),shot.get('distance'),shot.get('belief'),touches.get(k,{}).get('first'),
                        shot.get('outcome','no-throw')])
-    controls.append([g,len(v),len(a),sum(x['outcome']=='target' for x in a),sum(int(r['run']) for r in v.values()),sum(int(r['sack']) for r in v.values()),mean(float(x['ep']) for x in v.values())])
+    routes=get('before/'+g,'route')
+    clocks=['/'.join(sorted({r['opens'] for r in routes if int(r['receiver'])==i})) for i in (0,1)]
+    controls.append([g,*clocks,len(v),len(a),sum(x['outcome']=='target' for x in a),sum(int(r['run']) for r in v.values()),sum(int(r['sack']) for r in v.values()),mean(float(x['ep']) for x in v.values())])
 emit('outdig','variant seed end run release_ms receiver arc distance belief first outcome',events)
-emit('controls','variant starts first_throws intended runs sacks ep',controls)
+emit('controls','variant out_ms dig_ms starts first_throws intended runs sacks ep',controls)
 if not (root/'after').exists():sys.exit()
 cards,bands,regress,pairs,starts=[],[],[],[],[]
 for bank,label in [('before','H14'),('after','H15')]:
@@ -105,7 +113,7 @@ for bank,label in [('before','H14'),('after','H15')]:
         v,t=launches(bank+'/'+g)
         assert len(v)==288
         for i,x in sorted(v.items()):
-            starts.append([label,g,i,x['card'],x['ending'],x['ep'],x['sack'],len(t[i]),t[i][0]['outcome'] if t[i] else 'no-throw'])
+            starts.append([label,g,i,x['card'],x['ending'],x['ep'],x['sack'],x['recorded_sack'],len(t[i]),t[i][0]['outcome'] if t[i] else 'no-throw'])
         for card in ['all','0','1','2','3']:
             keys=[i for i in v if card=='all' or v[i]['card']==card]
             a=[t[i][0] for i in keys if t[i]]
@@ -128,7 +136,7 @@ for bank,label in [('before','H14'),('after','H15')]:
         c=Counter(r['end'] for r in get(bank+'/'+g,'plays'))
         test='target' if g in ['cal','pl1','duo'] else 'goal' if g=='solo' else 'tackle'
         regress.append([label,g,c.total(),test,c[test],dict(c)])
-emit('plays','build drill seed card ending ep sack throws first_result',starts)
+emit('plays','build drill seed card ending ep sack recorded_sack throws first_result',starts)
 emit('cards','build drill card starts throws intended other goals sacks ep',cards)
 emit('value','drill card n H14 H15 delta low95 high95',pairs)
 emit('calibration','build drill group throws belief caught error',bands)

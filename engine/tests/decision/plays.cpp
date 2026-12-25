@@ -1925,8 +1925,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             : outcome == "loose" || outcome == "strip"
                 ? l.at(ball.position, 1, 0, clock, Phase::Live, Side::Loose, .5)
                 : l.at(ball.position, 1, credited, l.c.drive_s, Phase::Scrim);
+        // A stop after a reception is not a sack, even when the
+        // handler finishes behind the original line of scrimmage.
         value.row(seed, drill->route, side, outcome, ep, !passes && run,
-                  credited && !run, turnover);
+                  !passes && credited && !run, turnover);
       }
       watch.result(time, outcome, m);
       watch.finish();

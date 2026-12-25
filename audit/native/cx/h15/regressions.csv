@@ -1,0 +1,15 @@
+build,drill,starts,metric,count,endings
+H14,cal,960,target,924,"{'target': 924, 'loose': 36}"
+H14,pl1,72,target,65,"{'target': 65, 'loose': 7}"
+H14,duo,144,target,116,"{'target': 116, 'loose': 24, 'tackle': 3, 'other': 1}"
+H14,tl,336,tackle,169,"{'ground': 6, 'tackle': 169, 'goal': 155, 'boundary': 6}"
+H14,pair,336,tackle,217,"{'tackle': 217, 'goal': 111, 'ground': 3, 'boundary': 5}"
+H14,t2,360,tackle,314,"{'tackle': 314, 'goal': 31, 'boundary': 15}"
+H14,solo,400,goal,400,{'goal': 400}
+H15,cal,960,target,924,"{'target': 924, 'loose': 36}"
+H15,pl1,72,target,65,"{'target': 65, 'loose': 7}"
+H15,duo,144,target,119,"{'target': 119, 'loose': 21, 'tackle': 3, 'other': 1}"
+H15,tl,336,tackle,170,"{'ground': 6, 'tackle': 170, 'goal': 156, 'boundary': 4}"
+H15,pair,336,tackle,216,"{'tackle': 216, 'goal': 114, 'ground': 3, 'boundary': 3}"
+H15,t2,360,tackle,314,"{'tackle': 314, 'goal': 31, 'boundary': 15}"
+H15,solo,400,goal,400,{'goal': 400}
