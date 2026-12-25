@@ -51,6 +51,8 @@ inline void coverage_lab(const Match &source,const League& l,const Path& out){
       double low=1e6,high=0,near=1e6;
       for(Tick t=0;t<w.opens;t+=ms){
         core.step(m);
+        // No ball in CV1. Discard the obligatory match placeholder before sensory delivery.
+        for(auto &[id,mind]:core.minds) for(auto &frame:mind.frames)frame.ball.reset();
         auto va=core.view(m,a),vd=core.view(m,d);
         check(vd.own.play.jobs.empty(),"CV1 defender got the route");
         run.action.target=j.route.upper_bound(t)->second;
