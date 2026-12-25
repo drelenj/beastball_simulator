@@ -219,8 +219,10 @@ inline void install11(prism::Plan &p, int card, char arm) {
       p.reads.push_back({key, 0, front, 2.});
   }
   if (arm == 'e') {
-    p.jobs.erase(p.reads.back().receiver);
-    p.reads.pop_back();
+    auto omitted = std::getenv("CX_REMOVE_FIRST") ? p.reads.begin()
+                                                  : std::prev(p.reads.end());
+    p.jobs.erase(omitted->receiver);
+    p.reads.erase(omitted);
   }
   p.exit = prism::Exit::Run;
   p = prism::Plan::decode(p.encode());
