@@ -1207,7 +1207,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             double own=norm(horizontal(a.body.velocity));
             double closing=dot(sub(a.body.velocity,t.velocity),axis(gap));
             if(closing>0 && closing*closing>2*b.k.brake*norm(gap) && own>0){
-              cmd.drive=-1; cmd.pace=0;
+              cmd.drive=-1; cmd.pace=0; preferred=cmd;
             }
           }
         }
