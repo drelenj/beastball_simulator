@@ -87,6 +87,7 @@ inline void ladder(const Match &m, const League &l, Stats &stats, Path out,
   auto visit = [&](int a, int d, int gap, int route, int tk, int ev,
                    int repeat) {
     ++seed;
+    if (rung=="PL3" && std::getenv("CX_OUTDIG") && route!=1) return;
     if (rung=="PL3" && std::getenv("CX_CARD0") && route) return;
     // Open 3v2 comparison, two mirrors of all 12 cells per stream.
     if (rung=="PL2" && std::getenv("CX_LIVE") && (d!=2 || repeat>=2)) return;

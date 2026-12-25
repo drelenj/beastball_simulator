@@ -344,6 +344,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       b.stepping=b.read_chest=false;
     if (std::getenv("CX_STEPS_B") && i<split)
       b.stepping=b.allow_sell=false;
+    if (std::getenv("CX_CONTINUOUS")) b.stepping=b.allow_sell=false;
     if (std::getenv("CX_NO_SELL")) b.allow_sell=false;
   }
   for (int i = 0; i < 190; ++i) {
@@ -1212,7 +1213,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         auto before = a.body.position;
         double preSpeed=norm(horizontal(a.body.velocity));
         bool turn=std::abs(cmd.direction-a.body.travel.angle)>1e-9;
+        auto previous_step=b.feet.count;
+        if (pl3 && i<split && std::getenv("CX_FREE_MEET"))
+          b.stepping=b.action.family!=Family::Meet;
+        auto pre=a.body.travel.angle, torso=a.body.torso.angle;
         b.stride(p, time, l, b.k, cmd);
+        if (pl3 && std::getenv("CX_PLANTS") && b.feet.count!=previous_step) {
+          static CSV plants(s.folder/"plants.csv",
+              "seed,id,ms,index,period,speed,heading,shoulder,look");
+          auto delta=sub(m.ball.position,before);
+          auto gaze=m.roster[i].body.gaze.angle;
+          bool looking=std::abs(std::remainder(bearing(delta)-gaze,2*std::numbers::pi)) <
+                       std::abs(std::remainder(pre-gaze,2*std::numbers::pi));
+          plants.row(seed,a.id,time/ms,b.feet.count,std::llround((b.feet.remaining+b.k.dt)*second/ms),
+                     preSpeed,pre,torso,looking);
+        }
         if(i==split && cmd.drive==-1 && preSpeed>b.k.brake*b.k.dt && !p.air()){
           auto decel=(preSpeed-norm(horizontal(a.body.velocity)))/b.k.dt;
           if(turn){turns++;totalTurn+=decel;}else{brakes++;totalBrake+=decel;}
