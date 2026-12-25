@@ -177,7 +177,7 @@ void Search::price_paths() {
     // one-frame intent velocities. Keep their dispersion and the part 3a
     // drift. Route and voice priors still use the planned point at h.
     Projection forecast{};
-    if (d.low) {
+    if (d.low || !prediction.beliefs.contains(d.id)) {
       forecast.pos = add(d.run.pos, scale(horizontal(d.run.velocity), h));
       forecast.sd = quadrature(d.variance, h * d.run.uncertainty);
     } else if (d.own && (v.own.play.jobs.contains(d.id) ||

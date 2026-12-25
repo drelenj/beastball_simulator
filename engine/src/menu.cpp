@@ -939,6 +939,7 @@ Policy::Policy(const League &l, Facts f, int64_t seed, const Ratings &r)
       chain_rng(Cycle(seed).stream("decision.chain", f.id)), league(l),
       identity(f), rng(seed) {
   auto n = size_t(l.c.surface_players) * 2 * 2;
+  scene.tracks.data.reserve(n);
   noise.slots.resize(
       std::bit_ceil(n * size_t(l.c.fan_count * l.c.fan_count) * 2));
   failures.reserve(3 * n);
@@ -1013,9 +1014,16 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
     double cone =
         deg * (league.p["cone_base"] +
                league.p["cone_vision"] * skill(v.self.ratings, Rating::Vision));
+    auto sight_delay=[&](Vec delta){
+      auto off=std::abs(rad(bearing(delta)-v.self.body.gaze.angle));
+      auto &k=work->resolve(v.self.ratings,league.p);
+      auto hips=std::abs(rad(bearing(delta)-v.self.body.torso.angle));
+      auto scan=std::max(std::max(0.,off-cone)/k.gaze,std::max(0.,hips-k.gaze_range)/k.torso);
+      return scan + secs(league.c.clocks(v.self.ratings).sense);
+    };
     bool viewed =
         std::abs(rad(bearing(head) - v.self.body.gaze.angle)) <= cone &&
-        now - inspected >= league.c.clocks(v.self.ratings).sense;
+        secs(now-inspected)>=sight_delay(head);
     if (!viewed)
       r.clear *= 1. / 2;
     // A check-down is still available now. Value keeping the ball to
@@ -1025,6 +1033,7 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
     double floor = -std::numeric_limits<double>::infinity();
     double standing = floor, current = floor, later = floor;
     const Option *attempt = nullptr;
+    Vec next_look = head;
     for (size_t i = 0; i < m.actions.size(); ++i) {
       auto &o = m.actions[i];
       if (o.family == Family::Hold || o.family == Family::Protect ||
@@ -1044,7 +1053,10 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
       } else if (std::any_of(
                      play.reads.begin() + read_index + 1, play.reads.end(),
                      [&](const auto &x) { return x.receiver == o.partner; }))
-        later = std::max(later, o.perceived);
+        if(o.perceived>later){
+          later=o.perceived;
+          next_look=horizontal(sub(o.target,v.self.body.position));
+        }
     }
     r.now = current == floor ? 0 : current;
     r.next = later == floor ? 0 : later;
@@ -1070,9 +1082,17 @@ void Policy::progress(const AthleteView &v, const Facts &f, Menu &m, Tick dt) {
         } else
           after = std::max(standing, current);
       }
-      auto cost = league.baseline * secs(dt) / league.c.drive_s;
+      double look=std::max(secs(dt),sight_delay(advance?next_look:head));
+      // A longer look exposes the passer to the rush for that long.
+      safe=std::pow(fraction(safe),look/secs(dt));
+      for(auto &p:work->people)if(!p.own && p.active){
+        auto gap=horizontal(sub(v.self.body.position,p.run.pos));
+        double spare=norm(gap)-p.reach-travel(p.run,gap,look);
+        safe=std::min(safe,probability(spare,p.projected.sd));
+      }
+      auto cost = league.baseline * look / league.c.drive_s;
       r.wait = standing + safe * (after - standing) - cost;
-      if (v.clocks.drive > dt && r.wait > m.actions[m.selected].perceived) {
+      if (secs(v.clocks.drive) > look && r.wait > m.actions[m.selected].perceived) {
         m.selected = *wait;
         st.perceived = r.wait;
       }
@@ -1569,12 +1589,102 @@ void Policy::rank(const AthleteView &v, const Facts &f, Menu &m,
 Menu Policy::decide(const AthleteView &v, const Facts &f) {
   return build(v, f);
 }
-const Menu &Policy::build(const AthleteView &v, const Facts &f) {
-  predictor.flight.observe(v, league, f.id);
+// A play is not an observation. Add a transient prior only during search,
+// after learning, event detection and the flight filter have consumed the
+// original view. Fresh measurements always replace it (including after cuts).
+bool expected_people(const AthleteView &v, const Facts &f, const League &l,
+                     prism::Tracks &out) {
+  const auto &plan = v.own.play;
+  if (plan.jobs.empty() || v.clocks.snapped < 0 || v.team != v.clocks.offence ||
+      !std::any_of(plan.jobs.begin(),plan.jobs.end(),[](auto &j){return !j.second.windows.empty();}))
+    return false;
+  auto now = v.clocks.now;
+  bool changed=false;
+  auto add_prior=[&](const Id &id,const prism::Assignment *job){
+    auto who=v.others.find(id);
+    if(id==f.id || who==v.others.end() || who->second.team!=v.team)return;
+    if(job && job->route.upper_bound(now)==job->route.end())return;
+    const bool seen=v.memory.tracks.contains(id);
+    auto since=seen?v.memory.tracks.at(id).captured:v.clocks.snapped;
+    auto lag=now-since;
+    if(seen && lag<=l.c.clocks(v.self.ratings).sense*2)return;
+    if(!changed){
+      out=v.memory;
+      changed=true;
+    }
+    auto &m=out.tracks[id];
+    auto &k=who->second;
+    double elapsed=secs(std::max<Tick>(0,lag));
+    double sd=k.traits[size_t(prism::Speed)].sd;
+    double anticipation=skill(v.self.ratings,Rating::Anticipation);
+    double drift=(l.c.predict_min+l.c.predict_loss*(1-anticipation))*l.c.drive;
+    if(!seen){
+      m.team=v.team;
+      m.captured=-1;
+      m.position=v.public_state.spot;
+      m.velocity_variance.fill(square(sd));
+    }
+    double extra=square(sd*elapsed);
+    if(job){
+      auto &path=job->route;
+      auto next=path.upper_bound(now);
+      Vec velocity{};
+      if(next!=path.begin()){
+        auto prev=std::prev(next);
+        velocity=scale(sub(next->second,prev->second),1/secs(next->first-prev->first));
+      }else if(std::next(next)!=path.end()){
+        auto after=std::next(next);
+        velocity=scale(sub(after->second,next->second),1/secs(after->first-next->first));
+      }
+      auto place=sub(next->second,scale(velocity,secs(next->first-now)));
+      if(!seen){
+        m.position=place;
+        m.velocity=velocity;
+      }else{
+        // Move the last observation toward the schedule only by as much
+        // as the estimated acceleration permits. Keep the residual as risk.
+        auto delta=horizontal(sub(place,m.position));
+        double room=k.traits[size_t(prism::Start)].mean*elapsed*elapsed/2;
+        double fit=std::min(norm(delta),room);
+        m.position=add(m.position,scale(axis(delta),fit));
+        extra+=square(norm(delta)-fit);
+        auto dv=sub(velocity,m.velocity);
+        m.velocity=add(m.velocity,scale(axis(dv),std::min(norm(dv),elapsed*k.traits[size_t(prism::Start)].mean)));
+      }
+      // Each unobserved change in direction introduces another timing
+      // error (velocity change times one uncertain response interval).
+      for(auto it=path.upper_bound(since);it!=next;++it){
+        if(it==path.begin())continue;
+        auto a=std::prev(it),b=std::next(it);
+        auto incoming=scale(sub(it->second,a->second),1/secs(it->first-a->first));
+        auto outgoing=scale(sub(b->second,it->second),1/secs(b->first-it->first));
+        if(dot(axis(incoming),axis(outgoing))<1-1e-9)
+          extra+=dot(sub(outgoing,incoming),sub(outgoing,incoming))*square(l.c.frame_age);
+      }
+    }else{
+      // A passer outside sight can leave the pocket. The snap spot or
+      // last delivered ball location anchors his initial expectation.
+      if(!seen && v.memory.ball && v.memory.ball->captured<=v.clocks.snapped)
+        m.position=horizontal(v.memory.ball->position);
+      extra+=square(drift*elapsed*elapsed/2);
+    }
+    m.updated=now;
+    for(int j:{0,1})m.variance[j]+=extra;
+  };
+  for(auto &[id,job]:plan.jobs)
+    if(!job.windows.empty())add_prior(id,&job);
+  if(!plan.receiver.empty())add_prior(plan.receiver,nullptr);
+  return changed;
+}
+const Menu &Policy::build(const AthleteView &raw, const Facts &f) {
+  predictor.flight.observe(raw, league, f.id);
   if (f.id != identity.id)
     throw std::invalid_argument("decision identity");
   ReferenceScope mode(league.exact);
-  predictor.observe(v, league);
+  predictor.observe(raw, league);
+  planned_view=expected_people(raw,f,league,scene);
+  const auto &beliefs=last_tracks(raw);
+  AthleteView v{raw.team,raw.self,beliefs,raw.others,raw.own,raw.board,raw.public_state,raw.clocks};
   work->stats = &reuse;
   work->best = plan ? &*plan : nullptr;
   work->next = 0;

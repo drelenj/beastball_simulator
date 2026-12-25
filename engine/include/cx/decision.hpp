@@ -495,6 +495,9 @@ struct Clock {
   bool due(const prism::AthleteView &, const Facts &, Timing);
 };
 struct Workspace;
+// Returns false for a genuinely observed scene that needs no prior.
+bool expected_people(const prism::AthleteView &, const Facts &, const League &,
+                     prism::Tracks &);
 class Policy {
   std::shared_ptr<Workspace> work;
   const Menu &build(const prism::AthleteView &, const Facts &);
@@ -508,6 +511,8 @@ class Policy {
   Cycle rng;
   Noise noise;
   size_t read_index{};
+  bool planned_view{};
+  prism::Tracks scene; // transient search beliefs, never sensor memory
   Tick read_epoch{-1}, inspected{-1};
   void progress(const prism::AthleteView &, const Facts &, Menu &, Tick);
   std::optional<Option> plan;
@@ -515,6 +520,7 @@ class Policy {
             Tick);
 
 public:
+  const prism::Tracks &last_tracks(const prism::AthleteView &v) const {return planned_view ? scene : v.memory;}
   Predictor predictor;
   Weights tendencies{};
   Clock clock;
