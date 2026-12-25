@@ -1,0 +1,65 @@
+name: H13 banks
+on:
+  push:
+    branches: [codex/cxh-13]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[old13]') || contains(github.event.head_commit.message, '[fit13]') || contains(github.event.head_commit.message, '[eval13]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: engine
+      - uses: actions/checkout@v4
+        if: contains(github.event.head_commit.message, '[old13]')
+        with:
+          path: frozen
+          ref: 5cc8870622a568df34ba75de3219a61b6fdb05e3
+          sparse-checkout: engine
+      - if: contains(github.event.head_commit.message, '[old13]')
+        run: |
+          git fetch --depth=1 origin 6900b3f6b73d01205ee7e140d000573e8ea07329
+          git fetch --depth=1 origin 3f448c4a58c6c3c913f50965a1480e5a8d2f322d
+          git diff -U1 FETCH_HEAD 6900b3f6b73d01205ee7e140d000573e8ea07329 -- engine/tests/decision/plays.cpp | git -C frozen apply
+          cmake -S frozen/engine -B frozen/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build frozen/build -j4 --target cx_decide
+      - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j4 --target cx_decide
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: |
+            build/cx_decide
+            engine/rules
+            frozen/build/cx_decide
+            frozen/engine/rules
+  run:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            engine/tests/human
+            audit/native/cx/human
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+      - shell: bash
+        env:
+          TASK: ${{ matrix.group }}
+          BANK: ${{ contains(github.event.head_commit.message, '[old13]') && 'old' || contains(github.event.head_commit.message, '[fit13]') && 'fit' || 'eval' }}
+        run: |
+          chmod +x build/cx_decide
+          if [[ $BANK == old ]];then chmod +x frozen/build/cx_decide;fi
+          bash engine/tests/human/h13.sh | xargs -P4 -n3 bash -e engine/tests/human/h13.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples-${{ matrix.group }}
+          path: results
+          retention-days: 14
