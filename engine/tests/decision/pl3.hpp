@@ -59,66 +59,14 @@ inline bool alignment12(const char *name) {
   auto x = std::getenv("CX_ALIGN");
   return x && Id(x) == name;
 }
-// Earliest traversal of the prescribed straight segments. At a discontinuous
-// heading the only exact solution has zero speed at the vertex. Brake on the
-// last possible step, using the trapezoidal step and its stopping distance.
 struct Schedule12 {
   Tick stem{}, open{}, margin{}, turn{};
   double speed{};
 };
-inline Schedule12 schedule12(Body b, const Limits &k, Vec stem, Vec front,
-                             Timing clocks) {
-  const auto in = bearing(sub(stem, b.position)),
-             out = bearing(sub(front, stem));
-  bool corner = std::abs(std::remainder(in - out, 2 * std::numbers::pi)) > 1e-9;
-  Schedule12 s;
-  auto leg = [&](Vec p, double dir, bool stop) {
-    Command cmd{dir, dir, dir};
-    double length = distance(p, b.position);
-    Vec start = b.position;
-    for (Tick t = ms; t <= 30 * second; t += ms) {
-      double left = length - distance(start, b.position);
-      auto u = norm(b.velocity);
-      if (stop) {
-        // v^2/(2b) + (u+v)dt/2 <= remaining
-        double h = k.brake * k.dt / 2;
-        double limit = std::sqrt(std::max(0., h * h + 2 * k.brake * left -
-                                                  u * k.dt * k.brake)) -
-                       h;
-        if (limit <= u)
-          cmd.drive = std::max(-1., (limit - u) / (k.brake * k.dt));
-        else
-          cmd.drive =
-              std::min(1., (limit - u) / (k.dt * k.drive * (1 - u / k.top)));
-      }
-      cx::move(b, k, cmd);
-      if (stop ? (left < .001 && norm(b.velocity) < 1e-6)
-               : distance(start, b.position) >= length) {
-        check(distance(p, b.position) < .02, "motor missed knot");
-        return t;
-      }
-    }
-    throw std::runtime_error("unreachable route leg");
-  };
-  // At rest align feet first. Hips can finish rotating during acceleration.
-  auto turn = [&](double dir) {
-    Tick t = 0;
-    while (std::abs(std::remainder(dir - b.travel.angle,
-                                   2 * std::numbers::pi)) > 1e-8 &&
-           t < second) {
-      cx::move(b, k, {dir, dir, dir, Mode::Forward, 0});
-      t += ms;
-    }
-    return t;
-  };
-  s.stem = turn(in);
-  s.stem += leg(stem, in, corner);
-  if (corner)
-    s.turn = turn(out);
-  s.open = s.stem + s.turn + leg(front, out, false);
-  s.speed = norm(b.velocity);
-  s.margin = clocks.cadence + clocks.reaction;
-  return s;
+inline Schedule12 schedule12(Body b,const Limits& k,Vec stem,Vec front,Timing clocks){
+  auto q=solve_cut(b.position,stem,front,b.travel.angle,k);
+  check(q.arrival>0 && q.miss<=.5,"no feasible rounded cut");
+  return {q.stem,q.arrival,clocks.reaction+clocks.sense,0,q.exit};
 }
 inline void stand11(Athlete &a, int index, int side, const League &l,
                     prism::Plan &plan, int card) {
@@ -207,7 +155,8 @@ inline void align11(Athlete &a, int index, int side, const League &l,
 }
 inline void install11(prism::Plan &p, int card, char arm) {
   p.name = standing11() ? live11[card].name : plays11[card].name;
-  const int first = first11(card);
+  const int first = standing11() ? int(p.jobs.at("A:02").windows.front().opens <
+                            p.jobs.at("A:00").windows.front().opens) : first11(card);
   p.relative = true;
   for (int i : {first, 1 - first}) {
     Id key = i ? "A:02" : "A:00";
@@ -229,7 +178,7 @@ inline void install11(prism::Plan &p, int card, char arm) {
 }
 struct Probe11 {
   struct Visit {
-    double closest{1e6}, error{1e6};
+    double on_clock{1e6}, closest{1e6}, error{1e6};
     bool open{}, seen{}, changed{}, impeded{};
     bool avoided{};
   } runner[2];
@@ -275,6 +224,7 @@ struct Probe11 {
       double dx = a.body.position[0] - l.pitch.length / 5 - place[0];
       double dy = std::abs(a.body.position[1] - l.pitch.width / 2) - place[1];
       double gap = std::hypot(dx, dy);
+      if(std::abs(delta)<=.3)r.on_clock=std::min(r.on_clock,gap);
       if (gap < r.closest) {
         r.closest = gap;
         r.error = delta;

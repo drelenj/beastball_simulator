@@ -593,7 +593,19 @@ struct Forms {
 ReachPlan reach_plan(const Athlete &, const League &, const Limits &,
                      const Racer &, Vec, double, bool, Forms * = nullptr);
 
+struct CutPath {
+  Vec start{},vertex{},finish{};
+  double advance{},entry{},exit{},miss{};
+  Tick arrival{},stem{};
+  bool bends{};
+};
+CutPath solve_cut(Vec,Vec,Vec,double,const Limits&);
 struct Motor {
+  Tick cut_epoch{-1};
+  CutPath bend{};
+  bool turning{},through{};
+  double departure{};
+
   Tick route_due{}, look_epoch{-1};
   bool route_gaze{};
   void run_route(const prism::AthleteView &, const League &, const Limits &,

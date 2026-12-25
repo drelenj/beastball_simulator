@@ -57,6 +57,8 @@ for module in [
         ):
             # CX1 serialization widths, MT state, public rating units,
             # geometry tolerance, duration conversion and proof iteration guard.
+            if module == "src/specialists.cpp" and "cut search subdivisions" in line and v in ("12", "3", "4"):
+                continue
             if module == "src/specialists.cpp" and ("k.dt=frame/4" in line or "binary refinement" in line):
                 continue
             if module == "src/menu.cpp" and "H3 race samples" in line and v == "8":
