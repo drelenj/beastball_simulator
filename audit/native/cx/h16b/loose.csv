@@ -1,0 +1,9 @@
+fixture,bank,origin,events,unrecovered,attack,defence,median_s,unrecovered_ends
+jog,base,all,22,2,18,2,1.472,"Counter({'boundary': 1, 'drive_clock': 1})"
+jog,base,pass_ground,3,1,1,1,9.456,Counter({'drive_clock': 1})
+jog,probe,all,45,13,30,2,6.82,"Counter({'drive_clock': 10, 'boundary': 3})"
+jog,probe,pass_ground,21,8,12,1,12.921,"Counter({'drive_clock': 5, 'boundary': 3})"
+real,base,all,136,49,76,11,3.807,"Counter({'drive_clock': 27, 'boundary': 22})"
+real,base,pass_ground,95,34,57,4,1.953,"Counter({'drive_clock': 24, 'boundary': 10})"
+real,probe,all,138,63,62,13,1.786,"Counter({'drive_clock': 35, 'boundary': 28})"
+real,probe,pass_ground,96,40,49,7,2.0425,"Counter({'drive_clock': 20, 'boundary': 20})"

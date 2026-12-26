@@ -1,0 +1,241 @@
+perfect,map,rating,value,n,success,mean_error_m,max_error_m,outcomes
+0,pickup,Acceleration,0.5,48,22,0.2184112,0.446655,body=3 hand_edge=12 outside_reach=11 secured=22
+0,pickup,Acceleration,0.6,48,22,0.2203178,0.517316,body=3 hand_edge=12 outside_reach=11 secured=22
+0,pickup,Acceleration,0.7,48,22,0.2200321,0.513185,body=3 hand_edge=12 outside_reach=11 secured=22
+0,pickup,Acceleration,0.8,48,21,0.2203099,0.511305,body=3 hand_edge=13 outside_reach=11 secured=21
+0,pickup,Acceleration,0.9,48,21,0.220153,0.511021,body=3 hand_edge=13 outside_reach=11 secured=21
+0,pickup,Acceleration,1,48,22,0.2199811,0.511687,body=3 hand_edge=12 outside_reach=11 secured=22
+0,pickup,Agility,0.5,48,21,0.2312386,0.651919,body=3 hand_edge=11 outside_reach=13 secured=21
+0,pickup,Agility,0.6,48,21,0.2312386,0.651919,body=3 hand_edge=11 outside_reach=13 secured=21
+0,pickup,Agility,0.7,48,21,0.2312386,0.651919,body=3 hand_edge=11 outside_reach=13 secured=21
+0,pickup,Agility,0.8,48,21,0.2312386,0.651919,body=3 hand_edge=11 outside_reach=13 secured=21
+0,pickup,Agility,0.9,48,21,0.2312386,0.651919,body=3 hand_edge=11 outside_reach=13 secured=21
+0,pickup,Agility,1,48,21,0.2312386,0.651919,body=3 hand_edge=11 outside_reach=13 secured=21
+0,pickup,Balance,0.5,48,19,0.2263686,0.531252,body=1 hand_edge=12 outside_reach=16 secured=19
+0,pickup,Balance,0.6,48,19,0.2263686,0.531252,body=1 hand_edge=12 outside_reach=16 secured=19
+0,pickup,Balance,0.7,48,19,0.2263686,0.531252,body=1 hand_edge=12 outside_reach=16 secured=19
+0,pickup,Balance,0.8,48,19,0.2263686,0.531252,body=1 hand_edge=12 outside_reach=16 secured=19
+0,pickup,Balance,0.9,48,19,0.2263686,0.531252,body=1 hand_edge=12 outside_reach=16 secured=19
+0,pickup,Balance,1,48,19,0.2263686,0.531252,body=1 hand_edge=12 outside_reach=16 secured=19
+0,pickup,Catching,0.5,104,49,0.2041693,0.551261,body=6 hand_edge=29 outside_reach=20 secured=49
+0,pickup,Catching,0.6,104,53,0.2030095,0.548998,body=5 hand_edge=27 outside_reach=19 secured=53
+0,pickup,Catching,0.7,104,56,0.201955,0.546048,body=4 hand_edge=27 outside_reach=17 secured=56
+0,pickup,Catching,0.8,104,55,0.1997604,0.536936,body=4 hand_edge=26 outside_reach=19 secured=55
+0,pickup,Catching,0.9,104,58,0.1966624,0.528003,body=4 hand_edge=24 outside_reach=18 secured=58
+0,pickup,Catching,1,104,63,0.1968311,0.519346,body=4 hand_edge=21 outside_reach=16 secured=63
+0,pickup,Clarity,0.5,48,19,0.2226908,0.541204,body=1 hand_edge=15 outside_reach=13 secured=19
+0,pickup,Clarity,0.6,48,18,0.2216064,0.46155,body=1 hand_edge=18 outside_reach=11 secured=18
+0,pickup,Clarity,0.7,48,18,0.2120445,0.387167,hand_edge=17 outside_reach=13 secured=18
+0,pickup,Clarity,0.8,48,21,0.2040264,0.364077,hand_edge=15 outside_reach=12 secured=21
+0,pickup,Clarity,0.9,48,27,0.1948677,0.340673,hand_edge=12 outside_reach=9 secured=27
+0,pickup,Clarity,1,48,27,0.1942161,0.317374,hand_edge=14 outside_reach=7 secured=27
+0,pickup,Deceleration,0.5,48,26,0.2092887,0.616561,body=4 hand_edge=12 outside_reach=6 secured=26
+0,pickup,Deceleration,0.6,48,24,0.2183126,0.6142,body=4 hand_edge=16 outside_reach=4 secured=24
+0,pickup,Deceleration,0.7,48,19,0.2251691,0.611905,body=4 hand_edge=14 outside_reach=11 secured=19
+0,pickup,Deceleration,0.8,48,16,0.2438672,0.609666,body=3 hand_edge=14 outside_reach=15 secured=16
+0,pickup,Deceleration,0.9,48,16,0.266098,0.607475,body=2 hand_edge=13 outside_reach=17 secured=16
+0,pickup,Deceleration,1,48,17,0.2906628,0.681401,body=1 hand_edge=12 outside_reach=18 secured=17
+0,pickup,Reaction,0.5,48,23,0.2237385,0.395058,body=2 hand_edge=7 outside_reach=16 secured=23
+0,pickup,Reaction,0.6,48,23,0.2222166,0.395058,body=2 hand_edge=7 outside_reach=16 secured=23
+0,pickup,Reaction,0.7,48,23,0.2225733,0.395058,body=2 hand_edge=7 outside_reach=16 secured=23
+0,pickup,Reaction,0.8,48,23,0.2230606,0.395058,body=2 hand_edge=7 outside_reach=16 secured=23
+0,pickup,Reaction,0.9,48,23,0.2239638,0.395994,body=2 hand_edge=8 outside_reach=15 secured=23
+0,pickup,Reaction,1,48,23,0.2241767,0.397956,body=2 hand_edge=8 outside_reach=15 secured=23
+0,pickup,Reflex,0.5,48,16,0.2461637,0.704251,body=3 hand_edge=15 outside_reach=14 secured=16
+0,pickup,Reflex,0.6,48,16,0.2430993,0.704251,body=2 hand_edge=14 outside_reach=16 secured=16
+0,pickup,Reflex,0.7,48,16,0.2433335,0.704251,body=2 hand_edge=15 outside_reach=15 secured=16
+0,pickup,Reflex,0.8,48,14,0.2339521,0.704251,body=2 hand_edge=18 outside_reach=14 secured=14
+0,pickup,Reflex,0.9,48,13,0.233639,0.704251,body=2 hand_edge=18 outside_reach=15 secured=13
+0,pickup,Reflex,1,48,14,0.2317681,0.704251,body=2 hand_edge=18 outside_reach=14 secured=14
+0,pickup,Speed,0.5,104,40,0.2180153,0.513319,body=2 hand_edge=33 outside_reach=29 secured=40
+0,pickup,Speed,0.6,104,48,0.2084819,0.484059,body=2 hand_edge=29 outside_reach=25 secured=48
+0,pickup,Speed,0.7,104,50,0.2023282,0.460422,body=2 hand_edge=29 outside_reach=23 secured=50
+0,pickup,Speed,0.8,104,57,0.1978614,0.449433,body=3 hand_edge=27 outside_reach=17 secured=57
+0,pickup,Speed,0.9,104,60,0.1937041,0.448231,body=3 hand_edge=27 outside_reach=14 secured=60
+0,pickup,Speed,1,104,64,0.1918708,0.442835,body=3 hand_edge=27 outside_reach=10 secured=64
+0,pickup,Vision,0.5,48,17,0.2451588,0.740936,body=3 hand_edge=16 outside_reach=12 secured=17
+0,pickup,Vision,0.6,48,17,0.2442972,0.730167,body=3 hand_edge=17 outside_reach=11 secured=17
+0,pickup,Vision,0.7,48,17,0.243584,0.720011,body=3 hand_edge=17 outside_reach=11 secured=17
+0,pickup,Vision,0.8,48,17,0.2427451,0.710204,body=3 hand_edge=17 outside_reach=11 secured=17
+0,pickup,Vision,0.9,48,17,0.2419535,0.699027,body=3 hand_edge=17 outside_reach=11 secured=17
+0,pickup,Vision,1,48,16,0.2427052,0.688507,body=3 hand_edge=18 outside_reach=11 secured=16
+0,scheduled,Acceleration,0.5,48,30,0.2130305,0.495384,body=4 hand_edge=12 outside_reach=2 secured=30
+0,scheduled,Acceleration,0.6,48,30,0.2130188,0.495621,body=4 hand_edge=12 outside_reach=2 secured=30
+0,scheduled,Acceleration,0.7,48,30,0.2130065,0.495836,body=4 hand_edge=12 outside_reach=2 secured=30
+0,scheduled,Acceleration,0.8,48,30,0.2130753,0.49603,body=4 hand_edge=12 outside_reach=2 secured=30
+0,scheduled,Acceleration,0.9,48,30,0.2130636,0.496208,body=4 hand_edge=12 outside_reach=2 secured=30
+0,scheduled,Acceleration,1,48,30,0.213064,0.496372,body=4 hand_edge=12 outside_reach=2 secured=30
+0,scheduled,Agility,0.5,48,27,0.2087377,0.468568,body=7 hand_edge=12 outside_reach=2 secured=27
+0,scheduled,Agility,0.6,48,28,0.208534,0.465632,body=5 hand_edge=13 outside_reach=2 secured=28
+0,scheduled,Agility,0.7,48,26,0.2086744,0.462201,body=6 hand_edge=14 outside_reach=2 secured=26
+0,scheduled,Agility,0.8,48,28,0.2079931,0.458527,body=5 hand_edge=12 outside_reach=3 secured=28
+0,scheduled,Agility,0.9,48,28,0.2076445,0.453192,body=5 hand_edge=12 outside_reach=3 secured=28
+0,scheduled,Agility,1,48,28,0.2078052,0.451107,body=4 hand_edge=12 outside_reach=4 secured=28
+0,scheduled,Balance,0.5,48,31,0.2034411,0.753993,body=6 hand_edge=10 outside_reach=1 secured=31
+0,scheduled,Balance,0.6,48,32,0.2020351,0.754508,body=6 hand_edge=9 outside_reach=1 secured=32
+0,scheduled,Balance,0.7,48,32,0.2021857,0.755065,body=6 hand_edge=9 outside_reach=1 secured=32
+0,scheduled,Balance,0.8,48,32,0.2024282,0.75565,body=5 hand_edge=9 outside_reach=2 secured=32
+0,scheduled,Balance,0.9,48,31,0.2027129,0.75625,body=5 hand_edge=10 outside_reach=2 secured=31
+0,scheduled,Balance,1,48,31,0.203266,0.756817,body=5 hand_edge=10 outside_reach=2 secured=31
+0,scheduled,Catching,0.5,104,66,0.1920004,0.354294,body=6 hand_edge=30 outside_reach=2 secured=66
+0,scheduled,Catching,0.6,104,69,0.189489,0.34775,body=6 hand_edge=27 outside_reach=2 secured=69
+0,scheduled,Catching,0.7,104,72,0.1881638,0.341292,body=7 hand_edge=23 outside_reach=2 secured=72
+0,scheduled,Catching,0.8,104,72,0.1866575,0.334923,body=7 hand_edge=23 outside_reach=2 secured=72
+0,scheduled,Catching,0.9,104,75,0.1845775,0.328653,body=6 hand_edge=21 outside_reach=2 secured=75
+0,scheduled,Catching,1,104,76,0.1818497,0.322484,body=7 hand_edge=19 outside_reach=2 secured=76
+0,scheduled,Clarity,0.5,48,27,0.2279209,0.600096,body=7 hand_edge=12 outside_reach=2 secured=27
+0,scheduled,Clarity,0.6,48,27,0.2182754,0.483926,body=7 hand_edge=12 outside_reach=2 secured=27
+0,scheduled,Clarity,0.7,48,30,0.2027032,0.421996,body=8 hand_edge=9 outside_reach=1 secured=30
+0,scheduled,Clarity,0.8,48,32,0.1911127,0.413742,body=5 hand_edge=10 outside_reach=1 secured=32
+0,scheduled,Clarity,0.9,48,37,0.1816816,0.372688,body=2 hand_edge=9 secured=37
+0,scheduled,Clarity,1,48,40,0.1742572,0.34796,body=2 hand_edge=6 secured=40
+0,scheduled,Deceleration,0.5,48,28,0.1976962,0.349754,body=2 hand_edge=17 outside_reach=1 secured=28
+0,scheduled,Deceleration,0.6,48,28,0.198363,0.349591,body=2 hand_edge=17 outside_reach=1 secured=28
+0,scheduled,Deceleration,0.7,48,28,0.1980091,0.349354,body=2 hand_edge=17 outside_reach=1 secured=28
+0,scheduled,Deceleration,0.8,48,27,0.1999977,0.349129,body=2 hand_edge=18 outside_reach=1 secured=27
+0,scheduled,Deceleration,0.9,48,27,0.2002295,0.34892,body=1 hand_edge=18 outside_reach=2 secured=27
+0,scheduled,Deceleration,1,48,26,0.202196,0.348729,body=3 hand_edge=17 outside_reach=2 secured=26
+0,scheduled,Reaction,0.5,48,29,0.206946,0.440435,body=7 hand_edge=10 outside_reach=2 secured=29
+0,scheduled,Reaction,0.6,48,28,0.2082462,0.440479,body=7 hand_edge=11 outside_reach=2 secured=28
+0,scheduled,Reaction,0.7,48,28,0.208429,0.440479,body=7 hand_edge=11 outside_reach=2 secured=28
+0,scheduled,Reaction,0.8,48,28,0.2087972,0.440479,body=7 hand_edge=11 outside_reach=2 secured=28
+0,scheduled,Reaction,0.9,48,28,0.209186,0.440479,body=7 hand_edge=11 outside_reach=2 secured=28
+0,scheduled,Reaction,1,48,28,0.209504,0.440479,body=7 hand_edge=11 outside_reach=2 secured=28
+0,scheduled,Reflex,0.5,48,28,0.2091015,0.384512,body=11 hand_edge=7 outside_reach=2 secured=28
+0,scheduled,Reflex,0.6,48,29,0.198134,0.381207,body=9 hand_edge=9 outside_reach=1 secured=29
+0,scheduled,Reflex,0.7,48,29,0.1980434,0.381207,body=9 hand_edge=9 outside_reach=1 secured=29
+0,scheduled,Reflex,0.8,48,29,0.1961628,0.351439,body=5 hand_edge=12 outside_reach=2 secured=29
+0,scheduled,Reflex,0.9,48,28,0.1911934,0.317612,body=4 hand_edge=14 outside_reach=2 secured=28
+0,scheduled,Reflex,1,48,27,0.1886195,0.288144,body=3 hand_edge=16 outside_reach=2 secured=27
+0,scheduled,Speed,0.5,104,68,0.191526,0.371439,body=7 hand_edge=27 outside_reach=2 secured=68
+0,scheduled,Speed,0.6,104,67,0.1894223,0.370174,body=7 hand_edge=29 outside_reach=1 secured=67
+0,scheduled,Speed,0.7,104,67,0.1907153,0.432566,body=7 hand_edge=29 outside_reach=1 secured=67
+0,scheduled,Speed,0.8,104,68,0.1892269,0.438924,body=7 hand_edge=28 outside_reach=1 secured=68
+0,scheduled,Speed,0.9,104,71,0.1884082,0.443564,body=6 hand_edge=26 outside_reach=1 secured=71
+0,scheduled,Speed,1,104,72,0.1883017,0.448669,body=5 hand_edge=26 outside_reach=1 secured=72
+0,scheduled,Vision,0.5,48,26,0.2187269,0.513541,body=6 hand_edge=15 outside_reach=1 secured=26
+0,scheduled,Vision,0.6,48,26,0.2160299,0.498299,body=6 hand_edge=15 outside_reach=1 secured=26
+0,scheduled,Vision,0.7,48,26,0.2148661,0.485811,body=6 hand_edge=15 outside_reach=1 secured=26
+0,scheduled,Vision,0.8,48,26,0.2136396,0.474415,body=6 hand_edge=15 outside_reach=1 secured=26
+0,scheduled,Vision,0.9,48,26,0.2133469,0.481183,body=5 hand_edge=16 outside_reach=1 secured=26
+0,scheduled,Vision,1,48,26,0.2118092,0.490335,body=5 hand_edge=16 outside_reach=1 secured=26
+1,pickup,Acceleration,0.5,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Acceleration,0.59999999999999998,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Acceleration,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Acceleration,0.80000000000000004,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Acceleration,0.90000000000000002,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Acceleration,1,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Agility,0.5,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Agility,0.59999999999999998,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Agility,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Agility,0.80000000000000004,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Agility,0.90000000000000002,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Agility,1,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Balance,0.5,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Balance,0.59999999999999998,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Balance,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Balance,0.80000000000000004,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Balance,0.90000000000000002,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Balance,1,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Catching,0.5,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Catching,0.59999999999999998,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Catching,0.69999999999999996,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Catching,0.80000000000000004,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Catching,0.90000000000000002,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Catching,1,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Clarity,0.5,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Clarity,0.59999999999999998,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Clarity,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Clarity,0.80000000000000004,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Clarity,0.90000000000000002,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Clarity,1,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Deceleration,0.5,6,6,0.1662707,0.1673961,secured=6
+1,pickup,Deceleration,0.59999999999999998,6,5,0.1680508,0.1735184,outside_reach=1 secured=5
+1,pickup,Deceleration,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Deceleration,0.80000000000000004,6,4,0.1956437,0.2795057,outside_reach=2 secured=4
+1,pickup,Deceleration,0.90000000000000002,6,4,0.2178426,0.3429512,outside_reach=2 secured=4
+1,pickup,Deceleration,1,6,4,0.2410807,0.4107934,outside_reach=2 secured=4
+1,pickup,Reaction,0.5,6,5,0.1833399,0.2656044,hand_edge=1 secured=5
+1,pickup,Reaction,0.59999999999999998,6,5,0.1833393,0.2656044,hand_edge=1 secured=5
+1,pickup,Reaction,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Reaction,0.80000000000000004,6,5,0.1833383,0.2656044,hand_edge=1 secured=5
+1,pickup,Reaction,0.90000000000000002,6,5,0.1833377,0.2656044,hand_edge=1 secured=5
+1,pickup,Reaction,1,6,5,0.1833426,0.26562,hand_edge=1 secured=5
+1,pickup,Reflex,0.5,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Reflex,0.59999999999999998,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Reflex,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Reflex,0.80000000000000004,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Reflex,0.90000000000000002,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Reflex,1,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Speed,0.5,13,10,0.1896811,0.3042211,outside_reach=3 secured=10
+1,pickup,Speed,0.59999999999999998,13,10,0.1844687,0.2737322,hand_edge=1 outside_reach=2 secured=10
+1,pickup,Speed,0.69999999999999996,13,11,0.1797977,0.2656044,hand_edge=1 outside_reach=1 secured=11
+1,pickup,Speed,0.80000000000000004,13,11,0.172544,0.2138571,outside_reach=2 secured=11
+1,pickup,Speed,0.90000000000000002,13,11,0.1686838,0.1862699,outside_reach=2 secured=11
+1,pickup,Speed,1,13,13,0.1663841,0.1673961,secured=13
+1,pickup,Vision,0.5,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Vision,0.59999999999999998,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Vision,0.69999999999999996,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Vision,0.80000000000000004,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Vision,0.90000000000000002,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,pickup,Vision,1,6,5,0.1833388,0.2656044,hand_edge=1 secured=5
+1,scheduled,Acceleration,0.5,6,6,0.166356,0.167888,secured=6
+1,scheduled,Acceleration,0.59999999999999998,6,6,0.1663392,0.167888,secured=6
+1,scheduled,Acceleration,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Acceleration,0.80000000000000004,6,6,0.166308,0.167888,secured=6
+1,scheduled,Acceleration,0.90000000000000002,6,6,0.1662944,0.167888,secured=6
+1,scheduled,Acceleration,1,6,6,0.1662829,0.167888,secured=6
+1,scheduled,Agility,0.5,6,6,0.1663437,0.167888,secured=6
+1,scheduled,Agility,0.59999999999999998,6,6,0.1663339,0.167888,secured=6
+1,scheduled,Agility,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Agility,0.80000000000000004,6,6,0.1663117,0.167888,secured=6
+1,scheduled,Agility,0.90000000000000002,6,6,0.1662991,0.167888,secured=6
+1,scheduled,Agility,1,6,6,0.1662842,0.167888,secured=6
+1,scheduled,Balance,0.5,6,6,0.1663154,0.167888,secured=6
+1,scheduled,Balance,0.59999999999999998,6,6,0.1663211,0.167888,secured=6
+1,scheduled,Balance,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Balance,0.80000000000000004,6,6,0.166321,0.167888,secured=6
+1,scheduled,Balance,0.90000000000000002,6,6,0.1663137,0.167888,secured=6
+1,scheduled,Balance,1,6,6,0.1663235,0.167888,secured=6
+1,scheduled,Catching,0.5,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Catching,0.59999999999999998,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Catching,0.69999999999999996,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Catching,0.80000000000000004,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Catching,0.90000000000000002,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Catching,1,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Clarity,0.5,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Clarity,0.59999999999999998,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Clarity,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Clarity,0.80000000000000004,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Clarity,0.90000000000000002,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Clarity,1,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Deceleration,0.5,6,6,0.1655622,0.1671745,secured=6
+1,scheduled,Deceleration,0.59999999999999998,6,6,0.1665653,0.1678536,secured=6
+1,scheduled,Deceleration,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Deceleration,0.80000000000000004,6,6,0.1659797,0.1671745,secured=6
+1,scheduled,Deceleration,0.90000000000000002,6,6,0.1668617,0.1671745,secured=6
+1,scheduled,Deceleration,1,6,6,0.1670827,0.1678579,secured=6
+1,scheduled,Reaction,0.5,6,6,0.1664771,0.167888,secured=6
+1,scheduled,Reaction,0.59999999999999998,6,6,0.1670444,0.167888,secured=6
+1,scheduled,Reaction,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Reaction,0.80000000000000004,6,6,0.1661098,0.167888,secured=6
+1,scheduled,Reaction,0.90000000000000002,6,6,0.166486,0.167888,secured=6
+1,scheduled,Reaction,1,6,6,0.1662936,0.167888,secured=6
+1,scheduled,Reflex,0.5,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Reflex,0.59999999999999998,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Reflex,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Reflex,0.80000000000000004,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Reflex,0.90000000000000002,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Reflex,1,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Speed,0.5,13,13,0.1662304,0.1679585,secured=13
+1,scheduled,Speed,0.59999999999999998,13,13,0.166023,0.1677796,secured=13
+1,scheduled,Speed,0.69999999999999996,13,13,0.1663124,0.1679043,secured=13
+1,scheduled,Speed,0.80000000000000004,13,13,0.16574,0.1672906,secured=13
+1,scheduled,Speed,0.90000000000000002,13,13,0.1655247,0.1675127,secured=13
+1,scheduled,Speed,1,13,13,0.1658612,0.1675789,secured=13
+1,scheduled,Vision,0.5,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Vision,0.59999999999999998,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Vision,0.69999999999999996,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Vision,0.80000000000000004,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Vision,0.90000000000000002,6,6,0.1663233,0.167888,secured=6
+1,scheduled,Vision,1,6,6,0.1663233,0.167888,secured=6
