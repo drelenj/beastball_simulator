@@ -1904,7 +1904,7 @@ const Menu &Policy::build(const AthleteView &raw, const Facts &f) {
       }
     } else if (!f.control && f.role == "Keeper")
       s.keeper();
-    else if (v.clocks.offence != v.team)
+    else if (!f.control && v.clocks.offence != v.team)
       s.defence();
     else {
       if (f.control) {

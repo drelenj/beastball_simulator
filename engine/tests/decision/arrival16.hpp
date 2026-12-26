@@ -2,6 +2,21 @@
 namespace labs6 {
 // Observer only. A first approach ends when range begins to grow inside
 // the one-step envelope, or at the end of the carrier spell.
+struct DirectControl {
+  Id player;
+  Tick since{};
+  bool changed(const Id &holder,bool contested,Tick now,Tick threshold){
+    if(contested || holder.empty() || holder.front()!='B'){
+      player.clear();
+      return false;
+    }
+    if(player!=holder){
+      player=holder;
+      since=now;
+    }
+    return now-since>=threshold;
+  }
+};
 struct Arrival16 {
   double gap=1e9, closing{}, relative{}, angle{}, side{}, reach{}, support{};
   Tick at=-1;

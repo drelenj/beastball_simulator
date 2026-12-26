@@ -486,6 +486,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     Vec x;
     double home, away, v, w;
     Id recovery;
+    Tick recovered{-1};
   };
   std::vector<Loose> loose;
   auto hidden = m;
@@ -512,6 +513,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   const Id ablation=std::getenv("CX_PROBE16")?std::getenv("CX_PROBE16"):"";
   std::vector<Arrival16> arrivals16(brains.size());
   const Id isolated=std::getenv("CX_ISOLATE")?std::getenv("CX_ISOLATE"):"";
+  const bool live16=on16 && isolated.empty() && ablation.empty();
+  DirectControl possession;
+  const auto direct=Tick(l.r["direct_ms"])*ms;
   Tick caught16=-1;
   Id owner16;
   bool spell16=false;
@@ -1400,6 +1404,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
             if (pl3) spots(time, "throw");
             s.thrown.row(seed,time/ms,distance(d->point,flight->target),int(flight->arc),
               flight->score.mass[size_t(Result::Catch)]+flight->score.mass[size_t(Result::Immediate)]);
+            firstView=bounceAt=-1;
             replay.emplace();
             initial=d->ball();
             nominal=ordered.projection.pos;
@@ -1751,7 +1756,10 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         if (ball.holder.empty() && flight)
           spill(flight->family == Family::Shot ? "shot_hand" : "pass_hand");
         if (!loose.empty() && loose.back().recovery.empty())
-          loose.back().recovery = ball.holder;
+          {
+            loose.back().recovery = ball.holder;
+            if (!ball.holder.empty()) loose.back().recovered=time;
+          }
         if (ledger && !ball.holder.empty())
           ledger->row(time / ms, "control", ball.holder, "");
         if (flight && !(l.solid && flight->family == Family::Shot &&
@@ -1766,7 +1774,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         if (!ball.holder.empty()) {
           cues[ball.holder] = prism::Cue::Secure;
           changed = ball.holder[0] == 'B';
-          if (changed)
+          if (changed && !live16)
             end = Judge::Turnover;
           for (size_t i = 0; i < arena.players.size(); i++) {
             auto &u = arena.players[i];
@@ -1828,6 +1836,17 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                (prev_vz < 0 && ball.velocity[2] > 0));
       }
     }
+    if(live16 && end==Judge::Live){
+      bool contested=false;
+      for(size_t j=split;j<arena.players.size();++j)
+        if(arena.players[j].a.id==ball.holder){
+          contested=arena.players[j].d.held;
+          for(size_t k=0;k<split;++k)
+            contested|=arena.pair(k,j).touching || arena.pair(j,k).touching;
+        }
+      if(possession.changed(ball.holder,contested,time,direct))
+        end=Judge::Turnover;
+    }
     if (drill && drill->pass() && replay && (!flight || end != Judge::Live)) {
       resolved = true;
       resolution = ball.holder.empty()
@@ -1835,6 +1854,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                    : changed                               ? "intercept"
                    : ball.holder == brains[recipient].f.id ? "target"
                                                            : "other";
+      if(live16)resolved=false;
       // A run is followed to the whistle, so follow a catch there too.
       // Otherwise the drill pays for yards after a scramble and never for
       // yards after a reception.
@@ -1891,7 +1911,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
         end = Judge::ClockExpired;
     }
     if(scripted && time>=25*second && end==Judge::Live)end=Judge::ClockExpired;
-    if (end != Judge::Live || resolved || (drill && !loose.empty())) {
+    if (end != Judge::Live || resolved || (drill && !live16 && !loose.empty())) {
       if (drill) {
         static CSV offers(s.folder / "offers.csv", "seed,id,sales,bid");
         for (size_t actor=0;actor<brains.size();++actor)
@@ -1933,7 +1953,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                        e.target == ball.holder;
                               });
       const auto outcome = resolved                  ? resolution
-                           : drill && !loose.empty() ? Id("strip")
+                           : drill && !live16 && !loose.empty() ? Id("strip")
                            : down && !credited && name(end) == "tackle"
                                ? Id("ground")
                                : name(end);
@@ -1970,7 +1990,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                          "seed,card,side,ending,ep,run,sack,turnover");
         auto clock = double(core.ref.state.drive) / second;
         bool run = m.roster[handler].body.position[0] > line;
-        bool turnover = outcome == "intercept" || end == Judge::Boundary ||
+        bool turnover = end==Judge::Turnover || outcome == "intercept" || end == Judge::Boundary ||
                         end == Judge::ClockExpired;
         double ep =
             outcome == "goal"
@@ -1978,13 +1998,21 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                                              Phase::Snap40, Side::Other)
             : turnover
                 ? l.at(ball.position, 1, 0, l.c.drive_s,
-                       outcome == "intercept" ? Phase::Live : Phase::Scrim,
+                       (end==Judge::Turnover || outcome == "intercept") ? Phase::Live : Phase::Scrim,
                        Side::Other)
             : outcome == "target" || outcome == "other"
                 ? l.at(ball.position, 1, 0, clock)
             : outcome == "loose" || outcome == "strip"
                 ? l.at(ball.position, 1, 0, clock, Phase::Live, Side::Loose, .5)
                 : l.at(ball.position, 1, credited, l.c.drive_s, Phase::Scrim);
+        if(live16){
+          static CSV seq(s.folder/"live16.csv",
+            "seed,ms,origin,pickup,recovery_ms,end_ms,end,holder,direct_ms,split,ep");
+          for(auto &z:loose)
+            seq.row(seed,z.time/ms,z.origin,z.recovery,z.recovered<0?-1:z.recovered/ms,
+                    time/ms,outcome,ball.holder,end==Judge::Turnover?(time-possession.since)/ms:-1,
+                    (z.v+z.w)/2,ep);
+        }
         // A stop after a reception is not a sack, even when the
         // handler finishes behind the original line of scrimmage.
         value.row(seed, drill->route, side, outcome, ep, !passes && run,
@@ -2051,6 +2079,16 @@ int main(int argc, char **argv) {
   auto m = load_match(argv[1]);
   if(argc==5 && Id(argv[4])=="human-keeper"){std::filesystem::create_directories(argv[3]);human_keepers(m,argv[2],argv[3]);return 0;}
   League league(m, argv[2]);
+  {
+    DirectControl control;
+    auto limit=Tick(league.r["direct_ms"])*ms;
+    check(!control.changed("B:00",false,0,limit) &&
+          !control.changed("B:00",true,limit,limit) &&
+          !control.changed("B:00",false,limit+ms,limit) &&
+          !control.changed("B:01",false,2*limit,limit) &&
+          !control.changed("B:01",false,3*limit-ms,limit) &&
+          control.changed("B:01",false,3*limit,limit),"continuous direct control");
+  }
   league.solid = !std::getenv("CX_TRANSPARENT");
   league.avoidance = !std::getenv("CX_NO_STEER");
   Path out(argv[3]);
