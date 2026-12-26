@@ -88,6 +88,11 @@ for module in [
             # RK4 weights and ground root residual.
             if module == "src/flight_table.cpp" and ((v == "6" and "/ 6;" in line) or (v=="1e-9" and "e.p" in line)):
                 continue
+            # Two-sigma residuals in the rolling model, squared for comparison with variance.
+            if module == "src/specialists.cpp" and v == "4" and any(
+                token in line for token in ("<= 4 * m.variance[2]", "<= 4 * m.velocity_variance[2]")
+            ):
+                continue
             # Iteration budget for the high-ball fixed point, not a physical limit.
             if module == "src/specialists.cpp" and v == "10" and "place[2]>a.body.standing_reach" in line:
                 continue
