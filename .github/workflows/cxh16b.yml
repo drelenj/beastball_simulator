@@ -1,0 +1,51 @@
+name: H16B execution
+on:
+  push:
+    branches: [codex/cxh-16b]
+permissions:
+  contents: read
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[unused16b]') || contains(github.event.head_commit.message, '[base16b]') || contains(github.event.head_commit.message, '[front16b]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: engine
+      - run: cmake -S engine -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j4 --target cx_decide
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: |
+            build/cx_decide
+            engine/rules
+            frozen/build/cx_decide
+            frozen/engine/rules
+  run:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,1,2,3,4,5,6,7,8,9,10,11]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            engine/tests/human
+            audit/native/cx/human
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+      - shell: bash
+        env:
+          TASK: ${{ matrix.group }}
+          BANK: ${{ contains(github.event.head_commit.message, '[unused16b]') && 'probe' || contains(github.event.head_commit.message, '[base16b]') && 'base' || 'front' }}
+        run: |
+          chmod +x build/cx_decide
+          bash engine/tests/human/h16b.sh | xargs -P4 -n1 bash -e engine/tests/human/h16b.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: samples-${{ matrix.group }}
+          path: results
+          retention-days: 14
