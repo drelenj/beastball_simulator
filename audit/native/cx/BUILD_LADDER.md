@@ -75,3 +75,5 @@ CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs)
 **CX-H14 (25 Dec):** Running steps are in for every athlete. As delivered they cost 7 to 13 points of catches; two faults in how a request became a step are fixed in the lead final and catching is level with or above CX-H13. Slant-go 18 to 41 of 72, out-dig 67 to 57. Shoulder fakes work mechanically but win nothing, because defenders barely weigh shoulders. Next: CX-H15, defensive feet.
 
 **CX-H15 (25 Dec):** Defensive feet are in. Short routes 15 cm tighter, deep side kept. Lead fix: after a catch defenders now go to the ball (nobody going 58 of 122 to 13 of 125). Many still arrive and miss. Next: CX-H16, after the catch, with the live ground ball.
+
+**CX-H16 (25 Dec):** Pursuit lanes, support runs and live ground balls are in. Lead fix: defenders lost track of who had the ball; now they can see a man carrying it (offence value 1.23 to .73 per start). Found: no player can bend down, so loose balls are only taken by diving. Next: CX-H16B, the stoop, then CX-H17 finishing.
