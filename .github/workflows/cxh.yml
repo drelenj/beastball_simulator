@@ -32,8 +32,9 @@ jobs:
           cp build/anchors.csv build/nulla/
           python engine/tests/human/h4_check.py build audit/native/cx/h5/review audit/native/cx/h9/ball
           git diff --exit-code -- audit/native/cx/h4/certification.csv
-          python engine/tests/human/verify.py build audit/native/cx/h9/ball audit/native/cx/h16b/lead
+          python engine/tests/human/verify.py build audit/native/cx/h9/ball audit/native/cx/h17/base
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: results-${{ matrix.os }}
           path: |
