@@ -67,6 +67,8 @@ struct Reading {
   Motion track;
   std::optional<Vec> build;
   Cue cue{};
+  // His arms and chest are in view: is there a ball in them?
+  std::optional<bool> carrying;
 };
 struct Camera {
   Vec eye, axis;
@@ -222,6 +224,8 @@ struct Tracks {
   std::vector<Motion> radar;
   std::map<Id, Cue> cues;
   std::optional<Motion> ball;
+  Id held; // the man he last saw it with, empty once he sees it apart
+  bool landed{}; // he has seen it on or come up off the turf since a throw or catch
   bool operator==(const Tracks &) const = default;
 };
 struct Retention {

@@ -286,8 +286,62 @@ void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
                      instinct, p);
     }
   }
-  if (f.ball)
+  if (f.ball) {
+    // A free ball turns upward only off something. It never gains energy
+    // by itself, so a rise in energy means somebody has played it.
+    const auto &m = *f.ball;
+    const double g = p["gravity"];
+    auto energy = [&](const Motion &b) {
+      return dot(b.velocity, b.velocity) / 2 + g * b.position[2];
+    };
+    if (ball && ball->captured < m.captured) {
+      const double speed_sd = std::sqrt(m.velocity_variance[0] + ball->velocity_variance[0]);
+      const double noise = 2 * speed_sd * std::max(norm(m.velocity), norm(ball->velocity)) +
+                           2 * g * std::sqrt(m.variance[2] + ball->variance[2]);
+      if (energy(m) > energy(*ball) + noise)
+        landed = false;
+      else if (ball->velocity[2] < 0 && m.velocity[2] > 2 * speed_sd)
+        landed = true;
+    }
+    // At the height of a man's feet, clear of the noise in the sighting.
+    if (m.position[2] + std::sqrt(m.variance[2]) <=
+        2 * a.body.parts[size_t(Part::Torso)].radius)
+      landed = true;
+    for (const auto &[id, r] : f.seen)
+      if (r.cue == Cue::ThrowRelease || r.cue == Cue::Secure)
+        landed = false;
+    // Whose hands is it in? It has to be at his body and moving with him
+    // over the same capture interval.
+    held.clear();
+    double nearest = a.body.arm_span / 2;
+    for (const auto &[id, r] : f.seen) {
+      double apart = std::hypot(m.position[0] - r.track.position[0],
+                                m.position[1] - r.track.position[1]) +
+                     norm(sub(m.velocity, r.track.velocity)) * p["sense_ms"] / 1e3;
+      if (!landed && apart <= nearest && r.cue != Cue::ThrowRelease &&
+          r.cue != Cue::Drop) {
+        nearest = apart;
+        held = id;
+      }
+    }
     ball = f.ball;
+  }
+  for (const auto &[id, r] : f.seen) {
+    if (id == held && (r.cue == Cue::ThrowRelease || r.cue == Cue::Drop ||
+                       (r.carrying && !*r.carrying)))
+      held.clear();
+    // The ball itself is hidden, but he can see a man carrying one. The
+    // old throw is over and the ball is in those arms.
+    if (r.carrying && *r.carrying && !f.ball) {
+      double hands = ball ? std::min(ball->position[2], a.body.com_height)
+                          : a.body.com_height;
+      ball = r.track;
+      ball->position[2] = hands;
+      ball->velocity[2] = 0;
+      held = id;
+      landed = false;
+    }
+  }
   auto limit = params.limit;
   while (tracks.size() + radar.size() > limit) {
     if (tracks.empty()) {
@@ -333,7 +387,13 @@ void Memory::advance(Tick at, bool live, const Flight &flight,
     if (dt <= 0)
       return;
     double age = double(at - m.captured) / second;
-    if (isball) {
+    if (isball && !held.empty()) {
+      // Out of sight, not out of his hands. It goes where he goes.
+      if (tracks.contains(held))
+        m.velocity = tracks.at(held).velocity;
+      m.velocity[2] = 0;
+      m.position = add(m.position, scale(m.velocity, dt));
+    } else if (isball) {
       auto next = predict_ball(m, dt, flight);
       m.position = next.p;
       m.velocity = next.v;

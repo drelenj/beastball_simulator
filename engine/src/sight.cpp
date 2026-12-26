@@ -423,6 +423,9 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
     // Never transmit true tilt, joints, height or a hidden fall state.
     obs.track.low_profile = (parts & (Upper|Lower)) &&
                             (body.dive_tilt>0 || body.diving || body.prone);
+    obs.carrying.reset();
+    if (parts & Upper)
+      obs.carrying = body.pose != Pose::Empty;
     obs.track.team = b->team;
     if (!parts) {
       f.anonymous.push_back(obs.track);

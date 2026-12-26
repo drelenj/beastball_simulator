@@ -284,7 +284,7 @@ void Search::contest() {
   // The extra choice is a race for possession. If no opponent is
   // on the field, leaving the ball cannot concede it to another side.
   auto &roster=v.public_state.personnel;
-  rolling=low && self.recover &&
+  rolling=(low || v.memory.landed) && self.recover &&
       std::any_of(roster.begin(),roster.end(),[&](const auto &status){
         return status.team!=v.team && status.on_field && !status.excluded;
       });
@@ -299,6 +299,11 @@ void Search::contest() {
     for(int i=0;i<3;++i){
       pickup=std::min(clock,arrival(own,place)+fall);
       if(pickup<=0)break;
+      place=l.table.advance(state,pickup).p;
+    }
+    // Still up on a bounce when he gets there: wait for it to come down.
+    for(int i=0;i<10 && place[2]>a.body.standing_reach && pickup<clock;++i){
+      pickup=std::min(clock,pickup+secs(timing_self.sense));
       place=l.table.advance(state,pickup).p;
     }
     // Leaving a free ball to the opponents is not continued possession.
@@ -503,7 +508,7 @@ void Search::contest() {
         // Chase a later opportunity without launching at a point
         // outside even full arm and leap reach. Never put the legs into
         // an irreversible dive ahead of the last steering opportunity.
-        if (!low && form.margin < 0 && dt < cadence)
+        if (!low && !rolling && form.margin < 0 && dt < cadence)
           o.effort = 0;
         o.jump = jump;
         o.dive = dive_low;
