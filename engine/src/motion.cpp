@@ -70,7 +70,25 @@ void build_body(Body &b, const Rules &p) {
 // than the player's world origin, carry the translation of the chest.
 Bend::Bend(const Rules &p)
     : knee(p["stoop_knee_deg"]*degree), lean(p["stoop_hip_deg"]*degree-knee/2),
-      down(p["stoop_down"]), up(p["stoop_up"]), dt(p["tick_us"]/second) {}
+      down(p["stoop_down"]), up(p["stoop_up"]), dt(p["tick_us"]/second),
+      hand(p["hand_fraction"]) {}
+double Bend::needed(const Body &b, double height, double side, double ball_radius) const {
+  const auto &arm=b.parts[size_t(Part::LArm)].from;
+  double palm=(b.standing_reach-arm[2])*(1-hand/2);
+  // Both palms go to the ball. The far shoulder has the longer way.
+  double across=std::abs(side)+std::abs(arm[1]);
+  double clear=b.parts[size_t(Part::Torso)].radius+ball_radius;
+  double drop=std::sqrt(std::max(0.,palm*palm-clear*clear-across*across));
+  if(shoulder(b,0)[2]-height<=drop) return 0;
+  if(shoulder(b,1)[2]-height>=drop) return 1;
+  double low=0, high=1;
+  // Halve to the resolution of one motor tick of the descent.
+  while((high-low)*down>dt) {
+    double mid=(low+high)/2;
+    (shoulder(b,mid)[2]-height>drop ? low : high)=mid;
+  }
+  return high;
+}
 Vec Bend::shoulder(const Body &b, double f) const {
   const auto &t=b.parts[size_t(Part::Torso)];
   auto cosine=[](double x){return sine(std::numbers::pi/2-x);};

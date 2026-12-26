@@ -113,7 +113,10 @@ void FlightRead::follow(const prism::AthleteView &v, const League &l) {
       for (auto &[who, m] : v.memory.tracks)
         if (id == who)
           discontinuity = std::max(discontinuity, m.captured);
-  const auto &sample = v.memory.ball;
+  take(v.memory.ball, l);
+}
+void FlightRead::take(const std::optional<prism::Motion> &sample,
+                      const League &l) {
   if (!sample) {
     latest.reset();
     sightings = 0;
@@ -135,13 +138,28 @@ void FlightRead::follow(const prism::AthleteView &v, const League &l) {
   State start{last->position, last->velocity, last->spin};
   double floor = l.flight.material.diameter / 2;
   start.p[2] = std::max(start.p[2], floor);
-  if (start.p[2] == floor && start.v[2] <= 0)
+  // A ball at rest or rolling: at turf height and not rising or falling,
+  // as far as either look can tell. It is a known law on two axes.
+  auto turf = [&](const prism::Motion &m) {
+    return square(m.position[2] - floor) <= 4 * m.variance[2] &&
+           square(m.velocity[2]) <= 4 * m.velocity_variance[2];
+  };
+  const bool rolling = turf(*last) && turf(*sample);
+  auto roll = [&](State &x) {
+    x.p[2] = floor;
+    x.v[2] = 0;
+    x.spin = {-x.v[1] / floor, x.v[0] / floor, 0};
+  };
+  if (rolling)
+    roll(start);
+  else if (start.p[2] == floor && start.v[2] <= 0)
     return;
   auto predicted = l.table.advance(start, dt);
   // A floor impulse invalidates the free-flight linearisation.
-  if (predicted.p[2] <= floor || predicted.v[2] > start.v[2] ||
-      (start.v[2] < 0 && sample->velocity[2] > 0 &&
-       sample->position[2] <= floor + std::sqrt(sample->variance[2])))
+  if (!rolling &&
+      (predicted.p[2] <= floor || predicted.v[2] > start.v[2] ||
+       (start.v[2] < 0 && sample->velocity[2] > 0 &&
+        sample->position[2] <= floor + std::sqrt(sample->variance[2]))))
     return;
   // Three two-state Kalman updates. Integrate the nonlinear mean by
   // the flight law. Linearise the drag locally on each measured axis.
@@ -149,8 +167,9 @@ void FlightRead::follow(const prism::AthleteView &v, const League &l) {
   auto next = *sample;
   Vec covariance{};
   double nis = 0, speed = norm(start.v);
-  for (int i = 0; i < 3; i++) {
-    double slope = l.flight.material.resistance(speed) *
+  for (int i = 0; i < (rolling ? 2 : 3); i++) {
+    double slope = rolling ? 0
+                           : l.flight.material.resistance(speed) *
                    (speed + (speed ? square(start.v[i]) / speed : 0));
     double f = 1 - dt * slope, h = dt * (1 + f) / 2;
     double var = last->velocity_variance[i];
@@ -172,6 +191,13 @@ void FlightRead::follow(const prism::AthleteView &v, const League &l) {
   }
   if (nis > l.c.innovation)
     return;
+  if (rolling) {
+    State x{next.position, next.velocity};
+    roll(x);
+    next.position = x.p;
+    next.velocity = x.v;
+    next.spin = x.spin;
+  }
   latest = next;
   cross = covariance;
   sightings = count + 1;
@@ -796,7 +822,9 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
     if (action.stoop) {
       // Stop the feet behind the hands. Otherwise the shin is first
       // to reach a ball at rest.
-      auto offset=Bend(league.p).shoulder(b,1)[0]+league.flight.material.diameter/2;
+      const double radius=league.flight.material.diameter/2;
+      Bend bend(league.p);
+      auto offset=bend.shoulder(b,bend.needed(b,aim[2]-b.position[2],0,radius))[0]+radius;
       dx=scale(axis(dx),std::max(0.,norm(dx)-offset));
     }
     double remaining = norm(dx);

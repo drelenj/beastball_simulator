@@ -450,6 +450,8 @@ struct FlightRead {
   unsigned sightings{};
   std::optional<prism::Motion> latest;
   void observe(const prism::AthleteView &, const League &, const Id & = {});
+  // Join one more delivered sighting to what the earlier ones said.
+  void take(const std::optional<prism::Motion> &, const League &);
 
 private:
   void follow(const prism::AthleteView &, const League &);

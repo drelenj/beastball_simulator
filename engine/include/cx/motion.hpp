@@ -34,9 +34,12 @@ struct Limits {
   Limits(const Ratings &, const Rules &);
 };
 struct Bend {
-  double knee, lean, down, up, dt;
+  double knee, lean, down, up, dt, hand;
   explicit Bend(const Rules &);
   Vec shoulder(const Body &, double fraction) const;
+  // The least bend that brings the palms to this height with the ball
+  // clear in front of the chest. One if the full bend is needed.
+  double needed(const Body &, double height, double side, double ball_radius) const;
   void apply(Body &, double fraction) const;
 };
 void move(Body &, const Limits &, Command);

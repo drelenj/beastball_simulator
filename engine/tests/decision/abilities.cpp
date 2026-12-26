@@ -96,7 +96,13 @@ struct Lab {
                     : Vec{t.motion == "towards" ? -t.speed : t.speed, 0, 0};
       start = {{0, 0, radius}, vel, {-vel[1] / radius, vel[0] / radius, 0}};
     }
-    const double palm_depth = stoop ? bend.shoulder(b, 1)[0] + radius : .34;
+    // He goes only as low as the ball asks, so the hands are that far out.
+    const double drop = bend.needed(
+        b, pickup ? radius : hop ? f.advance(start, end * dt).p[2] : t.height,
+        pickup || hop ? 0 : t.side, radius);
+    const double low = lunging || diving ? 0 : drop;
+    const double palm_depth =
+        bend.shoulder(b, low)[0] + low * radius + (1 - low) * .34;
     if (pickup || hop) {
       auto displacement = f.advance(start, end * dt).p;
       start.p[0] += x +
@@ -170,7 +176,9 @@ struct Lab {
     // The given decision fixes the place. Delayed visual corrections
     // can refine the hand point, but cannot select another attempt.
     auto incoming = intended.v;
-    std::optional<State> pending;
+    std::optional<prism::Motion> pending;
+    // The same reading of successive looks that the players use.
+    FlightRead look;
     bool observed = false;
     // A prearranged appointment is known. Only a delivered optical
     // sample confers a sighting. No truth fed back at contact.
@@ -201,7 +209,11 @@ struct Lab {
           q.sighted = true;
           if (now >= begin && clock.may_revise(now, goal)) {
             const double ahead = double(goal - now + clock.sense) / second;
-            auto forecast = f.advance(*pending, ahead);
+            look.take(pending, l);
+            const auto &m = *look.latest;
+            State known{m.position, m.velocity, m.spin};
+            known.p[2] = std::max(known.p[2], radius);
+            auto forecast = f.advance(known, ahead);
             target = forecast.p;
             incoming = forecast.v;
           }
@@ -220,16 +232,16 @@ struct Lab {
                     : noise.precision(angle) * (1 + noise.edge * ratio * ratio);
           auto read = prism::sample(camera, seen.p, seen.v, gain, p,
                                     rng.stream("sense", a.id), radar);
-          auto pos = read.position;
-          pos[2] = std::max(pos[2], radius);
-          // Infer rolling spin from planar speed; no hidden spin read.
-          Vec spin{};
+          // Rolling spin is inferred from planar speed, never read.
           if (pickup) {
-            pos[2] = radius;
+            read.position[2] = radius;
             read.velocity[2] = 0;
-            spin = {-read.velocity[1] / radius, read.velocity[0] / radius, 0};
-          }
-          pending = State{pos, read.velocity, spin};
+            read.spin = {-read.velocity[1] / radius,
+                         read.velocity[0] / radius, 0};
+          } else
+            read.spin = {};
+          read.captured = read.updated = now;
+          pending = read;
         }
       }
       if (i == launch && diving && now >= begin)

@@ -71,15 +71,16 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
   // limits effective stride in the motor. Include the forward lean.
   if (height < 0) {
     Bend bend(l.p);
-    double down=bend.down*(1-b.stoop);
+    const double depth=bend.needed(b,x[2]-b.position[2],0,l.flight.material.diameter/2);
+    double down=bend.down*std::max(0.,depth-b.stoop);
     double settle=(b.standing_reach-shoulder)/l.c.palm_speed;
-    if(dt>=down+settle) {
-      double stride=sine(std::numbers::pi/2-bend.knee/2);
-      auto low=bend.shoulder(b,1);
+    if(depth>0 && dt>=down+settle) {
+      double stride=sine(std::numbers::pi/2-bend.knee*depth/2);
+      auto low=bend.shoulder(b,depth);
       double range=travel(own,delta,dt-(down/2+settle)*(1-stride));
       double left=std::max(0., gap-range-low[0]);
       consider(Skill::Stoop,radius-quadrature(left,x[2]-b.position[2]-low[2]),
-               dt-down-settle,bend.up);
+               dt-down-settle,bend.up*depth);
     }
   }
   double floor = b.parts[size_t(Part::Torso)].radius;
@@ -190,12 +191,22 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
   if (planted < 0 || u.d.grounded || u.d.leg_pin || u.d.falling || 
       u.air()) {
     planted = -1;
-    if(action.stoop || b.stoop>0) {
-      Bend bend(l.p);
-      const bool down=action.stoop && !u.d.falling && !u.d.grounded &&
+    // Bending is how he takes a low ball, whatever form he chose on his
+    // feet. He goes only as low as the ball asks.
+    Bend bend(l.p);
+    const bool receiving=action.contest==Action::Catch && now>=hands_since &&
+      !action.jump && !action.dive && !action.lunge;
+    const double depth=action.stoop || receiving
+      ? bend.needed(b,aim[2]-b.position[2],
+          dot(sub(aim,b.position),direction(b.torso.angle+std::numbers::pi/2,0)),
+          l.flight.material.diameter/2) : 0;
+    if(depth>0 || b.stoop>0) {
+      const bool down=depth>0 && !u.d.falling && !u.d.grounded &&
         !b.prone && !b.diving && !u.air() && !cmd.jump && !u.d.crouch &&
-        secs(meeting-now)<=bend.down+(b.standing_reach-b.parts[size_t(Part::LArm)].from[2])/l.c.palm_speed;
-      bend.apply(b,b.stoop+(down ? limits.dt/bend.down : -limits.dt/bend.up));
+        secs(meeting-now)<=bend.down*depth+(b.standing_reach-b.parts[size_t(Part::LArm)].from[2])/l.c.palm_speed;
+      bend.apply(b,down ? (b.stoop<depth ? std::min(depth,b.stoop+limits.dt/bend.down)
+                                         : std::max(depth,b.stoop-limits.dt/bend.up))
+                        : b.stoop-limits.dt/bend.up);
       if(down && norm(horizontal(sub(aim,b.position)))>0)
         cmd.gaze=bearing(sub(aim,b.position));
       auto low=limits;
