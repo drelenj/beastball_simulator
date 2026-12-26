@@ -503,7 +503,7 @@ struct Facts {
   Tick voice_wait{}, set_elapsed{};
   Exercise exercise{Exercise::Open};
   Id isolated_outlet{}; // test fixture only
-  bool angles{true}, outlets{true}; // paired policy ablations
+  bool angles{true}, outlets{true}, recover{true}; // paired policy ablations
 };
 struct Clock {
   bool imminent{};

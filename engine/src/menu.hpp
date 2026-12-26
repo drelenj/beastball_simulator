@@ -246,6 +246,7 @@ struct Search {
   double cadence, window, clock;
   int count;
   // A local continuation, discarded when the next view arrives.
+  bool rolling{};
   const TrackView *receiving_mate{};
   Vec receive_place{};
   double receive_after{}, receive_chance{};

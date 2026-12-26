@@ -281,6 +281,36 @@ void Search::contest() {
       }
     }
   }
+  rolling=low && self.recover;
+  // Sample the rolling ball again when the existing ground reach
+  // (run, then lower the hands by diving) can get there. A one-window
+  // horizon sees only guaranteed misses on longer chases.
+  double pickup=0;
+  if(rolling){
+    const auto &b=a.body;
+    double fall=std::sqrt(2*std::max(0.,b.com_height-b.parts[size_t(Part::Torso)].radius)/limits.gravity);
+    Vec place=ball;
+    for(int i=0;i<3;++i){
+      pickup=std::min(clock,arrival(own,place)+fall);
+      if(pickup<=0)break;
+      place=l.table.advance(state,pickup).p;
+    }
+    // Leaving a free ball to the opponents is not continued possession.
+    // Only credit a team-mate already seen closing on the ball.
+    double ours=0;
+    for(const auto &mate:people) if(mate.active && mate.own){
+      auto gap=horizontal(sub(place,mate.run.pos));
+      if(dot(mate.run.velocity,gap)<=0)continue;
+      auto race=arrival(mate.run,place);
+      double clear=1;
+      for(const auto &op:people) if(!op.own && op.active){
+        auto d=horizontal(sub(place,op.run.pos));
+        clear*=probability(norm(d)-op.reach-travel(op.run,d,race),op.projected.sd);
+      }
+      ours=std::max(ours,clear);
+    }
+    leave=ep(place,pickup,0,Side::Other)*(1-ours)+ep(place,pickup)*ours;
+  }
   int steps = int(std::ceil(horizon / secs(timing_self.sense)));
   const double shoulder = a.body.height * l.c.shoulder;
 
@@ -345,6 +375,7 @@ void Search::contest() {
     double dt = i ? i * secs(timing_self.sense)
                   : std::clamp(closest, 0., horizon);
     if (i == steps + 1) {
+      if(rolling && pickup>horizon)palm=pickup;
       if (!palm || palm == closest)
         continue;
       dt = palm;
@@ -427,7 +458,7 @@ void Search::contest() {
                            : progress(x, own, dt),
            lost = against(x, dt);
 
-    leave = std::min(leave, lost * beaten + base * (1 - beaten));
+    if(!rolling) leave = std::min(leave, lost * beaten + base * (1 - beaten));
     const auto facing = bearing(sub(x, here));
     const auto effort = fraction(
         distance(here, x) /

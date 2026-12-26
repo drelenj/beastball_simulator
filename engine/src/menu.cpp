@@ -1899,7 +1899,10 @@ const Menu &Policy::build(const AthleteView &raw, const Facts &f) {
           s.defence();
           double base = s.against(s.ball, s.cadence);
           for (size_t i = start; i < s.menu.actions.size(); ++i)
-            s.menu.actions[i].score.value += leave - base;
+            // Marking a future receiver cannot already prevent a pass
+            // while neither side has secured the rolling ball.
+            s.menu.actions[i].score.value += leave - (s.rolling ?
+                std::max(base,s.menu.actions[i].score.value) : base);
         }
       }
     } else if (!f.control && f.role == "Keeper")

@@ -33,6 +33,11 @@ const TrackView *Search::carrier() const {
     return nullptr;
   auto &m = *v.memory.ball;
   double sd = quadrature(t->variance, std::sqrt(m.variance[0] + m.variance[1]));
+  // A ball rolling by an upright player's feet is not in his hands.
+  if (self.recover && !t->low &&
+      m.position[2] <= l.flight.material.diameter/2+l.c.two_window &&
+      std::abs(m.velocity[2])<=limits.gravity*secs(timing_self.sense))
+    return nullptr;
   // Compatibility of the two delivered tracks over a capture interval.
   double separating =
       norm(sub(m.velocity, t->run.velocity)) * secs(ms * Tick(l.c.sense_ms));

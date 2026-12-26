@@ -631,6 +631,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       if (!isolated.empty() || !ablation.empty()) {
         // Start the isolated treatment on the first catch, as a restart
         // from the common prefix. Production never reads these switches.
+        f.recover=false;
         f.angles=isolated=="part1" && caught16>=0;
         f.outlets=isolated=="part2" && caught16>=0;
       }
@@ -1994,7 +1995,9 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
                         end == Judge::ClockExpired;
         double ep =
             outcome == "goal"
-                ? l.r["carry_points"] + l.at(ball.position, 1, 0, l.c.drive_s,
+                ? (live16 && ball.holder.empty() ?
+                     watch.credit.score(m,time,1).state.at("points") :
+                     l.r["carry_points"]) + l.at(ball.position, 1, 0, l.c.drive_s,
                                              Phase::Snap40, Side::Other)
             : turnover
                 ? l.at(ball.position, 1, 0, l.c.drive_s,

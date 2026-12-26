@@ -5,7 +5,7 @@ if (($#==0));then
    base) echo real;echo jog;echo snap; case $TASK in
     0) echo pl1;; 1) echo cal;; 2) echo duo;; 3) echo solo;; 4) echo t2;;
     5) echo tl;; 6) echo pair;; esac;;
-   *) echo real; echo jog; echo part1; echo part2; case $TASK in
+   *) echo control; echo real; echo jog; echo part1; echo part2; case $TASK in
     0) echo pl1;; 1) echo cal;; 2) echo duo;; 3) echo solo;; 4) echo t2;;
     5) echo tl;; 6) echo pair;; esac;;
  esac
@@ -20,7 +20,7 @@ case $1 in
   duo) test=PL2;; solo) test=solo;; t2) test=T2;; tl) test=TL1;; pair) test=TL2S;;
   *) export CX_PLAN=c CX_PLAY_ON=1
      if [[ $1 != jog ]];then export CX_CARDS=real CX_COVER=1;fi
-     if [[ $1 == part* ]];then export CX_ISOLATE=$1;fi
+     if [[ $1 == part* || $1 == control ]];then export CX_ISOLATE=$1;fi
      if [[ $1 == snap ]];then export CX_SCRAMBLE=1;fi
      if [[ $BANK == probe ]];then export CX_GROUPS=2 CX_FRESH=$((130000000+TASK*100000)) CX_PROBE16=$1;fi;;
 esac
