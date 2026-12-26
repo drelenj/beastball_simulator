@@ -44,7 +44,7 @@ struct Stats {
   explicit Stats(const Path &path)
       : dives(path), read(path), live(path), observer(path), folder(path),
         sighting(path/"sighting.csv","seed,arrival_ms,impact_ms,first_ms,usable_ms,frames,forecast_leg_s,nominal_gap"),
-        lost_grips(path/"lost_grips.csv","seed,defender,ms,two,last_load_N,capacity_N,overload_ms,hand,holder"),
+        lost_grips(path/"lost_grips.csv","seed,defender,ms,two,last_load_N,capacity_N,overload_ms,hand,holder,reason,family,stroke,falling,grounded,engage_ms"),
         pursuit(path/"pursuit.csv","seed,n,w,dx,dy,y2,end,x,y,ms,min_m,relative_mps,range_ms,released_ms,wrap_ms,held,two,exit_gap,shadow_ms,observer_ms,brakes,sum_brake,turns,sum_turn"),
         paired(path/"paired.csv","seed,x,y,z,vx,vy,vz,spin_x,spin_y,spin_z,first_ms,bounce_ms,flight_s,nominal_gap"),
         closest(path/"closest.csv","seed,ms,gap,closing,speed,active"),
@@ -1537,9 +1537,13 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
     }
     if (drill && !drill->pass()) for(size_t j=split;j<brains.size();j++){
       auto &h=arena.pair(j,handler).hold;
-      if(holding[j-split] && !h.active)
+      if(holding[j-split] && !h.active) {
+        check(h.released != nullptr, "unattributed release");
         s.lost_grips.row(seed,j,time/ms,h.two,h.last_load,h.limit,h.overload/ms,
-                         int(arena.players[j].intent.act),ball.holder);
+                         int(arena.players[j].intent.act),ball.holder,h.released,
+                         int(brains[j].action.family),int(brains[j].action.hand),
+                         arena.players[j].d.falling,arena.players[j].d.grounded,brains[j].engage/ms);
+      }
       anyHold|=h.active;
       twoHands|=h.active && h.two;
     }

@@ -77,7 +77,7 @@ bool Hold::load(const Law &l, double applied, Tick elapsed) {
   last_load = applied;
   overload = applied > limit ? overload + elapsed : 0;
   if (overload >= l.tear)
-    active = false;
+    release("overload");
   return active;
 }
 void Hold::pin(Player &p) const {
@@ -227,8 +227,16 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
   if ((!t && !link.hold.active) || !carrier || !a.intent.takedown)
     link.attempting = false;
   auto &h = link.hold;
-  if (!carrier || ball.holder.empty() || !wrap(act) || protected_target(b) || !live || !hold_clear)
-    h.active = false;
+  if (h.active) {
+    if (ball.holder.empty()) h.release("ball_loose");
+    else if (!carrier) h.release("possession_changed");
+    else if (protected_target(b)) h.release("protected");
+    else if (!live) h.release("dead");
+    else if (!hold_clear) h.release("restricted");
+    else if (!wrap(act)) h.release(a.d.grounded ? "holder_grounded" :
+                                  act == Act::Passive ? "hands_withdrawn" :
+                                                       "technique_changed");
+  }
   if (!hand)
     link.grabbing = false;
   // Evaluate only this incoming truck impulse before acquiring a grip.
@@ -302,8 +310,8 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     double load = effort + pull;
     bool slipped = b.d.move == Move::Spin && h.q <= law.slip &&
                    !arm(h.held.site) && !leg(h.held.site);
-    if (slipped || !h.load(law, load, ms))
-      h.active = false;
+    if (slipped) h.release("spin");
+    else h.load(law, load, ms);
     if (h.active) {
       b.d.held = true;
       h.pin(b);
@@ -781,7 +789,7 @@ void Arena::step(Tick now) {
     auto &a = players[i];
     auto &b = players[j];
     if (ball.holder.empty()) {
-      link.hold.active = false;
+      link.hold.release("ball_loose");
       return;
     }
     auto &u = a.a.body;

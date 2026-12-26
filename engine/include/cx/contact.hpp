@@ -181,6 +181,14 @@ struct Hold {
   double span{};
   bool first_left{};
   double last_load{};
+  // Observation only. Retain the terminating edge until the next acquisition.
+  const char *released{};
+  void release(const char *reason) {
+    if (active) {
+      active = false;
+      released = reason;
+    }
+  }
   bool load(const Law &, double, Tick);
   void pin(Player &) const;
 };
