@@ -1,10 +1,16 @@
 #pragma once
 #include "random.hpp"
+#include <cmath>
 #include <set>
 namespace cx {
 constexpr Tick ms = 1000, second = 1000000;
 inline constexpr int sine_terms = 22;
 double sine(double radians);
+// Velocities are finite and bounded by the motor. Keep the same operation
+// order in locomotion, stride and drive, including across CRT versions.
+inline double ground_speed(const Vec &v) {
+  return std::sqrt(v[0] * v[0] + v[1] * v[1]);
+}
 double skill(const Ratings &, Rating);
 double rated(const Rules&, Rating, double rating=1);
 void build_body(Body &, const Rules &);

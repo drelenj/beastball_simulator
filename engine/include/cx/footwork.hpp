@@ -9,7 +9,7 @@ namespace footwork {
 using namespace cx;
 constexpr double rad = std::numbers::pi / 180.;
 inline double yaw(double a) { return std::remainder(a,360*rad); }
-inline double speed(const Body& b) {return std::hypot(b.velocity[0],b.velocity[1]);}
+inline double speed(const Body& b) {return ground_speed(b.velocity);}
 
 struct Aim {
   double heading, pace, chest, eyes;

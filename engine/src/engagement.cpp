@@ -294,8 +294,7 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     const double top = law.top_floor + (law.top - law.top_floor) *
                                            skill(b.a.ratings, Rating::Speed);
     double effort = drive(law, b) * std::clamp(b.intent.effort, 0., 1.) *
-                    std::max(0., 1 - std::hypot(b.a.body.velocity[0],
-                                                b.a.body.velocity[1]) / top);
+                    std::max(0., 1 - ground_speed(b.a.body.velocity) / top);
     auto relative = sub(b.a.body.velocity, a.a.body.velocity);
     // The holder pulls on the gripped link. Translational impulse
     // passes to the whole body, as for a hit on the same segment.

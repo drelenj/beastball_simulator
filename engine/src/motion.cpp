@@ -264,7 +264,7 @@ void move(Body &b, const Limits &l, Command c) {
     }
     return;
   }
-  double speed = std::sqrt(v[0] * v[0] + v[1] * v[1]);
+  double speed = ground_speed(v);
   double hip = std::abs(wrap(b.travel.angle - b.torso.angle));
   double fraction = hip < pi / 2 ? 1 - (1 - l.shuffle) * hip / (pi / 2)
                                  : l.shuffle + (l.back - l.shuffle) *
