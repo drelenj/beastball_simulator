@@ -1,0 +1,7 @@
+exact,phase,n,reasons
+0,0.25,144,late_load=144
+0,0.5,144,late_load=144
+0,0.85,144,arm_short=8 late_load=48 off_spot=60 on_spot=28
+1,0.25,36,late_load=36
+1,0.5,36,late_load=36
+1,0.85,36,arm_short=2 late_load=12 on_spot=22

@@ -1,0 +1,9 @@
+exact,oracle,n,touched,tackled,misses
+0,alternate,76,1,0,overload=1 path_wide=44 vertical_or_lateral=31
+0,beyond_bound,8,0,0,path_wide=8
+0,unresolved,72,0,0,path_wide=68 vertical_or_lateral=4
+0,witness,2072,2056,1916,ball_loose=2 holder_grounded=14 no_wrap=1 overload=81 path_wide=14 standing_hold=10 uncredited_down=32 vertical_or_lateral=2
+1,alternate,19,0,0,path_wide=15 vertical_or_lateral=4
+1,beyond_bound,2,0,0,path_wide=2
+1,unresolved,18,0,0,path_wide=17 vertical_or_lateral=1
+1,witness,518,518,500,holder_grounded=6 no_wrap=1 uncredited_down=11

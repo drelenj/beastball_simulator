@@ -1,0 +1,25 @@
+exact,control,drill,motion,n,secured,gap_median_m,failure_counts
+0,0,half_volley,away,120,6,0.5099,body=67 hand_edge=17 outside_reach=30
+0,0,half_volley,crossing,120,23,0.2757,body=14 hand_edge=26 outside_reach=57
+0,0,half_volley,stand,120,8,0.2888,body=7 hand_edge=99 outside_reach=6
+0,0,shoulder,away,552,65,0.5586,body=270 capacity_draw=6 hand_edge=28 outside_reach=178 too_fast=5
+0,1,half_volley,away,120,5,0.4607,body=49 outside_reach=66
+0,1,half_volley,crossing,120,0,1.2363,outside_reach=120
+0,1,half_volley,stand,120,8,0.2888,body=7 hand_edge=99 outside_reach=6
+0,1,shoulder,away,552,36,0.5319,body=181 hand_edge=34 outside_reach=295 too_fast=6
+0,2,half_volley,away,120,6,0.4537,body=54 outside_reach=60
+0,2,half_volley,crossing,120,0,0.8751,outside_reach=120
+0,2,half_volley,stand,120,37,0.1747,body=8 hand_edge=75
+0,2,shoulder,away,552,38,0.5278,body=183 hand_edge=27 outside_reach=301 too_fast=3
+1,0,half_volley,away,30,0,0.6355,body=18 outside_reach=12
+1,0,half_volley,crossing,30,0,0.3141,hand_edge=30
+1,0,half_volley,stand,30,6,0.1839,hand_edge=24
+1,0,shoulder,away,138,29,0.4262,body=84 outside_reach=18 too_fast=7
+1,1,half_volley,away,30,0,0.4822,body=18 outside_reach=12
+1,1,half_volley,crossing,30,0,1.0195,outside_reach=30
+1,1,half_volley,stand,30,6,0.1839,hand_edge=24
+1,1,shoulder,away,138,15,0.4098,body=42 outside_reach=66 too_fast=15
+1,2,half_volley,away,30,0,0.4503,body=18 outside_reach=12
+1,2,half_volley,crossing,30,0,0.8146,outside_reach=30
+1,2,half_volley,stand,30,6,0.1456,hand_edge=24
+1,2,shoulder,away,138,17,0.4707,body=72 outside_reach=30 too_fast=19

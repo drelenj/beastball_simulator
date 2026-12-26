@@ -1,0 +1,31 @@
+test,exact,drill,control,n,secured,outcomes
+base,0,half_volley,0,360,37,body=88 hand_edge=142 outside_reach=93 secured=37
+base,0,half_volley,1,360,13,body=56 hand_edge=99 outside_reach=192 secured=13
+base,0,half_volley,2,360,43,body=62 hand_edge=75 outside_reach=180 secured=43
+base,0,shoulder,0,552,65,body=270 capacity_draw=6 hand_edge=28 outside_reach=178 secured=65 too_fast=5
+base,0,shoulder,1,552,36,body=181 hand_edge=34 outside_reach=295 secured=36 too_fast=6
+base,0,shoulder,2,552,38,body=183 hand_edge=27 outside_reach=301 secured=38 too_fast=3
+base,1,half_volley,0,90,6,body=18 hand_edge=54 outside_reach=12 secured=6
+base,1,half_volley,1,90,6,body=18 hand_edge=24 outside_reach=42 secured=6
+base,1,half_volley,2,90,6,body=18 hand_edge=24 outside_reach=42 secured=6
+base,1,shoulder,0,138,29,body=84 outside_reach=18 secured=29 too_fast=7
+base,1,shoulder,1,138,15,body=42 outside_reach=66 secured=15 too_fast=15
+base,1,shoulder,2,138,17,body=72 outside_reach=30 secured=17 too_fast=19
+shoulder,0,shoulder,3,552,50,body=232 capacity_draw=6 hand_edge=33 outside_reach=220 secured=50 too_fast=11
+shoulder,0,shoulder,4,552,8,body=206 capacity_draw=3 hand_edge=86 outside_reach=242 secured=8 too_fast=7
+shoulder,0,shoulder,5,552,25,body=194 hand_edge=11 outside_reach=314 secured=25 too_fast=8
+shoulder,1,shoulder,3,138,29,body=84 outside_reach=18 secured=29 too_fast=7
+shoulder,1,shoulder,4,138,4,body=72 hand_edge=18 outside_reach=30 secured=4 too_fast=14
+shoulder,1,shoulder,5,138,6,body=90 outside_reach=42 secured=6
+descent,0,half_volley,0,360,53,body=91 hand_edge=123 outside_reach=93 secured=53
+descent,0,half_volley,1,360,29,body=56 hand_edge=83 outside_reach=192 secured=29
+descent,0,half_volley,2,360,103,body=65 hand_edge=12 outside_reach=180 secured=103
+descent,0,shoulder,0,552,65,body=270 capacity_draw=6 hand_edge=28 outside_reach=178 secured=65 too_fast=5
+descent,0,shoulder,1,552,36,body=181 hand_edge=34 outside_reach=295 secured=36 too_fast=6
+descent,0,shoulder,2,552,38,body=183 hand_edge=27 outside_reach=301 secured=38 too_fast=3
+descent,1,half_volley,0,90,18,body=18 hand_edge=42 outside_reach=12 secured=18
+descent,1,half_volley,1,90,6,body=18 hand_edge=24 outside_reach=42 secured=6
+descent,1,half_volley,2,90,30,body=18 outside_reach=42 secured=30
+descent,1,shoulder,0,138,29,body=84 outside_reach=18 secured=29 too_fast=7
+descent,1,shoulder,1,138,15,body=42 outside_reach=66 secured=15 too_fast=15
+descent,1,shoulder,2,138,17,body=72 outside_reach=30 secured=17 too_fast=19

@@ -1,0 +1,52 @@
+--- abilities.cpp
++++ abilities.cpp
+@@ -23,5 +23,5 @@
+   // Single attempt. Continue the actual outgoing ball to the line.
+   bool on_frame{}, scored{}, palm{}, held{}, parried{}, saved{};
+-  int piece{-1};
++  int piece{-1},shown{},close{},both{},delta{};
+ };
+ struct Lab {
+@@ -263,4 +263,5 @@
+     std::optional<State> redirected;
+     int piece = -1;
++    int shown=0, close=0, both=0;
+     bool crossed = false, already_goal = false;
+     auto result = [&](std::string why, int i, double relative = 0,
+@@ -278,5 +279,5 @@
+                i * dt,
+                norm(horizontal(b.velocity))};
+-      r.piece = piece;
++      r.piece=piece; r.shown=shown; r.close=close; r.both=both; r.delta=end-i;
+       if (keeper) {
+         r.on_frame = scores(intended);
+@@ -464,5 +465,13 @@
+         continue;
+       }
+-      auto arms = hands.arms(b, q);
++      auto arms=hands.arms(b,q);
++      close=shown=both=0;
++      for(int palm=0;palm<2;palm++){
++        bool near=norm(sub(ball.position,scale(add(arms[palm].wrist,arms[palm].tip),.5)))<=l.c.two_window;
++        bool facing=hands.presented(b,palm,sub(ball.velocity,arms[palm].velocity));
++        close+=near;
++        shown+=facing;
++        both+=near&&facing;
++      }
+       double far = 0;
+       for (const auto &arm : arms)
+@@ -763,5 +772,5 @@
+   if(pickups && std::string(argv[4])=="control") {
+     std::ofstream out(folder/"clearance.csv"),proof(folder/"clearance.txt");
+-    out << "exact,seed,control,drill,motion,level,offset,speed,tenths,result,site,closest,at_ms,capacity\n";
++    out << "exact,seed,control,drill,motion,level,offset,speed,tenths,result,site,closest,at_ms,capacity,facing,within,in_window,early_ms\n";
+     std::string reference;
+     const auto &b = lab.m.roster[0].body;
+@@ -799,6 +808,5 @@
+                         << ',' << level << ',' << y << ',' << speed << ',' << v
+                         << ',' << r.status << ',' << r.piece << ',' << r.error
+-                        << ',' << std::lround(r.at * 1000) << ',' << r.chance
+-                        << '\n';
++                        << ',' << std::lround(r.at * 1000) << ',' <<r.chance<<','<<r.shown<<','<<r.close<<','<<r.both<<','<<r.delta<<'\n';
+                 }
+               }

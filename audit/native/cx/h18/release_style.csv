@@ -1,0 +1,13 @@
+style,exact,phase,n,outcomes
+overhand,0,0.25,144,late_load=144
+overhand,0,0.5,144,late_load=144
+overhand,0,0.85,144,arm_short=8 late_load=48 off_spot=60 on_spot=28
+overhand,1,0.25,36,late_load=36
+overhand,1,0.5,36,late_load=36
+overhand,1,0.85,36,arm_short=2 late_load=12 on_spot=22
+touch,0,0.25,144,late_load=144
+touch,0,0.5,144,arm_short=24 late_load=96 off_spot=24
+touch,0,0.85,144,arm_short=108 off_spot=21 on_spot=15
+touch,1,0.25,36,late_load=36
+touch,1,0.5,36,arm_short=6 late_load=24 on_spot=6
+touch,1,0.85,36,arm_short=27 on_spot=9

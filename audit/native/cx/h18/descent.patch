@@ -1,0 +1,19 @@
+--- abilities.cpp
++++ abilities.cpp
+@@ -446,4 +446,16 @@
+         motor.stride(u, now, l, k, motor.command);
+       motor.place(b, now, l);
++      // Diagnostic only. Keep wrist coordinates and rate untouched.
++      // Present the palms relative to the moving hand also when a
++      // descending aim is within one two-hand window of the floor.
++      if (now>=begin && b.stoop && !b.diving && motor.incoming_path[2]<0 &&
++          motor.aim[2]<=b.position[2]+radius+l.c.two_window) {
++        auto reach=hands.arms(b,q);
++        for (int j=0;j<2;j++){
++          auto oppose=sub(sub(reach[j].velocity,b.velocity),motor.incoming_path);
++          if(norm(oppose))
++            b.parts[size_t(j?Part::RHand:Part::LHand)].palm_normal=unit(oppose);
++        }
++      }
+       Vec previous = ball.position;
+       if (i) {

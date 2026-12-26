@@ -1,0 +1,12 @@
+test,metric,n,base_ef1c2bd,H18_ee6175a,delta_pp,changed_results,changed_play_rows
+cal,target,960,915,915,0.0,0,0
+pl1,target,144,132,131,-0.694,1,2
+duo,target,288,231,231,0.0,0,8
+jog,target,240,225,225,0.0,0,169
+tl,tackle,672,292,292,0.0,0,117
+pair,tackle,336,207,207,0.0,0,76
+t2,tackle,360,334,334,0.0,0,13
+solo,goal,400,400,400,0.0,0,0
+tl_lead,tackle,672,301,301,0.0,0,117
+duo_lead,target,288,236,236,0.0,2,6
+jog_lead,target,48,45,45,0.0,0,26

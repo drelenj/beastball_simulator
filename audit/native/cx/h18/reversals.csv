@@ -1,0 +1,15 @@
+exact,rating,actor,seed,goal,task,cue_ms,angle,before_case,after_case,before,after,result_before,result_after,stage
+0,Agility,0,2,-,cut,400,45,744,745,6,7,tackle,holder_grounded,holder_grounded
+0,Agility,0,2,-,cut,400,45,746,747,8,9,tackle,holder_grounded,holder_grounded
+0,Blocking,0,1,lane,shed,-1,0,698,699,8,9,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,2,lane,push,-1,0,672,673,6,7,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,2,spot,around,-1,0,576,577,6,7,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,2,spot,shed,-1,0,626,627,8,9,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,3,lane,push,-1,0,672,673,6,7,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,3,lane,push,-1,0,675,676,9,10,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,3,spot,around,-1,0,578,579,8,9,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,3,spot,push,-1,0,602,603,8,9,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,4,lane,push,-1,45,959,960,5,6,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,4,lane,shed,-1,0,697,698,7,8,denied_engaged,illegal_block,illegal_block
+0,Blocking,0,4,spot,shed,-1,0,623,624,5,6,denied_engaged,illegal_block,illegal_block
+0,Deceleration,0,1,-,cut,400,45,737,738,5,6,tackle,holder_grounded,holder_grounded

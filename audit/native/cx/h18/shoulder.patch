@@ -1,0 +1,35 @@
+--- abilities.cpp
++++ abilities.cpp
+@@ -424,3 +424,12 @@
+-      if (form && now >= begin && i < end) {
+-        double hip=t.motion=="away" ? std::numbers::pi/2 :
+-                   t.motion=="crossing" ? std::numbers::pi/2 : 0.;
++      // Carry the chest clear of the feed and offer the near shoulder.
++      // In 3 take the offset without turning the hips, in 4 open toward
++      // the arriving ball as soon as the response begins. Command 5
++      // turns fully around. Each control is specified before the trial.
++      if (now >= begin && i < end) {
++        double hip = form == 3 ? 0 : form == 4 ? k.gaze_range : std::numbers::pi;
++        auto front = direction(hip,0);
++        auto stand = horizontal(target);
++        double clearance = radius+b.parts[size_t(Part::Torso)].radius;
++        stand = sub(stand,scale(front,palm_depth));
++        if(form!=5) stand[1] -= clearance;
++        auto wish = horizontal(sub(stand,b.position));
+@@ -428,5 +437,2 @@
+-        if (form==2) {
+-          auto wish=sub(horizontal(sub(target,b.position)),scale(direction(hip,0),palm_depth));
+-          if(norm(wish))motor.command.direction=bearing(wish);
+-          pace=std::min(k.top,norm(wish)/((end-i)*dt));
+-        }
++        if(norm(wish)) motor.command.direction=bearing(wish);
++        pace=std::min(k.top,norm(wish)/((end-i)*dt));
+@@ -437 +443 @@
+-      if (grid || form==2) {
++      if (grid || form>=3) {
+@@ -782 +788 @@
+-                if (!turf && (motion != "away" || y))
++                if (turf || motion != "away" || y)
+@@ -792 +798 @@
+-                for (int form : {0, 1, 2}) {
++                for (int form : {3, 4, 5}) {

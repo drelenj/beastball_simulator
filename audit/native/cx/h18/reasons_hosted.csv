@@ -1,0 +1,9 @@
+two,reason,n,grounded,falling,last_force_N_median,limit_N_median
+0,hands_withdrawn,1,0,0,1486.8923,286.9507
+0,holder_grounded,58,58,58,65.349,286.9507
+0,overload,243,0,220,773.847,286.9507
+0,technique_changed,15,0,0,267.9182,286.9507
+1,hands_withdrawn,2,0,0,136.5831,573.9013
+1,holder_grounded,98,98,98,98.5474,717.3767
+1,overload,5,0,5,990.0585,573.9013
+1,technique_changed,5,0,0,214.0824,717.3767
