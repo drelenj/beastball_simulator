@@ -259,6 +259,7 @@ struct Search {
   bool legal(Vec, bool) const;
   bool returning(Vec) const;
   Vec onward(Vec from, Racer runner, double after, double span) const;
+  double run_value(Vec, Racer, double) const;
   double progress(Vec from, Racer runner, double after) const;
   double risk(Vec, double) const;
   // Chance that a runner reaches the goal mouth before anyone he races.

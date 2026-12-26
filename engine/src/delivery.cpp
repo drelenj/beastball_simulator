@@ -942,7 +942,10 @@ void Search::deliver(Passage &c, Option &o, const Delivery &d, const State &end,
     // reception at its actual time and position (including a called drop).
     auto settle=[&](Vec point,double at,double mass) {
       if (mass<=0) return;
-      o.score.add(Result::Catch, live * mass * (1-near), progress(point,t->run,at));
+      const bool continuation=self.outlets && !v.clocks.receiver.empty() &&
+                              self.id!=v.clocks.receiver && !t->keeper;
+      o.score.add(Result::Catch, live * mass * (1-near),
+                  continuation ? run_value(point,t->run,at) : progress(point,t->run,at));
       o.score.add(Result::Immediate, live * mass * near,
                   ep(point,at,1,Side::Own,Phase::Scrim));
     };

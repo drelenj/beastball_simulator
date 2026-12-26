@@ -686,6 +686,18 @@ Score Search::foul(const TrackView &t, double contact, double benefit,
   s.add(Result::Progress, 1 - low - high - major, benefit);
   return s;
 }
+// A completed outlet inherits the same open run and race as keeping it.
+double Search::run_value(Vec point, Racer man, double after) const {
+  thread_local std::vector<Stopper> field;
+  field.clear();
+  for(auto &op:people)
+    if(!op.own && op.active)
+      field.push_back({op.run,op.reach,op.variance,after});
+  man.pos=horizontal(point);
+  return upside(breakaway(man,goal,clock-after,field),
+                progress(point,man,after),after);
+}
+
 void Search::support(std::optional<double> leaving) {
   const size_t start = menu.actions.size();
   // Air decisions need track dispersion only. Defer the more expensive
@@ -701,6 +713,9 @@ void Search::support(std::optional<double> leaving) {
   const auto advanced = ep(progress, window);
   const auto v50 =
       l.c.catch_base + l.c.catch_slope * skill(a.ratings, Rating::Catching);
+  auto *carrier_track = self.outlets && !leaving ? carrier() : nullptr;
+  bool supporting = carrier_track && carrier_track==handler &&
+                    handler->id!=v.clocks.receiver && v.others.contains(handler->id);
   auto run = [&](Vec x, double effort, bool planned, int n) {
     Option o{};
     o.family = Family::Run;
@@ -709,6 +724,50 @@ void Search::support(std::optional<double> leaving) {
     o.variant = n;
     o.planned = planned;
     o.heading = bearing(sub(x, here));
+    if (supporting && n!=-3) {
+      // A release after the carrier's next decision. Solve the low arc
+      // in world coordinates, including the carrier's inherited motion.
+      auto from=add(handler->run.pos,scale(handler->run.velocity,cadence));
+      from[2]=l.c.shoulder*handler->build[0];
+      Vec to=x;
+      to[2]=a.body.parts[size_t(Part::LArm)].from[2];
+      const auto &arm=v.others.at(handler->id).traits[size_t(prism::Ability::Arm)];
+      double keep=this->progress(progress,handler->run,window);
+      double best=keep;
+      auto delta=sub(to,from);
+      auto velocity=horizontal(handler->run.velocity);
+      double speed=arm.mean+dot(axis(delta),velocity);
+      if(legal(x,false) && speed>0 && norm(delta)>0) {
+        double dt=std::max(norm(delta)/speed,arrival(own,x)-cadence);
+        // Probe the quickest pace and a softer ball meeting the run.
+        for(double t : {dt,std::max(dt,window-cadence)}) {
+          if (!(t>0 && t<clock-cadence)) continue;
+          Vec u=scale(delta,1/t);
+          u[2]+=l.flight.gravity*t/2;
+          for(int i=0;i<3;++i) {
+            auto end=l.table.advance({from,u},t);
+            u=add(u,scale(sub(to,end.p),1/t));
+          }
+          auto end=l.table.advance({from,u},t);
+          double time=cadence+t;
+          auto width=a.body.standing_reach-to[2];
+          double clear=probability(width-norm(sub(to,end.p)),handler->variance)*
+              probability(arm.mean-norm(sub(u,velocity)),arm.sd);
+          for(auto &op:people) if(!op.own && op.active){
+            auto d=sub(x,op.run.pos);
+            clear*=probability(norm(d)-op.reach-travel(op.run,d,time),op.projected.sd);
+          }
+          Racer next=own;
+          next.velocity=scale(axis(sub(x,here)),distance(x,here)/time);
+          auto secure=clear/(1+exponential((norm(sub(end.v,next.velocity))-v50)/(l.c.catch_width*v50)));
+          auto pass=secure*run_value(x,next,time)+(1-secure)*ep(x,time,0,Side::Loose);
+          best=std::max(best,pass);
+        }
+      }
+      o.score.add(Result::Progress,1,best);
+      menu.actions.push_back(o);
+      return;
+    }
     auto *d = nearest(x);
     double free = d ? probability(distance(x, d->projected.pos) - d->reach,
                                   d->projected.sd)
@@ -737,6 +796,18 @@ void Search::support(std::optional<double> leaving) {
   for (int i = 0; i < int(l.c.fan_count); ++i) {
     auto u = direction(i * 2 * std::numbers::pi / l.c.fan_count, 0);
     run(add(here, scale(u, travel(own, u, window))), 1, false, i);
+  }
+  if(supporting) {
+    // Offer a wing and a return lane on either side. Only credit the
+    // part of the run this player can actually cover during the horizon.
+    Vec across{-forward[1],forward[0],0};
+    for(int side:{-1,1}) for(int depth:{-1,1}){
+      auto dir=axis(add(scale(across,side),scale(forward,depth)));
+      auto aim=add(progress,scale(dir,travel(own,dir,window)));
+      auto d=sub(aim,here);
+      run(add(here,scale(axis(d),std::min(norm(d),travel(own,d,window)))),
+          1,false,int(l.c.fan_count)+(side+1)+(depth+1)/2);
+    }
   }
   if (auto j = v.own.play.jobs.find(a.id); j != v.own.play.jobs.end()) {
     auto k = j->second.route.upper_bound(v.clocks.now);
