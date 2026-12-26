@@ -6,7 +6,7 @@ Lead review: claude/hp002-audit:audit/native/cx/CXH17_LEAD_REVIEW.md
 CX-H17 RESULT
 Good work. The reach maps, jump shot, jump pass and throws to the spot hold up, and I reproduced your walking numbers exactly.
  - Walking pickup, cause found. Your new palm rule turns the palm against the hand's own speed. Each look moved the aim a few centimetres and the hand spent its full 5 m/s on it, so the palm flipped at every look. A hand going to a ball on the turf now arrives when the ball does. No new constant. Walk 932 to 1,097 of 1,152, half speed 1,112 to 1,124, gap -2.3 (-5.6 to 1.0).
- - The lab's player stared straight ahead while picking up. He now watches where he believes the ball is. Fast rolls 3,103 to 3,364 of 4,032.
+ - The lab's player stared straight ahead while picking up. He now watches where he believes the ball is. Fast rolls 3,103 to 3,364 of 4,032 with both changes, most of it from this one.
  - I tried the same on every catch. It hurt bent catches in the air, so it covers turf balls only.
  - Standing, PL1, TL1, TL2S, T2 and solo are level. PL2 237 against 244 of 288 (-2.4 ± 3.0). Watch it.
  - Lead tables are in h17/lead. CI has not run on my branch, so run it first on both platforms.

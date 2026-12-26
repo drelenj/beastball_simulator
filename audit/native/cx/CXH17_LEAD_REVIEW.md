@@ -25,7 +25,7 @@ Row five used a 0.1 s span. The final has no span: the hand arrives when the bal
 Final gap: 1,097 against 1,124 of 1,152, -2.3 points (-5.6 to 1.0). The interval includes zero. It does not prove they are equal.
 
 ## The lab was also unfair
-The player told to pick the ball up stared straight ahead. He now watches where he believes the ball is. That is a lab change and accounts for fast rolls going from 3,103 to 3,364 of 4,032.
+The player told to pick the ball up stared straight ahead. He now watches where he believes the ball is. That is a lab change. Fast rolls went from 3,103 to 3,315 of 4,032 with it alone, and 3,364 with both changes.
 
 ## Tried and refused
 The same slow hands on every catch. Exact bent catches fell (standing off a bounce 90 to 72 of 108, standing pass 59 to 36 of 240). Hands in the air must be set early, so the rule covers balls on the turf only.
