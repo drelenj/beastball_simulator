@@ -281,7 +281,13 @@ void Search::contest() {
       }
     }
   }
-  rolling=low && self.recover;
+  // The extra choice is a race for possession. If no opponent is
+  // on the field, leaving the ball cannot concede it to another side.
+  auto &roster=v.public_state.personnel;
+  rolling=low && self.recover &&
+      std::any_of(roster.begin(),roster.end(),[&](const auto &status){
+        return status.team!=v.team && status.on_field && !status.excluded;
+      });
   // Sample the rolling ball again when the existing ground reach
   // (run, then lower the hands by diving) can get there. A one-window
   // horizon sees only guaranteed misses on longer chases.

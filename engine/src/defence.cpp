@@ -35,7 +35,7 @@ const TrackView *Search::carrier() const {
   double sd = quadrature(t->variance, std::sqrt(m.variance[0] + m.variance[1]));
   // A ball rolling by an upright player's feet is not in his hands.
   if (self.recover && !t->low &&
-      m.position[2] <= l.flight.material.diameter/2+l.c.two_window &&
+      m.position[2]+std::sqrt(m.variance[2]) <= l.flight.material.diameter/2+l.c.two_window &&
       std::abs(m.velocity[2])<=limits.gravity*secs(timing_self.sense))
     return nullptr;
   // Compatibility of the two delivered tracks over a capture interval.
