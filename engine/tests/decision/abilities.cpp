@@ -2,6 +2,7 @@
 // Neither Policy nor Search is constructed. A trial cannot change actions.
 #include "cx/solid.hpp"
 #include "fixture.hpp"
+#include "spot.hpp"
 #include <sstream>
 using namespace labs6;
 namespace {
@@ -123,6 +124,11 @@ struct Lab {
     // Keep the actual start and the chosen form fixed. Integrate closing
     // distance at entry pace with the set/step constraints. This is a
     // motor schedule, not a decision to pursue another ball.
+    const bool volley = !pickup && !hop && t.height == radius;
+    if (volley) {
+      auto drop=f.ground(start);
+      end=std::max(1,int((drop.time-radius/std::abs(drop.before.v[2]))/dt));
+    }
     const bool paced = pickup && stoop && t.phase == "paced";
     if (paced && run > 0) {
       // For a slower runner the one-second rail could put a receding
@@ -132,7 +138,9 @@ struct Lab {
         start.p[0] = palm_depth;
       auto slew = (b.standing_reach - b.parts[size_t(Part::LArm)].from[2]) /
                   l.c.palm_speed;
-      auto start_bend = bend.down + slew;
+      auto start_bend = bend.down + slew +
+          (run<=k.top*sine(std::numbers::pi/2-bend.knee/2) ?
+           scoop_lead(b, l, sub(f.advance(start, end * dt).v, b.velocity)):0);
       State at = f.advance(start, end * dt);
       double travel = 0, speed = run;
       for (int i = 1; i <= end; ++i) {
@@ -146,9 +154,13 @@ struct Lab {
         travel += dt * (speed + next) / 2;
         speed = next;
       }
+      // If choosing a later intercept, the time spent with hands
+      // set also grows. Extra time cannot earn unencumbered top speed.
       double lost = run * end * dt - travel;
+      auto extra_pace=std::min(run,k.top*k.set_run);
       while (norm(horizontal(at.p)) - palm_depth > run * end * dt - lost) {
         at = f.advance(at, dt);
+        lost+=(run-extra_pace)*dt;
         ++end;
       }
     }
@@ -158,6 +170,12 @@ struct Lab {
     motor.action.family = Family::Meet;
     motor.action.contest = Action::Catch;
     motor.action.stoop = stoop;
+    motor.action.dive = diving;
+    motor.action.lunge = lunging;
+    motor.brake_capacity = k.brake;
+    // Give the bend used to construct this bounce appointment. A
+    // partial dip moves the shoulders back from that footfall line.
+    motor.full_bend = stoop && hop && t.phase == "rising";
     motor.meeting = goal;
     motor.hands_since = begin;
     motor.sighted = true;
@@ -175,7 +193,7 @@ struct Lab {
     double closest = 1e6;
     // The given decision fixes the place. Delayed visual corrections
     // can refine the hand point, but cannot select another attempt.
-    auto incoming = intended.v;
+    auto incoming = volley ? f.advance(start, (end - 1) * dt).v : intended.v;
     std::optional<prism::Motion> pending;
     // The same reading of successive looks that the players use.
     FlightRead look;
@@ -215,7 +233,11 @@ struct Lab {
             known.p[2] = std::max(known.p[2], radius);
             auto forecast = f.advance(known, ahead);
             target = forecast.p;
-            incoming = forecast.v;
+            // For a given half-volley face the descending leg. The
+            // positive velocity at impact belongs to the next leg.
+            incoming = volley && ahead > dt ? f.advance(known, ahead - dt).v : forecast.v;
+            if (volley && incoming[2] > 0 && known.v[2] < 0)
+              incoming = f.ground(known).before.v;
           }
         }
         pending.reset();
@@ -272,6 +294,14 @@ struct Lab {
         motor.command.direction = std::atan2(gap[1], gap[0]);
         motor.command.torso = motor.command.direction;
         pace = run;
+      }
+      if (now >= begin && t.motion == "away" && !pickup && !hop &&
+          t.side == 0 && target[2] > radius) {
+        auto delta = shoulder_lane(b, target, motor.incoming_path, l);
+        if (norm(delta)) {
+          motor.command.direction = std::atan2(delta[1],delta[0]);
+          motor.command.torso = motor.command.direction;
+        }
       }
       motor.command.pace = pace;
       motor.command.drive =
@@ -333,38 +363,12 @@ struct Lab {
   std::optional<Shot> solve(const Athlete &a, const Trial &t) const {
     Throwing arm{p};
     auto release = arm.release_arm(a.body, Style::Over, false).tip;
-    Request q{Style::Over, arm.cap(a, Style::Over)};
-    Vec target = add(release, {t.speed, 0, 0});
-    target[2] = 1.4;
-    double time = t.speed / q.speed;
-    for (int j = 0; j < 60; j++) {
-      target[1] = release[1] + time * t.side;
-      Vec demand = scale(sub(target, release), 1 / time);
-      demand[2] += f.gravity * time / 2;
-      for (int i = 0; i < 12; ++i) {
-        auto end = State{release, demand};
-        for (double at = 0; at < time; at += f.dt)
-          end = f.free(end, std::min(f.dt, time - at));
-        auto miss = sub(target, end.p);
-        if (norm(miss) < 1e-7)
-          break;
-        demand = add(demand, scale(miss, 1 / time));
-      }
-      auto relative = sub(demand, a.body.velocity);
-      q.azimuth = std::atan2(relative[1], relative[0]);
-      q.elevation = std::atan2(relative[2], norm(horizontal(relative)));
-      if (q.elevation > deg * p["up_deg"] || q.elevation < -deg * p["down_deg"])
-        return {};
-      auto d = arm.launch(a, q);
-      auto error = norm(sub(d.world, demand));
-      if (error < 1e-6)
-        return Shot{q, target, time};
-      time *= norm(demand) / norm(d.world);
-      if (!(time > 0 &&
-            time < 2 * (q.speed + norm(a.body.velocity)) / f.gravity))
-        return {};
-    }
-    return {};
+    Vec target=add(release,{t.speed,0,0});
+    target[2]=1.4;
+    Vec drift{0,t.side,0};
+    auto result=spot::Inverse{f,arm,a,sub(target,release),drift,1.,Style::Over}.solve();
+    if(!result.solved)return {};
+    return Shot{result.request,add(target,scale(drift,result.time)),result.time};
   }
 
   Result send(const Trial &t, Rating key, double value, int seed) const {

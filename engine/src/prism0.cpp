@@ -98,6 +98,26 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
 // A support step uses a fixed direction, smooth extension with zero
 // endpoint speed, and a linear reduction of the entry gait. Leave any
 // externally imposed impulse in the velocity error, not the reference.
+// Set before the incoming surface can reach the fingertips. At low
+// relative speed that is appreciably earlier than centre coincidence.
+double scoop_lead(const Body &b, const League &l, Vec v) {
+  const auto arm=b.standing_reach-b.parts[size_t(Part::LArm)].from[2];
+  const double surface=(arm*l.c.hand_share+l.flight.material.diameter)/2;
+  return surface/std::max(norm(v),surface/Bend(l.p).down);
+}
+// An overtaking ball and the spine cannot occupy the same lane.
+// Leave the incident line clear on the gaze side of the head.
+Vec shoulder_lane(const Body &b, Vec target, Vec incoming,const League &l) {
+  auto dx=horizontal(sub(target,b.position));
+  auto ray=horizontal(incoming);
+  if (!norm(ray) || dot(ray,b.velocity)<=0) return {};
+  auto side=Vec{-ray[1],ray[0],0};
+  side=scale(side,1/norm(ray));
+  auto clearance=b.parts[size_t(Part::Torso)].radius+l.flight.material.diameter/2;
+  if (std::abs(dot(side,dx))>=clearance || dot(dx,ray)<0) return {};
+  auto sign=dot(direction(b.gaze.angle,0),side)<0 ? -1 : 1;
+  return sub(dx,scale(side,sign*clearance));
+}
 void Motor::stride(contact::Player &u, Tick now, const League &l,
                    const Limits &limits, Command cmd) {
   auto &b = u.a.body;
@@ -196,14 +216,17 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
     Bend bend(l.p);
     const bool receiving=action.contest==Action::Catch && now>=hands_since &&
       !action.jump && !action.dive && !action.lunge;
-    const double depth=action.stoop || receiving
+    const double depth=full_bend ? 1. : action.stoop || receiving
       ? bend.needed(b,aim[2]-b.position[2],
           dot(sub(aim,b.position),direction(b.torso.angle+std::numbers::pi/2,0)),
           l.flight.material.diameter/2) : 0;
     if(depth>0 || b.stoop>0) {
       const bool down=depth>0 && !u.d.falling && !u.d.grounded &&
         !b.prone && !b.diving && !u.air() && !cmd.jump && !u.d.crouch &&
-        secs(meeting-now)<=bend.down*depth+(b.standing_reach-b.parts[size_t(Part::LArm)].from[2])/l.c.palm_speed;
+        secs(meeting-now)<=bend.down*depth+
+          (aim[2]<=b.position[2]+l.flight.material.diameter/2 &&
+           norm(horizontal(b.velocity))<=limits.top*sine(std::numbers::pi/2-bend.knee/2) ?
+           scoop_lead(b,l,incoming_path):0)+(b.standing_reach-b.parts[size_t(Part::LArm)].from[2])/l.c.palm_speed;
       bend.apply(b,down ? (b.stoop<depth ? std::min(depth,b.stoop+limits.dt/bend.down)
                                          : std::max(depth,b.stoop-limits.dt/bend.up))
                         : b.stoop-limits.dt/bend.up);

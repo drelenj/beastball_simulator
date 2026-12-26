@@ -804,12 +804,14 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
           std::max(0., square(r) - square(arm[1]) -
                            square(action.target[2] - b.position[2] - arm[2])));
       auto inbound = horizontal(incoming_path);
+      const auto lane=shoulder_lane(b,action.target,incoming_path,league);
       // A warning gives a palm point. Until the first sight, put the
       // shoulders behind it using the observed bearing of the passer.
       if (action.meaning == Meaning::Pass && !sighted && !norm(inbound) &&
           (norm(dx) > depth || norm(horizontal(b.velocity)) > limits.brake * limits.dt))
         inbound = scale(direction(command.gaze, 0), -1);
-      if (norm(inbound) > 0) {
+      if(norm(lane)>0 && !action.stoop) dx=lane;
+      else if (norm(inbound) > 0) {
         // Keep lateral alignment without stepping through the hands.
         auto closing = axis(inbound);
         auto behind = dot(dx, closing);
@@ -1778,8 +1780,23 @@ void Motor::place(Body &b, Tick now, const League &l) {
     auto vertical = Vec{0,0,-1};
     if (down[2] < 0 && facing[2] >= 0) facing=unit(add(facing,vertical));
   }
+  // Wrist trails above and downstream of the ball. Turn the palm
+  // into the approach relative to the hand, not the centre of mass.
+  const bool scoop=engaged && b.stoop && !b.diving &&
+      aim[2] <= b.position[2]+l.flight.material.diameter;
   Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed,
                       facing);
+  if(scoop) {
+    Attempt set{Action::Catch,Hold::Two};
+    set.placed=true;
+    auto reach=Handling{l.p}.arms(b,set);
+    for (int i=0;i<2;i++) {
+      // The motor knows its own hand velocity. Read no world ball.
+      auto oppose=sub(sub(reach[i].velocity,b.velocity),incident);
+      if (norm(oppose))
+        b.parts[size_t(i?Part::RHand:Part::LHand)].palm_normal=unit(oppose);
+    }
+  }
 }
 Attempt Motor::attempt(const Body &b) const {
   return {action.contest,

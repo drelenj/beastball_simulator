@@ -611,7 +611,10 @@ struct CutPath {
   bool bends{};
 };
 CutPath solve_cut(Vec, Vec, Vec, double, const Limits &);
+double scoop_lead(const Body &, const League &, Vec incoming);
+Vec shoulder_lane(const Body &, Vec target, Vec incoming, const League &);
 struct Motor {
+  bool full_bend{};
   footwork::Steps feet{};
   bool stepping{true}, read_chest{true}, allow_sell{true};
   Tick selling_until{-1}, offer_after{-1};
