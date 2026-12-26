@@ -20,6 +20,9 @@ struct Trial {
 struct Result {
   std::string status, posture;
   double error{}, relative{}, chance{}, at{}, exit_speed{};
+  // Single attempt. Continue the actual outgoing ball to the line.
+  bool on_frame{}, scored{}, palm{}, held{}, parried{}, saved{};
+  int piece{-1};
 };
 struct Lab {
   Match m;
@@ -37,6 +40,24 @@ struct Lab {
     a.body.velocity = {};
     m.roster = {a};
     m.ball.holder.clear();
+  }
+  // Keeper starts at the origin facing +x. Compare the incident and
+  // post-contact flights at x=0, including any bounce or roll.
+  bool scores(State x) const {
+    if (x.p[0] <= 0)
+      return m.field.goal_point(0, x.p[1], x.p[2]);
+    while (x.v[0] < 0 || x.p[2] > radius || x.v[2] > 0) {
+      auto next = f.advance(x, f.dt);
+      if (next.p[0] <= 0) {
+        auto cross =
+            add(x.p, scale(sub(next.p, x.p), x.p[0] / (x.p[0] - next.p[0])));
+        return m.field.goal_point(0, cross[1], cross[2]);
+      }
+      if (next.p == x.p && next.v == x.v)
+        break;
+      x = next;
+    }
+    return false;
   }
   // Prescribe entry speed, footfall line and meeting time. Solve the
   // launch backwards for an incoming pass; integrate forwards on test.
@@ -239,6 +260,9 @@ struct Lab {
     const auto phase =
         Tick(rng.stream("phase", a.id).choice(clock.sense / ms)) * ms;
     prism::Noise noise(p, 1 - skill(a.ratings, Rating::Clarity));
+    std::optional<State> redirected;
+    int piece = -1;
+    bool crossed = false, already_goal = false;
     auto result = [&](std::string why, int i, double relative = 0,
                       double chance = 0) {
       std::string status = b.diving             ? "diving"
@@ -246,13 +270,27 @@ struct Lab {
                            : b.stoop            ? "bent"
                            : motor.planted >= 0 ? "lunging"
                                                 : "upright";
-      return Result{why,
-                    status,
-                    closest,
-                    relative,
-                    chance,
-                    i * dt,
-                    norm(horizontal(b.velocity))};
+      Result r{why,
+               status,
+               closest,
+               relative,
+               chance,
+               i * dt,
+               norm(horizontal(b.velocity))};
+      r.piece = piece;
+      if (keeper) {
+        r.on_frame = scores(intended);
+        r.palm =
+            why == "secured" || why == "capacity_draw" || why == "too_fast";
+        r.held = why == "secured" && !crossed;
+        r.scored = crossed      ? already_goal
+                   : r.held     ? false
+                   : redirected ? scores(*redirected)
+                                : r.on_frame;
+        r.saved = r.on_frame && !r.scored;
+        r.parried = r.palm && r.saved && !r.held;
+      }
+      return r;
     };
     for (int i = 0; i <= end + 100; ++i) {
       auto now = i * ms;
@@ -399,6 +437,13 @@ struct Lab {
         ball.velocity = next.v;
         ball.spin = next.spin;
       }
+      if(keeper && !crossed && previous[0]>0 && ball.position[0]<=0){
+        crossed = true;
+        auto cross = add(previous,
+                         scale(sub(ball.position, previous),
+                               previous[0] / (previous[0] - ball.position[0])));
+        already_goal = m.field.goal_point(0, cross[1], cross[2]);
+      }
       if (now < begin) {
         if (grid && i == end)
           return result("late_response", i);
@@ -415,6 +460,7 @@ struct Lab {
                             now, f.material)) {
         auto out =
             resolve(std::span<const Touch>(&*hit, 1), f.material, p, rng);
+        redirected=out.ball;
         auto why = out.holder == a.id ? "secured"
                    : hit->chance < .5 ? "too_fast"
                                       : "capacity_draw";
@@ -428,8 +474,11 @@ struct Lab {
         auto mask = contact::Pocket::approach(hands, a, q, ball, now);
         if (auto block =
                 solid.resolve(arena, previous, {}, false,
-                              std::span<const contact::Pocket>(&mask, 1)))
+                              std::span<const contact::Pocket>(&mask, 1))) {
+          piece = int(block->site);
+          redirected = State{ball.position, ball.velocity, ball.spin};
           return result(block->hand ? "hand_edge" : "body", i);
+        }
       }
     }
     return result(!observed                                 ? "not_sighted"
@@ -605,7 +654,11 @@ std::string grid(const Lab &lab, int seed, bool perfect, std::ostream *out,
 // Flight centres cross the same plane at the requested time. The
 // receiver may move his feet but cannot switch the ordered technique.
 void envelope(const Lab &lab, const Path &folder) {
-  std::ofstream out(folder / "space.csv"), proof(folder / "space.txt");
+  std::ofstream out(folder / "space.csv"), proof(folder / "space.txt"),
+      saves(folder / "saves.csv"), scoreProof(folder / "saves.txt");
+  saves << "exact,seed,form,time_ms,z,side,sweep,tenths,first,on_frame,palm,"
+           "held,parried,saved,goal,site\n";
+  std::string refSave;
   out << "exact,seed,map,form,entry,time_ms,height,side,rating,tenths,result,"
          "posture,gap,relative,chance,at,exit_speed\n";
   std::string first;
@@ -613,12 +666,25 @@ void envelope(const Lab &lab, const Path &folder) {
     bool perfect = sample <= 5;
     Execution scope(perfect);
     const int seed = perfect ? sample : sample - 5;
-    std::ostringstream digest;
+    std::ostringstream digest, scoreDigest;
     int trial = 0;
     auto one = [&](Trial t, Rating key, std::string name) {
       const int paired = 100000 * seed + (++trial);
       for (int i = 5; i <= 10; i++) {
         auto r = lab.take(t, key, i / 10., paired);
+        if (t.map == "save") {
+          check(!r.saved || (r.on_frame && !r.scored), "save attribution");
+          check(!r.parried || (r.palm && !r.held && r.saved),
+                "parry attribution");
+          scoreDigest << r.on_frame << r.palm << r.held << r.parried << r.saved
+                      << r.scored;
+          if (!perfect || sample == 1)
+            saves << perfect << ',' << seed << ',' << t.form << ',' << t.leg
+                  << ',' << t.height << ',' << t.side << ',' << name << ',' << i
+                  << ',' << r.status << ',' << r.on_frame << ',' << r.palm
+                  << ',' << r.held << ',' << r.parried << ',' << r.saved << ','
+                  << r.scored << ',' << r.piece << '\n';
+        }
         digest << r.status << ',' << r.posture << ','
                << std::llround(r.at * 1000) << ';';
         if (!perfect || sample == 1)
@@ -659,6 +725,10 @@ void envelope(const Lab &lab, const Path &folder) {
           }
     }
     if (perfect) {
+      auto score=sha256(scoreDigest.str());
+      if(refSave.empty())refSave=score;
+      check(refSave==score,"keeper seed");
+      scoreProof<<seed<<" "<<score<<"\n";
       auto hash = sha256(digest.str());
       if (first.empty())
         first = hash;

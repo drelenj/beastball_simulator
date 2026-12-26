@@ -1,3 +1,4 @@
+#include "cx/approach.hpp"
 #include "cx/core.hpp"
 #include "menu.hpp"
 namespace cx::decision {
@@ -1022,7 +1023,6 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
 // Fine control of an already chosen reach. The latest delivered sample
 // replaces an obsolete hand point, subject to the same reflex deadline.
 // No new action, body translation or hidden ball data in this controller.
-namespace {
 // Square up, then hit through. The closing speed is absorbed by the
 // bodies. Only a miss across the line of approach beats the tackler, so
 // that component has first call on his speed. He comes under control
@@ -1057,7 +1057,6 @@ std::optional<Vec> step_across(const Body &b,Vec gap,Vec runner,double length,
   if(off<=b.parts[size_t(Part::Torso)].radius || off>length+arm) return {};
   return scale(axis(miss),std::min(off,length));
 }
-} // namespace
 // The same constrained steering problem at installation and execution.
 // Entry is the fastest speed allowed at the beginning of the arc. The
 // solver evaluates the actual step including hip rotation and traction.

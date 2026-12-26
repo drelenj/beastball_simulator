@@ -52,6 +52,9 @@ jobs:
             build/abilities/space.txt
             build/abilities/space.csv
             build/abilities/digest.txt
+            build/given/
+            build/abilities/saves.csv
+            build/abilities/saves.txt
             build/abilities/jump.csv
             build/abilities/spots.csv
   exact:
@@ -66,4 +69,6 @@ jobs:
           diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/pickup.txt
           diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/space.txt
           diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/digest.txt
+          diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/saves.txt
+          diff --strip-trailing-cr results-{ubuntu,windows}-latest/given/contact.txt
           cat results-ubuntu-latest/abilities/exact.txt
