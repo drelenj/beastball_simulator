@@ -12,7 +12,7 @@ constexpr double pi = std::numbers::pi;
 double az(Vec v) { return std::atan2(v[1], v[0]); }
 double planar(Vec v) { return norm(horizontal(v)); }
 struct Start {
-  int id{}, bearing{}, gap{8}, cue{-1}, side{1};
+  int id{}, pairing{-1}, bearing{}, gap{8}, cue{-1}, side{1};
   double offset{}, closing{4}, first{}, secondMass{};
   std::string task{"straight"}, mark{"-"}, axis{"control"};
   int who{}, tenths{7};
@@ -22,8 +22,7 @@ struct Start {
 struct End {
   int first{-1}, arrival{-1}, one{-1}, two{-1}, down{-1}, attempt{-1};
   int held{}, releases{}, elapsed{}, longest{}, illegal{}, applied{-1};
-  bool loose{}, fallen{}, stopped{}, succeeded{}, inContact{}, started{},
-      fouled{};
+  bool loose{}, fallen{}, stopped{}, succeeded{}, started{}, fouled{};
   double gain{}, contactSpeed{}, security{}, minSupport{1}, exit{},
       closest{1e6}, moved{}, cutSpeed{};
   double along{}, height{}, peak{}, margin{1e6};
@@ -32,6 +31,8 @@ struct End {
   double initialClosing{}, lowSpeed{1e6};
   int stepAt{-1}, firstFoul{-1}, fallAt{-1};
   bool past{};
+  int contactMove{};
+  double drift{};
   int breach{-1}, blockHit{};
   int violation{-1}, against{-1};
   double exitGap{}, securityAt{}, protectedDistance{};
@@ -51,6 +52,8 @@ struct Test {
         s.first = mid;
       if (!s.secondMass)
         s.secondMass = mid;
+      if (s.pairing < 0)
+        s.pairing = s.id;
       cases.push_back(s);
     };
     // Full factorial of entry geometry for straight and scripted cuts.
@@ -91,18 +94,21 @@ struct Test {
             }
         }
     for (int angle : {0, 45})
-      for (int side : {-1, 1})
+      for (int side : {-1, 1}) {
+        int pair = int(cases.size());
         for (int t : {0, 200, 400, 600, 800, 1000, 1200})
           for (auto move :
                {"straight", "cut", "spin", "stiff", "hurdle", "truck"}) {
             Start s;
             s.cue = t;
+            s.pairing = pair;
             s.task = move;
             s.side = side;
             s.offset = side * .5;
             s.bearing = angle * side;
             addCase(s);
           }
+      }
     auto sweep = [&](Start a, Rating key, const char *name, int index) {
       a.axis = name;
       a.rating = key;
@@ -128,18 +134,22 @@ struct Test {
       }
       sweep(s, Rating::Tackling, "Tackling", 0);
       sweep(s, Rating::Takedown, "Takedown", 0);
-      s.cue = 400;
-      s.task = "cut";
-      sweep(s, Rating::Juke, "Juke", 1);
-      sweep(s, Rating::Evasion, "Evasion", 1);
-      s.task = "spin";
-      sweep(s, Rating::Spin, "Spin", 1);
-      s.task = "hurdle";
-      sweep(s, Rating::Hurdle, "Hurdle", 1);
-      s.task = "truck";
-      sweep(s, Rating::Truck, "Truck", 1);
-      s.task = "stiff";
-      sweep(s, Rating::StiffArm, "StiffArm", 1);
+      // Sample a move at entry as well as an early cue. A truck
+      // started at 400 ms has already ended at the collision.
+      for (int cue : {400, 800}) {
+        s.cue = cue;
+        s.task = "cut";
+        sweep(s, Rating::Juke, "Juke", 1);
+        sweep(s, Rating::Evasion, "Evasion", 1);
+        s.task = "spin";
+        sweep(s, Rating::Spin, "Spin", 1);
+        s.task = "hurdle";
+        sweep(s, Rating::Hurdle, "Hurdle", 1);
+        s.task = "truck";
+        sweep(s, Rating::Truck, "Truck", 1);
+        s.task = "stiff";
+        sweep(s, Rating::StiffArm, "StiffArm", 1);
+      }
       s.gap = 3;
       s.cue = -1;
       for (auto goal : {"spot", "lane"})
@@ -248,7 +258,14 @@ struct Test {
     for (int i = 0; i < horizon && ar.live; i++) {
       Tick now = i * ms;
       a.d.spent = b.d.spent = 0;
-      if (move != ct::Move::None && i == s.cue) {
+      // Same recovery as a live play. Falling must not give the
+      // grounded man an extra grip while the other one stays up.
+      if (a.d.grounded)
+        ct::recover(a, k, now);
+      if (block && b.d.grounded)
+        ct::recover(b, j, now);
+      if (move != ct::Move::None && i == s.cue && !b.d.falling &&
+          !b.d.grounded) {
         end.started = ct::begin_move(l.law, b, move, s.side);
         if (end.started)
           end.applied = i;
@@ -349,13 +366,26 @@ struct Test {
         route = pi + deg * ((policy - 4) % 13 - 6) * 15;
         wanted = policy < 17 ? k.top : 0.;
       }
-      if (policy >= 37) {
+      if (policy >= 37 && policy <= 49) {
         // Try the maximum legal turn with no simultaneous drive,
         // then accelerate along a constant compass bearing.
         route = pi + deg * ((policy - 37) % 13 - 6) * 15;
         wanted = std::cos(p.travel.angle - route) < 1 - 1e-10
                      ? planar(p.velocity)
                      : k.top;
+      }
+      if (policy >= 50) {
+        // One full-speed lateral plant is also permitted as an
+        // existence witness. Command early, not after the runner passes.
+        // No forward impulse, and the ordinary step time and exit apply.
+        const int slot = (policy - 50) % 5;
+        int side = (policy - 50) / 5 % 2 ? 1 : -1;
+        int release =
+            int(d.engage / ms) + slot * int(l.law.step_time * second / ms);
+        if (i == release && d.planted < 0)
+          d.tackle_step = Vec{0., side * step_length(a.a, l), 0.};
+        route = az(add(line, scale(horizontal(q.velocity), gap / k.top)));
+        wanted = policy < 60 ? k.top : 0.;
       }
       if (block) {
         // The blocker holds the line between the supplied objective and
@@ -392,7 +422,7 @@ struct Test {
                                   q.arm_span / 2),
                         0});
         bHeading = az(sub(target, q.position));
-      } else if (s.task == "cut" && i >= s.cue)
+      } else if (s.task == "cut" && end.started)
         bHeading = s.side * pi / 4;
       d.command = command(route, face, wanted, p, k);
       c.command =
@@ -414,8 +444,8 @@ struct Test {
       b.intent.direction = block || b.d.move == ct::Move::StiffArm
                                ? scale(n, -1)
                                : direction(bHeading, 0);
-      if (!block && now >= d.engage && d.planted < 0 && end.first < 0 &&
-          p.jump == Jump::Grounded && !p.diving && !p.prone) {
+      if (policy < 50 && !block && now >= d.engage && d.planted < 0 &&
+          end.first < 0 && p.jump == Jump::Grounded && !p.diving && !p.prone) {
         auto ahead = direction(p.torso.angle, 0);
         Vec across{-ahead[1], ahead[0], 0};
         auto error =
@@ -457,8 +487,10 @@ struct Test {
         c.arms_set = true;
       } else if (!block)
         c.arms_set = false;
-      d.stride(a, now, l, k, d.command);
-      c.stride(b, now, l, j, c.command);
+      if (!a.d.grounded)
+        d.stride(a, now, l, k, d.command);
+      if (!b.d.grounded)
+        c.stride(b, now, l, j, c.command);
       d.place(p, now, l);
       c.place(q, now, l);
       if (!ar.ball.holder.empty()) {
@@ -490,6 +522,7 @@ struct Test {
       end.fallen |= b.d.falling || b.d.grounded;
 
       if (pair.touching && end.first < 0) {
+        end.contactMove = int(b.d.move);
         end.securityAt = ct::security(l.law, b);
         end.first = i;
         at = q.position[0];
@@ -544,6 +577,7 @@ struct Test {
       }
     }
     end.past = q.position[0] > p.position[0];
+    end.drift = planar(sub(p.position, start));
     end.exitGap = planar(sub(q.position, p.position));
     end.protectedDistance = planar(sub(q.position, goal));
     end.gain = end.first < 0 ? 0 : q.position[0] - at;
@@ -616,7 +650,8 @@ int main(int argc, char **argv) {
          "arrival_in_range,arrival_fast,arrival_height,arrival_turned,arrival_"
          "balance,miss,contact_security_N,exit_gap_m,engaged_total_ms,breach_"
          "ms,spot_gap_m,foul_site,foul_actor,passed,step_ms,fall_ms,foul_ms,"
-         "holder_ground_ms,min_speed_after_cue\n";
+         "holder_ground_ms,min_speed_after_cue,move_at_touch,final_"
+         "displacement_m,stream\n";
   std::string ref;
   std::vector<std::string> proof(test.cases.size());
   std::vector<int> witness(test.cases.size());
@@ -625,8 +660,8 @@ int main(int argc, char **argv) {
     int seed = exact_execution ? sample : sample - 5;
     std::ostringstream digest;
     for (auto &s : test.cases) {
-      int stream =
-          100000 * seed + (s.axis == "control" ? s.id : s.id - (s.tenths - 5));
+      int stream = 100000 * seed +
+                   (s.axis == "control" ? s.pairing : s.id - (s.tenths - 5));
       auto e = test.play(s, stream, 0,
                          (sample == 1 || !exact_execution) ? &loss : nullptr);
       if (sample == 1) {
@@ -639,7 +674,7 @@ int main(int argc, char **argv) {
           why = "beyond_bound";
         else {
           why = "unresolved";
-          for (int v = 1; v <= 49; v++)
+          for (int v = 1; v <= 69; v++)
             if (test.play(s, stream, v).first >= 0) {
               witness[s.id] = v;
               why = "alternate";
@@ -675,7 +710,8 @@ int main(int argc, char **argv) {
           << e.protectedDistance << ',' << e.violation << ',' << e.against
           << ',' << e.past << ',' << e.stepAt << ',' << e.fallAt << ','
           << e.firstFoul << ',' << e.holderGround << ','
-          << (e.lowSpeed == 1e6 ? -1 : e.lowSpeed) << '\n';
+          << (e.lowSpeed == 1e6 ? -1 : e.lowSpeed) << ',' << e.contactMove
+          << ',' << e.drift << ',' << stream << '\n';
     }
     if (exact_execution) {
       auto h = sha256(digest.str());

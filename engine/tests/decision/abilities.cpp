@@ -61,7 +61,7 @@ struct Lab {
   }
   // Prescribe entry speed, footfall line and meeting time. Solve the
   // launch backwards for an incoming pass; integrate forwards on test.
-  Result take(Trial t, Rating key, double value, int seed) const {
+  Result take(Trial t, Rating key, double value, int seed, int form=0) const {
     contact::Arena arena(m, seed);
     contact::Solid solid(p);
     auto &u = arena.players.front();
@@ -417,10 +417,24 @@ struct Lab {
           pace = i < end ? std::min(k.top, norm(want)) : 0.;
         }
       }
+      // Paired lab controls only. The current ball, commanded instant,
+      // starting bodies and actuator limits stay fixed. 1 squares the
+      // shoulders to the receiving side, 2 also takes the feet to that
+      // line. Do not advance the appointment or load a preferred result.
+      if (form && now >= begin && i < end) {
+        double hip=t.motion=="away" ? std::numbers::pi/2 :
+                   t.motion=="crossing" ? std::numbers::pi/2 : 0.;
+        motor.command.torso=hip;
+        if (form==2) {
+          auto wish=sub(horizontal(sub(target,b.position)),scale(direction(hip,0),palm_depth));
+          if(norm(wish))motor.command.direction=bearing(wish);
+          pace=std::min(k.top,norm(wish)/((end-i)*dt));
+        }
+      }
       motor.command.pace = pace;
       motor.command.drive =
           std::clamp((pace - b.velocity[0]) / (dt * k.drive), -1., 1.);
-      if (grid) {
+      if (grid || form==2) {
         double speed = norm(horizontal(b.velocity));
         motor.command.drive = std::clamp(
             (pace - speed) / (dt * (pace < speed ? k.brake : k.drive)), -1.,
@@ -725,10 +739,11 @@ void envelope(const Lab &lab, const Path &folder) {
           }
     }
     if (perfect) {
-      auto score=sha256(scoreDigest.str());
-      if(refSave.empty())refSave=score;
-      check(refSave==score,"keeper seed");
-      scoreProof<<seed<<" "<<score<<"\n";
+      auto score = sha256(scoreDigest.str());
+      if (refSave.empty())
+        refSave = score;
+      check(refSave == score, "keeper seed");
+      scoreProof << seed << " " << score << "\n";
       auto hash = sha256(digest.str());
       if (first.empty())
         first = hash;
@@ -745,6 +760,60 @@ int main(int argc, char **argv) {
   Path folder = argv[3];
   std::filesystem::create_directories(folder);
   const bool pickups = argc == 5;
+  if(pickups && std::string(argv[4])=="control") {
+    std::ofstream out(folder/"clearance.csv"),proof(folder/"clearance.txt");
+    out << "exact,seed,control,drill,motion,level,offset,speed,tenths,result,site,closest,at_ms,capacity\n";
+    std::string reference;
+    const auto &b = lab.m.roster[0].body;
+    auto length = b.standing_reach - b.parts[size_t(Part::LArm)].from[2];
+    for (int sample = 1; sample <= 9; sample++) {
+      bool perfect = sample <= 5;
+      Execution scope(perfect);
+      int seed = perfect ? sample : sample - 5;
+      std::ostringstream digest;
+      for (int v = 5; v <= 10; v++) {
+        int i = 0;
+        for (std::string motion : {"stand", "crossing", "away"})
+          for (int level = 0; level <= 5; level++)
+            for (int y = -2; y <= 2; y++)
+              for (double speed : {5., 15., 25., 35.}) {
+                int pair = seed * 10000 + (++i);
+                bool turf = !level && speed == 5;
+                if (!turf && (motion != "away" || y))
+                  continue;
+                auto z =
+                    lab.radius + (b.standing_reach - lab.radius) * level / 5;
+                Trial t{"catch",
+                        z < b.standing_reach - 2 * length ? "stoop" : "reach",
+                        motion,
+                        z,
+                        y * length / 2,
+                        speed};
+                for (int form : {0, 1, 2}) {
+                  auto r = lab.take(t, Rating::Catching, v / 10., pair, form);
+                  digest << r.status << ',' << r.piece << ','
+                         << std::lround(r.at * 1000) << ';';
+                  if (sample == 1 || !perfect)
+                    out << perfect << ',' << seed << ',' << form << ','
+                        << (turf ? "half_volley" : "shoulder") << ',' << motion
+                        << ',' << level << ',' << y << ',' << speed << ',' << v
+                        << ',' << r.status << ',' << r.piece << ',' << r.error
+                        << ',' << std::lround(r.at * 1000) << ',' << r.chance
+                        << '\n';
+                }
+              }
+      }
+      if (perfect) {
+        auto result = sha256(digest.str());
+        if (reference.empty())
+          reference = result;
+        check(result == reference, "clearance by seed");
+        proof << seed << " " << result << "\n";
+      }
+    }
+    check(bool(out) && bool(proof), "clearance output");
+    return 0;
+  }
   if (pickups && std::string(argv[4]) == "space") {
     envelope(lab, folder);
     return 0;
