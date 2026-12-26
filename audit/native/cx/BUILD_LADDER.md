@@ -81,3 +81,5 @@ CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs)
 **Phase note (25 Dec, owner):** abilities and locomotion first, with their ratings calibrated. The decision is given to the player; everything after it is built up. Strategy later. CX-H16B is reissued as an ability lab, with an addendum.
 
 **CX-H16B (25 Dec):** Ability lab in. Players bend, pick up on the run and take it off a bounce. Lead fixes: a ball on the turf is now tracked from look to look, and he bends only as low as the ball asks, so waist-high catches work. Next: CX-H17, catching with feet and jump, throws from the air, throwing to the spot, Keeper saves. Then CX-H18, contact.
+
+**CX-H17 (26 Dec):** Given catches with the feet and the jump, shots and passes from the air, throws to the spot and Keeper saves are in. Lead fix: hands no longer flinch at every look, so picking up at a walk went from 81% to 95%. Next: CX-H18, contact, then CX-H19, joining the actions.
