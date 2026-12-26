@@ -200,6 +200,12 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
         cmd.gaze=bearing(sub(aim,b.position));
       auto low=limits;
       low.top*=sine(std::numbers::pi/2-bend.knee*b.stoop/2);
+      // A latched speed can exceed the new gait ceiling. move() takes
+      // an explicit negative drive literally, even a one-ulp request.
+      // Ask for the deceleration needed, subject to the usual traction.
+      auto excess=norm(horizontal(u.d.reference))-low.top*(cmd.holding_set?low.set_run:1);
+      if(excess>0 && low.brake>0)
+        cmd.drive=std::min(cmd.drive,-std::min(1.,excess/(low.dt*low.brake)));
       contact::locomote(l.law,u,low,cmd);
     } else contact::locomote(l.law, u, limits, cmd);
     return;

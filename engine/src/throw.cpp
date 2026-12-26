@@ -161,7 +161,7 @@ Delivery detail::motor(const Throwing &model, const Athlete &a, Request q,
     double rate_value = q.spin_rate;
     if (rate)
       rate_value += normal(*rate) * rate_sd;
-    if (axis) {
+    if (axis && !exact_execution) {
       double tilt = normal(*axis) * axis_sd;
       double bearing = axis->random() * 2 * std::numbers::pi;
       pole = unit(around(pole, tilt, bearing));
