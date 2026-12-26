@@ -30,7 +30,7 @@ struct End {
   int holderGround{-1};
   double initialClosing{}, lowSpeed{1e6};
   int stepAt{-1}, firstFoul{-1}, fallAt{-1};
-  bool past{};
+  bool past{}, rusherFoul{};
   int contactMove{};
   double drift{};
   int breach{-1}, blockHit{};
@@ -483,7 +483,14 @@ struct Test {
       if (b.d.move == ct::Move::StiffArm) {
         auto target = p.position;
         target[2] += p.com_height;
+        // Explicitly extend only the empty hand. Keep the throwing
+        // arm in its original pose, including velocity and elbow.
+        auto arm = b.d.left_ball ? Part::LArm : Part::RArm;
+        auto palm = b.d.left_ball ? Part::LHand : Part::RHand;
+        auto keep = q.parts[size_t(arm)], hand = q.parts[size_t(palm)];
         Handling{l.p}.place(q, c.palms, target, true, j.dt, l.c.palm_speed);
+        q.parts[size_t(arm)] = keep;
+        q.parts[size_t(palm)] = hand;
         c.arms_set = true;
       } else if (!block)
         c.arms_set = false;
@@ -592,6 +599,7 @@ struct Test {
       if (e.verdict == ct::Finding::Minor || e.verdict == ct::Finding::Major) {
         end.illegal++;
         end.fouled |= e.actor == a.a.id;
+        end.rusherFoul |= e.actor == b.a.id;
         if (end.violation < 0) {
           end.violation = int(e.destination);
           end.against = e.actor == a.a.id ? 0 : 1;
@@ -651,7 +659,7 @@ int main(int argc, char **argv) {
          "balance,miss,contact_security_N,exit_gap_m,engaged_total_ms,breach_"
          "ms,spot_gap_m,foul_site,foul_actor,passed,step_ms,fall_ms,foul_ms,"
          "holder_ground_ms,min_speed_after_cue,move_at_touch,final_"
-         "displacement_m,stream\n";
+         "displacement_m,stream,rusher_foul\n";
   std::string ref;
   std::vector<std::string> proof(test.cases.size());
   std::vector<int> witness(test.cases.size());
@@ -685,8 +693,9 @@ int main(int argc, char **argv) {
       digest << s.id << ',' << e.why << ',' << e.first << ',' << e.arrival
              << ',' << e.one << ',' << e.two << ',' << e.held << ',' << e.down
              << ',' << e.releases << ',' << e.longest << ',' << e.illegal << ','
-             << e.succeeded << ',' << e.spot[0] << ',' << e.spot[1] << ','
-             << e.exit << ',' << e.moved << ',' << e.peak << ';';
+             << e.succeeded << e.fouled << e.rusherFoul << ',' << e.spot[0]
+             << ',' << e.spot[1] << ',' << e.exit << ',' << e.moved << ','
+             << e.peak << ';';
       if (sample > 1 && exact_execution)
         continue;
       map << s.id << ',' << exact_execution << ',' << seed << ',' << s.task
@@ -711,7 +720,7 @@ int main(int argc, char **argv) {
           << ',' << e.past << ',' << e.stepAt << ',' << e.fallAt << ','
           << e.firstFoul << ',' << e.holderGround << ','
           << (e.lowSpeed == 1e6 ? -1 : e.lowSpeed) << ',' << e.contactMove
-          << ',' << e.drift << ',' << stream << '\n';
+          << ',' << e.drift << ',' << stream << ',' << e.rusherFoul << '\n';
     }
     if (exact_execution) {
       auto h = sha256(digest.str());
