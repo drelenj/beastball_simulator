@@ -38,6 +38,7 @@ bool WorldPose::transform(const Body &b, LocalPose &cache) {
     cache.rise =
         c * b.com_height + b.dive_tilt * b.parts[size_t(Part::Torso)].radius;
     cache.eye = scale(up, b.eye_height - b.com_height);
+    if(b.eye_forward) cache.eye=add(cache.eye,scale(front,b.eye_forward));
     for (size_t i = 0; i < parts.size(); i++) {
       auto &s = b.parts[i];
       auto &w = parts[i];

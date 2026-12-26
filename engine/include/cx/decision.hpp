@@ -109,7 +109,7 @@ struct Option {
   double collision_cost{}, recovery_cost{}, fall_cost{}, foul_cost{};
   Tick set_delay{};
   double height{}, takeoff{};
-  bool lunge{}, dive{}, jump{}, drive{}, drag{};
+  bool stoop{}, lunge{}, dive{}, jump{}, drive{}, drag{};
   air::Action contest{air::Action::Leave};
   air::Hold hands{air::Hold::Two};
   Follow then{};
@@ -587,7 +587,7 @@ double body_chance(double lateral, double height, double extent, double radius,
                    double transverse_sd, double vertical_sd);
 Command steer(const prism::AthleteView &, const League &, const Option &,
               Command);
-enum class Skill { Run, Lunge, Jump, Dive };
+enum class Skill { Run, Lunge, Jump, Stoop, Dive };
 struct ReachPlan {
   Skill skill{};
   double margin{}, takeoff{}, recovery{};

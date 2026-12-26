@@ -223,6 +223,8 @@ Capture capture(const Law &l, const Player &p) {
   auto &b = p.a.body;
   double omega = std::sqrt(l.g / b.com_height);
   auto offset = scale(horizontal(sub(b.velocity, p.d.reference)), 1 / omega);
+  if (b.stoop > 0)
+    offset = add(offset, scale(direction(b.torso.angle,0), b.centre_of_mass[0]));
   auto point = horizontal(add(b.position, offset));
   auto leg = b.parts[size_t(Part::LLeg)];
   double reach =

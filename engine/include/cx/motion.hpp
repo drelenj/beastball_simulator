@@ -33,6 +33,12 @@ struct Limits {
   double walk; // walk-to-run speed at Froude 1/2 (Alexander 1989), v^2 = g leg / 2
   Limits(const Ratings &, const Rules &);
 };
+struct Bend {
+  double knee, lean, down, up;
+  explicit Bend(const Rules &);
+  Vec shoulder(const Body &, double fraction) const;
+  void apply(Body &, double fraction) const;
+};
 void move(Body &, const Limits &, Command);
 struct Self {
   const Body &body;

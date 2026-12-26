@@ -511,6 +511,7 @@ void Search::contest() {
         if (!low && !rolling && form.margin < 0 && dt < cadence)
           o.effort = 0;
         o.jump = jump;
+        o.stoop = form.skill == Skill::Stoop;
         o.dive = dive_low;
         o.lunge = form.skill == Skill::Lunge;
         o.takeoff = form.takeoff;

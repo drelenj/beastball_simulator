@@ -67,6 +67,20 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
              margin(before + air * coast, k.gravity * air * (up - air / 2)),
              dt - air, 2 * up - air);
   }
+  // Lowering shortens the projected supporting leg. The same share
+  // limits effective stride in the motor. Include the forward lean.
+  if (height < 0) {
+    Bend bend(l.p);
+    double down=bend.down*(1-b.stoop);
+    if(dt>=down) {
+      double stride=sine(std::numbers::pi/2-bend.knee/2);
+      auto low=bend.shoulder(b,1);
+      double range=travel(own,delta,dt-down*(1-stride)/2);
+      double left=std::max(0., gap-range-low[0]);
+      consider(Skill::Stoop,radius-quadrature(left,x[2]-b.position[2]-low[2]),
+               dt-down,bend.up);
+    }
+  }
   double floor = b.parts[size_t(Part::Torso)].radius;
   double fall = std::sqrt(2 * std::max(0., b.com_height - floor) / k.gravity);
   if (fall > 0 && dt >= fall && std::abs(x[2] - floor) <= radius) {
@@ -175,7 +189,18 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
   if (planted < 0 || u.d.grounded || u.d.leg_pin || u.d.falling || 
       u.air()) {
     planted = -1;
-    contact::locomote(l.law, u, limits, cmd);
+    if(action.stoop || b.stoop>0) {
+      Bend bend(l.p);
+      const bool down=action.stoop && !u.d.falling && !u.d.grounded &&
+        !b.prone && !b.diving && !u.air() && !cmd.jump && !u.d.crouch &&
+        secs(meeting-now)<=bend.down;
+      bend.apply(b,b.stoop+(down ? limits.dt/bend.down : -limits.dt/bend.up));
+      if(down && norm(horizontal(sub(aim,b.position)))>0)
+        cmd.gaze=bearing(sub(aim,b.position));
+      auto low=limits;
+      low.top*=sine(std::numbers::pi/2-bend.knee*b.stoop/2);
+      contact::locomote(l.law,u,low,cmd);
+    } else contact::locomote(l.law, u, limits, cmd);
     return;
   }
   auto dt = limits.dt, duration = l.law.step_time;

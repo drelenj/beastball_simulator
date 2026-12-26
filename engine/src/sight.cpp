@@ -32,7 +32,7 @@ bool hit(Vec a, Vec b, const Segment &s) {
 }
 } // namespace
 void Camera::orient(const Body &b) {
-  eye = world(b, {0, 0, b.eye_height},
+  eye = world(b, {b.eye_forward, 0, b.eye_height},
               b.diving || b.prone ? b.dive_axis : direction(b.torso.angle, 0));
   axis = direction(b.gaze.angle, 0);
 }
@@ -426,7 +426,7 @@ void expose(Frame &f, const Match &m, const Scene &scene, size_t i, Tick now,
     // Only an optically exposed trunk carries a visible posture cue.
     // Never transmit true tilt, joints, height or a hidden fall state.
     obs.track.low_profile = (parts & (Upper|Lower)) &&
-                            (body.dive_tilt>0 || body.diving || body.prone);
+                            (body.stoop>0 || body.dive_tilt>0 || body.diving || body.prone);
     obs.carrying.reset();
     if (parts & Upper)
       obs.carrying = body.pose != Pose::Empty;

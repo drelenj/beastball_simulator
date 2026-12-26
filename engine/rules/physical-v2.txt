@@ -123,3 +123,5 @@ race_certain = 0.9 # CX-H5 lead estimate, chance from which reaching the mouth i
 bounce_share = 0.7 # CX-H7, second-leg over first-leg completion, PL1 320001 to 350072
 early_share early_s = 0.75 0.5 # CX-H7, share of the time left a receiver plans to need, and most he keeps in hand
 route_s = 4 # CX-H7, length of a called route, the moment at which passes are compared
+stoop_knee_deg stoop_lean_deg = 110 65 # H16B sensitivity midpoint, combined hip 120 deg within adult ROM (Soucie et al 2011); not observed running angles
+stoop_down stoop_up = 0.40 0.50 # H16B time hypotheses in seconds, sensitivity grid in abilities.cpp; no measured running transfer
