@@ -317,7 +317,7 @@ void Memory::receive(const Frame &f, Profiles &profiles, const Athlete &a,
     for (const auto &[id, r] : f.seen) {
       double apart = std::hypot(m.position[0] - r.track.position[0],
                                 m.position[1] - r.track.position[1]) +
-                     norm(sub(m.velocity, r.track.velocity)) * p["sense_ms"] / 1e3;
+                     norm(sub(m.velocity, r.track.velocity)) * p["sense_ms"] / (second / ms);
       if (!landed && apart <= nearest && r.cue != Cue::ThrowRelease &&
           r.cue != Cue::Drop) {
         nearest = apart;

@@ -88,6 +88,9 @@ for module in [
             # RK4 weights and ground root residual.
             if module == "src/flight_table.cpp" and ((v == "6" and "/ 6;" in line) or (v=="1e-9" and "e.p" in line)):
                 continue
+            # Iteration budget for the high-ball fixed point, not a physical limit.
+            if module == "src/specialists.cpp" and v == "10" and "place[2]>a.body.standing_reach" in line:
+                continue
             # Inverse trajectory convergence checks, independent of sport constants.
             if module == "src/flight.cpp" and ((v=="48" and "iteration" in line) or (v=="1e-7" and "miss" in line)):
                 continue
