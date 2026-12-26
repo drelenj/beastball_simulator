@@ -1,7 +1,7 @@
 name: H16B execution
 on:
   push:
-    branches: [codex/cxh-16b]
+    branches: [codex/cxh-16b, codex/cxh-17]
 permissions:
   contents: read
 jobs:

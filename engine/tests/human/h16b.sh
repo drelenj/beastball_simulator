@@ -4,7 +4,7 @@ if (($#==0));then
    0) echo pl1;;1) echo cal;;2) echo duo;;3) echo solo;;4) echo t2;;5) echo tl;;6) echo pair;;esac
  exit
 fi
-export CX_FAST_ONLY=1 CX_H4=1 CX_EVEN_ONLY=1 CX_REPS=48 CX_GRID=audit/native/cx/human/grid.csv CX_FRESH=$((150000000+TASK*100000)) CX_GROUPS=3
+export CX_FAST_ONLY=1 CX_H4=1 CX_EVEN_ONLY=1 CX_REPS=48 CX_GRID=audit/native/cx/human/grid.csv CX_FRESH=$((170000000+TASK*100000)) CX_GROUPS=3
 d=results/$BANK/$1/$TASK
 mkdir -p "$d"
 test=PL3
