@@ -83,3 +83,5 @@ CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs)
 **CX-H16B (25 Dec):** Ability lab in. Players bend, pick up on the run and take it off a bounce. Lead fixes: a ball on the turf is now tracked from look to look, and he bends only as low as the ball asks, so waist-high catches work. Next: CX-H17, catching with feet and jump, throws from the air, throwing to the spot, Keeper saves. Then CX-H18, contact.
 
 **CX-H17 (26 Dec):** Given catches with the feet and the jump, shots and passes from the air, throws to the spot and Keeper saves are in. Lead fix: hands no longer flinch at every look, so picking up at a walk went from 81% to 95%. Next: CX-H18, contact, then CX-H19, joining the actions.
+
+**CX-H18 (26 Dec):** The contact lab is in. It exposed collisions about 100 times too hard: a hand could stop a whole man. Lead fix limits a limb to its own strength. Blocks now last, but solo tackles drop from 45% to 33% because the old rate was partly false. Next: CX-H19, the plant and the wrap. Joining the actions moves to CX-H20.
