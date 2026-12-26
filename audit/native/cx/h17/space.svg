@@ -1,0 +1,962 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 1052">
+<rect width="100%" height="100%" fill="#f7f8f4"/>
+<g font-family="sans-serif" fill="#172b37">
+<text x="25" y="36" font-size="24" font-weight="700" text-anchor="start">Receiver     /     Reach from the start of the action</text>
+<text x="25" y="60" font-size="13" font-weight="400" text-anchor="start">Rating 0.7      •      Horizontal offset and height in metres      •      Each dot is one secured ball in four normal trials</text>
+<text x="25" y="93" font-size="14" font-weight="700" text-anchor="start">Exact result</text>
+<rect x="196" y="81" width="14" height="14" rx="3" fill="#007967"/>
+<text x="218" y="93" font-size="13" font-weight="400" text-anchor="start">Secured</text>
+<rect x="378" y="81" width="14" height="14" rx="3" fill="#c2c9cd"/>
+<text x="400" y="93" font-size="13" font-weight="400" text-anchor="start">Too late</text>
+<rect x="560" y="81" width="14" height="14" rx="3" fill="#647688"/>
+<text x="582" y="93" font-size="13" font-weight="400" text-anchor="start">Outside reach</text>
+<rect x="742" y="81" width="14" height="14" rx="3" fill="#b44d28"/>
+<text x="764" y="93" font-size="13" font-weight="400" text-anchor="start">Body or hand edge</text>
+<rect x="924" y="81" width="14" height="14" rx="3" fill="#8d3f73"/>
+<text x="946" y="93" font-size="13" font-weight="400" text-anchor="start">Above capacity</text>
+<text x="308" y="132" font-size="17" font-weight="700" text-anchor="middle">250 ms</text>
+<text x="25" y="195" font-size="17" font-weight="700" text-anchor="start">Step</text>
+<text x="25" y="216" font-size="13" font-weight="400" text-anchor="start">From rest</text>
+<text x="190" y="172.66666666666666" font-size="12" font-weight="400" text-anchor="end">2.25</text>
+<text x="190" y="206.0" font-size="12" font-weight="400" text-anchor="end">1.55</text>
+<text x="190" y="239.33333333333331" font-size="12" font-weight="400" text-anchor="end">0.55</text>
+<text x="215.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="204.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="238.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="227.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="261.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="250.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="284.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="273.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="307.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="296.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="330.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="319.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="353.5" y="268" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="342.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="376.5" y="268" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="365.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="399.5" y="268" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="388.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="25" y="339" font-size="17" font-weight="700" text-anchor="start">Lunge</text>
+<text x="25" y="360" font-size="13" font-weight="400" text-anchor="start">From rest</text>
+<text x="190" y="350.0" font-size="12" font-weight="400" text-anchor="end">1.55</text>
+<text x="215.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="204.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="238.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="227.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="261.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="250.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="284.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="273.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="307.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="296.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="330.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="319.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="353.5" y="412" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="342.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="376.5" y="412" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="365.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="399.5" y="412" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="388.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="25" y="483" font-size="17" font-weight="700" text-anchor="start">Jump</text>
+<text x="25" y="504" font-size="13" font-weight="400" text-anchor="start">From rest</text>
+<text x="190" y="460.6666666666667" font-size="12" font-weight="400" text-anchor="end">3.20</text>
+<text x="190" y="494.0" font-size="12" font-weight="400" text-anchor="end">2.90</text>
+<text x="190" y="527.3333333333334" font-size="12" font-weight="400" text-anchor="end">2.55</text>
+<text x="215.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="204.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="238.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="227.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="261.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="250.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="284.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="273.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="307.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="296.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="330.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="319.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="353.5" y="556" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="342.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="376.5" y="556" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="365.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="399.5" y="556" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="388.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="25" y="627" font-size="17" font-weight="700" text-anchor="start">Step</text>
+<text x="25" y="648" font-size="13" font-weight="400" text-anchor="start">On the run</text>
+<text x="190" y="604.6666666666666" font-size="12" font-weight="400" text-anchor="end">2.25</text>
+<text x="190" y="638.0" font-size="12" font-weight="400" text-anchor="end">1.55</text>
+<text x="190" y="671.3333333333334" font-size="12" font-weight="400" text-anchor="end">0.55</text>
+<text x="215.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="204.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="238.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="227.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="261.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="250.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="284.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="273.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="307.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="296.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="330.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="319.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="353.5" y="700" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="342.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="376.5" y="700" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="365.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="399.5" y="700" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="388.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="25" y="771" font-size="17" font-weight="700" text-anchor="start">Lunge</text>
+<text x="25" y="792" font-size="13" font-weight="400" text-anchor="start">On the run</text>
+<text x="190" y="782.0" font-size="12" font-weight="400" text-anchor="end">1.55</text>
+<text x="215.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="204.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="238.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="227.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="261.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="250.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="284.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="273.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="307.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="296.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="330.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="319.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="353.5" y="844" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="342.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="376.5" y="844" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="365.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="399.5" y="844" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="388.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="25" y="915" font-size="17" font-weight="700" text-anchor="start">Jump</text>
+<text x="25" y="936" font-size="13" font-weight="400" text-anchor="start">On the run</text>
+<text x="190" y="892.6666666666666" font-size="12" font-weight="400" text-anchor="end">3.20</text>
+<text x="190" y="926.0" font-size="12" font-weight="400" text-anchor="end">2.90</text>
+<text x="190" y="959.3333333333334" font-size="12" font-weight="400" text-anchor="end">2.55</text>
+<text x="215.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="204.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="204.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="238.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="227.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="227.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="261.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="250.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="250.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="284.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="273.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="273.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="307.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="296.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="296.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="330.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="319.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="319.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="353.5" y="988" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="342.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="342.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="376.5" y="988" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="365.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="365.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="399.5" y="988" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="388.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<rect x="388.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>late_response • 0/4</title></rect>
+<text x="547" y="132" font-size="17" font-weight="700" text-anchor="middle">450 ms</text>
+<text x="454.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="443.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="477.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="466.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="500.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="489.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="489.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="523.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="512.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="512.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="512.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>body • 0/4</title></rect>
+<text x="546.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="535.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="543.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<circle cx="547.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="535.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="541.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="545.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="549.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="535.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="569.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="558.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="558.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="558.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>body • 0/4</title></rect>
+<text x="592.5" y="268" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="581.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="581.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="615.5" y="268" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="604.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="638.5" y="268" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="627.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="454.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="443.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="477.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="466.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="500.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="489.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="523.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="512.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="546.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="535.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="543.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="547.5" cy="345.0" r="1.45" fill="white"/>
+<text x="569.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="558.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="592.5" y="412" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="581.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="615.5" y="412" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="604.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="638.5" y="412" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="627.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="454.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="443.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="477.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="466.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="500.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="489.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="523.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="512.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="512.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="512.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="546.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="535.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="535.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="535.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="543.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<circle cx="547.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="569.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="558.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="558.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="558.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="592.5" y="556" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="581.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="615.5" y="556" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="604.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="638.5" y="556" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="627.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="454.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="443.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="477.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="466.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="500.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="489.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="523.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="512.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="512.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<rect x="512.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="546.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="535.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 1/4</title></rect>
+<circle cx="545.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="535.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 2/4</title></rect>
+<circle cx="543.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="547.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="535.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="569.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="558.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="558.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<rect x="558.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="592.5" y="700" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="581.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="615.5" y="700" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="604.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="638.5" y="700" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="627.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="454.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="443.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="477.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="466.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="500.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="489.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#b44d28"><title>body • 1/4</title></rect>
+<circle cx="499.5" cy="777.0" r="1.45" fill="white"/>
+<text x="523.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="512.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<text x="546.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="535.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#8d3f73"><title>too_fast • 1/4</title></rect>
+<circle cx="545.5" cy="777.0" r="1.45" fill="white"/>
+<text x="569.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="558.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<text x="592.5" y="844" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="581.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#b44d28"><title>body • 0/4</title></rect>
+<text x="615.5" y="844" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="604.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="638.5" y="844" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="627.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="454.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="443.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="443.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="477.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="466.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="466.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="500.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="489.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="489.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="523.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="512.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="512.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="512.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="546.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="535.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="535.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="535.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<text x="569.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="558.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="558.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="558.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="592.5" y="988" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="581.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="581.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="615.5" y="988" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="604.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="604.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="638.5" y="988" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="627.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<rect x="627.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#c2c9cd"><title>too_late • 0/4</title></rect>
+<text x="786" y="132" font-size="17" font-weight="700" text-anchor="middle">750 ms</text>
+<text x="693.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="682.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="716.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="705.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="739.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="728.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="738.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="728.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="736.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="740.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="728.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="762.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="751.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="761.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="751.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="761.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="751.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="759.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<circle cx="763.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="785.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="774.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="782.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<circle cx="786.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="774.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="778.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="782.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="786.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="790.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="774.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="784.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="808.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="797.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="797.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="803.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="807.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="811.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="797.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="807.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="831.5" y="268" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="820.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="820.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="824.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="828.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="832.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="836.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="820.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="830.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="854.5" y="268" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="843.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="877.5" y="268" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="866.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="693.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="682.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="716.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="705.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="739.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="728.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="738.5" cy="345.0" r="1.45" fill="white"/>
+<text x="762.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="751.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="785.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="774.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="780.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="784.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="788.5" cy="345.0" r="1.45" fill="white"/>
+<text x="808.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="797.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="807.5" cy="345.0" r="1.45" fill="white"/>
+<text x="831.5" y="412" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="820.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="830.5" cy="345.0" r="1.45" fill="white"/>
+<text x="854.5" y="412" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="843.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="877.5" y="412" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="866.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="693.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="682.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="716.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="705.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="739.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="728.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="728.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="728.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="762.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="751.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="751.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="751.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="761.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="785.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="774.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="774.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="782.5" cy="489.0" r="1.45" fill="white"/>
+<circle cx="786.5" cy="489.0" r="1.45" fill="white"/>
+<rect x="774.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="780.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<circle cx="784.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<circle cx="788.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="808.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="797.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="797.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="807.5" cy="489.0" r="1.45" fill="white"/>
+<rect x="797.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="805.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<circle cx="809.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="831.5" y="556" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="820.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="820.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="820.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="854.5" y="556" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="843.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="877.5" y="556" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="866.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="693.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="682.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="716.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="705.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="739.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="728.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="728.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="728.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="762.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="751.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="761.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="751.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="761.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="751.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="759.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="763.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="785.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="774.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="782.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="786.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="774.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="778.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="782.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="786.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="790.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="774.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="778.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="782.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="786.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="790.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="808.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="797.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="797.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="807.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="797.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="831.5" y="700" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="820.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="820.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<rect x="820.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#8d3f73"><title>too_fast • 0/4</title></rect>
+<text x="854.5" y="700" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="843.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="877.5" y="700" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="866.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="693.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="682.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="716.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="705.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="739.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="728.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="738.5" cy="777.0" r="1.45" fill="white"/>
+<text x="762.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="751.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="785.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="774.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="778.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="782.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="786.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="790.5" cy="777.0" r="1.45" fill="white"/>
+<text x="808.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="797.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="803.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="807.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="811.5" cy="777.0" r="1.45" fill="white"/>
+<text x="831.5" y="844" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="820.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="830.5" cy="777.0" r="1.45" fill="white"/>
+<text x="854.5" y="844" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="843.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="877.5" y="844" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="866.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="693.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="682.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="682.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="716.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="705.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="705.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="739.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="728.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="728.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="728.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="762.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="751.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="751.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="751.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="785.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="774.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="774.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="782.5" cy="921.0" r="1.45" fill="white"/>
+<circle cx="786.5" cy="921.0" r="1.45" fill="white"/>
+<rect x="774.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="778.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<circle cx="782.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<circle cx="786.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<circle cx="790.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<text x="808.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="797.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="797.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="797.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="831.5" y="988" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="820.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="820.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="820.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="854.5" y="988" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="843.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="843.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="877.5" y="988" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="866.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="866.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="1025" y="132" font-size="17" font-weight="700" text-anchor="middle">1200 ms</text>
+<text x="932.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="921.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="921.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="955.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="944.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="944.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="952.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="956.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="944.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="978.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="967.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="967.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="967.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1001.5" y="268" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="990.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="990.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="990.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="996.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<circle cx="1000.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<circle cx="1004.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="1024.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="1013.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="1017.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<circle cx="1021.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<circle cx="1025.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<circle cx="1029.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="1013.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="1017.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="1021.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="1025.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="1029.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="1013.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1023.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="1047.5" y="268" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="1036.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1044.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<circle cx="1048.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="1036.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1046.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="1036.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1070.5" y="268" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="1059.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1069.5" cy="167.66666666666666" r="1.45" fill="white"/>
+<rect x="1059.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1067.5" cy="201.0" r="1.45" fill="white"/>
+<circle cx="1071.5" cy="201.0" r="1.45" fill="white"/>
+<rect x="1059.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1069.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="1093.5" y="268" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="1082.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1082.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1082.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1092.5" cy="234.33333333333334" r="1.45" fill="white"/>
+<text x="1116.5" y="268" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="1105.0" y="152.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="185.33333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="1105.0" y="218.66666666666669" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="932.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="921.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="931.5" cy="345.0" r="1.45" fill="white"/>
+<text x="955.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="944.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="978.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="967.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="345.0" r="1.45" fill="white"/>
+<text x="1001.5" y="412" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="990.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1000.5" cy="345.0" r="1.45" fill="white"/>
+<text x="1024.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="1013.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1019.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="1023.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="1027.5" cy="345.0" r="1.45" fill="white"/>
+<text x="1047.5" y="412" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="1036.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1042.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="1046.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="1050.5" cy="345.0" r="1.45" fill="white"/>
+<text x="1070.5" y="412" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="1059.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1067.5" cy="345.0" r="1.45" fill="white"/>
+<circle cx="1071.5" cy="345.0" r="1.45" fill="white"/>
+<text x="1093.5" y="412" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="1082.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1116.5" y="412" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="1105.0" y="296.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="932.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="921.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="955.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="944.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="944.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="944.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="978.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="967.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="967.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="967.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="1001.5" y="556" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="990.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="990.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="990.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1024.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="1013.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1013.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1019.5" cy="489.0" r="1.45" fill="white"/>
+<circle cx="1023.5" cy="489.0" r="1.45" fill="white"/>
+<circle cx="1027.5" cy="489.0" r="1.45" fill="white"/>
+<rect x="1013.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1019.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<circle cx="1023.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<circle cx="1027.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="1047.5" y="556" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="1036.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1036.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1046.5" cy="489.0" r="1.45" fill="white"/>
+<rect x="1036.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1046.5" cy="522.3333333333334" r="1.45" fill="white"/>
+<text x="1070.5" y="556" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="1059.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1059.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1069.5" cy="489.0" r="1.45" fill="white"/>
+<rect x="1059.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1093.5" y="556" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="1082.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1082.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1082.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1116.5" y="556" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="1105.0" y="440.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="473.3333333333333" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="506.6666666666667" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="932.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="921.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="955.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="944.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="944.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="944.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="954.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="978.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="967.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="975.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="979.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="967.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="967.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 1/4</title></rect>
+<circle cx="977.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="1001.5" y="700" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="990.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="996.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1000.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1004.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="990.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="994.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="998.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="1002.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="1006.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="990.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="996.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1000.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1004.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="1024.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="1013.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1019.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1023.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1027.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="1013.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1019.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="1023.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="1027.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="1013.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="1017.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1021.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1025.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1029.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="1047.5" y="700" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="1036.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1044.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1048.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="1036.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1044.5" cy="633.0" r="1.45" fill="white"/>
+<circle cx="1048.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="1036.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1044.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1048.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="1070.5" y="700" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="1059.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="1065.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1069.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<circle cx="1073.5" cy="599.6666666666666" r="1.45" fill="white"/>
+<rect x="1059.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1059.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 2/4</title></rect>
+<circle cx="1067.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<circle cx="1071.5" cy="666.3333333333333" r="1.45" fill="white"/>
+<text x="1093.5" y="700" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="1082.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1082.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1092.5" cy="633.0" r="1.45" fill="white"/>
+<rect x="1082.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1116.5" y="700" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="1105.0" y="584.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="617.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="650.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="932.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="921.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<text x="955.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="944.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="952.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="956.5" cy="777.0" r="1.45" fill="white"/>
+<text x="978.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="967.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="777.0" r="1.45" fill="white"/>
+<text x="1001.5" y="844" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="990.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 3/4</title></rect>
+<circle cx="996.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1000.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1004.5" cy="777.0" r="1.45" fill="white"/>
+<text x="1024.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="1013.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1021.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1025.5" cy="777.0" r="1.45" fill="white"/>
+<text x="1047.5" y="844" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="1036.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="1040.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1044.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1048.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1052.5" cy="777.0" r="1.45" fill="white"/>
+<text x="1070.5" y="844" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="1059.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="1063.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1067.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1071.5" cy="777.0" r="1.45" fill="white"/>
+<circle cx="1075.5" cy="777.0" r="1.45" fill="white"/>
+<text x="1093.5" y="844" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="1082.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1092.5" cy="777.0" r="1.45" fill="white"/>
+<text x="1116.5" y="844" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="1105.0" y="728.0" width="21.0" height="98.0" rx="2" fill="#b44d28"><title>body • 0/4</title></rect>
+<text x="932.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-3</text>
+<rect x="921.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="921.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="955.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-2</text>
+<rect x="944.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="944.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="944.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>body • 0/4</title></rect>
+<text x="978.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-1</text>
+<rect x="967.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="967.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="921.0" r="1.45" fill="white"/>
+<rect x="967.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="977.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<text x="1001.5" y="988" font-size="10" font-weight="400" text-anchor="middle">-0.5</text>
+<rect x="990.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="990.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="998.5" cy="921.0" r="1.45" fill="white"/>
+<circle cx="1002.5" cy="921.0" r="1.45" fill="white"/>
+<rect x="990.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1000.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<text x="1024.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0</text>
+<rect x="1013.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1013.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 2/4</title></rect>
+<circle cx="1021.5" cy="921.0" r="1.45" fill="white"/>
+<circle cx="1025.5" cy="921.0" r="1.45" fill="white"/>
+<rect x="1013.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 4/4</title></rect>
+<circle cx="1017.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<circle cx="1021.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<circle cx="1025.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<circle cx="1029.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<text x="1047.5" y="988" font-size="10" font-weight="400" text-anchor="middle">0.5</text>
+<rect x="1036.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1036.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1036.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1046.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<text x="1070.5" y="988" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<rect x="1059.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1059.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<rect x="1059.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 1/4</title></rect>
+<circle cx="1069.5" cy="954.3333333333333" r="1.45" fill="white"/>
+<text x="1093.5" y="988" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<rect x="1082.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1082.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#b44d28"><title>hand_edge • 0/4</title></rect>
+<rect x="1082.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#007967"><title>secured • 0/4</title></rect>
+<text x="1116.5" y="988" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<rect x="1105.0" y="872.0" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="905.3333333333334" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<rect x="1105.0" y="938.6666666666666" width="21.0" height="31.333333333333336" rx="2" fill="#647688"><title>outside_reach • 0/4</title></rect>
+<text x="25" y="1032" font-size="13" font-weight="400" text-anchor="start">Discrete samples, equally spaced for legibility. Lunges were tested only at 1.55 m.</text>
+</g></svg>
