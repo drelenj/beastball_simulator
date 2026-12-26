@@ -1,0 +1,529 @@
+exact,map,form,entry,time_ms,rating,tenths,attempts,secured,furthest,reasons
+1,space,step,stand,250,agility,5,27,0,,late_response=27
+1,space,step,stand,250,agility,6,27,0,,late_response=27
+1,space,step,stand,250,agility,7,27,0,,late_response=27
+1,space,step,stand,250,agility,8,27,0,,late_response=27
+1,space,step,stand,250,agility,9,27,0,,late_response=27
+1,space,step,stand,250,agility,10,27,0,,late_response=27
+1,space,lunge,stand,250,agility,5,9,0,,late_response=9
+1,space,lunge,stand,250,agility,6,9,0,,late_response=9
+1,space,lunge,stand,250,agility,7,9,0,,late_response=9
+1,space,lunge,stand,250,agility,8,9,0,,late_response=9
+1,space,lunge,stand,250,agility,9,9,0,,late_response=9
+1,space,lunge,stand,250,agility,10,9,0,,late_response=9
+1,space,jump,stand,250,jump,5,27,0,,late_response=27
+1,space,jump,stand,250,jump,6,27,0,,late_response=27
+1,space,jump,stand,250,jump,7,27,0,,late_response=27
+1,space,jump,stand,250,jump,8,27,0,,late_response=27
+1,space,jump,stand,250,jump,9,27,0,,late_response=27
+1,space,jump,stand,250,jump,10,27,0,,late_response=27
+1,space,step,run,250,agility,5,27,0,,late_response=27
+1,space,step,run,250,agility,6,27,0,,late_response=27
+1,space,step,run,250,agility,7,27,0,,late_response=27
+1,space,step,run,250,agility,8,27,0,,late_response=27
+1,space,step,run,250,agility,9,27,0,,late_response=27
+1,space,step,run,250,agility,10,27,0,,late_response=27
+1,space,lunge,run,250,agility,5,9,0,,late_response=9
+1,space,lunge,run,250,agility,6,9,0,,late_response=9
+1,space,lunge,run,250,agility,7,9,0,,late_response=9
+1,space,lunge,run,250,agility,8,9,0,,late_response=9
+1,space,lunge,run,250,agility,9,9,0,,late_response=9
+1,space,lunge,run,250,agility,10,9,0,,late_response=9
+1,space,jump,run,250,jump,5,27,0,,late_response=27
+1,space,jump,run,250,jump,6,27,0,,late_response=27
+1,space,jump,run,250,jump,7,27,0,,late_response=27
+1,space,jump,run,250,jump,8,27,0,,late_response=27
+1,space,jump,run,250,jump,9,27,0,,late_response=27
+1,space,jump,run,250,jump,10,27,0,,late_response=27
+1,save,stand,stand,250,catching,5,27,0,,late_response=27
+1,save,stand,stand,250,catching,6,27,0,,late_response=27
+1,save,stand,stand,250,catching,7,27,0,,late_response=27
+1,save,stand,stand,250,catching,8,27,0,,late_response=27
+1,save,stand,stand,250,catching,9,27,0,,late_response=27
+1,save,stand,stand,250,catching,10,27,0,,late_response=27
+1,save,dip,stand,250,catching,5,27,0,,late_response=27
+1,save,dip,stand,250,catching,6,27,0,,late_response=27
+1,save,dip,stand,250,catching,7,27,0,,late_response=27
+1,save,dip,stand,250,catching,8,27,0,,late_response=27
+1,save,dip,stand,250,catching,9,27,0,,late_response=27
+1,save,dip,stand,250,catching,10,27,0,,late_response=27
+1,save,step,stand,250,agility,5,27,0,,late_response=27
+1,save,step,stand,250,agility,6,27,0,,late_response=27
+1,save,step,stand,250,agility,7,27,0,,late_response=27
+1,save,step,stand,250,agility,8,27,0,,late_response=27
+1,save,step,stand,250,agility,9,27,0,,late_response=27
+1,save,step,stand,250,agility,10,27,0,,late_response=27
+1,save,low,stand,250,jump,5,27,0,,late_response=27
+1,save,low,stand,250,jump,6,27,0,,late_response=27
+1,save,low,stand,250,jump,7,27,0,,late_response=27
+1,save,low,stand,250,jump,8,27,0,,late_response=27
+1,save,low,stand,250,jump,9,27,0,,late_response=27
+1,save,low,stand,250,jump,10,27,0,,late_response=27
+1,save,high,stand,250,jump,5,27,0,,late_response=27
+1,save,high,stand,250,jump,6,27,0,,late_response=27
+1,save,high,stand,250,jump,7,27,0,,late_response=27
+1,save,high,stand,250,jump,8,27,0,,late_response=27
+1,save,high,stand,250,jump,9,27,0,,late_response=27
+1,save,high,stand,250,jump,10,27,0,,late_response=27
+1,space,step,stand,450,agility,5,27,4,0.5,body=2 hand_edge=4 secured=4 too_late=17
+1,space,step,stand,450,agility,6,27,4,0.5,body=2 hand_edge=4 secured=4 too_late=17
+1,space,step,stand,450,agility,7,27,4,0.5,body=2 hand_edge=4 secured=4 too_late=17
+1,space,step,stand,450,agility,8,27,4,0.5,body=2 hand_edge=4 secured=4 too_late=17
+1,space,step,stand,450,agility,9,27,4,0.5,body=2 hand_edge=4 secured=4 too_late=17
+1,space,step,stand,450,agility,10,27,4,0.5,body=2 hand_edge=4 secured=4 too_late=17
+1,space,lunge,stand,450,agility,5,9,5,1.0,secured=5 too_late=4
+1,space,lunge,stand,450,agility,6,9,5,1.0,secured=5 too_late=4
+1,space,lunge,stand,450,agility,7,9,5,1.0,secured=5 too_late=4
+1,space,lunge,stand,450,agility,8,9,5,1.0,secured=5 too_late=4
+1,space,lunge,stand,450,agility,9,9,5,1.0,secured=5 too_late=4
+1,space,lunge,stand,450,agility,10,9,5,1.0,secured=5 too_late=4
+1,space,jump,stand,450,jump,5,27,1,0.0,hand_edge=2 secured=1 too_late=24
+1,space,jump,stand,450,jump,6,27,1,0.0,hand_edge=2 secured=1 too_late=24
+1,space,jump,stand,450,jump,7,27,1,0.0,hand_edge=2 secured=1 too_late=24
+1,space,jump,stand,450,jump,8,27,2,0.0,hand_edge=2 secured=2 too_late=23
+1,space,jump,stand,450,jump,9,27,2,0.0,hand_edge=4 secured=2 too_late=21
+1,space,jump,stand,450,jump,10,27,1,0.0,hand_edge=4 secured=1 too_fast=1 too_late=21
+1,space,step,run,450,agility,5,27,0,,hand_edge=2 too_fast=4 too_late=21
+1,space,step,run,450,agility,6,27,0,,hand_edge=2 too_fast=4 too_late=21
+1,space,step,run,450,agility,7,27,0,,hand_edge=2 too_fast=4 too_late=21
+1,space,step,run,450,agility,8,27,0,,hand_edge=2 too_fast=4 too_late=21
+1,space,step,run,450,agility,9,27,0,,body=1 hand_edge=2 too_fast=3 too_late=21
+1,space,step,run,450,agility,10,27,0,,body=1 hand_edge=2 too_fast=3 too_late=21
+1,space,lunge,run,450,agility,5,9,0,,body=2 too_fast=3 too_late=4
+1,space,lunge,run,450,agility,6,9,0,,body=2 too_fast=3 too_late=4
+1,space,lunge,run,450,agility,7,9,0,,body=2 too_fast=3 too_late=4
+1,space,lunge,run,450,agility,8,9,0,,body=2 too_fast=3 too_late=4
+1,space,lunge,run,450,agility,9,9,0,,body=2 too_fast=3 too_late=4
+1,space,lunge,run,450,agility,10,9,0,,body=2 too_fast=3 too_late=4
+1,space,jump,run,450,jump,5,27,0,,hand_edge=2 too_fast=1 too_late=24
+1,space,jump,run,450,jump,6,27,0,,hand_edge=2 too_fast=1 too_late=24
+1,space,jump,run,450,jump,7,27,0,,hand_edge=2 too_fast=1 too_late=24
+1,space,jump,run,450,jump,8,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,space,jump,run,450,jump,9,27,0,,hand_edge=4 too_fast=2 too_late=21
+1,space,jump,run,450,jump,10,27,0,,hand_edge=4 too_fast=2 too_late=21
+1,save,stand,stand,450,catching,5,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,save,stand,stand,450,catching,6,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,save,stand,stand,450,catching,7,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,save,stand,stand,450,catching,8,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,save,stand,stand,450,catching,9,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,save,stand,stand,450,catching,10,27,0,,hand_edge=2 too_fast=2 too_late=23
+1,save,dip,stand,450,catching,5,27,0,,body=2 hand_edge=4 too_fast=2 too_late=19
+1,save,dip,stand,450,catching,6,27,0,,body=2 hand_edge=4 too_fast=2 too_late=19
+1,save,dip,stand,450,catching,7,27,0,,body=2 hand_edge=4 too_fast=2 too_late=19
+1,save,dip,stand,450,catching,8,27,0,,body=2 hand_edge=4 too_fast=2 too_late=19
+1,save,dip,stand,450,catching,9,27,0,,body=2 hand_edge=4 too_fast=2 too_late=19
+1,save,dip,stand,450,catching,10,27,0,,body=2 hand_edge=4 too_fast=2 too_late=19
+1,save,step,stand,450,agility,5,27,0,,body=1 hand_edge=2 too_fast=2 too_late=22
+1,save,step,stand,450,agility,6,27,0,,body=1 hand_edge=2 too_fast=2 too_late=22
+1,save,step,stand,450,agility,7,27,0,,body=1 hand_edge=2 too_fast=2 too_late=22
+1,save,step,stand,450,agility,8,27,0,,body=1 hand_edge=2 too_fast=2 too_late=22
+1,save,step,stand,450,agility,9,27,0,,body=1 hand_edge=2 too_fast=2 too_late=22
+1,save,step,stand,450,agility,10,27,0,,body=1 hand_edge=2 too_fast=2 too_late=22
+1,save,low,stand,450,jump,5,27,0,,body=1 too_fast=3 too_late=23
+1,save,low,stand,450,jump,6,27,0,,body=1 too_fast=5 too_late=21
+1,save,low,stand,450,jump,7,27,0,,body=1 too_fast=5 too_late=21
+1,save,low,stand,450,jump,8,27,0,,body=1 too_fast=5 too_late=21
+1,save,low,stand,450,jump,9,27,0,,body=1 too_fast=5 too_late=21
+1,save,low,stand,450,jump,10,27,0,,body=1 too_fast=5 too_late=21
+1,save,high,stand,450,jump,5,27,0,,body=1 too_fast=6 too_late=20
+1,save,high,stand,450,jump,6,27,0,,body=1 too_fast=8 too_late=18
+1,save,high,stand,450,jump,7,27,0,,body=1 too_fast=8 too_late=18
+1,save,high,stand,450,jump,8,27,0,,body=1 too_fast=8 too_late=18
+1,save,high,stand,450,jump,9,27,0,,body=1 too_fast=8 too_late=18
+1,save,high,stand,450,jump,10,27,0,,body=1 too_fast=8 too_late=18
+1,space,step,stand,750,agility,5,27,15,1.0,outside_reach=12 secured=15
+1,space,step,stand,750,agility,6,27,15,1.0,outside_reach=12 secured=15
+1,space,step,stand,750,agility,7,27,15,1.0,outside_reach=12 secured=15
+1,space,step,stand,750,agility,8,27,15,1.0,outside_reach=12 secured=15
+1,space,step,stand,750,agility,9,27,15,1.0,outside_reach=12 secured=15
+1,space,step,stand,750,agility,10,27,15,1.0,outside_reach=12 secured=15
+1,space,lunge,stand,750,agility,5,9,5,1.0,hand_edge=2 outside_reach=2 secured=5
+1,space,lunge,stand,750,agility,6,9,5,1.0,hand_edge=2 outside_reach=2 secured=5
+1,space,lunge,stand,750,agility,7,9,5,1.0,hand_edge=2 outside_reach=2 secured=5
+1,space,lunge,stand,750,agility,8,9,5,1.0,hand_edge=2 outside_reach=2 secured=5
+1,space,lunge,stand,750,agility,9,9,5,1.0,hand_edge=2 outside_reach=2 secured=5
+1,space,lunge,stand,750,agility,10,9,5,1.0,hand_edge=2 outside_reach=2 secured=5
+1,space,jump,stand,750,jump,5,27,3,0.5,hand_edge=2 outside_reach=22 secured=3
+1,space,jump,stand,750,jump,6,27,3,0.5,hand_edge=2 outside_reach=22 secured=3
+1,space,jump,stand,750,jump,7,27,6,0.5,hand_edge=4 outside_reach=17 secured=6
+1,space,jump,stand,750,jump,8,27,6,0.5,hand_edge=4 outside_reach=17 secured=6
+1,space,jump,stand,750,jump,9,27,5,0.5,body=4 hand_edge=2 outside_reach=16 secured=5
+1,space,jump,stand,750,jump,10,27,7,1.0,hand_edge=4 outside_reach=16 secured=7
+1,space,step,run,750,agility,5,27,8,0.5,hand_edge=4 outside_reach=14 secured=8 too_fast=1
+1,space,step,run,750,agility,6,27,8,0.5,body=2 hand_edge=4 outside_reach=13 secured=8
+1,space,step,run,750,agility,7,27,9,0.5,hand_edge=3 outside_reach=13 secured=9 too_fast=2
+1,space,step,run,750,agility,8,27,9,0.5,body=1 hand_edge=3 outside_reach=12 secured=9 too_fast=2
+1,space,step,run,750,agility,9,27,9,0.5,body=1 hand_edge=3 outside_reach=12 secured=9 too_fast=2
+1,space,step,run,750,agility,10,27,10,1.0,hand_edge=2 outside_reach=12 secured=10 too_fast=3
+1,space,lunge,run,750,agility,5,9,5,1.0,outside_reach=4 secured=5
+1,space,lunge,run,750,agility,6,9,5,1.0,outside_reach=4 secured=5
+1,space,lunge,run,750,agility,7,9,5,1.0,outside_reach=4 secured=5
+1,space,lunge,run,750,agility,8,9,5,1.0,outside_reach=4 secured=5
+1,space,lunge,run,750,agility,9,9,5,1.0,outside_reach=4 secured=5
+1,space,lunge,run,750,agility,10,9,5,1.0,outside_reach=4 secured=5
+1,space,jump,run,750,jump,5,27,1,0.0,hand_edge=1 outside_reach=24 secured=1 too_fast=1
+1,space,jump,run,750,jump,6,27,1,0.0,hand_edge=2 outside_reach=24 secured=1
+1,space,jump,run,750,jump,7,27,2,0.0,hand_edge=4 outside_reach=21 secured=2
+1,space,jump,run,750,jump,8,27,2,0.0,hand_edge=4 outside_reach=21 secured=2
+1,space,jump,run,750,jump,9,27,5,0.5,body=1 hand_edge=4 outside_reach=17 secured=5
+1,space,jump,run,750,jump,10,27,5,0.5,hand_edge=6 outside_reach=16 secured=5
+1,save,stand,stand,750,catching,5,27,0,,hand_edge=2 outside_reach=23 too_fast=2
+1,save,stand,stand,750,catching,6,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,750,catching,7,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,750,catching,8,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,750,catching,9,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,750,catching,10,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,dip,stand,750,catching,5,27,0,,hand_edge=4 outside_reach=19 too_fast=4
+1,save,dip,stand,750,catching,6,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,750,catching,7,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,750,catching,8,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,750,catching,9,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,750,catching,10,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,step,stand,750,agility,5,27,12,0.75,hand_edge=4 outside_reach=11 secured=12
+1,save,step,stand,750,agility,6,27,12,0.75,hand_edge=4 outside_reach=11 secured=12
+1,save,step,stand,750,agility,7,27,12,0.75,hand_edge=4 outside_reach=11 secured=12
+1,save,step,stand,750,agility,8,27,12,0.75,hand_edge=4 outside_reach=11 secured=12
+1,save,step,stand,750,agility,9,27,12,0.75,hand_edge=4 outside_reach=11 secured=12
+1,save,step,stand,750,agility,10,27,12,0.75,hand_edge=4 outside_reach=11 secured=12
+1,save,low,stand,750,jump,5,27,0,,body=1 outside_reach=22 too_fast=4
+1,save,low,stand,750,jump,6,27,0,,body=1 outside_reach=22 too_fast=4
+1,save,low,stand,750,jump,7,27,0,,body=1 outside_reach=22 too_fast=4
+1,save,low,stand,750,jump,8,27,0,,body=1 outside_reach=22 too_fast=4
+1,save,low,stand,750,jump,9,27,0,,body=1 outside_reach=20 too_fast=6
+1,save,low,stand,750,jump,10,27,0,,body=1 outside_reach=20 too_fast=6
+1,save,high,stand,750,jump,5,27,7,1.5,body=5 outside_reach=9 secured=7 too_fast=6
+1,save,high,stand,750,jump,6,27,7,1.5,body=5 outside_reach=9 secured=7 too_fast=6
+1,save,high,stand,750,jump,7,27,7,1.5,body=5 outside_reach=9 secured=7 too_fast=6
+1,save,high,stand,750,jump,8,27,9,1.5,body=5 outside_reach=9 secured=9 too_fast=4
+1,save,high,stand,750,jump,9,27,9,1.5,body=5 outside_reach=7 secured=9 too_fast=6
+1,save,high,stand,750,jump,10,27,9,1.5,body=5 outside_reach=5 secured=9 too_fast=8
+1,space,step,stand,1200,agility,5,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,step,stand,1200,agility,6,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,step,stand,1200,agility,7,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,step,stand,1200,agility,8,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,step,stand,1200,agility,9,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,step,stand,1200,agility,10,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,lunge,stand,1200,agility,5,9,9,3.0,secured=9
+1,space,lunge,stand,1200,agility,6,9,9,3.0,secured=9
+1,space,lunge,stand,1200,agility,7,9,9,3.0,secured=9
+1,space,lunge,stand,1200,agility,8,9,9,3.0,secured=9
+1,space,lunge,stand,1200,agility,9,9,9,3.0,secured=9
+1,space,lunge,stand,1200,agility,10,9,9,3.0,secured=9
+1,space,jump,stand,1200,jump,5,27,7,2.0,outside_reach=20 secured=7
+1,space,jump,stand,1200,jump,6,27,7,2.0,hand_edge=2 outside_reach=18 secured=7
+1,space,jump,stand,1200,jump,7,27,14,2.0,hand_edge=2 outside_reach=11 secured=14
+1,space,jump,stand,1200,jump,8,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,jump,stand,1200,jump,9,27,21,2.0,body=2 hand_edge=2 outside_reach=2 secured=21
+1,space,jump,stand,1200,jump,10,27,21,2.0,hand_edge=2 outside_reach=4 secured=21
+1,space,step,run,1200,agility,5,27,16,2.0,hand_edge=3 outside_reach=6 secured=16 too_fast=2
+1,space,step,run,1200,agility,6,27,17,2.0,hand_edge=1 outside_reach=6 secured=17 too_fast=3
+1,space,step,run,1200,agility,7,27,19,2.0,hand_edge=2 outside_reach=6 secured=19
+1,space,step,run,1200,agility,8,27,21,2.0,hand_edge=1 outside_reach=5 secured=21
+1,space,step,run,1200,agility,9,27,19,2.0,hand_edge=3 outside_reach=5 secured=19
+1,space,step,run,1200,agility,10,27,18,2.0,body=1 hand_edge=3 outside_reach=4 secured=18 too_fast=1
+1,space,lunge,run,1200,agility,5,9,7,2.0,hand_edge=2 secured=7
+1,space,lunge,run,1200,agility,6,9,7,2.0,hand_edge=2 secured=7
+1,space,lunge,run,1200,agility,7,9,7,2.0,body=1 hand_edge=1 secured=7
+1,space,lunge,run,1200,agility,8,9,8,3.0,secured=8 too_fast=1
+1,space,lunge,run,1200,agility,9,9,9,3.0,secured=9
+1,space,lunge,run,1200,agility,10,9,9,3.0,secured=9
+1,space,jump,run,1200,jump,5,27,6,2.0,hand_edge=1 outside_reach=20 secured=6
+1,space,jump,run,1200,jump,6,27,6,2.0,body=1 outside_reach=20 secured=6
+1,space,jump,run,1200,jump,7,27,11,2.0,body=1 hand_edge=2 outside_reach=13 secured=11
+1,space,jump,run,1200,jump,8,27,15,1.0,hand_edge=2 outside_reach=8 secured=15 too_fast=2
+1,space,jump,run,1200,jump,9,27,17,2.0,body=1 hand_edge=3 outside_reach=6 secured=17
+1,space,jump,run,1200,jump,10,27,17,2.0,body=1 hand_edge=3 outside_reach=6 secured=17
+1,save,stand,stand,1200,catching,5,27,0,,hand_edge=2 outside_reach=23 too_fast=2
+1,save,stand,stand,1200,catching,6,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,1200,catching,7,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,1200,catching,8,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,1200,catching,9,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,stand,stand,1200,catching,10,27,2,0.0,hand_edge=2 outside_reach=23 secured=2
+1,save,dip,stand,1200,catching,5,27,0,,hand_edge=4 outside_reach=19 too_fast=4
+1,save,dip,stand,1200,catching,6,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,1200,catching,7,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,1200,catching,8,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,1200,catching,9,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,dip,stand,1200,catching,10,27,4,0.0,hand_edge=4 outside_reach=19 secured=4
+1,save,step,stand,1200,agility,5,27,20,1.5,hand_edge=2 outside_reach=5 secured=20
+1,save,step,stand,1200,agility,6,27,20,1.5,hand_edge=2 outside_reach=5 secured=20
+1,save,step,stand,1200,agility,7,27,20,1.5,hand_edge=2 outside_reach=5 secured=20
+1,save,step,stand,1200,agility,8,27,20,1.5,hand_edge=2 outside_reach=5 secured=20
+1,save,step,stand,1200,agility,9,27,20,1.5,hand_edge=2 outside_reach=5 secured=20
+1,save,step,stand,1200,agility,10,27,20,1.5,hand_edge=2 outside_reach=5 secured=20
+1,save,low,stand,1200,jump,5,27,0,,body=1 outside_reach=24 too_fast=2
+1,save,low,stand,1200,jump,6,27,0,,body=1 outside_reach=24 too_fast=2
+1,save,low,stand,1200,jump,7,27,0,,body=1 outside_reach=24 too_fast=2
+1,save,low,stand,1200,jump,8,27,0,,body=1 outside_reach=24 too_fast=2
+1,save,low,stand,1200,jump,9,27,0,,body=1 outside_reach=24 too_fast=2
+1,save,low,stand,1200,jump,10,27,0,,body=1 outside_reach=24 too_fast=2
+1,save,high,stand,1200,jump,5,27,7,1.5,body=5 outside_reach=11 secured=7 too_fast=4
+1,save,high,stand,1200,jump,6,27,7,1.5,body=5 outside_reach=11 secured=7 too_fast=4
+1,save,high,stand,1200,jump,7,27,7,1.5,body=5 outside_reach=11 secured=7 too_fast=4
+1,save,high,stand,1200,jump,8,27,9,1.5,body=5 outside_reach=11 secured=9 too_fast=2
+1,save,high,stand,1200,jump,9,27,9,1.5,body=5 outside_reach=11 secured=9 too_fast=2
+1,save,high,stand,1200,jump,10,27,9,1.5,body=5 outside_reach=9 secured=9 too_fast=4
+0,space,step,stand,250,agility,5,108,0,,late_response=108
+0,space,step,stand,250,agility,6,108,0,,late_response=108
+0,space,step,stand,250,agility,7,108,0,,late_response=108
+0,space,step,stand,250,agility,8,108,0,,late_response=108
+0,space,step,stand,250,agility,9,108,0,,late_response=108
+0,space,step,stand,250,agility,10,108,0,,late_response=108
+0,space,lunge,stand,250,agility,5,36,0,,late_response=36
+0,space,lunge,stand,250,agility,6,36,0,,late_response=36
+0,space,lunge,stand,250,agility,7,36,0,,late_response=36
+0,space,lunge,stand,250,agility,8,36,0,,late_response=36
+0,space,lunge,stand,250,agility,9,36,0,,late_response=36
+0,space,lunge,stand,250,agility,10,36,0,,late_response=36
+0,space,jump,stand,250,jump,5,108,0,,late_response=108
+0,space,jump,stand,250,jump,6,108,0,,late_response=108
+0,space,jump,stand,250,jump,7,108,0,,late_response=108
+0,space,jump,stand,250,jump,8,108,0,,late_response=108
+0,space,jump,stand,250,jump,9,108,0,,late_response=108
+0,space,jump,stand,250,jump,10,108,0,,late_response=108
+0,space,step,run,250,agility,5,108,0,,late_response=108
+0,space,step,run,250,agility,6,108,0,,late_response=108
+0,space,step,run,250,agility,7,108,0,,late_response=108
+0,space,step,run,250,agility,8,108,0,,late_response=108
+0,space,step,run,250,agility,9,108,0,,late_response=108
+0,space,step,run,250,agility,10,108,0,,late_response=108
+0,space,lunge,run,250,agility,5,36,0,,late_response=36
+0,space,lunge,run,250,agility,6,36,0,,late_response=36
+0,space,lunge,run,250,agility,7,36,0,,late_response=36
+0,space,lunge,run,250,agility,8,36,0,,late_response=36
+0,space,lunge,run,250,agility,9,36,0,,late_response=36
+0,space,lunge,run,250,agility,10,36,0,,late_response=36
+0,space,jump,run,250,jump,5,108,0,,late_response=108
+0,space,jump,run,250,jump,6,108,0,,late_response=108
+0,space,jump,run,250,jump,7,108,0,,late_response=108
+0,space,jump,run,250,jump,8,108,0,,late_response=108
+0,space,jump,run,250,jump,9,108,0,,late_response=108
+0,space,jump,run,250,jump,10,108,0,,late_response=108
+0,save,stand,stand,250,catching,5,108,0,,late_response=108
+0,save,stand,stand,250,catching,6,108,0,,late_response=108
+0,save,stand,stand,250,catching,7,108,0,,late_response=108
+0,save,stand,stand,250,catching,8,108,0,,late_response=108
+0,save,stand,stand,250,catching,9,108,0,,late_response=108
+0,save,stand,stand,250,catching,10,108,0,,late_response=108
+0,save,dip,stand,250,catching,5,108,0,,late_response=108
+0,save,dip,stand,250,catching,6,108,0,,late_response=108
+0,save,dip,stand,250,catching,7,108,0,,late_response=108
+0,save,dip,stand,250,catching,8,108,0,,late_response=108
+0,save,dip,stand,250,catching,9,108,0,,late_response=108
+0,save,dip,stand,250,catching,10,108,0,,late_response=108
+0,save,step,stand,250,agility,5,108,0,,late_response=108
+0,save,step,stand,250,agility,6,108,0,,late_response=108
+0,save,step,stand,250,agility,7,108,0,,late_response=108
+0,save,step,stand,250,agility,8,108,0,,late_response=108
+0,save,step,stand,250,agility,9,108,0,,late_response=108
+0,save,step,stand,250,agility,10,108,0,,late_response=108
+0,save,low,stand,250,jump,5,108,0,,late_response=108
+0,save,low,stand,250,jump,6,108,0,,late_response=108
+0,save,low,stand,250,jump,7,108,0,,late_response=108
+0,save,low,stand,250,jump,8,108,0,,late_response=108
+0,save,low,stand,250,jump,9,108,0,,late_response=108
+0,save,low,stand,250,jump,10,108,0,,late_response=108
+0,save,high,stand,250,jump,5,108,0,,late_response=108
+0,save,high,stand,250,jump,6,108,0,,late_response=108
+0,save,high,stand,250,jump,7,108,0,,late_response=108
+0,save,high,stand,250,jump,8,108,0,,late_response=108
+0,save,high,stand,250,jump,9,108,0,,late_response=108
+0,save,high,stand,250,jump,10,108,0,,late_response=108
+0,space,step,stand,450,agility,5,108,5,0.0,body=9 capacity_draw=1 hand_edge=2 secured=5 too_fast=5 too_late=86
+0,space,step,stand,450,agility,6,108,5,0.0,body=9 capacity_draw=1 hand_edge=2 secured=5 too_fast=5 too_late=86
+0,space,step,stand,450,agility,7,108,5,0.0,body=9 capacity_draw=1 hand_edge=2 secured=5 too_fast=5 too_late=86
+0,space,step,stand,450,agility,8,108,5,0.0,body=10 capacity_draw=1 hand_edge=2 secured=5 too_fast=5 too_late=85
+0,space,step,stand,450,agility,9,108,5,0.0,body=10 capacity_draw=1 hand_edge=2 secured=5 too_fast=5 too_late=85
+0,space,step,stand,450,agility,10,108,5,0.0,body=10 capacity_draw=1 hand_edge=2 secured=5 too_fast=5 too_late=85
+0,space,lunge,stand,450,agility,5,36,2,0.0,body=12 capacity_draw=1 hand_edge=1 secured=2 too_fast=4 too_late=16
+0,space,lunge,stand,450,agility,6,36,2,0.0,body=12 capacity_draw=1 hand_edge=1 secured=2 too_fast=4 too_late=16
+0,space,lunge,stand,450,agility,7,36,2,0.0,body=12 capacity_draw=1 hand_edge=1 secured=2 too_fast=4 too_late=16
+0,space,lunge,stand,450,agility,8,36,2,0.0,body=12 capacity_draw=1 hand_edge=1 secured=2 too_fast=4 too_late=16
+0,space,lunge,stand,450,agility,9,36,2,0.0,body=12 capacity_draw=1 hand_edge=1 secured=2 too_fast=4 too_late=16
+0,space,lunge,stand,450,agility,10,36,2,0.0,body=12 capacity_draw=1 hand_edge=1 secured=2 too_fast=4 too_late=16
+0,space,jump,stand,450,jump,5,108,1,0.0,capacity_draw=2 hand_edge=2 secured=1 too_late=103
+0,space,jump,stand,450,jump,6,108,2,0.0,capacity_draw=2 hand_edge=2 secured=2 too_late=102
+0,space,jump,stand,450,jump,7,108,2,0.0,body=1 capacity_draw=2 hand_edge=2 secured=2 too_late=101
+0,space,jump,stand,450,jump,8,108,3,0.0,body=2 capacity_draw=3 hand_edge=3 secured=3 too_fast=1 too_late=96
+0,space,jump,stand,450,jump,9,108,3,0.0,capacity_draw=4 hand_edge=4 secured=3 too_fast=1 too_late=96
+0,space,jump,stand,450,jump,10,108,4,0.0,body=1 capacity_draw=2 hand_edge=4 secured=4 too_fast=3 too_late=94
+0,space,step,run,450,agility,5,108,3,0.0,body=4 secured=3 too_fast=8 too_late=93
+0,space,step,run,450,agility,6,108,3,0.0,body=4 secured=3 too_fast=8 too_late=93
+0,space,step,run,450,agility,7,108,3,0.0,body=4 secured=3 too_fast=8 too_late=93
+0,space,step,run,450,agility,8,108,3,0.0,body=4 secured=3 too_fast=8 too_late=93
+0,space,step,run,450,agility,9,108,3,0.0,body=4 secured=3 too_fast=8 too_late=93
+0,space,step,run,450,agility,10,108,3,0.0,body=4 secured=3 too_fast=8 too_late=93
+0,space,lunge,run,450,agility,5,36,2,1.0,body=8 secured=2 too_fast=10 too_late=16
+0,space,lunge,run,450,agility,6,36,2,1.0,body=8 secured=2 too_fast=10 too_late=16
+0,space,lunge,run,450,agility,7,36,2,1.0,body=8 secured=2 too_fast=10 too_late=16
+0,space,lunge,run,450,agility,8,36,2,1.0,body=8 secured=2 too_fast=10 too_late=16
+0,space,lunge,run,450,agility,9,36,2,1.0,body=8 secured=2 too_fast=10 too_late=16
+0,space,lunge,run,450,agility,10,36,2,1.0,body=8 secured=2 too_fast=10 too_late=16
+0,space,jump,run,450,jump,5,108,0,,too_fast=4 too_late=104
+0,space,jump,run,450,jump,6,108,0,,hand_edge=1 too_fast=4 too_late=103
+0,space,jump,run,450,jump,7,108,0,,capacity_draw=1 hand_edge=1 too_fast=4 too_late=102
+0,space,jump,run,450,jump,8,108,1,0.0,capacity_draw=1 hand_edge=3 secured=1 too_fast=6 too_late=97
+0,space,jump,run,450,jump,9,108,0,,capacity_draw=1 hand_edge=3 too_fast=8 too_late=96
+0,space,jump,run,450,jump,10,108,1,0.0,hand_edge=3 secured=1 too_fast=8 too_late=96
+0,save,stand,stand,450,catching,5,108,0,,hand_edge=3 too_fast=8 too_late=97
+0,save,stand,stand,450,catching,6,108,0,,body=1 hand_edge=3 too_fast=7 too_late=97
+0,save,stand,stand,450,catching,7,108,1,0.0,hand_edge=3 secured=1 too_fast=7 too_late=97
+0,save,stand,stand,450,catching,8,108,1,0.0,hand_edge=3 secured=1 too_fast=7 too_late=97
+0,save,stand,stand,450,catching,9,108,1,0.0,hand_edge=3 secured=1 too_fast=6 too_late=98
+0,save,stand,stand,450,catching,10,108,4,0.0,hand_edge=3 secured=4 too_fast=3 too_late=98
+0,save,dip,stand,450,catching,5,108,0,,body=7 hand_edge=1 too_fast=8 too_late=92
+0,save,dip,stand,450,catching,6,108,0,,body=7 hand_edge=1 too_fast=8 too_late=92
+0,save,dip,stand,450,catching,7,108,0,,body=7 hand_edge=1 too_fast=8 too_late=92
+0,save,dip,stand,450,catching,8,108,0,,body=7 too_fast=9 too_late=92
+0,save,dip,stand,450,catching,9,108,2,0.0,body=7 secured=2 too_fast=7 too_late=92
+0,save,dip,stand,450,catching,10,108,2,0.0,body=7 secured=2 too_fast=7 too_late=92
+0,save,step,stand,450,agility,5,108,0,,body=8 hand_edge=3 too_fast=7 too_late=90
+0,save,step,stand,450,agility,6,108,0,,body=8 hand_edge=3 too_fast=7 too_late=90
+0,save,step,stand,450,agility,7,108,0,,body=8 hand_edge=3 too_fast=7 too_late=90
+0,save,step,stand,450,agility,8,108,0,,body=8 hand_edge=3 too_fast=7 too_late=90
+0,save,step,stand,450,agility,9,108,0,,body=8 hand_edge=3 too_fast=7 too_late=90
+0,save,step,stand,450,agility,10,108,0,,body=8 hand_edge=3 too_fast=7 too_late=90
+0,save,low,stand,450,jump,5,108,0,,body=5 too_fast=3 too_late=100
+0,save,low,stand,450,jump,6,108,0,,body=5 too_fast=3 too_late=100
+0,save,low,stand,450,jump,7,108,0,,body=5 too_fast=3 too_late=100
+0,save,low,stand,450,jump,8,108,0,,body=5 too_fast=3 too_late=100
+0,save,low,stand,450,jump,9,108,0,,body=5 too_fast=3 too_late=100
+0,save,low,stand,450,jump,10,108,0,,body=5 too_fast=3 too_late=100
+0,save,high,stand,450,jump,5,108,0,,body=7 too_fast=9 too_late=92
+0,save,high,stand,450,jump,6,108,0,,body=7 hand_edge=2 too_fast=9 too_late=90
+0,save,high,stand,450,jump,7,108,0,,body=7 hand_edge=2 too_fast=9 too_late=90
+0,save,high,stand,450,jump,8,108,0,,body=7 hand_edge=1 too_fast=9 too_late=91
+0,save,high,stand,450,jump,9,108,0,,body=7 hand_edge=2 too_fast=8 too_late=91
+0,save,high,stand,450,jump,10,108,0,,body=7 hand_edge=2 too_fast=9 too_late=90
+0,space,step,stand,750,agility,5,108,24,1.0,body=9 hand_edge=4 outside_reach=62 secured=24 too_fast=9
+0,space,step,stand,750,agility,6,108,22,1.0,body=8 hand_edge=4 outside_reach=65 secured=22 too_fast=9
+0,space,step,stand,750,agility,7,108,23,1.0,body=8 hand_edge=3 outside_reach=64 secured=23 too_fast=10
+0,space,step,stand,750,agility,8,108,22,1.0,body=7 hand_edge=5 outside_reach=64 secured=22 too_fast=10
+0,space,step,stand,750,agility,9,108,24,1.0,body=8 hand_edge=3 outside_reach=63 secured=24 too_fast=10
+0,space,step,stand,750,agility,10,108,24,1.0,body=9 capacity_draw=1 hand_edge=1 outside_reach=63 secured=24 too_fast=10
+0,space,lunge,stand,750,agility,5,36,5,1.0,body=8 hand_edge=4 outside_reach=18 secured=5 too_fast=1
+0,space,lunge,stand,750,agility,6,36,6,1.0,body=7 hand_edge=4 outside_reach=18 secured=6 too_fast=1
+0,space,lunge,stand,750,agility,7,36,6,1.0,body=7 hand_edge=4 outside_reach=18 secured=6 too_fast=1
+0,space,lunge,stand,750,agility,8,36,6,1.0,body=8 hand_edge=3 outside_reach=18 secured=6 too_fast=1
+0,space,lunge,stand,750,agility,9,36,6,1.0,body=8 hand_edge=3 outside_reach=18 secured=6 too_fast=1
+0,space,lunge,stand,750,agility,10,36,6,1.0,body=8 hand_edge=3 outside_reach=18 secured=6 too_fast=1
+0,space,jump,stand,750,jump,5,108,6,0.5,body=2 capacity_draw=1 hand_edge=2 outside_reach=93 secured=6 too_fast=4
+0,space,jump,stand,750,jump,6,108,6,0.5,body=4 capacity_draw=1 hand_edge=5 outside_reach=91 secured=6 too_fast=1
+0,space,jump,stand,750,jump,7,108,9,0.5,body=7 capacity_draw=1 hand_edge=5 outside_reach=86 secured=9
+0,space,jump,stand,750,jump,8,108,11,0.5,body=6 capacity_draw=1 hand_edge=7 outside_reach=82 secured=11 too_fast=1
+0,space,jump,stand,750,jump,9,108,12,0.5,body=8 capacity_draw=1 hand_edge=3 outside_reach=81 secured=12 too_fast=3
+0,space,jump,stand,750,jump,10,108,11,0.5,body=7 capacity_draw=1 hand_edge=4 outside_reach=79 secured=11 too_fast=6
+0,space,step,run,750,agility,5,108,15,0.5,body=9 hand_edge=4 outside_reach=71 secured=15 too_fast=9
+0,space,step,run,750,agility,6,108,15,0.5,body=10 hand_edge=2 outside_reach=70 secured=15 too_fast=11
+0,space,step,run,750,agility,7,108,15,0.5,body=9 hand_edge=4 outside_reach=69 secured=15 too_fast=11
+0,space,step,run,750,agility,8,108,15,0.5,body=9 hand_edge=4 outside_reach=69 secured=15 too_fast=11
+0,space,step,run,750,agility,9,108,15,0.5,body=9 hand_edge=5 outside_reach=68 secured=15 too_fast=11
+0,space,step,run,750,agility,10,108,15,0.5,body=8 hand_edge=6 outside_reach=66 secured=15 too_fast=13
+0,space,lunge,run,750,agility,5,36,9,1.0,body=5 hand_edge=1 outside_reach=18 secured=9 too_fast=3
+0,space,lunge,run,750,agility,6,36,9,1.0,body=5 hand_edge=1 outside_reach=18 secured=9 too_fast=3
+0,space,lunge,run,750,agility,7,36,9,1.0,body=5 hand_edge=1 outside_reach=18 secured=9 too_fast=3
+0,space,lunge,run,750,agility,8,36,9,1.0,body=5 hand_edge=1 outside_reach=18 secured=9 too_fast=3
+0,space,lunge,run,750,agility,9,36,9,1.0,body=5 hand_edge=1 outside_reach=18 secured=9 too_fast=3
+0,space,lunge,run,750,agility,10,36,9,1.0,body=5 hand_edge=1 outside_reach=18 secured=9 too_fast=3
+0,space,jump,run,750,jump,5,108,5,0.5,hand_edge=1 outside_reach=100 secured=5 too_fast=2
+0,space,jump,run,750,jump,6,108,5,0.5,body=1 outside_reach=99 secured=5 too_fast=3
+0,space,jump,run,750,jump,7,108,6,0.0,body=1 hand_edge=3 outside_reach=93 secured=6 too_fast=5
+0,space,jump,run,750,jump,8,108,6,0.0,body=1 hand_edge=3 outside_reach=89 secured=6 too_fast=9
+0,space,jump,run,750,jump,9,108,13,0.5,body=2 hand_edge=4 outside_reach=80 secured=13 too_fast=9
+0,space,jump,run,750,jump,10,108,12,0.5,body=2 hand_edge=6 outside_reach=76 secured=12 too_fast=12
+0,save,stand,stand,750,catching,5,108,2,0.0,body=1 hand_edge=4 outside_reach=96 secured=2 too_fast=5
+0,save,stand,stand,750,catching,6,108,4,0.0,capacity_draw=2 hand_edge=4 outside_reach=96 secured=4 too_fast=2
+0,save,stand,stand,750,catching,7,108,4,0.0,capacity_draw=2 hand_edge=4 outside_reach=97 secured=4 too_fast=1
+0,save,stand,stand,750,catching,8,108,4,0.0,capacity_draw=2 hand_edge=4 outside_reach=97 secured=4 too_fast=1
+0,save,stand,stand,750,catching,9,108,5,0.0,capacity_draw=1 hand_edge=4 outside_reach=97 secured=5 too_fast=1
+0,save,stand,stand,750,catching,10,108,5,0.0,capacity_draw=1 hand_edge=4 outside_reach=97 secured=5 too_fast=1
+0,save,dip,stand,750,catching,5,108,5,0.0,body=1 hand_edge=5 outside_reach=90 secured=5 too_fast=7
+0,save,dip,stand,750,catching,6,108,7,0.0,body=1 capacity_draw=3 hand_edge=5 outside_reach=90 secured=7 too_fast=2
+0,save,dip,stand,750,catching,7,108,8,0.0,body=1 capacity_draw=2 hand_edge=5 outside_reach=90 secured=8 too_fast=2
+0,save,dip,stand,750,catching,8,108,9,0.0,body=1 capacity_draw=1 hand_edge=5 outside_reach=90 secured=9 too_fast=2
+0,save,dip,stand,750,catching,9,108,10,0.0,body=1 capacity_draw=1 hand_edge=5 outside_reach=90 secured=10 too_fast=1
+0,save,dip,stand,750,catching,10,108,10,0.0,body=1 capacity_draw=1 hand_edge=5 outside_reach=90 secured=10 too_fast=1
+0,save,step,stand,750,agility,5,108,13,0.75,body=15 capacity_draw=4 hand_edge=4 outside_reach=69 secured=13 too_fast=3
+0,save,step,stand,750,agility,6,108,13,0.75,body=16 capacity_draw=4 hand_edge=5 outside_reach=68 secured=13 too_fast=2
+0,save,step,stand,750,agility,7,108,14,0.75,body=16 capacity_draw=4 hand_edge=4 outside_reach=68 secured=14 too_fast=2
+0,save,step,stand,750,agility,8,108,13,0.75,body=18 capacity_draw=3 hand_edge=4 outside_reach=68 secured=13 too_fast=2
+0,save,step,stand,750,agility,9,108,13,0.75,body=18 capacity_draw=3 hand_edge=5 outside_reach=67 secured=13 too_fast=2
+0,save,step,stand,750,agility,10,108,12,0.0,body=16 capacity_draw=3 hand_edge=6 outside_reach=68 secured=12 too_fast=3
+0,save,low,stand,750,jump,5,108,0,,body=10 outside_reach=95 too_fast=3
+0,save,low,stand,750,jump,6,108,0,,body=10 outside_reach=95 too_fast=3
+0,save,low,stand,750,jump,7,108,0,,body=10 outside_reach=95 too_fast=3
+0,save,low,stand,750,jump,8,108,0,,body=10 outside_reach=95 too_fast=3
+0,save,low,stand,750,jump,9,108,0,,body=10 outside_reach=95 too_fast=3
+0,save,low,stand,750,jump,10,108,0,,body=10 outside_reach=95 too_fast=3
+0,save,high,stand,750,jump,5,108,2,0.0,body=19 capacity_draw=1 hand_edge=4 outside_reach=77 secured=2 too_fast=5
+0,save,high,stand,750,jump,6,108,2,0.0,body=20 capacity_draw=1 hand_edge=4 outside_reach=77 secured=2 too_fast=4
+0,save,high,stand,750,jump,7,108,2,0.0,body=19 capacity_draw=1 hand_edge=5 outside_reach=77 secured=2 too_fast=4
+0,save,high,stand,750,jump,8,108,2,0.0,body=19 capacity_draw=1 hand_edge=5 outside_reach=77 secured=2 too_fast=4
+0,save,high,stand,750,jump,9,108,2,0.0,body=21 capacity_draw=3 hand_edge=4 outside_reach=74 secured=2 too_fast=4
+0,save,high,stand,750,jump,10,108,2,0.0,body=21 capacity_draw=3 hand_edge=4 outside_reach=74 secured=2 too_fast=4
+0,space,step,stand,1200,agility,5,108,21,2.0,body=11 hand_edge=5 outside_reach=64 secured=21 too_fast=7
+0,space,step,stand,1200,agility,6,108,24,2.0,body=8 hand_edge=5 outside_reach=65 secured=24 too_fast=6
+0,space,step,stand,1200,agility,7,108,24,2.0,body=9 hand_edge=3 outside_reach=66 secured=24 too_fast=6
+0,space,step,stand,1200,agility,8,108,21,2.0,body=11 hand_edge=4 outside_reach=66 secured=21 too_fast=6
+0,space,step,stand,1200,agility,9,108,23,2.0,body=13 hand_edge=4 outside_reach=63 secured=23 too_fast=5
+0,space,step,stand,1200,agility,10,108,23,2.0,body=12 hand_edge=6 outside_reach=61 secured=23 too_fast=6
+0,space,lunge,stand,1200,agility,5,36,9,3.0,body=12 hand_edge=2 outside_reach=9 secured=9 too_fast=4
+0,space,lunge,stand,1200,agility,6,36,9,3.0,body=13 hand_edge=2 outside_reach=9 secured=9 too_fast=3
+0,space,lunge,stand,1200,agility,7,36,11,3.0,body=10 hand_edge=2 outside_reach=10 secured=11 too_fast=3
+0,space,lunge,stand,1200,agility,8,36,9,3.0,body=11 hand_edge=2 outside_reach=11 secured=9 too_fast=3
+0,space,lunge,stand,1200,agility,9,36,10,3.0,body=10 hand_edge=2 outside_reach=11 secured=10 too_fast=3
+0,space,lunge,stand,1200,agility,10,36,10,3.0,body=10 hand_edge=3 outside_reach=10 secured=10 too_fast=3
+0,space,jump,stand,1200,jump,5,108,5,2.0,body=3 hand_edge=1 outside_reach=96 secured=5 too_fast=3
+0,space,jump,stand,1200,jump,6,108,7,2.0,body=4 hand_edge=1 outside_reach=91 secured=7 too_fast=5
+0,space,jump,stand,1200,jump,7,108,10,1.0,body=7 hand_edge=5 outside_reach=84 secured=10 too_fast=2
+0,space,jump,stand,1200,jump,8,108,13,2.0,body=7 hand_edge=4 outside_reach=80 secured=13 too_fast=4
+0,space,jump,stand,1200,jump,9,108,14,2.0,body=11 capacity_draw=1 hand_edge=2 outside_reach=77 secured=14 too_fast=3
+0,space,jump,stand,1200,jump,10,108,16,2.0,body=10 capacity_draw=1 hand_edge=1 outside_reach=77 secured=16 too_fast=3
+0,space,step,run,1200,agility,5,108,37,2.0,body=6 capacity_draw=2 hand_edge=13 outside_reach=38 secured=37 too_fast=12
+0,space,step,run,1200,agility,6,108,37,2.0,body=8 capacity_draw=2 hand_edge=12 outside_reach=36 secured=37 too_fast=13
+0,space,step,run,1200,agility,7,108,37,2.0,body=10 capacity_draw=2 hand_edge=11 outside_reach=34 secured=37 too_fast=14
+0,space,step,run,1200,agility,8,108,38,2.0,body=9 capacity_draw=2 hand_edge=8 outside_reach=33 secured=38 too_fast=18
+0,space,step,run,1200,agility,9,108,37,2.0,body=10 capacity_draw=2 hand_edge=8 outside_reach=32 secured=37 too_fast=19
+0,space,step,run,1200,agility,10,108,39,2.0,body=9 capacity_draw=2 hand_edge=9 outside_reach=32 secured=39 too_fast=17
+0,space,lunge,run,1200,agility,5,36,14,2.0,body=6 capacity_draw=1 hand_edge=4 outside_reach=7 secured=14 too_fast=4
+0,space,lunge,run,1200,agility,6,36,15,2.0,body=6 capacity_draw=1 hand_edge=5 outside_reach=5 secured=15 too_fast=4
+0,space,lunge,run,1200,agility,7,36,17,2.0,body=4 capacity_draw=1 hand_edge=5 outside_reach=3 secured=17 too_fast=6
+0,space,lunge,run,1200,agility,8,36,18,3.0,body=4 capacity_draw=1 hand_edge=5 outside_reach=3 secured=18 too_fast=5
+0,space,lunge,run,1200,agility,9,36,18,3.0,body=5 capacity_draw=1 hand_edge=4 outside_reach=3 secured=18 too_fast=5
+0,space,lunge,run,1200,agility,10,36,20,3.0,body=6 capacity_draw=1 hand_edge=3 outside_reach=2 secured=20 too_fast=4
+0,space,jump,run,1200,jump,5,108,7,1.0,body=7 hand_edge=3 outside_reach=87 secured=7 too_fast=4
+0,space,jump,run,1200,jump,6,108,10,2.0,body=4 capacity_draw=1 hand_edge=8 outside_reach=80 secured=10 too_fast=5
+0,space,jump,run,1200,jump,7,108,13,1.0,body=6 capacity_draw=2 hand_edge=12 outside_reach=68 secured=13 too_fast=7
+0,space,jump,run,1200,jump,8,108,17,1.0,body=9 capacity_draw=1 hand_edge=16 outside_reach=58 secured=17 too_fast=7
+0,space,jump,run,1200,jump,9,108,20,2.0,body=12 capacity_draw=2 hand_edge=15 outside_reach=50 secured=20 too_fast=9
+0,space,jump,run,1200,jump,10,108,20,1.0,body=21 capacity_draw=3 hand_edge=14 outside_reach=45 secured=20 too_fast=5
+0,save,stand,stand,1200,catching,5,108,1,0.0,body=2 hand_edge=3 outside_reach=98 secured=1 too_fast=4
+0,save,stand,stand,1200,catching,6,108,2,0.0,body=2 capacity_draw=1 hand_edge=3 outside_reach=98 secured=2 too_fast=2
+0,save,stand,stand,1200,catching,7,108,2,0.0,body=2 capacity_draw=1 hand_edge=3 outside_reach=98 secured=2 too_fast=2
+0,save,stand,stand,1200,catching,8,108,2,0.0,body=3 capacity_draw=1 hand_edge=3 outside_reach=98 secured=2 too_fast=1
+0,save,stand,stand,1200,catching,9,108,3,0.0,body=2 hand_edge=3 outside_reach=98 secured=3 too_fast=2
+0,save,stand,stand,1200,catching,10,108,3,0.0,body=2 hand_edge=3 outside_reach=98 secured=3 too_fast=2
+0,save,dip,stand,1200,catching,5,108,4,0.0,body=6 hand_edge=2 outside_reach=90 secured=4 too_fast=6
+0,save,dip,stand,1200,catching,6,108,6,0.0,body=6 capacity_draw=4 hand_edge=2 outside_reach=90 secured=6
+0,save,dip,stand,1200,catching,7,108,8,0.0,body=4 capacity_draw=2 hand_edge=5 outside_reach=89 secured=8
+0,save,dip,stand,1200,catching,8,108,10,0.0,body=4 hand_edge=5 outside_reach=89 secured=10
+0,save,dip,stand,1200,catching,9,108,10,0.0,body=4 hand_edge=5 outside_reach=89 secured=10
+0,save,dip,stand,1200,catching,10,108,10,0.0,body=4 hand_edge=5 outside_reach=89 secured=10
+0,save,step,stand,1200,agility,5,108,10,1.5,body=15 capacity_draw=6 hand_edge=6 outside_reach=67 secured=10 too_fast=4
+0,save,step,stand,1200,agility,6,108,10,1.5,body=17 capacity_draw=6 hand_edge=4 outside_reach=67 secured=10 too_fast=4
+0,save,step,stand,1200,agility,7,108,13,1.5,body=16 capacity_draw=6 hand_edge=4 outside_reach=67 secured=13 too_fast=2
+0,save,step,stand,1200,agility,8,108,14,1.5,body=15 capacity_draw=7 hand_edge=2 outside_reach=67 secured=14 too_fast=3
+0,save,step,stand,1200,agility,9,108,14,1.5,body=15 capacity_draw=7 hand_edge=3 outside_reach=67 secured=14 too_fast=2
+0,save,step,stand,1200,agility,10,108,13,1.5,body=15 capacity_draw=7 hand_edge=3 outside_reach=66 secured=13 too_fast=4
+0,save,low,stand,1200,jump,5,108,0,,body=9 hand_edge=3 outside_reach=92 too_fast=4
+0,save,low,stand,1200,jump,6,108,0,,body=9 hand_edge=3 outside_reach=92 too_fast=4
+0,save,low,stand,1200,jump,7,108,0,,body=9 hand_edge=2 outside_reach=93 too_fast=4
+0,save,low,stand,1200,jump,8,108,0,,body=9 hand_edge=2 outside_reach=93 too_fast=4
+0,save,low,stand,1200,jump,9,108,0,,body=9 hand_edge=2 outside_reach=93 too_fast=4
+0,save,low,stand,1200,jump,10,108,0,,body=10 hand_edge=2 outside_reach=92 too_fast=4
+0,save,high,stand,1200,jump,5,108,6,1.5,body=23 capacity_draw=1 hand_edge=5 outside_reach=68 secured=6 too_fast=5
+0,save,high,stand,1200,jump,6,108,6,1.5,body=27 capacity_draw=1 hand_edge=5 outside_reach=63 secured=6 too_fast=6
+0,save,high,stand,1200,jump,7,108,6,1.5,body=28 capacity_draw=1 hand_edge=3 outside_reach=63 secured=6 too_fast=7
+0,save,high,stand,1200,jump,8,108,7,1.5,body=29 capacity_draw=1 hand_edge=4 outside_reach=63 secured=7 too_fast=4
+0,save,high,stand,1200,jump,9,108,6,1.5,body=28 capacity_draw=1 hand_edge=4 outside_reach=63 secured=6 too_fast=6
+0,save,high,stand,1200,jump,10,108,7,2.75,body=26 capacity_draw=1 hand_edge=3 outside_reach=65 secured=7 too_fast=6

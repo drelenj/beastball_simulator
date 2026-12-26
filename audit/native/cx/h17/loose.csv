@@ -1,0 +1,9 @@
+fixture,bank,origin,events,unrecovered,attack,defence,median_s,unrecovered_ends
+jog,H16B_final,all,11,1,10,0,0.125,Counter({'drive_clock': 1})
+jog,H16B_final,pass_ground,3,0,3,0,0.312,Counter()
+jog,H17,all,10,0,10,0,0.1285,Counter()
+jog,H17,pass_ground,3,0,3,0,0.312,Counter()
+real,H16B_final,all,134,53,71,10,3.793,"Counter({'drive_clock': 38, 'boundary': 15})"
+real,H16B_final,pass_ground,81,29,46,6,3.755,"Counter({'drive_clock': 21, 'boundary': 8})"
+real,H17,all,135,45,76,14,4.954,"Counter({'drive_clock': 28, 'boundary': 14, 'goal': 3})"
+real,H17,pass_ground,82,20,53,9,4.767,"Counter({'drive_clock': 12, 'boundary': 6, 'goal': 2})"

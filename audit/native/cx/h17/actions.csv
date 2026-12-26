@@ -1,0 +1,113 @@
+perfect,map,form,motion,leg,phase,n,success,mean_error_m,max_error_m,outcomes
+0,bounce,reach,away,1,falling,144,73,0.2901073,0.70057,body=36 hand_edge=10 outside_reach=24 secured=73 too_fast=1
+0,bounce,reach,away,1,rising,144,0,0.3756467,0.528046,body=144
+0,bounce,reach,away,1,top,144,44,0.3483556,0.588265,body=93 capacity_draw=1 secured=44 too_fast=6
+0,bounce,reach,away,2,falling,144,134,0.1657973,0.219406,body=5 hand_edge=5 secured=134
+0,bounce,reach,away,2,rising,144,111,0.1752767,0.27294,body=30 capacity_draw=1 hand_edge=2 secured=111
+0,bounce,reach,away,2,top,144,58,0.2218735,0.37855,body=54 hand_edge=20 outside_reach=12 secured=58
+0,bounce,reach,crossing,1,falling,144,126,0.1709655,0.317628,body=3 hand_edge=15 secured=126
+0,bounce,reach,crossing,1,rising,144,0,0.3777027,0.522226,body=144
+0,bounce,reach,crossing,1,top,144,49,0.2837725,0.566461,body=80 capacity_draw=2 hand_edge=13 secured=49
+0,bounce,reach,crossing,2,falling,144,108,0.1949104,0.442147,body=10 hand_edge=20 outside_reach=6 secured=108
+0,bounce,reach,crossing,2,rising,144,109,0.1778555,0.26456,body=26 hand_edge=9 secured=109
+0,bounce,reach,crossing,2,top,144,56,0.2497278,0.506297,body=67 hand_edge=9 outside_reach=12 secured=56
+0,bounce,reach,stand,1,falling,144,115,0.1786012,0.31302,capacity_draw=6 hand_edge=17 outside_reach=6 secured=115
+0,bounce,reach,stand,1,rising,144,33,0.3008831,0.529283,body=103 capacity_draw=4 hand_edge=4 secured=33
+0,bounce,reach,stand,1,top,144,125,0.1771573,0.325837,body=11 capacity_draw=6 hand_edge=2 secured=125
+0,bounce,reach,stand,2,falling,144,41,0.1992088,0.292919,body=35 hand_edge=68 secured=41
+0,bounce,reach,stand,2,rising,144,116,0.178851,0.379671,body=6 hand_edge=22 secured=116
+0,bounce,reach,stand,2,top,144,104,0.1747538,0.323361,body=19 hand_edge=21 secured=104
+0,bounce,stoop,away,1,falling,144,54,0.2800566,0.704314,body=66 capacity_draw=3 hand_edge=13 outside_reach=6 secured=54 too_fast=2
+0,bounce,stoop,away,1,rising,144,5,0.344002,0.61208,body=109 capacity_draw=5 secured=5 too_fast=25
+0,bounce,stoop,away,1,top,144,55,0.345935,0.70897,body=83 capacity_draw=1 secured=55 too_fast=5
+0,bounce,stoop,away,2,falling,144,122,0.189015,0.576793,body=8 hand_edge=8 outside_reach=6 secured=122
+0,bounce,stoop,away,2,rising,144,128,0.1834666,0.465893,body=14 hand_edge=2 secured=128
+0,bounce,stoop,away,2,top,144,86,0.2119391,0.37299,body=52 hand_edge=6 secured=86
+0,bounce,stoop,crossing,1,falling,144,112,0.1929077,0.419747,body=10 capacity_draw=2 hand_edge=4 outside_reach=12 secured=112 too_fast=4
+0,bounce,stoop,crossing,1,rising,144,43,0.1874081,0.318732,body=69 capacity_draw=10 secured=43 too_fast=22
+0,bounce,stoop,crossing,1,top,144,71,0.2596263,0.684131,body=66 capacity_draw=3 secured=71 too_fast=4
+0,bounce,stoop,crossing,2,falling,144,121,0.1821905,0.446481,body=6 hand_edge=11 outside_reach=6 secured=121
+0,bounce,stoop,crossing,2,rising,144,123,0.1696158,0.242942,body=18 hand_edge=3 secured=123
+0,bounce,stoop,crossing,2,top,144,83,0.2078964,0.473985,body=43 hand_edge=6 outside_reach=12 secured=83
+0,bounce,stoop,stand,1,falling,144,127,0.1701232,0.269699,body=2 capacity_draw=6 hand_edge=9 secured=127
+0,bounce,stoop,stand,1,rising,144,17,0.2303908,0.359139,body=107 capacity_draw=1 secured=17 too_fast=19
+0,bounce,stoop,stand,1,top,144,114,0.1912511,0.495758,body=24 hand_edge=6 secured=114
+0,bounce,stoop,stand,2,falling,144,31,0.2107052,0.300526,body=46 hand_edge=67 secured=31
+0,bounce,stoop,stand,2,rising,144,131,0.1685922,0.249799,body=5 hand_edge=8 secured=131
+0,bounce,stoop,stand,2,top,144,95,0.1888221,0.297438,body=6 hand_edge=43 secured=95
+0,catch,reach,away,0,,3840,425,0.5394946,1.86137,body=445 capacity_draw=22 hand_edge=394 outside_reach=2446 secured=425 too_fast=108
+0,catch,reach,crossing,0,,3840,342,0.4442914,1.39294,body=766 capacity_draw=22 hand_edge=359 outside_reach=2116 secured=342 too_fast=235
+0,catch,reach,stand,0,,3840,953,0.3355374,1.11028,body=238 capacity_draw=97 hand_edge=886 outside_reach=1123 secured=953 too_fast=543
+0,catch,stoop,away,0,,1920,38,0.6323421,1.99469,body=727 capacity_draw=4 hand_edge=219 outside_reach=899 secured=38 too_fast=33
+0,catch,stoop,crossing,0,,1920,174,0.4548912,1.97788,body=500 hand_edge=251 outside_reach=949 secured=174 too_fast=46
+0,catch,stoop,stand,0,,1920,396,0.3138818,0.779579,body=173 capacity_draw=29 hand_edge=770 outside_reach=343 secured=396 too_fast=209
+0,pickup,dive,across,0,,432,166,0.88897,2.10196,body=23 hand_edge=13 outside_reach=230 secured=166
+0,pickup,dive,away,0,,432,203,0.8164199,2.06623,body=48 capacity_draw=2 hand_edge=5 outside_reach=174 secured=203
+0,pickup,dive,towards,0,,624,432,0.6730738,2.01699,outside_reach=192 secured=432
+0,pickup,lunge,across,0,,432,0,1.1034273,1.31253,body=378 outside_reach=54
+0,pickup,lunge,away,0,,432,0,1.0304858,1.11683,outside_reach=432
+0,pickup,lunge,towards,0,,624,0,1.0214505,1.04938,outside_reach=624
+0,pickup,stoop,across,0,,432,162,0.2771672,0.537279,body=35 hand_edge=67 outside_reach=168 secured=162
+0,pickup,stoop,away,0,,432,232,0.2509503,0.531699,hand_edge=32 outside_reach=168 secured=232
+0,pickup,stoop,towards,0,,624,512,0.1730264,0.25503,body=7 hand_edge=27 outside_reach=78 secured=512
+0,scheduled,stoop,across,0,paced,432,328,0.2013582,1.24954,body=28 hand_edge=51 outside_reach=25 secured=328
+0,scheduled,stoop,away,0,paced,432,381,0.1728059,0.296174,hand_edge=51 secured=381
+0,scheduled,stoop,towards,0,paced,624,605,0.1657438,0.221139,body=8 hand_edge=11 secured=605
+0,throw,overhand,run,0,,768,14,0.6077685,3.43914,floor=22 hit=14 miss=556 no_solution=176
+0,throw,overhand,stand,0,,768,21,0.6927048,3.02761,floor=38 hit=21 miss=501 no_solution=208
+1,bounce,reach,away,1,falling,18,18,0.1638447,0.1672821,secured=18
+1,bounce,reach,away,1,rising,18,0,0.3694263,0.5022635,body=18
+1,bounce,reach,away,1,top,18,18,0.1609949,0.1665171,secured=18
+1,bounce,reach,away,2,falling,18,18,0.1628553,0.1647519,secured=18
+1,bounce,reach,away,2,rising,18,18,0.1649619,0.1663609,secured=18
+1,bounce,reach,away,2,top,18,12,0.1999327,0.2711863,body=6 secured=12
+1,bounce,reach,crossing,1,falling,18,18,0.1637201,0.1668675,secured=18
+1,bounce,reach,crossing,1,rising,18,0,0.3694263,0.5022635,body=18
+1,bounce,reach,crossing,1,top,18,18,0.1609038,0.1651323,secured=18
+1,bounce,reach,crossing,2,falling,18,18,0.1624168,0.1641465,secured=18
+1,bounce,reach,crossing,2,rising,18,18,0.1659328,0.16765,secured=18
+1,bounce,reach,crossing,2,top,18,12,0.1962464,0.2599987,body=6 secured=12
+1,bounce,reach,stand,1,falling,18,18,0.1648234,0.1661714,secured=18
+1,bounce,reach,stand,1,rising,18,6,0.2952632,0.4380978,body=12 secured=6
+1,bounce,reach,stand,1,top,18,18,0.1630349,0.1654525,secured=18
+1,bounce,reach,stand,2,falling,18,6,0.1828622,0.2049248,hand_edge=12 secured=6
+1,bounce,reach,stand,2,rising,18,18,0.1643316,0.1655016,secured=18
+1,bounce,reach,stand,2,top,18,18,0.165748,0.1670049,secured=18
+1,bounce,stoop,away,1,falling,18,18,0.1638447,0.1672821,secured=18
+1,bounce,stoop,away,1,rising,18,16,0.1596655,0.1644666,secured=16 too_fast=2
+1,bounce,stoop,away,1,top,18,18,0.1609949,0.1665171,secured=18
+1,bounce,stoop,away,2,falling,18,18,0.1628553,0.1647519,secured=18
+1,bounce,stoop,away,2,rising,18,18,0.1652226,0.1679627,secured=18
+1,bounce,stoop,away,2,top,18,12,0.1999327,0.2711863,body=6 secured=12
+1,bounce,stoop,crossing,1,falling,18,18,0.1637201,0.1668675,secured=18
+1,bounce,stoop,crossing,1,rising,18,16,0.1596655,0.1644666,secured=16 too_fast=2
+1,bounce,stoop,crossing,1,top,18,18,0.1609038,0.1651323,secured=18
+1,bounce,stoop,crossing,2,falling,18,18,0.1624168,0.1641465,secured=18
+1,bounce,stoop,crossing,2,rising,18,18,0.1606573,0.1634872,secured=18
+1,bounce,stoop,crossing,2,top,18,12,0.1962464,0.2599987,body=6 secured=12
+1,bounce,stoop,stand,1,falling,18,18,0.1648234,0.1661714,secured=18
+1,bounce,stoop,stand,1,rising,18,12,0.1675177,0.1802265,body=6 secured=12
+1,bounce,stoop,stand,1,top,18,18,0.1630349,0.1654525,secured=18
+1,bounce,stoop,stand,2,falling,18,6,0.1828622,0.2049248,hand_edge=12 secured=6
+1,bounce,stoop,stand,2,rising,18,18,0.1646393,0.16768,secured=18
+1,bounce,stoop,stand,2,top,18,18,0.165748,0.1670049,secured=18
+1,catch,reach,away,0,,480,73,0.3793757,0.6981194,body=138 hand_edge=120 outside_reach=102 secured=73 too_fast=47
+1,catch,reach,crossing,0,,480,114,0.3148728,0.6923159,body=78 hand_edge=84 outside_reach=102 secured=114 too_fast=102
+1,catch,reach,stand,0,,480,123,0.3269657,0.6237634,body=24 hand_edge=156 outside_reach=102 secured=123 too_fast=75
+1,catch,stoop,away,0,,240,8,0.4866831,1.1374699,body=84 hand_edge=120 outside_reach=12 secured=8 too_fast=16
+1,catch,stoop,crossing,0,,240,48,0.2915748,0.5822166,body=30 hand_edge=90 outside_reach=24 secured=48 too_fast=48
+1,catch,stoop,stand,0,,240,59,0.283498,0.5084862,body=36 hand_edge=108 secured=59 too_fast=37
+1,pickup,dive,across,0,,54,36,0.8001057,2.0688122,outside_reach=18 secured=36
+1,pickup,dive,away,0,,54,30,0.79367,2.0657775,body=6 outside_reach=18 secured=30
+1,pickup,dive,towards,0,,78,54,0.6648152,2.0155385,outside_reach=24 secured=54
+1,pickup,lunge,across,0,,54,0,1.0989994,1.1853122,body=54
+1,pickup,lunge,away,0,,54,0,1.021672,1.0390271,outside_reach=54
+1,pickup,lunge,towards,0,,78,0,1.0208574,1.0373994,outside_reach=78
+1,pickup,stoop,across,0,,54,36,0.2360998,0.4760802,hand_edge=6 outside_reach=12 secured=36
+1,pickup,stoop,away,0,,54,24,0.2490219,0.5174667,body=6 hand_edge=6 outside_reach=18 secured=24
+1,pickup,stoop,towards,0,,78,66,0.1688437,0.2022166,outside_reach=12 secured=66
+1,scheduled,stoop,across,0,paced,54,54,0.1663185,0.16768,secured=54
+1,scheduled,stoop,away,0,paced,54,54,0.166809,0.1679043,secured=54
+1,scheduled,stoop,towards,0,paced,78,78,0.1650542,0.167888,secured=78
+1,throw,overhand,run,0,,96,74,4e-07,9e-07,hit=74 no_solution=22
+1,throw,overhand,stand,0,,96,70,4e-07,1.1e-06,hit=70 no_solution=26

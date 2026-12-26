@@ -1,0 +1,1153 @@
+perfect,motion,side,speed,rating,value,n,success,mean_error_m,max_error_m,outcomes
+0,run,0,10,ThrowAccuracy,0.5,8,0,0.5628072,0.849518,miss=8
+0,run,0,10,ThrowAccuracy,0.6,8,0,0.4829906,0.728542,miss=8
+0,run,0,10,ThrowAccuracy,0.7,8,0,0.403254,0.607493,miss=8
+0,run,0,10,ThrowAccuracy,0.8,8,0,0.3235976,0.486338,miss=8
+0,run,0,10,ThrowAccuracy,0.9,8,0,0.2440357,0.365044,miss=8
+0,run,0,10,ThrowAccuracy,1,8,1,0.1646295,0.243579,hit=1 miss=7
+0,run,0,10,ThrowPower,0.5,8,0,0.2955101,0.763699,miss=8
+0,run,0,10,ThrowPower,0.6,8,0,0.3133013,0.759963,miss=8
+0,run,0,10,ThrowPower,0.7,8,0,0.32545,0.764781,miss=8
+0,run,0,10,ThrowPower,0.8,8,0,0.3345048,0.768895,miss=8
+0,run,0,10,ThrowPower,0.9,8,0,0.3415779,0.772726,miss=8
+0,run,0,10,ThrowPower,1,8,0,0.3472832,0.776358,miss=8
+0,run,0,10,Touch,0.5,8,0,0.2897309,0.465434,miss=8
+0,run,0,10,Touch,0.6,8,0,0.2876586,0.465434,miss=8
+0,run,0,10,Touch,0.7,8,1,0.2860833,0.465434,hit=1 miss=7
+0,run,0,10,Touch,0.8,8,1,0.2852329,0.465434,hit=1 miss=7
+0,run,0,10,Touch,0.9,8,1,0.2853672,0.465434,hit=1 miss=7
+0,run,0,10,Touch,1,8,1,0.2865571,0.465434,hit=1 miss=7
+0,run,0,15,ThrowAccuracy,0.5,8,0,0.5673592,1.05896,miss=8
+0,run,0,15,ThrowAccuracy,0.6,8,0,0.4850819,0.906525,miss=8
+0,run,0,15,ThrowAccuracy,0.7,8,0,0.4033329,0.754519,miss=8
+0,run,0,15,ThrowAccuracy,0.8,8,1,0.3225334,0.602918,hit=1 miss=7
+0,run,0,15,ThrowAccuracy,0.9,8,1,0.2437298,0.451693,hit=1 miss=7
+0,run,0,15,ThrowAccuracy,1,8,1,0.1698982,0.300817,hit=1 miss=7
+0,run,0,15,ThrowPower,0.5,8,0,0.6228955,1.05218,miss=8
+0,run,0,15,ThrowPower,0.6,8,0,0.6470027,1.09786,miss=8
+0,run,0,15,ThrowPower,0.7,8,0,0.6622542,1.12112,miss=8
+0,run,0,15,ThrowPower,0.8,8,0,0.6732745,1.13575,miss=8
+0,run,0,15,ThrowPower,0.9,8,0,0.6817682,1.14636,miss=8
+0,run,0,15,ThrowPower,1,8,0,0.6886854,1.1548,miss=8
+0,run,0,15,Touch,0.5,8,0,0.5170915,1.11345,miss=8
+0,run,0,15,Touch,0.6,8,0,0.5267996,1.14285,miss=8
+0,run,0,15,Touch,0.7,8,0,0.5372339,1.17205,miss=8
+0,run,0,15,Touch,0.8,8,0,0.5482569,1.20101,miss=8
+0,run,0,15,Touch,0.9,8,0,0.5597294,1.22972,miss=8
+0,run,0,15,Touch,1,8,0,0.5715226,1.25818,miss=8
+0,run,0,20,ThrowAccuracy,0.5,8,1,0.8418972,1.46148,hit=1 miss=7
+0,run,0,20,ThrowAccuracy,0.6,8,1,0.720849,1.25056,hit=1 miss=7
+0,run,0,20,ThrowAccuracy,0.7,8,1,0.6003934,1.04042,hit=1 miss=7
+0,run,0,20,ThrowAccuracy,0.8,8,1,0.4807853,0.831016,hit=1 miss=7
+0,run,0,20,ThrowAccuracy,0.9,8,1,0.3625384,0.622311,hit=1 miss=7
+0,run,0,20,ThrowAccuracy,1,8,1,0.2467581,0.414264,hit=1 miss=7
+0,run,0,20,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,0,20,ThrowPower,0.6,8,1,0.3882548,0.725039,hit=1 miss=7
+0,run,0,20,ThrowPower,0.7,8,1,0.4401093,0.794493,hit=1 miss=7
+0,run,0,20,ThrowPower,0.8,8,1,0.4660884,0.830542,hit=1 miss=7
+0,run,0,20,ThrowPower,0.9,8,1,0.4870658,0.85517,hit=1 miss=7
+0,run,0,20,ThrowPower,1,8,1,0.5024076,0.873395,hit=1 miss=7
+0,run,0,20,Touch,0.5,8,0,0.9311169,1.83929,floor=1 miss=7
+0,run,0,20,Touch,0.6,8,0,0.9135921,1.77115,miss=8
+0,run,0,20,Touch,0.7,8,0,0.8866466,1.6147,miss=8
+0,run,0,20,Touch,0.8,8,0,0.8648781,1.48744,miss=8
+0,run,0,20,Touch,0.9,8,0,0.8482146,1.38955,miss=8
+0,run,0,20,Touch,1,8,0,0.8366226,1.32145,miss=8
+0,run,0,25,ThrowAccuracy,0.5,8,0,1.1245229,2.60308,miss=8
+0,run,0,25,ThrowAccuracy,0.6,8,0,0.9651798,2.22885,miss=8
+0,run,0,25,ThrowAccuracy,0.7,8,0,0.8070244,1.85573,miss=8
+0,run,0,25,ThrowAccuracy,0.8,8,1,0.6505769,1.48353,hit=1 miss=7
+0,run,0,25,ThrowAccuracy,0.9,8,1,0.4968704,1.11205,hit=1 miss=7
+0,run,0,25,ThrowAccuracy,1,8,1,0.3479446,0.741094,hit=1 miss=7
+0,run,0,25,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,0,25,ThrowPower,0.6,8,0,0.5796277,1.42915,floor=1 miss=7
+0,run,0,25,ThrowPower,0.7,8,0,0.5955119,1.08952,miss=8
+0,run,0,25,ThrowPower,0.8,8,0,0.598193,1.20702,miss=8
+0,run,0,25,ThrowPower,0.9,8,0,0.6032705,1.27202,miss=8
+0,run,0,25,ThrowPower,1,8,0,0.6094616,1.31453,miss=8
+0,run,0,25,Touch,0.5,8,0,0.9126275,1.37881,miss=8
+0,run,0,25,Touch,0.6,8,0,0.899096,1.37043,miss=8
+0,run,0,25,Touch,0.7,8,0,0.8867459,1.37043,miss=8
+0,run,0,25,Touch,0.8,8,0,0.8755896,1.37043,miss=8
+0,run,0,25,Touch,0.9,8,0,0.8656515,1.37043,miss=8
+0,run,0,25,Touch,1,8,0,0.8569549,1.37043,miss=8
+0,run,0,30,ThrowAccuracy,0.5,8,0,1.0946787,1.57006,floor=2 miss=6
+0,run,0,30,ThrowAccuracy,0.6,8,0,0.9686592,1.3394,miss=8
+0,run,0,30,ThrowAccuracy,0.7,8,0,0.8306588,1.13185,miss=8
+0,run,0,30,ThrowAccuracy,0.8,8,0,0.694031,1.09993,miss=8
+0,run,0,30,ThrowAccuracy,0.9,8,0,0.5604224,1.13274,miss=8
+0,run,0,30,ThrowAccuracy,1,8,1,0.4355359,1.1673,hit=1 miss=7
+0,run,0,30,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,0,30,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,0,30,ThrowPower,0.7,8,0,0.8329799,1.36254,floor=1 miss=7
+0,run,0,30,ThrowPower,0.8,8,0,0.8509169,1.34873,miss=8
+0,run,0,30,ThrowPower,0.9,8,0,0.883958,1.37178,miss=8
+0,run,0,30,ThrowPower,1,8,0,0.9087491,1.39608,miss=8
+0,run,0,30,Touch,0.5,8,0,1.235331,2.71619,floor=2 miss=6
+0,run,0,30,Touch,0.6,8,0,1.1553885,2.28313,floor=2 miss=6
+0,run,0,30,Touch,0.7,8,0,1.0868122,1.90775,floor=1 miss=7
+0,run,0,30,Touch,0.8,8,0,1.0237085,1.64197,floor=1 miss=7
+0,run,0,30,Touch,0.9,8,0,0.9855772,1.60745,floor=1 miss=7
+0,run,0,30,Touch,1,8,0,0.931386,1.61594,miss=8
+0,run,0,35,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,run,0,35,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,run,0,35,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,run,0,35,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,run,0,35,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,run,0,35,ThrowAccuracy,1,8,0,,,no_solution=8
+0,run,0,35,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,0,35,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,0,35,ThrowPower,0.7,8,0,,,no_solution=8
+0,run,0,35,ThrowPower,0.8,8,0,0.8116893,1.74595,floor=1 miss=7
+0,run,0,35,ThrowPower,0.9,8,0,0.8951471,2.14626,floor=2 miss=6
+0,run,0,35,ThrowPower,1,8,0,1.0020814,2.74833,floor=2 miss=6
+0,run,0,35,Touch,0.5,8,0,,,no_solution=8
+0,run,0,35,Touch,0.6,8,0,,,no_solution=8
+0,run,0,35,Touch,0.7,8,0,,,no_solution=8
+0,run,0,35,Touch,0.8,8,0,,,no_solution=8
+0,run,0,35,Touch,0.9,8,0,,,no_solution=8
+0,run,0,35,Touch,1,8,0,,,no_solution=8
+0,run,0,40,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,run,0,40,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,run,0,40,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,run,0,40,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,run,0,40,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,run,0,40,ThrowAccuracy,1,8,0,,,no_solution=8
+0,run,0,40,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,0,40,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,0,40,ThrowPower,0.7,8,0,,,no_solution=8
+0,run,0,40,ThrowPower,0.8,8,0,1.053412,1.76759,floor=2 miss=6
+0,run,0,40,ThrowPower,0.9,8,0,1.1467234,2.07121,floor=1 miss=7
+0,run,0,40,ThrowPower,1,8,0,1.1877904,2.25375,floor=1 miss=7
+0,run,0,40,Touch,0.5,8,0,,,no_solution=8
+0,run,0,40,Touch,0.6,8,0,,,no_solution=8
+0,run,0,40,Touch,0.7,8,0,,,no_solution=8
+0,run,0,40,Touch,0.8,8,0,,,no_solution=8
+0,run,0,40,Touch,0.9,8,0,,,no_solution=8
+0,run,0,40,Touch,1,8,0,,,no_solution=8
+0,run,0,5,ThrowAccuracy,0.5,8,0,0.3130084,0.514743,miss=8
+0,run,0,5,ThrowAccuracy,0.6,8,0,0.2683935,0.440909,miss=8
+0,run,0,5,ThrowAccuracy,0.7,8,0,0.2238526,0.367182,miss=8
+0,run,0,5,ThrowAccuracy,0.8,8,0,0.1793774,0.293529,miss=8
+0,run,0,5,ThrowAccuracy,0.9,8,3,0.1349596,0.219918,hit=3 miss=5
+0,run,0,5,ThrowAccuracy,1,8,5,0.0905964,0.146319,hit=5 miss=3
+0,run,0,5,ThrowPower,0.5,8,0,0.1275247,0.17375,miss=8
+0,run,0,5,ThrowPower,0.6,8,0,0.1349206,0.183159,miss=8
+0,run,0,5,ThrowPower,0.7,8,0,0.1401791,0.189895,miss=8
+0,run,0,5,ThrowPower,0.8,8,0,0.1441642,0.194997,miss=8
+0,run,0,5,ThrowPower,0.9,8,0,0.147293,0.199007,miss=8
+0,run,0,5,ThrowPower,1,8,0,0.1498165,0.202249,miss=8
+0,run,0,5,Touch,0.5,8,3,0.1313991,0.197138,hit=3 miss=5
+0,run,0,5,Touch,0.6,8,3,0.1322311,0.197236,hit=3 miss=5
+0,run,0,5,Touch,0.7,8,3,0.1331025,0.197358,hit=3 miss=5
+0,run,0,5,Touch,0.8,8,3,0.1339974,0.197502,hit=3 miss=5
+0,run,0,5,Touch,0.9,8,3,0.134904,0.197668,hit=3 miss=5
+0,run,0,5,Touch,1,8,3,0.1358131,0.197854,hit=3 miss=5
+0,run,4,10,ThrowAccuracy,0.5,8,0,0.5213948,0.926816,miss=8
+0,run,4,10,ThrowAccuracy,0.6,8,0,0.4443988,0.793922,miss=8
+0,run,4,10,ThrowAccuracy,0.7,8,0,0.3676374,0.661337,miss=8
+0,run,4,10,ThrowAccuracy,0.8,8,0,0.2912617,0.529431,miss=8
+0,run,4,10,ThrowAccuracy,0.9,8,0,0.2156959,0.399124,miss=8
+0,run,4,10,ThrowAccuracy,1,8,3,0.1433715,0.273169,hit=3 miss=5
+0,run,4,10,ThrowPower,0.5,8,0,0.2500133,0.425198,miss=8
+0,run,4,10,ThrowPower,0.6,8,0,0.2468225,0.465001,miss=8
+0,run,4,10,ThrowPower,0.7,8,1,0.2481525,0.484639,hit=1 miss=7
+0,run,4,10,ThrowPower,0.8,8,1,0.2505344,0.497545,hit=1 miss=7
+0,run,4,10,ThrowPower,0.9,8,1,0.2532686,0.506826,hit=1 miss=7
+0,run,4,10,ThrowPower,1,8,1,0.2559511,0.513902,hit=1 miss=7
+0,run,4,10,Touch,0.5,8,0,0.4647624,0.927701,miss=8
+0,run,4,10,Touch,0.6,8,0,0.4501744,0.844306,miss=8
+0,run,4,10,Touch,0.7,8,0,0.4364771,0.765727,miss=8
+0,run,4,10,Touch,0.8,8,0,0.4236261,0.731407,miss=8
+0,run,4,10,Touch,0.9,8,0,0.4115833,0.713339,miss=8
+0,run,4,10,Touch,1,8,0,0.4003151,0.696923,miss=8
+0,run,4,15,ThrowAccuracy,0.5,8,1,0.7702565,1.94309,floor=1 hit=1 miss=6
+0,run,4,15,ThrowAccuracy,0.6,8,1,0.6442923,1.54972,floor=1 hit=1 miss=6
+0,run,4,15,ThrowAccuracy,0.7,8,1,0.5456684,1.37026,hit=1 miss=7
+0,run,4,15,ThrowAccuracy,0.8,8,1,0.4386067,1.11707,hit=1 miss=7
+0,run,4,15,ThrowAccuracy,0.9,8,1,0.3334952,0.865173,hit=1 miss=7
+0,run,4,15,ThrowAccuracy,1,8,1,0.2360684,0.614467,hit=1 miss=7
+0,run,4,15,ThrowPower,0.5,8,0,0.3653329,0.547885,miss=8
+0,run,4,15,ThrowPower,0.6,8,0,0.4373885,0.692713,miss=8
+0,run,4,15,ThrowPower,0.7,8,0,0.4626359,0.741447,miss=8
+0,run,4,15,ThrowPower,0.8,8,0,0.4766652,0.767138,miss=8
+0,run,4,15,ThrowPower,0.9,8,0,0.4861581,0.78415,miss=8
+0,run,4,15,ThrowPower,1,8,0,0.4931139,0.796425,miss=8
+0,run,4,15,Touch,0.5,8,0,0.6362945,1.14553,miss=8
+0,run,4,15,Touch,0.6,8,0,0.607538,1.08607,miss=8
+0,run,4,15,Touch,0.7,8,0,0.58022,1.03141,miss=8
+0,run,4,15,Touch,0.8,8,0,0.5544068,0.981715,miss=8
+0,run,4,15,Touch,0.9,8,0,0.530395,0.951187,miss=8
+0,run,4,15,Touch,1,8,2,0.5104933,0.9506,hit=2 miss=6
+0,run,4,20,ThrowAccuracy,0.5,8,0,1.1115028,1.78857,floor=1 miss=7
+0,run,4,20,ThrowAccuracy,0.6,8,0,0.9599323,1.53133,floor=1 miss=7
+0,run,4,20,ThrowAccuracy,0.7,8,0,0.8218405,1.32187,miss=8
+0,run,4,20,ThrowAccuracy,0.8,8,0,0.6799578,1.14913,miss=8
+0,run,4,20,ThrowAccuracy,0.9,8,0,0.5475259,0.983793,miss=8
+0,run,4,20,ThrowAccuracy,1,8,0,0.4251674,0.829727,miss=8
+0,run,4,20,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,4,20,ThrowPower,0.6,8,0,0.8601992,1.53291,floor=1 miss=7
+0,run,4,20,ThrowPower,0.7,8,0,0.836282,1.3203,miss=8
+0,run,4,20,ThrowPower,0.8,8,0,0.8257347,1.15875,miss=8
+0,run,4,20,ThrowPower,0.9,8,0,0.8216036,1.17301,miss=8
+0,run,4,20,ThrowPower,1,8,0,0.8204077,1.18895,miss=8
+0,run,4,20,Touch,0.5,8,0,0.5481609,0.938021,miss=8
+0,run,4,20,Touch,0.6,8,0,0.5279432,0.822452,miss=8
+0,run,4,20,Touch,0.7,8,0,0.5094814,0.716093,miss=8
+0,run,4,20,Touch,0.8,8,0,0.4931404,0.625535,miss=8
+0,run,4,20,Touch,0.9,8,0,0.4794168,0.618067,miss=8
+0,run,4,20,Touch,1,8,0,0.4689439,0.610663,miss=8
+0,run,4,25,ThrowAccuracy,0.5,8,0,1.1915774,2.16948,miss=8
+0,run,4,25,ThrowAccuracy,0.6,8,0,1.0274114,1.87719,miss=8
+0,run,4,25,ThrowAccuracy,0.7,8,0,0.8659839,1.58662,miss=8
+0,run,4,25,ThrowAccuracy,0.8,8,0,0.708458,1.29794,miss=8
+0,run,4,25,ThrowAccuracy,0.9,8,0,0.5566061,1.01167,miss=8
+0,run,4,25,ThrowAccuracy,1,8,0,0.4138535,0.729227,miss=8
+0,run,4,25,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,4,25,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,4,25,ThrowPower,0.7,8,0,0.8832568,1.55441,floor=1 miss=7
+0,run,4,25,ThrowPower,0.8,8,0,0.888705,1.6044,miss=8
+0,run,4,25,ThrowPower,0.9,8,0,0.886777,1.70923,miss=8
+0,run,4,25,ThrowPower,1,8,0,0.8891816,1.77333,miss=8
+0,run,4,25,Touch,0.5,8,0,1.0180466,1.56987,floor=1 miss=7
+0,run,4,25,Touch,0.6,8,0,0.9671434,1.56294,miss=8
+0,run,4,25,Touch,0.7,8,0,0.9178409,1.55798,miss=8
+0,run,4,25,Touch,0.8,8,0,0.875952,1.55495,miss=8
+0,run,4,25,Touch,0.9,8,0,0.8435982,1.55382,miss=8
+0,run,4,25,Touch,1,8,0,0.8251676,1.55454,miss=8
+0,run,4,30,ThrowAccuracy,0.5,8,0,1.1540333,3.22203,floor=1 miss=7
+0,run,4,30,ThrowAccuracy,0.6,8,0,1.0108468,2.76419,floor=1 miss=7
+0,run,4,30,ThrowAccuracy,0.7,8,0,0.8730292,2.30609,floor=1 miss=7
+0,run,4,30,ThrowAccuracy,0.8,8,1,0.7428711,1.8474,floor=1 hit=1 miss=6
+0,run,4,30,ThrowAccuracy,0.9,8,1,0.6212768,1.3878,floor=1 hit=1 miss=6
+0,run,4,30,ThrowAccuracy,1,8,1,0.5105887,1.36222,floor=1 hit=1 miss=6
+0,run,4,30,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,4,30,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,4,30,ThrowPower,0.7,8,0,0.9969858,2.08618,floor=1 miss=7
+0,run,4,30,ThrowPower,0.8,8,1,0.9289518,2.10273,hit=1 miss=7
+0,run,4,30,ThrowPower,0.9,8,0,0.9649703,2.08894,miss=8
+0,run,4,30,ThrowPower,1,8,0,0.9959546,2.07359,miss=8
+0,run,4,30,Touch,0.5,8,0,0.8705327,1.41806,miss=8
+0,run,4,30,Touch,0.6,8,0,0.8576995,1.41806,miss=8
+0,run,4,30,Touch,0.7,8,0,0.8572416,1.41806,miss=8
+0,run,4,30,Touch,0.8,8,0,0.8688894,1.41806,miss=8
+0,run,4,30,Touch,0.9,8,0,0.8852649,1.41806,miss=8
+0,run,4,30,Touch,1,8,0,0.9031244,1.41806,miss=8
+0,run,4,35,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,run,4,35,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,run,4,35,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,run,4,35,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,run,4,35,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,run,4,35,ThrowAccuracy,1,8,0,,,no_solution=8
+0,run,4,35,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,4,35,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,4,35,ThrowPower,0.7,8,0,,,no_solution=8
+0,run,4,35,ThrowPower,0.8,8,0,1.2995839,2.68589,floor=2 miss=6
+0,run,4,35,ThrowPower,0.9,8,0,1.4106007,2.766,floor=2 miss=6
+0,run,4,35,ThrowPower,1,8,0,1.5036517,2.80339,floor=2 miss=6
+0,run,4,35,Touch,0.5,8,0,,,no_solution=8
+0,run,4,35,Touch,0.6,8,0,,,no_solution=8
+0,run,4,35,Touch,0.7,8,0,,,no_solution=8
+0,run,4,35,Touch,0.8,8,0,,,no_solution=8
+0,run,4,35,Touch,0.9,8,0,,,no_solution=8
+0,run,4,35,Touch,1,8,0,,,no_solution=8
+0,run,4,40,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,run,4,40,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,run,4,40,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,run,4,40,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,run,4,40,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,run,4,40,ThrowAccuracy,1,8,0,,,no_solution=8
+0,run,4,40,ThrowPower,0.5,8,0,,,no_solution=8
+0,run,4,40,ThrowPower,0.6,8,0,,,no_solution=8
+0,run,4,40,ThrowPower,0.7,8,0,,,no_solution=8
+0,run,4,40,ThrowPower,0.8,8,0,,,no_solution=8
+0,run,4,40,ThrowPower,0.9,8,0,0.9876286,2.71032,floor=1 miss=7
+0,run,4,40,ThrowPower,1,8,0,1.0397968,3.43914,floor=1 miss=7
+0,run,4,40,Touch,0.5,8,0,,,no_solution=8
+0,run,4,40,Touch,0.6,8,0,,,no_solution=8
+0,run,4,40,Touch,0.7,8,0,,,no_solution=8
+0,run,4,40,Touch,0.8,8,0,,,no_solution=8
+0,run,4,40,Touch,0.9,8,0,,,no_solution=8
+0,run,4,40,Touch,1,8,0,,,no_solution=8
+0,run,4,5,ThrowAccuracy,0.5,8,1,0.2993268,0.459212,hit=1 miss=7
+0,run,4,5,ThrowAccuracy,0.6,8,1,0.2584503,0.401728,hit=1 miss=7
+0,run,4,5,ThrowAccuracy,0.7,8,1,0.2175906,0.34433,hit=1 miss=7
+0,run,4,5,ThrowAccuracy,0.8,8,1,0.1767518,0.287007,hit=1 miss=7
+0,run,4,5,ThrowAccuracy,0.9,8,2,0.1359518,0.229751,hit=2 miss=6
+0,run,4,5,ThrowAccuracy,1,8,3,0.0952431,0.172561,hit=3 miss=5
+0,run,4,5,ThrowPower,0.5,8,1,0.2004407,0.296247,hit=1 miss=7
+0,run,4,5,ThrowPower,0.6,8,1,0.2084325,0.310316,hit=1 miss=7
+0,run,4,5,ThrowPower,0.7,8,1,0.2140922,0.320332,hit=1 miss=7
+0,run,4,5,ThrowPower,0.8,8,1,0.2184022,0.327865,hit=1 miss=7
+0,run,4,5,ThrowPower,0.9,8,0,0.2217996,0.333712,miss=8
+0,run,4,5,ThrowPower,1,8,0,0.2245491,0.33837,miss=8
+0,run,4,5,Touch,0.5,8,5,0.1118309,0.265813,hit=5 miss=3
+0,run,4,5,Touch,0.6,8,5,0.1141182,0.265813,hit=5 miss=3
+0,run,4,5,Touch,0.7,8,5,0.1164848,0.265813,hit=5 miss=3
+0,run,4,5,Touch,0.8,8,5,0.1188558,0.265813,hit=5 miss=3
+0,run,4,5,Touch,0.9,8,5,0.1212104,0.265813,hit=5 miss=3
+0,run,4,5,Touch,1,8,5,0.1235398,0.265813,hit=5 miss=3
+0,stand,0,10,ThrowAccuracy,0.5,8,1,0.2619818,0.507507,hit=1 miss=7
+0,stand,0,10,ThrowAccuracy,0.6,8,2,0.2241545,0.434705,hit=2 miss=6
+0,stand,0,10,ThrowAccuracy,0.7,8,2,0.18653,0.362015,hit=2 miss=6
+0,stand,0,10,ThrowAccuracy,0.8,8,3,0.1492049,0.28943,hit=3 miss=5
+0,stand,0,10,ThrowAccuracy,0.9,8,4,0.11235,0.216942,hit=4 miss=4
+0,stand,0,10,ThrowAccuracy,1,8,4,0.0772983,0.144546,hit=4 miss=4
+0,stand,0,10,ThrowPower,0.5,8,1,0.4014049,0.907166,hit=1 miss=7
+0,stand,0,10,ThrowPower,0.6,8,0,0.3804612,0.857758,miss=8
+0,stand,0,10,ThrowPower,0.7,8,0,0.3697639,0.818209,miss=8
+0,stand,0,10,ThrowPower,0.8,8,0,0.366059,0.799266,miss=8
+0,stand,0,10,ThrowPower,0.9,8,0,0.3638456,0.786165,miss=8
+0,stand,0,10,ThrowPower,1,8,0,0.3623987,0.776777,miss=8
+0,stand,0,10,Touch,0.5,8,0,0.3577812,0.632875,miss=8
+0,stand,0,10,Touch,0.6,8,0,0.3508694,0.632875,miss=8
+0,stand,0,10,Touch,0.7,8,0,0.344592,0.632875,miss=8
+0,stand,0,10,Touch,0.8,8,0,0.3389215,0.632875,miss=8
+0,stand,0,10,Touch,0.9,8,0,0.3338411,0.632875,miss=8
+0,stand,0,10,Touch,1,8,0,0.329345,0.632875,miss=8
+0,stand,0,15,ThrowAccuracy,0.5,8,0,0.6159624,1.11864,miss=8
+0,stand,0,15,ThrowAccuracy,0.6,8,0,0.5364473,0.957627,miss=8
+0,stand,0,15,ThrowAccuracy,0.7,8,0,0.4589424,0.797065,miss=8
+0,stand,0,15,ThrowAccuracy,0.8,8,0,0.3842096,0.636924,miss=8
+0,stand,0,15,ThrowAccuracy,0.9,8,1,0.3135267,0.477175,hit=1 miss=7
+0,stand,0,15,ThrowAccuracy,1,8,2,0.2489708,0.481737,hit=2 miss=6
+0,stand,0,15,ThrowPower,0.5,8,0,0.5074787,0.894553,miss=8
+0,stand,0,15,ThrowPower,0.6,8,0,0.4190632,0.658695,miss=8
+0,stand,0,15,ThrowPower,0.7,8,0,0.400344,0.68977,miss=8
+0,stand,0,15,ThrowPower,0.8,8,0,0.3960654,0.7546,miss=8
+0,stand,0,15,ThrowPower,0.9,8,0,0.3944264,0.792003,miss=8
+0,stand,0,15,ThrowPower,1,8,0,0.3938645,0.81672,miss=8
+0,stand,0,15,Touch,0.5,8,0,0.4991449,0.729851,miss=8
+0,stand,0,15,Touch,0.6,8,0,0.4838927,0.729851,miss=8
+0,stand,0,15,Touch,0.7,8,0,0.4708115,0.729851,miss=8
+0,stand,0,15,Touch,0.8,8,0,0.4599666,0.729851,miss=8
+0,stand,0,15,Touch,0.9,8,0,0.4514819,0.729851,miss=8
+0,stand,0,15,Touch,1,8,0,0.445522,0.729851,miss=8
+0,stand,0,20,ThrowAccuracy,0.5,8,0,0.8165516,1.48337,miss=8
+0,stand,0,20,ThrowAccuracy,0.6,8,0,0.691464,1.26969,miss=8
+0,stand,0,20,ThrowAccuracy,0.7,8,0,0.5674663,1.05766,miss=8
+0,stand,0,20,ThrowAccuracy,0.8,8,0,0.4461031,0.848399,miss=8
+0,stand,0,20,ThrowAccuracy,0.9,8,1,0.3332326,0.644536,hit=1 miss=7
+0,stand,0,20,ThrowAccuracy,1,8,0,0.2377647,0.453392,miss=8
+0,stand,0,20,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,0,20,ThrowPower,0.6,8,0,0.6694071,1.45348,miss=8
+0,stand,0,20,ThrowPower,0.7,8,0,0.5939357,1.27328,miss=8
+0,stand,0,20,ThrowPower,0.8,8,0,0.592957,1.25063,miss=8
+0,stand,0,20,ThrowPower,0.9,8,0,0.5988816,1.24674,miss=8
+0,stand,0,20,ThrowPower,1,8,0,0.6048944,1.24673,miss=8
+0,stand,0,20,Touch,0.5,8,0,0.5641886,0.895117,miss=8
+0,stand,0,20,Touch,0.6,8,0,0.5470916,0.895117,miss=8
+0,stand,0,20,Touch,0.7,8,0,0.533259,0.895117,miss=8
+0,stand,0,20,Touch,0.8,8,0,0.523812,0.895117,miss=8
+0,stand,0,20,Touch,0.9,8,0,0.5193409,0.895117,miss=8
+0,stand,0,20,Touch,1,8,0,0.5192956,0.895117,miss=8
+0,stand,0,25,ThrowAccuracy,0.5,8,0,1.25211,2.85454,floor=2 miss=6
+0,stand,0,25,ThrowAccuracy,0.6,8,0,1.1188239,2.54851,floor=2 miss=6
+0,stand,0,25,ThrowAccuracy,0.7,8,0,0.9893126,2.25991,floor=2 miss=6
+0,stand,0,25,ThrowAccuracy,0.8,8,1,0.8639456,1.9879,floor=2 hit=1 miss=5
+0,stand,0,25,ThrowAccuracy,0.9,8,1,0.7450334,1.74478,floor=2 hit=1 miss=5
+0,stand,0,25,ThrowAccuracy,1,8,1,0.6449071,1.54143,floor=2 hit=1 miss=5
+0,stand,0,25,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,0,25,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,0,25,ThrowPower,0.7,8,0,0.8995062,1.41401,miss=8
+0,stand,0,25,ThrowPower,0.8,8,0,0.9030484,1.41314,miss=8
+0,stand,0,25,ThrowPower,0.9,8,0,0.9098545,1.41474,miss=8
+0,stand,0,25,ThrowPower,1,8,0,0.9145672,1.41622,miss=8
+0,stand,0,25,Touch,0.5,8,0,1.1526417,2.19278,floor=4 miss=4
+0,stand,0,25,Touch,0.6,8,0,1.0433376,1.75976,floor=4 miss=4
+0,stand,0,25,Touch,0.7,8,0,0.9434709,1.52943,floor=1 miss=7
+0,stand,0,25,Touch,0.8,8,0,0.8570645,1.40749,miss=8
+0,stand,0,25,Touch,0.9,8,0,0.7888652,1.32944,miss=8
+0,stand,0,25,Touch,1,8,0,0.7554924,1.25631,miss=8
+0,stand,0,30,ThrowAccuracy,0.5,8,0,1.0365119,2.09591,floor=2 miss=6
+0,stand,0,30,ThrowAccuracy,0.6,8,0,0.9479178,1.93046,floor=2 miss=6
+0,stand,0,30,ThrowAccuracy,0.7,8,0,0.8613944,1.7789,floor=2 miss=6
+0,stand,0,30,ThrowAccuracy,0.8,8,0,0.7783906,1.6448,floor=2 miss=6
+0,stand,0,30,ThrowAccuracy,0.9,8,1,0.6993162,1.5325,floor=2 hit=1 miss=5
+0,stand,0,30,ThrowAccuracy,1,8,2,0.6245535,1.44684,floor=2 hit=2 miss=4
+0,stand,0,30,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,0,30,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,0,30,ThrowPower,0.7,8,0,1.4145381,2.53676,floor=3 miss=5
+0,stand,0,30,ThrowPower,0.8,8,0,1.1936781,2.58346,floor=1 miss=7
+0,stand,0,30,ThrowPower,0.9,8,0,1.2489214,2.56779,floor=1 miss=7
+0,stand,0,30,ThrowPower,1,8,0,1.277474,2.5132,floor=1 miss=7
+0,stand,0,30,Touch,0.5,8,1,0.7009551,1.9908,floor=1 hit=1 miss=6
+0,stand,0,30,Touch,0.6,8,1,0.6764989,1.79515,floor=1 hit=1 miss=6
+0,stand,0,30,Touch,0.7,8,1,0.6600339,1.66343,floor=1 hit=1 miss=6
+0,stand,0,30,Touch,0.8,8,1,0.6523176,1.6017,floor=1 hit=1 miss=6
+0,stand,0,30,Touch,0.9,8,1,0.6229339,1.40538,hit=1 miss=7
+0,stand,0,30,Touch,1,8,1,0.5892251,1.40538,hit=1 miss=7
+0,stand,0,35,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,stand,0,35,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,stand,0,35,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,stand,0,35,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,stand,0,35,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,stand,0,35,ThrowAccuracy,1,8,0,,,no_solution=8
+0,stand,0,35,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,0,35,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,0,35,ThrowPower,0.7,8,0,,,no_solution=8
+0,stand,0,35,ThrowPower,0.8,8,0,1.2059121,2.2308,floor=1 miss=7
+0,stand,0,35,ThrowPower,0.9,8,0,1.0015435,2.04204,floor=1 miss=7
+0,stand,0,35,ThrowPower,1,8,0,0.9891604,1.90233,floor=1 miss=7
+0,stand,0,35,Touch,0.5,8,0,,,no_solution=8
+0,stand,0,35,Touch,0.6,8,0,,,no_solution=8
+0,stand,0,35,Touch,0.7,8,0,,,no_solution=8
+0,stand,0,35,Touch,0.8,8,0,,,no_solution=8
+0,stand,0,35,Touch,0.9,8,0,,,no_solution=8
+0,stand,0,35,Touch,1,8,0,,,no_solution=8
+0,stand,0,40,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,stand,0,40,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,stand,0,40,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,stand,0,40,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,stand,0,40,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,stand,0,40,ThrowAccuracy,1,8,0,,,no_solution=8
+0,stand,0,40,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,0,40,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,0,40,ThrowPower,0.7,8,0,,,no_solution=8
+0,stand,0,40,ThrowPower,0.8,8,0,,,no_solution=8
+0,stand,0,40,ThrowPower,0.9,8,0,1.4352681,2.80435,floor=1 miss=7
+0,stand,0,40,ThrowPower,1,8,0,1.366528,2.33743,floor=1 miss=7
+0,stand,0,40,Touch,0.5,8,0,,,no_solution=8
+0,stand,0,40,Touch,0.6,8,0,,,no_solution=8
+0,stand,0,40,Touch,0.7,8,0,,,no_solution=8
+0,stand,0,40,Touch,0.8,8,0,,,no_solution=8
+0,stand,0,40,Touch,0.9,8,0,,,no_solution=8
+0,stand,0,40,Touch,1,8,0,,,no_solution=8
+0,stand,0,5,ThrowAccuracy,0.5,8,1,0.1745,0.307715,hit=1 miss=7
+0,stand,0,5,ThrowAccuracy,0.6,8,3,0.1493278,0.259805,hit=3 miss=5
+0,stand,0,5,ThrowAccuracy,0.7,8,5,0.1241441,0.211807,hit=5 miss=3
+0,stand,0,5,ThrowAccuracy,0.8,8,5,0.0989517,0.16371,hit=5 miss=3
+0,stand,0,5,ThrowAccuracy,0.9,8,5,0.0737593,0.118498,hit=5 miss=3
+0,stand,0,5,ThrowAccuracy,1,8,8,0.0485901,0.079031,hit=8
+0,stand,0,5,ThrowPower,0.5,8,1,0.179058,0.403715,hit=1 miss=7
+0,stand,0,5,ThrowPower,0.6,8,1,0.1706384,0.384045,hit=1 miss=7
+0,stand,0,5,ThrowPower,0.7,8,1,0.1657859,0.371881,hit=1 miss=7
+0,stand,0,5,ThrowPower,0.8,8,1,0.1633274,0.365431,hit=1 miss=7
+0,stand,0,5,ThrowPower,0.9,8,1,0.1617465,0.361157,hit=1 miss=7
+0,stand,0,5,ThrowPower,1,8,1,0.1606701,0.358181,hit=1 miss=7
+0,stand,0,5,Touch,0.5,8,3,0.2007292,0.362689,hit=3 miss=5
+0,stand,0,5,Touch,0.6,8,3,0.2007568,0.361506,hit=3 miss=5
+0,stand,0,5,Touch,0.7,8,3,0.2007777,0.360336,hit=3 miss=5
+0,stand,0,5,Touch,0.8,8,2,0.2007927,0.35918,hit=2 miss=6
+0,stand,0,5,Touch,0.9,8,2,0.200802,0.358037,hit=2 miss=6
+0,stand,0,5,Touch,1,8,2,0.2008057,0.356906,hit=2 miss=6
+0,stand,4,10,ThrowAccuracy,0.5,8,1,0.425393,0.684243,hit=1 miss=7
+0,stand,4,10,ThrowAccuracy,0.6,8,1,0.3653187,0.582653,hit=1 miss=7
+0,stand,4,10,ThrowAccuracy,0.7,8,1,0.3053625,0.485567,hit=1 miss=7
+0,stand,4,10,ThrowAccuracy,0.8,8,1,0.2455677,0.398849,hit=1 miss=7
+0,stand,4,10,ThrowAccuracy,0.9,8,2,0.1860452,0.312278,hit=2 miss=6
+0,stand,4,10,ThrowAccuracy,1,8,3,0.1271376,0.226061,hit=3 miss=5
+0,stand,4,10,ThrowPower,0.5,8,0,0.4098434,0.671324,miss=8
+0,stand,4,10,ThrowPower,0.6,8,0,0.3999989,0.659065,miss=8
+0,stand,4,10,ThrowPower,0.7,8,0,0.3958295,0.652249,miss=8
+0,stand,4,10,ThrowPower,0.8,8,1,0.3946076,0.649722,hit=1 miss=7
+0,stand,4,10,ThrowPower,0.9,8,1,0.394049,0.648114,hit=1 miss=7
+0,stand,4,10,ThrowPower,1,8,1,0.3937908,0.64699,hit=1 miss=7
+0,stand,4,10,Touch,0.5,8,0,0.3511911,0.459269,miss=8
+0,stand,4,10,Touch,0.6,8,0,0.3455877,0.468824,miss=8
+0,stand,4,10,Touch,0.7,8,0,0.3407346,0.478646,miss=8
+0,stand,4,10,Touch,0.8,8,0,0.3366751,0.488619,miss=8
+0,stand,4,10,Touch,0.9,8,0,0.333457,0.49872,miss=8
+0,stand,4,10,Touch,1,8,0,0.3311257,0.50893,miss=8
+0,stand,4,15,ThrowAccuracy,0.5,8,1,0.5594343,1.06897,hit=1 miss=7
+0,stand,4,15,ThrowAccuracy,0.6,8,1,0.4901632,0.915719,hit=1 miss=7
+0,stand,4,15,ThrowAccuracy,0.7,8,1,0.4223653,0.762688,hit=1 miss=7
+0,stand,4,15,ThrowAccuracy,0.8,8,1,0.3558381,0.609854,hit=1 miss=7
+0,stand,4,15,ThrowAccuracy,0.9,8,1,0.2908744,0.457193,hit=1 miss=7
+0,stand,4,15,ThrowAccuracy,1,8,1,0.2279751,0.387968,hit=1 miss=7
+0,stand,4,15,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,4,15,ThrowPower,0.6,8,1,0.3728125,0.646322,hit=1 miss=7
+0,stand,4,15,ThrowPower,0.7,8,1,0.3665127,0.630734,hit=1 miss=7
+0,stand,4,15,ThrowPower,0.8,8,1,0.3630944,0.624525,hit=1 miss=7
+0,stand,4,15,ThrowPower,0.9,8,1,0.360891,0.62128,hit=1 miss=7
+0,stand,4,15,ThrowPower,1,8,1,0.3593848,0.619356,hit=1 miss=7
+0,stand,4,15,Touch,0.5,8,0,0.6251362,0.975163,miss=8
+0,stand,4,15,Touch,0.6,8,0,0.6228854,0.975163,miss=8
+0,stand,4,15,Touch,0.7,8,0,0.6208435,0.975163,miss=8
+0,stand,4,15,Touch,0.8,8,0,0.6190138,0.975163,miss=8
+0,stand,4,15,Touch,0.9,8,0,0.6173986,0.975163,miss=8
+0,stand,4,15,Touch,1,8,0,0.6159997,0.975163,miss=8
+0,stand,4,20,ThrowAccuracy,0.5,8,1,0.9994447,2.06607,floor=2 hit=1 miss=5
+0,stand,4,20,ThrowAccuracy,0.6,8,1,0.8732491,1.76558,floor=1 hit=1 miss=6
+0,stand,4,20,ThrowAccuracy,0.7,8,1,0.7418569,1.46744,floor=1 hit=1 miss=6
+0,stand,4,20,ThrowAccuracy,0.8,8,1,0.6139455,1.27226,hit=1 miss=7
+0,stand,4,20,ThrowAccuracy,0.9,8,1,0.4806031,1.07665,hit=1 miss=7
+0,stand,4,20,ThrowAccuracy,1,8,2,0.3543395,0.892742,hit=2 miss=6
+0,stand,4,20,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,4,20,ThrowPower,0.6,8,0,1.2009946,3.02761,floor=3 miss=5
+0,stand,4,20,ThrowPower,0.7,8,0,0.9426627,1.87067,floor=3 miss=5
+0,stand,4,20,ThrowPower,0.8,8,0,0.7768131,1.32301,floor=1 miss=7
+0,stand,4,20,ThrowPower,0.9,8,0,0.7135624,1.33264,floor=1 miss=7
+0,stand,4,20,ThrowPower,1,8,0,0.6794358,1.33925,floor=1 miss=7
+0,stand,4,20,Touch,0.5,8,0,0.6605776,1.38187,floor=1 miss=7
+0,stand,4,20,Touch,0.6,8,0,0.6108018,1.27967,miss=8
+0,stand,4,20,Touch,0.7,8,1,0.545587,1.20103,hit=1 miss=7
+0,stand,4,20,Touch,0.8,8,1,0.4849475,1.20103,hit=1 miss=7
+0,stand,4,20,Touch,0.9,8,1,0.430164,1.20103,hit=1 miss=7
+0,stand,4,20,Touch,1,8,1,0.3858935,1.20103,hit=1 miss=7
+0,stand,4,25,ThrowAccuracy,0.5,8,0,1.4377921,2.26243,floor=3 miss=5
+0,stand,4,25,ThrowAccuracy,0.6,8,0,1.3124084,1.94187,floor=3 miss=5
+0,stand,4,25,ThrowAccuracy,0.7,8,0,1.1925179,1.62065,floor=3 miss=5
+0,stand,4,25,ThrowAccuracy,0.8,8,0,1.0706448,1.60291,floor=2 miss=6
+0,stand,4,25,ThrowAccuracy,0.9,8,0,0.9426414,1.61468,floor=2 miss=6
+0,stand,4,25,ThrowAccuracy,1,8,0,0.8179841,1.6277,floor=2 miss=6
+0,stand,4,25,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,4,25,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,4,25,ThrowPower,0.7,8,0,1.2164373,2.6374,floor=2 miss=6
+0,stand,4,25,ThrowPower,0.8,8,0,1.0999739,1.92952,floor=1 miss=7
+0,stand,4,25,ThrowPower,0.9,8,0,1.0474929,1.69394,floor=1 miss=7
+0,stand,4,25,ThrowPower,1,8,0,1.011494,1.68975,floor=1 miss=7
+0,stand,4,25,Touch,0.5,8,0,0.8554076,1.42968,floor=1 miss=7
+0,stand,4,25,Touch,0.6,8,0,0.8313671,1.32098,floor=1 miss=7
+0,stand,4,25,Touch,0.7,8,0,0.8010091,1.14915,miss=8
+0,stand,4,25,Touch,0.8,8,0,0.7602986,1.0339,miss=8
+0,stand,4,25,Touch,0.9,8,0,0.7268359,1.0339,miss=8
+0,stand,4,25,Touch,1,8,0,0.7053131,1.0339,miss=8
+0,stand,4,30,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,stand,4,30,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,stand,4,30,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,stand,4,30,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,stand,4,30,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,stand,4,30,ThrowAccuracy,1,8,0,,,no_solution=8
+0,stand,4,30,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,4,30,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,4,30,ThrowPower,0.7,8,0,,,no_solution=8
+0,stand,4,30,ThrowPower,0.8,8,0,1.2783999,2.8117,floor=1 miss=7
+0,stand,4,30,ThrowPower,0.9,8,0,1.249461,2.66343,floor=1 miss=7
+0,stand,4,30,ThrowPower,1,8,0,1.2263686,2.52318,floor=2 miss=6
+0,stand,4,30,Touch,0.5,8,0,,,no_solution=8
+0,stand,4,30,Touch,0.6,8,0,,,no_solution=8
+0,stand,4,30,Touch,0.7,8,0,,,no_solution=8
+0,stand,4,30,Touch,0.8,8,0,,,no_solution=8
+0,stand,4,30,Touch,0.9,8,0,,,no_solution=8
+0,stand,4,30,Touch,1,8,0,,,no_solution=8
+0,stand,4,35,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,stand,4,35,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,stand,4,35,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,stand,4,35,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,stand,4,35,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,stand,4,35,ThrowAccuracy,1,8,0,,,no_solution=8
+0,stand,4,35,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,4,35,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,4,35,ThrowPower,0.7,8,0,,,no_solution=8
+0,stand,4,35,ThrowPower,0.8,8,0,1.5924934,2.90134,floor=2 miss=6
+0,stand,4,35,ThrowPower,0.9,8,0,1.6081845,2.31918,floor=2 miss=6
+0,stand,4,35,ThrowPower,1,8,0,1.6360847,2.37591,floor=3 miss=5
+0,stand,4,35,Touch,0.5,8,0,,,no_solution=8
+0,stand,4,35,Touch,0.6,8,0,,,no_solution=8
+0,stand,4,35,Touch,0.7,8,0,,,no_solution=8
+0,stand,4,35,Touch,0.8,8,0,,,no_solution=8
+0,stand,4,35,Touch,0.9,8,0,,,no_solution=8
+0,stand,4,35,Touch,1,8,0,,,no_solution=8
+0,stand,4,40,ThrowAccuracy,0.5,8,0,,,no_solution=8
+0,stand,4,40,ThrowAccuracy,0.6,8,0,,,no_solution=8
+0,stand,4,40,ThrowAccuracy,0.7,8,0,,,no_solution=8
+0,stand,4,40,ThrowAccuracy,0.8,8,0,,,no_solution=8
+0,stand,4,40,ThrowAccuracy,0.9,8,0,,,no_solution=8
+0,stand,4,40,ThrowAccuracy,1,8,0,,,no_solution=8
+0,stand,4,40,ThrowPower,0.5,8,0,,,no_solution=8
+0,stand,4,40,ThrowPower,0.6,8,0,,,no_solution=8
+0,stand,4,40,ThrowPower,0.7,8,0,,,no_solution=8
+0,stand,4,40,ThrowPower,0.8,8,0,,,no_solution=8
+0,stand,4,40,ThrowPower,0.9,8,0,1.0765351,1.81591,floor=1 miss=7
+0,stand,4,40,ThrowPower,1,8,0,1.0819445,1.80696,floor=1 miss=7
+0,stand,4,40,Touch,0.5,8,0,,,no_solution=8
+0,stand,4,40,Touch,0.6,8,0,,,no_solution=8
+0,stand,4,40,Touch,0.7,8,0,,,no_solution=8
+0,stand,4,40,Touch,0.8,8,0,,,no_solution=8
+0,stand,4,40,Touch,0.9,8,0,,,no_solution=8
+0,stand,4,40,Touch,1,8,0,,,no_solution=8
+0,stand,4,5,ThrowAccuracy,0.5,8,2,0.2453868,0.503682,hit=2 miss=6
+0,stand,4,5,ThrowAccuracy,0.6,8,2,0.2097444,0.430996,hit=2 miss=6
+0,stand,4,5,ThrowAccuracy,0.7,8,2,0.1742073,0.358605,hit=2 miss=6
+0,stand,4,5,ThrowAccuracy,0.8,8,2,0.1388141,0.286477,hit=2 miss=6
+0,stand,4,5,ThrowAccuracy,0.9,8,4,0.1036861,0.214582,hit=4 miss=4
+0,stand,4,5,ThrowAccuracy,1,8,6,0.0691946,0.142891,hit=6 miss=2
+0,stand,4,5,ThrowPower,0.5,8,1,0.2212103,0.310795,hit=1 miss=7
+0,stand,4,5,ThrowPower,0.6,8,1,0.2146817,0.317871,hit=1 miss=7
+0,stand,4,5,ThrowPower,0.7,8,1,0.2099506,0.320767,hit=1 miss=7
+0,stand,4,5,ThrowPower,0.8,8,1,0.2075406,0.321945,hit=1 miss=7
+0,stand,4,5,ThrowPower,0.9,8,1,0.2058138,0.322539,hit=1 miss=7
+0,stand,4,5,ThrowPower,1,8,1,0.2045116,0.322863,hit=1 miss=7
+0,stand,4,5,Touch,0.5,8,0,0.2056856,0.366441,miss=8
+0,stand,4,5,Touch,0.6,8,0,0.2055228,0.366441,miss=8
+0,stand,4,5,Touch,0.7,8,0,0.2057106,0.366441,miss=8
+0,stand,4,5,Touch,0.8,8,0,0.2061743,0.366441,miss=8
+0,stand,4,5,Touch,0.9,8,0,0.206859,0.366441,miss=8
+0,stand,4,5,Touch,1,8,0,0.2077192,0.366441,miss=8
+1,run,0,10,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowPower,0.5,1,1,2e-07,2e-07,hit=1
+1,run,0,10,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,run,0,10,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,10,ThrowPower,0.80000000000000004,1,1,7e-07,7e-07,hit=1
+1,run,0,10,ThrowPower,0.90000000000000002,1,1,7e-07,7e-07,hit=1
+1,run,0,10,ThrowPower,1,1,1,1e-07,1e-07,hit=1
+1,run,0,10,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,run,0,10,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,0,10,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,10,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,10,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,10,Touch,1,1,1,3e-07,3e-07,hit=1
+1,run,0,15,ThrowAccuracy,0.5,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowAccuracy,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowAccuracy,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowAccuracy,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowAccuracy,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowAccuracy,1,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowPower,0.5,1,1,4e-07,4e-07,hit=1
+1,run,0,15,ThrowPower,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowPower,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,run,0,15,ThrowPower,0.80000000000000004,1,1,6e-07,6e-07,hit=1
+1,run,0,15,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,0,15,ThrowPower,1,1,1,9e-07,9e-07,hit=1
+1,run,0,15,Touch,0.5,1,1,2e-07,2e-07,hit=1
+1,run,0,15,Touch,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,run,0,15,Touch,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,run,0,15,Touch,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,run,0,15,Touch,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,run,0,15,Touch,1,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowAccuracy,0.5,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowAccuracy,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowAccuracy,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowAccuracy,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowAccuracy,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowAccuracy,1,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,0,20,ThrowPower,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,run,0,20,ThrowPower,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,run,0,20,ThrowPower,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,0,20,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,0,20,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,run,0,20,Touch,0.5,1,1,2e-07,2e-07,hit=1
+1,run,0,20,Touch,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,run,0,20,Touch,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,run,0,20,Touch,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,run,0,20,Touch,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,run,0,20,Touch,1,1,1,2e-07,2e-07,hit=1
+1,run,0,25,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,0,25,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,run,0,25,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowPower,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowPower,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,25,ThrowPower,1,1,1,8e-07,8e-07,hit=1
+1,run,0,25,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,run,0,25,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,0,25,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,25,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,25,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,25,Touch,1,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,0,30,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,30,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,30,ThrowPower,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,0,30,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,run,0,30,ThrowPower,1,1,1,6e-07,6e-07,hit=1
+1,run,0,30,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,run,0,30,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,0,30,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,0,30,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,30,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,0,30,Touch,1,1,1,3e-07,3e-07,hit=1
+1,run,0,35,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,run,0,35,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,35,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,run,0,35,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,run,0,35,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,run,0,35,ThrowAccuracy,1,1,0,,,no_solution=1
+1,run,0,35,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,0,35,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,35,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,run,0,35,ThrowPower,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,run,0,35,ThrowPower,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,run,0,35,ThrowPower,1,1,1,6e-07,6e-07,hit=1
+1,run,0,35,Touch,0.5,1,0,,,no_solution=1
+1,run,0,35,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,35,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,run,0,35,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,run,0,35,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,run,0,35,Touch,1,1,0,,,no_solution=1
+1,run,0,40,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,run,0,40,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,40,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,run,0,40,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,run,0,40,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,run,0,40,ThrowAccuracy,1,1,0,,,no_solution=1
+1,run,0,40,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,0,40,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,40,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,run,0,40,ThrowPower,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,0,40,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,0,40,ThrowPower,1,1,1,1e-07,1e-07,hit=1
+1,run,0,40,Touch,0.5,1,0,,,no_solution=1
+1,run,0,40,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,run,0,40,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,run,0,40,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,run,0,40,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,run,0,40,Touch,1,1,0,,,no_solution=1
+1,run,0,5,ThrowAccuracy,0.5,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowAccuracy,0.59999999999999998,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowAccuracy,0.69999999999999996,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowAccuracy,0.80000000000000004,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowAccuracy,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowAccuracy,1,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowPower,0.5,1,1,4e-07,4e-07,hit=1
+1,run,0,5,ThrowPower,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,run,0,5,ThrowPower,0.69999999999999996,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowPower,0.80000000000000004,1,1,8e-07,8e-07,hit=1
+1,run,0,5,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,run,0,5,ThrowPower,1,1,1,2e-07,2e-07,hit=1
+1,run,0,5,Touch,0.5,1,1,6e-07,6e-07,hit=1
+1,run,0,5,Touch,0.59999999999999998,1,1,6e-07,6e-07,hit=1
+1,run,0,5,Touch,0.69999999999999996,1,1,6e-07,6e-07,hit=1
+1,run,0,5,Touch,0.80000000000000004,1,1,6e-07,6e-07,hit=1
+1,run,0,5,Touch,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,run,0,5,Touch,1,1,1,6e-07,6e-07,hit=1
+1,run,4,10,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowPower,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,run,4,10,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,10,ThrowPower,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,run,4,10,ThrowPower,0.90000000000000002,1,1,9e-07,9e-07,hit=1
+1,run,4,10,ThrowPower,1,1,1,9e-07,9e-07,hit=1
+1,run,4,10,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,10,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,10,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,10,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,10,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,4,10,Touch,1,1,1,3e-07,3e-07,hit=1
+1,run,4,15,ThrowAccuracy,0.5,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowAccuracy,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowAccuracy,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowAccuracy,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowAccuracy,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowAccuracy,1,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowPower,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,15,ThrowPower,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,15,ThrowPower,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowPower,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,15,ThrowPower,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,15,ThrowPower,1,1,1,2e-07,2e-07,hit=1
+1,run,4,15,Touch,0.5,1,1,5e-07,5e-07,hit=1
+1,run,4,15,Touch,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,run,4,15,Touch,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,run,4,15,Touch,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,4,15,Touch,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,15,Touch,1,1,1,5e-07,5e-07,hit=1
+1,run,4,20,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,4,20,ThrowPower,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowPower,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,20,ThrowPower,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,run,4,20,ThrowPower,1,1,1,8e-07,8e-07,hit=1
+1,run,4,20,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,20,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,20,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,20,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,20,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,4,20,Touch,1,1,1,3e-07,3e-07,hit=1
+1,run,4,25,ThrowAccuracy,0.5,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowAccuracy,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowAccuracy,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowAccuracy,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowAccuracy,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowAccuracy,1,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,4,25,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,25,ThrowPower,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,run,4,25,ThrowPower,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,4,25,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,run,4,25,ThrowPower,1,1,1,0.0,0.0,hit=1
+1,run,4,25,Touch,0.5,1,1,4e-07,4e-07,hit=1
+1,run,4,25,Touch,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,run,4,25,Touch,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,run,4,25,Touch,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,run,4,25,Touch,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,4,25,Touch,1,1,1,4e-07,4e-07,hit=1
+1,run,4,30,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,4,30,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,30,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,30,ThrowPower,0.80000000000000004,1,1,0.0,0.0,hit=1
+1,run,4,30,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,4,30,ThrowPower,1,1,1,6e-07,6e-07,hit=1
+1,run,4,30,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,run,4,30,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,run,4,30,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,run,4,30,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,run,4,30,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,run,4,30,Touch,1,1,1,3e-07,3e-07,hit=1
+1,run,4,35,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,run,4,35,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,35,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,run,4,35,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,run,4,35,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,run,4,35,ThrowAccuracy,1,1,0,,,no_solution=1
+1,run,4,35,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,4,35,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,35,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,run,4,35,ThrowPower,0.80000000000000004,1,1,0.0,0.0,hit=1
+1,run,4,35,ThrowPower,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,35,ThrowPower,1,1,1,3e-07,3e-07,hit=1
+1,run,4,35,Touch,0.5,1,0,,,no_solution=1
+1,run,4,35,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,35,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,run,4,35,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,run,4,35,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,run,4,35,Touch,1,1,0,,,no_solution=1
+1,run,4,40,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,run,4,40,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,40,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,run,4,40,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,run,4,40,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,run,4,40,ThrowAccuracy,1,1,0,,,no_solution=1
+1,run,4,40,ThrowPower,0.5,1,0,,,no_solution=1
+1,run,4,40,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,40,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,run,4,40,ThrowPower,0.80000000000000004,1,0,,,no_solution=1
+1,run,4,40,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,run,4,40,ThrowPower,1,1,1,0.0,0.0,hit=1
+1,run,4,40,Touch,0.5,1,0,,,no_solution=1
+1,run,4,40,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,run,4,40,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,run,4,40,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,run,4,40,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,run,4,40,Touch,1,1,0,,,no_solution=1
+1,run,4,5,ThrowAccuracy,0.5,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowAccuracy,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowAccuracy,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowAccuracy,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowAccuracy,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowAccuracy,1,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowPower,0.5,1,1,0.0,0.0,hit=1
+1,run,4,5,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,run,4,5,ThrowPower,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowPower,0.80000000000000004,1,1,6e-07,6e-07,hit=1
+1,run,4,5,ThrowPower,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,5,ThrowPower,1,1,1,9e-07,9e-07,hit=1
+1,run,4,5,Touch,0.5,1,1,5e-07,5e-07,hit=1
+1,run,4,5,Touch,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,run,4,5,Touch,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,run,4,5,Touch,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,run,4,5,Touch,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,run,4,5,Touch,1,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowAccuracy,0.5,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowAccuracy,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowAccuracy,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowAccuracy,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowAccuracy,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowAccuracy,1,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowPower,0.5,1,1,3e-07,3e-07,hit=1
+1,stand,0,10,ThrowPower,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,stand,0,10,ThrowPower,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowPower,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,stand,0,10,ThrowPower,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,ThrowPower,1,1,1,1e-06,1e-06,hit=1
+1,stand,0,10,Touch,0.5,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,Touch,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,Touch,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,Touch,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,Touch,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,stand,0,10,Touch,1,1,1,5e-07,5e-07,hit=1
+1,stand,0,15,ThrowAccuracy,0.5,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowAccuracy,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowAccuracy,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowAccuracy,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowAccuracy,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowAccuracy,1,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowPower,0.5,1,1,2e-07,2e-07,hit=1
+1,stand,0,15,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,0,15,ThrowPower,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,ThrowPower,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,0,15,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,stand,0,15,ThrowPower,1,1,1,2e-07,2e-07,hit=1
+1,stand,0,15,Touch,0.5,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,Touch,0.59999999999999998,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,Touch,0.69999999999999996,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,Touch,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,Touch,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,stand,0,15,Touch,1,1,1,3e-07,3e-07,hit=1
+1,stand,0,20,ThrowAccuracy,0.5,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowAccuracy,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowAccuracy,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowAccuracy,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowAccuracy,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowAccuracy,1,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,0,20,ThrowPower,0.59999999999999998,1,1,0.0,0.0,hit=1
+1,stand,0,20,ThrowPower,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,ThrowPower,0.80000000000000004,1,1,0.0,0.0,hit=1
+1,stand,0,20,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,stand,0,20,ThrowPower,1,1,1,1e-07,1e-07,hit=1
+1,stand,0,20,Touch,0.5,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,Touch,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,Touch,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,Touch,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,Touch,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,stand,0,20,Touch,1,1,1,2e-07,2e-07,hit=1
+1,stand,0,25,ThrowAccuracy,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowAccuracy,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowAccuracy,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowAccuracy,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowAccuracy,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowAccuracy,1,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,0,25,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,25,ThrowPower,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowPower,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,stand,0,25,ThrowPower,1,1,1,7e-07,7e-07,hit=1
+1,stand,0,25,Touch,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,Touch,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,Touch,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,Touch,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,Touch,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,0,25,Touch,1,1,1,4e-07,4e-07,hit=1
+1,stand,0,30,ThrowAccuracy,0.5,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowAccuracy,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowAccuracy,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowAccuracy,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowAccuracy,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowAccuracy,1,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,0,30,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,30,ThrowPower,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowPower,0.80000000000000004,1,1,0.0,0.0,hit=1
+1,stand,0,30,ThrowPower,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,stand,0,30,Touch,0.5,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,Touch,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,Touch,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,Touch,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,Touch,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,0,30,Touch,1,1,1,1e-07,1e-07,hit=1
+1,stand,0,35,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,stand,0,35,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,35,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,stand,0,35,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,stand,0,35,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,stand,0,35,ThrowAccuracy,1,1,0,,,no_solution=1
+1,stand,0,35,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,0,35,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,35,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,stand,0,35,ThrowPower,0.80000000000000004,1,1,0.0,0.0,hit=1
+1,stand,0,35,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,0,35,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,stand,0,35,Touch,0.5,1,0,,,no_solution=1
+1,stand,0,35,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,35,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,stand,0,35,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,stand,0,35,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,stand,0,35,Touch,1,1,0,,,no_solution=1
+1,stand,0,40,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,stand,0,40,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,40,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,stand,0,40,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,stand,0,40,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,stand,0,40,ThrowAccuracy,1,1,0,,,no_solution=1
+1,stand,0,40,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,0,40,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,40,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,stand,0,40,ThrowPower,0.80000000000000004,1,0,,,no_solution=1
+1,stand,0,40,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,0,40,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,stand,0,40,Touch,0.5,1,0,,,no_solution=1
+1,stand,0,40,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,stand,0,40,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,stand,0,40,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,stand,0,40,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,stand,0,40,Touch,1,1,0,,,no_solution=1
+1,stand,0,5,ThrowAccuracy,0.5,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowAccuracy,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowAccuracy,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowAccuracy,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowAccuracy,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowAccuracy,1,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowPower,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,0,5,ThrowPower,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,0,5,ThrowPower,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,ThrowPower,0.80000000000000004,1,1,6e-07,6e-07,hit=1
+1,stand,0,5,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,stand,0,5,ThrowPower,1,1,1,1.1e-06,1.1e-06,hit=1
+1,stand,0,5,Touch,0.5,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,Touch,0.59999999999999998,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,Touch,0.69999999999999996,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,Touch,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,Touch,0.90000000000000002,1,1,5e-07,5e-07,hit=1
+1,stand,0,5,Touch,1,1,1,5e-07,5e-07,hit=1
+1,stand,4,10,ThrowAccuracy,0.5,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowAccuracy,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowAccuracy,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowAccuracy,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowAccuracy,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowAccuracy,1,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowPower,0.5,1,1,2e-07,2e-07,hit=1
+1,stand,4,10,ThrowPower,0.59999999999999998,1,1,0.0,0.0,hit=1
+1,stand,4,10,ThrowPower,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,ThrowPower,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,4,10,ThrowPower,0.90000000000000002,1,1,8e-07,8e-07,hit=1
+1,stand,4,10,ThrowPower,1,1,1,8e-07,8e-07,hit=1
+1,stand,4,10,Touch,0.5,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,Touch,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,Touch,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,Touch,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,Touch,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,4,10,Touch,1,1,1,1e-07,1e-07,hit=1
+1,stand,4,15,ThrowAccuracy,0.5,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowAccuracy,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowAccuracy,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowAccuracy,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowAccuracy,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowAccuracy,1,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,4,15,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,15,ThrowPower,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,ThrowPower,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,4,15,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,stand,4,15,ThrowPower,1,1,1,8e-07,8e-07,hit=1
+1,stand,4,15,Touch,0.5,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,Touch,0.59999999999999998,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,Touch,0.69999999999999996,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,Touch,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,Touch,0.90000000000000002,1,1,2e-07,2e-07,hit=1
+1,stand,4,15,Touch,1,1,1,2e-07,2e-07,hit=1
+1,stand,4,20,ThrowAccuracy,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowAccuracy,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowAccuracy,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowAccuracy,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowAccuracy,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowAccuracy,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,4,20,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowPower,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,ThrowPower,0.80000000000000004,1,1,5e-07,5e-07,hit=1
+1,stand,4,20,ThrowPower,0.90000000000000002,1,1,6e-07,6e-07,hit=1
+1,stand,4,20,ThrowPower,1,1,1,8e-07,8e-07,hit=1
+1,stand,4,20,Touch,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,Touch,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,Touch,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,Touch,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,Touch,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,4,20,Touch,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowAccuracy,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowAccuracy,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowAccuracy,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowAccuracy,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowAccuracy,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowAccuracy,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,4,25,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,25,ThrowPower,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,ThrowPower,0.80000000000000004,1,1,2e-07,2e-07,hit=1
+1,stand,4,25,ThrowPower,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,stand,4,25,ThrowPower,1,1,1,3e-07,3e-07,hit=1
+1,stand,4,25,Touch,0.5,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,Touch,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,Touch,0.69999999999999996,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,Touch,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,Touch,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,4,25,Touch,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,30,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,stand,4,30,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,30,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,30,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,30,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,stand,4,30,ThrowAccuracy,1,1,0,,,no_solution=1
+1,stand,4,30,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,4,30,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,30,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,30,ThrowPower,0.80000000000000004,1,1,3e-07,3e-07,hit=1
+1,stand,4,30,ThrowPower,0.90000000000000002,1,1,4e-07,4e-07,hit=1
+1,stand,4,30,ThrowPower,1,1,1,6e-07,6e-07,hit=1
+1,stand,4,30,Touch,0.5,1,0,,,no_solution=1
+1,stand,4,30,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,30,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,30,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,30,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,stand,4,30,Touch,1,1,0,,,no_solution=1
+1,stand,4,35,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,stand,4,35,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,35,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,35,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,35,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,stand,4,35,ThrowAccuracy,1,1,0,,,no_solution=1
+1,stand,4,35,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,4,35,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,35,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,35,ThrowPower,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,4,35,ThrowPower,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,stand,4,35,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,35,Touch,0.5,1,0,,,no_solution=1
+1,stand,4,35,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,35,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,35,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,35,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,stand,4,35,Touch,1,1,0,,,no_solution=1
+1,stand,4,40,ThrowAccuracy,0.5,1,0,,,no_solution=1
+1,stand,4,40,ThrowAccuracy,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,40,ThrowAccuracy,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,40,ThrowAccuracy,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,40,ThrowAccuracy,0.90000000000000002,1,0,,,no_solution=1
+1,stand,4,40,ThrowAccuracy,1,1,0,,,no_solution=1
+1,stand,4,40,ThrowPower,0.5,1,0,,,no_solution=1
+1,stand,4,40,ThrowPower,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,40,ThrowPower,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,40,ThrowPower,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,40,ThrowPower,0.90000000000000002,1,1,3e-07,3e-07,hit=1
+1,stand,4,40,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,40,Touch,0.5,1,0,,,no_solution=1
+1,stand,4,40,Touch,0.59999999999999998,1,0,,,no_solution=1
+1,stand,4,40,Touch,0.69999999999999996,1,0,,,no_solution=1
+1,stand,4,40,Touch,0.80000000000000004,1,0,,,no_solution=1
+1,stand,4,40,Touch,0.90000000000000002,1,0,,,no_solution=1
+1,stand,4,40,Touch,1,1,0,,,no_solution=1
+1,stand,4,5,ThrowAccuracy,0.5,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowAccuracy,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowAccuracy,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowAccuracy,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowAccuracy,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowAccuracy,1,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowPower,0.5,1,1,3e-07,3e-07,hit=1
+1,stand,4,5,ThrowPower,0.59999999999999998,1,1,4e-07,4e-07,hit=1
+1,stand,4,5,ThrowPower,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,ThrowPower,0.80000000000000004,1,1,4e-07,4e-07,hit=1
+1,stand,4,5,ThrowPower,0.90000000000000002,1,1,8e-07,8e-07,hit=1
+1,stand,4,5,ThrowPower,1,1,1,4e-07,4e-07,hit=1
+1,stand,4,5,Touch,0.5,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,Touch,0.59999999999999998,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,Touch,0.69999999999999996,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,Touch,0.80000000000000004,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,Touch,0.90000000000000002,1,1,1e-07,1e-07,hit=1
+1,stand,4,5,Touch,1,1,1,1e-07,1e-07,hit=1

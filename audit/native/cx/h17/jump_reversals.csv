@@ -1,0 +1,5 @@
+exact,seed,action,distance,phase,share,from,to,reason
+1,1,jump_shot,20,0.85,0.8,5,6,arm_short
+1,1,jump_pass,20,0.85,0.8,8,9,arm_short
+1,1,catch_release,20,0.85,0.8,8,9,arm_short
+0,4,jump_shot,10,0.25,0.9,8,9,off_spot
