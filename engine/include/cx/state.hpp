@@ -108,7 +108,7 @@ struct Body {
   double height{}, reach{}, standing_reach{}, arm_span{}, mass{}, eye_height{},
       com_height{};
   std::array<double, 2> hand_height{};
-  Vec position{}, velocity{}, centre_of_mass{}, balance_moment{};
+  Vec position{}, velocity{}, centre_of_mass{}, balance_moment{}, bend_velocity{};
   double stoop{}, eye_forward{};
   double hurdle_lift{};
   double balance_load{}, reserve{1};

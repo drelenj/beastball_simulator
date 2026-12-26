@@ -34,7 +34,7 @@ struct Limits {
   Limits(const Ratings &, const Rules &);
 };
 struct Bend {
-  double knee, lean, down, up;
+  double knee, lean, down, up, dt;
   explicit Bend(const Rules &);
   Vec shoulder(const Body &, double fraction) const;
   void apply(Body &, double fraction) const;

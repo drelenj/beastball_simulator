@@ -136,6 +136,10 @@ void Handling::place(Body &b, Palms &state, Vec target, bool engage, double dt,
     }
     hand.velocity = local(scale(change, 1 / dt));
     arm.velocity = scale(hand.velocity, 1. / 2);
+    if (b.stoop) {
+      hand.velocity = add(hand.velocity, b.bend_velocity);
+      arm.velocity = add(arm.velocity, b.bend_velocity);
+    }
     b.hand_height[i] = shoulder[2] + point[2] + axis[2] * half;
   }
   state.active = engage || returning;

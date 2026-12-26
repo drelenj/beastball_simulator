@@ -793,6 +793,12 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
       } else if (norm(dx) <= depth)
         dx = {};
     }
+    if (action.stoop) {
+      // Stop the feet behind the hands. Otherwise the shin is first
+      // to reach a ball at rest.
+      auto offset=Bend(league.p).shoulder(b,1)[0]+league.flight.material.diameter/2;
+      dx=scale(axis(dx),std::max(0.,norm(dx)-offset));
+    }
     double remaining = norm(dx);
     double speed = norm(horizontal(b.velocity));
     command.direction = remaining ? bearing(dx) : b.travel.angle;
@@ -1736,6 +1742,14 @@ void Motor::place(Body &b, Tick now, const League &l) {
   Vec facing =
       norm(incident) ? scale(unit(incident), -1) : direction(command.gaze, 0);
   if(norm(palm_normal)) facing=palm_normal;
+  // Scoop under the incoming side. The wrist trails above the ball;
+  // pointing straight forward consumes the hand length horizontally.
+  if (b.stoop && engaged && target[2] < b.eye_height) {
+    auto down = sub(target, b.position);
+    down[2] -= b.parts[size_t(Part::LArm)].from[2];
+    auto vertical = Vec{0,0,-1};
+    if (down[2] < 0 && facing[2] >= 0) facing=unit(add(facing,vertical));
+  }
   Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed,
                       facing);
 }

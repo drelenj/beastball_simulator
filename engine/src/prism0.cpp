@@ -72,13 +72,14 @@ ReachPlan reach_plan(const Athlete &a, const League &l, const Limits &k,
   if (height < 0) {
     Bend bend(l.p);
     double down=bend.down*(1-b.stoop);
-    if(dt>=down) {
+    double settle=(b.standing_reach-shoulder)/l.c.palm_speed;
+    if(dt>=down+settle) {
       double stride=sine(std::numbers::pi/2-bend.knee/2);
       auto low=bend.shoulder(b,1);
-      double range=travel(own,delta,dt-down*(1-stride)/2);
+      double range=travel(own,delta,dt-(down/2+settle)*(1-stride));
       double left=std::max(0., gap-range-low[0]);
       consider(Skill::Stoop,radius-quadrature(left,x[2]-b.position[2]-low[2]),
-               dt-down,bend.up);
+               dt-down-settle,bend.up);
     }
   }
   double floor = b.parts[size_t(Part::Torso)].radius;
@@ -193,7 +194,7 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
       Bend bend(l.p);
       const bool down=action.stoop && !u.d.falling && !u.d.grounded &&
         !b.prone && !b.diving && !u.air() && !cmd.jump && !u.d.crouch &&
-        secs(meeting-now)<=bend.down;
+        secs(meeting-now)<=bend.down+(b.standing_reach-b.parts[size_t(Part::LArm)].from[2])/l.c.palm_speed;
       bend.apply(b,b.stoop+(down ? limits.dt/bend.down : -limits.dt/bend.up));
       if(down && norm(horizontal(sub(aim,b.position)))>0)
         cmd.gaze=bearing(sub(aim,b.position));

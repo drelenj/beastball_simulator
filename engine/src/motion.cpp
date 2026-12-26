@@ -69,8 +69,8 @@ void build_body(Body &b, const Rules &p) {
 // Keep the feet planted and the neck upright. Joint offsets, rather
 // than the player's world origin, carry the translation of the chest.
 Bend::Bend(const Rules &p)
-    : knee(p["stoop_knee_deg"]*degree), lean(p["stoop_lean_deg"]*degree),
-      down(p["stoop_down"]), up(p["stoop_up"]) {}
+    : knee(p["stoop_knee_deg"]*degree), lean(p["stoop_hip_deg"]*degree-knee/2),
+      down(p["stoop_down"]), up(p["stoop_up"]), dt(p["tick_us"]/second) {}
 Vec Bend::shoulder(const Body &b, double f) const {
   const auto &t=b.parts[size_t(Part::Torso)];
   auto cosine=[](double x){return sine(std::numbers::pi/2-x);};
@@ -80,6 +80,8 @@ Vec Bend::shoulder(const Body &b, double f) const {
 }
 void Bend::apply(Body &b,double f) const {
   f=std::clamp(f,0.,1.);
+  b.bend_velocity={};
+  for(auto part:{Part::Torso,Part::Head}) b.parts[size_t(part)].velocity={};
   if(f==b.stoop)return;
   auto &t=b.parts[size_t(Part::Torso)];
   auto next=shoulder(b,f);
@@ -95,6 +97,14 @@ void Bend::apply(Body &b,double f) const {
     for(int i:{0,2}){
       double d=next[i]-t.to[i];
       s.from[i]+=d; s.to[i]+=d;
+    }
+  }
+  if(f>0){
+    for(int i:{0,2}) {
+      auto v=(next[i]-t.to[i])/dt;
+      b.bend_velocity[i]=v;
+      b.parts[size_t(Part::Head)].velocity[i]=v;
+      t.velocity[i]=(v+(i==2?(hip-t.from[2])/dt:0))/2;
     }
   }
   double dz=next[2]-t.to[2];
