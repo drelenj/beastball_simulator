@@ -31,7 +31,7 @@ The player told to pick the ball up stared straight ahead. He now watches where 
 The same slow hands on every catch. Exact bent catches fell (standing off a bounce 90 to 72 of 108, standing pass 59 to 36 of 240). Hands in the air must be set early, so the rule covers balls on the turf only.
 
 ## Regression, fresh starts 102000000 and 102100000, against CX-H16B final
-Standing 923 against 924 of 960. PL1 65, 66 of 72. PL2 237, 244 of 288 (-2.4 ± 3.0, not split between Codex's change and mine). TL1 302, TL2S 445, T2 660, solo 400, all identical. Real cards 48 starts, 27 against 26 caught. No fixed map fell, exact or normal. Reversals in the scheduled sweep: one, Deceleration .9 to 1.0, unchanged.
+Standing 923 against 924 of 960. PL1 65, 66 of 72. PL2 237, 244 of 288 (-2.4 ± 3.0, not split between Codex's change and mine). TL1 302, TL2S 445, T2 660, solo 400, all identical. Real cards 48 starts, target catches 24 against 22. No fixed map fell, exact or normal. Reversals in the scheduled sweep: one, Deceleration .9 to 1.0, unchanged.
 
 ## Not a movement fault
 Low Keeper dive: 68 exact trials put a palm on the 20 m/s shot and could not hold it. That is a parry. The lab scores only a clean hold. It should score saved, parried and held apart.
