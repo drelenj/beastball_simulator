@@ -216,7 +216,7 @@ void Motor::stride(contact::Player &u, Tick now, const League &l,
     Bend bend(l.p);
     const bool receiving=action.contest==Action::Catch && now>=hands_since &&
       !action.jump && !action.dive && !action.lunge;
-    const double depth=full_bend ? 1. : action.stoop || receiving
+    const double depth=no_bend ? 0. : full_bend ? 1. : action.stoop || receiving
       ? bend.needed(b,aim[2]-b.position[2],
           dot(sub(aim,b.position),direction(b.torso.angle+std::numbers::pi/2,0)),
           l.flight.material.diameter/2) : 0;

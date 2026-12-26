@@ -49,9 +49,13 @@ struct Lab {
     a.ratings.set(key, value);
     Limits k(a.ratings, p);
     const auto clock = timing(a.ratings, p);
+    const bool reach = t.map == "space", keeper = t.map == "save",
+               grid = reach || keeper;
     const bool pickup = t.map == "pickup", hop = t.map == "bounce";
-    const bool stoop = t.form == "stoop", lunging = t.form == "lunge",
-               diving = t.form == "dive";
+    const bool stoop = t.form == "stoop" || t.form == "dip",
+               lunging = t.form == "lunge",
+               diving = t.form == "dive" || t.form == "high" || t.form == "low";
+    const bool jumping = t.form == "jump";
     double run = pickup                ? (t.height < 0    ? 0
                                           : t.height == 0 ? k.walk / 2
                                           : t.height == 1 ? k.top / 2
@@ -65,7 +69,7 @@ struct Lab {
     contact::replan(u);
     auto &ball = arena.ball;
     State start{};
-    int end = 1000;
+    int end = grid ? t.leg : 1000;
     const double dt = k.dt;
     Bend bend(p);
     if (hop) {
@@ -87,8 +91,30 @@ struct Lab {
     const Tick begin = clock.sense + clock.reaction;
     const double fall = std::sqrt(
         2 * (b.com_height - b.parts[size_t(Part::Torso)].radius) / k.gravity);
-    const int launch =
-        end - int(std::lround((diving ? fall : l.law.step_time) / dt));
+    int launch = end - int(std::lround((diving ? fall : l.law.step_time) / dt));
+    if (grid) {
+      if (jumping) {
+        // Complete the takeoff in time to put the shoulder at the
+        // intended height on ascent, or reach the apex if higher.
+        auto peak = std::sqrt(2 * k.leap / k.gravity);
+        auto rise = std::clamp(t.height - b.parts[size_t(Part::LArm)].from[2],
+                               0., k.leap);
+        auto air =
+            peak - std::sqrt(2 * std::max(0., k.leap - rise) / k.gravity);
+        launch = end - int(std::lround(air / dt)) + 1;
+      }
+      if (diving && t.form == "high") {
+        // Same dive motor. Delay the plant to retain elevation. It
+        // grants no vertical impulse under the existing dive law.
+        double height = std::clamp(
+            t.height, b.parts[size_t(Part::Torso)].radius, b.standing_reach);
+        auto portion = (b.standing_reach - height) /
+                       (b.standing_reach - b.parts[size_t(Part::Torso)].radius);
+        launch =
+            end - std::max(1, int(std::lround(fall * std::sqrt(portion) / dt)));
+      }
+      launch = std::max(int(begin / ms), launch);
+    }
     // Deliberately give all three pickup forms the same rolling ball.
     double x = run * end * dt;
     if (pickup) {
@@ -98,9 +124,11 @@ struct Lab {
       start = {{0, 0, radius}, vel, {-vel[1] / radius, vel[0] / radius, 0}};
     }
     // He goes only as low as the ball asks, so the hands are that far out.
-    const double drop = bend.needed(
-        b, pickup ? radius : hop ? f.advance(start, end * dt).p[2] : t.height,
-        pickup || hop ? 0 : t.side, radius);
+    const double drop = bend.needed(b,
+                                    pickup ? radius
+                                    : hop  ? f.advance(start, end * dt).p[2]
+                                           : t.height,
+                                    pickup || hop ? 0 : t.side, radius);
     const double low = lunging || diving ? 0 : drop;
     const double palm_depth =
         bend.shoulder(b, low)[0] + low * radius + (1 - low) * .34;
@@ -124,10 +152,11 @@ struct Lab {
     // Keep the actual start and the chosen form fixed. Integrate closing
     // distance at entry pace with the set/step constraints. This is a
     // motor schedule, not a decision to pursue another ball.
-    const bool volley = !pickup && !hop && t.height == radius;
+    const bool volley = !grid && !pickup && !hop && t.height == radius;
     if (volley) {
-      auto drop=f.ground(start);
-      end=std::max(1,int((drop.time-radius/std::abs(drop.before.v[2]))/dt));
+      auto drop = f.ground(start);
+      end = std::max(
+          1, int((drop.time - radius / std::abs(drop.before.v[2])) / dt));
     }
     const bool paced = pickup && stoop && t.phase == "paced";
     if (paced && run > 0) {
@@ -138,9 +167,11 @@ struct Lab {
         start.p[0] = palm_depth;
       auto slew = (b.standing_reach - b.parts[size_t(Part::LArm)].from[2]) /
                   l.c.palm_speed;
-      auto start_bend = bend.down + slew +
-          (run<=k.top*sine(std::numbers::pi/2-bend.knee/2) ?
-           scoop_lead(b, l, sub(f.advance(start, end * dt).v, b.velocity)):0);
+      auto start_bend =
+          bend.down + slew +
+          (run <= k.top * sine(std::numbers::pi / 2 - bend.knee / 2)
+               ? scoop_lead(b, l, sub(f.advance(start, end * dt).v, b.velocity))
+               : 0);
       State at = f.advance(start, end * dt);
       double travel = 0, speed = run;
       for (int i = 1; i <= end; ++i) {
@@ -157,10 +188,10 @@ struct Lab {
       // If choosing a later intercept, the time spent with hands
       // set also grows. Extra time cannot earn unencumbered top speed.
       double lost = run * end * dt - travel;
-      auto extra_pace=std::min(run,k.top*k.set_run);
+      auto extra_pace = std::min(run, k.top * k.set_run);
       while (norm(horizontal(at.p)) - palm_depth > run * end * dt - lost) {
         at = f.advance(at, dt);
-        lost+=(run-extra_pace)*dt;
+        lost += (run - extra_pace) * dt;
         ++end;
       }
     }
@@ -172,11 +203,15 @@ struct Lab {
     motor.action.stoop = stoop;
     motor.action.dive = diving;
     motor.action.lunge = lunging;
+    motor.action.jump = jumping;
+    motor.action.target = intended.p;
     motor.brake_capacity = k.brake;
     // Give the bend used to construct this bounce appointment. A
     // partial dip moves the shoulders back from that footfall line.
     motor.full_bend = stoop && hop && t.phase == "rising";
     motor.meeting = goal;
+    if (keeper && t.form == "stand")
+      motor.no_bend = true;
     motor.hands_since = begin;
     motor.sighted = true;
     Cycle rng(seed);
@@ -235,7 +270,8 @@ struct Lab {
             target = forecast.p;
             // For a given half-volley face the descending leg. The
             // positive velocity at impact belongs to the next leg.
-            incoming = volley && ahead > dt ? f.advance(known, ahead - dt).v : forecast.v;
+            incoming = volley && ahead > dt ? f.advance(known, ahead - dt).v
+                                            : forecast.v;
             if (volley && incoming[2] > 0 && known.v[2] < 0)
               incoming = f.ground(known).before.v;
           }
@@ -258,15 +294,25 @@ struct Lab {
           if (pickup) {
             read.position[2] = radius;
             read.velocity[2] = 0;
-            read.spin = {-read.velocity[1] / radius,
-                         read.velocity[0] / radius, 0};
+            read.spin = {-read.velocity[1] / radius, read.velocity[0] / radius,
+                         0};
           } else
             read.spin = {};
           read.captured = read.updated = now;
           pending = read;
         }
       }
-      if (i == launch && diving && now >= begin)
+      if (grid && i == launch && diving && now >= begin) {
+        auto delta = horizontal(sub(target, b.position));
+        const auto remaining = std::max(dt, (end - i) * dt);
+        double fraction = std::min(1., remaining / fall);
+        double extent = (b.standing_reach - b.com_height) * fraction *
+                        std::sqrt(2 - fraction * fraction);
+        dive(b, k, std::atan2(delta[1], delta[0]),
+             std::min(k.dive_share * std::sqrt(2 * k.gravity * k.leap),
+                      std::max(0., (norm(delta) - extent) / remaining)));
+      }
+      if (!grid && i == launch && diving && now >= begin)
         dive(b, k, 0,
              std::min(k.dive_share * std::sqrt(2 * k.gravity * k.leap),
                       std::max(0., (target[0] - b.position[0] -
@@ -279,6 +325,16 @@ struct Lab {
         motor.step_distance =
             std::min(step_length(a, l),
                      std::max(0., target[0] - b.position[0] - palm_depth));
+      }
+      if (grid && lunging && i == launch && now >= begin) {
+        Vec remaining = horizontal(sub(target, b.position));
+        remaining[0] -= palm_depth;
+        remaining =
+            sub(remaining, scale(horizontal(b.velocity),
+                                 l.law.step_time * (1 + l.c.exit_share) / 2));
+        if (norm(remaining))
+          motor.step_direction = unit(remaining);
+        motor.step_distance = std::min(step_length(a, l), norm(remaining));
       }
       motor.aim = target;
       motor.incoming_path = sub(incoming, b.velocity);
@@ -299,13 +355,35 @@ struct Lab {
           t.side == 0 && target[2] > radius) {
         auto delta = shoulder_lane(b, target, motor.incoming_path, l);
         if (norm(delta)) {
-          motor.command.direction = std::atan2(delta[1],delta[0]);
+          motor.command.direction = std::atan2(delta[1], delta[0]);
           motor.command.torso = motor.command.direction;
+        }
+      }
+      if (grid) {
+        motor.command.jump = jumping && i == launch;
+        motor.command.gaze =
+            std::atan2(target[1] - b.position[1], target[0] - b.position[0]);
+        motor.command.torso = 0;
+        pace = run;
+        if (now >= begin && (reach || t.form == "step")) {
+          Vec feet = horizontal(sub(target, b.position));
+          feet[0] -= palm_depth;
+          double left = std::max(dt, (end - i) * dt);
+          auto want = scale(feet, 1 / left);
+          if (i < end && norm(want))
+            motor.command.direction = std::atan2(want[1], want[0]);
+          pace = i < end ? std::min(k.top, norm(want)) : 0.;
         }
       }
       motor.command.pace = pace;
       motor.command.drive =
           std::clamp((pace - b.velocity[0]) / (dt * k.drive), -1., 1.);
+      if (grid) {
+        double speed = norm(horizontal(b.velocity));
+        motor.command.drive = std::clamp(
+            (pace - speed) / (dt * (pace < speed ? k.brake : k.drive)), -1.,
+            1.);
+      }
       u.d.spent = 0;
       if (i)
         motor.stride(u, now, l, k, motor.command);
@@ -317,8 +395,11 @@ struct Lab {
         ball.velocity = next.v;
         ball.spin = next.spin;
       }
-      if (now < begin)
+      if (now < begin) {
+        if (grid && i == end)
+          return result("late_response", i);
         continue;
+      }
       auto arms = hands.arms(b, q);
       double far = 0;
       for (const auto &arm : arms)
@@ -363,12 +444,16 @@ struct Lab {
   std::optional<Shot> solve(const Athlete &a, const Trial &t) const {
     Throwing arm{p};
     auto release = arm.release_arm(a.body, Style::Over, false).tip;
-    Vec target=add(release,{t.speed,0,0});
-    target[2]=1.4;
-    Vec drift{0,t.side,0};
-    auto result=spot::Inverse{f,arm,a,sub(target,release),drift,1.,Style::Over}.solve();
-    if(!result.solved)return {};
-    return Shot{result.request,add(target,scale(drift,result.time)),result.time};
+    Vec target = add(release, {t.speed, 0, 0});
+    target[2] = 1.4;
+    Vec drift{0, t.side, 0};
+    auto result =
+        spot::Inverse{f, arm, a, sub(target, release), drift, 1., Style::Over}
+            .solve();
+    if (!result.solved)
+      return {};
+    return Shot{result.request, add(target, scale(drift, result.time)),
+                result.time};
   }
 
   Result send(const Trial &t, Rating key, double value, int seed) const {
@@ -513,6 +598,71 @@ std::string grid(const Lab &lab, int seed, bool perfect, std::ostream *out,
   return sha256(verdict.str());
 }
 } // namespace
+// Flight centres cross the same plane at the requested time. The
+// receiver may move his feet but cannot switch the ordered technique.
+void envelope(const Lab &lab, const Path &folder) {
+  std::ofstream out(folder / "space.csv"), proof(folder / "space.txt");
+  out << "exact,seed,map,form,entry,time_ms,height,side,rating,tenths,result,"
+         "posture,gap,relative,chance,at,exit_speed\n";
+  std::string first;
+  for (int sample = 1; sample <= 9; sample++) {
+    bool perfect = sample <= 5;
+    Execution scope(perfect);
+    const int seed = perfect ? sample : sample - 5;
+    std::ostringstream digest;
+    int trial = 0;
+    auto one = [&](Trial t, Rating key, std::string name) {
+      const int paired = 100000 * seed + (++trial);
+      for (int i = 5; i <= 10; i++) {
+        auto r = lab.take(t, key, i / 10., paired);
+        digest << r.status << ',' << r.posture << ','
+               << std::llround(r.at * 1000) << ';';
+        if (!perfect || sample == 1)
+          out << perfect << ',' << seed << ',' << t.map << ',' << t.form << ','
+              << t.motion << ',' << t.leg << ',' << t.height << ',' << t.side
+              << ',' << name << ',' << i << ',' << r.status << ',' << r.posture
+              << ',' << r.error << ',' << r.relative << ',' << r.chance << ','
+              << r.at << ',' << r.exit_speed << '\n';
+      }
+    };
+    for (int msLeft : {250, 450, 750, 1200}) {
+      for (auto motion : {"stand", "run"})
+        for (double offset : {-3., -2., -1., -.5, 0., .5, 1., 2., 3.}) {
+          for (double z : {.55, 1.55, 2.25, 2.55, 2.9, 3.2}) {
+            bool high = z > lab.m.roster.front().body.standing_reach;
+            one({"space", high ? "jump" : "step", motion, z, offset, 12.,
+                 msLeft},
+                high ? Rating::Jump : Rating::Agility,
+                high ? "jump" : "agility");
+            if (z == 1.55)
+              one({"space", "lunge", motion, z, offset, 12., msLeft},
+                  Rating::Agility, "agility");
+          }
+        }
+      for (std::string form : {"stand", "dip", "step", "low", "high"})
+        for (double z : {.1, .75, 1.5, 2.25, 2.9})
+          for (double y : {-2.75, -1.5, -.75, 0., .75, 1.5, 2.75}) {
+            if (std::hypot(y, z) > lab.m.field.goal_radius)
+              continue;
+            bool diving = form == "low" || form == "high";
+            auto key = diving           ? Rating::Jump
+                       : form == "step" ? Rating::Agility
+                                        : Rating::Catching;
+            one({"save", form, "stand", z, y, 20., msLeft}, key,
+                diving           ? "jump"
+                : form == "step" ? "agility"
+                                 : "catching");
+          }
+    }
+    if (perfect) {
+      auto hash = sha256(digest.str());
+      if (first.empty())
+        first = hash;
+      check(hash == first, "space seed");
+      proof << sample << ' ' << hash << '\n';
+    }
+  }
+}
 int main(int argc, char **argv) {
   check(argc == 4 || argc == 5, "rules ep output");
   auto match = load_match(argv[1]);
@@ -521,6 +671,10 @@ int main(int argc, char **argv) {
   Path folder = argv[3];
   std::filesystem::create_directories(folder);
   const bool pickups = argc == 5;
+  if (pickups && std::string(argv[4]) == "space") {
+    envelope(lab, folder);
+    return 0;
+  }
   if (pickups)
     check(std::string(argv[4]) == "pickup", "pickup argument");
   if (!pickups) {

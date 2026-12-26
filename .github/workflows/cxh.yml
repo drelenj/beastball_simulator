@@ -32,7 +32,7 @@ jobs:
           cp build/anchors.csv build/nulla/
           python engine/tests/human/h4_check.py build audit/native/cx/h5/review audit/native/cx/h9/ball
           git diff --exit-code -- audit/native/cx/h4/certification.csv
-          python engine/tests/human/verify.py build audit/native/cx/h9/ball audit/native/cx/h17/base
+          python engine/tests/human/verify.py build audit/native/cx/h9/ball audit/native/cx/h17
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,6 +49,11 @@ jobs:
             build/abilities/maps.csv
             build/abilities/pickup.txt
             build/abilities/pickup.csv
+            build/abilities/space.txt
+            build/abilities/space.csv
+            build/abilities/digest.txt
+            build/abilities/jump.csv
+            build/abilities/spots.csv
   exact:
     runs-on: ubuntu-latest
     needs: bench
@@ -59,4 +64,6 @@ jobs:
       - run: |
           diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/exact.txt
           diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/pickup.txt
+          diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/space.txt
+          diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/digest.txt
           cat results-ubuntu-latest/abilities/exact.txt
