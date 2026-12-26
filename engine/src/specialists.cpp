@@ -1784,8 +1784,18 @@ void Motor::place(Body &b, Tick now, const League &l) {
   // into the approach relative to the hand, not the centre of mass.
   const bool scoop=engaged && b.stoop && !b.diving &&
       aim[2] <= b.position[2]+l.flight.material.diameter;
-  Handling{l.p}.place(b, palms, target, engaged, l.law.dt, l.c.palm_speed,
-                      facing);
+  // Sweep in with a ball on the turf. Each look moves the aim a little.
+  // Spending the arm's whole speed on that is a flinch that turns the palm.
+  double pace=l.c.palm_speed;
+  if (scoop && palms.active) {
+    Attempt set{Action::Catch,Hold::Two};
+    set.placed=true;
+    double gap=0;
+    for (const auto &arm : Handling{l.p}.arms(b,set))
+      gap=std::max(gap,norm(sub(target,scale(add(arm.wrist,arm.tip),1./2))));
+    pace=std::min(pace,gap/std::max(l.law.dt,secs(meeting-now)));
+  }
+  Handling{l.p}.place(b, palms, target, engaged, l.law.dt, pace, facing);
   if(scoop) {
     Attempt set{Action::Catch,Hold::Two};
     set.placed=true;

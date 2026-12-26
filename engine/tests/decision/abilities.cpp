@@ -338,7 +338,11 @@ struct Lab {
       }
       motor.aim = target;
       motor.incoming_path = sub(incoming, b.velocity);
-      motor.command.gaze = b.gaze.angle;
+      // Told to pick it up, he watches where he believes it is.
+      motor.command.gaze =
+          pickup && look.latest
+              ? bearing(sub(look.latest->position, b.position))
+              : b.gaze.angle;
       motor.command.holding_set = now >= begin + Tick(l.c.set_s * second);
       double pace = run;
       if (now >= begin && i < end)
