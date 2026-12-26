@@ -47,6 +47,35 @@ int main(int argc,char **argv) {
     prism::expose(f,m,scene,i,0,{},r,c,noise,rays);
     return f;
   };
+  {
+    auto saved=m.ball;
+    auto savedPose=a.body.pose;
+    m.ball.position={-20,0,0};
+    m.ball.holder=a.id;
+    a.body.pose=Pose::Tucked;
+    auto occluded=observation(0,prism::Head);
+    auto exposed=observation(0,prism::Upper);
+    a.body.pose=Pose::Empty;
+    m.ball.holder.clear();
+    m.ball.velocity={0,0,2};
+    m.ball.position[2]=m.ball.material.diameter/2;
+    auto other=observation(0,prism::Head);
+    check(!occluded.ball && !other.ball && !occluded.seen.at(a.id).carrying &&
+          !other.seen.at(a.id).carrying,"D2 hidden carrier or bounce leaked");
+    prism::Memory left,right;
+    auto lp=core.minds.at(d.id).profiles,rp=lp;
+    left.receive(occluded,lp,d,m.standards);
+    right.receive(other,rp,d,m.standards);
+    check(left==right && !left.landed && left.held.empty(),"D2 hidden possession");
+    left.receive(exposed,lp,d,m.standards);
+    check(left.held==a.id && !left.landed && left.ball,"visible carry");
+    auto floor=other;
+    floor.ball.emplace();
+    floor.ball->position={4,0,m.ball.material.diameter/2};
+    left.receive(floor,lp,d,m.standards);
+    check(left.landed && left.held.empty(),"visible turf cancels hold");
+    a.body.pose=savedPose;m.ball=saved;
+  }
   auto one=observation(-1,prism::Head);
   auto two=observation(1,prism::Head);
   check(one.seen.at(a.id).track==two.seen.at(a.id).track &&

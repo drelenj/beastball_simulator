@@ -32,7 +32,7 @@ jobs:
           cp build/anchors.csv build/nulla/
           python engine/tests/human/h4_check.py build audit/native/cx/h5/review audit/native/cx/h9/ball
           git diff --exit-code -- audit/native/cx/h4/certification.csv
-          python engine/tests/human/verify.py build audit/native/cx/h9/ball audit/native/cx/h14/lead
+          python engine/tests/human/verify.py build audit/native/cx/h9/ball audit/native/cx/h16b
       - uses: actions/upload-artifact@v4
         with:
           name: results-${{ matrix.os }}
@@ -44,3 +44,15 @@ jobs:
             build/nulla/air.csv
             build/nulla/approach.csv
             build/nulla/blocks.csv
+            build/abilities/exact.txt
+            build/abilities/maps.csv
+  exact:
+    runs-on: ubuntu-latest
+    needs: bench
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+      - run: |
+          diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/exact.txt
+          cat results-ubuntu-latest/abilities/exact.txt

@@ -1,0 +1,542 @@
+// CX-H16B. Fixtures prescribe actor, contact technique, target and time.
+// Neither Policy nor Search is constructed. A trial cannot change actions.
+#include "cx/solid.hpp"
+#include "fixture.hpp"
+#include <sstream>
+using namespace labs6;
+namespace {
+struct Execution {
+  bool was = exact_execution;
+  explicit Execution(bool perfect) { exact_execution = perfect; }
+  ~Execution() { exact_execution = was; }
+};
+struct Trial {
+  std::string map, form, motion;
+  double height{}, side{}, speed{};
+  int leg{};
+  std::string phase;
+};
+struct Result {
+  std::string status, posture;
+  double error{}, relative{}, chance{}, at{}, exit_speed{};
+};
+struct Lab {
+  Match m;
+  const League &l;
+  const Rules &p;
+  const Flight &f;
+  double radius;
+  Lab(Match match, const League &league)
+      : m(match), l(league), p(l.p), f(l.flight),
+        radius(f.material.diameter / 2) {
+    auto a = athlete(m, "A");
+    a.id = "A:01";
+    a.body.pose = Pose::Empty;
+    a.body.position = {};
+    a.body.velocity = {};
+    m.roster = {a};
+    m.ball.holder.clear();
+  }
+  // Prescribe entry speed, footfall line and meeting time. Solve the
+  // launch backwards for an incoming pass; integrate forwards on test.
+  Result take(Trial t, Rating key, double value, int seed) const {
+    contact::Arena arena(m, seed);
+    contact::Solid solid(p);
+    auto &u = arena.players.front();
+    auto &a = u.a;
+    auto &b = a.body;
+    a.ratings.set(key, value);
+    Limits k(a.ratings, p);
+    const auto clock = timing(a.ratings, p);
+    const bool pickup = t.map == "pickup", hop = t.map == "bounce";
+    const bool stoop = t.form == "stoop", lunging = t.form == "lunge",
+               diving = t.form == "dive";
+    double run = pickup                ? (t.height < 0    ? 0
+                                          : t.height == 0 ? k.walk / 2
+                                          : t.height == 1 ? k.top / 2
+                                                          : k.top)
+                 : t.motion == "stand" ? 0
+                                       : k.top / 2;
+    b.velocity = {run, 0, 0};
+    b.gaze.angle = t.motion == "crossing"          ? std::numbers::pi / 2
+                   : t.motion == "away" && !pickup ? k.gaze_range
+                                                   : 0;
+    contact::replan(u);
+    auto &ball = arena.ball;
+    State start{};
+    int end = 1000;
+    const double dt = k.dt;
+    Bend bend(p);
+    if (hop) {
+      start = {{0, 0, 1.7}, {-t.speed, 0, -4}};
+      State segment = start;
+      double elapsed = 0;
+      for (int i = 0; i < t.leg; i++) {
+        auto impact = f.ground(segment);
+        elapsed += impact.time;
+        segment = impact.after;
+      }
+      auto air = f.ground(segment).time;
+      end = int(std::lround((elapsed + air * (t.phase == "rising" ? .2
+                                              : t.phase == "top"  ? .5
+                                                                  : .8)) /
+                            dt));
+    }
+    const Tick goal = end * ms;
+    const Tick begin = clock.sense + clock.reaction;
+    const double fall = std::sqrt(
+        2 * (b.com_height - b.parts[size_t(Part::Torso)].radius) / k.gravity);
+    const int launch =
+        end - int(std::lround((diving ? fall : l.law.step_time) / dt));
+    // Deliberately give all three pickup forms the same rolling ball.
+    double x = run * end * dt;
+    if (pickup) {
+      Vec vel = t.motion == "across"
+                    ? Vec{0, t.speed, 0}
+                    : Vec{t.motion == "towards" ? -t.speed : t.speed, 0, 0};
+      start = {{0, 0, radius}, vel, {-vel[1] / radius, vel[0] / radius, 0}};
+    }
+    const double palm_depth = stoop ? bend.shoulder(b, 1)[0] + radius : .34;
+    if (pickup || hop) {
+      auto displacement = f.advance(start, end * dt).p;
+      start.p[0] += x +
+                    (pickup ? bend.shoulder(b, 1)[0] + radius : palm_depth) -
+                    displacement[0];
+      start.p[1] -= displacement[1];
+    } else {
+      Vec v = t.motion == "crossing"
+                  ? Vec{0, -t.speed, 0}
+                  : Vec{t.motion == "away" ? t.speed : -t.speed, 0, 0};
+      // A descending ball so the entire incoming leg is above ground.
+      v[2] = -f.gravity * end * dt / 2;
+      start = {{x + palm_depth, t.side, t.height}, v};
+      for (int i = 0; i < end; ++i)
+        start = f.free(start, -dt);
+    }
+    auto intended = f.advance(start, end * dt);
+    Motor motor;
+    motor.action.family = Family::Meet;
+    motor.action.contest = Action::Catch;
+    motor.action.stoop = stoop;
+    motor.meeting = goal;
+    motor.hands_since = begin;
+    motor.sighted = true;
+    Cycle rng(seed);
+    auto &palms = rng.stream("motor.palms", a.id);
+    for (auto &e : motor.palms.error)
+      e = execution_error(palms, placement_sd(a.ratings, Rating::Catching, p));
+    Handling hands{p};
+    Attempt q{Action::Catch, Hold::Two, begin, true};
+    q.placed = true;
+    ball.position = start.p;
+    ball.velocity = start.v;
+    ball.spin = start.spin;
+    auto target = intended.p;
+    double closest = 1e6;
+    // The given decision fixes the place. Delayed visual corrections
+    // can refine the hand point, but cannot select another attempt.
+    auto incoming = intended.v;
+    std::optional<State> pending;
+    bool observed = false;
+    // A prearranged appointment is known. Only a delivered optical
+    // sample confers a sighting. No truth fed back at contact.
+    q.sighted = false;
+    const auto phase =
+        Tick(rng.stream("phase", a.id).choice(clock.sense / ms)) * ms;
+    prism::Noise noise(p, 1 - skill(a.ratings, Rating::Clarity));
+    auto result = [&](std::string why, int i, double relative = 0,
+                      double chance = 0) {
+      std::string status = b.diving             ? "diving"
+                           : b.prone            ? "prone"
+                           : b.stoop            ? "bent"
+                           : motor.planted >= 0 ? "lunging"
+                                                : "upright";
+      return Result{why,
+                    status,
+                    closest,
+                    relative,
+                    chance,
+                    i * dt,
+                    norm(horizontal(b.velocity))};
+    };
+    for (int i = 0; i <= end + 100; ++i) {
+      auto now = i * ms;
+      if (now >= phase && (now - phase) % clock.sense == 0) {
+        if (pending) {
+          observed = true;
+          q.sighted = true;
+          if (now >= begin && clock.may_revise(now, goal)) {
+            const double ahead = double(goal - now + clock.sense) / second;
+            auto forecast = f.advance(*pending, ahead);
+            target = forecast.p;
+            incoming = forecast.v;
+          }
+        }
+        pending.reset();
+        prism::Camera camera(a, p);
+        auto seen = i ? f.advance({ball.position, ball.velocity, ball.spin}, dt)
+                      : start;
+        auto angle = camera.angle(seen.p);
+        bool radar = angle > camera.half;
+        if (!radar || norm(sub(seen.p, camera.eye)) <=
+                          camera.radar / noise.ball_divisor) {
+          auto ratio = angle / camera.half;
+          auto gain =
+              radar ? noise.radar
+                    : noise.precision(angle) * (1 + noise.edge * ratio * ratio);
+          auto read = prism::sample(camera, seen.p, seen.v, gain, p,
+                                    rng.stream("sense", a.id), radar);
+          auto pos = read.position;
+          pos[2] = std::max(pos[2], radius);
+          // Infer rolling spin from planar speed; no hidden spin read.
+          Vec spin{};
+          if (pickup) {
+            pos[2] = radius;
+            read.velocity[2] = 0;
+            spin = {-read.velocity[1] / radius, read.velocity[0] / radius, 0};
+          }
+          pending = State{pos, read.velocity, spin};
+        }
+      }
+      if (i == launch && diving && now >= begin)
+        dive(b, k, 0,
+             std::min(k.dive_share * std::sqrt(2 * k.gravity * k.leap),
+                      std::max(0., (target[0] - b.position[0] -
+                                    (b.standing_reach - b.com_height)) /
+                                       fall)));
+      if (i == launch && lunging && now >= begin) {
+        motor.planted = now;
+        motor.entry = motor.residual = b.velocity;
+        motor.step_direction = {1, 0, 0};
+        motor.step_distance =
+            std::min(step_length(a, l),
+                     std::max(0., target[0] - b.position[0] - palm_depth));
+      }
+      motor.aim = target;
+      motor.incoming_path = sub(incoming, b.velocity);
+      motor.command.gaze = b.gaze.angle;
+      motor.command.holding_set = now >= begin + Tick(l.c.set_s * second);
+      double pace = run;
+      if (now >= begin && i < end)
+        pace = std::clamp((target[0] - palm_depth - b.position[0]) /
+                              ((end - i) * dt),
+                          0., k.top);
+      motor.command.pace = pace;
+      motor.command.drive =
+          std::clamp((pace - b.velocity[0]) / (dt * k.drive), -1., 1.);
+      u.d.spent = 0;
+      if (i)
+        motor.stride(u, now, l, k, motor.command);
+      motor.place(b, now, l);
+      Vec previous = ball.position;
+      if (i) {
+        auto next = f.advance({previous, ball.velocity, ball.spin}, dt);
+        ball.position = next.p;
+        ball.velocity = next.v;
+        ball.spin = next.spin;
+      }
+      if (now < begin)
+        continue;
+      auto arms = hands.arms(b, q);
+      double far = 0;
+      for (const auto &arm : arms)
+        far = std::max(
+            far, norm(sub(ball.position, scale(add(arm.wrist, arm.tip), .5))));
+      closest = std::min(far, closest);
+      if (auto hit =
+              hands.contact(a, q, {ball.position, ball.velocity, ball.spin},
+                            now, f.material)) {
+        auto out =
+            resolve(std::span<const Touch>(&*hit, 1), f.material, p, rng);
+        auto why = out.holder == a.id ? "secured"
+                   : hit->chance < .5 ? "too_fast"
+                                      : "capacity_draw";
+        return result(why, i, norm(sub(ball.velocity, hit->velocity)),
+                      hit->chance);
+      }
+      if (norm(sub(ball.position, b.position)) < b.standing_reach + radius) {
+        WorldPose pose;
+        pose.transform(b);
+        contact::subdivide(u.rig, pose, arena.law);
+        auto mask = contact::Pocket::approach(hands, a, q, ball, now);
+        if (auto block =
+                solid.resolve(arena, previous, {}, false,
+                              std::span<const contact::Pocket>(&mask, 1)))
+          return result(block->hand ? "hand_edge" : "body", i);
+      }
+    }
+    return result(!observed                                 ? "not_sighted"
+                  : begin + Tick(l.c.set_s * second) > goal ? "too_late"
+                  : closest > l.c.two_window                ? "outside_reach"
+                                                            : "palm_side",
+                  end + 100);
+  }
+  struct Shot {
+    Request q;
+    Vec target;
+    double time;
+  };
+  // The target crosses the thrower's line at a prescribed transverse
+  // speed. The receiver never chases an inaccurate delivery.
+  std::optional<Shot> solve(const Athlete &a, const Trial &t) const {
+    Throwing arm{p};
+    auto release = arm.release_arm(a.body, Style::Over, false).tip;
+    Request q{Style::Over, arm.cap(a, Style::Over)};
+    Vec target = add(release, {t.speed, 0, 0});
+    target[2] = 1.4;
+    double time = t.speed / q.speed;
+    for (int j = 0; j < 60; j++) {
+      target[1] = release[1] + time * t.side;
+      Vec demand = scale(sub(target, release), 1 / time);
+      demand[2] += f.gravity * time / 2;
+      for (int i = 0; i < 12; ++i) {
+        auto end = State{release, demand};
+        for (double at = 0; at < time; at += f.dt)
+          end = f.free(end, std::min(f.dt, time - at));
+        auto miss = sub(target, end.p);
+        if (norm(miss) < 1e-7)
+          break;
+        demand = add(demand, scale(miss, 1 / time));
+      }
+      auto relative = sub(demand, a.body.velocity);
+      q.azimuth = std::atan2(relative[1], relative[0]);
+      q.elevation = std::atan2(relative[2], norm(horizontal(relative)));
+      if (q.elevation > deg * p["up_deg"] || q.elevation < -deg * p["down_deg"])
+        return {};
+      auto d = arm.launch(a, q);
+      auto error = norm(sub(d.world, demand));
+      if (error < 1e-6)
+        return Shot{q, target, time};
+      time *= norm(demand) / norm(d.world);
+      if (!(time > 0 &&
+            time < 2 * (q.speed + norm(a.body.velocity)) / f.gravity))
+        return {};
+    }
+    return {};
+  }
+
+  Result send(const Trial &t, Rating key, double value, int seed) const {
+    auto a = m.roster[0];
+    a.ratings.set(key, value);
+    a.body.pose = Pose::Loaded;
+    Limits k(a.ratings, p);
+    if (t.motion == "run")
+      a.body.velocity = {k.top / 2, 0, 0};
+    using Key = std::array<double, 4>;
+    static std::map<Key, std::optional<Shot>> cache;
+    Key id{t.speed, t.side, a.body.velocity[0],
+           skill(a.ratings, Rating::ThrowPower)};
+    if (!cache.contains(id))
+      cache[id] = solve(a, t);
+    auto shot = cache[id];
+    if (!shot)
+      return {"no_solution", "loaded"};
+    auto &s = *shot;
+    Cycle cycle(seed);
+    Throwing arm{p};
+    auto wind = Windup::begin(a, s.q, timing(a.ratings, p).reaction, arm);
+    auto delivered = wind.finish(a, wind.release, arm, cycle);
+    check(bool(delivered), "windup");
+    auto ball = delivered->ball();
+    auto target = s.target;
+    // The field origin for these trials is the approach at release.
+    double seconds = 0;
+    while (ball.p[0] < target[0] && ball.p[2] > radius && ball.v[0] > 0) {
+      auto next = f.free(ball, k.dt);
+      double part = next.p[0] > target[0]
+                        ? (target[0] - ball.p[0]) / (next.p[0] - ball.p[0])
+                        : 1;
+      seconds += k.dt * part;
+      if (part < 1) {
+        ball = f.free(ball, k.dt * part);
+        break;
+      }
+      ball = next;
+    }
+    target[1] += t.side * (seconds - s.time);
+    auto error = norm(sub(target, ball.p));
+    return {ball.p[2] <= radius ? "floor"
+            : error > radius    ? "miss"
+                                : "hit",
+            "released",
+            error,
+            norm(delivered->world),
+            0,
+            seconds,
+            norm(a.body.velocity)};
+  }
+};
+std::string grid(const Lab &lab, int seed, bool perfect, std::ostream *out) {
+  Execution scope(perfect);
+  std::ostringstream verdict;
+  int cell = 0;
+  auto one = [&](Trial t, Rating key, const char *name, double value) {
+    int pairSeed = 10000 * seed + (++cell);
+    auto r = t.map == "throw" ? lab.send(t, key, value, pairSeed)
+                              : lab.take(t, key, value, pairSeed);
+    verdict << r.status << ',' << r.posture << ',' << std::llround(1000 * r.at)
+            << ';';
+    if (out)
+      *out << seed << ',' << perfect << ',' << t.map << ',' << t.form << ','
+           << t.motion << ',' << t.height << ',' << t.side << ',' << t.speed
+           << ',' << t.leg << ',' << t.phase << ',' << name << ',' << value
+           << ',' << r.status << ',' << r.posture << ',' << r.error << ','
+           << r.relative << ',' << r.chance << ',' << r.at << ','
+           << r.exit_speed << '\n';
+  };
+  auto &b = lab.m.roster[0].body;
+  auto high = b.standing_reach;
+  double shoulder = b.parts[size_t(Part::LArm)].from[2];
+  for (int v = 5; v <= 10; ++v) {
+    cell = 0;
+    double rating = v / 10.;
+    for (auto motion : {"stand", "crossing", "away"})
+      for (int iz = 0; iz <= 5; ++iz)
+        for (int iy = -2; iy <= 2; ++iy)
+          for (double speed : {5., 15., 25., 35.}) {
+            auto z = lab.radius + (high - lab.radius) * iz / 5;
+            one({"catch", z < shoulder - (high - shoulder) ? "stoop" : "reach",
+                 motion, z, iy * (high - shoulder) / 2, speed},
+                Rating::Catching, "Catching", rating);
+          }
+    for (auto form : {"stoop", "lunge", "dive"})
+      for (int gait = -1; gait < 3; ++gait)
+        for (double speed : {0., 2., 4., 6.})
+          for (auto motion : {"towards", "across", "away"}) {
+            if (gait < 0 && speed)
+              continue;
+            if (!speed && std::string(motion) != "towards")
+              continue;
+            Trial pickup{"pickup", form, motion, double(gait), 0, speed};
+            one(pickup, Rating::Catching, "Catching", rating);
+            if (pickup.form == "stoop" || pickup.form == "dive")
+              one(pickup, pickup.form == "stoop" ? Rating::Speed : Rating::Jump,
+                  pickup.form == "stoop" ? "Speed" : "Jump", rating);
+          }
+    for (int leg : {1, 2})
+      for (auto phase : {"rising", "top", "falling"})
+        for (auto motion : {"stand", "crossing", "away"})
+          for (auto speed : {6., 12., 18.})
+            for (auto form : {"stoop", "reach"})
+              one({"bounce", form, motion, 0, 0, speed, leg, phase},
+                  Rating::Catching, "Catching", rating);
+    for (double stride : {0., 4.})
+      for (auto motion : {"stand", "run"})
+        for (int distance = 5; distance <= 40; distance += 5) {
+          Trial t{"throw", "overhand", motion, 1.4, stride, double(distance)};
+          one(t, Rating::ThrowPower, "ThrowPower", rating);
+          one(t, Rating::ThrowAccuracy, "ThrowAccuracy", rating);
+          one(t, Rating::Touch, "Touch", rating);
+        }
+    for (auto [key, name] :
+         std::initializer_list<std::pair<Rating, const char *>>{
+             {Rating::Reaction, "Reaction"},
+             {Rating::Reflex, "Reflex"},
+             {Rating::Clarity, "Clarity"},
+             {Rating::Vision, "Vision"},
+             {Rating::Balance, "Balance"},
+             {Rating::Acceleration, "Acceleration"},
+             {Rating::Deceleration, "Deceleration"},
+             {Rating::Agility, "Agility"}}) {
+      for (auto motion : {"stand", "away", "crossing"})
+        for (auto speed : {10., 20., 30.})
+          one({"catch", "reach", motion, shoulder, 0, speed}, key, name,
+              rating);
+      for (int gait : {0, 1, 2})
+        for (double speed : {0., 2., 4., 6.})
+          one({"pickup", "stoop", "across", double(gait), 0, speed}, key, name,
+              rating);
+    }
+  }
+  return sha256(verdict.str());
+}
+} // namespace
+int main(int argc, char **argv) {
+  check(argc == 4 || argc == 5, "rules ep output");
+  auto match = load_match(argv[1]);
+  League league(match, argv[2]);
+  Lab lab(match, league);
+  Path folder = argv[3];
+  std::filesystem::create_directories(folder);
+  if (argc == 5) {
+    check(std::string(argv[4]) == "probe", "probe argument");
+    Execution scope(true);
+    for (int g : {0, 1, 2})
+      for (auto motion : {"towards", "across", "away"})
+        for (double v : {0., 2., 4., 6.}) {
+          auto r = lab.take({"pickup", "stoop", motion, double(g), 0, v},
+                            Rating::Catching, .7, 1);
+          std::cout << g << " " << motion << " " << v << " " << r.status << " "
+                    << r.error << " " << r.at << "\n";
+        }
+    return 0;
+  }
+  // Sensitivity of grounded shoulder and return, without modifying
+  // league parameters or fitting the joint limits to pickup results.
+  CSV joints(folder / "bend.csv",
+             "knee_deg,hip_deg,down_s,up_s,lean_deg_s,shoulder_z,eye_z,com_z,"
+             "low_top_m_s,arm_m,turf_margin,up_ms");
+  for (double knee : {100., 120., league.p["stoop_knee_deg"]})
+    for (double hip : {110., 120., league.p["stoop_hip_deg"]})
+      for (double down : {.3, .4, .6})
+        for (double up : {.35, .5, .75}) {
+          auto b = lab.m.roster.front().body;
+          auto original = b;
+          Bend bend(league.p);
+          bend.knee = knee * deg;
+          bend.lean = hip * deg - bend.knee / 2;
+          for (int i = 1; i <= int(down * 1000); ++i)
+            bend.apply(b, i / (down * 1000));
+          auto z = b.parts[size_t(Part::LArm)].from[2];
+          Limits k(lab.m.roster.front().ratings, league.p);
+          auto arm = b.standing_reach - z;
+          WorldPose world;
+          world.transform(b);
+          check(b.eye_height < original.eye_height && world.eye[0] > 0 &&
+                    b.com_height < original.com_height,
+                "low pose");
+          joints.row(knee, hip, down, up, bend.lean / deg / down, z,
+                     b.eye_height, b.com_height,
+                     k.top * std::cos(bend.knee / 2), arm, arm + lab.radius - z,
+                     int(up * 1000));
+          for (int i = 1; i <= int(up * 1000); ++i)
+            bend.apply(b, 1 - i / (up * 1000));
+          check(!b.stoop &&
+                    std::abs(b.standing_reach - original.standing_reach) <
+                        1e-8 &&
+                    std::abs(b.eye_height - original.eye_height) < 1e-8,
+                "rise");
+        }
+  std::ofstream out(folder / "maps.csv");
+  out << "seed,perfect,map,form,motion,z_or_gait,side,speed,leg,phase,rating,"
+         "value,result,posture,error,relative,chance,at,exit_speed\n";
+  // Within each platform compare every reported number, including
+  // placement errors and relative speed. Cross builds compare ordered
+  // verdict, physical end state and first-contact millisecond.
+  std::ofstream proof(folder / "exact.txt");
+  std::string signature, fields;
+  for (int seed = 1; seed <= 5; seed++) {
+    std::ostringstream full;
+    full << std::setprecision(17);
+    auto h = grid(lab, seed, true, &full);
+    auto rows = full.str();
+    if (seed == 1)
+      out << rows;
+    for (size_t i = 0; i < rows.size();) {
+      rows[i] = '0';
+      auto e = rows.find('\n', i);
+      if (e == std::string::npos)
+        break;
+      i = e + 1;
+    }
+    if (seed > 1)
+      check(signature == h && rows == fields, "seed changed exact map");
+    signature = h;
+    fields = rows;
+    proof << seed << " " << signature << "\n";
+  }
+  check(!exact_execution, "execution escaped");
+  for (int i = 1; i <= 8; ++i)
+    grid(lab, i, false, &out);
+  check(bool(out) && bool(proof), "map output");
+}
