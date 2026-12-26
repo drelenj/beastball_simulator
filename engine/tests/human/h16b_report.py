@@ -143,4 +143,3 @@ def compare(root):
 if __name__=='__main__':
     if sys.argv[1]!='-':maps()
     if len(sys.argv)>2:compare(Path(sys.argv[2]))
-
