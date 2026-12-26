@@ -82,7 +82,7 @@ struct Lab {
                                                                   : .8)) /
                             dt));
     }
-    const Tick goal = end * ms;
+
     const Tick begin = clock.sense + clock.reaction;
     const double fall = std::sqrt(
         2 * (b.com_height - b.parts[size_t(Part::Torso)].radius) / k.gravity);
@@ -113,6 +113,40 @@ struct Lab {
       for (int i = 0; i < end; ++i)
         start = f.free(start, -dt);
     }
+    // Separate the one-second rail control from a pickup ordered now.
+    // Keep the actual start and the chosen form fixed. Integrate closing
+    // distance at entry pace with the set/step constraints. This is a
+    // motor schedule, not a decision to pursue another ball.
+    const bool paced = pickup && stoop && t.phase == "paced";
+    if (paced && run > 0) {
+      // For a slower runner the one-second rail could put a receding
+      // ball BEHIND him. Start that ball in front, record the change,
+      // and keep the actual initial roll even if it stops before contact.
+      if (t.motion == "away" && start.p[0] < palm_depth)
+        start.p[0] = palm_depth;
+      auto slew = (b.standing_reach - b.parts[size_t(Part::LArm)].from[2]) /
+                  l.c.palm_speed;
+      auto start_bend = bend.down + slew;
+      State at = f.advance(start, end * dt);
+      double travel = 0, speed = run;
+      for (int i = 1; i <= end; ++i) {
+        double progress =
+            std::clamp((start_bend - (end - i) * dt) / bend.down, 0., 1.);
+        auto cap =
+            k.top * sine(std::numbers::pi / 2 - bend.knee * progress / 2);
+        if (i * ms >= begin + Tick(l.c.set_s * second))
+          cap *= k.set_run;
+        double next = std::max(std::min(run, cap), speed - dt * k.brake);
+        travel += dt * (speed + next) / 2;
+        speed = next;
+      }
+      double lost = run * end * dt - travel;
+      while (norm(horizontal(at.p)) - palm_depth > run * end * dt - lost) {
+        at = f.advance(at, dt);
+        ++end;
+      }
+    }
+    const Tick goal = end * ms;
     auto intended = f.advance(start, end * dt);
     Motor motor;
     motor.action.family = Family::Meet;
@@ -221,6 +255,12 @@ struct Lab {
         pace = std::clamp((target[0] - palm_depth - b.position[0]) /
                               ((end - i) * dt),
                           0., k.top);
+      if (paced) {
+        auto gap = horizontal(sub(target, b.position));
+        motor.command.direction = std::atan2(gap[1], gap[0]);
+        motor.command.torso = motor.command.direction;
+        pace = run;
+      }
       motor.command.pace = pace;
       motor.command.drive =
           std::clamp((pace - b.velocity[0]) / (dt * k.drive), -1., 1.);
@@ -366,12 +406,18 @@ struct Lab {
             norm(a.body.velocity)};
   }
 };
-std::string grid(const Lab &lab, int seed, bool perfect, std::ostream *out) {
+std::string grid(const Lab &lab, int seed, bool perfect, std::ostream *out,
+                 bool pickups) {
   Execution scope(perfect);
   std::ostringstream verdict;
   int cell = 0;
   auto one = [&](Trial t, Rating key, const char *name, double value) {
     int pairSeed = 10000 * seed + (++cell);
+    if (pickups) {
+      if (t.map != "pickup" || t.form != "stoop")
+        return;
+      t.phase = "paced";
+    }
     auto r = t.map == "throw" ? lab.send(t, key, value, pairSeed)
                               : lab.take(t, key, value, pairSeed);
     verdict << r.status << ',' << r.posture << ',' << std::llround(1000 * r.at)
@@ -458,67 +504,59 @@ int main(int argc, char **argv) {
   Lab lab(match, league);
   Path folder = argv[3];
   std::filesystem::create_directories(folder);
-  if (argc == 5) {
-    check(std::string(argv[4]) == "probe", "probe argument");
-    Execution scope(true);
-    for (int g : {0, 1, 2})
-      for (auto motion : {"towards", "across", "away"})
-        for (double v : {0., 2., 4., 6.}) {
-          auto r = lab.take({"pickup", "stoop", motion, double(g), 0, v},
-                            Rating::Catching, .7, 1);
-          std::cout << g << " " << motion << " " << v << " " << r.status << " "
-                    << r.error << " " << r.at << "\n";
-        }
-    return 0;
+  const bool pickups = argc == 5;
+  if (pickups)
+    check(std::string(argv[4]) == "pickup", "pickup argument");
+  if (!pickups) {
+    // Sensitivity of grounded shoulder and return, without modifying
+    // league parameters or fitting the joint limits to pickup results.
+    CSV joints(folder / "bend.csv",
+               "knee_deg,hip_deg,down_s,up_s,lean_deg_s,shoulder_z,eye_z,com_z,"
+               "low_top_m_s,arm_m,turf_margin,up_ms");
+    for (double knee : {100., 120., league.p["stoop_knee_deg"]})
+      for (double hip : {110., 120., league.p["stoop_hip_deg"]})
+        for (double down : {.3, .4, .6})
+          for (double up : {.35, .5, .75}) {
+            auto b = lab.m.roster.front().body;
+            auto original = b;
+            Bend bend(league.p);
+            bend.knee = knee * deg;
+            bend.lean = hip * deg - bend.knee / 2;
+            for (int i = 1; i <= int(down * 1000); ++i)
+              bend.apply(b, i / (down * 1000));
+            auto z = b.parts[size_t(Part::LArm)].from[2];
+            Limits k(lab.m.roster.front().ratings, league.p);
+            auto arm = b.standing_reach - z;
+            WorldPose world;
+            world.transform(b);
+            check(b.eye_height < original.eye_height && world.eye[0] > 0 &&
+                      b.com_height < original.com_height,
+                  "low pose");
+            joints.row(knee, hip, down, up, bend.lean / deg / down, z,
+                       b.eye_height, b.com_height,
+                       k.top * std::cos(bend.knee / 2), arm,
+                       arm + lab.radius - z, int(up * 1000));
+            for (int i = 1; i <= int(up * 1000); ++i)
+              bend.apply(b, 1 - i / (up * 1000));
+            check(!b.stoop &&
+                      std::abs(b.standing_reach - original.standing_reach) <
+                          1e-8 &&
+                      std::abs(b.eye_height - original.eye_height) < 1e-8,
+                  "rise");
+          }
   }
-  // Sensitivity of grounded shoulder and return, without modifying
-  // league parameters or fitting the joint limits to pickup results.
-  CSV joints(folder / "bend.csv",
-             "knee_deg,hip_deg,down_s,up_s,lean_deg_s,shoulder_z,eye_z,com_z,"
-             "low_top_m_s,arm_m,turf_margin,up_ms");
-  for (double knee : {100., 120., league.p["stoop_knee_deg"]})
-    for (double hip : {110., 120., league.p["stoop_hip_deg"]})
-      for (double down : {.3, .4, .6})
-        for (double up : {.35, .5, .75}) {
-          auto b = lab.m.roster.front().body;
-          auto original = b;
-          Bend bend(league.p);
-          bend.knee = knee * deg;
-          bend.lean = hip * deg - bend.knee / 2;
-          for (int i = 1; i <= int(down * 1000); ++i)
-            bend.apply(b, i / (down * 1000));
-          auto z = b.parts[size_t(Part::LArm)].from[2];
-          Limits k(lab.m.roster.front().ratings, league.p);
-          auto arm = b.standing_reach - z;
-          WorldPose world;
-          world.transform(b);
-          check(b.eye_height < original.eye_height && world.eye[0] > 0 &&
-                    b.com_height < original.com_height,
-                "low pose");
-          joints.row(knee, hip, down, up, bend.lean / deg / down, z,
-                     b.eye_height, b.com_height,
-                     k.top * std::cos(bend.knee / 2), arm, arm + lab.radius - z,
-                     int(up * 1000));
-          for (int i = 1; i <= int(up * 1000); ++i)
-            bend.apply(b, 1 - i / (up * 1000));
-          check(!b.stoop &&
-                    std::abs(b.standing_reach - original.standing_reach) <
-                        1e-8 &&
-                    std::abs(b.eye_height - original.eye_height) < 1e-8,
-                "rise");
-        }
-  std::ofstream out(folder / "maps.csv");
+  std::ofstream out(folder / (pickups ? "pickup.csv" : "maps.csv"));
   out << "seed,perfect,map,form,motion,z_or_gait,side,speed,leg,phase,rating,"
          "value,result,posture,error,relative,chance,at,exit_speed\n";
   // Within each platform compare every reported number, including
   // placement errors and relative speed. Cross builds compare ordered
   // verdict, physical end state and first-contact millisecond.
-  std::ofstream proof(folder / "exact.txt");
+  std::ofstream proof(folder / (pickups ? "pickup.txt" : "exact.txt"));
   std::string signature, fields;
   for (int seed = 1; seed <= 5; seed++) {
     std::ostringstream full;
     full << std::setprecision(17);
-    auto h = grid(lab, seed, true, &full);
+    auto h = grid(lab, seed, true, &full, pickups);
     auto rows = full.str();
     if (seed == 1)
       out << rows;
@@ -537,6 +575,6 @@ int main(int argc, char **argv) {
   }
   check(!exact_execution, "execution escaped");
   for (int i = 1; i <= 8; ++i)
-    grid(lab, i, false, &out);
+    grid(lab, i, false, &out, pickups);
   check(bool(out) && bool(proof), "map output");
 }

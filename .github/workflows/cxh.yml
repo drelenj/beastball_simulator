@@ -46,6 +46,8 @@ jobs:
             build/nulla/blocks.csv
             build/abilities/exact.txt
             build/abilities/maps.csv
+            build/abilities/pickup.txt
+            build/abilities/pickup.csv
   exact:
     runs-on: ubuntu-latest
     needs: bench
@@ -55,4 +57,5 @@ jobs:
           pattern: results-*
       - run: |
           diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/exact.txt
+          diff --strip-trailing-cr results-{ubuntu,windows}-latest/abilities/pickup.txt
           cat results-ubuntu-latest/abilities/exact.txt
