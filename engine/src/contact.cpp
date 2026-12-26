@@ -1,3 +1,4 @@
+#include <limits>
 #include "cx/contact.hpp"
 #include "air_math.hpp"
 namespace cx::contact {
@@ -492,6 +493,30 @@ double effective(const Law &l, const Player &p, const Capsule &s, Vec n) {
              ? mass * (1 + l.truck * skill(p.a.ratings, Rating::Truck))
              : mass;
 }
+// A limb is not a strut, the shoulder is. The arm within a trunk's radius
+// of its joint has the body behind it. Beyond that it can fold.
+bool limb(const Player &p, const Capsule &s, Vec point) {
+  if (s.site == Site::Arm)
+    return norm(sub(point, s.a)) >
+           p.a.body.parts[size_t(Part::Torso)].radius + s.radius;
+  return s.site > Site::Arm && s.site <= Site::Foot;
+}
+// A limb passes on no more than its muscles hold, so a fast hand cannot
+// stop a whole man at once.
+static double yield(const Law &l, const Player &p, const Capsule &s, Vec point) {
+  if (!limb(p, s, point))
+    return std::numeric_limits<double>::infinity();
+  const double strength = p.a.body.mass * skill(p.a.ratings, Rating::Strength);
+  if (s.site != Site::Arm && s.site != Site::Forearm)
+    return l.drive * strength;
+  const double hold = l.push * strength;
+  const auto act = p.d.move == Move::StiffArm ? Act::StiffArm : p.intent.act;
+  // What the hand already delivers against the ground is not there twice.
+  if (s.hand() && (act == Act::Push || act == Act::Block ||
+                   act == Act::StiffArm || act == Act::Rip || act == Act::Swim))
+    return std::max(0., hold - push(l, p, act).applied);
+  return hold;
+}
 Impact impact(const Law &l, const Player &a, const Player &b, const Touch &t) {
   Vec n = t.normal;
   double ma = effective(l, a, t.a, n), mb = effective(l, b, t.b, n);
@@ -511,6 +536,8 @@ Impact impact(const Law &l, const Player &a, const Player &b, const Touch &t) {
     j = goal * mb;
   else if (rb >= j)
     j = goal * ma;
+  j = std::min(j, std::min(yield(l, a, t.a, t.point), yield(l, b, t.b, t.point)) *
+                      l.dt);
   ra = std::min(j, ra);
   rb = std::min(j, rb);
   return {j,

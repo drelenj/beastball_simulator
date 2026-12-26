@@ -296,6 +296,9 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     double effort = drive(law, b) * std::clamp(b.intent.effort, 0., 1.) *
                     std::max(0., 1 - ground_speed(b.a.body.velocity) / top);
     auto relative = sub(b.a.body.velocity, a.a.body.velocity);
+    // A man coming in presses on the shoulder. Only going away or across
+    // pulls the hands open, so closing speed is no load on the grip.
+    relative = sub(relative, scale(n, std::min(0., dot(relative, n))));
     // The holder pulls on the gripped link. Translational impulse
     // passes to the whole body, as for a hit on the same segment.
     auto axis = norm(relative) ? unit(relative) : n;
@@ -402,6 +405,7 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
   std::optional<Touch> collision;
   size_t winner_x{}, winner_y{};
   double closing = -1;
+  bool yielding = false;
   auto high = [&](size_t i, size_t j, size_t x, size_t y, Contacts &c,
                   const Touch &t) {
     if (!t.b.high())
@@ -476,8 +480,17 @@ void Arena::resolve(size_t i, size_t j, Tick now) {
     ba.consider(rev);
     double speed =
         std::max(0., dot(sub(c->a.velocity, c->b.velocity), c->normal));
+    // Trunk contact carries the bodies. A limb decides only without one.
+    const bool soft = limb(a, c->a, c->point) || limb(b, c->b, c->point);
+    if (collision && soft != yielding && speed > 0) {
+      if (!soft)
+        closing = -1;
+      else if (closing > 0)
+        continue;
+    }
     if (speed > closing ||
         (speed == closing && collision->overlap < c->overlap)) {
+      yielding = soft;
       winner_x = x;
       winner_y = y;
       collision = c;

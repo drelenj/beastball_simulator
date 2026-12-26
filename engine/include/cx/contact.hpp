@@ -161,6 +161,7 @@ struct PairImpulse {
   Touch contact;
   Impact impact;
 };
+bool limb(const Player &, const Capsule &, Vec point);
 Impact impact(const Law &, const Player &, const Player &, const Touch &);
 struct Effort {
   double request, applied;

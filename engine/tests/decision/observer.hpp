@@ -112,7 +112,10 @@ struct Observe {
       auto lhs = q.impulse * (1 / q.mass_a + 1 / q.mass_b);
       auto rhs = (1 + ar.law.restitution) * u + q.reaction_a / q.mass_a +
                  q.reaction_b / q.mass_b;
-      check(std::abs(lhs - rhs) < 1e-9,
+      // Trunks solve the full collision. A limb may give, never add.
+      const bool gives = contact::limb(ar.players[i], t.a, t.point) ||
+                         contact::limb(ar.players[j], t.b, t.point);
+      check(gives ? lhs < rhs + 1e-9 : std::abs(lhs - rhs) < 1e-9,
             "pair impulse exceeds closing momentum and support");
       file.row(seed, time / ms, i, j, int(t.a.site), int(t.b.site), t.overlap,
                ar.law.dt, u, q.mass_a, q.mass_b, q.reaction_a, q.reaction_b,
