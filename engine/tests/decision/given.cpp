@@ -9,7 +9,7 @@ using namespace labs6;
 namespace ct = cx::contact;
 namespace {
 constexpr double pi = std::numbers::pi;
-double az(Vec v) { return std::atan2(v[1], v[0]); }
+double az(Vec v) { return bearing(v); }
 double planar(Vec v) { return norm(horizontal(v)); }
 struct Start {
   int id{}, pairing{-1}, bearing{}, gap{8}, cue{-1}, side{1};
@@ -289,7 +289,7 @@ struct Test {
       auto cp = ct::capture(l.law, a);
       bool facing = dot(n, direction(p.torso.angle, 0)) >= 0;
       bool height = std::abs(off) <= armLength;
-      bool reach = std::hypot(std::max(0., dist), off) <= armLength;
+      bool reach = norm(Vec{std::max(0., dist), off, 0}) <= armLength;
       bool brake =
           closing <= 0 ||
           closing * closing <= 2 * k.brake * (std::max(0., dist) + cp.reach);
@@ -370,7 +370,7 @@ struct Test {
         // Try the maximum legal turn with no simultaneous drive,
         // then accelerate along a constant compass bearing.
         route = pi + deg * ((policy - 37) % 13 - 6) * 15;
-        wanted = std::cos(p.travel.angle - route) < 1 - 1e-10
+        wanted = sine(pi / 2 + p.travel.angle - route) < 1 - 1e-10
                      ? planar(p.velocity)
                      : k.top;
       }
