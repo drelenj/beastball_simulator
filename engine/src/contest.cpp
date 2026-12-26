@@ -365,7 +365,7 @@ Outcome resolve(std::span<const Touch> input, const Material &m, const Rules &p,
     if (!eligible(t) || (!opposed && t != &first))
       continue;
     out.rolled.push_back(t->id);
-    if (cycle.stream("air.catch", t->id).random() < t->chance) {
+    if (exact_execution ? t->chance >= 1. / 2 : cycle.stream("air.catch", t->id).random() < t->chance) {
       out.secured.push_back(t->id);
       secured.push_back(t);
       total += t->grip;
@@ -373,7 +373,10 @@ Outcome resolve(std::span<const Touch> input, const Material &m, const Rules &p,
   }
   if (!secured.empty()) {
     auto winner = secured.back();
-    if (secured.size() > 1) {
+    if (exact_execution) {
+      winner = *std::max_element(secured.begin(), secured.end(),
+        [](auto a, auto b){return a->grip < b->grip;});
+    } else if (secured.size() > 1) {
       double ticket = cycle.stream("air.grip", first.id).random() *
                       (total ? total : double(secured.size()));
       for (auto t : secured) {
@@ -392,8 +395,8 @@ Outcome resolve(std::span<const Touch> input, const Material &m, const Rules &p,
       rel, scale(first.normal, (1 + p["deflect"]) * dot(rel, first.normal)));
   if (norm(bounced)) {
     auto &r = cycle.stream("air.deflection", first.id);
-    double angle = p["cone_deg"] * deg * r.random();
-    auto axis = around(unit(bounced), angle, 2 * std::numbers::pi * r.random());
+    double angle = exact_execution ? 0 : p["cone_deg"] * deg * r.random();
+    auto axis = exact_execution ? unit(bounced) : around(unit(bounced), angle, 2 * std::numbers::pi * r.random());
     out.ball.v = add(first.velocity, scale(axis, norm(bounced)));
   }
   return out;

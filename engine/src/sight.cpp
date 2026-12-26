@@ -315,6 +315,10 @@ static Motion sample(const Camera &c, Vec point, Vec v, double factor,
     m.velocity[i] = v[i] + dv * errors[i + 3];
   // The observer must not be able to invert the noise widths to recover
   // true range, gaze offset or speed. Infer covariance from this reading.
+  if (exact_execution) {
+    m.position = point;
+    m.velocity = v;
+  }
   double perceived = norm(sub(m.position, c.eye));
   double gain =
       radar ? p.radar

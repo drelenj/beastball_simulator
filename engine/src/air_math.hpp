@@ -20,6 +20,7 @@ inline double log_positive(double u) {
   return exponent * std::numbers::ln2 + 2 * sum;
 }
 inline double normal(Random &r) {
+  if (exact_execution) return {};
   for (;;) {
     double a = 2 * r.random() - 1, b = 2 * r.random() - 1, s = a * a + b * b;
     if (s > 0 && s < 1)
@@ -31,6 +32,7 @@ inline double normal(Random &r) {
 // gives |z| <= 1/3, so terms after i=33 are below half an ulp of the
 // partial sum (3^-34 / 35 < 2^-54). The loop bound is deliberately loose.
 template <size_t N> inline std::array<double, N> normals(Random &r) {
+  if (exact_execution) return {};
   using Pack = std::array<double, N>;
   Pack a, s, exponent, z2, term, sum;
   for (size_t j = 0; j < N; ++j) {

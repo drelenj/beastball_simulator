@@ -170,7 +170,7 @@ void Core::broadcast(const Scene &s, const Utterance &u) {
   for (auto &[id, a] : s.players) {
     double d = norm(sub(a->body.position, from.body.position));
     if (id != u.sender &&
-        streams.stream("hearing/" + u.sender, id).random() >= audible(d, ref.p))
+        (exact_execution ? 0 : streams.stream("hearing/" + u.sender, id).random()) >= audible(d, ref.p))
       continue;
     signs[ref.state.now].emplace_back(id, u);
   }

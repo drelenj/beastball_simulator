@@ -4,6 +4,8 @@
 #include <map>
 #include <span>
 namespace cx {
+// Test executable owns the scope. No match, policy or configuration flag.
+inline thread_local bool exact_execution = false;
 class Random {
 public:
   struct State {

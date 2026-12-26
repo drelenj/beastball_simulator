@@ -491,11 +491,14 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
   std::vector<Loose> loose;
   auto hidden = m;
   for (auto &h : hidden.roster) {
+    h.body.pose = h.body.pose == Pose::Empty ? Pose::Loaded : Pose::Empty;
     h.body.position = {999, 999, 0};
     h.ratings.set(Rating::Strength, .01);
     h.ratings.set(Rating::Speed, .01);
   }
-  hidden.ball.position = {100, 1, 2};
+  hidden.ball.holder = m.roster.back().id;
+  hidden.ball.position = {100, 1, m.ball.material.diameter / 2};
+  hidden.ball.velocity = {0,0,1};
   std::vector<Id> posture(arena.players.size());
   // Everyone's place, speed and job at the throw and at the catch.
   auto spots = [&](Tick time, const char *event) {
@@ -807,6 +810,7 @@ void play(Match m, const League &l, int seed, bool snap, double line, int side,
       };
       swap_call();
       auto shadow = core.view(hidden, a);
+      check(shadow.memory == core.view(m,a).memory, "D2 held, landed and visible carrying");
       swap_call();
       if (coverage && a.team == "A")
         check(shadow.own.play == view.own.play &&

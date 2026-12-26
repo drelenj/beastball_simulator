@@ -83,6 +83,7 @@ uint64_t Random::bits(unsigned k) {
   return lo | (uint64_t(next() >> (64 - k)) << 32);
 }
 uint64_t Random::choice(uint64_t n) {
+  if (exact_execution && n) return 0;
   if (!n)
     throw std::invalid_argument("empty sequence");
   uint64_t i;
@@ -92,6 +93,7 @@ uint64_t Random::choice(uint64_t n) {
   return i;
 }
 double Random::gauss(double mu, double sd) {
+  if (exact_execution) return mu;
   double z;
   if (s.spare) {
     z = *s.spare;
