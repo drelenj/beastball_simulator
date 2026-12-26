@@ -78,4 +78,4 @@ CX-1 to CX-6L built most of rungs N to M at once and certified parts of N (labs)
 
 **CX-H16 (25 Dec):** Pursuit lanes, support runs and live ground balls are in. Lead fix: defenders lost track of who had the ball; now they can see a man carrying it (offence value 1.23 to .73 per start). Found: no player can bend down, so loose balls are only taken by diving. Next: CX-H16B, the stoop, then CX-H17 finishing.
 
-**Phase note (25 Dec, owner):** abilities and locomotion first, deterministic, with their ratings calibrated. Strategy later. CX-H16B is reissued as an ability lab with every random draw off.
+**Phase note (25 Dec, owner):** abilities and locomotion first, with their ratings calibrated. The decision is given to the player; everything after it is built up. Strategy later. CX-H16B is reissued as an ability lab, with an addendum.

@@ -8,4 +8,4 @@ Agreed with DreLen, 25 Dec 2026. The test for basic against strategic: would any
 | A team-mate counts as a stopper by the belief that he is pursuing | `Search::defence`, `mates` | How far to rely on others is partly team style |
 | How much a defender trusts shoulders | shoulder weight from training plays | Seeing them is basic, believing them is strategic |
 
-**Current phase (owner, 25 Dec 2026):** build the abilities and get the locomotion right: catching, bending to pick up a ball on the run, taking it off a bounce, throwing to the intended place, and calibrating the ratings behind them. Deterministic for now.
+**Current phase (owner, 25 Dec 2026):** build the abilities and get the locomotion right: catching, bending to pick up a ball on the run, taking it off a bounce, throwing to the intended place, and calibrating the ratings behind them. The decision is given to the player, and everything after it is built up.
