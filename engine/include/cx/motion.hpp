@@ -28,6 +28,7 @@ struct Command {
   double drive{1}; // signed fraction, negative brakes
   bool jump{};
   bool holding_set{};
+  bool plant{}; // stop, sink and set the feet to take a hit
   double pace{-1}; // speed a servo is asking for, m/s; negative if it only set drive
 };
 struct Limits {

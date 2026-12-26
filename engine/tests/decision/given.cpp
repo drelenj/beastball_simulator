@@ -3,6 +3,8 @@
 #include "cx/approach.hpp"
 #include "fixture.hpp"
 #include <fstream>
+#include <iostream>
+#include <map>
 #include <numbers>
 #include <sstream>
 using namespace labs6;
@@ -17,6 +19,10 @@ struct Start {
   std::string task{"straight"}, mark{"-"}, axis{"control"};
   int who{}, tenths{7};
   Rating rating{Rating::Tackling};
+  // Rating bank. Where the tackler starts round the runner, in degrees
+  // from straight ahead, and how near he is when the runner's move starts.
+  int around{-1};
+  double trigger{};
   bool block() const { return mark != "-"; }
 };
 struct End {
@@ -44,6 +50,58 @@ struct Test {
   Match base;
   League l;
   std::vector<Start> cases;
+  // One rating at a time from starts all round the runner, so that some are
+  // easy, some hopeless and most in between. Nothing here is a target.
+  void margins() {
+    cases.clear();
+    struct Row { Rating r; const char *name; int who; const char *task; };
+    const std::vector<Row> rows{
+        {Rating::Tackling, "Tackling", 0, "straight"},
+        {Rating::Takedown, "Takedown", 0, "straight"},
+        {Rating::Strength, "Strength", 0, "straight"},
+        {Rating::Balance, "Balance", 0, "straight"},
+        {Rating::Speed, "Speed", 0, "straight"},
+        {Rating::Acceleration, "Acceleration", 0, "straight"},
+        {Rating::Agility, "Agility", 0, "cut"},
+        {Rating::Deceleration, "Deceleration", 0, "cut"},
+        {Rating::Strength, "Strength", 1, "straight"},
+        {Rating::Balance, "Balance", 1, "straight"},
+        {Rating::Speed, "Speed", 1, "straight"},
+        {Rating::BallHandling, "BallHandling", 1, "straight"},
+        {Rating::Agility, "Agility", 1, "cut"},
+        {Rating::Juke, "Juke", 1, "cut"},
+        {Rating::Evasion, "Evasion", 1, "cut"},
+        {Rating::Spin, "Spin", 1, "spin"},
+        {Rating::Hurdle, "Hurdle", 1, "hurdle"},
+        {Rating::Truck, "Truck", 1, "truck"},
+        {Rating::StiffArm, "StiffArm", 1, "stiff"}};
+    for (auto &row : rows)
+      for (int tenths : {5, 7, 10}) {
+        int start = 0;
+        for (int around : {10, 40, 55, 70, 90})
+          for (int side : {-1, 1})
+            for (double gap : {4., 6.})
+              for (double near : {1., 1.6, 2.2, 2.8})
+                for (int draw = 0; draw < 2; draw++) {
+                  Start s;
+                  s.id = int(cases.size());
+                  s.pairing = start++;
+                  s.around = around;
+                  s.side = side;
+                  // At 90 he already runs beside the man and leans in.
+                  s.gap = around == 90 ? 2 : int(gap);
+                  s.trigger = near;
+                  s.closing = 5;
+                  s.first = s.secondMass = l.p["mass50"];
+                  s.task = row.task;
+                  s.axis = row.name;
+                  s.rating = row.r;
+                  s.who = row.who;
+                  s.tenths = tenths;
+                  cases.push_back(s);
+                }
+      }
+  }
   Test(Match m, const std::string &epv) : base(m), l(base, epv) {
     double mid = l.p["mass50"];
     auto addCase = [&](Start s) {
@@ -184,6 +242,24 @@ struct Test {
     a.body.torso.angle = a.body.gaze.angle = a.body.travel.angle = angle;
     a.body.velocity = scale(direction(angle, 0), s.block() ? 0. : s.closing);
     b.body.velocity = scale(direction(b.body.travel.angle, 0), 4);
+    if (s.around >= 0) {
+      const auto off = direction(s.side * s.around * deg, 0);
+      a.body.position = add(origin, scale(off, s.gap));
+      // He is already running at where they would meet.
+      double t = 0;
+      for (int k = 0; k < 8; k++)
+        t = norm(sub(add(origin, scale(b.body.velocity, t)), a.body.position)) /
+            s.closing;
+      const auto to = sub(add(origin, scale(b.body.velocity, t)), a.body.position);
+      a.body.torso.angle = a.body.gaze.angle = a.body.travel.angle = az(to);
+      a.body.velocity = scale(unit(to), s.closing);
+      if (s.around == 90) {
+        a.body.velocity =
+            add(b.body.velocity, scale(off, s.block() ? 0. : -2.));
+        a.body.torso.angle = a.body.gaze.angle = a.body.travel.angle =
+            az(a.body.velocity);
+      }
+    }
     return m;
   }
   // Explicit delayed task. No price, search, move selection or skill
@@ -264,8 +340,11 @@ struct Test {
         ct::recover(a, k, now);
       if (block && b.d.grounded)
         ct::recover(b, j, now);
-      if (move != ct::Move::None && i == s.cue && !b.d.falling &&
-          !b.d.grounded) {
+      const bool cue = s.trigger > 0
+                           ? !end.started && planar(sub(p.position, q.position)) <=
+                                                 s.trigger
+                           : i == s.cue;
+      if (move != ct::Move::None && cue && !b.d.falling && !b.d.grounded) {
         end.started = ct::begin_move(l.law, b, move, s.side);
         if (end.started)
           end.applied = i;
@@ -427,6 +506,8 @@ struct Test {
       d.command = command(route, face, wanted, p, k);
       c.command =
           command(bHeading, block ? az(scale(n, -1)) : bHeading, j.top, q, j);
+      if (block)
+        d.oncoming = q.velocity;
       if (now < d.engage)
         d.command =
             command(p.travel.angle, p.torso.angle, planar(p.velocity), p, k);
@@ -660,6 +741,32 @@ int main(int argc, char **argv) {
          "ms,spot_gap_m,foul_site,foul_actor,passed,step_ms,fall_ms,foul_ms,"
          "holder_ground_ms,min_speed_after_cue,move_at_touch,final_"
          "displacement_m,stream,rusher_foul\n";
+  if (argc > 4 && std::string(argv[4]) == "margin") {
+    test.margins();
+    exact_execution = false;
+    std::map<std::string, std::array<std::array<int, 3>, 3>> table;
+    for (auto &s : test.cases) {
+      auto e = test.play(s, 700000 + s.pairing, 0);
+      auto &row = table[(s.who ? "runner " : "tackler ") + s.axis];
+      auto &n = row[s.tenths == 5 ? 0 : s.tenths == 7 ? 1 : 2];
+      n[0]++;
+      n[1] += e.first >= 0;
+      n[2] += e.stopped;
+      map << s.id << ',' << s.axis << ',' << s.who << ',' << s.tenths << ','
+          << s.task << ',' << s.around << ',' << s.side << ',' << s.gap << ','
+          << s.trigger << ',' << s.pairing << ',' << e.first << ',' << e.two
+          << ',' << e.held << ',' << e.stopped << ',' << e.gain << ','
+          << e.started << ',' << e.loose << ',' << e.why << '\n';
+    }
+    for (auto &[name, row] : table) {
+      std::cout << name;
+      for (auto &n : row)
+        std::cout << "  " << n[2] << "/" << n[1] << "/" << n[0];
+      std::cout << '\n';
+    }
+    exact_execution = false;
+    return 0;
+  }
   std::string ref;
   std::vector<std::string> proof(test.cases.size());
   std::vector<int> witness(test.cases.size());

@@ -1,7 +1,7 @@
 name: Human engine
 on:
   push:
-    branches: [codex/cxh4, codex/cxh3, codex/cxh2, codex/cxh, 'codex/cxh-*']
+    branches: [codex/cxh4, codex/cxh3, codex/cxh2, codex/cxh, 'codex/cxh-*', 'claude/cxh*']
 permissions:
   contents: read
 jobs:

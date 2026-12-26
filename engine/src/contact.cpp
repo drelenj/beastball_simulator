@@ -419,11 +419,22 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
   if (d.grounded)
     return;
   if (d.falling) {
+    d.stance = 0;
+    d.braced = false;
     b.position = add(b.position, scale(horizontal(b.velocity), l.dt));
     return;
   }
   if (d.crouch > 0)
     k.top *= l.low_stride;
+  // Setting the feet takes a step, and so does coming out of it.
+  d.stance = std::clamp(d.stance + (c.plant && !p.air() && !b.diving ? 1 : -1) *
+                                       l.dt / l.step_time, 0., 1.);
+  if (d.stance > 0 && !p.air() && !b.diving) {
+    c.drive = -1;
+    c.pace = 0;
+    c.jump = false;
+  }
+  d.braced = d.stance >= 1 && norm(d.reference) <= k.brake * l.dt;
   if (d.leg_pin) {
     c.jump = false;
     k.top *= l.pin;
@@ -466,7 +477,12 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
     return size > budget ? scale(change, budget / size) : change;
   };
   Vec nominal = limited(sub(b.velocity, ref), p.traction(l) * k.dt / b.mass);
-  d.reference = add(ref, nominal);
+  // Feet land once a step. A man slowed or shoved over several steps puts
+  // them under where he is going, not under where he meant to be. With
+  // arms round him, or with his feet set, he cannot.
+  Vec footing = before == ref || d.stance > 0 || d.wrapped ? Vec{}
+                               : scale(sub(before, ref), k.dt / l.step_time);
+  d.reference = add(add(ref, nominal), footing);
   Vec request = before == ref ? nominal
                               : correction(sub(d.reference, before), before,
                                            d.planned, k);
@@ -481,6 +497,29 @@ void locomote(const Law &l, Player &p, Limits k, Command c) {
   auto shift = sub(b.position, old);
   d.base = add(d.base, shift);
   d.step_target = add(d.step_target, shift);
+}
+bool set_feet(const Law &l, const Player &p, const Limits &k, Vec him,
+              Vec velocity, double girth) {
+  auto to = horizontal(sub(him, p.a.body.position));
+  const double gap = norm(to);
+  if (!gap || p.air())
+    return false;
+  auto n = unit(to);
+  velocity = horizontal(velocity);
+  const double closing = -dot(velocity, n);
+  const double body = p.a.body.parts[size_t(Part::Torso)].radius + girth;
+  // Stay set on a man who is stopped. Go with one who is getting round.
+  if (closing <= 0 || norm(velocity) <= k.walk)
+    return p.d.stance > 0 && gap <= body && norm(velocity) <= k.walk;
+  // He passes this far to the side if neither man turns.
+  const double miss = norm(sub(to, scale(velocity, dot(to, velocity) /
+                                                       dot(velocity, velocity))));
+  const double stop = norm(p.d.reference) / k.brake;
+  // Be set before the hands meet, not before the bodies do.
+  const double hands = p.a.body.standing_reach -
+                       p.a.body.parts[size_t(Part::LArm)].from[2];
+  return miss <= body &&
+         gap - body - hands <= closing * std::max(l.step_time, stop);
 }
 // Project a segment's remaining body mass onto the strike normal.
 // Model the uncoupled portion as recoil at the striking segment.

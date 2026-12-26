@@ -104,6 +104,8 @@ struct Drive {
   bool braced{}, protected_keeper{}, feet_set{true};
   bool held{}, left_ball{}, leg_pin{}, falling{}, grounded{};
   double crouch{};
+  bool wrapped{}; // two arms round him, or a leg held
+  double stance{}; // share of the step that sets the feet
   double spent{}, support{}, fall_speed{};
   // Velocity reference and heading of the commanded, undisturbed gait.
   Vec reference{};
@@ -162,6 +164,9 @@ struct PairImpulse {
   Impact impact;
 };
 bool limb(const Player &, const Capsule &, Vec point);
+// Is the man coming through me, and soon enough that the feet must stop?
+bool set_feet(const Law &, const Player &, const Limits &, Vec him, Vec velocity,
+              double girth);
 Impact impact(const Law &, const Player &, const Player &, const Touch &);
 struct Effort {
   double request, applied;

@@ -233,9 +233,16 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
     else if (protected_target(b)) h.release("protected");
     else if (!live) h.release("dead");
     else if (!hold_clear) h.release("restricted");
-    else if (!wrap(act)) h.release(a.d.grounded ? "holder_grounded" :
-                                  act == Act::Passive ? "hands_withdrawn" :
-                                                       "technique_changed");
+    // Going to ground does not open his arms, and neither does a hit once
+    // he has him. Reaching for the ball takes one hand off, not both.
+    else if (act == Act::Strip || act == Act::Punch) {
+      if (h.two) {
+        h.two = false;
+        h.q = quality(law, h.held.site, false, a.intent.jersey);
+        h.limit = grip(law, a, h.q, false);
+      }
+    } else if (!wrap(act) && act != Act::Hit && !a.d.grounded)
+      h.release(act == Act::Passive ? "hands_withdrawn" : "technique_changed");
   }
   if (!hand)
     link.grabbing = false;
@@ -309,19 +316,41 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
                      std::abs(dot(direction(b.a.body.torso.angle, 0), axis)));
     double mass = 1 / (1 / a.a.body.mass + 1 / coupled);
     double pull = mass * norm(relative) / law.step_time;
-    double load = effort + pull;
+    // A palm in the holder's chest pushes him off his own hands.
+    const double fend = b.d.move == Move::StiffArm && pair(j, i).touching
+                            ? push(law, b, Act::StiffArm).applied
+                            : 0;
+    // In front he drives the runner back. From beside or behind he sits
+    // down and drags, and his hands have to carry that too.
+    Vec running = b.a.body.velocity;
+    running[2] = 0;
+    // A tackle is arms and legs. Told to wrap, he drives once he has him.
+    const bool driving =
+        act == Act::Drive || act == Act::Wrap || act == Act::Hit;
+    const bool drag =
+        driving && norm(running) && dot(n, running) > 0;
+    const auto heave = drag ? scale(unit(running), -1) : n;
+    const double legs = driving ? std::min(h.limit, drive(law, a)) : 0;
+    double load = effort + pull + fend + (drag ? legs : 0);
     bool slipped = b.d.move == Move::Spin && h.q <= law.slip &&
                    !arm(h.held.site) && !leg(h.held.site);
     if (slipped) h.release("spin");
-    else h.load(law, load, ms);
+    else {
+      // Bent arms give before the hands do. They pull with all they have
+      // while they stretch, and only a man at full stretch can be torn off.
+      const bool stretched =
+          norm(sub(b.a.body.position, a.a.body.position)) >= h.span;
+      h.load(law, stretched ? load : std::min(load, h.limit), ms);
+    }
     if (h.active) {
       b.d.held = true;
+      b.d.wrapped |= h.two || leg(h.held.site);
       h.pin(b);
       auto dir = norm(b.intent.direction) ? unit(b.intent.direction) : n;
       double resistance = std::min(h.limit, load);
       Vec tension = scale(norm(relative) ? unit(relative) : dir, resistance);
-      double drive_down =
-          act == Act::Drive ? std::min(h.limit, drive(law, a)) : 0;
+      const double drive_down =
+          drag ? std::min(legs, h.limit - resistance) : legs;
       if (act == Act::Contain) {
         double support =
             std::min(a.available(law),
@@ -330,10 +359,10 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
         b.d.support += support;
         a.d.spent += support;
       }
-      tension = add(tension, scale(n, -drive_down));
+      tension = add(tension, scale(heave, -drive_down));
       b.delta = add(b.delta, scale(sub(scale(dir, effort), tension),
                                    law.dt / b.a.body.mass));
-      a.delta = add(a.delta, scale(add(tension, scale(n, drive_down)),
+      a.delta = add(a.delta, scale(add(tension, scale(heave, drive_down)),
                                    law.dt / a.a.body.mass));
       a.d.spent += drive_down;
       b.d.spent += effort;
@@ -373,6 +402,9 @@ void Arena::action(size_t i, size_t j, const Touch *t, bool both, Tick now) {
         axis=unit(axis);
         double closing=dot(sub(add(a.a.body.velocity,a.delta),add(b.a.body.velocity,b.delta)),axis);
         double impulse=std::max(0.,closing)/(1/a.a.body.mass+1/b.a.body.mass);
+        // The arm holds him off with what is left of its strength.
+        const auto arm=push(law,a,act);
+        impulse=std::min(impulse,(arm.request-arm.applied)*law.dt);
         b.delta=add(b.delta,scale(axis,impulse/b.a.body.mass));
         a.delta=sub(a.delta,scale(axis,impulse/a.a.body.mass));
       }
@@ -713,9 +745,12 @@ void Arena::step(Tick now) {
     auto &b = p.a.body;
     if (p.a.id == ball.holder)
       holder = i;
-    p.d.held = p.d.leg_pin = b.left_pinned = b.right_pinned = false;
+    p.d.held = p.d.wrapped = p.d.leg_pin = b.left_pinned = b.right_pinned = false;
     p.delta = {};
     p.d.support = 0;
+    // A man going down has nothing to push from. A hold already taken stays.
+    if (p.d.falling && !wrap(p.intent.act) && p.intent.act != Act::Hit)
+      p.intent.act = Act::Passive;
     p.hand.command(law, streams, p.a,
                    p.d.move == Move::StiffArm ? Act::StiffArm : p.intent.act,
                    now, p.intent.hand_at);
@@ -815,7 +850,11 @@ void Arena::step(Tick now) {
     separating -= std::max(0., link.hold.span - norm(d)) / law.dt;
     if (separating <= 0)
       return;
-    Vec impulse = scale(axis, separating / (1 / u.mass + 1 / v.mass));
+    // Hands at full stretch pull no harder than they can grip.
+    double hold =
+        std::min(separating / (1 / u.mass + 1 / v.mass),
+                 std::max(0., link.hold.limit - link.force) * law.dt);
+    Vec impulse = scale(axis, hold);
     a.delta = add(a.delta, scale(impulse, 1 / u.mass));
     b.delta = sub(b.delta, scale(impulse, 1 / v.mass));
   };

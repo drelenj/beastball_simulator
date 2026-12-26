@@ -662,6 +662,7 @@ struct Motor {
                : std::max<Tick>(0, t - hands_since);
   }
   Vec aim{}, incoming_path{}, palm_normal{};
+  Vec oncoming{}; // believed velocity of the man he was sent to block
   bool sighted{};
   void track(const prism::AthleteView &, const League &, Tick,
              const FlightRead * = nullptr);

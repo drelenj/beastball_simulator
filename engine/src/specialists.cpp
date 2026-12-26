@@ -788,6 +788,9 @@ void Motor::execute(contact::Player &u, Tick now, const League &league,
   }
   brake_capacity = limits.brake;
   command.jump = false;
+  command.plant = action.family == Family::Block &&
+      contact::set_feet(league.law, u, limits, action.target, oncoming,
+                        league.c.avg_height * league.c.trunk_ratio);
   command.holding_set =
       action.contest != Action::Leave &&
       elapsed_set(now) >= std::llround(league.c.set_s * second);
@@ -1499,6 +1502,7 @@ void Motor::track(const prism::AthleteView &v, const League &l, Tick now,
       }
       aim_at[2] = action.target[2];
       action.target = aim_at;
+      oncoming = horizontal(track.velocity);
       command.direction = command.torso =
           bearing(sub(action.target, body.position));
     }
