@@ -1,0 +1,28 @@
+# CX-H16 measurement notes
+
+## Paired starts
+
+Use engine/rules/section13.txt and epv-v2.txt, Release, build/cx_decide. The H16 banks workflow runs engine/tests/human/h16.sh with TASK 0 through 11. Each bank uses twelve independent seed blocks. Real PL3 uses CX_CARDS=real, CX_PLAN=c, CX_COVER=1 and CX_PLAY_ON=1. Jogging uses the same seeds, plan arm and whistle rule, with the original opponent count. Each task runs three groups of eight starts, the probe two. The first seed per task is 133000001 + 100000 × TASK (probe 130000001 + 100000 × TASK). Each seed contributes once per arm. Intervals use the paired mean ± 1.96 sample standard errors over plays.
+
+| Bank | Actions run | Contents |
+|---|---|---|
+| probe | 51867166788 | H15 policy, disabled running steps on defenders, straight braking when closing speed squared exceeds twice brake times gap, or disabled steering avoidance. Each change starts after the catch, one at a time. |
+| base | 51866778449 | Instrumented H15 and a build-only control treating an observed snap receiver beyond the line as a runner for defence pricing. |
+| initial | 51868042103 | First play-through of grounded balls, before reviewing pickup choices. Rename this run's front directory to initial. |
+| pressure | 51868794548 | Competitive pickup before the public opposition and height evidence checks. Rename its front directory to pressure. |
+| front | 51869568150 | Final executable including the three isolation arms. |
+
+Extract samples-* artifacts to a common directory. Provide final-{old,new}-{base,front}-{1,2,3}.csv from cx_minute with the rules and EP arguments above, output filename, fixture and repeat count 6. Run python engine/tests/human/h16_tables.py DIRECTORY from the repository root. All CSV fractions are on a 0–1 scale. Each bank's log reports D2 comparisons.
+
+The frozen executable supplies the external regressions. For isolation use the final executable with CX_ISOLATE=control, part1 or part2. The first disables the changes. The others start one treatment immediately after the first team catch. Each uses the earlier whistle convention, including the loose split. The report checks the first catch frame for every player, including position, velocity, gaze, chosen family and partner, against the in-binary control. This avoids assuming that a separately compiled binary reproduced the prefix. No physical catch state goes to a decision. In the combined run all policies are on from the start and use the athlete's own view.
+
+## What is counted
+
+- first.csv reports one first approach per first team catch in the real-card arms. Earliest closest approach among men entering one step plus arm and trunk radius, or the smallest gap anywhere in the spell if none entered. Closing and relative speed in m/s, unsigned travel angle in radians and signed lateral offset in metres at entry. Positive offset is to the runner's left in the field frame. Gap in metres at the first local minimum. can_touch tests arm plus trunk radius only, an upper bound that ignores torso direction, arm deployment and pins. touch is pair contact. feet_s is time remaining in the step at entry. avoid records a steering correction, which may be for another player. Family indices follow decision.hpp. angles.csv compares the first two entries, even if they came at different times.
+- options.csv uses priced menus in the first spell. A cut is a duel or a carry more than half a fan interval from current travel. Keep includes residual actions, such as protection. Ahead and behind compare the chosen pass target to the carrier, who attacks toward increasing x. Mean returns are the play's ending EP for the original offence, observational and repeated per choice in the all rows. A decision to throw can be cancelled or interrupted. post.csv counts starts with multiple actual pass releases. No directional return is assigned to a never-chosen pass.
+- cards.csv counts all releases and team catches, including second passes. The forecast compares Catch plus Immediate to either teammate securing the pass before the drop. Later field pickups are recoveries, not completions. Decile -1 pools forecasts. Card 0 is slant-go, 1 out-dig, 2 curl-post and 3 cross-over. Run and sack refer to starts with no pass.
+- loose.csv starts an episode at an unclaimed landing (excluding the planned first bounce), deflection or strip. Consecutive contacts before control are one episode. Pickup time is the first secure control, independent of the official change of possession. For a B holder, an opposing pair contact or active hold interrupts the direct-control clock. A drop or different holder also restarts it. A clock expiry ends the drill even with an unclaimed ball. The split is the original equal mix of EP at the spot. The return is the final play EP including any score, rather than points actually scored on a subsequent possession.
+
+paired.csv links each isolated change to its control and first approach. In bids.csv codes 2 and 3 denote forward and backward pass choices. A value of −100 denotes no offer in that family. Another release is a play-level flag. The two alternatives are not necessarily selected at the same instant in a paired play.
+
+The first frozen diagnostic wrote the reverse grip lookup. Grip direction matters, so no grip counts from that column enter these tables. The final observer checks the defender-to-carrier hold. Team contact is measured separately from a held grip. The braking intervention in the first attempted diagnostic also supplied different commands to the two steering twins. Only the corrected run in the table above is used.

@@ -1,0 +1,13 @@
+bank,drill,n,tackles,goals,ground,boundary,clock
+base,tl,336,163,166,2,5,0
+base,t2,360,341,12,0,7,0
+base,pair,336,229,104,2,1,0
+initial,tl,336,163,166,2,5,0
+initial,t2,360,341,12,0,7,0
+initial,pair,336,229,104,2,1,0
+pressure,tl,336,159,170,2,5,0
+pressure,t2,360,323,26,0,11,0
+pressure,pair,336,228,105,2,1,0
+front,tl,336,162,169,2,3,0
+front,t2,360,339,14,0,7,0
+front,pair,336,228,97,2,9,0

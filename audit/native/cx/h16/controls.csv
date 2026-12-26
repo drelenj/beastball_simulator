@@ -1,0 +1,6 @@
+baseline,intervention,catches,goals_before,goals_after,delta,lower,upper
+probe/start,probe/free,101,54,52,-0.019802,-0.143087,0.103483
+probe/start,probe/brake,101,54,54,0,0.0,0.0
+probe/start,probe/avoid,101,54,46,-0.079208,-0.184895,0.026479
+front/control,front/part1,149,65,63,-0.013423,-0.100947,0.074101
+front/control,front/part2,149,65,64,-0.006711,-0.086989,0.073566
